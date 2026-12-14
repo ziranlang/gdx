@@ -19,3 +19,7 @@ compare supported operations to upstream. The upstream JAR and JDK are used
 only in the reference process. The module neither loads Java bytecode nor
 starts a JVM. The pinned upstream version is a measurement target, and the
 bindings cover a subset of it.
+
+The SDK reads `java.bindings` at compile time. Import the listed fully
+qualified class names in Java to use these same C exports. Each line maps a
+class to a module source relative to this directory.
