@@ -22,7 +22,8 @@ bindings cover a subset of it.
 
 The SDK reads `java.bindings` at compile time. Import the listed fully
 qualified class names in Java to use these same C exports. Each line maps a
-class to a module source relative to this directory.
+class to a module source relative to this directory. Entries ending in `.d.ts`
+provide interfaces such as `ApplicationListener` for type checking only.
 
 `game.c` connects an application listener to the host frame and pointer events.
 Its `Game` delegates to a `Screen`. `FitViewport` handles letterboxing and

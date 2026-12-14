@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bind the Java interfaces `ApplicationListener`, `Screen`, `Sound` and `Music`.
+
 - Add application and screen callbacks, graphics and pointer services, a fit
   viewport, texture and sprite drawing, and optional sound and music controls.
 
