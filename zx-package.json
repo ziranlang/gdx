@@ -1,10 +1,12 @@
 {
   "format": 1,
   "name": "kryon/gdx",
+  "license": "BSD-3-Clause",
   "description": "Portable libGDX API bindings for ZX programs.",
   "entries": { "gdx": { "source": "gdx.c", "kind": "library" } },
   "dependencies": {
     "ziran/math": "e0ed79fff8b4be0a383722eb5e6d60f6ec735255",
     "ziran/ui": "fd8b75c41141be02da540b9a1ae30b8003372e4f"
-  }
+  },
+  "assets": ["LICENSE"]
 }
