@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use `ziran/gdx` for the module repository and package name.
+
 - Bind the Java interfaces `ApplicationListener`, `Screen`, `Sound` and `Music`.
 
 - Add application and screen callbacks, graphics and pointer services, a fit

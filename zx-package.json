@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "kryon/gdx",
+  "name": "ziran/gdx",
   "license": "BSD-3-Clause",
   "description": "Portable libGDX API bindings for ZX programs.",
   "entries": {
