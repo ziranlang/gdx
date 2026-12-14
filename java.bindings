@@ -1,2 +1,7 @@
 com.badlogic.gdx.math.Vector2 gdx.c
 com.badlogic.gdx.math.Rectangle gdx.c
+com.badlogic.gdx.Gdx game.c
+com.badlogic.gdx.Game game.c
+com.badlogic.gdx.utils.viewport.FitViewport game.c
+com.badlogic.gdx.graphics.Texture game.c
+com.badlogic.gdx.graphics.g2d.SpriteBatch game.c

@@ -23,3 +23,17 @@ bindings cover a subset of it.
 The SDK reads `java.bindings` at compile time. Import the listed fully
 qualified class names in Java to use these same C exports. Each line maps a
 class to a module source relative to this directory.
+
+`game.c` connects an application listener to the host frame and pointer events.
+Its `Game` delegates to a `Screen`. `FitViewport` handles letterboxing and
+pointer conversion. `Texture` wraps an imported image and its dimensions, and
+`SpriteBatch` uses the shared math module's affine transforms to produce ordered
+ZX image elements. See `game.d.ts` for the API and the
+[Petal Catch launcher](https://git.waozi.xyz/ziran/ziran/src/branch/master/examples/gdx/main.tsx)
+for the frame loop and lifecycle.
+
+`audio.c` provides `audio.newSound(resource)` and `audio.newMusic(resource)`
+through the existing audio provider. Set looping on music before playback.
+Use `dispose()` to stop all voices owned by either resource. See `audio.d.ts`
+for voice controls and the [SDK guide](https://git.waozi.xyz/ziran/ziran/src/branch/master/docs/libgdx.md)
+for the supported subset and host requirements.
