@@ -13,12 +13,40 @@ export interface Vector2 {
   dst2(value: Vector2 | number, y?: number): number;
   dot(value: Vector2 | number, y?: number): number;
   crs(value: Vector2 | number, y?: number): number;
-  isZero(): boolean;
+  isZero(margin?: number): boolean;
   setZero(): Vector2;
   lerp(target: Vector2, alpha: number): Vector2;
   rotateRad(radians: number): Vector2;
   rotateDeg(degrees: number): Vector2;
-  mulAdd(value: Vector2, scalar: number): Vector2;
+  mulAdd(value: Vector2, scalar: number | Vector2): Vector2;
+  limit(length: number): Vector2;
+  limit2(lengthSquared: number): Vector2;
+  clamp(min: number, max: number): Vector2;
+  setLength(length: number): Vector2;
+  setLength2(lengthSquared: number): Vector2;
+  angle(reference?: Vector2): number;
+  angleDeg(reference?: Vector2): number;
+  angleRad(reference?: Vector2): number;
+  setAngle(degrees: number): Vector2;
+  setAngleDeg(degrees: number): Vector2;
+  setAngleRad(radians: number): Vector2;
+  rotate(degrees: number): Vector2;
+  rotateAround(reference: Vector2, degrees: number): Vector2;
+  rotateAroundDeg(reference: Vector2, degrees: number): Vector2;
+  rotateAroundRad(reference: Vector2, radians: number): Vector2;
+  rotate90(direction: number): Vector2;
+  epsilonEquals(
+    value: Vector2 | number | null,
+    yOrEpsilon?: number,
+    epsilon?: number
+  ): boolean;
+  isUnit(margin?: number): boolean;
+  isOnLine(other: Vector2, epsilon?: number): boolean;
+  isCollinear(other: Vector2, epsilon?: number): boolean;
+  isCollinearOpposite(other: Vector2, epsilon?: number): boolean;
+  isPerpendicular(other: Vector2, epsilon?: number): boolean;
+  hasSameDirection(other: Vector2): boolean;
+  hasOppositeDirection(other: Vector2): boolean;
 }
 
 export interface Rectangle {
@@ -35,6 +63,12 @@ export interface Rectangle {
   overlaps(other: Rectangle): boolean;
   area(): number;
   perimeter(): number;
+  getPosition(out: Vector2): Vector2;
+  getSize(out: Vector2): Vector2;
+  getAspectRatio(): number;
+  merge(value: Rectangle | Vector2 | number, y?: number): Rectangle;
+  fitInside(other: Rectangle): Rectangle;
+  fitOutside(other: Rectangle): Rectangle;
   getX(): number;
   getY(): number;
   getWidth(): number;

@@ -9,9 +9,9 @@
     "game": { "source": "game.c", "kind": "library" }
   },
   "dependencies": {
-    "ziran/audio": "b843a88e0b8dafa2b423dffe3166b877f0f4fa79",
-    "ziran/math": "26da9a91685c5fcfda14c727a57a5e4948f27c43",
-    "ziran/ui": "f9d29d16d8452897f52d36d83e7faa41400c0ad0"
+    "ziran/audio": "35b26e6bb842db0f6f7ed3494a9e1ffd7837823f",
+    "ziran/math": "ee91e0f4dd208b20dad8b264651d2873e937c5dc",
+    "ziran/ui": "0773b77e0b0bfa384facb859c97c23146499030e"
   },
   "assets": ["LICENSE"]
 }

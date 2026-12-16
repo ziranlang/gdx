@@ -38,7 +38,28 @@ enum {
   LERP,
   RADIANS,
   DEGREES,
-  MUL_ADD
+  MUL_ADD,
+  LIMIT,
+  LIMIT2,
+  CLAMP,
+  SET_LENGTH,
+  SET_LENGTH2,
+  ANGLE,
+  ANGLE_DEG,
+  ANGLE_RAD,
+  SET_ANGLE,
+  SET_ANGLE_RAD,
+  AROUND_DEG,
+  AROUND_RAD,
+  ROTATE90,
+  EPSILON_EQUALS,
+  IS_UNIT,
+  ON_LINE,
+  COLLINEAR,
+  OPPOSITE_COLLINEAR,
+  PERPENDICULAR,
+  SAME_DIRECTION,
+  OPPOSITE_DIRECTION
 };
 
 static zx_value vector(ZpVec p);
@@ -81,7 +102,8 @@ static zx_value vector_method(zx_value binding, zx_value args) {
   case CROSS:
     return zxv_number((float)zp_cross(a, b));
   case IS_ZERO:
-    return zxv_boolean(a.x == 0 && a.y == 0);
+    return zxv_boolean(u_is_undefined(u_at(args, 0)) ? a.x == 0 && a.y == 0
+                                                     : (float)zp_dot(a, a) < b.x);
   case ZERO:
     return position(self, (ZpVec){0, 0});
   case LERP: {
@@ -89,7 +111,96 @@ static zx_value vector_method(zx_value binding, zx_value args) {
     return position(self, zp_add(zp_mul(a, 1.0f - t), zp_mul(b, t)));
   }
   case MUL_ADD:
+    if (u_is_object(u_at(args, 1))) {
+      ZpVec c = coords(u_at(args, 1));
+      return position(self, zp_add(a, (ZpVec){b.x * c.x, b.y * c.y}));
+    }
     return position(self, zp_add(a, zp_mul(b, (float)u_at_number(args, 1))));
+  case LIMIT:
+  case LIMIT2:
+  case CLAMP:
+  case SET_LENGTH:
+  case SET_LENGTH2: {
+    float old = (float)zp_dot(a, a), wanted = b.x;
+    if (op == LIMIT || op == SET_LENGTH) {
+      wanted *= wanted;
+    }
+    if (op == CLAMP) {
+      float max = b.y * b.y, min = b.x * b.x;
+      wanted = old > max ? max : old < min ? min : old;
+    }
+    if (old == 0 || old == wanted || ((op == LIMIT || op == LIMIT2) && old <= wanted)) {
+      return self;
+    }
+    return position(self, zp_mul(a, (float)sqrt(wanted / old)));
+  }
+  case ANGLE:
+  case ANGLE_DEG:
+  case ANGLE_RAD: {
+    float radians = (float)atan2(a.y, a.x);
+    if (u_is_object(u_at(args, 0))) {
+      float cross = (float)zp_cross(b, a), dot = (float)zp_dot(b, a);
+      radians = (float)atan2(op == ANGLE ? -cross : cross, dot);
+    }
+    if (op == ANGLE_RAD) {
+      return zxv_number(radians);
+    }
+    float degrees = radians * (float)(180 / M_PI);
+    if (degrees < 0 && !(op == ANGLE && u_is_object(u_at(args, 0)))) {
+      degrees += 360;
+    }
+    return zxv_number(degrees);
+  }
+  case SET_ANGLE:
+  case SET_ANGLE_RAD:
+    if (op == SET_ANGLE) {
+      b.x = (float)(b.x * (float)(M_PI / 180));
+    }
+    return position(self, zp_rotate((ZpVec){(float)zp_length(a), 0}, b.x));
+  case AROUND_DEG:
+  case AROUND_RAD: {
+    float radians = (float)u_at_number(args, 1);
+    if (op == AROUND_DEG) {
+      radians *= (float)(M_PI / 180);
+    }
+    return position(self, zp_add(zp_rotate(zp_sub(a, b), radians), b));
+  }
+  case ROTATE90:
+    return position(self, b.x >= 0 ? (ZpVec){-a.y, a.x} : (ZpVec){a.y, -a.x});
+  case EPSILON_EQUALS: {
+    if (u_is_null(u_at(args, 0))) {
+      return zxv_boolean(0);
+    }
+    int index = u_is_object(u_at(args, 0)) ? 1 : 2;
+    float epsilon =
+        u_is_undefined(u_at(args, index)) ? 0.000001f : (float)u_at_number(args, index);
+    return zxv_boolean(
+        !(fabs((float)(a.x - b.x)) > epsilon || fabs((float)(a.y - b.y)) > epsilon));
+  }
+  case IS_UNIT: {
+    float margin = u_is_undefined(u_at(args, 0)) ? 0.000000001f : b.x;
+    return zxv_boolean(fabs((float)zp_dot(a, a) - 1.0f) < margin);
+  }
+  case SAME_DIRECTION:
+    return zxv_boolean(zp_dot(a, b) > 0);
+  case OPPOSITE_DIRECTION:
+    return zxv_boolean(zp_dot(a, b) < 0);
+  case ON_LINE:
+  case COLLINEAR:
+  case OPPOSITE_COLLINEAR:
+  case PERPENDICULAR: {
+    float epsilon =
+        u_is_undefined(u_at(args, 1)) ? 0.000001f : (float)u_at_number(args, 1);
+    float value = (float)(op == PERPENDICULAR ? zp_dot(a, b) : zp_cross(a, b));
+    int matches = fabs(value) <= epsilon;
+    if (op == COLLINEAR) {
+      matches = matches && zp_dot(a, b) > 0;
+    }
+    if (op == OPPOSITE_COLLINEAR) {
+      matches = matches && zp_dot(a, b) < 0;
+    }
+    return zxv_boolean(matches);
+  }
   case DEGREES:
     b.x = (float)(b.x * (float)(M_PI / 180));
     break;
@@ -98,14 +209,52 @@ static zx_value vector_method(zx_value binding, zx_value args) {
 }
 
 static zx_value vector(ZpVec p) {
-  const char *names[] = {"set",       "cpy",       "add",    "sub",     "scl",
-                         "nor",       "len",       "len2",   "dst",     "dst2",
-                         "dot",       "crs",       "isZero", "setZero", "lerp",
-                         "rotateRad", "rotateDeg", "mulAdd"};
+  const char *names[] = {"set",
+                         "cpy",
+                         "add",
+                         "sub",
+                         "scl",
+                         "nor",
+                         "len",
+                         "len2",
+                         "dst",
+                         "dst2",
+                         "dot",
+                         "crs",
+                         "isZero",
+                         "setZero",
+                         "lerp",
+                         "rotateRad",
+                         "rotateDeg",
+                         "mulAdd",
+                         "limit",
+                         "limit2",
+                         "clamp",
+                         "setLength",
+                         "setLength2",
+                         "angle",
+                         "angleDeg",
+                         "angleRad",
+                         "setAngleDeg",
+                         "setAngleRad",
+                         "rotateAroundDeg",
+                         "rotateAroundRad",
+                         "rotate90",
+                         "epsilonEquals",
+                         "isUnit",
+                         "isOnLine",
+                         "isCollinear",
+                         "isCollinearOpposite",
+                         "isPerpendicular",
+                         "hasSameDirection",
+                         "hasOppositeDirection"};
   zx_value self = position(zxv_object(), p);
-  for (int i = 0; i <= MUL_ADD; ++i) {
+  for (int i = 0; i <= OPPOSITE_DIRECTION; ++i) {
     u_set(self, names[i], u_bind(vector_method, self, i, 0));
   }
+  u_set(self, "setAngle", u_get(self, "setAngleDeg"));
+  u_set(self, "rotate", u_get(self, "rotateDeg"));
+  u_set(self, "rotateAround", u_get(self, "rotateAroundDeg"));
   return self;
 }
 
@@ -123,6 +272,12 @@ enum {
   OVERLAPS,
   AREA,
   PERIMETER,
+  GET_POSITION,
+  GET_SIZE,
+  ASPECT,
+  MERGE,
+  FIT_INSIDE,
+  FIT_OUTSIDE,
   GET_X,
   GET_Y,
   GET_W,
@@ -162,6 +317,40 @@ static zx_value rect_method(zx_value binding, zx_value args) {
     return position(self, zp_sub(b, (ZpVec){w / 2, h / 2}));
   case GET_CENTER:
     return position(first, zp_add(a, (ZpVec){w / 2, h / 2}));
+  case GET_POSITION:
+    return position(first, a);
+  case GET_SIZE:
+    return position(first, (ZpVec){w, h});
+  case ASPECT:
+    return zxv_number(h == 0 ? NAN : w / h);
+  case MERGE: {
+    float right = b.x, top = b.y;
+    if (u_is_object(first) && zxv_is_number(u_get(first, "width"))) {
+      right += (float)u_num(first, "width");
+      top += (float)u_num(first, "height");
+    }
+    float x = fmin(a.x, b.x), y = fmin(a.y, b.y);
+    w = fmax(a.x + w, right) - x;
+    h = fmax(a.y + h, top) - y;
+    position(self, (ZpVec){x, y});
+    break;
+  }
+  case FIT_INSIDE:
+  case FIT_OUTSIDE: {
+    float rw = u_num(first, "width"), rh = u_num(first, "height");
+    float ratio = h == 0 ? NAN : w / h;
+    float target = rh == 0 ? NAN : rw / rh;
+    if (op == FIT_INSIDE ? ratio < target : ratio > target) {
+      w = rh * ratio;
+      h = rh;
+    } else {
+      w = rw;
+      h = rw / ratio;
+    }
+    position(self,
+             (ZpVec){(float)(b.x + rw / 2) - w / 2, (float)(b.y + rh / 2) - h / 2});
+    break;
+  }
   case CONTAINS:
     if (u_is_object(first) && zxv_is_number(u_get(first, "width"))) {
       return zxv_boolean(b.x > a.x && b.y > a.y &&
@@ -184,10 +373,12 @@ static zx_value rect_method(zx_value binding, zx_value args) {
 }
 
 static zx_value new_rectangle(zx_value context, zx_value args) {
-  const char *names[] = {
-      "set",       "setPosition", "setSize",   "setCenter", "getCenter", "contains",
-      "overlaps",  "area",        "perimeter", "getX",      "getY",      "getWidth",
-      "getHeight", "setX",        "setY",      "setWidth",  "setHeight"};
+  const char *names[] = {"set",       "setPosition", "setSize",    "setCenter",
+                         "getCenter", "contains",    "overlaps",   "area",
+                         "perimeter", "getPosition", "getSize",    "getAspectRatio",
+                         "merge",     "fitInside",   "fitOutside", "getX",
+                         "getY",      "getWidth",    "getHeight",  "setX",
+                         "setY",      "setWidth",    "setHeight"};
   zx_value self = zxv_object();
   for (int i = 0; i <= SET_H; ++i) {
     u_set(self, names[i], u_bind(rect_method, self, i, 0));

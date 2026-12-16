@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Extend portable vectors with length limiting, clamping, angle queries and
+  setters, pivot rotation, tolerance comparisons, direction predicates and
+  componentwise multiply-add. Extend rectangles with output-vector getters,
+  aspect ratio, point/rectangle merging and inside/outside fitting.
+
 - Use `ziran/gdx` for the module repository and package name.
 
 - Bind the Java interfaces `ApplicationListener`, `Screen`, `Sound` and `Music`.
