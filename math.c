@@ -1,0 +1,277 @@
+#include "value.h"
+#include <float.h>
+
+/* libGDX 1.14.2's public approximation and float-boundary contracts.
+ * Coefficients and lookup-index rules follow MathUtils.java (Apache-2.0). */
+#define GDX_PI 3.14159265358979323846f
+
+static int32_t gdx_to_int(double value) {
+  return isnan(value)             ? 0
+         : value >= 2147483647.0  ? 2147483647
+         : value <= -2147483648.0 ? (-2147483647 - 1)
+                                  : (int32_t)value;
+}
+
+static float gdx_sin(float value, int degrees, int cosine) {
+  float scale = degrees ? 16384.0f / 360.0f : 16384.0f / (2 * GDX_PI);
+  float angle = (value + (cosine ? (degrees ? 90.0f : GDX_PI / 2) : 0)) * scale;
+  int index = gdx_to_int(angle) & 16383;
+  if (index == 0 || index == 8192) {
+    return 0;
+  }
+  if (index == 4096) {
+    return 1;
+  }
+  if (index == 12288) {
+    return -1;
+  }
+  float radians = ((float)index + .5f) / 16384.0f * (2 * GDX_PI);
+  return (float)sin(radians);
+}
+
+static double gdx_atan(double value, int degrees, int finite) {
+  double n = fabs(value);
+  if (finite && n > DBL_MAX) {
+    n = DBL_MAX;
+  }
+  double c = (n - 1) / (n + 1), c2 = c * c, c3 = c * c2, c5 = c3 * c2, c7 = c5 * c2,
+         c9 = c7 * c2, c11 = c9 * c2;
+  double sign = isnan(value) ? NAN : value > 0 ? 1 : value < 0 ? -1 : value;
+  double result = degrees
+                      ? 45 + (57.2944766070562 * c - 19.05792099799635 * c3 +
+                              11.089223410359068 * c5 - 6.6711120475953765 * c7 +
+                              3.016813013351768 * c9 - .6715752908287405 * c11)
+                      : M_PI * .25 + (.99997726 * c - .33262347 * c3 + .19354346 * c5 -
+                                      .11643287 * c7 + .05265332 * c9 - .0117212 * c11);
+  return degrees  ? sign * result
+         : finite ? sign * (float)result
+                  : (float)(sign * result);
+}
+
+static float gdx_atan2(float y, float x, int degrees, int positive) {
+  float n = y / x;
+  if (isnan(n)) {
+    n = y == x ? 1 : -1;
+  } else if (isinf(n)) {
+    x = 0;
+  }
+  if (!degrees) {
+    if (x > 0) {
+      return (float)gdx_atan(n, 0, 0);
+    }
+    if (x < 0) {
+      return (float)gdx_atan(n, 0, 0) + (y >= 0 ? GDX_PI : -GDX_PI);
+    }
+    return y > 0 ? x + GDX_PI / 2 : y < 0 ? x - GDX_PI / 2 : x + y;
+  }
+  double angle = gdx_atan(n, 1, 0);
+  if (x > 0) {
+    return (float)(angle + (positive && y < 0 ? 360 : 0));
+  }
+  if (x < 0) {
+    return (float)(angle + (positive || y >= 0 ? 180 : -180));
+  }
+  return y > 0 ? x + 90 : y < 0 ? x + (positive ? 270 : -90) : x + y;
+}
+
+enum {
+  M_SIN,
+  M_COS,
+  M_SIN_DEG,
+  M_COS_DEG,
+  M_TAN,
+  M_TAN_DEG,
+  M_ATAN_UNCHECKED,
+  M_ATAN_UNCHECKED_DEG,
+  M_ATAN,
+  M_ATAN_DEG,
+  M_ATAN2,
+  M_ATAN2_DEG,
+  M_ATAN2_360,
+  M_ASIN,
+  M_ACOS,
+  M_ASIN_DEG,
+  M_ACOS_DEG,
+  M_NEXT_POWER,
+  M_POWER,
+  M_CLAMP,
+  M_LERP,
+  M_NORM,
+  M_MAP,
+  M_ANGLE,
+  M_ANGLE_DEG,
+  M_FLOOR,
+  M_FLOOR_POS,
+  M_CEIL,
+  M_CEIL_POS,
+  M_ROUND,
+  M_ROUND_POS,
+  M_ZERO,
+  M_EQUAL,
+  M_LOG,
+  M_LOG2
+};
+
+static zx_value math_method(zx_value context, zx_value args) {
+  int op = zxv_as_number(context);
+  double da = u_at_number(args, 0), db = u_at_number(args, 1),
+         dc = u_at_number(args, 2);
+  float a = da, b = db, c = dc, value = 0;
+  switch (op) {
+  case M_SIN:
+  case M_COS:
+  case M_SIN_DEG:
+  case M_COS_DEG:
+    value = gdx_sin(a, op >= M_SIN_DEG, op == M_COS || op == M_COS_DEG);
+    break;
+  case M_TAN:
+  case M_TAN_DEG: {
+    a = op == M_TAN ? a / GDX_PI : a * (1.0f / 180.0f);
+    a += .5f;
+    a -= (float)floor(a);
+    a -= .5f;
+    a *= GDX_PI;
+    float x2 = a * a, x4 = x2 * x2;
+    value = a * (.0010582010582010583f * x4 - .1111111111111111f * x2 + 1) /
+            (.015873015873015872f * x4 - .4444444444444444f * x2 + 1);
+    break;
+  }
+  case M_ATAN_UNCHECKED:
+    return zxv_number(gdx_atan(da, 0, 0));
+  case M_ATAN_UNCHECKED_DEG:
+    return zxv_number(gdx_atan(da, 1, 0));
+  case M_ATAN:
+  case M_ATAN_DEG:
+    value = (float)gdx_atan(a, op == M_ATAN_DEG, 1);
+    break;
+  case M_ATAN2:
+  case M_ATAN2_DEG:
+  case M_ATAN2_360:
+    value = gdx_atan2(a, b, op != M_ATAN2, op == M_ATAN2_360);
+    break;
+  case M_ASIN:
+  case M_ACOS:
+  case M_ASIN_DEG:
+  case M_ACOS_DEG: {
+    float a2 = a * a, a3 = a * a2;
+    if (op == M_ASIN || op == M_ACOS) {
+      float p = a >= 0 ? 1.5707288f - .2121144f * a + .0742610f * a2 - .0187293f * a3
+                       : 1.5707288f + .2121144f * a + .0742610f * a2 + .0187293f * a3;
+      float root = (float)sqrt(a >= 0 ? 1 - a : 1 + a);
+      value = op == M_ACOS ? (a >= 0 ? root * p : GDX_PI - root * p)
+                           : (a >= 0 ? GDX_PI / 2 - root * p : -GDX_PI / 2 + root * p);
+    } else if (op == M_ASIN_DEG) {
+      float p = a >= 0 ? 89.99613099964837f - 12.153259893949748f * a +
+                             4.2548418824210055f * a2 - 1.0731098432343729f * a3
+                       : 89.99613099964837f + 12.153259893949748f * a +
+                             4.2548418824210055f * a2 + 1.0731098432343729f * a3;
+      value = a >= 0 ? 90 - (float)sqrt(1 - a) * p : (float)sqrt(1 + a) * p - 90;
+    } else {
+      float p = a >= 0 ? 89.99613099964837f - 12.153259533621753f * a +
+                             4.254842010910525f * a2 - 1.0731098035209208f * a3
+                       : 89.99613099964837f + 12.153259533621753f * a +
+                             4.254842010910525f * a2 + 1.0731098035209208f * a3;
+      value = a >= 0 ? (float)sqrt(1 - a) * p : 180 - (float)sqrt(1 + a) * p;
+    }
+    break;
+  }
+  case M_NEXT_POWER: {
+    int32_t number = gdx_to_int(da);
+    if (number == 0) {
+      return zxv_number(1);
+    }
+    number = gdx_i32((uint32_t)number - 1);
+    number |= number >> 1;
+    number |= number >> 2;
+    number |= number >> 4;
+    number |= number >> 8;
+    number |= number >> 16;
+    return zxv_number(gdx_i32((uint32_t)number + 1));
+  }
+  case M_POWER: {
+    uint32_t v = (uint32_t)gdx_to_int(da);
+    return zxv_boolean(v != 0 && (v & (v - 1)) == 0);
+  }
+  case M_CLAMP:
+    return zxv_number(da < db ? db : da > dc ? dc : da);
+  case M_LERP:
+    value = a + (b - a) * c;
+    break;
+  case M_NORM:
+    value = (c - a) / (b - a);
+    break;
+  case M_MAP:
+    value = (float)u_at_number(args, 2) +
+            ((float)u_at_number(args, 4) - a) *
+                ((float)u_at_number(args, 3) - (float)u_at_number(args, 2)) / (b - a);
+    break;
+  case M_ANGLE:
+  case M_ANGLE_DEG: {
+    float full = op == M_ANGLE ? 2 * GDX_PI : 360, half = full / 2;
+    float delta = (float)fmod((float)fmod(b - a, full) + full + half, full) - half;
+    value = (float)fmod((float)fmod(a + delta * c, full) + full, full);
+    break;
+  }
+  case M_FLOOR:
+    return zxv_number(gdx_i32((uint32_t)gdx_to_int((double)a + 16384) - 16384));
+  case M_FLOOR_POS:
+    return zxv_number(gdx_to_int(a));
+  case M_CEIL:
+    return zxv_number(gdx_i32(16384 - (uint32_t)gdx_to_int(16384.0 - (double)a)));
+  case M_CEIL_POS:
+    return zxv_number(gdx_to_int((double)a + .9999999));
+  case M_ROUND:
+    return zxv_number(gdx_i32((uint32_t)gdx_to_int((double)a + 16384.5) - 16384));
+  case M_ROUND_POS:
+    return zxv_number(gdx_to_int((float)(a + .5f)));
+  case M_ZERO:
+    return zxv_boolean(fabs(a) <= (u_is_undefined(u_at(args, 1)) ? .000001f : b));
+  case M_EQUAL:
+    return zxv_boolean(fabs((float)(a - b)) <=
+                       (u_is_undefined(u_at(args, 2)) ? .000001f : c));
+  case M_LOG:
+    value = (float)(log(b) / log(a));
+    break;
+  case M_LOG2:
+    value = (float)(log(a) / log(2));
+    break;
+  }
+  return zxv_number(value);
+}
+
+static void zx_module_init(void) {
+  zxv_types("./math.types.d.ts");
+  zx_value value = zxv_object();
+  const char *names[] = {"sin",           "cos",
+                         "sinDeg",        "cosDeg",
+                         "tan",           "tanDeg",
+                         "atanUnchecked", "atanUncheckedDeg",
+                         "atan",          "atanDeg",
+                         "atan2",         "atan2Deg",
+                         "atan2Deg360",   "asin",
+                         "acos",          "asinDeg",
+                         "acosDeg",       "nextPowerOfTwo",
+                         "isPowerOfTwo",  "clamp",
+                         "lerp",          "norm",
+                         "map",           "lerpAngle",
+                         "lerpAngleDeg",  "floor",
+                         "floorPositive", "ceil",
+                         "ceilPositive",  "round",
+                         "roundPositive", "isZero",
+                         "isEqual",       "log",
+                         "log2"};
+  for (int i = 0; i <= M_LOG2; i++) {
+    u_set(value, names[i], zxv_bind(math_method, zxv_number(i)));
+  }
+  u_number(value, "nanoToSec", 1.0f / 1000000000.0f);
+  u_number(value, "FLOAT_ROUNDING_ERROR", .000001f);
+  u_number(value, "PI", GDX_PI);
+  u_number(value, "PI2", 2 * GDX_PI);
+  u_number(value, "HALF_PI", GDX_PI / 2);
+  u_number(value, "E", (float)M_E);
+  u_number(value, "radiansToDegrees", 180 / GDX_PI);
+  u_number(value, "radDeg", 180 / GDX_PI);
+  u_number(value, "degreesToRadians", GDX_PI / 180);
+  u_number(value, "degRad", GDX_PI / 180);
+  zxv_export("MathUtils", value, "MathUtils");
+}

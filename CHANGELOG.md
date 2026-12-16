@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Add portable `Vector3`, four primitive array classes, circles, ellipses,
+  integral grid points and deterministic `MathUtils` operations. Reuse shared
+  math, IEEE-754 byte conversion and the portable array storage/search/sort core.
+- Expose the numeric GL20/30/31/32 token contracts, including inherited tokens.
+  This entry implements enum values, with graphics entry points still unsupported.
+- Check Java and TypeScript against pinned libGDX core 1.14.2 on ZX, native,
+  portable C and Chromium; add six-frontend examples for each new entry.
+
 - Extend portable vectors with length limiting, clamping, angle queries and
   setters, pivot rotation, tolerance comparisons, direction predicates and
   componentwise multiply-add. Extend rectangles with output-vector getters,

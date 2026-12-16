@@ -1,0 +1,228 @@
+#include "../ui/components.h"
+#include "../math/ziran_vector3.h"
+
+static ZxMathVec3 v3_coords(zx_value value) {
+  return zx_vec3((float)u_num(value, "x"), (float)u_num(value, "y"),
+                 (float)u_num(value, "z"));
+}
+
+static ZxMathVec3 v3_args(zx_value args) {
+  zx_value first = u_at(args, 0);
+  if (zxv_is_array(first)) {
+    return zx_vec3((float)u_at_number(first, 0), (float)u_at_number(first, 1),
+                   (float)u_at_number(first, 2));
+  }
+  if (u_is_object(first)) {
+    return v3_coords(first);
+  }
+  return zx_vec3((float)u_at_number(args, 0), (float)u_at_number(args, 1),
+                 (float)u_at_number(args, 2));
+}
+
+static zx_value v3_store(zx_value self, ZxMathVec3 value) {
+  u_number(self, "x", (float)value.x);
+  u_number(self, "y", (float)value.y);
+  u_number(self, "z", (float)value.z);
+  return self;
+}
+
+enum {
+  V3_SET,
+  V3_COPY,
+  V3_ADD,
+  V3_SUB,
+  V3_SCALE,
+  V3_UNIT,
+  V3_LENGTH,
+  V3_SQUARED,
+  V3_DISTANCE,
+  V3_DISTANCE2,
+  V3_DOT,
+  V3_CROSS,
+  V3_ZERO,
+  V3_LERP,
+  V3_MUL_ADD,
+  V3_LIMIT,
+  V3_LIMIT2,
+  V3_CLAMP,
+  V3_SET_LENGTH,
+  V3_SET_LENGTH2,
+  V3_IS_UNIT,
+  V3_IS_ZERO,
+  V3_EPSILON,
+  V3_LINE,
+  V3_COLLINEAR,
+  V3_OPPOSITE_COLLINEAR,
+  V3_PERPENDICULAR,
+  V3_SAME,
+  V3_OPPOSITE
+};
+
+static zx_value v3_new_value(ZxMathVec3 value);
+
+static zx_value v3_method(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), first = u_at(args, 0);
+  int op = u_int(binding, 1);
+  ZxMathVec3 a = v3_coords(self), b = v3_args(args);
+  float length2 = (float)zx_vec3_dot(a, a);
+  switch (op) {
+  case V3_SET:
+    return v3_store(self, b);
+  case V3_COPY:
+    return v3_new_value(a);
+  case V3_ADD:
+  case V3_SUB:
+    if (zxv_is_number(first) && u_is_undefined(u_at(args, 1))) {
+      b.y = b.z = b.x;
+    }
+    return v3_store(self, op == V3_ADD ? zx_vec3_add(a, b) : zx_vec3_sub(a, b));
+  case V3_SCALE:
+    if (zxv_is_number(first) && u_is_undefined(u_at(args, 1))) {
+      return v3_store(self, zx_vec3_scale(a, b.x));
+    }
+    return v3_store(self, zx_vec3(a.x * b.x, a.y * b.y, a.z * b.z));
+  case V3_UNIT:
+    if (length2 == 0 || length2 == 1) {
+      return self;
+    }
+    return v3_store(self, zx_vec3_scale(a, (float)(1 / sqrt(length2))));
+  case V3_LENGTH:
+    return zxv_number((float)sqrt(length2));
+  case V3_SQUARED:
+    return zxv_number(length2);
+  case V3_DISTANCE:
+  case V3_DISTANCE2: {
+    ZxMathVec3 delta = zx_vec3_sub(a, b);
+    float squared = (float)zx_vec3_dot(delta, delta);
+    return zxv_number(op == V3_DISTANCE ? (float)sqrt(squared) : squared);
+  }
+  case V3_DOT:
+    return zxv_number((float)zx_vec3_dot(a, b));
+  case V3_CROSS:
+    return v3_store(self, zx_vec3_cross(a, b));
+  case V3_ZERO:
+    return v3_store(self, zx_vec3(0, 0, 0));
+  case V3_LERP: {
+    float t = u_at_number(args, 1);
+    return v3_store(self, zx_vec3_add(a, zx_vec3_scale(zx_vec3_sub(b, a), t)));
+  }
+  case V3_MUL_ADD: {
+    zx_value second = u_at(args, 1);
+    ZxMathVec3 increment;
+    if (u_is_object(second)) {
+      ZxMathVec3 c = v3_coords(second);
+      increment = zx_vec3(b.x * c.x, b.y * c.y, b.z * c.z);
+    } else {
+      increment = zx_vec3_scale(b, (float)u_at_number(args, 1));
+    }
+    return v3_store(self, zx_vec3_add(a, increment));
+  }
+  case V3_LIMIT:
+  case V3_LIMIT2:
+  case V3_CLAMP:
+  case V3_SET_LENGTH:
+  case V3_SET_LENGTH2: {
+    float wanted = b.x;
+    if (op == V3_LIMIT || op == V3_SET_LENGTH) {
+      wanted *= wanted;
+    }
+    if (op == V3_CLAMP) {
+      float min = b.x * b.x, max = b.y * b.y;
+      wanted = length2 > max ? max : length2 < min ? min : length2;
+    }
+    if (length2 == 0 || length2 == wanted ||
+        ((op == V3_LIMIT || op == V3_LIMIT2) && length2 <= wanted)) {
+      return self;
+    }
+    return v3_store(self, zx_vec3_scale(a, (float)sqrt(wanted / length2)));
+  }
+  case V3_IS_UNIT: {
+    float margin = u_is_undefined(first) ? 0.000000001f : b.x;
+    return zxv_boolean(fabs(length2 - 1) < margin);
+  }
+  case V3_IS_ZERO:
+    return zxv_boolean(u_is_undefined(first) ? a.x == 0 && a.y == 0 && a.z == 0
+                                             : length2 < b.x);
+  case V3_EPSILON: {
+    if (u_is_null(first)) {
+      return zxv_boolean(0);
+    }
+    int index = u_is_object(first) ? 1 : 3;
+    float epsilon =
+        u_is_undefined(u_at(args, index)) ? 0.000001f : (float)u_at_number(args, index);
+    return zxv_boolean(!(fabs(a.x - b.x) > epsilon || fabs(a.y - b.y) > epsilon ||
+                         fabs(a.z - b.z) > epsilon));
+  }
+  case V3_SAME:
+    return zxv_boolean(zx_vec3_dot(a, b) > 0);
+  case V3_OPPOSITE:
+    return zxv_boolean(zx_vec3_dot(a, b) < 0);
+  case V3_LINE:
+  case V3_COLLINEAR:
+  case V3_OPPOSITE_COLLINEAR:
+  case V3_PERPENDICULAR: {
+    float epsilon =
+        u_is_undefined(u_at(args, 1)) ? 0.000001f : (float)u_at_number(args, 1);
+    ZxMathVec3 cross = zx_vec3_cross(a, b);
+    float dot = (float)zx_vec3_dot(a, b);
+    int matches = op == V3_PERPENDICULAR ? fabs(dot) <= epsilon
+                                         : zx_vec3_dot(cross, cross) <= epsilon;
+    if (op == V3_COLLINEAR) {
+      matches = matches && dot > 0;
+    }
+    if (op == V3_OPPOSITE_COLLINEAR) {
+      matches = matches && dot < 0;
+    }
+    return zxv_boolean(matches);
+  }
+  }
+  return zxv_undefined();
+}
+
+static zx_value v3_new_value(ZxMathVec3 value) {
+  const char *names[] = {"set",
+                         "cpy",
+                         "add",
+                         "sub",
+                         "scl",
+                         "nor",
+                         "len",
+                         "len2",
+                         "dst",
+                         "dst2",
+                         "dot",
+                         "crs",
+                         "setZero",
+                         "lerp",
+                         "mulAdd",
+                         "limit",
+                         "limit2",
+                         "clamp",
+                         "setLength",
+                         "setLength2",
+                         "isUnit",
+                         "isZero",
+                         "epsilonEquals",
+                         "isOnLine",
+                         "isCollinear",
+                         "isCollinearOpposite",
+                         "isPerpendicular",
+                         "hasSameDirection",
+                         "hasOppositeDirection"};
+  zx_value self = v3_store(zxv_object(), value);
+  for (int i = 0; i <= V3_OPPOSITE; i++) {
+    u_set(self, names[i], u_bind(v3_method, self, i, 0));
+  }
+  return self;
+}
+
+static zx_value new_vector3(zx_value context, zx_value args) {
+  return v3_new_value(v3_args(args));
+}
+
+static void zx_module_init(void) {
+  zxv_types("./vector3.types.d.ts");
+  zxv_export(
+      "Vector3", zxv_bind(new_vector3, zxv_undefined()),
+      "{ new (x?: number | Vector3 | number[], y?: number, z?: number): Vector3 }");
+}

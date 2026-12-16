@@ -1,0 +1,476 @@
+#include "value.h"
+
+/* libGDX primitive-array state and coercions. Storage, slicing, searches,
+ * overlap-safe movement and sorting are owned by the portable ZX array core. */
+enum { A_INT, A_FLOAT, A_BYTE, A_SHORT };
+
+enum {
+  A_ADD,
+  A_GET,
+  A_SET,
+  A_INCR,
+  A_MUL,
+  A_INSERT,
+  A_SWAP,
+  A_CONTAINS,
+  A_INDEX,
+  A_LAST_INDEX,
+  A_REMOVE_VALUE,
+  A_REMOVE_INDEX,
+  A_POP,
+  A_PEEK,
+  A_FIRST,
+  A_NOT_EMPTY,
+  A_EMPTY,
+  A_CLEAR,
+  A_SHRINK,
+  A_ENSURE,
+  A_SIZE,
+  A_REVERSE,
+  A_TRUNCATE,
+  A_TO_ARRAY,
+  A_ADD_ALL,
+  A_REMOVE_RANGE,
+  A_INSERT_RANGE,
+  A_REPLACE_FIRST,
+  A_REPLACE_ALL,
+  A_REMOVE_ALL,
+  A_SORT,
+  A_EQUAL,
+  A_HASH
+};
+
+static void array_error(const char *name, const char *message) {
+  zx_value error = zxv_object();
+  u_set(error, "name", zxv_string(name));
+  u_set(error, "message", zxv_string(message));
+  zxv_throw(error);
+}
+
+static int array_arg_count(zx_value args) {
+  int count = zxv_length(args);
+  while (count > 0 && u_is_undefined(u_at(args, count - 1))) {
+    count--;
+  }
+  return count;
+}
+
+static zx_value array_number(int kind, double value) {
+  if (kind == A_FLOAT) {
+    return zxv_number((float)value);
+  }
+  double modulus = kind == A_BYTE ? 256 : kind == A_SHORT ? 65536 : 4294967296.0;
+  value = fmod(trunc(value), modulus);
+  if (value < 0) {
+    value += modulus;
+  }
+  if (value >= modulus / 2) {
+    value -= modulus;
+  }
+  return zxv_number(value);
+}
+
+static zx_value array_resize(zx_value self, int capacity) {
+  if (capacity < 0) {
+    array_error("NegativeArraySizeException", "negative capacity");
+  }
+  zx_value items = u_get(self, "items");
+  int size = u_num(self, "size");
+  zx_value out = zxv_method2(items, "slice", zxv_number(0),
+                             zxv_number(size < capacity ? size : capacity));
+  while (zxv_length(out) < capacity) {
+    zxv_method1(out, "push", zxv_number(0));
+  }
+  u_set(self, "items", out);
+  return out;
+}
+
+static zx_value array_reserve(zx_value self, int needed, float factor) {
+  zx_value items = u_get(self, "items");
+  if (needed <= zxv_length(items)) {
+    return items;
+  }
+  int capacity = (int)((int)u_num(self, "size") * factor);
+  if (capacity < needed) {
+    capacity = needed;
+  }
+  if (capacity < 8) {
+    capacity = 8;
+  }
+  return array_resize(self, capacity);
+}
+
+static void array_index(int index, int size, int insertion) {
+  if (index < 0) {
+    array_error("ArrayIndexOutOfBoundsException", "negative index");
+  }
+  if (index >= size + insertion) {
+    array_error("IndexOutOfBoundsException", "index out of bounds");
+  }
+}
+
+static zx_value array_remove(zx_value self, int index) {
+  int size = u_num(self, "size");
+  array_index(index, size, 0);
+  zx_value items = u_get(self, "items"), result = u_at(items, index);
+  if (zxv_truth(u_get(self, "ordered"))) {
+    zxv_method3(items, "copyWithin", zxv_number(index), zxv_number(index + 1),
+                zxv_number(size));
+  } else {
+    zxv_set(items, zxv_number(index), u_at(items, size - 1));
+  }
+  u_number(self, "size", size - 1);
+  return result;
+}
+
+static zx_value array_compare(zx_value context, zx_value args) {
+  double a = u_at_number(args, 0), b = u_at_number(args, 1);
+  if (isnan(a)) {
+    return zxv_number(isnan(b) ? 0 : 1);
+  }
+  if (isnan(b)) {
+    return zxv_number(-1);
+  }
+  if (a == b) {
+    return zxv_number(a == 0 ? signbit(b) - signbit(a) : 0);
+  }
+  return zxv_number(a < b ? -1 : 1);
+}
+
+static zx_value primitive_method(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), items = u_get(self, "items");
+  int op = u_int(binding, 1), kind = u_int(binding, 2);
+  int size = u_num(self, "size"), index = u_at_number(args, 0);
+  zx_value first = u_at(args, 0), second = u_at(args, 1);
+  switch (op) {
+  case A_HASH: {
+    if (!zxv_truth(u_get(self, "ordered"))) {
+      return u_get(self, "__gdxHash");
+    }
+    uint32_t hash = 1;
+    for (int i = 0; i < size; i++) {
+      hash = hash * 31 + (kind == A_FLOAT ? gdx_float_bits(u_at_number(items, i))
+                                          : (uint32_t)gdx_i32(u_at_number(items, i)));
+    }
+    return zxv_number(gdx_i32(hash));
+  }
+  case A_EQUAL: {
+    if (zxv_equal(self, first)) {
+      return zxv_boolean(1);
+    }
+    if (!u_is_object(first) || u_is_undefined(u_get(first, "__gdxArrayKind")) ||
+        u_num(first, "__gdxArrayKind") != kind || !zxv_truth(u_get(self, "ordered")) ||
+        !zxv_truth(u_get(first, "ordered")) || u_num(first, "size") != size) {
+      return zxv_boolean(0);
+    }
+    zx_value other = u_get(first, "items");
+    int epsilon = kind == A_FLOAT && !u_is_undefined(second);
+    for (int i = 0; i < size; i++) {
+      double a = u_at_number(items, i), b = u_at_number(other, i);
+      if (epsilon ? fabs((float)a - (float)b) > (float)u_at_number(args, 1) : a != b) {
+        return zxv_boolean(0);
+      }
+    }
+    return zxv_boolean(1);
+  }
+  case A_SORT: {
+    zx_value active = zxv_method2(items, "slice", zxv_number(0), zxv_number(size));
+    zxv_method1(active, "sort", zxv_bind(array_compare, zxv_undefined()));
+    for (int i = 0; i < size; i++) {
+      zxv_set(items, zxv_number(i), u_at(active, i));
+    }
+    break;
+  }
+  case A_REMOVE_ALL: {
+    int count = u_num(first, "size"), before = size;
+    zx_value source = u_get(first, "items");
+    for (int i = 0; i < count; i++) {
+      if (i >= (int)u_num(first, "size")) {
+        array_error("IndexOutOfBoundsException", "index out of bounds");
+      }
+      double value = u_at_number(source, i);
+      for (int j = 0; j < size; j++) {
+        if (value == u_at_number(items, j)) {
+          array_remove(self, j);
+          size--;
+          break;
+        }
+      }
+    }
+    return zxv_boolean(size != before);
+  }
+  case A_ADD: {
+    int count = array_arg_count(args);
+    items = array_reserve(self, size + count, count == 4 ? 1.8f : 1.75f);
+    for (int i = 0; i < count; i++) {
+      zxv_set(items, zxv_number(size + i), array_number(kind, u_at_number(args, i)));
+    }
+    u_number(self, "size", size + count);
+    break;
+  }
+  case A_GET:
+    array_index(index, size, 0);
+    return u_at(items, index);
+  case A_SET:
+    array_index(index, size, 0);
+    zxv_set(items, zxv_number(index), array_number(kind, u_at_number(args, 1)));
+    break;
+  case A_INCR:
+  case A_MUL: {
+    int begin = 0, end = size;
+    double value = u_at_number(args, 0);
+    if (array_arg_count(args) > 1) {
+      array_index(index, size, 0);
+      begin = index;
+      end = index + 1;
+      value = u_at_number(args, 1);
+    }
+    if (kind == A_FLOAT) {
+      value = (float)value;
+    }
+    for (int i = begin; i < end; i++) {
+      double old = u_at_number(items, i);
+      double result;
+      if (kind == A_FLOAT) {
+        result = op == A_INCR ? old + value : old * value;
+      } else {
+        uint32_t left = (uint32_t)(int32_t)old, right = (uint32_t)(int32_t)value;
+        result = op == A_INCR ? left + right : left * right;
+      }
+      zxv_set(items, zxv_number(i), array_number(kind, result));
+    }
+    break;
+  }
+  case A_INSERT:
+    array_index(index, size, 1);
+    items = array_reserve(self, size + 1, 1.75f);
+    if (zxv_truth(u_get(self, "ordered"))) {
+      zxv_method3(items, "copyWithin", zxv_number(index + 1), zxv_number(index),
+                  zxv_number(size));
+    } else {
+      zxv_set(items, zxv_number(size), u_at(items, index));
+    }
+    zxv_set(items, zxv_number(index), array_number(kind, u_at_number(args, 1)));
+    u_number(self, "size", size + 1);
+    break;
+  case A_SWAP: {
+    int other = u_at_number(args, 1);
+    array_index(index, size, 0);
+    array_index(other, size, 0);
+    zx_value value = u_at(items, index);
+    zxv_set(items, zxv_number(index), u_at(items, other));
+    zxv_set(items, zxv_number(other), value);
+    break;
+  }
+  case A_CONTAINS:
+  case A_INDEX:
+  case A_LAST_INDEX:
+  case A_REMOVE_VALUE:
+  case A_REPLACE_FIRST:
+  case A_REPLACE_ALL: {
+    zx_value active = zxv_method2(items, "slice", zxv_number(0), zxv_number(size));
+    zx_value value = array_number(kind, u_at_number(args, 0));
+    int found =
+        zxv_as_number(op == A_LAST_INDEX ? zxv_method1(active, "lastIndexOf", value)
+                                         : zxv_method1(active, "indexOf", value));
+    if (op == A_CONTAINS) {
+      return zxv_boolean(found >= 0);
+    }
+    if (op == A_INDEX || op == A_LAST_INDEX) {
+      return zxv_number(found);
+    }
+    if (op == A_REMOVE_VALUE) {
+      if (found >= 0) {
+        array_remove(self, found);
+      }
+      return zxv_boolean(found >= 0);
+    }
+    int count = 0;
+    for (int i = 0; i < size; i++) {
+      if (zxv_equal(u_at(items, i), value)) {
+        zxv_set(items, zxv_number(i), array_number(kind, u_at_number(args, 1)));
+        count++;
+        if (op == A_REPLACE_FIRST) {
+          break;
+        }
+      }
+    }
+    return op == A_REPLACE_FIRST ? zxv_boolean(count > 0) : zxv_number(count);
+  }
+  case A_REMOVE_INDEX:
+    return array_remove(self, index);
+  case A_POP:
+    u_number(self, "size", size - 1);
+    if (size <= 0) {
+      array_error("ArrayIndexOutOfBoundsException", "empty array");
+    }
+    u_number(self, "size", size - 1);
+    return u_at(items, size - 1);
+  case A_PEEK:
+    if (size <= 0) {
+      array_error("ArrayIndexOutOfBoundsException", "empty array");
+    }
+    return u_at(items, size - 1);
+  case A_FIRST:
+    if (size <= 0) {
+      array_error("IllegalStateException", "Array is empty.");
+    }
+    return u_at(items, 0);
+  case A_NOT_EMPTY:
+    return zxv_boolean(size > 0);
+  case A_EMPTY:
+    return zxv_boolean(size == 0);
+  case A_CLEAR:
+    u_number(self, "size", 0);
+    break;
+  case A_SHRINK:
+    return size == zxv_length(items) ? items : array_resize(self, size);
+  case A_ENSURE:
+    if (index < 0) {
+      array_error("IllegalArgumentException", "negative additional capacity");
+    }
+    return array_reserve(self, size + index, 1.75f);
+  case A_SIZE:
+    if (index < 0) {
+      array_error("IllegalArgumentException", "negative size");
+    }
+    if (index > zxv_length(items)) {
+      array_resize(self, index < 8 ? 8 : index);
+    }
+    u_number(self, "size", index);
+    return u_get(self, "items");
+  case A_REVERSE: {
+    zx_value active = zxv_method2(items, "slice", zxv_number(0), zxv_number(size));
+    zxv_method0(active, "reverse");
+    for (int i = 0; i < size; i++) {
+      zxv_set(items, zxv_number(i), u_at(active, i));
+    }
+    break;
+  }
+  case A_TRUNCATE:
+    if (index < 0) {
+      array_error("IllegalArgumentException", "negative size");
+    }
+    if (size > index) {
+      u_number(self, "size", index);
+    }
+    break;
+  case A_TO_ARRAY:
+    return zxv_method2(items, "slice", zxv_number(0), zxv_number(size));
+  case A_ADD_ALL: {
+    zx_value source = zxv_is_array(first) ? first : u_get(first, "items");
+    int available = zxv_is_array(first) ? zxv_length(first) : u_num(first, "size");
+    int offset = array_arg_count(args) > 1 ? u_at_number(args, 1) : 0;
+    int count = array_arg_count(args) > 1 ? u_at_number(args, 2) : available;
+    if (offset < 0 || count < 0 || offset + count > available) {
+      array_error("IllegalArgumentException", "invalid source range");
+    }
+    items = array_reserve(self, size + count, 1.75f);
+    for (int i = 0; i < count; i++) {
+      zxv_set(items, zxv_number(size + i),
+              array_number(kind, u_at_number(source, offset + i)));
+    }
+    u_number(self, "size", size + count);
+    break;
+  }
+  case A_REMOVE_RANGE: {
+    int end = u_at_number(args, 1);
+    array_index(index, size, 0);
+    array_index(end, size, 0);
+    if (index > end) {
+      array_error("IndexOutOfBoundsException", "reversed range");
+    }
+    int count = end - index + 1;
+    int start = zxv_truth(u_get(self, "ordered"))
+                    ? end + 1
+                    : (size - count > end + 1 ? size - count : end + 1);
+    zxv_method3(items, "copyWithin", zxv_number(index), zxv_number(start),
+                zxv_number(size));
+    u_number(self, "size", size - count);
+    break;
+  }
+  case A_INSERT_RANGE: {
+    int count = u_at_number(args, 1);
+    array_index(index, size, 1);
+    if (count < 0) {
+      array_error("ArrayIndexOutOfBoundsException", "negative count");
+    }
+    items = array_reserve(self, size + count, 1.75f);
+    zxv_method3(items, "copyWithin", zxv_number(index + count), zxv_number(index),
+                zxv_number(size));
+    u_number(self, "size", size + count);
+    break;
+  }
+  }
+  return zxv_undefined();
+}
+
+static zx_value new_primitive_array(zx_value context, zx_value args) {
+  const char *names[] = {
+      "add",         "get",         "set",          "incr",       "mul",
+      "insert",      "swap",        "contains",     "indexOf",    "lastIndexOf",
+      "removeValue", "removeIndex", "pop",          "peek",       "first",
+      "notEmpty",    "isEmpty",     "clear",        "shrink",     "ensureCapacity",
+      "setSize",     "reverse",     "truncate",     "toArray",    "addAll",
+      "removeRange", "insertRange", "replaceFirst", "replaceAll", "removeAll",
+      "sort",        "equals",      "hashCode"};
+  int kind = zxv_as_number(context), capacity = 16, size = 0, ordered = 1;
+  zx_value first = u_at(args, 0), source = zxv_undefined();
+  if (zxv_is_array(first)) {
+    source = first;
+    size = capacity = zxv_length(first);
+  } else if (u_is_object(first)) {
+    source = u_get(first, "items");
+    size = capacity = u_num(first, "size");
+    ordered = zxv_truth(u_get(first, "ordered"));
+  } else if (array_arg_count(args) > 1 && zxv_is_array(u_at(args, 1))) {
+    ordered = zxv_truth(first);
+    zx_value input = u_at(args, 1);
+    int offset = u_at_number(args, 2), count = u_at_number(args, 3);
+    if (offset < 0 || count < 0 || offset + count > zxv_length(input)) {
+      array_error("ArrayIndexOutOfBoundsException", "invalid source range");
+    }
+    source =
+        zxv_method2(input, "slice", zxv_number(offset), zxv_number(offset + count));
+    size = capacity = count;
+  } else if (array_arg_count(args) > 1) {
+    ordered = zxv_truth(first);
+    capacity = u_at_number(args, 1);
+  } else if (array_arg_count(args)) {
+    capacity = u_at_number(args, 0);
+  }
+  static int next_hash = 0;
+  zx_value self = zxv_object();
+  u_number(self, "__gdxArrayKind", kind);
+  u_number(self, "__gdxHash", ++next_hash);
+  u_set(self, "items", zxv_array());
+  u_number(self, "size", 0);
+  u_set(self, "ordered", zxv_boolean(ordered));
+  zx_value items = array_resize(self, capacity);
+  for (int i = 0; i < size; i++) {
+    zxv_set(items, zxv_number(i), array_number(kind, u_at_number(source, i)));
+  }
+  u_number(self, "size", size);
+  for (int i = 0; i <= A_HASH; i++) {
+    u_set(self, names[i], u_bind(primitive_method, self, i, kind));
+  }
+  return self;
+}
+
+static zx_value array_with(zx_value context, zx_value args) {
+  return new_primitive_array(context, zxv_list(u_at(args, 0)));
+}
+
+static zx_value array_constructor(int kind) {
+  zx_value result = zxv_bind(new_primitive_array, zxv_number(kind));
+  u_set(result, "with", zxv_bind(array_with, zxv_number(kind)));
+  return result;
+}
+
+static void zx_module_init(void) {
+  zxv_types("./arrays.types.d.ts");
+  zxv_export("IntArray", array_constructor(A_INT), "PrimitiveArrayConstructor");
+  zxv_export("FloatArray", array_constructor(A_FLOAT), "PrimitiveArrayConstructor");
+  zxv_export("ByteArray", array_constructor(A_BYTE), "PrimitiveArrayConstructor");
+  zxv_export("ShortArray", array_constructor(A_SHORT), "PrimitiveArrayConstructor");
+}

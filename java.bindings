@@ -1,5 +1,10 @@
 com.badlogic.gdx.math.Vector2 gdx.c
+com.badlogic.gdx.math.Vector3 vector3.c
 com.badlogic.gdx.math.Rectangle gdx.c
+com.badlogic.gdx.utils.IntArray arrays.c
+com.badlogic.gdx.utils.FloatArray arrays.c
+com.badlogic.gdx.utils.ByteArray arrays.c
+com.badlogic.gdx.utils.ShortArray arrays.c
 com.badlogic.gdx.Gdx game.c
 com.badlogic.gdx.Game game.c
 com.badlogic.gdx.utils.viewport.FitViewport game.c
@@ -9,3 +14,12 @@ com.badlogic.gdx.ApplicationListener game.types.d.ts
 com.badlogic.gdx.Screen game.types.d.ts
 com.badlogic.gdx.audio.Sound audio.types.d.ts
 com.badlogic.gdx.audio.Music audio.types.d.ts
+com.badlogic.gdx.graphics.GL20 gl.c
+com.badlogic.gdx.graphics.GL30 gl.c
+com.badlogic.gdx.graphics.GL31 gl.c
+com.badlogic.gdx.graphics.GL32 gl.c
+com.badlogic.gdx.math.Circle geometry.c
+com.badlogic.gdx.math.Ellipse geometry.c
+com.badlogic.gdx.math.GridPoint2 geometry.c
+com.badlogic.gdx.math.GridPoint3 geometry.c
+com.badlogic.gdx.math.MathUtils math.c

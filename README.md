@@ -49,3 +49,20 @@ through the existing audio provider. Set looping on music before playback.
 Use `dispose()` to stop all voices owned by either resource. See `audio.d.ts`
 for voice controls and the [SDK guide](https://git.waozi.xyz/ziran/ziran/src/branch/master/docs/libgdx.md)
 for the supported subset and host requirements.
+
+
+Additional portable entries expose `Vector3` (`vector3.c`), `IntArray`,
+`FloatArray`, `ByteArray` and `ShortArray` (`arrays.c`), circle/ellipse/grid
+geometry (`geometry.c`) and deterministic libGDX `MathUtils` (`math.c`).
+Generated declarations list the supported operations. Array adapters preserve
+backing storage, capacity, mutating state, primitive narrowing and ordering;
+storage, slicing, sorting and overlap-safe moves use the shared portable core.
+
+`gl.c` exports numeric GL20, GL30, GL31 and GL32 tokens, including inheritance.
+It performs no graphics calls and does not implement GL rendering. Those
+function signatures remain untested in the fixed compatibility inventory.
+
+The SDK's `tests/coverage/libgdx/RESEARCH.md` records source versions and reuse.
+Token contracts and MathUtils approximation rules follow libGDX core 1.14.2,
+Copyright 2011 the libGDX authors, Apache-2.0; see `LIBGDX-LICENSE`. Adapter
+code is BSD-3-Clause except where this upstream attribution applies.

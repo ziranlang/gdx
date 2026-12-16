@@ -4,14 +4,47 @@
   "license": "BSD-3-Clause",
   "description": "Portable libGDX API bindings for ZX programs.",
   "entries": {
-    "gdx": { "source": "gdx.c", "kind": "library" },
-    "audio": { "source": "audio.c", "kind": "library" },
-    "game": { "source": "game.c", "kind": "library" }
+    "vector3": {
+      "source": "vector3.c",
+      "kind": "library"
+    },
+    "arrays": {
+      "source": "arrays.c",
+      "kind": "library"
+    },
+    "gdx": {
+      "source": "gdx.c",
+      "kind": "library"
+    },
+    "audio": {
+      "source": "audio.c",
+      "kind": "library"
+    },
+    "game": {
+      "source": "game.c",
+      "kind": "library"
+    },
+    "gl": {
+      "source": "gl.c",
+      "kind": "library"
+    },
+    "geometry": {
+      "source": "geometry.c",
+      "kind": "library"
+    },
+    "math": {
+      "source": "math.c",
+      "kind": "library"
+    }
   },
   "dependencies": {
     "ziran/audio": "35b26e6bb842db0f6f7ed3494a9e1ffd7837823f",
-    "ziran/math": "ee91e0f4dd208b20dad8b264651d2873e937c5dc",
-    "ziran/ui": "0773b77e0b0bfa384facb859c97c23146499030e"
+    "ziran/math": "6f61ff1aa1e54b22f4adefb949b83ec6c343a2f8",
+    "ziran/ui": "0773b77e0b0bfa384facb859c97c23146499030e",
+    "ziran/bytes": "dc01e6cc8c3a9432ac8c7681643b097240e977b7"
   },
-  "assets": ["LICENSE"]
+  "assets": [
+    "LICENSE",
+    "LIBGDX-LICENSE"
+  ]
 }
