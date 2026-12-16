@@ -66,3 +66,26 @@ The SDK's `tests/coverage/libgdx/RESEARCH.md` records source versions and reuse.
 Token contracts and MathUtils approximation rules follow libGDX core 1.14.2,
 Copyright 2011 the libGDX authors, Apache-2.0; see `LIBGDX-LICENSE`. Adapter
 code is BSD-3-Clause except where this upstream attribution applies.
+
+`collections.c` adapts six libGDX maps and the generic `Array`. Core portable
+maps and arrays own storage, copying, iteration and sorting. The adapter owns
+libGDX equality, primitive conversion, iterator invalidation and return values.
+Capacity/hash-table internals, randomized operations and class-token constructors
+are outside the declared subset.
+
+`arrays.c` also supplies `BooleanArray` and UTF-16 `CharArray`, including text
+ranges, appending, searching and backing-storage ownership. Exact long and
+numeric-to-text append overloads remain unsupported.
+
+`color.c` provides mutable float RGBA colors, copying, interpolation, arithmetic,
+hex strings and packed pixel conversion through shared math and IEEE-754 bytes.
+HSV conversion remains unsupported. `contracts.c` exposes public tokens, enum
+identity/lookup, key names, alignment flags and version comparison. Numeric GL
+constants continue to be provided separately by `gl.c`.
+
+`records.c` supplies headless model data, glyph fields, network configuration
+records, style copying and vertex attribute metadata. These records allocate no
+GPU resources and implement no Scene2D widget or glyph drawing. Font loading,
+model rendering and live sockets require their respective host capabilities.
+The SDK reference suite compares observable field mutation and deep-copy versus
+shared-reference ownership against libGDX, rather than crediting export presence.

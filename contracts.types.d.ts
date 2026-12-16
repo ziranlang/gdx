@@ -1,0 +1,1018 @@
+export interface EnumValue {
+  name(): string;
+  ordinal(): number;
+  equals(other: unknown): boolean;
+  compareTo(other: EnumValue): number;
+  toString(): string;
+}
+
+export interface Application {
+  readonly LOG_NONE: number;
+  readonly LOG_DEBUG: number;
+  readonly LOG_INFO: number;
+  readonly LOG_ERROR: number;
+}
+
+export interface Buttons {
+  readonly LEFT: number;
+  readonly RIGHT: number;
+  readonly MIDDLE: number;
+  readonly BACK: number;
+  readonly FORWARD: number;
+}
+
+export interface Keys {
+  readonly ANY_KEY: number;
+  readonly NUM_0: number;
+  readonly NUM_1: number;
+  readonly NUM_2: number;
+  readonly NUM_3: number;
+  readonly NUM_4: number;
+  readonly NUM_5: number;
+  readonly NUM_6: number;
+  readonly NUM_7: number;
+  readonly NUM_8: number;
+  readonly NUM_9: number;
+  readonly A: number;
+  readonly ALT_LEFT: number;
+  readonly ALT_RIGHT: number;
+  readonly APOSTROPHE: number;
+  readonly AT: number;
+  readonly B: number;
+  readonly BACK: number;
+  readonly BACKSLASH: number;
+  readonly C: number;
+  readonly CALL: number;
+  readonly CAMERA: number;
+  readonly CAPS_LOCK: number;
+  readonly CLEAR: number;
+  readonly COMMA: number;
+  readonly D: number;
+  readonly DEL: number;
+  readonly BACKSPACE: number;
+  readonly FORWARD_DEL: number;
+  readonly DPAD_CENTER: number;
+  readonly DPAD_DOWN: number;
+  readonly DPAD_LEFT: number;
+  readonly DPAD_RIGHT: number;
+  readonly DPAD_UP: number;
+  readonly CENTER: number;
+  readonly DOWN: number;
+  readonly LEFT: number;
+  readonly RIGHT: number;
+  readonly UP: number;
+  readonly E: number;
+  readonly ENDCALL: number;
+  readonly ENTER: number;
+  readonly ENVELOPE: number;
+  readonly EQUALS: number;
+  readonly EXPLORER: number;
+  readonly F: number;
+  readonly FOCUS: number;
+  readonly G: number;
+  readonly GRAVE: number;
+  readonly H: number;
+  readonly HEADSETHOOK: number;
+  readonly HOME: number;
+  readonly I: number;
+  readonly J: number;
+  readonly K: number;
+  readonly L: number;
+  readonly LEFT_BRACKET: number;
+  readonly M: number;
+  readonly MEDIA_FAST_FORWARD: number;
+  readonly MEDIA_NEXT: number;
+  readonly MEDIA_PLAY_PAUSE: number;
+  readonly MEDIA_PREVIOUS: number;
+  readonly MEDIA_REWIND: number;
+  readonly MEDIA_STOP: number;
+  readonly MENU: number;
+  readonly MINUS: number;
+  readonly MUTE: number;
+  readonly N: number;
+  readonly NOTIFICATION: number;
+  readonly NUM: number;
+  readonly O: number;
+  readonly P: number;
+  readonly PAUSE: number;
+  readonly PERIOD: number;
+  readonly PLUS: number;
+  readonly POUND: number;
+  readonly POWER: number;
+  readonly PRINT_SCREEN: number;
+  readonly Q: number;
+  readonly R: number;
+  readonly RIGHT_BRACKET: number;
+  readonly S: number;
+  readonly SCROLL_LOCK: number;
+  readonly SEARCH: number;
+  readonly SEMICOLON: number;
+  readonly SHIFT_LEFT: number;
+  readonly SHIFT_RIGHT: number;
+  readonly SLASH: number;
+  readonly SOFT_LEFT: number;
+  readonly SOFT_RIGHT: number;
+  readonly SPACE: number;
+  readonly STAR: number;
+  readonly SYM: number;
+  readonly T: number;
+  readonly TAB: number;
+  readonly U: number;
+  readonly UNKNOWN: number;
+  readonly V: number;
+  readonly VOLUME_DOWN: number;
+  readonly VOLUME_UP: number;
+  readonly W: number;
+  readonly X: number;
+  readonly Y: number;
+  readonly Z: number;
+  readonly META_ALT_LEFT_ON: number;
+  readonly META_ALT_ON: number;
+  readonly META_ALT_RIGHT_ON: number;
+  readonly META_SHIFT_LEFT_ON: number;
+  readonly META_SHIFT_ON: number;
+  readonly META_SHIFT_RIGHT_ON: number;
+  readonly META_SYM_ON: number;
+  readonly CONTROL_LEFT: number;
+  readonly CONTROL_RIGHT: number;
+  readonly ESCAPE: number;
+  readonly END: number;
+  readonly INSERT: number;
+  readonly PAGE_UP: number;
+  readonly PAGE_DOWN: number;
+  readonly PICTSYMBOLS: number;
+  readonly SWITCH_CHARSET: number;
+  readonly BUTTON_CIRCLE: number;
+  readonly BUTTON_A: number;
+  readonly BUTTON_B: number;
+  readonly BUTTON_C: number;
+  readonly BUTTON_X: number;
+  readonly BUTTON_Y: number;
+  readonly BUTTON_Z: number;
+  readonly BUTTON_L1: number;
+  readonly BUTTON_R1: number;
+  readonly BUTTON_L2: number;
+  readonly BUTTON_R2: number;
+  readonly BUTTON_THUMBL: number;
+  readonly BUTTON_THUMBR: number;
+  readonly BUTTON_START: number;
+  readonly BUTTON_SELECT: number;
+  readonly BUTTON_MODE: number;
+  readonly NUMPAD_0: number;
+  readonly NUMPAD_1: number;
+  readonly NUMPAD_2: number;
+  readonly NUMPAD_3: number;
+  readonly NUMPAD_4: number;
+  readonly NUMPAD_5: number;
+  readonly NUMPAD_6: number;
+  readonly NUMPAD_7: number;
+  readonly NUMPAD_8: number;
+  readonly NUMPAD_9: number;
+  readonly NUMPAD_DIVIDE: number;
+  readonly NUMPAD_MULTIPLY: number;
+  readonly NUMPAD_SUBTRACT: number;
+  readonly NUMPAD_ADD: number;
+  readonly NUMPAD_DOT: number;
+  readonly NUMPAD_COMMA: number;
+  readonly NUMPAD_ENTER: number;
+  readonly NUMPAD_EQUALS: number;
+  readonly NUMPAD_LEFT_PAREN: number;
+  readonly NUMPAD_RIGHT_PAREN: number;
+  readonly NUM_LOCK: number;
+  readonly WORLD_1: number;
+  readonly WORLD_2: number;
+  readonly COLON: number;
+  readonly F1: number;
+  readonly F2: number;
+  readonly F3: number;
+  readonly F4: number;
+  readonly F5: number;
+  readonly F6: number;
+  readonly F7: number;
+  readonly F8: number;
+  readonly F9: number;
+  readonly F10: number;
+  readonly F11: number;
+  readonly F12: number;
+  readonly F13: number;
+  readonly F14: number;
+  readonly F15: number;
+  readonly F16: number;
+  readonly F17: number;
+  readonly F18: number;
+  readonly F19: number;
+  readonly F20: number;
+  readonly F21: number;
+  readonly F22: number;
+  readonly F23: number;
+  readonly F24: number;
+  readonly MAX_KEYCODE: number;
+  toString(keycode: number): string | null;
+  valueOf(keyname: string | null): number;
+}
+
+export interface HttpMethods {
+  readonly HEAD: string;
+  readonly GET: string;
+  readonly POST: string;
+  readonly PUT: string;
+  readonly PATCH: string;
+  readonly DELETE: string;
+}
+
+export interface Version {
+  readonly VERSION: string;
+  readonly MAJOR: number;
+  readonly MINOR: number;
+  readonly REVISION: number;
+  isHigher(major: number, minor: number, revision: number): boolean;
+  isHigherEqual(major: number, minor: number, revision: number): boolean;
+  isLower(major: number, minor: number, revision: number): boolean;
+  isLowerEqual(major: number, minor: number, revision: number): boolean;
+}
+
+export interface Usage {
+  readonly Position: number;
+  readonly ColorUnpacked: number;
+  readonly ColorPacked: number;
+  readonly Normal: number;
+  readonly TextureCoordinates: number;
+  readonly Generic: number;
+  readonly BoneWeight: number;
+  readonly Tangent: number;
+  readonly BiNormal: number;
+}
+
+export interface Batch {
+  readonly X1: number;
+  readonly Y1: number;
+  readonly C1: number;
+  readonly U1: number;
+  readonly V1: number;
+  readonly X2: number;
+  readonly Y2: number;
+  readonly C2: number;
+  readonly U2: number;
+  readonly V2: number;
+  readonly X3: number;
+  readonly Y3: number;
+  readonly C3: number;
+  readonly U3: number;
+  readonly V3: number;
+  readonly X4: number;
+  readonly Y4: number;
+  readonly C4: number;
+  readonly U4: number;
+  readonly V4: number;
+}
+
+export interface Gdx2DPixmap {
+  readonly GDX2D_FORMAT_ALPHA: number;
+  readonly GDX2D_FORMAT_LUMINANCE_ALPHA: number;
+  readonly GDX2D_FORMAT_RGB888: number;
+  readonly GDX2D_FORMAT_RGBA8888: number;
+  readonly GDX2D_FORMAT_RGB565: number;
+  readonly GDX2D_FORMAT_RGBA4444: number;
+  readonly GDX2D_SCALE_NEAREST: number;
+  readonly GDX2D_SCALE_LINEAR: number;
+  readonly GDX2D_BLEND_NONE: number;
+  readonly GDX2D_BLEND_SRC_OVER: number;
+}
+
+export interface NinePatch {
+  readonly TOP_LEFT: number;
+  readonly TOP_CENTER: number;
+  readonly TOP_RIGHT: number;
+  readonly MIDDLE_LEFT: number;
+  readonly MIDDLE_CENTER: number;
+  readonly MIDDLE_RIGHT: number;
+  readonly BOTTOM_LEFT: number;
+  readonly BOTTOM_CENTER: number;
+  readonly BOTTOM_RIGHT: number;
+}
+
+export interface Decal {
+  readonly SIZE: number;
+  readonly X1: number;
+  readonly Y1: number;
+  readonly Z1: number;
+  readonly C1: number;
+  readonly U1: number;
+  readonly V1: number;
+  readonly X2: number;
+  readonly Y2: number;
+  readonly Z2: number;
+  readonly C2: number;
+  readonly U2: number;
+  readonly V2: number;
+  readonly X3: number;
+  readonly Y3: number;
+  readonly Z3: number;
+  readonly C3: number;
+  readonly U3: number;
+  readonly V3: number;
+  readonly X4: number;
+  readonly Y4: number;
+  readonly Z4: number;
+  readonly C4: number;
+  readonly U4: number;
+  readonly V4: number;
+}
+
+export interface DecalMaterial {
+  readonly NO_BLEND: number;
+}
+
+export interface G3dModelLoader {
+  readonly VERSION_HI: number;
+  readonly VERSION_LO: number;
+}
+
+export interface ParticleChannels {
+  readonly CurrentLifeOffset: number;
+  readonly TotalLifeOffset: number;
+  readonly LifePercentOffset: number;
+  readonly RedOffset: number;
+  readonly GreenOffset: number;
+  readonly BlueOffset: number;
+  readonly AlphaOffset: number;
+  readonly InterpolationStartOffset: number;
+  readonly InterpolationDiffOffset: number;
+  readonly VelocityStrengthStartOffset: number;
+  readonly VelocityStrengthDiffOffset: number;
+  readonly VelocityThetaStartOffset: number;
+  readonly VelocityThetaDiffOffset: number;
+  readonly VelocityPhiStartOffset: number;
+  readonly VelocityPhiDiffOffset: number;
+  readonly XOffset: number;
+  readonly YOffset: number;
+  readonly ZOffset: number;
+  readonly WOffset: number;
+  readonly UOffset: number;
+  readonly VOffset: number;
+  readonly U2Offset: number;
+  readonly V2Offset: number;
+  readonly HalfWidthOffset: number;
+  readonly HalfHeightOffset: number;
+  readonly CosineOffset: number;
+  readonly SineOffset: number;
+}
+
+export interface DefaultTextureBinder {
+  readonly ROUNDROBIN: number;
+  readonly LRU: number;
+  readonly MAX_GLES_UNITS: number;
+}
+
+export interface MeshBuilder {
+  readonly MAX_VERTICES: number;
+  readonly MAX_INDEX: number;
+}
+
+export interface ShaderProgram {
+  readonly POSITION_ATTRIBUTE: string;
+  readonly NORMAL_ATTRIBUTE: string;
+  readonly COLOR_ATTRIBUTE: string;
+  readonly TEXCOORD_ATTRIBUTE: string;
+  readonly TANGENT_ATTRIBUTE: string;
+  readonly BINORMAL_ATTRIBUTE: string;
+  readonly BONEWEIGHT_ATTRIBUTE: string;
+}
+
+export interface RemoteSender {
+  readonly KEY_DOWN: number;
+  readonly KEY_UP: number;
+  readonly KEY_TYPED: number;
+  readonly TOUCH_DOWN: number;
+  readonly TOUCH_UP: number;
+  readonly TOUCH_DRAGGED: number;
+  readonly ACCEL: number;
+  readonly COMPASS: number;
+  readonly SIZE: number;
+  readonly GYRO: number;
+}
+
+export interface Cell {
+  readonly ROTATE_0: number;
+  readonly ROTATE_90: number;
+  readonly ROTATE_180: number;
+  readonly ROTATE_270: number;
+}
+
+export interface HttpRequestHeader {
+  readonly Accept: string;
+  readonly AcceptCharset: string;
+  readonly AcceptEncoding: string;
+  readonly AcceptLanguage: string;
+  readonly AcceptDatetime: string;
+  readonly Authorization: string;
+  readonly CacheControl: string;
+  readonly Connection: string;
+  readonly Cookie: string;
+  readonly ContentLength: string;
+  readonly ContentMD5: string;
+  readonly ContentType: string;
+  readonly Date: string;
+  readonly Expect: string;
+  readonly From: string;
+  readonly Host: string;
+  readonly IfMatch: string;
+  readonly IfModifiedSince: string;
+  readonly IfNoneMatch: string;
+  readonly IfRange: string;
+  readonly IfUnmodifiedSince: string;
+  readonly MaxForwards: string;
+  readonly Origin: string;
+  readonly Pragma: string;
+  readonly ProxyAuthorization: string;
+  readonly Range: string;
+  readonly Referer: string;
+  readonly TE: string;
+  readonly UserAgent: string;
+  readonly Upgrade: string;
+  readonly Via: string;
+  readonly Warning: string;
+}
+
+export interface HttpResponseHeader {
+  readonly AccessControlAllowOrigin: string;
+  readonly AcceptRanges: string;
+  readonly Age: string;
+  readonly Allow: string;
+  readonly CacheControl: string;
+  readonly Connection: string;
+  readonly ContentEncoding: string;
+  readonly ContentLanguage: string;
+  readonly ContentLength: string;
+  readonly ContentLocation: string;
+  readonly ContentMD5: string;
+  readonly ContentDisposition: string;
+  readonly ContentRange: string;
+  readonly ContentType: string;
+  readonly Date: string;
+  readonly ETag: string;
+  readonly Expires: string;
+  readonly LastModified: string;
+  readonly Link: string;
+  readonly Location: string;
+  readonly P3P: string;
+  readonly Pragma: string;
+  readonly ProxyAuthenticate: string;
+  readonly Refresh: string;
+  readonly RetryAfter: string;
+  readonly Server: string;
+  readonly SetCookie: string;
+  readonly Status: string;
+  readonly StrictTransportSecurity: string;
+  readonly Trailer: string;
+  readonly TransferEncoding: string;
+  readonly Upgrade: string;
+  readonly Vary: string;
+  readonly Via: string;
+  readonly Warning: string;
+  readonly WWWAuthenticate: string;
+}
+
+export interface HttpStatus {
+  readonly SC_CONTINUE: number;
+  readonly SC_SWITCHING_PROTOCOLS: number;
+  readonly SC_PROCESSING: number;
+  readonly SC_OK: number;
+  readonly SC_CREATED: number;
+  readonly SC_ACCEPTED: number;
+  readonly SC_NON_AUTHORITATIVE_INFORMATION: number;
+  readonly SC_NO_CONTENT: number;
+  readonly SC_RESET_CONTENT: number;
+  readonly SC_PARTIAL_CONTENT: number;
+  readonly SC_MULTI_STATUS: number;
+  readonly SC_MULTIPLE_CHOICES: number;
+  readonly SC_MOVED_PERMANENTLY: number;
+  readonly SC_MOVED_TEMPORARILY: number;
+  readonly SC_SEE_OTHER: number;
+  readonly SC_NOT_MODIFIED: number;
+  readonly SC_USE_PROXY: number;
+  readonly SC_TEMPORARY_REDIRECT: number;
+  readonly SC_BAD_REQUEST: number;
+  readonly SC_UNAUTHORIZED: number;
+  readonly SC_PAYMENT_REQUIRED: number;
+  readonly SC_FORBIDDEN: number;
+  readonly SC_NOT_FOUND: number;
+  readonly SC_METHOD_NOT_ALLOWED: number;
+  readonly SC_NOT_ACCEPTABLE: number;
+  readonly SC_PROXY_AUTHENTICATION_REQUIRED: number;
+  readonly SC_REQUEST_TIMEOUT: number;
+  readonly SC_CONFLICT: number;
+  readonly SC_GONE: number;
+  readonly SC_LENGTH_REQUIRED: number;
+  readonly SC_PRECONDITION_FAILED: number;
+  readonly SC_REQUEST_TOO_LONG: number;
+  readonly SC_REQUEST_URI_TOO_LONG: number;
+  readonly SC_UNSUPPORTED_MEDIA_TYPE: number;
+  readonly SC_REQUESTED_RANGE_NOT_SATISFIABLE: number;
+  readonly SC_EXPECTATION_FAILED: number;
+  readonly SC_INSUFFICIENT_SPACE_ON_RESOURCE: number;
+  readonly SC_METHOD_FAILURE: number;
+  readonly SC_UNPROCESSABLE_ENTITY: number;
+  readonly SC_LOCKED: number;
+  readonly SC_FAILED_DEPENDENCY: number;
+  readonly SC_INTERNAL_SERVER_ERROR: number;
+  readonly SC_NOT_IMPLEMENTED: number;
+  readonly SC_BAD_GATEWAY: number;
+  readonly SC_SERVICE_UNAVAILABLE: number;
+  readonly SC_GATEWAY_TIMEOUT: number;
+  readonly SC_HTTP_VERSION_NOT_SUPPORTED: number;
+  readonly SC_INSUFFICIENT_STORAGE: number;
+}
+
+export interface RepeatAction {
+  readonly FOREVER: number;
+}
+
+export interface Align {
+  readonly center: number;
+  readonly top: number;
+  readonly bottom: number;
+  readonly left: number;
+  readonly right: number;
+  readonly topLeft: number;
+  readonly topRight: number;
+  readonly bottomLeft: number;
+  readonly bottomRight: number;
+  isLeft(align: number): boolean;
+  isRight(align: number): boolean;
+  isTop(align: number): boolean;
+  isBottom(align: number): boolean;
+  isCenterVertical(align: number): boolean;
+  isCenterHorizontal(align: number): boolean;
+  toString(align: number): string;
+}
+
+export interface Logger {
+  readonly NONE: number;
+  readonly ERROR: number;
+  readonly INFO: number;
+  readonly DEBUG: number;
+}
+
+export interface QuadTreeFloat {
+  readonly VALUE: number;
+  readonly X: number;
+  readonly Y: number;
+  readonly DISTSQR: number;
+}
+
+export interface StreamUtils {
+  readonly DEFAULT_BUFFER_SIZE: number;
+}
+
+export interface Base {
+  readonly kNumRepDistances: number;
+  readonly kNumStates: number;
+  readonly kNumPosSlotBits: number;
+  readonly kDicLogSizeMin: number;
+  readonly kNumLenToPosStatesBits: number;
+  readonly kNumLenToPosStates: number;
+  readonly kMatchMinLen: number;
+  readonly kNumAlignBits: number;
+  readonly kAlignTableSize: number;
+  readonly kAlignMask: number;
+  readonly kStartPosModelIndex: number;
+  readonly kEndPosModelIndex: number;
+  readonly kNumPosModels: number;
+  readonly kNumFullDistances: number;
+  readonly kNumLitPosStatesBitsEncodingMax: number;
+  readonly kNumLitContextBitsMax: number;
+  readonly kNumPosStatesBitsMax: number;
+  readonly kNumPosStatesMax: number;
+  readonly kNumPosStatesBitsEncodingMax: number;
+  readonly kNumPosStatesEncodingMax: number;
+  readonly kNumLowLenBits: number;
+  readonly kNumMidLenBits: number;
+  readonly kNumHighLenBits: number;
+  readonly kNumLowLenSymbols: number;
+  readonly kNumMidLenSymbols: number;
+  readonly kNumLenSymbols: number;
+  readonly kMatchMaxLen: number;
+}
+
+export type ApplicationType = EnumValue;
+
+export interface ApplicationTypeEnum {
+  readonly Android: EnumValue;
+  readonly Desktop: EnumValue;
+  readonly HeadlessDesktop: EnumValue;
+  readonly Applet: EnumValue;
+  readonly WebGL: EnumValue;
+  readonly iOS: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type FileType = EnumValue;
+
+export interface FileTypeEnum {
+  readonly Classpath: EnumValue;
+  readonly Internal: EnumValue;
+  readonly External: EnumValue;
+  readonly Absolute: EnumValue;
+  readonly Local: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type GraphicsType = EnumValue;
+
+export interface GraphicsTypeEnum {
+  readonly AndroidGL: EnumValue;
+  readonly LWJGL: EnumValue;
+  readonly WebGL: EnumValue;
+  readonly iOSGL: EnumValue;
+  readonly JGLFW: EnumValue;
+  readonly Mock: EnumValue;
+  readonly LWJGL3: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type OnscreenKeyboardType = EnumValue;
+
+export interface OnscreenKeyboardTypeEnum {
+  readonly Default: EnumValue;
+  readonly NumberPad: EnumValue;
+  readonly PhonePad: EnumValue;
+  readonly Email: EnumValue;
+  readonly Password: EnumValue;
+  readonly URI: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type Orientation = EnumValue;
+
+export interface OrientationEnum {
+  readonly Landscape: EnumValue;
+  readonly Portrait: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type Peripheral = EnumValue;
+
+export interface PeripheralEnum {
+  readonly HardwareKeyboard: EnumValue;
+  readonly OnscreenKeyboard: EnumValue;
+  readonly MultitouchScreen: EnumValue;
+  readonly Accelerometer: EnumValue;
+  readonly Compass: EnumValue;
+  readonly Vibrator: EnumValue;
+  readonly HapticFeedback: EnumValue;
+  readonly Gyroscope: EnumValue;
+  readonly RotationVector: EnumValue;
+  readonly Pressure: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type VibrationType = EnumValue;
+
+export interface VibrationTypeEnum {
+  readonly LIGHT: EnumValue;
+  readonly MEDIUM: EnumValue;
+  readonly HEAVY: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type Protocol = EnumValue;
+
+export interface ProtocolEnum {
+  readonly TCP: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type CubemapSide = EnumValue;
+
+export interface CubemapSideEnum {
+  readonly PositiveX: EnumValue;
+  readonly NegativeX: EnumValue;
+  readonly PositiveY: EnumValue;
+  readonly NegativeY: EnumValue;
+  readonly PositiveZ: EnumValue;
+  readonly NegativeZ: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type SystemCursor = EnumValue;
+
+export interface SystemCursorEnum {
+  readonly Arrow: EnumValue;
+  readonly Ibeam: EnumValue;
+  readonly Crosshair: EnumValue;
+  readonly Hand: EnumValue;
+  readonly HorizontalResize: EnumValue;
+  readonly VerticalResize: EnumValue;
+  readonly NWSEResize: EnumValue;
+  readonly NESWResize: EnumValue;
+  readonly AllResize: EnumValue;
+  readonly NotAllowed: EnumValue;
+  readonly None: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type VertexDataType = EnumValue;
+
+export interface VertexDataTypeEnum {
+  readonly VertexArray: EnumValue;
+  readonly VertexBufferObject: EnumValue;
+  readonly VertexBufferObjectSubData: EnumValue;
+  readonly VertexBufferObjectWithVAO: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type Blending = EnumValue;
+
+export interface BlendingEnum {
+  readonly None: EnumValue;
+  readonly SourceOver: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type Filter = EnumValue;
+
+export interface FilterEnum {
+  readonly NearestNeighbour: EnumValue;
+  readonly BiLinear: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type Format = EnumValue;
+
+export interface FormatEnum {
+  readonly Alpha: EnumValue;
+  readonly Intensity: EnumValue;
+  readonly LuminanceAlpha: EnumValue;
+  readonly RGB565: EnumValue;
+  readonly RGBA4444: EnumValue;
+  readonly RGB888: EnumValue;
+  readonly RGBA8888: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type TextureFilter = EnumValue;
+
+export interface TextureFilterEnum {
+  readonly Nearest: EnumValue;
+  readonly Linear: EnumValue;
+  readonly MipMap: EnumValue;
+  readonly MipMapNearestNearest: EnumValue;
+  readonly MipMapLinearNearest: EnumValue;
+  readonly MipMapNearestLinear: EnumValue;
+  readonly MipMapLinearLinear: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type TextureWrap = EnumValue;
+
+export interface TextureWrapEnum {
+  readonly MirroredRepeat: EnumValue;
+  readonly ClampToEdge: EnumValue;
+  readonly Repeat: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type TextureDataType = EnumValue;
+
+export interface TextureDataTypeEnum {
+  readonly Pixmap: EnumValue;
+  readonly Custom: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type PlayMode = EnumValue;
+
+export interface PlayModeEnum {
+  readonly NORMAL: EnumValue;
+  readonly REVERSED: EnumValue;
+  readonly LOOP: EnumValue;
+  readonly LOOP_REVERSED: EnumValue;
+  readonly LOOP_PINGPONG: EnumValue;
+  readonly LOOP_RANDOM: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type WrapState = EnumValue;
+
+export interface WrapStateEnum {
+  readonly notWrapped: EnumValue;
+  readonly wrapped: EnumValue;
+  readonly lastWrapped: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type SpawnEllipseSide = EnumValue;
+
+export interface SpawnEllipseSideEnum {
+  readonly both: EnumValue;
+  readonly top: EnumValue;
+  readonly bottom: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type SpawnShape = EnumValue;
+
+export interface SpawnShapeEnum {
+  readonly point: EnumValue;
+  readonly line: EnumValue;
+  readonly square: EnumValue;
+  readonly ellipse: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type SpriteMode = EnumValue;
+
+export interface SpriteModeEnum {
+  readonly single: EnumValue;
+  readonly random: EnumValue;
+  readonly animated: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type ImageFormat = EnumValue;
+
+export interface ImageFormatEnum {
+  readonly CIM: EnumValue;
+  readonly PNG: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type MaterialType = EnumValue;
+
+export interface MaterialTypeEnum {
+  readonly Lambert: EnumValue;
+  readonly Phong: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type AlignMode = EnumValue;
+
+export interface AlignModeEnum {
+  readonly Screen: EnumValue;
+  readonly ViewPoint: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type ParticleType = EnumValue;
+
+export interface ParticleTypeEnum {
+  readonly Billboard: EnumValue;
+  readonly Point: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type EmissionMode = EnumValue;
+
+export interface EmissionModeEnum {
+  readonly Enabled: EnumValue;
+  readonly EnabledUntilCycleEnd: EnumValue;
+  readonly Disabled: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type SpawnSide = EnumValue;
+
+export interface SpawnSideEnum {
+  readonly both: EnumValue;
+  readonly top: EnumValue;
+  readonly bottom: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type HdpiMode = EnumValue;
+
+export interface HdpiModeEnum {
+  readonly Logical: EnumValue;
+  readonly Pixels: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type ShapeType = EnumValue;
+
+export interface ShapeTypeEnum {
+  readonly Point: EnumValue;
+  readonly Line: EnumValue;
+  readonly Filled: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type BlendMode = EnumValue;
+
+export interface BlendModeEnum {
+  readonly NONE: EnumValue;
+  readonly ALPHA: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type PlaneSide = EnumValue;
+
+export interface PlaneSideEnum {
+  readonly OnPlane: EnumValue;
+  readonly Back: EnumValue;
+  readonly Front: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type Touchable = EnumValue;
+
+export interface TouchableEnum {
+  readonly enabled: EnumValue;
+  readonly disabled: EnumValue;
+  readonly childrenOnly: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type Debug = EnumValue;
+
+export interface DebugEnum {
+  readonly none: EnumValue;
+  readonly all: EnumValue;
+  readonly table: EnumValue;
+  readonly cell: EnumValue;
+  readonly actor: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type TokenType = EnumValue;
+
+export interface TokenTypeEnum {
+  readonly nullValue: EnumValue;
+  readonly trueValue: EnumValue;
+  readonly falseValue: EnumValue;
+  readonly other: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type ValueType = EnumValue;
+
+export interface ValueTypeEnum {
+  readonly object: EnumValue;
+  readonly array: EnumValue;
+  readonly stringValue: EnumValue;
+  readonly doubleValue: EnumValue;
+  readonly longValue: EnumValue;
+  readonly booleanValue: EnumValue;
+  readonly nullValue: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type OutputType = EnumValue;
+
+export interface OutputTypeEnum {
+  readonly json: EnumValue;
+  readonly javascript: EnumValue;
+  readonly minimal: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}
+
+export type Justify = EnumValue;
+
+export interface JustifyEnum {
+  readonly None: EnumValue;
+  readonly ParagraphBySpace: EnumValue;
+  readonly ParagraphByGlyph: EnumValue;
+  readonly WrappedLinesBySpace: EnumValue;
+  readonly WrappedLinesByGlyph: EnumValue;
+  readonly AllLinesBySpace: EnumValue;
+  readonly AllLinesByGlyph: EnumValue;
+  values(): EnumValue[];
+  valueOf(name: string | null): EnumValue;
+}

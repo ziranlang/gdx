@@ -1,0 +1,1290 @@
+#include "value.h"
+
+/* libGDX 1.14.2 public key, token and enum contracts (Apache-2.0). */
+
+static void contract_error(const char *name) {
+  zx_value error = zxv_record("name", zxv_string(name));
+  zxv_throw(error);
+}
+
+enum { E_NAME, E_ORDINAL, E_EQUAL, E_COMPARE, E_VALUES, E_VALUE_OF, K_NAME, K_VALUE };
+
+static zx_value contract_method(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), first = u_at(args, 0);
+  int op = u_int(binding, 1);
+  if (op == E_NAME) {
+    return u_get(self, "__name");
+  }
+  if (op == E_ORDINAL) {
+    return u_get(self, "__ordinal");
+  }
+  if (op == E_EQUAL) {
+    return zxv_boolean(zxv_equal(self, first));
+  }
+  if (op == E_COMPARE) {
+    if (u_is_null(first)) {
+      contract_error("NullPointerException");
+    }
+    if (!zxv_equal(u_get(self, "__enum"), u_get(first, "__enum"))) {
+      contract_error("ClassCastException");
+    }
+    return zxv_number(u_num(self, "__ordinal") - u_num(first, "__ordinal"));
+  }
+  zx_value values = u_get(self, "__values");
+  if (op == E_VALUES) {
+    return zxv_method0(values, "slice");
+  }
+  if (op == E_VALUE_OF) {
+    if (u_is_null(first)) {
+      contract_error("NullPointerException");
+    }
+    for (int i = 0; i < zxv_length(values); i++) {
+      zx_value value = u_at(values, i);
+      if (zxv_equal(first, u_get(value, "__name"))) {
+        return value;
+      }
+    }
+    contract_error("IllegalArgumentException");
+  }
+  return zxv_undefined();
+}
+
+static zx_value contract_enum(zx_value names) {
+  zx_value result = zxv_object(), values = zxv_array();
+  u_set(result, "__values", values);
+  for (int i = 0; i < zxv_length(names); i++) {
+    zx_value value = zxv_object();
+    u_set(value, "__name", u_at(names, i));
+    u_number(value, "__ordinal", i);
+    u_set(value, "__enum", result);
+    const char *methods[] = {"name", "ordinal", "equals", "compareTo", "toString"};
+    for (int j = 0; j < 5; j++) {
+      u_set(value, methods[j], u_bind(contract_method, value, j == 4 ? E_NAME : j, 0));
+    }
+    zxv_set(result, u_at(names, i), value);
+    u_push(values, value);
+  }
+  u_set(result, "values", u_bind(contract_method, result, E_VALUES, 0));
+  u_set(result, "valueOf", u_bind(contract_method, result, E_VALUE_OF, 0));
+  return result;
+}
+
+static const char *key_names[256] = {"Unknown",
+                                     "Soft Left",
+                                     "Soft Right",
+                                     "Home",
+                                     "Back",
+                                     "Call",
+                                     "End Call",
+                                     "0",
+                                     "1",
+                                     "2",
+                                     "3",
+                                     "4",
+                                     "5",
+                                     "6",
+                                     "7",
+                                     "8",
+                                     "9",
+                                     "*",
+                                     "#",
+                                     "Up",
+                                     "Down",
+                                     "Left",
+                                     "Right",
+                                     "Center",
+                                     "Volume Up",
+                                     "Volume Down",
+                                     "Power",
+                                     "Camera",
+                                     "Clear",
+                                     "A",
+                                     "B",
+                                     "C",
+                                     "D",
+                                     "E",
+                                     "F",
+                                     "G",
+                                     "H",
+                                     "I",
+                                     "J",
+                                     "K",
+                                     "L",
+                                     "M",
+                                     "N",
+                                     "O",
+                                     "P",
+                                     "Q",
+                                     "R",
+                                     "S",
+                                     "T",
+                                     "U",
+                                     "V",
+                                     "W",
+                                     "X",
+                                     "Y",
+                                     "Z",
+                                     ",",
+                                     ".",
+                                     "L-Alt",
+                                     "R-Alt",
+                                     "L-Shift",
+                                     "R-Shift",
+                                     "Tab",
+                                     "Space",
+                                     "SYM",
+                                     "Explorer",
+                                     "Envelope",
+                                     "Enter",
+                                     "Delete",
+                                     "`",
+                                     "-",
+                                     "=",
+                                     "[",
+                                     "]",
+                                     "\\",
+                                     ";",
+                                     "'",
+                                     "/",
+                                     "@",
+                                     "Num",
+                                     "Headset Hook",
+                                     "Focus",
+                                     "Plus",
+                                     "Menu",
+                                     "Notification",
+                                     "Search",
+                                     "Play/Pause",
+                                     "Stop Media",
+                                     "Next Media",
+                                     "Prev Media",
+                                     "Rewind",
+                                     "Fast Forward",
+                                     "Mute",
+                                     "Page Up",
+                                     "Page Down",
+                                     "PICTSYMBOLS",
+                                     "SWITCH_CHARSET",
+                                     "A Button",
+                                     "B Button",
+                                     "C Button",
+                                     "X Button",
+                                     "Y Button",
+                                     "Z Button",
+                                     "L1 Button",
+                                     "R1 Button",
+                                     "L2 Button",
+                                     "R2 Button",
+                                     "Left Thumb",
+                                     "Right Thumb",
+                                     "Start",
+                                     "Select",
+                                     "Button Mode",
+                                     "Escape",
+                                     "Forward Delete",
+                                     NULL,
+                                     NULL,
+                                     "Caps Lock",
+                                     "Scroll Lock",
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     "Print",
+                                     "Pause",
+                                     NULL,
+                                     "End",
+                                     "Insert",
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     "L-Ctrl",
+                                     "R-Ctrl",
+                                     "F1",
+                                     "F2",
+                                     "F3",
+                                     "F4",
+                                     "F5",
+                                     "F6",
+                                     "F7",
+                                     "F8",
+                                     "F9",
+                                     "F10",
+                                     "F11",
+                                     "F12",
+                                     "Num Lock",
+                                     "Numpad 0",
+                                     "Numpad 1",
+                                     "Numpad 2",
+                                     "Numpad 3",
+                                     "Numpad 4",
+                                     "Numpad 5",
+                                     "Numpad 6",
+                                     "Numpad 7",
+                                     "Numpad 8",
+                                     "Numpad 9",
+                                     "Num /",
+                                     "Num *",
+                                     "Num -",
+                                     "Num +",
+                                     "Num .",
+                                     "Num ,",
+                                     "Num Enter",
+                                     "Num =",
+                                     "Num (",
+                                     "Num )",
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     "F13",
+                                     "F14",
+                                     "F15",
+                                     "F16",
+                                     "F17",
+                                     "F18",
+                                     "F19",
+                                     "F20",
+                                     "F21",
+                                     "F22",
+                                     "F23",
+                                     "F24",
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     ":",
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL,
+                                     NULL};
+
+static zx_value key_method(zx_value binding, zx_value args) {
+  zx_value value = u_at(args, 0);
+  if (zxv_as_number(binding) == K_NAME) {
+    int key = (int)u_value_number(value);
+    if (key < 0 || key > 255) {
+      contract_error("IllegalArgumentException");
+    }
+    return key_names[key] ? zxv_string(key_names[key]) : zxv_null();
+  }
+  if (u_is_null(value)) {
+    contract_error("IllegalArgumentException");
+  }
+  int found = -1;
+  for (int i = 0; i < 256; i++) {
+    if (key_names[i] && u_is(value, key_names[i])) {
+      found = i;
+    }
+  }
+  return zxv_number(found);
+}
+
+static zx_value constants_Application(void) {
+  zx_value result = zxv_object();
+  u_set(result, "LOG_NONE", zxv_number(0));
+  u_set(result, "LOG_DEBUG", zxv_number(3));
+  u_set(result, "LOG_INFO", zxv_number(2));
+  u_set(result, "LOG_ERROR", zxv_number(1));
+  return result;
+}
+
+static zx_value constants_Buttons(void) {
+  zx_value result = zxv_object();
+  u_set(result, "LEFT", zxv_number(0));
+  u_set(result, "RIGHT", zxv_number(1));
+  u_set(result, "MIDDLE", zxv_number(2));
+  u_set(result, "BACK", zxv_number(3));
+  u_set(result, "FORWARD", zxv_number(4));
+  return result;
+}
+
+static zx_value constants_Keys(void) {
+  zx_value result = zxv_object();
+  u_set(result, "ANY_KEY", zxv_number(-1));
+  u_set(result, "NUM_0", zxv_number(7));
+  u_set(result, "NUM_1", zxv_number(8));
+  u_set(result, "NUM_2", zxv_number(9));
+  u_set(result, "NUM_3", zxv_number(10));
+  u_set(result, "NUM_4", zxv_number(11));
+  u_set(result, "NUM_5", zxv_number(12));
+  u_set(result, "NUM_6", zxv_number(13));
+  u_set(result, "NUM_7", zxv_number(14));
+  u_set(result, "NUM_8", zxv_number(15));
+  u_set(result, "NUM_9", zxv_number(16));
+  u_set(result, "A", zxv_number(29));
+  u_set(result, "ALT_LEFT", zxv_number(57));
+  u_set(result, "ALT_RIGHT", zxv_number(58));
+  u_set(result, "APOSTROPHE", zxv_number(75));
+  u_set(result, "AT", zxv_number(77));
+  u_set(result, "B", zxv_number(30));
+  u_set(result, "BACK", zxv_number(4));
+  u_set(result, "BACKSLASH", zxv_number(73));
+  u_set(result, "C", zxv_number(31));
+  u_set(result, "CALL", zxv_number(5));
+  u_set(result, "CAMERA", zxv_number(27));
+  u_set(result, "CAPS_LOCK", zxv_number(115));
+  u_set(result, "CLEAR", zxv_number(28));
+  u_set(result, "COMMA", zxv_number(55));
+  u_set(result, "D", zxv_number(32));
+  u_set(result, "DEL", zxv_number(67));
+  u_set(result, "BACKSPACE", zxv_number(67));
+  u_set(result, "FORWARD_DEL", zxv_number(112));
+  u_set(result, "DPAD_CENTER", zxv_number(23));
+  u_set(result, "DPAD_DOWN", zxv_number(20));
+  u_set(result, "DPAD_LEFT", zxv_number(21));
+  u_set(result, "DPAD_RIGHT", zxv_number(22));
+  u_set(result, "DPAD_UP", zxv_number(19));
+  u_set(result, "CENTER", zxv_number(23));
+  u_set(result, "DOWN", zxv_number(20));
+  u_set(result, "LEFT", zxv_number(21));
+  u_set(result, "RIGHT", zxv_number(22));
+  u_set(result, "UP", zxv_number(19));
+  u_set(result, "E", zxv_number(33));
+  u_set(result, "ENDCALL", zxv_number(6));
+  u_set(result, "ENTER", zxv_number(66));
+  u_set(result, "ENVELOPE", zxv_number(65));
+  u_set(result, "EQUALS", zxv_number(70));
+  u_set(result, "EXPLORER", zxv_number(64));
+  u_set(result, "F", zxv_number(34));
+  u_set(result, "FOCUS", zxv_number(80));
+  u_set(result, "G", zxv_number(35));
+  u_set(result, "GRAVE", zxv_number(68));
+  u_set(result, "H", zxv_number(36));
+  u_set(result, "HEADSETHOOK", zxv_number(79));
+  u_set(result, "HOME", zxv_number(3));
+  u_set(result, "I", zxv_number(37));
+  u_set(result, "J", zxv_number(38));
+  u_set(result, "K", zxv_number(39));
+  u_set(result, "L", zxv_number(40));
+  u_set(result, "LEFT_BRACKET", zxv_number(71));
+  u_set(result, "M", zxv_number(41));
+  u_set(result, "MEDIA_FAST_FORWARD", zxv_number(90));
+  u_set(result, "MEDIA_NEXT", zxv_number(87));
+  u_set(result, "MEDIA_PLAY_PAUSE", zxv_number(85));
+  u_set(result, "MEDIA_PREVIOUS", zxv_number(88));
+  u_set(result, "MEDIA_REWIND", zxv_number(89));
+  u_set(result, "MEDIA_STOP", zxv_number(86));
+  u_set(result, "MENU", zxv_number(82));
+  u_set(result, "MINUS", zxv_number(69));
+  u_set(result, "MUTE", zxv_number(91));
+  u_set(result, "N", zxv_number(42));
+  u_set(result, "NOTIFICATION", zxv_number(83));
+  u_set(result, "NUM", zxv_number(78));
+  u_set(result, "O", zxv_number(43));
+  u_set(result, "P", zxv_number(44));
+  u_set(result, "PAUSE", zxv_number(121));
+  u_set(result, "PERIOD", zxv_number(56));
+  u_set(result, "PLUS", zxv_number(81));
+  u_set(result, "POUND", zxv_number(18));
+  u_set(result, "POWER", zxv_number(26));
+  u_set(result, "PRINT_SCREEN", zxv_number(120));
+  u_set(result, "Q", zxv_number(45));
+  u_set(result, "R", zxv_number(46));
+  u_set(result, "RIGHT_BRACKET", zxv_number(72));
+  u_set(result, "S", zxv_number(47));
+  u_set(result, "SCROLL_LOCK", zxv_number(116));
+  u_set(result, "SEARCH", zxv_number(84));
+  u_set(result, "SEMICOLON", zxv_number(74));
+  u_set(result, "SHIFT_LEFT", zxv_number(59));
+  u_set(result, "SHIFT_RIGHT", zxv_number(60));
+  u_set(result, "SLASH", zxv_number(76));
+  u_set(result, "SOFT_LEFT", zxv_number(1));
+  u_set(result, "SOFT_RIGHT", zxv_number(2));
+  u_set(result, "SPACE", zxv_number(62));
+  u_set(result, "STAR", zxv_number(17));
+  u_set(result, "SYM", zxv_number(63));
+  u_set(result, "T", zxv_number(48));
+  u_set(result, "TAB", zxv_number(61));
+  u_set(result, "U", zxv_number(49));
+  u_set(result, "UNKNOWN", zxv_number(0));
+  u_set(result, "V", zxv_number(50));
+  u_set(result, "VOLUME_DOWN", zxv_number(25));
+  u_set(result, "VOLUME_UP", zxv_number(24));
+  u_set(result, "W", zxv_number(51));
+  u_set(result, "X", zxv_number(52));
+  u_set(result, "Y", zxv_number(53));
+  u_set(result, "Z", zxv_number(54));
+  u_set(result, "META_ALT_LEFT_ON", zxv_number(16));
+  u_set(result, "META_ALT_ON", zxv_number(2));
+  u_set(result, "META_ALT_RIGHT_ON", zxv_number(32));
+  u_set(result, "META_SHIFT_LEFT_ON", zxv_number(64));
+  u_set(result, "META_SHIFT_ON", zxv_number(1));
+  u_set(result, "META_SHIFT_RIGHT_ON", zxv_number(128));
+  u_set(result, "META_SYM_ON", zxv_number(4));
+  u_set(result, "CONTROL_LEFT", zxv_number(129));
+  u_set(result, "CONTROL_RIGHT", zxv_number(130));
+  u_set(result, "ESCAPE", zxv_number(111));
+  u_set(result, "END", zxv_number(123));
+  u_set(result, "INSERT", zxv_number(124));
+  u_set(result, "PAGE_UP", zxv_number(92));
+  u_set(result, "PAGE_DOWN", zxv_number(93));
+  u_set(result, "PICTSYMBOLS", zxv_number(94));
+  u_set(result, "SWITCH_CHARSET", zxv_number(95));
+  u_set(result, "BUTTON_CIRCLE", zxv_number(255));
+  u_set(result, "BUTTON_A", zxv_number(96));
+  u_set(result, "BUTTON_B", zxv_number(97));
+  u_set(result, "BUTTON_C", zxv_number(98));
+  u_set(result, "BUTTON_X", zxv_number(99));
+  u_set(result, "BUTTON_Y", zxv_number(100));
+  u_set(result, "BUTTON_Z", zxv_number(101));
+  u_set(result, "BUTTON_L1", zxv_number(102));
+  u_set(result, "BUTTON_R1", zxv_number(103));
+  u_set(result, "BUTTON_L2", zxv_number(104));
+  u_set(result, "BUTTON_R2", zxv_number(105));
+  u_set(result, "BUTTON_THUMBL", zxv_number(106));
+  u_set(result, "BUTTON_THUMBR", zxv_number(107));
+  u_set(result, "BUTTON_START", zxv_number(108));
+  u_set(result, "BUTTON_SELECT", zxv_number(109));
+  u_set(result, "BUTTON_MODE", zxv_number(110));
+  u_set(result, "NUMPAD_0", zxv_number(144));
+  u_set(result, "NUMPAD_1", zxv_number(145));
+  u_set(result, "NUMPAD_2", zxv_number(146));
+  u_set(result, "NUMPAD_3", zxv_number(147));
+  u_set(result, "NUMPAD_4", zxv_number(148));
+  u_set(result, "NUMPAD_5", zxv_number(149));
+  u_set(result, "NUMPAD_6", zxv_number(150));
+  u_set(result, "NUMPAD_7", zxv_number(151));
+  u_set(result, "NUMPAD_8", zxv_number(152));
+  u_set(result, "NUMPAD_9", zxv_number(153));
+  u_set(result, "NUMPAD_DIVIDE", zxv_number(154));
+  u_set(result, "NUMPAD_MULTIPLY", zxv_number(155));
+  u_set(result, "NUMPAD_SUBTRACT", zxv_number(156));
+  u_set(result, "NUMPAD_ADD", zxv_number(157));
+  u_set(result, "NUMPAD_DOT", zxv_number(158));
+  u_set(result, "NUMPAD_COMMA", zxv_number(159));
+  u_set(result, "NUMPAD_ENTER", zxv_number(160));
+  u_set(result, "NUMPAD_EQUALS", zxv_number(161));
+  u_set(result, "NUMPAD_LEFT_PAREN", zxv_number(162));
+  u_set(result, "NUMPAD_RIGHT_PAREN", zxv_number(163));
+  u_set(result, "NUM_LOCK", zxv_number(143));
+  u_set(result, "WORLD_1", zxv_number(240));
+  u_set(result, "WORLD_2", zxv_number(241));
+  u_set(result, "COLON", zxv_number(243));
+  u_set(result, "F1", zxv_number(131));
+  u_set(result, "F2", zxv_number(132));
+  u_set(result, "F3", zxv_number(133));
+  u_set(result, "F4", zxv_number(134));
+  u_set(result, "F5", zxv_number(135));
+  u_set(result, "F6", zxv_number(136));
+  u_set(result, "F7", zxv_number(137));
+  u_set(result, "F8", zxv_number(138));
+  u_set(result, "F9", zxv_number(139));
+  u_set(result, "F10", zxv_number(140));
+  u_set(result, "F11", zxv_number(141));
+  u_set(result, "F12", zxv_number(142));
+  u_set(result, "F13", zxv_number(183));
+  u_set(result, "F14", zxv_number(184));
+  u_set(result, "F15", zxv_number(185));
+  u_set(result, "F16", zxv_number(186));
+  u_set(result, "F17", zxv_number(187));
+  u_set(result, "F18", zxv_number(188));
+  u_set(result, "F19", zxv_number(189));
+  u_set(result, "F20", zxv_number(190));
+  u_set(result, "F21", zxv_number(191));
+  u_set(result, "F22", zxv_number(192));
+  u_set(result, "F23", zxv_number(193));
+  u_set(result, "F24", zxv_number(194));
+  u_set(result, "MAX_KEYCODE", zxv_number(255));
+  u_set(result, "toString", zxv_bind(key_method, zxv_number(K_NAME)));
+  u_set(result, "valueOf", zxv_bind(key_method, zxv_number(K_VALUE)));
+  return result;
+}
+
+static zx_value constants_HttpMethods(void) {
+  zx_value result = zxv_object();
+  u_set(result, "HEAD", zxv_string("HEAD"));
+  u_set(result, "GET", zxv_string("GET"));
+  u_set(result, "POST", zxv_string("POST"));
+  u_set(result, "PUT", zxv_string("PUT"));
+  u_set(result, "PATCH", zxv_string("PATCH"));
+  u_set(result, "DELETE", zxv_string("DELETE"));
+  return result;
+}
+
+static zx_value version_method(zx_value binding, zx_value args) {
+  int op = (int)zxv_as_number(binding);
+  int32_t major = gdx_i32(u_at_number(args, 0)), minor = gdx_i32(u_at_number(args, 1)),
+          revision = gdx_i32(u_at_number(args, 2));
+  if (op == 0) {
+    revision = gdx_i32((double)revision + 1);
+  }
+  if (op == 2) {
+    revision = gdx_i32((double)revision - 1);
+  }
+  int compare = 1 != major      ? (1 > major ? 1 : -1)
+                : 14 != minor   ? (14 > minor ? 1 : -1)
+                : 2 != revision ? (2 > revision ? 1 : -1)
+                                : 0;
+  return zxv_boolean(op < 2 ? compare >= 0 : compare <= 0);
+}
+
+static zx_value align_method(zx_value binding, zx_value args) {
+  int op = (int)zxv_as_number(binding), align = gdx_i32(u_at_number(args, 0));
+  if (op < 4) {
+    const int mask[] = {8, 16, 2, 4};
+    return zxv_boolean((align & mask[op]) != 0);
+  }
+  if (op == 4) {
+    return zxv_boolean((align & 6) == 0);
+  }
+  if (op == 5) {
+    return zxv_boolean((align & 24) == 0);
+  }
+  return zxv_concat(zxv_string((align & 2)   ? "top,"
+                               : (align & 4) ? "bottom,"
+                                             : "center,"),
+                    zxv_string((align & 8)    ? "left"
+                               : (align & 16) ? "right"
+                                              : "center"));
+}
+
+static zx_value constants_Version(void) {
+  zx_value result = zxv_object();
+  u_set(result, "VERSION", zxv_string("1.14.2"));
+  u_set(result, "MAJOR", zxv_number(1));
+  u_set(result, "MINOR", zxv_number(14));
+  u_set(result, "REVISION", zxv_number(2));
+  u_set(result, "isHigher", zxv_bind(version_method, zxv_number(0)));
+  u_set(result, "isHigherEqual", zxv_bind(version_method, zxv_number(1)));
+  u_set(result, "isLower", zxv_bind(version_method, zxv_number(2)));
+  u_set(result, "isLowerEqual", zxv_bind(version_method, zxv_number(3)));
+  return result;
+}
+
+static zx_value constants_Usage(void) {
+  zx_value result = zxv_object();
+  u_set(result, "Position", zxv_number(1));
+  u_set(result, "ColorUnpacked", zxv_number(2));
+  u_set(result, "ColorPacked", zxv_number(4));
+  u_set(result, "Normal", zxv_number(8));
+  u_set(result, "TextureCoordinates", zxv_number(16));
+  u_set(result, "Generic", zxv_number(32));
+  u_set(result, "BoneWeight", zxv_number(64));
+  u_set(result, "Tangent", zxv_number(128));
+  u_set(result, "BiNormal", zxv_number(256));
+  return result;
+}
+
+static zx_value constants_Batch(void) {
+  zx_value result = zxv_object();
+  u_set(result, "X1", zxv_number(0));
+  u_set(result, "Y1", zxv_number(1));
+  u_set(result, "C1", zxv_number(2));
+  u_set(result, "U1", zxv_number(3));
+  u_set(result, "V1", zxv_number(4));
+  u_set(result, "X2", zxv_number(5));
+  u_set(result, "Y2", zxv_number(6));
+  u_set(result, "C2", zxv_number(7));
+  u_set(result, "U2", zxv_number(8));
+  u_set(result, "V2", zxv_number(9));
+  u_set(result, "X3", zxv_number(10));
+  u_set(result, "Y3", zxv_number(11));
+  u_set(result, "C3", zxv_number(12));
+  u_set(result, "U3", zxv_number(13));
+  u_set(result, "V3", zxv_number(14));
+  u_set(result, "X4", zxv_number(15));
+  u_set(result, "Y4", zxv_number(16));
+  u_set(result, "C4", zxv_number(17));
+  u_set(result, "U4", zxv_number(18));
+  u_set(result, "V4", zxv_number(19));
+  return result;
+}
+
+static zx_value constants_Gdx2DPixmap(void) {
+  zx_value result = zxv_object();
+  u_set(result, "GDX2D_FORMAT_ALPHA", zxv_number(1));
+  u_set(result, "GDX2D_FORMAT_LUMINANCE_ALPHA", zxv_number(2));
+  u_set(result, "GDX2D_FORMAT_RGB888", zxv_number(3));
+  u_set(result, "GDX2D_FORMAT_RGBA8888", zxv_number(4));
+  u_set(result, "GDX2D_FORMAT_RGB565", zxv_number(5));
+  u_set(result, "GDX2D_FORMAT_RGBA4444", zxv_number(6));
+  u_set(result, "GDX2D_SCALE_NEAREST", zxv_number(0));
+  u_set(result, "GDX2D_SCALE_LINEAR", zxv_number(1));
+  u_set(result, "GDX2D_BLEND_NONE", zxv_number(0));
+  u_set(result, "GDX2D_BLEND_SRC_OVER", zxv_number(1));
+  return result;
+}
+
+static zx_value constants_NinePatch(void) {
+  zx_value result = zxv_object();
+  u_set(result, "TOP_LEFT", zxv_number(0));
+  u_set(result, "TOP_CENTER", zxv_number(1));
+  u_set(result, "TOP_RIGHT", zxv_number(2));
+  u_set(result, "MIDDLE_LEFT", zxv_number(3));
+  u_set(result, "MIDDLE_CENTER", zxv_number(4));
+  u_set(result, "MIDDLE_RIGHT", zxv_number(5));
+  u_set(result, "BOTTOM_LEFT", zxv_number(6));
+  u_set(result, "BOTTOM_CENTER", zxv_number(7));
+  u_set(result, "BOTTOM_RIGHT", zxv_number(8));
+  return result;
+}
+
+static zx_value constants_Decal(void) {
+  zx_value result = zxv_object();
+  u_set(result, "SIZE", zxv_number(24));
+  u_set(result, "X1", zxv_number(0));
+  u_set(result, "Y1", zxv_number(1));
+  u_set(result, "Z1", zxv_number(2));
+  u_set(result, "C1", zxv_number(3));
+  u_set(result, "U1", zxv_number(4));
+  u_set(result, "V1", zxv_number(5));
+  u_set(result, "X2", zxv_number(6));
+  u_set(result, "Y2", zxv_number(7));
+  u_set(result, "Z2", zxv_number(8));
+  u_set(result, "C2", zxv_number(9));
+  u_set(result, "U2", zxv_number(10));
+  u_set(result, "V2", zxv_number(11));
+  u_set(result, "X3", zxv_number(12));
+  u_set(result, "Y3", zxv_number(13));
+  u_set(result, "Z3", zxv_number(14));
+  u_set(result, "C3", zxv_number(15));
+  u_set(result, "U3", zxv_number(16));
+  u_set(result, "V3", zxv_number(17));
+  u_set(result, "X4", zxv_number(18));
+  u_set(result, "Y4", zxv_number(19));
+  u_set(result, "Z4", zxv_number(20));
+  u_set(result, "C4", zxv_number(21));
+  u_set(result, "U4", zxv_number(22));
+  u_set(result, "V4", zxv_number(23));
+  return result;
+}
+
+static zx_value constants_DecalMaterial(void) {
+  zx_value result = zxv_object();
+  u_set(result, "NO_BLEND", zxv_number(-1));
+  return result;
+}
+
+static zx_value constants_G3dModelLoader(void) {
+  zx_value result = zxv_object();
+  u_set(result, "VERSION_HI", zxv_number(0));
+  u_set(result, "VERSION_LO", zxv_number(1));
+  return result;
+}
+
+static zx_value constants_ParticleChannels(void) {
+  zx_value result = zxv_object();
+  u_set(result, "CurrentLifeOffset", zxv_number(0));
+  u_set(result, "TotalLifeOffset", zxv_number(1));
+  u_set(result, "LifePercentOffset", zxv_number(2));
+  u_set(result, "RedOffset", zxv_number(0));
+  u_set(result, "GreenOffset", zxv_number(1));
+  u_set(result, "BlueOffset", zxv_number(2));
+  u_set(result, "AlphaOffset", zxv_number(3));
+  u_set(result, "InterpolationStartOffset", zxv_number(0));
+  u_set(result, "InterpolationDiffOffset", zxv_number(1));
+  u_set(result, "VelocityStrengthStartOffset", zxv_number(0));
+  u_set(result, "VelocityStrengthDiffOffset", zxv_number(1));
+  u_set(result, "VelocityThetaStartOffset", zxv_number(0));
+  u_set(result, "VelocityThetaDiffOffset", zxv_number(1));
+  u_set(result, "VelocityPhiStartOffset", zxv_number(2));
+  u_set(result, "VelocityPhiDiffOffset", zxv_number(3));
+  u_set(result, "XOffset", zxv_number(0));
+  u_set(result, "YOffset", zxv_number(1));
+  u_set(result, "ZOffset", zxv_number(2));
+  u_set(result, "WOffset", zxv_number(3));
+  u_set(result, "UOffset", zxv_number(0));
+  u_set(result, "VOffset", zxv_number(1));
+  u_set(result, "U2Offset", zxv_number(2));
+  u_set(result, "V2Offset", zxv_number(3));
+  u_set(result, "HalfWidthOffset", zxv_number(4));
+  u_set(result, "HalfHeightOffset", zxv_number(5));
+  u_set(result, "CosineOffset", zxv_number(0));
+  u_set(result, "SineOffset", zxv_number(1));
+  return result;
+}
+
+static zx_value constants_DefaultTextureBinder(void) {
+  zx_value result = zxv_object();
+  u_set(result, "ROUNDROBIN", zxv_number(0));
+  u_set(result, "LRU", zxv_number(1));
+  u_set(result, "MAX_GLES_UNITS", zxv_number(32));
+  return result;
+}
+
+static zx_value constants_MeshBuilder(void) {
+  zx_value result = zxv_object();
+  u_set(result, "MAX_VERTICES", zxv_number(65536));
+  u_set(result, "MAX_INDEX", zxv_number(65535));
+  return result;
+}
+
+static zx_value constants_ShaderProgram(void) {
+  zx_value result = zxv_object();
+  u_set(result, "POSITION_ATTRIBUTE", zxv_string("a_position"));
+  u_set(result, "NORMAL_ATTRIBUTE", zxv_string("a_normal"));
+  u_set(result, "COLOR_ATTRIBUTE", zxv_string("a_color"));
+  u_set(result, "TEXCOORD_ATTRIBUTE", zxv_string("a_texCoord"));
+  u_set(result, "TANGENT_ATTRIBUTE", zxv_string("a_tangent"));
+  u_set(result, "BINORMAL_ATTRIBUTE", zxv_string("a_binormal"));
+  u_set(result, "BONEWEIGHT_ATTRIBUTE", zxv_string("a_boneWeight"));
+  return result;
+}
+
+static zx_value constants_RemoteSender(void) {
+  zx_value result = zxv_object();
+  u_set(result, "KEY_DOWN", zxv_number(0));
+  u_set(result, "KEY_UP", zxv_number(1));
+  u_set(result, "KEY_TYPED", zxv_number(2));
+  u_set(result, "TOUCH_DOWN", zxv_number(3));
+  u_set(result, "TOUCH_UP", zxv_number(4));
+  u_set(result, "TOUCH_DRAGGED", zxv_number(5));
+  u_set(result, "ACCEL", zxv_number(6));
+  u_set(result, "COMPASS", zxv_number(7));
+  u_set(result, "SIZE", zxv_number(8));
+  u_set(result, "GYRO", zxv_number(9));
+  return result;
+}
+
+static zx_value constants_Cell(void) {
+  zx_value result = zxv_object();
+  u_set(result, "ROTATE_0", zxv_number(0));
+  u_set(result, "ROTATE_90", zxv_number(1));
+  u_set(result, "ROTATE_180", zxv_number(2));
+  u_set(result, "ROTATE_270", zxv_number(3));
+  return result;
+}
+
+static zx_value constants_HttpRequestHeader(void) {
+  zx_value result = zxv_object();
+  u_set(result, "Accept", zxv_string("Accept"));
+  u_set(result, "AcceptCharset", zxv_string("Accept-Charset"));
+  u_set(result, "AcceptEncoding", zxv_string("Accept-Encoding"));
+  u_set(result, "AcceptLanguage", zxv_string("Accept-Language"));
+  u_set(result, "AcceptDatetime", zxv_string("Accept-Datetime"));
+  u_set(result, "Authorization", zxv_string("Authorization"));
+  u_set(result, "CacheControl", zxv_string("Cache-Control"));
+  u_set(result, "Connection", zxv_string("Connection"));
+  u_set(result, "Cookie", zxv_string("Cookie"));
+  u_set(result, "ContentLength", zxv_string("Content-Length"));
+  u_set(result, "ContentMD5", zxv_string("Content-MD5"));
+  u_set(result, "ContentType", zxv_string("Content-Type"));
+  u_set(result, "Date", zxv_string("Date"));
+  u_set(result, "Expect", zxv_string("Expect"));
+  u_set(result, "From", zxv_string("From"));
+  u_set(result, "Host", zxv_string("Host"));
+  u_set(result, "IfMatch", zxv_string("If-Match"));
+  u_set(result, "IfModifiedSince", zxv_string("If-Modified-Since"));
+  u_set(result, "IfNoneMatch", zxv_string("If-None-Match"));
+  u_set(result, "IfRange", zxv_string("If-Range"));
+  u_set(result, "IfUnmodifiedSince", zxv_string("If-Unmodified-Since"));
+  u_set(result, "MaxForwards", zxv_string("Max-Forwards"));
+  u_set(result, "Origin", zxv_string("Origin"));
+  u_set(result, "Pragma", zxv_string("Pragma"));
+  u_set(result, "ProxyAuthorization", zxv_string("Proxy-Authorization"));
+  u_set(result, "Range", zxv_string("Range"));
+  u_set(result, "Referer", zxv_string("Referer"));
+  u_set(result, "TE", zxv_string("TE"));
+  u_set(result, "UserAgent", zxv_string("User-Agent"));
+  u_set(result, "Upgrade", zxv_string("Upgrade"));
+  u_set(result, "Via", zxv_string("Via"));
+  u_set(result, "Warning", zxv_string("Warning"));
+  return result;
+}
+
+static zx_value constants_HttpResponseHeader(void) {
+  zx_value result = zxv_object();
+  u_set(result, "AccessControlAllowOrigin", zxv_string("Access-Control-Allow-Origin"));
+  u_set(result, "AcceptRanges", zxv_string("Accept-Ranges"));
+  u_set(result, "Age", zxv_string("Age"));
+  u_set(result, "Allow", zxv_string("Allow"));
+  u_set(result, "CacheControl", zxv_string("Cache-Control"));
+  u_set(result, "Connection", zxv_string("Connection"));
+  u_set(result, "ContentEncoding", zxv_string("Content-Encoding"));
+  u_set(result, "ContentLanguage", zxv_string("Content-Language"));
+  u_set(result, "ContentLength", zxv_string("Content-Length"));
+  u_set(result, "ContentLocation", zxv_string("Content-Location"));
+  u_set(result, "ContentMD5", zxv_string("Content-MD5"));
+  u_set(result, "ContentDisposition", zxv_string("Content-Disposition"));
+  u_set(result, "ContentRange", zxv_string("Content-Range"));
+  u_set(result, "ContentType", zxv_string("Content-Type"));
+  u_set(result, "Date", zxv_string("Date"));
+  u_set(result, "ETag", zxv_string("ETag"));
+  u_set(result, "Expires", zxv_string("Expires"));
+  u_set(result, "LastModified", zxv_string("Last-Modified"));
+  u_set(result, "Link", zxv_string("Link"));
+  u_set(result, "Location", zxv_string("Location"));
+  u_set(result, "P3P", zxv_string("P3P"));
+  u_set(result, "Pragma", zxv_string("Pragma"));
+  u_set(result, "ProxyAuthenticate", zxv_string("Proxy-Authenticate"));
+  u_set(result, "Refresh", zxv_string("Refresh"));
+  u_set(result, "RetryAfter", zxv_string("Retry-After"));
+  u_set(result, "Server", zxv_string("Server"));
+  u_set(result, "SetCookie", zxv_string("Set-Cookie"));
+  u_set(result, "Status", zxv_string("Status"));
+  u_set(result, "StrictTransportSecurity", zxv_string("Strict-Transport-Security"));
+  u_set(result, "Trailer", zxv_string("Trailer"));
+  u_set(result, "TransferEncoding", zxv_string("Transfer-Encoding"));
+  u_set(result, "Upgrade", zxv_string("Upgrade"));
+  u_set(result, "Vary", zxv_string("Vary"));
+  u_set(result, "Via", zxv_string("Via"));
+  u_set(result, "Warning", zxv_string("Warning"));
+  u_set(result, "WWWAuthenticate", zxv_string("WWW-Authenticate"));
+  return result;
+}
+
+static zx_value constants_HttpStatus(void) {
+  zx_value result = zxv_object();
+  u_set(result, "SC_CONTINUE", zxv_number(100));
+  u_set(result, "SC_SWITCHING_PROTOCOLS", zxv_number(101));
+  u_set(result, "SC_PROCESSING", zxv_number(102));
+  u_set(result, "SC_OK", zxv_number(200));
+  u_set(result, "SC_CREATED", zxv_number(201));
+  u_set(result, "SC_ACCEPTED", zxv_number(202));
+  u_set(result, "SC_NON_AUTHORITATIVE_INFORMATION", zxv_number(203));
+  u_set(result, "SC_NO_CONTENT", zxv_number(204));
+  u_set(result, "SC_RESET_CONTENT", zxv_number(205));
+  u_set(result, "SC_PARTIAL_CONTENT", zxv_number(206));
+  u_set(result, "SC_MULTI_STATUS", zxv_number(207));
+  u_set(result, "SC_MULTIPLE_CHOICES", zxv_number(300));
+  u_set(result, "SC_MOVED_PERMANENTLY", zxv_number(301));
+  u_set(result, "SC_MOVED_TEMPORARILY", zxv_number(302));
+  u_set(result, "SC_SEE_OTHER", zxv_number(303));
+  u_set(result, "SC_NOT_MODIFIED", zxv_number(304));
+  u_set(result, "SC_USE_PROXY", zxv_number(305));
+  u_set(result, "SC_TEMPORARY_REDIRECT", zxv_number(307));
+  u_set(result, "SC_BAD_REQUEST", zxv_number(400));
+  u_set(result, "SC_UNAUTHORIZED", zxv_number(401));
+  u_set(result, "SC_PAYMENT_REQUIRED", zxv_number(402));
+  u_set(result, "SC_FORBIDDEN", zxv_number(403));
+  u_set(result, "SC_NOT_FOUND", zxv_number(404));
+  u_set(result, "SC_METHOD_NOT_ALLOWED", zxv_number(405));
+  u_set(result, "SC_NOT_ACCEPTABLE", zxv_number(406));
+  u_set(result, "SC_PROXY_AUTHENTICATION_REQUIRED", zxv_number(407));
+  u_set(result, "SC_REQUEST_TIMEOUT", zxv_number(408));
+  u_set(result, "SC_CONFLICT", zxv_number(409));
+  u_set(result, "SC_GONE", zxv_number(410));
+  u_set(result, "SC_LENGTH_REQUIRED", zxv_number(411));
+  u_set(result, "SC_PRECONDITION_FAILED", zxv_number(412));
+  u_set(result, "SC_REQUEST_TOO_LONG", zxv_number(413));
+  u_set(result, "SC_REQUEST_URI_TOO_LONG", zxv_number(414));
+  u_set(result, "SC_UNSUPPORTED_MEDIA_TYPE", zxv_number(415));
+  u_set(result, "SC_REQUESTED_RANGE_NOT_SATISFIABLE", zxv_number(416));
+  u_set(result, "SC_EXPECTATION_FAILED", zxv_number(417));
+  u_set(result, "SC_INSUFFICIENT_SPACE_ON_RESOURCE", zxv_number(419));
+  u_set(result, "SC_METHOD_FAILURE", zxv_number(420));
+  u_set(result, "SC_UNPROCESSABLE_ENTITY", zxv_number(422));
+  u_set(result, "SC_LOCKED", zxv_number(423));
+  u_set(result, "SC_FAILED_DEPENDENCY", zxv_number(424));
+  u_set(result, "SC_INTERNAL_SERVER_ERROR", zxv_number(500));
+  u_set(result, "SC_NOT_IMPLEMENTED", zxv_number(501));
+  u_set(result, "SC_BAD_GATEWAY", zxv_number(502));
+  u_set(result, "SC_SERVICE_UNAVAILABLE", zxv_number(503));
+  u_set(result, "SC_GATEWAY_TIMEOUT", zxv_number(504));
+  u_set(result, "SC_HTTP_VERSION_NOT_SUPPORTED", zxv_number(505));
+  u_set(result, "SC_INSUFFICIENT_STORAGE", zxv_number(507));
+  return result;
+}
+
+static zx_value constants_RepeatAction(void) {
+  zx_value result = zxv_object();
+  u_set(result, "FOREVER", zxv_number(-1));
+  return result;
+}
+
+static zx_value constants_Align(void) {
+  zx_value result = zxv_object();
+  u_set(result, "center", zxv_number(1));
+  u_set(result, "top", zxv_number(2));
+  u_set(result, "bottom", zxv_number(4));
+  u_set(result, "left", zxv_number(8));
+  u_set(result, "right", zxv_number(16));
+  u_set(result, "topLeft", zxv_number(10));
+  u_set(result, "topRight", zxv_number(18));
+  u_set(result, "bottomLeft", zxv_number(12));
+  u_set(result, "bottomRight", zxv_number(20));
+  u_set(result, "isLeft", zxv_bind(align_method, zxv_number(0)));
+  u_set(result, "isRight", zxv_bind(align_method, zxv_number(1)));
+  u_set(result, "isTop", zxv_bind(align_method, zxv_number(2)));
+  u_set(result, "isBottom", zxv_bind(align_method, zxv_number(3)));
+  u_set(result, "isCenterVertical", zxv_bind(align_method, zxv_number(4)));
+  u_set(result, "isCenterHorizontal", zxv_bind(align_method, zxv_number(5)));
+  u_set(result, "toString", zxv_bind(align_method, zxv_number(6)));
+  return result;
+}
+
+static zx_value constants_Logger(void) {
+  zx_value result = zxv_object();
+  u_set(result, "NONE", zxv_number(0));
+  u_set(result, "ERROR", zxv_number(1));
+  u_set(result, "INFO", zxv_number(2));
+  u_set(result, "DEBUG", zxv_number(3));
+  return result;
+}
+
+static zx_value constants_QuadTreeFloat(void) {
+  zx_value result = zxv_object();
+  u_set(result, "VALUE", zxv_number(0));
+  u_set(result, "X", zxv_number(1));
+  u_set(result, "Y", zxv_number(2));
+  u_set(result, "DISTSQR", zxv_number(3));
+  return result;
+}
+
+static zx_value constants_StreamUtils(void) {
+  zx_value result = zxv_object();
+  u_set(result, "DEFAULT_BUFFER_SIZE", zxv_number(4096));
+  return result;
+}
+
+static zx_value constants_Base(void) {
+  zx_value result = zxv_object();
+  u_set(result, "kNumRepDistances", zxv_number(4));
+  u_set(result, "kNumStates", zxv_number(12));
+  u_set(result, "kNumPosSlotBits", zxv_number(6));
+  u_set(result, "kDicLogSizeMin", zxv_number(0));
+  u_set(result, "kNumLenToPosStatesBits", zxv_number(2));
+  u_set(result, "kNumLenToPosStates", zxv_number(4));
+  u_set(result, "kMatchMinLen", zxv_number(2));
+  u_set(result, "kNumAlignBits", zxv_number(4));
+  u_set(result, "kAlignTableSize", zxv_number(16));
+  u_set(result, "kAlignMask", zxv_number(15));
+  u_set(result, "kStartPosModelIndex", zxv_number(4));
+  u_set(result, "kEndPosModelIndex", zxv_number(14));
+  u_set(result, "kNumPosModels", zxv_number(10));
+  u_set(result, "kNumFullDistances", zxv_number(128));
+  u_set(result, "kNumLitPosStatesBitsEncodingMax", zxv_number(4));
+  u_set(result, "kNumLitContextBitsMax", zxv_number(8));
+  u_set(result, "kNumPosStatesBitsMax", zxv_number(4));
+  u_set(result, "kNumPosStatesMax", zxv_number(16));
+  u_set(result, "kNumPosStatesBitsEncodingMax", zxv_number(4));
+  u_set(result, "kNumPosStatesEncodingMax", zxv_number(16));
+  u_set(result, "kNumLowLenBits", zxv_number(3));
+  u_set(result, "kNumMidLenBits", zxv_number(3));
+  u_set(result, "kNumHighLenBits", zxv_number(8));
+  u_set(result, "kNumLowLenSymbols", zxv_number(8));
+  u_set(result, "kNumMidLenSymbols", zxv_number(8));
+  u_set(result, "kNumLenSymbols", zxv_number(272));
+  u_set(result, "kMatchMaxLen", zxv_number(273));
+  return result;
+}
+
+static void zx_module_init(void) {
+  zxv_types("./contracts.types.d.ts");
+  zxv_export("Application", constants_Application(), "Application");
+  zxv_export("Buttons", constants_Buttons(), "Buttons");
+  zxv_export("Keys", constants_Keys(), "Keys");
+  zxv_export("HttpMethods", constants_HttpMethods(), "HttpMethods");
+  zxv_export("Version", constants_Version(), "Version");
+  zxv_export("Usage", constants_Usage(), "Usage");
+  zxv_export("Batch", constants_Batch(), "Batch");
+  zxv_export("Gdx2DPixmap", constants_Gdx2DPixmap(), "Gdx2DPixmap");
+  zxv_export("NinePatch", constants_NinePatch(), "NinePatch");
+  zxv_export("Decal", constants_Decal(), "Decal");
+  zxv_export("DecalMaterial", constants_DecalMaterial(), "DecalMaterial");
+  zxv_export("G3dModelLoader", constants_G3dModelLoader(), "G3dModelLoader");
+  zxv_export("ParticleChannels", constants_ParticleChannels(), "ParticleChannels");
+  zxv_export("DefaultTextureBinder", constants_DefaultTextureBinder(),
+             "DefaultTextureBinder");
+  zxv_export("MeshBuilder", constants_MeshBuilder(), "MeshBuilder");
+  zxv_export("ShaderProgram", constants_ShaderProgram(), "ShaderProgram");
+  zxv_export("RemoteSender", constants_RemoteSender(), "RemoteSender");
+  zxv_export("Cell", constants_Cell(), "Cell");
+  zxv_export("HttpRequestHeader", constants_HttpRequestHeader(), "HttpRequestHeader");
+  zxv_export("HttpResponseHeader", constants_HttpResponseHeader(),
+             "HttpResponseHeader");
+  zxv_export("HttpStatus", constants_HttpStatus(), "HttpStatus");
+  zxv_export("RepeatAction", constants_RepeatAction(), "RepeatAction");
+  zxv_export("Align", constants_Align(), "Align");
+  zxv_export("Logger", constants_Logger(), "Logger");
+  zxv_export("QuadTreeFloat", constants_QuadTreeFloat(), "QuadTreeFloat");
+  zxv_export("StreamUtils", constants_StreamUtils(), "StreamUtils");
+  zxv_export("Base", constants_Base(), "Base");
+  zxv_export("ApplicationType",
+             contract_enum(u_array(
+                 (zx_value[]){zxv_string("Android"), zxv_string("Desktop"),
+                              zxv_string("HeadlessDesktop"), zxv_string("Applet"),
+                              zxv_string("WebGL"), zxv_string("iOS")},
+                 6)),
+             "ApplicationTypeEnum");
+  zxv_export(
+      "FileType",
+      contract_enum(u_array((zx_value[]){zxv_string("Classpath"),
+                                         zxv_string("Internal"), zxv_string("External"),
+                                         zxv_string("Absolute"), zxv_string("Local")},
+                            5)),
+      "FileTypeEnum");
+  zxv_export(
+      "GraphicsType",
+      contract_enum(u_array((zx_value[]){zxv_string("AndroidGL"), zxv_string("LWJGL"),
+                                         zxv_string("WebGL"), zxv_string("iOSGL"),
+                                         zxv_string("JGLFW"), zxv_string("Mock"),
+                                         zxv_string("LWJGL3")},
+                            7)),
+      "GraphicsTypeEnum");
+  zxv_export(
+      "OnscreenKeyboardType",
+      contract_enum(u_array((zx_value[]){zxv_string("Default"), zxv_string("NumberPad"),
+                                         zxv_string("PhonePad"), zxv_string("Email"),
+                                         zxv_string("Password"), zxv_string("URI")},
+                            6)),
+      "OnscreenKeyboardTypeEnum");
+  zxv_export("Orientation",
+             contract_enum(u_array(
+                 (zx_value[]){zxv_string("Landscape"), zxv_string("Portrait")}, 2)),
+             "OrientationEnum");
+  zxv_export(
+      "Peripheral",
+      contract_enum(u_array(
+          (zx_value[]){zxv_string("HardwareKeyboard"), zxv_string("OnscreenKeyboard"),
+                       zxv_string("MultitouchScreen"), zxv_string("Accelerometer"),
+                       zxv_string("Compass"), zxv_string("Vibrator"),
+                       zxv_string("HapticFeedback"), zxv_string("Gyroscope"),
+                       zxv_string("RotationVector"), zxv_string("Pressure")},
+          10)),
+      "PeripheralEnum");
+  zxv_export(
+      "VibrationType",
+      contract_enum(u_array(
+          (zx_value[]){zxv_string("LIGHT"), zxv_string("MEDIUM"), zxv_string("HEAVY")},
+          3)),
+      "VibrationTypeEnum");
+  zxv_export("Protocol", contract_enum(u_array((zx_value[]){zxv_string("TCP")}, 1)),
+             "ProtocolEnum");
+  zxv_export("CubemapSide",
+             contract_enum(
+                 u_array((zx_value[]){zxv_string("PositiveX"), zxv_string("NegativeX"),
+                                      zxv_string("PositiveY"), zxv_string("NegativeY"),
+                                      zxv_string("PositiveZ"), zxv_string("NegativeZ")},
+                         6)),
+             "CubemapSideEnum");
+  zxv_export("SystemCursor",
+             contract_enum(u_array(
+                 (zx_value[]){zxv_string("Arrow"), zxv_string("Ibeam"),
+                              zxv_string("Crosshair"), zxv_string("Hand"),
+                              zxv_string("HorizontalResize"),
+                              zxv_string("VerticalResize"), zxv_string("NWSEResize"),
+                              zxv_string("NESWResize"), zxv_string("AllResize"),
+                              zxv_string("NotAllowed"), zxv_string("None")},
+                 11)),
+             "SystemCursorEnum");
+  zxv_export(
+      "VertexDataType",
+      contract_enum(u_array((zx_value[]){zxv_string("VertexArray"),
+                                         zxv_string("VertexBufferObject"),
+                                         zxv_string("VertexBufferObjectSubData"),
+                                         zxv_string("VertexBufferObjectWithVAO")},
+                            4)),
+      "VertexDataTypeEnum");
+  zxv_export("Blending",
+             contract_enum(u_array(
+                 (zx_value[]){zxv_string("None"), zxv_string("SourceOver")}, 2)),
+             "BlendingEnum");
+  zxv_export(
+      "Filter",
+      contract_enum(u_array(
+          (zx_value[]){zxv_string("NearestNeighbour"), zxv_string("BiLinear")}, 2)),
+      "FilterEnum");
+  zxv_export(
+      "Format",
+      contract_enum(u_array((zx_value[]){zxv_string("Alpha"), zxv_string("Intensity"),
+                                         zxv_string("LuminanceAlpha"),
+                                         zxv_string("RGB565"), zxv_string("RGBA4444"),
+                                         zxv_string("RGB888"), zxv_string("RGBA8888")},
+                            7)),
+      "FormatEnum");
+  zxv_export("TextureFilter",
+             contract_enum(u_array(
+                 (zx_value[]){zxv_string("Nearest"), zxv_string("Linear"),
+                              zxv_string("MipMap"), zxv_string("MipMapNearestNearest"),
+                              zxv_string("MipMapLinearNearest"),
+                              zxv_string("MipMapNearestLinear"),
+                              zxv_string("MipMapLinearLinear")},
+                 7)),
+             "TextureFilterEnum");
+  zxv_export("TextureWrap",
+             contract_enum(
+                 u_array((zx_value[]){zxv_string("MirroredRepeat"),
+                                      zxv_string("ClampToEdge"), zxv_string("Repeat")},
+                         3)),
+             "TextureWrapEnum");
+  zxv_export("TextureDataType",
+             contract_enum(
+                 u_array((zx_value[]){zxv_string("Pixmap"), zxv_string("Custom")}, 2)),
+             "TextureDataTypeEnum");
+  zxv_export("PlayMode",
+             contract_enum(u_array(
+                 (zx_value[]){zxv_string("NORMAL"), zxv_string("REVERSED"),
+                              zxv_string("LOOP"), zxv_string("LOOP_REVERSED"),
+                              zxv_string("LOOP_PINGPONG"), zxv_string("LOOP_RANDOM")},
+                 6)),
+             "PlayModeEnum");
+  zxv_export("WrapState",
+             contract_enum(
+                 u_array((zx_value[]){zxv_string("notWrapped"), zxv_string("wrapped"),
+                                      zxv_string("lastWrapped")},
+                         3)),
+             "WrapStateEnum");
+  zxv_export("SpawnEllipseSide",
+             contract_enum(u_array((zx_value[]){zxv_string("both"), zxv_string("top"),
+                                                zxv_string("bottom")},
+                                   3)),
+             "SpawnEllipseSideEnum");
+  zxv_export(
+      "SpawnShape",
+      contract_enum(u_array((zx_value[]){zxv_string("point"), zxv_string("line"),
+                                         zxv_string("square"), zxv_string("ellipse")},
+                            4)),
+      "SpawnShapeEnum");
+  zxv_export(
+      "SpriteMode",
+      contract_enum(u_array((zx_value[]){zxv_string("single"), zxv_string("random"),
+                                         zxv_string("animated")},
+                            3)),
+      "SpriteModeEnum");
+  zxv_export(
+      "ImageFormat",
+      contract_enum(u_array((zx_value[]){zxv_string("CIM"), zxv_string("PNG")}, 2)),
+      "ImageFormatEnum");
+  zxv_export("MaterialType",
+             contract_enum(
+                 u_array((zx_value[]){zxv_string("Lambert"), zxv_string("Phong")}, 2)),
+             "MaterialTypeEnum");
+  zxv_export("AlignMode",
+             contract_enum(u_array(
+                 (zx_value[]){zxv_string("Screen"), zxv_string("ViewPoint")}, 2)),
+             "AlignModeEnum");
+  zxv_export("ParticleType",
+             contract_enum(u_array(
+                 (zx_value[]){zxv_string("Billboard"), zxv_string("Point")}, 2)),
+             "ParticleTypeEnum");
+  zxv_export("EmissionMode",
+             contract_enum(u_array((zx_value[]){zxv_string("Enabled"),
+                                                zxv_string("EnabledUntilCycleEnd"),
+                                                zxv_string("Disabled")},
+                                   3)),
+             "EmissionModeEnum");
+  zxv_export("SpawnSide",
+             contract_enum(u_array((zx_value[]){zxv_string("both"), zxv_string("top"),
+                                                zxv_string("bottom")},
+                                   3)),
+             "SpawnSideEnum");
+  zxv_export("HdpiMode",
+             contract_enum(
+                 u_array((zx_value[]){zxv_string("Logical"), zxv_string("Pixels")}, 2)),
+             "HdpiModeEnum");
+  zxv_export("ShapeType",
+             contract_enum(u_array((zx_value[]){zxv_string("Point"), zxv_string("Line"),
+                                                zxv_string("Filled")},
+                                   3)),
+             "ShapeTypeEnum");
+  zxv_export(
+      "BlendMode",
+      contract_enum(u_array((zx_value[]){zxv_string("NONE"), zxv_string("ALPHA")}, 2)),
+      "BlendModeEnum");
+  zxv_export(
+      "PlaneSide",
+      contract_enum(u_array(
+          (zx_value[]){zxv_string("OnPlane"), zxv_string("Back"), zxv_string("Front")},
+          3)),
+      "PlaneSideEnum");
+  zxv_export(
+      "Touchable",
+      contract_enum(u_array((zx_value[]){zxv_string("enabled"), zxv_string("disabled"),
+                                         zxv_string("childrenOnly")},
+                            3)),
+      "TouchableEnum");
+  zxv_export("Debug",
+             contract_enum(u_array((zx_value[]){zxv_string("none"), zxv_string("all"),
+                                                zxv_string("table"), zxv_string("cell"),
+                                                zxv_string("actor")},
+                                   5)),
+             "DebugEnum");
+  zxv_export("TokenType",
+             contract_enum(
+                 u_array((zx_value[]){zxv_string("nullValue"), zxv_string("trueValue"),
+                                      zxv_string("falseValue"), zxv_string("other")},
+                         4)),
+             "TokenTypeEnum");
+  zxv_export("ValueType",
+             contract_enum(u_array(
+                 (zx_value[]){zxv_string("object"), zxv_string("array"),
+                              zxv_string("stringValue"), zxv_string("doubleValue"),
+                              zxv_string("longValue"), zxv_string("booleanValue"),
+                              zxv_string("nullValue")},
+                 7)),
+             "ValueTypeEnum");
+  zxv_export(
+      "OutputType",
+      contract_enum(u_array((zx_value[]){zxv_string("json"), zxv_string("javascript"),
+                                         zxv_string("minimal")},
+                            3)),
+      "OutputTypeEnum");
+  zxv_export("Justify",
+             contract_enum(u_array(
+                 (zx_value[]){
+                     zxv_string("None"), zxv_string("ParagraphBySpace"),
+                     zxv_string("ParagraphByGlyph"), zxv_string("WrappedLinesBySpace"),
+                     zxv_string("WrappedLinesByGlyph"), zxv_string("AllLinesBySpace"),
+                     zxv_string("AllLinesByGlyph")},
+                 7)),
+             "JustifyEnum");
+}

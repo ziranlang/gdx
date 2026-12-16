@@ -1,0 +1,389 @@
+#include "value.h"
+
+/* libGDX semantics over the shared portable Map/Set storage. No adapter hash
+ * table or host backend. Capacity APIs and unspecified hash iteration order
+ * are deliberately absent from the declarations. */
+enum { M_OBJECT, M_OBJECT_INT, M_OBJECT_FLOAT, M_INT_OBJECT, M_INT_INT, M_INT_FLOAT };
+
+enum {
+  M_PUT,
+  M_MISSING,
+  M_GET,
+  M_INCREMENT,
+  M_REMOVE,
+  M_EMPTY,
+  M_NOT_EMPTY,
+  M_CLEAR,
+  M_CONTAINS_KEY,
+  M_CONTAINS_VALUE,
+  M_FIND,
+  M_PUT_ALL,
+  M_EQUAL,
+  M_IDENTICAL,
+  M_HASH,
+  M_ENTRIES,
+  M_KEYS,
+  M_VALUES,
+  M_ITERATOR
+};
+
+static void map_error(const char *name) {
+  zx_value error = zxv_record("name", zxv_string(name));
+  zxv_throw(error);
+}
+
+static int map_equal(zx_value a, zx_value b, int identity) {
+  if (zxv_equal(a, b)) {
+    return 1;
+  }
+  if (identity || !u_is_object(a)) {
+    return 0;
+  }
+  zx_value equal = u_get(a, "equals");
+  return u_is_function(equal) && zxv_truth(zxv_call1(equal, b));
+}
+
+static zx_value map_pairs(zx_value map) {
+  zx_value iterator = zxv_method0(map, "entries"), out = zxv_array();
+  for (;;) {
+    zx_value step = zxv_method0(iterator, "next");
+    if (zxv_truth(u_get(step, "done"))) {
+      break;
+    }
+    u_push(out, u_get(step, "value"));
+  }
+  return out;
+}
+
+static zx_value map_key(zx_value self, zx_value key) {
+  int kind = u_num(self, "__gdxMapKind");
+  if (kind >= M_INT_OBJECT) {
+    return zxv_number(gdx_i32(u_value_number(key)));
+  }
+  if (u_is_null(key) || u_is_undefined(key)) {
+    map_error("IllegalArgumentException");
+  }
+  if (u_is_object(key)) {
+    zx_value pairs = map_pairs(u_get(self, "__storage"));
+    for (int i = 0; i < zxv_length(pairs); i++) {
+      zx_value current = u_at(u_at(pairs, i), 0);
+      if (map_equal(key, current, 0)) {
+        return current;
+      }
+    }
+  }
+  return key;
+}
+
+static zx_value map_value(int kind, zx_value value) {
+  if (kind == M_OBJECT_INT || kind == M_INT_INT) {
+    return zxv_number(gdx_i32(u_value_number(value)));
+  }
+  if (kind == M_OBJECT_FLOAT || kind == M_INT_FLOAT) {
+    return zxv_number((float)u_value_number(value));
+  }
+  return value;
+}
+
+static uint32_t map_hash(zx_value value) {
+  if (u_is_null(value) || u_is_undefined(value)) {
+    return 0;
+  }
+  if (zxv_is_number(value)) {
+    return (uint32_t)gdx_i32(zxv_as_number(value));
+  }
+  if (zxv_is_string(value)) {
+    return gdx_java_string_hash(value);
+  }
+  if (zxv_equal(value, zxv_boolean(1))) {
+    return 1231;
+  }
+  if (zxv_equal(value, zxv_boolean(0))) {
+    return 1237;
+  }
+  if (u_is_function(u_get(value, "hashCode"))) {
+    return (uint32_t)gdx_i32(u_value_number(zxv_call0(u_get(value, "hashCode"))));
+  }
+  /* Identity hash values have no numerical contract. Store a stable per-object
+   * token only when the caller requests a hash, as for Java Object.hashCode. */
+  if (u_is_undefined(u_get(value, "__gdxIdentityHash"))) {
+    static unsigned next = 0;
+    u_number(value, "__gdxIdentityHash", ++next);
+  }
+  return (uint32_t)u_num(value, "__gdxIdentityHash");
+}
+
+#include "collections_array.h"
+
+static zx_value new_map_value(int kind, zx_value source);
+static zx_value map_iteration(zx_value self, int projection);
+
+static zx_value map_method(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), first = u_at(args, 0),
+           storage = u_get(self, "__storage");
+  int op = u_int(binding, 1), kind = u_num(self, "__gdxMapKind");
+  int primitive = kind == M_OBJECT_INT || kind == M_OBJECT_FLOAT || kind == M_INT_INT ||
+                  kind == M_INT_FLOAT;
+  if (op == M_EMPTY || op == M_NOT_EMPTY) {
+    return zxv_boolean((u_num(self, "size") == 0) == (op == M_EMPTY));
+  }
+  if (op == M_CLEAR) {
+    zxv_method0(storage, "clear");
+    u_number(self, "size", 0);
+    return zxv_undefined();
+  }
+  if (op == M_PUT_ALL) {
+    zx_value pairs = map_pairs(u_get(first, "__storage"));
+    for (int i = 0; i < zxv_length(pairs); i++) {
+      zxv_call2(u_get(self, "put"), u_at(u_at(pairs, i), 0), u_at(u_at(pairs, i), 1));
+    }
+    return zxv_undefined();
+  }
+  if (op >= M_ENTRIES) {
+    return map_iteration(self, op == M_KEYS ? 1 : op == M_VALUES ? 2 : 0);
+  }
+  if (op == M_EQUAL || op == M_IDENTICAL) {
+    if (zxv_equal(self, first)) {
+      return zxv_boolean(1);
+    }
+    if (!u_is_object(first) || u_is_undefined(u_get(first, "__gdxMapKind")) ||
+        u_num(first, "__gdxMapKind") != kind ||
+        u_num(first, "size") != u_num(self, "size")) {
+      return zxv_boolean(0);
+    }
+    zx_value pairs = map_pairs(storage), other = u_get(first, "__storage");
+    for (int i = 0; i < zxv_length(pairs); i++) {
+      zx_value pair = u_at(pairs, i), key = map_key(first, u_at(pair, 0));
+      if (!zxv_truth(zxv_method1(other, "has", key)) ||
+          !map_equal(u_at(pair, 1), zxv_method1(other, "get", key),
+                     op == M_IDENTICAL)) {
+        return zxv_boolean(0);
+      }
+    }
+    return zxv_boolean(1);
+  }
+  if (op == M_HASH) {
+    uint32_t hash = u_num(self, "size");
+    zx_value pairs = map_pairs(storage);
+    for (int i = 0; i < zxv_length(pairs); i++) {
+      zx_value pair = u_at(pairs, i);
+      uint32_t key = map_hash(u_at(pair, 0));
+      uint32_t value = (kind == M_OBJECT_FLOAT || kind == M_INT_FLOAT)
+                           ? gdx_float_bits(u_value_number(u_at(pair, 1)))
+                           : map_hash(u_at(pair, 1));
+      hash += (kind >= M_INT_OBJECT ? key * 31 : key) + value;
+    }
+    return zxv_number(gdx_i32(hash));
+  }
+  if (op == M_CONTAINS_VALUE || op == M_FIND) {
+    if (primitive) {
+      first = map_value(kind, first);
+    }
+    zx_value pairs = map_pairs(storage);
+    int identity = !primitive && zxv_truth(u_at(args, 1));
+    int floating = kind == M_OBJECT_FLOAT || kind == M_INT_FLOAT;
+    int epsilon =
+        floating &&
+        !u_is_undefined(u_at(args, op == M_FIND && kind == M_INT_FLOAT ? 2 : 1));
+    for (int i = 0; i < zxv_length(pairs); i++) {
+      zx_value pair = u_at(pairs, i);
+      int equal =
+          epsilon
+              ? fabs((float)(u_value_number(first) - u_value_number(u_at(pair, 1)))) <=
+                    (float)u_at_number(args, 1)
+              : map_equal(first, u_at(pair, 1), identity);
+      if (equal) {
+        return op == M_FIND ? u_at(pair, 0) : zxv_boolean(1);
+      }
+    }
+    return op == M_FIND
+               ? (kind >= M_INT_OBJECT ? u_at(args, primitive ? (epsilon ? 2 : 1) : 2)
+                                       : zxv_null())
+               : zxv_boolean(0);
+  }
+  zx_value key = map_key(self, first);
+  int present = zxv_truth(zxv_method1(storage, "has", key));
+  zx_value old = present ? zxv_method1(storage, "get", key) : zxv_null();
+  if (op == M_CONTAINS_KEY) {
+    return zxv_boolean(present);
+  }
+  if (op == M_GET) {
+    return present ? old : (u_is_undefined(u_at(args, 1)) ? zxv_null() : u_at(args, 1));
+  }
+  if (op == M_REMOVE) {
+    if (present) {
+      zxv_method1(storage, "delete", key);
+      u_number(self, "size", u_num(self, "size") - 1);
+    }
+    return present ? old : (primitive ? u_at(args, 1) : zxv_null());
+  }
+  zx_value value = u_at(args, 1);
+  if (op == M_INCREMENT) {
+    zx_value before = present ? old : map_value(kind, u_at(args, 1));
+    value = map_value(kind, zxv_number(u_value_number(before) + u_at_number(args, 2)));
+    zxv_method2(storage, "set", key, value);
+    if (!present) {
+      u_number(self, "size", u_num(self, "size") + 1);
+    }
+    return before;
+  }
+  if (op == M_PUT || (op == M_MISSING && !present)) {
+    zxv_method2(storage, "set", key, map_value(kind, value));
+    if (!present) {
+      u_number(self, "size", u_num(self, "size") + 1);
+    }
+  }
+  return primitive ? (present ? old : u_at(args, 2)) : old;
+}
+
+enum { I_NEXT, I_HAS, I_SELF, I_REMOVE, I_RESET, I_ARRAY };
+
+static zx_value map_iterator_method(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), map = u_get(self, "__map"),
+           pairs = u_get(self, "__pairs");
+  int op = u_int(binding, 1), index = u_num(self, "__index"),
+      mode = u_num(self, "__mode");
+  if (!zxv_truth(u_get(self, "__valid"))) {
+    map_error("GdxRuntimeException");
+  }
+  if (op == I_SELF) {
+    return self;
+  }
+  if (op == I_HAS) {
+    return zxv_boolean(index < zxv_length(pairs));
+  }
+  if (op == I_RESET) {
+    if (mode == 1 && u_num(map, "__gdxMapKind") >= M_INT_OBJECT) {
+      u_set(self, "hasNext", zxv_boolean(zxv_length(pairs) > 0));
+    }
+    u_number(self, "__index", 0);
+    u_number(self, "__last", -1);
+    return zxv_undefined();
+  }
+  if (op == I_REMOVE) {
+    int last = u_num(self, "__last");
+    if (last < 0) {
+      map_error("IllegalStateException");
+    }
+    zx_value key = u_at(u_at(pairs, last), 0);
+    zx_value storage = u_get(map, "__storage");
+    if (zxv_truth(zxv_method1(storage, "delete", key))) {
+      u_number(map, "size", u_num(map, "size") - 1);
+    }
+    u_number(self, "__last", -1);
+    return zxv_undefined();
+  }
+  if (op == I_ARRAY) {
+    zx_value target = u_at(args, 0);
+    if (u_is_undefined(target)) {
+      int kind = u_num(map, "__gdxMapKind");
+      const char *name =
+          mode == 1 && kind >= M_INT_OBJECT                              ? "IntArray"
+          : mode == 2 && (kind == M_OBJECT_INT || kind == M_INT_INT)     ? "IntArray"
+          : mode == 2 && (kind == M_OBJECT_FLOAT || kind == M_INT_FLOAT) ? "FloatArray"
+                                                                         : "Array";
+      /* Literal imports keep the provider boundary visible to the linker. */
+      zx_value ctor = u_is(zxv_string(name), "IntArray")
+                          ? zxv_import("./arrays.c", "IntArray")
+                      : u_is(zxv_string(name), "FloatArray")
+                          ? zxv_import("./arrays.c", "FloatArray")
+                          : zxv_undefined();
+      target = u_is_undefined(ctor) ? object_array_new(zxv_array()) : zxv_call0(ctor);
+    }
+    while (u_num(self, "__index") < zxv_length(pairs)) {
+      zxv_call1(u_get(target, "add"), zxv_call0(u_get(self, "next")));
+    }
+    return target;
+  }
+  if (index >= zxv_length(pairs)) {
+    map_error("NoSuchElementException");
+  }
+  zx_value pair = u_at(pairs, index);
+  u_number(self, "__last", index);
+  u_number(self, "__index", index + 1);
+  if (mode == 1 && u_num(map, "__gdxMapKind") >= M_INT_OBJECT) {
+    u_set(self, "hasNext", zxv_boolean(index + 1 < zxv_length(pairs)));
+  }
+  if (mode) {
+    return u_at(pair, mode == 1 ? 0 : 1);
+  }
+  zx_value entry = u_get(self, "__entry");
+  u_set(entry, "key", u_at(pair, 0));
+  u_set(entry, "value", u_at(pair, 1));
+  return entry;
+}
+
+static zx_value map_iteration(zx_value self, int mode) {
+  const char *slot = mode == 0   ? "__entriesIterator"
+                     : mode == 1 ? "__keysIterator"
+                                 : "__valuesIterator";
+  zx_value old = u_get(self, slot);
+  if (u_is_object(old)) {
+    u_set(old, "__valid", zxv_boolean(0));
+  }
+  zx_value iterator = zxv_object();
+  u_set(self, slot, iterator);
+  u_set(iterator, "__map", self);
+  u_set(iterator, "__pairs", map_pairs(u_get(self, "__storage")));
+  u_number(iterator, "__index", 0);
+  u_number(iterator, "__last", -1);
+  u_number(iterator, "__mode", mode);
+  u_set(iterator, "__valid", zxv_boolean(1));
+  u_set(iterator, "__entry", zxv_object());
+  const char *methods[] = {"next", "hasNext", "iterator", "remove", "reset", "toArray"};
+  for (int i = 0; i < 6; i++) {
+    u_set(iterator, methods[i], u_bind(map_iterator_method, iterator, i, 0));
+  }
+  if (mode == 1 && u_num(self, "__gdxMapKind") >= M_INT_OBJECT) {
+    u_set(iterator, "hasNext", zxv_boolean(zxv_length(u_get(iterator, "__pairs")) > 0));
+  }
+  return iterator;
+}
+
+static zx_value new_map_value(int kind, zx_value source) {
+  zx_value self = zxv_object();
+  u_set(self, "__storage", zxv_new_map(zxv_array()));
+  u_number(self, "__gdxMapKind", kind);
+  u_number(self, "size", 0);
+  const char *names[] = {"put",         "putMissing",     "get",      "getAndIncrement",
+                         "remove",      "isEmpty",        "notEmpty", "clear",
+                         "containsKey", "containsValue",  "findKey",  "putAll",
+                         "equals",      "equalsIdentity", "hashCode", "entries",
+                         "keys",        "values",         "iterator"};
+  for (int i = 0; i < 19; i++) {
+    if (i == M_INCREMENT && (kind == M_OBJECT || kind == M_INT_OBJECT)) {
+      continue;
+    }
+    if (i == M_IDENTICAL && kind != M_OBJECT && kind != M_INT_OBJECT) {
+      continue;
+    }
+    u_set(self, names[i], u_bind(map_method, self, i, 0));
+  }
+  if (u_is_object(source)) {
+    zxv_call1(u_get(self, "putAll"), source);
+  }
+  return self;
+}
+
+static zx_value map_constructor(zx_value binding, zx_value args) {
+  return new_map_value(zxv_as_number(binding), u_at(args, 0));
+}
+
+static void zx_module_init(void) {
+  zxv_types("./collections.types.d.ts");
+  zx_value array = zxv_bind(object_array_constructor, zxv_undefined());
+  u_set(array, "with", zxv_bind(object_array_with, zxv_undefined()));
+  zxv_export("Array", array, "GdxArrayConstructor");
+  zxv_export("ObjectMap", zxv_bind(map_constructor, zxv_number(M_OBJECT)),
+             "ObjectMapConstructor");
+  zxv_export("ObjectIntMap", zxv_bind(map_constructor, zxv_number(M_OBJECT_INT)),
+             "ObjectIntMapConstructor");
+  zxv_export("ObjectFloatMap", zxv_bind(map_constructor, zxv_number(M_OBJECT_FLOAT)),
+             "ObjectFloatMapConstructor");
+  zxv_export("IntMap", zxv_bind(map_constructor, zxv_number(M_INT_OBJECT)),
+             "IntMapConstructor");
+  zxv_export("IntIntMap", zxv_bind(map_constructor, zxv_number(M_INT_INT)),
+             "IntIntMapConstructor");
+  zxv_export("IntFloatMap", zxv_bind(map_constructor, zxv_number(M_INT_FLOAT)),
+             "IntFloatMapConstructor");
+}

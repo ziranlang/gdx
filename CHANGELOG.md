@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Add portable object and primitive maps, generic arrays, BooleanArray and
+  UTF-16 CharArray text operations through the shared collection/text core.
+- Add mutable colors and packed pixel conversion, enum/key/alignment/version
+  contracts, headless model/style records and vertex attribute metadata.
+- Extend functional reference probes for mutation, copies, aliasing, errors,
+  UTF-16 code units and iterator state; preserve the pinned API inventory.
+
 - Add portable `Vector3`, four primitive array classes, circles, ellipses,
   integral grid points and deterministic `MathUtils` operations. Reuse shared
   math, IEEE-754 byte conversion and the portable array storage/search/sort core.

@@ -1,0 +1,429 @@
+#include "value.h"
+#include "../math/ziran_vector3.h"
+
+/* libGDX color mutation and packing rules. Shared C99 vector arithmetic and
+ * IEEE-754 byte conversion stay in math/bytes; no renderer or host I/O. */
+static const char *color_axes[] = {"r", "g", "b", "a"};
+static zx_value color_value(zx_value args);
+
+static zx_value color_store(zx_value self, const float *v, int clamp) {
+  for (int i = 0; i < 4; i++) {
+    float x = v[i];
+    if (clamp) {
+      if (x < 0) {
+        x = 0;
+      } else if (x > 1) {
+        x = 1;
+      }
+    }
+    u_number(self, color_axes[i], x);
+  }
+  return self;
+}
+
+static void color_read(zx_value color, float *out) {
+  for (int i = 0; i < 4; i++) {
+    out[i] = (float)u_num(color, color_axes[i]);
+  }
+}
+
+static uint32_t color_pack(const float *v, int format) {
+  uint32_t r = (uint32_t)gdx_i32((float)(v[0] * 255)),
+           g = (uint32_t)gdx_i32((float)(v[1] * 255)),
+           b = (uint32_t)gdx_i32((float)(v[2] * 255)),
+           a = (uint32_t)gdx_i32((float)(v[3] * 255));
+  if (format == 0) {
+    return (a << 24) | (b << 16) | (g << 8) | r;
+  }
+  if (format == 1) {
+    return ((uint32_t)gdx_i32((float)(v[0] * 31)) << 11) |
+           ((uint32_t)gdx_i32((float)(v[1] * 63)) << 5) |
+           (uint32_t)gdx_i32((float)(v[2] * 31));
+  }
+  if (format == 2) {
+    return ((uint32_t)gdx_i32((float)(v[0] * 15)) << 12) |
+           ((uint32_t)gdx_i32((float)(v[1] * 15)) << 8) |
+           ((uint32_t)gdx_i32((float)(v[2] * 15)) << 4) |
+           (uint32_t)gdx_i32((float)(v[3] * 15));
+  }
+  if (format == 3) {
+    return (r << 16) | (g << 8) | b;
+  }
+  if (format == 4) {
+    return (r << 24) | (g << 16) | (b << 8) | a;
+  }
+  return (a << 24) | (r << 16) | (g << 8) | b;
+}
+
+static void color_unpack(float *out, uint32_t value, int format) {
+  if (format == 1) {
+    out[0] = ((value >> 11) & 31) / 31.0f;
+    out[1] = ((value >> 5) & 63) / 63.0f;
+    out[2] = (value & 31) / 31.0f;
+    return;
+  }
+  if (format == 2) {
+    for (int i = 0; i < 4; i++) {
+      out[i] = ((value >> (12 - i * 4)) & 15) / 15.0f;
+    }
+    return;
+  }
+  if (format == 0) {
+    out[0] = (value & 255) / 255.0f;
+    out[1] = ((value >> 8) & 255) / 255.0f;
+    out[2] = ((value >> 16) & 255) / 255.0f;
+    out[3] = ((value >> 24) & 255) / 255.0f;
+    return;
+  }
+  if (format == 3) {
+    out[0] = ((value >> 16) & 255) / 255.0f;
+    out[1] = ((value >> 8) & 255) / 255.0f;
+    out[2] = (value & 255) / 255.0f;
+    return;
+  }
+  if (format == 4) {
+    for (int i = 0; i < 4; i++) {
+      out[i] = ((value >> (24 - i * 8)) & 255) / 255.0f;
+    }
+    return;
+  }
+  out[0] = ((value >> 16) & 255) / 255.0f;
+  out[1] = ((value >> 8) & 255) / 255.0f;
+  out[2] = (value & 255) / 255.0f;
+  out[3] = ((value >> 24) & 255) / 255.0f;
+}
+
+static zx_value color_float_bits(uint32_t bits) {
+  bits &= 0xfeffffffu;
+  uint8_t bytes[4];
+  for (int i = 0; i < 4; i++) {
+    bytes[i] = (uint8_t)(bits >> (i * 8));
+  }
+  return zxv_number(ziran_unpack_float(bytes, 4));
+}
+
+enum {
+  C_SET,
+  C_MUL,
+  C_ADD,
+  C_SUB,
+  C_CLAMP,
+  C_LERP,
+  C_PREMULTIPLY,
+  C_EQUAL,
+  C_HASH,
+  C_FLOAT,
+  C_INT,
+  C_STRING,
+  C_COPY
+};
+
+static zx_value color_method(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), first = u_at(args, 0);
+  int op = u_int(binding, 1);
+  float a[4], b[4] = {0, 0, 0, 0};
+  color_read(self, a);
+  if (u_is_object(first)) {
+    color_read(first, b);
+  } else {
+    for (int i = 0; i < 4; i++) {
+      b[i] = (float)u_at_number(args, i);
+    }
+  }
+  if (op == C_COPY) {
+    return color_value(zxv_list(self));
+  }
+  if (op == C_FLOAT || op == C_INT) {
+    uint32_t bits = color_pack(a, 0);
+    return op == C_FLOAT ? color_float_bits(bits) : zxv_number(gdx_i32(bits));
+  }
+  if (op == C_STRING) {
+    uint32_t packed = color_pack(a, 4);
+    zx_value text = zxv_string("");
+    const char *hex = "0123456789abcdef";
+    for (int i = 7; i >= 0; i--) {
+      text = zxv_concat(text, zxv_char((unsigned)hex[(packed >> (i * 4)) & 15]));
+    }
+    return text;
+  }
+  if (op == C_EQUAL) {
+    if (zxv_equal(self, first)) {
+      return zxv_boolean(1);
+    }
+    if (!u_is_object(first) || !zxv_truth(u_get(first, "__gdxColor"))) {
+      return zxv_boolean(0);
+    }
+    return zxv_boolean(color_pack(a, 0) == color_pack(b, 0));
+  }
+  if (op == C_HASH) {
+    uint32_t hash = 0;
+    for (int i = 0; i < 4; i++) {
+      hash = hash * 31 + (a[i] != 0 ? gdx_float_bits(a[i]) : 0);
+    }
+    return zxv_number(gdx_i32(hash));
+  }
+  if (op == C_SET) {
+    if (u_is_object(first)) {
+      if (!u_is_undefined(u_at(args, 1))) {
+        b[3] = (float)u_at_number(args, 1);
+        if (b[3] < 0) {
+          b[3] = 0;
+        } else if (b[3] > 1) {
+          b[3] = 1;
+        }
+      }
+      return color_store(self, b, 0);
+    }
+    if (u_is_undefined(u_at(args, 1))) {
+      color_unpack(a, (uint32_t)gdx_i32(u_value_number(first)), 4);
+      return color_store(self, a, 0);
+    }
+    return color_store(self, b, 1);
+  }
+  if (op == C_PREMULTIPLY) {
+    ZxMathVec3 rgb = zx_vec3_scale(zx_vec3(a[0], a[1], a[2]), a[3]);
+    a[0] = rgb.x;
+    a[1] = rgb.y;
+    a[2] = rgb.z;
+    return color_store(self, a, 0);
+  }
+  if (op == C_ADD || op == C_SUB) {
+    ZxMathVec3 rgb =
+        op == C_ADD ? zx_vec3_add(zx_vec3(a[0], a[1], a[2]), zx_vec3(b[0], b[1], b[2]))
+                    : zx_vec3_sub(zx_vec3(a[0], a[1], a[2]), zx_vec3(b[0], b[1], b[2]));
+    a[0] = rgb.x;
+    a[1] = rgb.y;
+    a[2] = rgb.z;
+    a[3] = op == C_ADD ? a[3] + b[3] : a[3] - b[3];
+  }
+  if (op == C_MUL) {
+    if (!u_is_object(first) && u_is_undefined(u_at(args, 1))) {
+      for (int i = 1; i < 4; i++) {
+        b[i] = b[0];
+      }
+    }
+    for (int i = 0; i < 4; i++) {
+      a[i] *= b[i];
+    }
+  }
+  if (op == C_LERP) {
+    float t = u_is_object(first) ? u_at_number(args, 1) : u_at_number(args, 4);
+    for (int i = 0; i < 4; i++) {
+      a[i] += (float)(t * (float)(b[i] - a[i]));
+    }
+  }
+  return color_store(self, a, 1);
+}
+
+static zx_value color_value(zx_value args) {
+  zx_value self = zxv_object(), first = u_at(args, 0);
+  float v[4] = {0, 0, 0, 0};
+  if (u_is_null(first)) {
+    zxv_throw(zxv_record("name", zxv_string("NullPointerException")));
+  }
+  if (u_is_object(first)) {
+    color_read(first, v);
+  } else if (!u_is_undefined(first) && u_is_undefined(u_at(args, 1))) {
+    color_unpack(v, (uint32_t)gdx_i32(u_value_number(first)), 4);
+  } else {
+    for (int i = 0; i < 4; i++) {
+      v[i] = (float)u_at_number(args, i);
+    }
+  }
+  zx_value storage = zxv_object();
+  for (int i = 0; i < 4; i++) {
+    gdx_number_field(self, storage, color_axes[i], 0, zxv_number(0));
+  }
+  color_store(self, v, !u_is_object(first) && !u_is_undefined(u_at(args, 1)));
+  u_set(self, "__gdxColor", zxv_boolean(1));
+  const char *names[] = {"set",
+                         "mul",
+                         "add",
+                         "sub",
+                         "clamp",
+                         "lerp",
+                         "premultiplyAlpha",
+                         "equals",
+                         "hashCode",
+                         "toFloatBits",
+                         "toIntBits",
+                         "toString",
+                         "cpy"};
+  for (int i = 0; i < 13; i++) {
+    u_set(self, names[i], u_bind(color_method, self, i, 0));
+  }
+  return self;
+}
+
+static zx_value color_constructor(zx_value binding, zx_value args) {
+  return color_value(args);
+}
+
+enum {
+  CS_RGB565 = 1,
+  CS_RGBA4444,
+  CS_RGB888,
+  CS_RGBA8888,
+  CS_ARGB8888,
+  CS_ABGR8888,
+  CS_ALPHA,
+  CS_LUMINANCE_ALPHA,
+  CS_INT,
+  CS_FLOAT,
+  CS_VALUE
+};
+
+static zx_value color_static(zx_value binding, zx_value args) {
+  int op = u_int(binding, 0), unpack = u_int(binding, 1);
+  zx_value first = u_at(args, 0);
+  float values[4] = {0, 0, 0, 1};
+  if (unpack) {
+    color_read(first, values);
+    color_unpack(values, (uint32_t)gdx_i32(u_at_number(args, 1)),
+                 op == CS_ABGR8888 ? 0 : op);
+    color_store(first, values, 0);
+    return zxv_undefined();
+  }
+  if (op == CS_VALUE) {
+    if (u_is_null(first)) {
+      zxv_throw(zxv_record("name", zxv_string("NullPointerException")));
+    }
+    zx_value text = first, color = u_at(args, 1);
+    if (u_is_undefined(color)) {
+      color = color_value(zxv_array());
+    }
+    int start = zxv_char_code(text, 0) == '#';
+    int length = zxv_length(text) - start;
+    values[3] = 1;
+    for (int i = 0; i < (length == 8 ? 4 : 3); i++) {
+      int byte = 0;
+      for (int j = 0; j < 2; j++) {
+        int index = start + i * 2 + j;
+        if (index >= zxv_length(text)) {
+          zxv_throw(zxv_record("name", zxv_string("StringIndexOutOfBoundsException")));
+        }
+        int c = zxv_char_code(text, index),
+            digit = c >= '0' && c <= '9'   ? c - '0'
+                    : c >= 'a' && c <= 'f' ? c - 'a' + 10
+                    : c >= 'A' && c <= 'F' ? c - 'A' + 10
+                                           : -1;
+        if (digit < 0) {
+          zxv_throw(zxv_record("name", zxv_string("NumberFormatException")));
+        }
+        byte = byte * 16 + digit;
+      }
+      values[i] = byte / 255.0f;
+    }
+    return color_store(color, values, 0);
+  }
+  if (u_is_object(first)) {
+    color_read(first, values);
+  } else {
+    for (int i = 0; i < 4; i++) {
+      values[i] = (float)u_at_number(args, i);
+    }
+  }
+  if (op == CS_ALPHA) {
+    return zxv_number(gdx_i32((float)(values[0] * 255)));
+  }
+  if (op == CS_LUMINANCE_ALPHA) {
+    return zxv_number(gdx_i32(((uint32_t)gdx_i32((float)(values[0] * 255)) << 8) |
+                              (uint32_t)gdx_i32((float)(values[1] * 255))));
+  }
+  if (op == CS_INT) {
+    uint32_t packed = (uint32_t)gdx_i32(u_at_number(args, 0)) |
+                      ((uint32_t)gdx_i32(u_at_number(args, 1)) << 8) |
+                      ((uint32_t)gdx_i32(u_at_number(args, 2)) << 16) |
+                      ((uint32_t)gdx_i32(u_at_number(args, 3)) << 24);
+    return zxv_number(gdx_i32(packed));
+  }
+  if (op == CS_FLOAT) {
+    return color_float_bits(color_pack(values, 0));
+  }
+  if (op == CS_ARGB8888 && !u_is_object(first)) {
+    float alpha = values[0];
+    values[0] = values[1];
+    values[1] = values[2];
+    values[2] = values[3];
+    values[3] = alpha;
+  }
+  return zxv_number(gdx_i32(color_pack(values, op)));
+}
+
+static void zx_module_init(void) {
+  zxv_types("./color.types.d.ts");
+  zx_value ctor = zxv_bind(color_constructor, zxv_undefined());
+  const char *names[] = {"rgb565",    "rgba4444",    "rgb888", "rgba8888",
+                         "argb8888",  "abgr8888",    "alpha",  "luminanceAlpha",
+                         "toIntBits", "toFloatBits", "valueOf"};
+  /* Static callbacks capture the operation directly, in the same portable
+   * value shape as the typed constructor. */
+  for (int i = 1; i <= 11; i++) {
+    if (i != 6) {
+      u_set(ctor, names[i - 1],
+            zxv_bind(color_static, zxv_list(zxv_number(i), zxv_number(0))));
+    }
+  }
+  const char *unpack[] = {"rgb565ToColor",   "rgba4444ToColor", "rgb888ToColor",
+                          "rgba8888ToColor", "argb8888ToColor", "abgr8888ToColor"};
+  for (int i = 1; i <= 6; i++) {
+    u_set(ctor, unpack[i - 1],
+          zxv_bind(color_static, zxv_list(zxv_number(i), zxv_number(1))));
+  }
+  u_set(ctor, "WHITE",
+        color_value(
+            zxv_list(zxv_number(1), zxv_number(1), zxv_number(1), zxv_number(1))));
+  u_set(ctor, "LIGHT_GRAY", color_value(zxv_list(zxv_number(0xbfbfbfff))));
+  u_set(ctor, "GRAY", color_value(zxv_list(zxv_number(0x7f7f7fff))));
+  u_set(ctor, "DARK_GRAY", color_value(zxv_list(zxv_number(0x3f3f3fff))));
+  u_set(ctor, "BLACK",
+        color_value(
+            zxv_list(zxv_number(0), zxv_number(0), zxv_number(0), zxv_number(1))));
+  u_set(ctor, "CLEAR",
+        color_value(
+            zxv_list(zxv_number(0), zxv_number(0), zxv_number(0), zxv_number(0))));
+  u_set(ctor, "CLEAR_WHITE",
+        color_value(
+            zxv_list(zxv_number(1), zxv_number(1), zxv_number(1), zxv_number(0))));
+  u_set(ctor, "BLUE",
+        color_value(
+            zxv_list(zxv_number(0), zxv_number(0), zxv_number(1), zxv_number(1))));
+  u_set(ctor, "NAVY",
+        color_value(
+            zxv_list(zxv_number(0), zxv_number(0), zxv_number(0.5), zxv_number(1))));
+  u_set(ctor, "ROYAL", color_value(zxv_list(zxv_number(0x4169e1ff))));
+  u_set(ctor, "SLATE", color_value(zxv_list(zxv_number(0x708090ff))));
+  u_set(ctor, "SKY", color_value(zxv_list(zxv_number(0x87ceebff))));
+  u_set(ctor, "CYAN",
+        color_value(
+            zxv_list(zxv_number(0), zxv_number(1), zxv_number(1), zxv_number(1))));
+  u_set(ctor, "TEAL",
+        color_value(
+            zxv_list(zxv_number(0), zxv_number(0.5), zxv_number(0.5), zxv_number(1))));
+  u_set(ctor, "GREEN", color_value(zxv_list(zxv_number(0x00ff00ff))));
+  u_set(ctor, "CHARTREUSE", color_value(zxv_list(zxv_number(0x7fff00ff))));
+  u_set(ctor, "LIME", color_value(zxv_list(zxv_number(0x32cd32ff))));
+  u_set(ctor, "FOREST", color_value(zxv_list(zxv_number(0x228b22ff))));
+  u_set(ctor, "OLIVE", color_value(zxv_list(zxv_number(0x6b8e23ff))));
+  u_set(ctor, "YELLOW", color_value(zxv_list(zxv_number(0xffff00ff))));
+  u_set(ctor, "GOLD", color_value(zxv_list(zxv_number(0xffd700ff))));
+  u_set(ctor, "GOLDENROD", color_value(zxv_list(zxv_number(0xdaa520ff))));
+  u_set(ctor, "ORANGE", color_value(zxv_list(zxv_number(0xffa500ff))));
+  u_set(ctor, "BROWN", color_value(zxv_list(zxv_number(0x8b4513ff))));
+  u_set(ctor, "TAN", color_value(zxv_list(zxv_number(0xd2b48cff))));
+  u_set(ctor, "FIREBRICK", color_value(zxv_list(zxv_number(0xb22222ff))));
+  u_set(ctor, "RED", color_value(zxv_list(zxv_number(0xff0000ff))));
+  u_set(ctor, "SCARLET", color_value(zxv_list(zxv_number(0xff341cff))));
+  u_set(ctor, "CORAL", color_value(zxv_list(zxv_number(0xff7f50ff))));
+  u_set(ctor, "SALMON", color_value(zxv_list(zxv_number(0xfa8072ff))));
+  u_set(ctor, "PINK", color_value(zxv_list(zxv_number(0xff69b4ff))));
+  u_set(ctor, "MAGENTA",
+        color_value(
+            zxv_list(zxv_number(1), zxv_number(0), zxv_number(1), zxv_number(1))));
+  u_set(ctor, "PURPLE", color_value(zxv_list(zxv_number(0xa020f0ff))));
+  u_set(ctor, "VIOLET", color_value(zxv_list(zxv_number(0xee82eeff))));
+  u_set(ctor, "MAROON", color_value(zxv_list(zxv_number(0xb03060ff))));
+  u_set(ctor, "WHITE_FLOAT_BITS",
+        zxv_call0(u_get(u_get(ctor, "WHITE"), "toFloatBits")));
+  zxv_export("Color", ctor, "ColorConstructor");
+}

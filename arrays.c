@@ -2,7 +2,7 @@
 
 /* libGDX primitive-array state and coercions. Storage, slicing, searches,
  * overlap-safe movement and sorting are owned by the portable ZX array core. */
-enum { A_INT, A_FLOAT, A_BYTE, A_SHORT };
+enum { A_INT, A_FLOAT, A_BYTE, A_SHORT, A_BOOL, A_CHAR };
 
 enum {
   A_ADD,
@@ -56,6 +56,13 @@ static int array_arg_count(zx_value args) {
 }
 
 static zx_value array_number(int kind, double value) {
+  if (kind == A_BOOL) {
+    return zxv_boolean(value != 0);
+  }
+  if (kind == A_CHAR) {
+    value = fmod(trunc(value), 65536);
+    return zxv_number(value < 0 ? value + 65536 : value);
+  }
   if (kind == A_FLOAT) {
     return zxv_number((float)value);
   }
@@ -76,10 +83,14 @@ static zx_value array_resize(zx_value self, int capacity) {
   }
   zx_value items = u_get(self, "items");
   int size = u_num(self, "size");
+  int kind = u_num(self, "__gdxArrayKind");
+  if (kind == A_CHAR) {
+    size = zxv_length(items);
+  }
   zx_value out = zxv_method2(items, "slice", zxv_number(0),
                              zxv_number(size < capacity ? size : capacity));
   while (zxv_length(out) < capacity) {
-    zxv_method1(out, "push", zxv_number(0));
+    zxv_method1(out, "push", array_number(kind, 0));
   }
   u_set(self, "items", out);
   return out;
@@ -91,6 +102,13 @@ static zx_value array_reserve(zx_value self, int needed, float factor) {
     return items;
   }
   int capacity = (int)((int)u_num(self, "size") * factor);
+  if (u_num(self, "__gdxArrayKind") == A_CHAR && factor != 1.76f) {
+    capacity = (int)zxv_length(items) + (int)zxv_length(items) / 2 + 2;
+    if (capacity < needed) {
+      capacity = needed;
+    }
+    return array_resize(self, capacity);
+  }
   if (capacity < needed) {
     capacity = needed;
   }
@@ -137,6 +155,8 @@ static zx_value array_compare(zx_value context, zx_value args) {
   return zxv_number(a < b ? -1 : 1);
 }
 
+static zx_value char_text_method(zx_value binding, zx_value args);
+
 static zx_value primitive_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), items = u_get(self, "items");
   int op = u_int(binding, 1), kind = u_int(binding, 2);
@@ -147,10 +167,11 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
     if (!zxv_truth(u_get(self, "ordered"))) {
       return u_get(self, "__gdxHash");
     }
-    uint32_t hash = 1;
+    uint32_t hash = kind == A_CHAR ? 31 + size : 1;
     for (int i = 0; i < size; i++) {
-      hash = hash * 31 + (kind == A_FLOAT ? gdx_float_bits(u_at_number(items, i))
-                                          : (uint32_t)gdx_i32(u_at_number(items, i)));
+      hash = hash * 31 + (kind == A_FLOAT  ? gdx_float_bits(u_at_number(items, i))
+                          : kind == A_BOOL ? (zxv_truth(u_at(items, i)) ? 1231 : 1237)
+                                           : (uint32_t)gdx_i32(u_at_number(items, i)));
     }
     return zxv_number(gdx_i32(hash));
   }
@@ -395,7 +416,7 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
     if (count < 0) {
       array_error("ArrayIndexOutOfBoundsException", "negative count");
     }
-    items = array_reserve(self, size + count, 1.75f);
+    items = array_reserve(self, size + count, kind == A_CHAR ? 1.76f : 1.75f);
     zxv_method3(items, "copyWithin", zxv_number(index + count), zxv_number(index),
                 zxv_number(size));
     u_number(self, "size", size + count);
@@ -416,7 +437,28 @@ static zx_value new_primitive_array(zx_value context, zx_value args) {
       "sort",        "equals",      "hashCode"};
   int kind = zxv_as_number(context), capacity = 16, size = 0, ordered = 1;
   zx_value first = u_at(args, 0), source = zxv_undefined();
-  if (zxv_is_array(first)) {
+  if (kind == A_CHAR && array_arg_count(args) == 1 && u_is_null(first)) {
+    array_error("NullPointerException", "null character source");
+  }
+  if (kind == A_CHAR && zxv_is_string(first)) {
+    first = zxv_to_string(first);
+    source = zxv_array();
+    size = zxv_length(first);
+    capacity = size + 16;
+    for (int i = 0; i < size; i++) {
+      u_push(source, zxv_number(zxv_char_code(first, i)));
+    }
+  } else if (kind == A_CHAR && u_is_object(first) &&
+             u_is_undefined(u_get(first, "__gdxArrayKind")) &&
+             u_is_function(u_get(first, "length"))) {
+    capacity = zxv_as_number(zxv_method0(first, "length")) + 16;
+    zx_value text = zxv_to_string(zxv_method0(first, "toString"));
+    source = zxv_array();
+    size = zxv_length(text);
+    for (int i = 0; i < size; i++) {
+      u_push(source, zxv_number(zxv_char_code(text, i)));
+    }
+  } else if (zxv_is_array(first)) {
     source = first;
     size = capacity = zxv_length(first);
   } else if (u_is_object(first)) {
@@ -452,7 +494,29 @@ static zx_value new_primitive_array(zx_value context, zx_value args) {
   }
   u_number(self, "size", size);
   for (int i = 0; i <= A_HASH; i++) {
+    if (kind == A_BOOL &&
+        (i == A_INCR || i == A_MUL || i == A_SORT || i == A_CONTAINS || i == A_INDEX ||
+         i == A_LAST_INDEX || i == A_REMOVE_VALUE)) {
+      continue;
+    }
+    if (kind == A_CHAR &&
+        (i == A_EQUAL || i == A_CONTAINS || i == A_INDEX || i == A_LAST_INDEX)) {
+      continue;
+    }
     u_set(self, names[i], u_bind(primitive_method, self, i, kind));
+  }
+  if (kind == A_CHAR) {
+    const char *methods[] = {
+        "length",       "capacity",    "charAt",           "toString",
+        "substring",    "subSequence", "toStringAndClear", "toCharArray",
+        "startsWith",   "endsWith",    "contains",         "indexOf",
+        "lastIndexOf",  "setCharAt",   "setLength",        "trim",
+        "trimToSize",   "delete",      "deleteCharAt",     "equals",
+        "equalsString", "getChars",    "append",           "leftString",
+        "rightString",  "midString"};
+    for (int i = 0; i < 26; i++) {
+      u_set(self, methods[i], u_bind(char_text_method, self, i, 0));
+    }
   }
   return self;
 }
@@ -467,8 +531,14 @@ static zx_value array_constructor(int kind) {
   return result;
 }
 
+#include "array_text.h"
+
 static void zx_module_init(void) {
   zxv_types("./arrays.types.d.ts");
+  zxv_export("BooleanArray", array_constructor(A_BOOL), "BooleanArrayConstructor");
+  zx_value char_constructor = array_constructor(A_CHAR);
+  u_set(char_constructor, "wrap", zxv_bind(char_array_wrap, zxv_undefined()));
+  zxv_export("CharArray", char_constructor, "CharArrayConstructor");
   zxv_export("IntArray", array_constructor(A_INT), "PrimitiveArrayConstructor");
   zxv_export("FloatArray", array_constructor(A_FLOAT), "PrimitiveArrayConstructor");
   zxv_export("ByteArray", array_constructor(A_BYTE), "PrimitiveArrayConstructor");
