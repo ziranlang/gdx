@@ -56,7 +56,7 @@
   "dependencies": {
     "ziran/audio": "79a448fefa90189ea11e1262818cc75897fce993",
     "ziran/math": "5ec2d5266037a4572de9a98eec3d4bb0dfa8322b",
-    "ziran/ui": "65099ffb8a31d98ed02d3b9fb1f10f7f1a64b739",
+    "ziran/ui": "d280393d09c5b5f1a87e9df3377d4b92830a1880",
     "ziran/bytes": "088119b7cfea01cd8d94c22e28276c6c62181f70"
   },
   "assets": ["LICENSE", "LIBGDX-LICENSE"]
