@@ -131,12 +131,12 @@ static zx_value audio_new(zx_value kind, zx_value args) {
 
 static void zx_module_init(void) {
   zxv_types("./audio.types.d.ts");
-  play = zxv_import("../audio/audio.ts", "play");
-  stop = zxv_import("../audio/audio.ts", "stop");
-  pause_voice = zxv_import("../audio/audio.ts", "pause");
-  resume = zxv_import("../audio/audio.ts", "resume");
-  playing = zxv_import("../audio/audio.ts", "isPlaying");
-  volume = zxv_import("../audio/audio.ts", "setVolume");
+  play = zxv_import("ziran/audio/audio.ts", "play");
+  stop = zxv_import("ziran/audio/audio.ts", "stop");
+  pause_voice = zxv_import("ziran/audio/audio.ts", "pause");
+  resume = zxv_import("ziran/audio/audio.ts", "resume");
+  playing = zxv_import("ziran/audio/audio.ts", "isPlaying");
+  volume = zxv_import("ziran/audio/audio.ts", "setVolume");
   zxv_export("audio",
              zxv_record("newSound", zxv_bind(audio_new, zxv_boolean(0)), "newMusic",
                         zxv_bind(audio_new, zxv_boolean(1))),
