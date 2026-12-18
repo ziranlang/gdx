@@ -300,7 +300,6 @@ static zx_value batch_new(zx_value view) {
 }
 
 static void zx_module_init(void) {
-  zxv_types("./game.types.d.ts");
   state = zxv_record("width", zxv_number(0), "height", zxv_number(0), "delta",
                      zxv_number(0), "x", zxv_number(0), "y", zxv_number(0), "down",
                      zxv_boolean(0), "just", zxv_boolean(0));
@@ -310,14 +309,10 @@ static void zx_module_init(void) {
   zx_value input =
       zxv_record("getX", getter(state, "x"), "getY", getter(state, "y"), "isTouched",
                  getter(state, "down"), "justTouched", getter(state, "just"));
-  zxv_export("Gdx", zxv_record("graphics", graphics, "input", input), "Services");
-  zxv_export("createApplication", zxv_callback(application),
-             "(listener: ApplicationListener) => Host");
-  zxv_export("Game", zxv_callback(game_new), "{ new (): Game }");
-  zxv_export("FitViewport", zxv_callback(viewport_new),
-             "{ new (width:number,height:number): FitViewport }");
-  zxv_export("Texture", zxv_callback(texture_new),
-             "{ new (image: Resource,width:number,height:number): Texture }");
-  zxv_export("SpriteBatch", zxv_callback(batch_new),
-             "{ new (viewport: FitViewport): SpriteBatch }");
+  zxv_export("Gdx", zxv_record("graphics", graphics, "input", input));
+  zxv_export("createApplication", zxv_callback(application));
+  zxv_export("Game", zxv_callback(game_new));
+  zxv_export("FitViewport", zxv_callback(viewport_new));
+  zxv_export("Texture", zxv_callback(texture_new));
+  zxv_export("SpriteBatch", zxv_callback(batch_new));
 }

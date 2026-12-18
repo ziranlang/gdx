@@ -217,15 +217,8 @@ static zx_value shape_new(zx_value context, zx_value args) {
 }
 
 static void zx_module_init(void) {
-  zxv_types("./geometry.types.d.ts");
-  zxv_export("Circle", zxv_bind(shape_new, zxv_number(SH_CIRCLE)),
-             "{ new (x?: number | Vector2 | Circle, y?: number | Vector2, radius?: "
-             "number): Circle }");
-  zxv_export("Ellipse", zxv_bind(shape_new, zxv_number(SH_ELLIPSE)),
-             "{ new (x?: number | Vector2 | Circle | Ellipse, y?: number | Vector2, "
-             "width?: number, height?: number): Ellipse }");
-  zxv_export("GridPoint2", zxv_bind(shape_new, zxv_number(SH_GRID2)),
-             "{ new (x?: number | GridPoint2, y?: number): GridPoint2 }");
-  zxv_export("GridPoint3", zxv_bind(shape_new, zxv_number(SH_GRID3)),
-             "{ new (x?: number | GridPoint3, y?: number, z?: number): GridPoint3 }");
+  zxv_export("Circle", zxv_bind(shape_new, zxv_number(SH_CIRCLE)));
+  zxv_export("Ellipse", zxv_bind(shape_new, zxv_number(SH_ELLIPSE)));
+  zxv_export("GridPoint2", zxv_bind(shape_new, zxv_number(SH_GRID2)));
+  zxv_export("GridPoint3", zxv_bind(shape_new, zxv_number(SH_GRID3)));
 }

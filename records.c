@@ -530,31 +530,28 @@ static zx_value drawable_constructor(zx_value binding, zx_value args) {
 }
 
 static void zx_module_init(void) {
-  zxv_types("./records.types.d.ts");
-  zxv_export("VertexAttribute", vertex_class(), "VertexAttributeConstructor");
+  zxv_export("VertexAttribute", vertex_class());
 
   zx_value ctor_Glyph = zxv_bind(record_constructor, zxv_number(0));
-  zxv_export("Glyph", ctor_Glyph, "GlyphConstructor");
+  zxv_export("Glyph", ctor_Glyph);
   zx_value ctor_ModelAnimation = zxv_bind(record_constructor, zxv_number(1));
-  zxv_export("ModelAnimation", ctor_ModelAnimation, "ModelAnimationConstructor");
+  zxv_export("ModelAnimation", ctor_ModelAnimation);
   zx_value ctor_ModelData = zxv_bind(record_constructor, zxv_number(2));
-  zxv_export("ModelData", ctor_ModelData, "ModelDataConstructor");
+  zxv_export("ModelData", ctor_ModelData);
   zx_value ctor_ModelMaterial = zxv_bind(record_constructor, zxv_number(3));
-  zxv_export("ModelMaterial", ctor_ModelMaterial, "ModelMaterialConstructor");
+  zxv_export("ModelMaterial", ctor_ModelMaterial);
   zx_value ctor_ModelMesh = zxv_bind(record_constructor, zxv_number(4));
-  zxv_export("ModelMesh", ctor_ModelMesh, "ModelMeshConstructor");
+  zxv_export("ModelMesh", ctor_ModelMesh);
   zx_value ctor_ModelMeshPart = zxv_bind(record_constructor, zxv_number(5));
-  zxv_export("ModelMeshPart", ctor_ModelMeshPart, "ModelMeshPartConstructor");
+  zxv_export("ModelMeshPart", ctor_ModelMeshPart);
   zx_value ctor_ModelNode = zxv_bind(record_constructor, zxv_number(6));
-  zxv_export("ModelNode", ctor_ModelNode, "ModelNodeConstructor");
+  zxv_export("ModelNode", ctor_ModelNode);
   zx_value ctor_ModelNodeAnimation = zxv_bind(record_constructor, zxv_number(7));
-  zxv_export("ModelNodeAnimation", ctor_ModelNodeAnimation,
-             "ModelNodeAnimationConstructor");
+  zxv_export("ModelNodeAnimation", ctor_ModelNodeAnimation);
   zx_value ctor_ModelNodeKeyframe = zxv_bind(record_constructor, zxv_number(8));
-  zxv_export("ModelNodeKeyframe", ctor_ModelNodeKeyframe,
-             "ModelNodeKeyframeConstructor");
+  zxv_export("ModelNodeKeyframe", ctor_ModelNodeKeyframe);
   zx_value ctor_ModelNodePart = zxv_bind(record_constructor, zxv_number(9));
-  zxv_export("ModelNodePart", ctor_ModelNodePart, "ModelNodePartConstructor");
+  zxv_export("ModelNodePart", ctor_ModelNodePart);
   zx_value ctor_ModelTexture = zxv_bind(record_constructor, zxv_number(10));
   zx_value texture = constants_ModelTexture();
   u_set(ctor_ModelTexture, "USAGE_UNKNOWN", u_get(texture, "USAGE_UNKNOWN"));
@@ -568,47 +565,44 @@ static void zx_module_init(void) {
   u_set(ctor_ModelTexture, "USAGE_BUMP", u_get(texture, "USAGE_BUMP"));
   u_set(ctor_ModelTexture, "USAGE_TRANSPARENCY", u_get(texture, "USAGE_TRANSPARENCY"));
   u_set(ctor_ModelTexture, "USAGE_REFLECTION", u_get(texture, "USAGE_REFLECTION"));
-  zxv_export("ModelTexture", ctor_ModelTexture, "ModelTextureConstructor");
+  zxv_export("ModelTexture", ctor_ModelTexture);
   zx_value ctor_ServerSocketHints = zxv_bind(record_constructor, zxv_number(11));
-  zxv_export("ServerSocketHints", ctor_ServerSocketHints,
-             "ServerSocketHintsConstructor");
+  zxv_export("ServerSocketHints", ctor_ServerSocketHints);
   zx_value ctor_SocketHints = zxv_bind(record_constructor, zxv_number(12));
-  zxv_export("SocketHints", ctor_SocketHints, "SocketHintsConstructor");
+  zxv_export("SocketHints", ctor_SocketHints);
   zx_value ctor_ButtonStyle = zxv_bind(record_constructor, zxv_number(13));
-  zxv_export("ButtonStyle", ctor_ButtonStyle, "ButtonStyleConstructor");
+  zxv_export("ButtonStyle", ctor_ButtonStyle);
   zx_value ctor_CheckBoxStyle = zxv_bind(record_constructor, zxv_number(14));
-  zxv_export("CheckBoxStyle", ctor_CheckBoxStyle, "CheckBoxStyleConstructor");
+  zxv_export("CheckBoxStyle", ctor_CheckBoxStyle);
   zx_value ctor_ImageButtonStyle = zxv_bind(record_constructor, zxv_number(15));
-  zxv_export("ImageButtonStyle", ctor_ImageButtonStyle, "ImageButtonStyleConstructor");
+  zxv_export("ImageButtonStyle", ctor_ImageButtonStyle);
   zx_value ctor_ImageTextButtonStyle = zxv_bind(record_constructor, zxv_number(16));
-  zxv_export("ImageTextButtonStyle", ctor_ImageTextButtonStyle,
-             "ImageTextButtonStyleConstructor");
+  zxv_export("ImageTextButtonStyle", ctor_ImageTextButtonStyle);
   zx_value ctor_LabelStyle = zxv_bind(record_constructor, zxv_number(17));
-  zxv_export("LabelStyle", ctor_LabelStyle, "LabelStyleConstructor");
+  zxv_export("LabelStyle", ctor_LabelStyle);
   zx_value ctor_ListStyle = zxv_bind(record_constructor, zxv_number(18));
-  zxv_export("ListStyle", ctor_ListStyle, "ListStyleConstructor");
+  zxv_export("ListStyle", ctor_ListStyle);
   zx_value ctor_ProgressBarStyle = zxv_bind(record_constructor, zxv_number(19));
-  zxv_export("ProgressBarStyle", ctor_ProgressBarStyle, "ProgressBarStyleConstructor");
+  zxv_export("ProgressBarStyle", ctor_ProgressBarStyle);
   zx_value ctor_ScrollPaneStyle = zxv_bind(record_constructor, zxv_number(20));
-  zxv_export("ScrollPaneStyle", ctor_ScrollPaneStyle, "ScrollPaneStyleConstructor");
+  zxv_export("ScrollPaneStyle", ctor_ScrollPaneStyle);
   zx_value ctor_SelectBoxStyle = zxv_bind(record_constructor, zxv_number(21));
-  zxv_export("SelectBoxStyle", ctor_SelectBoxStyle, "SelectBoxStyleConstructor");
+  zxv_export("SelectBoxStyle", ctor_SelectBoxStyle);
   zx_value ctor_SliderStyle = zxv_bind(record_constructor, zxv_number(22));
-  zxv_export("SliderStyle", ctor_SliderStyle, "SliderStyleConstructor");
+  zxv_export("SliderStyle", ctor_SliderStyle);
   zx_value ctor_SplitPaneStyle = zxv_bind(record_constructor, zxv_number(23));
-  zxv_export("SplitPaneStyle", ctor_SplitPaneStyle, "SplitPaneStyleConstructor");
+  zxv_export("SplitPaneStyle", ctor_SplitPaneStyle);
   zx_value ctor_TextButtonStyle = zxv_bind(record_constructor, zxv_number(24));
-  zxv_export("TextButtonStyle", ctor_TextButtonStyle, "TextButtonStyleConstructor");
+  zxv_export("TextButtonStyle", ctor_TextButtonStyle);
   zx_value ctor_TextFieldStyle = zxv_bind(record_constructor, zxv_number(25));
-  zxv_export("TextFieldStyle", ctor_TextFieldStyle, "TextFieldStyleConstructor");
+  zxv_export("TextFieldStyle", ctor_TextFieldStyle);
   zx_value ctor_TextTooltipStyle = zxv_bind(record_constructor, zxv_number(26));
-  zxv_export("TextTooltipStyle", ctor_TextTooltipStyle, "TextTooltipStyleConstructor");
+  zxv_export("TextTooltipStyle", ctor_TextTooltipStyle);
   zx_value ctor_TouchpadStyle = zxv_bind(record_constructor, zxv_number(27));
-  zxv_export("TouchpadStyle", ctor_TouchpadStyle, "TouchpadStyleConstructor");
+  zxv_export("TouchpadStyle", ctor_TouchpadStyle);
   zx_value ctor_TreeStyle = zxv_bind(record_constructor, zxv_number(28));
-  zxv_export("TreeStyle", ctor_TreeStyle, "TreeStyleConstructor");
+  zxv_export("TreeStyle", ctor_TreeStyle);
   zx_value ctor_WindowStyle = zxv_bind(record_constructor, zxv_number(29));
-  zxv_export("WindowStyle", ctor_WindowStyle, "WindowStyleConstructor");
-  zxv_export("BaseDrawable", zxv_bind(drawable_constructor, zxv_undefined()),
-             "BaseDrawableConstructor");
+  zxv_export("WindowStyle", ctor_WindowStyle);
+  zxv_export("BaseDrawable", zxv_bind(drawable_constructor, zxv_undefined()));
 }

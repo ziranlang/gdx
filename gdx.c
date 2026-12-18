@@ -387,10 +387,6 @@ static zx_value new_rectangle(zx_value context, zx_value args) {
 }
 
 static void zx_module_init(void) {
-  zxv_types("./gdx.types.d.ts");
-  zxv_export("Vector2", zxv_bind(new_vector, zxv_undefined()),
-             "{ new (x?: number | Vector2, y?: number): Vector2 }");
-  zxv_export("Rectangle", zxv_bind(new_rectangle, zxv_undefined()),
-             "{ new (x?: number | Rectangle, y?: number, width?: number, height?: "
-             "number): Rectangle }");
+  zxv_export("Vector2", zxv_bind(new_vector, zxv_undefined()));
+  zxv_export("Rectangle", zxv_bind(new_rectangle, zxv_undefined()));
 }

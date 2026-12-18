@@ -221,8 +221,6 @@ static zx_value new_vector3(zx_value context, zx_value args) {
 }
 
 static void zx_module_init(void) {
-  zxv_types("./vector3.types.d.ts");
   zxv_export(
-      "Vector3", zxv_bind(new_vector3, zxv_undefined()),
-      "{ new (x?: number | Vector3 | number[], y?: number, z?: number): Vector3 }");
+      "Vector3", zxv_bind(new_vector3, zxv_undefined()));
 }

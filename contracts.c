@@ -1028,69 +1028,61 @@ static zx_value constants_Base(void) {
 }
 
 static void zx_module_init(void) {
-  zxv_types("./contracts.types.d.ts");
-  zxv_export("Application", constants_Application(), "Application");
-  zxv_export("Buttons", constants_Buttons(), "Buttons");
-  zxv_export("Keys", constants_Keys(), "Keys");
-  zxv_export("HttpMethods", constants_HttpMethods(), "HttpMethods");
-  zxv_export("Version", constants_Version(), "Version");
-  zxv_export("Usage", constants_Usage(), "Usage");
-  zxv_export("Batch", constants_Batch(), "Batch");
-  zxv_export("Gdx2DPixmap", constants_Gdx2DPixmap(), "Gdx2DPixmap");
-  zxv_export("NinePatch", constants_NinePatch(), "NinePatch");
-  zxv_export("Decal", constants_Decal(), "Decal");
-  zxv_export("DecalMaterial", constants_DecalMaterial(), "DecalMaterial");
-  zxv_export("G3dModelLoader", constants_G3dModelLoader(), "G3dModelLoader");
-  zxv_export("ParticleChannels", constants_ParticleChannels(), "ParticleChannels");
-  zxv_export("DefaultTextureBinder", constants_DefaultTextureBinder(),
-             "DefaultTextureBinder");
-  zxv_export("MeshBuilder", constants_MeshBuilder(), "MeshBuilder");
-  zxv_export("ShaderProgram", constants_ShaderProgram(), "ShaderProgram");
-  zxv_export("RemoteSender", constants_RemoteSender(), "RemoteSender");
-  zxv_export("Cell", constants_Cell(), "Cell");
-  zxv_export("HttpRequestHeader", constants_HttpRequestHeader(), "HttpRequestHeader");
-  zxv_export("HttpResponseHeader", constants_HttpResponseHeader(),
-             "HttpResponseHeader");
-  zxv_export("HttpStatus", constants_HttpStatus(), "HttpStatus");
-  zxv_export("RepeatAction", constants_RepeatAction(), "RepeatAction");
-  zxv_export("Align", constants_Align(), "Align");
-  zxv_export("Logger", constants_Logger(), "Logger");
-  zxv_export("QuadTreeFloat", constants_QuadTreeFloat(), "QuadTreeFloat");
-  zxv_export("StreamUtils", constants_StreamUtils(), "StreamUtils");
-  zxv_export("Base", constants_Base(), "Base");
+  zxv_export("Application", constants_Application());
+  zxv_export("Buttons", constants_Buttons());
+  zxv_export("Keys", constants_Keys());
+  zxv_export("HttpMethods", constants_HttpMethods());
+  zxv_export("Version", constants_Version());
+  zxv_export("Usage", constants_Usage());
+  zxv_export("Batch", constants_Batch());
+  zxv_export("Gdx2DPixmap", constants_Gdx2DPixmap());
+  zxv_export("NinePatch", constants_NinePatch());
+  zxv_export("Decal", constants_Decal());
+  zxv_export("DecalMaterial", constants_DecalMaterial());
+  zxv_export("G3dModelLoader", constants_G3dModelLoader());
+  zxv_export("ParticleChannels", constants_ParticleChannels());
+  zxv_export("DefaultTextureBinder", constants_DefaultTextureBinder());
+  zxv_export("MeshBuilder", constants_MeshBuilder());
+  zxv_export("ShaderProgram", constants_ShaderProgram());
+  zxv_export("RemoteSender", constants_RemoteSender());
+  zxv_export("Cell", constants_Cell());
+  zxv_export("HttpRequestHeader", constants_HttpRequestHeader());
+  zxv_export("HttpResponseHeader", constants_HttpResponseHeader());
+  zxv_export("HttpStatus", constants_HttpStatus());
+  zxv_export("RepeatAction", constants_RepeatAction());
+  zxv_export("Align", constants_Align());
+  zxv_export("Logger", constants_Logger());
+  zxv_export("QuadTreeFloat", constants_QuadTreeFloat());
+  zxv_export("StreamUtils", constants_StreamUtils());
+  zxv_export("Base", constants_Base());
   zxv_export("ApplicationType",
              contract_enum(u_array(
                  (zx_value[]){zxv_string("Android"), zxv_string("Desktop"),
                               zxv_string("HeadlessDesktop"), zxv_string("Applet"),
                               zxv_string("WebGL"), zxv_string("iOS")},
-                 6)),
-             "ApplicationTypeEnum");
+                 6)));
   zxv_export(
       "FileType",
       contract_enum(u_array((zx_value[]){zxv_string("Classpath"),
                                          zxv_string("Internal"), zxv_string("External"),
                                          zxv_string("Absolute"), zxv_string("Local")},
-                            5)),
-      "FileTypeEnum");
+                            5)));
   zxv_export(
       "GraphicsType",
       contract_enum(u_array((zx_value[]){zxv_string("AndroidGL"), zxv_string("LWJGL"),
                                          zxv_string("WebGL"), zxv_string("iOSGL"),
                                          zxv_string("JGLFW"), zxv_string("Mock"),
                                          zxv_string("LWJGL3")},
-                            7)),
-      "GraphicsTypeEnum");
+                            7)));
   zxv_export(
       "OnscreenKeyboardType",
       contract_enum(u_array((zx_value[]){zxv_string("Default"), zxv_string("NumberPad"),
                                          zxv_string("PhonePad"), zxv_string("Email"),
                                          zxv_string("Password"), zxv_string("URI")},
-                            6)),
-      "OnscreenKeyboardTypeEnum");
+                            6)));
   zxv_export("Orientation",
              contract_enum(u_array(
-                 (zx_value[]){zxv_string("Landscape"), zxv_string("Portrait")}, 2)),
-             "OrientationEnum");
+                 (zx_value[]){zxv_string("Landscape"), zxv_string("Portrait")}, 2)));
   zxv_export(
       "Peripheral",
       contract_enum(u_array(
@@ -1099,23 +1091,19 @@ static void zx_module_init(void) {
                        zxv_string("Compass"), zxv_string("Vibrator"),
                        zxv_string("HapticFeedback"), zxv_string("Gyroscope"),
                        zxv_string("RotationVector"), zxv_string("Pressure")},
-          10)),
-      "PeripheralEnum");
+          10)));
   zxv_export(
       "VibrationType",
       contract_enum(u_array(
           (zx_value[]){zxv_string("LIGHT"), zxv_string("MEDIUM"), zxv_string("HEAVY")},
-          3)),
-      "VibrationTypeEnum");
-  zxv_export("Protocol", contract_enum(u_array((zx_value[]){zxv_string("TCP")}, 1)),
-             "ProtocolEnum");
+          3)));
+  zxv_export("Protocol", contract_enum(u_array((zx_value[]){zxv_string("TCP")}, 1)));
   zxv_export("CubemapSide",
              contract_enum(
                  u_array((zx_value[]){zxv_string("PositiveX"), zxv_string("NegativeX"),
                                       zxv_string("PositiveY"), zxv_string("NegativeY"),
                                       zxv_string("PositiveZ"), zxv_string("NegativeZ")},
-                         6)),
-             "CubemapSideEnum");
+                         6)));
   zxv_export("SystemCursor",
              contract_enum(u_array(
                  (zx_value[]){zxv_string("Arrow"), zxv_string("Ibeam"),
@@ -1124,33 +1112,28 @@ static void zx_module_init(void) {
                               zxv_string("VerticalResize"), zxv_string("NWSEResize"),
                               zxv_string("NESWResize"), zxv_string("AllResize"),
                               zxv_string("NotAllowed"), zxv_string("None")},
-                 11)),
-             "SystemCursorEnum");
+                 11)));
   zxv_export(
       "VertexDataType",
       contract_enum(u_array((zx_value[]){zxv_string("VertexArray"),
                                          zxv_string("VertexBufferObject"),
                                          zxv_string("VertexBufferObjectSubData"),
                                          zxv_string("VertexBufferObjectWithVAO")},
-                            4)),
-      "VertexDataTypeEnum");
+                            4)));
   zxv_export("Blending",
              contract_enum(u_array(
-                 (zx_value[]){zxv_string("None"), zxv_string("SourceOver")}, 2)),
-             "BlendingEnum");
+                 (zx_value[]){zxv_string("None"), zxv_string("SourceOver")}, 2)));
   zxv_export(
       "Filter",
       contract_enum(u_array(
-          (zx_value[]){zxv_string("NearestNeighbour"), zxv_string("BiLinear")}, 2)),
-      "FilterEnum");
+          (zx_value[]){zxv_string("NearestNeighbour"), zxv_string("BiLinear")}, 2)));
   zxv_export(
       "Format",
       contract_enum(u_array((zx_value[]){zxv_string("Alpha"), zxv_string("Intensity"),
                                          zxv_string("LuminanceAlpha"),
                                          zxv_string("RGB565"), zxv_string("RGBA4444"),
                                          zxv_string("RGB888"), zxv_string("RGBA8888")},
-                            7)),
-      "FormatEnum");
+                            7)));
   zxv_export("TextureFilter",
              contract_enum(u_array(
                  (zx_value[]){zxv_string("Nearest"), zxv_string("Linear"),
@@ -1158,126 +1141,103 @@ static void zx_module_init(void) {
                               zxv_string("MipMapLinearNearest"),
                               zxv_string("MipMapNearestLinear"),
                               zxv_string("MipMapLinearLinear")},
-                 7)),
-             "TextureFilterEnum");
+                 7)));
   zxv_export("TextureWrap",
              contract_enum(
                  u_array((zx_value[]){zxv_string("MirroredRepeat"),
                                       zxv_string("ClampToEdge"), zxv_string("Repeat")},
-                         3)),
-             "TextureWrapEnum");
+                         3)));
   zxv_export("TextureDataType",
              contract_enum(
-                 u_array((zx_value[]){zxv_string("Pixmap"), zxv_string("Custom")}, 2)),
-             "TextureDataTypeEnum");
+                 u_array((zx_value[]){zxv_string("Pixmap"), zxv_string("Custom")}, 2)));
   zxv_export("PlayMode",
              contract_enum(u_array(
                  (zx_value[]){zxv_string("NORMAL"), zxv_string("REVERSED"),
                               zxv_string("LOOP"), zxv_string("LOOP_REVERSED"),
                               zxv_string("LOOP_PINGPONG"), zxv_string("LOOP_RANDOM")},
-                 6)),
-             "PlayModeEnum");
+                 6)));
   zxv_export("WrapState",
              contract_enum(
                  u_array((zx_value[]){zxv_string("notWrapped"), zxv_string("wrapped"),
                                       zxv_string("lastWrapped")},
-                         3)),
-             "WrapStateEnum");
+                         3)));
   zxv_export("SpawnEllipseSide",
              contract_enum(u_array((zx_value[]){zxv_string("both"), zxv_string("top"),
                                                 zxv_string("bottom")},
-                                   3)),
-             "SpawnEllipseSideEnum");
+                                   3)));
   zxv_export(
       "SpawnShape",
       contract_enum(u_array((zx_value[]){zxv_string("point"), zxv_string("line"),
                                          zxv_string("square"), zxv_string("ellipse")},
-                            4)),
-      "SpawnShapeEnum");
+                            4)));
   zxv_export(
       "SpriteMode",
       contract_enum(u_array((zx_value[]){zxv_string("single"), zxv_string("random"),
                                          zxv_string("animated")},
-                            3)),
-      "SpriteModeEnum");
+                            3)));
   zxv_export(
       "ImageFormat",
-      contract_enum(u_array((zx_value[]){zxv_string("CIM"), zxv_string("PNG")}, 2)),
-      "ImageFormatEnum");
+      contract_enum(u_array((zx_value[]){zxv_string("CIM"), zxv_string("PNG")}, 2)));
   zxv_export("MaterialType",
              contract_enum(
-                 u_array((zx_value[]){zxv_string("Lambert"), zxv_string("Phong")}, 2)),
-             "MaterialTypeEnum");
+                 u_array((zx_value[]){zxv_string("Lambert"), zxv_string("Phong")}, 2)));
   zxv_export("AlignMode",
              contract_enum(u_array(
-                 (zx_value[]){zxv_string("Screen"), zxv_string("ViewPoint")}, 2)),
-             "AlignModeEnum");
+                 (zx_value[]){zxv_string("Screen"), zxv_string("ViewPoint")}, 2)));
   zxv_export("ParticleType",
              contract_enum(u_array(
-                 (zx_value[]){zxv_string("Billboard"), zxv_string("Point")}, 2)),
-             "ParticleTypeEnum");
+                 (zx_value[]){zxv_string("Billboard"), zxv_string("Point")}, 2)));
   zxv_export("EmissionMode",
              contract_enum(u_array((zx_value[]){zxv_string("Enabled"),
                                                 zxv_string("EnabledUntilCycleEnd"),
                                                 zxv_string("Disabled")},
-                                   3)),
-             "EmissionModeEnum");
+                                   3)));
   zxv_export("SpawnSide",
              contract_enum(u_array((zx_value[]){zxv_string("both"), zxv_string("top"),
                                                 zxv_string("bottom")},
-                                   3)),
-             "SpawnSideEnum");
+                                   3)));
   zxv_export("HdpiMode",
              contract_enum(
-                 u_array((zx_value[]){zxv_string("Logical"), zxv_string("Pixels")}, 2)),
-             "HdpiModeEnum");
+                 u_array((zx_value[]){zxv_string("Logical"), zxv_string("Pixels")}, 2)));
   zxv_export("ShapeType",
              contract_enum(u_array((zx_value[]){zxv_string("Point"), zxv_string("Line"),
                                                 zxv_string("Filled")},
-                                   3)),
-             "ShapeTypeEnum");
+                                   3)));
   zxv_export(
       "BlendMode",
-      contract_enum(u_array((zx_value[]){zxv_string("NONE"), zxv_string("ALPHA")}, 2)),
-      "BlendModeEnum");
+      contract_enum(u_array((zx_value[]){zxv_string("NONE"), zxv_string("ALPHA")}, 2)));
   zxv_export(
       "PlaneSide",
       contract_enum(u_array(
           (zx_value[]){zxv_string("OnPlane"), zxv_string("Back"), zxv_string("Front")},
-          3)),
-      "PlaneSideEnum");
+          3)));
   zxv_export(
       "Touchable",
       contract_enum(u_array((zx_value[]){zxv_string("enabled"), zxv_string("disabled"),
                                          zxv_string("childrenOnly")},
-                            3)),
-      "TouchableEnum");
+                            3)));
   zxv_export("Debug",
              contract_enum(u_array((zx_value[]){zxv_string("none"), zxv_string("all"),
                                                 zxv_string("table"), zxv_string("cell"),
                                                 zxv_string("actor")},
-                                   5)),
-             "DebugEnum");
+                                   5)));
   zxv_export("TokenType",
              contract_enum(
                  u_array((zx_value[]){zxv_string("nullValue"), zxv_string("trueValue"),
                                       zxv_string("falseValue"), zxv_string("other")},
-                         4)),
-             "TokenTypeEnum");
+                         4)));
   zxv_export("ValueType",
              contract_enum(u_array(
                  (zx_value[]){zxv_string("object"), zxv_string("array"),
                               zxv_string("stringValue"), zxv_string("doubleValue"),
                               zxv_string("longValue"), zxv_string("booleanValue"),
                               zxv_string("nullValue")},
-                 7)),
-             "ValueTypeEnum");
+                 7)));
   zxv_export(
       "OutputType",
       contract_enum(u_array((zx_value[]){zxv_string("json"), zxv_string("javascript"),
                                          zxv_string("minimal")},
-                            3)),
-      "OutputTypeEnum");
+                            3)));
   zxv_export("Justify",
              contract_enum(u_array(
                  (zx_value[]){
@@ -1285,6 +1245,5 @@ static void zx_module_init(void) {
                      zxv_string("ParagraphByGlyph"), zxv_string("WrappedLinesBySpace"),
                      zxv_string("WrappedLinesByGlyph"), zxv_string("AllLinesBySpace"),
                      zxv_string("AllLinesByGlyph")},
-                 7)),
-             "JustifyEnum");
+                 7)));
 }

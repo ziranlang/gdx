@@ -1015,9 +1015,8 @@ static zx_value gl_constants(int level) {
 }
 
 static void zx_module_init(void) {
-  zxv_types("./gl.types.d.ts");
-  zxv_export("GL20", gl_constants(0), "GL20");
-  zxv_export("GL30", gl_constants(1), "GL30");
-  zxv_export("GL31", gl_constants(2), "GL31");
-  zxv_export("GL32", gl_constants(3), "GL32");
+  zxv_export("GL20", gl_constants(0));
+  zxv_export("GL30", gl_constants(1));
+  zxv_export("GL31", gl_constants(2));
+  zxv_export("GL32", gl_constants(3));
 }

@@ -370,20 +370,13 @@ static zx_value map_constructor(zx_value binding, zx_value args) {
 }
 
 static void zx_module_init(void) {
-  zxv_types("./collections.types.d.ts");
   zx_value array = zxv_bind(object_array_constructor, zxv_undefined());
   u_set(array, "with", zxv_bind(object_array_with, zxv_undefined()));
-  zxv_export("Array", array, "GdxArrayConstructor");
-  zxv_export("ObjectMap", zxv_bind(map_constructor, zxv_number(M_OBJECT)),
-             "ObjectMapConstructor");
-  zxv_export("ObjectIntMap", zxv_bind(map_constructor, zxv_number(M_OBJECT_INT)),
-             "ObjectIntMapConstructor");
-  zxv_export("ObjectFloatMap", zxv_bind(map_constructor, zxv_number(M_OBJECT_FLOAT)),
-             "ObjectFloatMapConstructor");
-  zxv_export("IntMap", zxv_bind(map_constructor, zxv_number(M_INT_OBJECT)),
-             "IntMapConstructor");
-  zxv_export("IntIntMap", zxv_bind(map_constructor, zxv_number(M_INT_INT)),
-             "IntIntMapConstructor");
-  zxv_export("IntFloatMap", zxv_bind(map_constructor, zxv_number(M_INT_FLOAT)),
-             "IntFloatMapConstructor");
+  zxv_export("Array", array);
+  zxv_export("ObjectMap", zxv_bind(map_constructor, zxv_number(M_OBJECT)));
+  zxv_export("ObjectIntMap", zxv_bind(map_constructor, zxv_number(M_OBJECT_INT)));
+  zxv_export("ObjectFloatMap", zxv_bind(map_constructor, zxv_number(M_OBJECT_FLOAT)));
+  zxv_export("IntMap", zxv_bind(map_constructor, zxv_number(M_INT_OBJECT)));
+  zxv_export("IntIntMap", zxv_bind(map_constructor, zxv_number(M_INT_INT)));
+  zxv_export("IntFloatMap", zxv_bind(map_constructor, zxv_number(M_INT_FLOAT)));
 }

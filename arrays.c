@@ -534,13 +534,12 @@ static zx_value array_constructor(int kind) {
 #include "array_text.h"
 
 static void zx_module_init(void) {
-  zxv_types("./arrays.types.d.ts");
-  zxv_export("BooleanArray", array_constructor(A_BOOL), "BooleanArrayConstructor");
+  zxv_export("BooleanArray", array_constructor(A_BOOL));
   zx_value char_constructor = array_constructor(A_CHAR);
   u_set(char_constructor, "wrap", zxv_bind(char_array_wrap, zxv_undefined()));
-  zxv_export("CharArray", char_constructor, "CharArrayConstructor");
-  zxv_export("IntArray", array_constructor(A_INT), "PrimitiveArrayConstructor");
-  zxv_export("FloatArray", array_constructor(A_FLOAT), "PrimitiveArrayConstructor");
-  zxv_export("ByteArray", array_constructor(A_BYTE), "PrimitiveArrayConstructor");
-  zxv_export("ShortArray", array_constructor(A_SHORT), "PrimitiveArrayConstructor");
+  zxv_export("CharArray", char_constructor);
+  zxv_export("IntArray", array_constructor(A_INT));
+  zxv_export("FloatArray", array_constructor(A_FLOAT));
+  zxv_export("ByteArray", array_constructor(A_BYTE));
+  zxv_export("ShortArray", array_constructor(A_SHORT));
 }

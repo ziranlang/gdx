@@ -240,7 +240,6 @@ static zx_value math_method(zx_value context, zx_value args) {
 }
 
 static void zx_module_init(void) {
-  zxv_types("./math.types.d.ts");
   zx_value value = zxv_object();
   const char *names[] = {"sin",           "cos",
                          "sinDeg",        "cosDeg",
@@ -273,5 +272,5 @@ static void zx_module_init(void) {
   u_number(value, "radDeg", 180 / GDX_PI);
   u_number(value, "degreesToRadians", GDX_PI / 180);
   u_number(value, "degRad", GDX_PI / 180);
-  zxv_export("MathUtils", value, "MathUtils");
+  zxv_export("MathUtils", value);
 }

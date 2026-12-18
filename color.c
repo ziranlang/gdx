@@ -351,7 +351,6 @@ static zx_value color_static(zx_value binding, zx_value args) {
 }
 
 static void zx_module_init(void) {
-  zxv_types("./color.types.d.ts");
   zx_value ctor = zxv_bind(color_constructor, zxv_undefined());
   const char *names[] = {"rgb565",    "rgba4444",    "rgb888", "rgba8888",
                          "argb8888",  "abgr8888",    "alpha",  "luminanceAlpha",
@@ -425,5 +424,5 @@ static void zx_module_init(void) {
   u_set(ctor, "MAROON", color_value(zxv_list(zxv_number(0xb03060ff))));
   u_set(ctor, "WHITE_FLOAT_BITS",
         zxv_call0(u_get(u_get(ctor, "WHITE"), "toFloatBits")));
-  zxv_export("Color", ctor, "ColorConstructor");
+  zxv_export("Color", ctor);
 }
