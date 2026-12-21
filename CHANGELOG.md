@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Publish ambient TypeScript declarations for the exported constants in GDX
+  modules. Describe the sound and music factories and their distinct playback
+  controls in the portable C99 entry.
+
 - Add portable object and primitive maps, generic arrays, BooleanArray and
   UTF-16 CharArray text operations through the shared collection/text core.
 - Add mutable colors and packed pixel conversion, enum/key/alignment/version

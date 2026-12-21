@@ -11,4 +11,4 @@ export declare function ObjectIntMap(...args: any[]): any;
 
 export declare function ObjectMap(...args: any[]): any;
 
-export const Array: any;
+export declare const Array: any;

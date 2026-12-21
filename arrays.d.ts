@@ -1,7 +1,7 @@
 // Generated from the ZX01 image descriptor table.
-export const ShortArray: any;
-export const ByteArray: any;
-export const FloatArray: any;
-export const IntArray: any;
-export const CharArray: any;
-export const BooleanArray: any;
+export declare const ShortArray: any;
+export declare const ByteArray: any;
+export declare const FloatArray: any;
+export declare const IntArray: any;
+export declare const CharArray: any;
+export declare const BooleanArray: any;

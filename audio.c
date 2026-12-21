@@ -130,13 +130,30 @@ static zx_value audio_new(zx_value kind, zx_value args) {
 }
 
 static void zx_module_init(void) {
+  /* Methods are bound dynamically. Describe the two distinct voice APIs in
+   * the image so consumers can call the factories without casting to any. */
+  zxv_type_source(
+      "export interface Sound { play(volume?: number): number; "
+      "loop(volume?: number): number; stop(id?: number): void; "
+      "pause(id?: number): void; resume(id?: number): void; "
+      "setVolume(id: number, volume: number): void; dispose(): void; }\n"
+      "export interface Music { play(): void; stop(): void; pause(): void; "
+      "setVolume(volume: number): void; getVolume(): number; "
+      "setLooping(loop: boolean): void; isLooping(): boolean; "
+      "isPlaying(): boolean; dispose(): void; }\n"
+      "export interface AudioResource { readonly __ziranResource: number; "
+      "readonly mime: string; }\n"
+      "export interface LoadedSound { readonly __ziranAudioSound: number; }\n"
+      "export interface Audio { newSound(resource: AudioResource | LoadedSound): "
+      "Sound; "
+      "newMusic(resource: AudioResource | LoadedSound): Music; }\n"
+      "export declare const audio: Audio;\n");
   play = zxv_import("ziran/audio/audio.ts", "play");
   stop = zxv_import("ziran/audio/audio.ts", "stop");
   pause_voice = zxv_import("ziran/audio/audio.ts", "pause");
   resume = zxv_import("ziran/audio/audio.ts", "resume");
   playing = zxv_import("ziran/audio/audio.ts", "isPlaying");
   volume = zxv_import("ziran/audio/audio.ts", "setVolume");
-  zxv_export("audio",
-             zxv_record("newSound", zxv_bind(audio_new, zxv_boolean(0)), "newMusic",
-                        zxv_bind(audio_new, zxv_boolean(1))));
+  zxv_export("audio", zxv_record("newSound", zxv_bind(audio_new, zxv_boolean(0)),
+                                 "newMusic", zxv_bind(audio_new, zxv_boolean(1))));
 }

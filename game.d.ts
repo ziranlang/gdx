@@ -9,4 +9,4 @@ export declare function Game(...args: any[]): any;
 
 export declare function createApplication(...args: any[]): any;
 
-export const Gdx: { graphics: any; input: any };
+export declare const Gdx: { graphics: any; input: any };
