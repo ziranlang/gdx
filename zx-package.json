@@ -54,9 +54,9 @@
     }
   },
   "dependencies": {
-    "ziran/audio": "bf83bdb604f6752c04bf7c10eadb998143669867",
-    "ziran/math": "4039659bd479086f75d8bb061895a5360918ef2b",
-    "ziran/ui": "709b8cda05bda8b7f691b8e6e264779f1f9ac1a2",
+    "ziran/audio": "d15dcb89ed14bb2b92c066b396722622c766972a",
+    "ziran/math": "602e1c501f6aa29ec2bc72319657bf5c6432ee2d",
+    "ziran/ui": "050f5fd09dcd3a22a1a01e4f6bb052e390237eac",
     "ziran/bytes": "088119b7cfea01cd8d94c22e28276c6c62181f70"
   },
   "assets": ["LICENSE", "LIBGDX-LICENSE"]
