@@ -1,14 +1,264 @@
 // Generated from the ZX01 image descriptor table.
-export declare function IntFloatMap(...args: any[]): any;
+export interface IntFloatMapConstructor {
+  new (): IntFloatMap;
+  new (arg0: IntFloatMap): IntFloatMap;
+}
 
-export declare function IntIntMap(...args: any[]): any;
+export interface IntFloatMap {
+  size: number;
+  put: ((arg0: number, arg1: number) => void) &
+    ((arg0: number, arg1: number, arg2: number) => number);
+  putMissing: ((arg0: number, arg1: number) => void) &
+    ((arg0: number, arg1: number, arg2: number) => number);
+  get: (arg0: number, arg1: number) => number;
+  getAndIncrement: (arg0: number, arg1: number, arg2: number) => number;
+  remove: (arg0: number, arg1: number) => number;
+  containsValue: (arg0: number, arg1?: number) => boolean;
+  putAll: (arg0: IntFloatMap) => void;
+  containsKey: (arg0: number) => boolean;
+  findKey: ((arg0: number, arg1: number) => number) &
+    ((arg0: number, arg1: number, arg2: number) => number);
+  isEmpty: () => boolean;
+  notEmpty: () => boolean;
+  clear: () => void;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  entries: () => MapEntries<number, number>;
+  iterator: () => MapEntries<number, number>;
+  keys: () => PrimitiveMapKeys;
+  values: () => PrimitiveMapValues<number>;
+}
 
-export declare function IntMap(...args: any[]): any;
+export type PrimitiveMapValues<T = number> = {
+  next: () => T;
+  hasNext: () => boolean;
+  iterator: () => PrimitiveMapValues<T>;
+  remove: () => void;
+  reset: () => void;
+  toArray: (() => { items: T[]; size: number; get: (arg0: number) => T }) &
+    ((arg0: { add: (arg0: T) => void }) => unknown);
+};
 
-export declare function ObjectFloatMap(...args: any[]): any;
+export interface PrimitiveMapKeys {
+  hasNext: boolean;
+  next: () => number;
+  remove: () => void;
+  reset: () => void;
+  toArray: (() => { items: number[]; size: number; get: (arg0: number) => number }) &
+    ((arg0: { add: (arg0: number) => void }) => unknown);
+}
 
-export declare function ObjectIntMap(...args: any[]): any;
+export type MapEntries<K = unknown, V = unknown> = {
+  next: () => MapEntry<K, V>;
+  hasNext: () => boolean;
+  iterator: () => MapEntries<K, V>;
+  remove: () => void;
+  reset: () => void;
+};
+export type MapEntry<K = unknown, V = unknown> = { key: K; value: V };
 
-export declare function ObjectMap(...args: any[]): any;
+export interface IntIntMapConstructor {
+  new (): IntIntMap;
+  new (arg0: IntIntMap): IntIntMap;
+}
 
-export declare const Array: any;
+export interface IntIntMap {
+  size: number;
+  put: ((arg0: number, arg1: number) => void) &
+    ((arg0: number, arg1: number, arg2: number) => number);
+  putMissing: ((arg0: number, arg1: number) => void) &
+    ((arg0: number, arg1: number, arg2: number) => number);
+  get: (arg0: number, arg1: number) => number;
+  getAndIncrement: (arg0: number, arg1: number, arg2: number) => number;
+  remove: (arg0: number, arg1: number) => number;
+  containsValue: (arg0: number, arg1?: number) => boolean;
+  putAll: (arg0: IntIntMap) => void;
+  containsKey: (arg0: number) => boolean;
+  findKey: ((arg0: number, arg1: number) => number) &
+    ((arg0: number, arg1: number, arg2: number) => number);
+  isEmpty: () => boolean;
+  notEmpty: () => boolean;
+  clear: () => void;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  entries: () => MapEntries<number, number>;
+  iterator: () => MapEntries<number, number>;
+  keys: () => PrimitiveMapKeys;
+  values: () => PrimitiveMapValues<number>;
+}
+
+export interface IntMapConstructor {
+  new <V>(): IntMap<V>;
+  new <V>(arg0: IntMap<V>): IntMap<V>;
+}
+
+export type IntMap<V = unknown> = {
+  size: number;
+  put: (arg0: number, arg1: V | null) => V | null;
+  putMissing: (arg0: number, arg1: V | null) => V | null;
+  get: (arg0: number, arg1?: V | null) => V | null;
+  remove: (arg0: number) => V | null;
+  containsValue: (arg0: V | null, arg1: boolean) => boolean;
+  equalsIdentity: (arg0: unknown) => boolean;
+  putAll: (arg0: IntMap<V>) => void;
+  containsKey: (arg0: number) => boolean;
+  findKey: (arg0: V | null, arg1: boolean, arg2: number) => number;
+  isEmpty: () => boolean;
+  notEmpty: () => boolean;
+  clear: () => void;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  entries: () => MapEntries<number, V>;
+  iterator: () => MapEntries<number, V>;
+  keys: () => PrimitiveMapKeys;
+  values: () => MapValues<V>;
+};
+export type MapValues<T = unknown> = {
+  next: () => T;
+  hasNext: () => boolean;
+  iterator: () => MapValues<T>;
+  remove: () => void;
+  reset: () => void;
+  toArray: (() => GdxArray<T>) & ((arg0: GdxArray<T>) => GdxArray<T>);
+};
+export type GdxArray<T = unknown> = {
+  items: T[];
+  size: number;
+  ordered: boolean;
+  add: (arg0: T, arg1?: T, arg2?: T, arg3?: T) => void;
+  addAll: (arg0: GdxArray<T> | T[], arg1?: number, arg2?: number) => void;
+  get: (arg0: number) => T;
+  set: (arg0: number, arg1: T) => void;
+  insert: (arg0: number, arg1: T) => void;
+  insertRange: (arg0: number, arg1: number) => void;
+  swap: (arg0: number, arg1: number) => void;
+  contains: (arg0: T | null, arg1: boolean) => boolean;
+  indexOf: (arg0: T | null, arg1: boolean) => number;
+  lastIndexOf: (arg0: T | null, arg1: boolean) => number;
+  removeValue: (arg0: T | null, arg1: boolean) => boolean;
+  removeIndex: (arg0: number) => T;
+  removeRange: (arg0: number, arg1: number) => void;
+  removeAll: (arg0: GdxArray<T>, arg1: boolean) => boolean;
+  pop: () => T;
+  peek: () => T;
+  first: () => T;
+  isEmpty: () => boolean;
+  notEmpty: () => boolean;
+  clear: () => void;
+  shrink: () => T[];
+  ensureCapacity: (arg0: number) => T[];
+  setSize: (arg0: number) => T[];
+  reverse: () => void;
+  truncate: (arg0: number) => void;
+  toArray: () => T[];
+  equals: (arg0: unknown) => boolean;
+  equalsIdentity: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  sort: (arg0?: unknown) => void;
+  containsAll: (arg0: GdxArray<T>, arg1: boolean) => boolean;
+  containsAny: (arg0: GdxArray<T>, arg1: boolean) => boolean;
+  replaceFirst: (arg0: T | null, arg1: boolean, arg2: T) => boolean;
+  replaceAll: (arg0: T | null, arg1: boolean, arg2: T) => number;
+};
+
+export interface ObjectFloatMapConstructor {
+  new <K>(): ObjectFloatMap<K>;
+  new <K>(arg0: ObjectFloatMap<K>): ObjectFloatMap<K>;
+}
+
+export type ObjectFloatMap<K = unknown> = {
+  size: number;
+  put: ((arg0: K, arg1: number) => void) &
+    ((arg0: K, arg1: number, arg2: number) => number);
+  putMissing: ((arg0: K, arg1: number) => void) &
+    ((arg0: K, arg1: number, arg2: number) => number);
+  get: (arg0: K, arg1: number) => number;
+  getAndIncrement: (arg0: K, arg1: number, arg2: number) => number;
+  remove: (arg0: K, arg1: number) => number;
+  containsValue: (arg0: number, arg1?: number) => boolean;
+  putAll: (arg0: ObjectFloatMap<K>) => void;
+  containsKey: (arg0: K) => boolean;
+  findKey: (arg0: number, arg1?: number) => K | null;
+  isEmpty: () => boolean;
+  notEmpty: () => boolean;
+  clear: () => void;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  entries: () => MapEntries<K, number>;
+  iterator: () => MapEntries<K, number>;
+  keys: () => MapValues<K>;
+  values: () => PrimitiveMapValues<number>;
+};
+
+export interface ObjectIntMapConstructor {
+  new <K>(): ObjectIntMap<K>;
+  new <K>(arg0: ObjectIntMap<K>): ObjectIntMap<K>;
+}
+
+export type ObjectIntMap<K = unknown> = {
+  size: number;
+  put: ((arg0: K, arg1: number) => void) &
+    ((arg0: K, arg1: number, arg2: number) => number);
+  putMissing: ((arg0: K, arg1: number) => void) &
+    ((arg0: K, arg1: number, arg2: number) => number);
+  get: (arg0: K, arg1: number) => number;
+  getAndIncrement: (arg0: K, arg1: number, arg2: number) => number;
+  remove: (arg0: K, arg1: number) => number;
+  containsValue: (arg0: number, arg1?: number) => boolean;
+  putAll: (arg0: ObjectIntMap<K>) => void;
+  containsKey: (arg0: K) => boolean;
+  findKey: (arg0: number, arg1?: number) => K | null;
+  isEmpty: () => boolean;
+  notEmpty: () => boolean;
+  clear: () => void;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  entries: () => MapEntries<K, number>;
+  iterator: () => MapEntries<K, number>;
+  keys: () => MapValues<K>;
+  values: () => PrimitiveMapValues<number>;
+};
+
+export interface ObjectMapConstructor {
+  new <K, V>(): ObjectMap<K, V>;
+  new <K, V>(arg0: ObjectMap<K, V>): ObjectMap<K, V>;
+}
+
+export type ObjectMap<K = unknown, V = unknown> = {
+  size: number;
+  put: (arg0: K, arg1: V | null) => V | null;
+  putMissing: (arg0: K, arg1: V | null) => V | null;
+  get: (arg0: K, arg1?: V | null) => V | null;
+  remove: (arg0: K) => V | null;
+  containsValue: (arg0: V | null, arg1: boolean) => boolean;
+  equalsIdentity: (arg0: unknown) => boolean;
+  putAll: (arg0: ObjectMap<K, V>) => void;
+  containsKey: (arg0: K) => boolean;
+  findKey: (arg0: V | null, arg1: boolean) => K | null;
+  isEmpty: () => boolean;
+  notEmpty: () => boolean;
+  clear: () => void;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  entries: () => MapEntries<K, V>;
+  iterator: () => MapEntries<K, V>;
+  keys: () => MapValues<K>;
+  values: () => MapValues<V>;
+};
+
+export interface GdxArrayConstructor {
+  new <T>(): GdxArray<T>;
+  new <T>(arg0: number): GdxArray<T>;
+  new <T>(arg0: boolean, arg1: number): GdxArray<T>;
+  new <T>(arg0: GdxArray<T> | T[]): GdxArray<T>;
+  new <T>(arg0: boolean, arg1: T[], arg2: number, arg3: number): GdxArray<T>;
+  with: <T>(arg0: T[]) => GdxArray<T>;
+}
+
+export declare const IntFloatMap: IntFloatMapConstructor;
+export declare const IntIntMap: IntIntMapConstructor;
+export declare const IntMap: IntMapConstructor;
+export declare const ObjectFloatMap: ObjectFloatMapConstructor;
+export declare const ObjectIntMap: ObjectIntMapConstructor;
+export declare const ObjectMap: ObjectMapConstructor;
+export declare const Array: GdxArrayConstructor;

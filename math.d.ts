@@ -1,2 +1,50 @@
 // Generated from the ZX01 image descriptor table.
-export declare const MathUtils: any;
+export interface MathUtils {
+  sin: (arg0: number) => number;
+  cos: (arg0: number) => number;
+  sinDeg: (arg0: number) => number;
+  cosDeg: (arg0: number) => number;
+  tan: (arg0: number) => number;
+  tanDeg: (arg0: number) => number;
+  atanUnchecked: (arg0: number) => number;
+  atanUncheckedDeg: (arg0: number) => number;
+  atan: (arg0: number) => number;
+  atanDeg: (arg0: number) => number;
+  atan2: (arg0: number, arg1: number) => number;
+  atan2Deg: (arg0: number, arg1: number) => number;
+  atan2Deg360: (arg0: number, arg1: number) => number;
+  asin: (arg0: number) => number;
+  acos: (arg0: number) => number;
+  asinDeg: (arg0: number) => number;
+  acosDeg: (arg0: number) => number;
+  nextPowerOfTwo: (arg0: number) => number;
+  isPowerOfTwo: (arg0: number) => boolean;
+  clamp: (arg0: number, arg1: number, arg2: number) => number;
+  lerp: (arg0: number, arg1: number, arg2: number) => number;
+  norm: (arg0: number, arg1: number, arg2: number) => number;
+  map: (arg0: number, arg1: number, arg2: number, arg3: number, arg4: number) => number;
+  lerpAngle: (arg0: number, arg1: number, arg2: number) => number;
+  lerpAngleDeg: (arg0: number, arg1: number, arg2: number) => number;
+  floor: (arg0: number) => number;
+  floorPositive: (arg0: number) => number;
+  ceil: (arg0: number) => number;
+  ceilPositive: (arg0: number) => number;
+  round: (arg0: number) => number;
+  roundPositive: (arg0: number) => number;
+  isZero: (arg0: number, arg1?: number) => boolean;
+  isEqual: (arg0: number, arg1: number, arg2?: number) => boolean;
+  log: (arg0: number, arg1: number) => number;
+  log2: (arg0: number) => number;
+  readonly nanoToSec: number;
+  readonly FLOAT_ROUNDING_ERROR: number;
+  readonly PI: number;
+  readonly PI2: number;
+  readonly HALF_PI: number;
+  readonly E: number;
+  readonly radiansToDegrees: number;
+  readonly radDeg: number;
+  readonly degreesToRadians: number;
+  readonly degRad: number;
+}
+
+export declare const MathUtils: MathUtils;

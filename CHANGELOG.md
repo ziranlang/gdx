@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Restore the TypeScript types of every entry: constructors, overloads and
+  optional parameters. Java imports of the audio and listener types work again.
+
 - Publish ambient TypeScript declarations for the exported constants in GDX
   modules. Describe the sound and music factories and their distinct playback
   controls in the portable C99 entry.

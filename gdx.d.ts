@@ -1,4 +1,96 @@
 // Generated from the ZX01 image descriptor table.
-export declare function Rectangle(...args: any[]): any;
+export interface Rectangle {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  set: (
+    arg0: Rectangle | number,
+    arg1?: number,
+    arg2?: number,
+    arg3?: number
+  ) => Rectangle;
+  setPosition: (arg0: Vector2 | number, arg1?: number) => Rectangle;
+  setSize: (arg0: number, arg1?: number) => Rectangle;
+  setCenter: (arg0: Vector2 | number, arg1?: number) => Rectangle;
+  getCenter: (arg0: Vector2) => Vector2;
+  contains: (arg0: Vector2 | Rectangle | number, arg1?: number) => boolean;
+  overlaps: (arg0: Rectangle) => boolean;
+  area: () => number;
+  perimeter: () => number;
+  getPosition: (arg0: Vector2) => Vector2;
+  getSize: (arg0: Vector2) => Vector2;
+  getAspectRatio: () => number;
+  merge: (arg0: Rectangle | Vector2 | number, arg1?: number) => Rectangle;
+  fitInside: (arg0: Rectangle) => Rectangle;
+  fitOutside: (arg0: Rectangle) => Rectangle;
+  getX: () => number;
+  getY: () => number;
+  getWidth: () => number;
+  getHeight: () => number;
+  setX: (arg0: number) => Rectangle;
+  setY: (arg0: number) => Rectangle;
+  setWidth: (arg0: number) => Rectangle;
+  setHeight: (arg0: number) => Rectangle;
+}
 
-export declare function Vector2(...args: any[]): any;
+export interface Vector2 {
+  x: number;
+  y: number;
+  set: (arg0: Vector2 | number, arg1?: number) => Vector2;
+  cpy: () => Vector2;
+  add: (arg0: Vector2 | number, arg1?: number) => Vector2;
+  sub: (arg0: Vector2 | number, arg1?: number) => Vector2;
+  scl: (arg0: Vector2 | number, arg1?: number) => Vector2;
+  nor: () => Vector2;
+  len: () => number;
+  len2: () => number;
+  dst: (arg0: Vector2 | number, arg1?: number) => number;
+  dst2: (arg0: Vector2 | number, arg1?: number) => number;
+  dot: (arg0: Vector2 | number, arg1?: number) => number;
+  crs: (arg0: Vector2 | number, arg1?: number) => number;
+  isZero: (arg0?: number) => boolean;
+  setZero: () => Vector2;
+  lerp: (arg0: Vector2, arg1: number) => Vector2;
+  rotateRad: (arg0: number) => Vector2;
+  rotateDeg: (arg0: number) => Vector2;
+  mulAdd: (arg0: Vector2, arg1: number | Vector2) => Vector2;
+  limit: (arg0: number) => Vector2;
+  limit2: (arg0: number) => Vector2;
+  clamp: (arg0: number, arg1: number) => Vector2;
+  setLength: (arg0: number) => Vector2;
+  setLength2: (arg0: number) => Vector2;
+  angle: (arg0?: Vector2) => number;
+  angleDeg: (arg0?: Vector2) => number;
+  angleRad: (arg0?: Vector2) => number;
+  setAngle: (arg0: number) => Vector2;
+  setAngleDeg: (arg0: number) => Vector2;
+  setAngleRad: (arg0: number) => Vector2;
+  rotate: (arg0: number) => Vector2;
+  rotateAround: (arg0: Vector2, arg1: number) => Vector2;
+  rotateAroundDeg: (arg0: Vector2, arg1: number) => Vector2;
+  rotateAroundRad: (arg0: Vector2, arg1: number) => Vector2;
+  rotate90: (arg0: number) => Vector2;
+  epsilonEquals: (
+    arg0: Vector2 | number | null,
+    arg1?: number,
+    arg2?: number
+  ) => boolean;
+  isUnit: (arg0?: number) => boolean;
+  isOnLine: (arg0: Vector2, arg1?: number) => boolean;
+  isCollinear: (arg0: Vector2, arg1?: number) => boolean;
+  isCollinearOpposite: (arg0: Vector2, arg1?: number) => boolean;
+  isPerpendicular: (arg0: Vector2, arg1?: number) => boolean;
+  hasSameDirection: (arg0: Vector2) => boolean;
+  hasOppositeDirection: (arg0: Vector2) => boolean;
+}
+
+export declare const Rectangle: {
+  new (
+    arg0?: number | Rectangle,
+    arg1?: number,
+    arg2?: number,
+    arg3?: number
+  ): Rectangle;
+};
+export declare const Vector2: { new (arg0?: number | Vector2, arg1?: number): Vector2 };

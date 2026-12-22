@@ -10,10 +10,10 @@ com.badlogic.gdx.Game game.c
 com.badlogic.gdx.utils.viewport.FitViewport game.c
 com.badlogic.gdx.graphics.Texture game.c
 com.badlogic.gdx.graphics.g2d.SpriteBatch game.c
-com.badlogic.gdx.ApplicationListener game.types.d.ts
-com.badlogic.gdx.Screen game.types.d.ts
-com.badlogic.gdx.audio.Sound audio.types.d.ts
-com.badlogic.gdx.audio.Music audio.types.d.ts
+com.badlogic.gdx.ApplicationListener game.c
+com.badlogic.gdx.Screen game.c
+com.badlogic.gdx.audio.Sound audio.c
+com.badlogic.gdx.audio.Music audio.c
 com.badlogic.gdx.graphics.GL20 gl.c
 com.badlogic.gdx.graphics.GL30 gl.c
 com.badlogic.gdx.graphics.GL31 gl.c
