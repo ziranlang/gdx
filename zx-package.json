@@ -54,9 +54,9 @@
     }
   },
   "dependencies": {
-    "ziran/audio": "9025ba402fb586aa147dc30e7740bace9436d25b",
+    "ziran/audio": "fb6550b12bd3a3424e8404d12d73df938ca918cf",
     "ziran/math": "bb31c0e8c218284d3176a470028165bd48bd1cf7",
-    "ziran/ui": "ca0e9934f8997d4dc23e021147198309f4a9151d",
+    "ziran/ui": "cb5478265560535906dbc4b18c84d29955408153",
     "ziran/bytes": "8ec7b4c502d6a4b9e674dffd35f39e8bf215c7a7"
   },
   "assets": ["LICENSE", "LIBGDX-LICENSE"]
