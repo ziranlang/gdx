@@ -54,9 +54,9 @@
     }
   },
   "dependencies": {
-    "ziran/audio": "867bf2c037d88bbf7d4b5a5e4a679c7a965a3d6a",
-    "ziran/math": "8641db74b744a59d335241fa320673ebfe0087cf",
-    "ziran/ui": "b4a0d1be891d77046f46a721dc8c3e794113c9cc",
+    "ziran/audio": "ce2326dfedabb8abab6622c5fcdc100bde070638",
+    "ziran/math": "d0e483cdb6ffb6358e36255282917dcc6c8f16fb",
+    "ziran/ui": "715964dff7ea09009823d077d7f60fa2b9377833",
     "ziran/bytes": "4ef57b299299a20fb4e144231c8fa16a2a9242af"
   },
   "assets": [
