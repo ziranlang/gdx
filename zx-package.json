@@ -56,7 +56,7 @@
   "dependencies": {
     "ziran/audio": "0bbbd60fd7b2e02a2de81fa330f1153f6b9ea998",
     "ziran/math": "ec5d5aa40fa8ac72f11c7cdbf7c2b0c6e851b70f",
-    "ziran/ui": "6d4993ed787463f01647cf93e03a8414c4f42594",
+    "ziran/ui": "512c155a224f43df981eaf0a682a976c20cb54fb",
     "ziran/bytes": "98f46ccbcb1fbd08132949eddcc9a8921ad0d50e"
   },
   "assets": [
