@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add Unicode traversal, code point insertion, line endings and padding to `CharArray`.
+
 - Add double-ended queues with indexed removal and reusable iterators.
 
 - Support vector constants, static geometry, float field writes, equality and hashing.

@@ -156,6 +156,7 @@ static zx_value array_compare(zx_value context, zx_value args) {
 }
 
 static zx_value char_text_method(zx_value binding, zx_value args);
+static void char_extra_bind(zx_value self);
 
 static zx_value primitive_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), items = u_get(self, "items");
@@ -514,6 +515,7 @@ static zx_value new_primitive_array(zx_value context, zx_value args) {
         "trimToSize",   "delete",      "deleteCharAt",     "equals",
         "equalsString", "getChars",    "append",           "leftString",
         "rightString",  "midString"};
+    char_extra_bind(self);
     for (int i = 0; i < 26; i++) {
       u_set(self, methods[i], u_bind(char_text_method, self, i, 0));
     }
@@ -532,6 +534,7 @@ static zx_value array_constructor(int kind) {
 }
 
 #include "array_text.h"
+#include "array_unicode.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
@@ -596,7 +599,17 @@ static void zx_module_init(void) {
       "number[], offset: number): void; append( value: string | number | boolean | "
       "number[] | CharSequence | null, start?: number, end?: number ): CharArray; "
       "leftString(length: number): string; rightString(length: number): string; "
-      "midString(index: number, length: number): string; }\n"
+      "midString(index: number, length: number): string; codePointAt(index: number): "
+      "number; codePointBefore(index: number): number; codePointCount(begin: number, "
+      "end: number): number; offsetByCodePoints(index: number, offset: number): "
+      "number; appendCodePoint(value: number): CharArray; appendPadding(count: number, "
+      "pad: number): CharArray; appendFixedWidthPadLeft(value: unknown, width: number, "
+      "pad: number): CharArray; appendFixedWidthPadRight(value: unknown, width: "
+      "number, pad: number): CharArray; appendNull(): CharArray; appendLine(value?: "
+      "string | null): CharArray; appendln(value?: string | number | boolean | "
+      "number[] | CharArray | null, start?: number, end?: number): CharArray; "
+      "appendSeparator(separator: string | number | null, defaultOrIndex?: string | "
+      "number | null): CharArray; }\n"
       "export interface CharArrayConstructor { wrap(source: number[], length?: "
       "number): CharArray; with(source: number[]): CharArray; new (): CharArray; "
       "new (source: string | CharSequence): CharArray; new (capacity: number): "

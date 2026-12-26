@@ -126,3 +126,10 @@ GPU resources and implement no Scene2D widget or glyph drawing. Font loading,
 model rendering and live sockets require their respective host capabilities.
 The SDK reference suite compares observable field mutation and deep-copy versus
 shared-reference ownership against libGDX, rather than crediting export presence.
+
+`CharArray` can read, count and append Unicode code points. Indices and widths
+are UTF-16 code units. `offsetByCodePoints` walks either direction, counting
+an unpaired surrogate as one unit. Fixed-width fields truncate on the padded
+side. `appendln` uses the same numeric character convention as `append`.
+The second numeric argument of `appendSeparator` is a loop index. The Java
+`(char, char)` overload and numeric formatting overloads remain unmeasured.

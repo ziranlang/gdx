@@ -122,6 +122,25 @@ export interface CharArray {
   leftString: (arg0: number) => string;
   rightString: (arg0: number) => string;
   midString: (arg0: number, arg1: number) => string;
+  codePointAt: (arg0: number) => number;
+  codePointBefore: (arg0: number) => number;
+  codePointCount: (arg0: number, arg1: number) => number;
+  offsetByCodePoints: (arg0: number, arg1: number) => number;
+  appendCodePoint: (arg0: number) => CharArray;
+  appendPadding: (arg0: number, arg1: number) => CharArray;
+  appendFixedWidthPadLeft: (arg0: unknown, arg1: number, arg2: number) => CharArray;
+  appendFixedWidthPadRight: (arg0: unknown, arg1: number, arg2: number) => CharArray;
+  appendNull: () => CharArray;
+  appendLine: (arg0?: string | null) => CharArray;
+  appendln: (
+    arg0?: string | number | boolean | number[] | CharArray | null,
+    arg1?: number,
+    arg2?: number
+  ) => CharArray;
+  appendSeparator: (
+    arg0: string | number | null,
+    arg1?: string | number | null
+  ) => CharArray;
 }
 
 export interface CharSequence {
