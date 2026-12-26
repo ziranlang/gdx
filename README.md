@@ -86,6 +86,11 @@ Token contracts and MathUtils approximation rules follow libGDX core 1.14.2,
 Copyright 2011 the libGDX authors, Apache-2.0; see `LIBGDX-LICENSE`. Adapter
 code is BSD-3-Clause except where this upstream attribution applies.
 
+`collections.c` exports `Bits` for Java and TypeScript. `length()` reports the
+highest set index plus one, or zero when empty. `numBits()` reports allocated
+capacity in multiples of 64. Clearing bits retains capacity. `new Bits(other)`
+copies the contents and capacity so each instance can change independently.
+
 `collections.c` adapts six libGDX maps and the generic `Array`. Core portable
 maps and arrays own storage, copying, iteration and sorting. The adapter owns
 libGDX equality, primitive conversion, iterator invalidation and return values.

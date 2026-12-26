@@ -255,6 +255,29 @@ export interface GdxArrayConstructor {
   with: <T>(arg0: T[]) => GdxArray<T>;
 }
 
+export interface Bits {
+  get: (arg0: number) => boolean;
+  getAndClear: (arg0: number) => boolean;
+  getAndSet: (arg0: number) => boolean;
+  set: (arg0: number) => void;
+  flip: (arg0: number) => void;
+  clear: (arg0?: number) => void;
+  numBits: () => number;
+  length: () => number;
+  notEmpty: () => boolean;
+  isEmpty: () => boolean;
+  nextSetBit: (arg0: number) => number;
+  nextClearBit: (arg0: number) => number;
+  and: (arg0: Bits | null) => void;
+  andNot: (arg0: Bits | null) => void;
+  or: (arg0: Bits | null) => void;
+  xor: (arg0: Bits | null) => void;
+  intersects: (arg0: Bits | null) => boolean;
+  containsAll: (arg0: Bits | null) => boolean;
+  hashCode: () => number;
+  equals: (arg0: unknown) => boolean;
+}
+
 export type Array<T = unknown> = GdxArray<T>;
 export declare const IntFloatMap: IntFloatMapConstructor;
 export declare const IntIntMap: IntIntMapConstructor;
@@ -263,3 +286,4 @@ export declare const ObjectFloatMap: ObjectFloatMapConstructor;
 export declare const ObjectIntMap: ObjectIntMapConstructor;
 export declare const ObjectMap: ObjectMapConstructor;
 export declare const Array: GdxArrayConstructor;
+export declare const Bits: { new (arg0?: number | Bits | null): Bits };

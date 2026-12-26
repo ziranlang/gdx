@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `Bits` for mutable bit sets, searches, set operations and copying.
+
 - Support rolling sample statistics and explicitly typed Java `Array<T>` variables.
 
 - Add interpolation curves, custom easing parameters and vector interpolation.
