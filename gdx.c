@@ -1,4 +1,5 @@
 #include "vector_values.h"
+#include "matrix_values.h"
 #include "../math/ziran_vector.h"
 
 /* Ziran's geometry works in doubles. Round at the libGDX float boundary. */
@@ -262,6 +263,7 @@ static zx_value vector(ZpVec p) {
   zx_value self = position(vector_fields(2), p);
   /* Match the nominal class marker emitted for Java source instances. */
   u_set(self, "[[java:com.badlogic.gdx.math.Vector2]]", zxv_boolean(1));
+  u_set(self, "mul", u_bind(gdx_matrix_vector, self, 2, 0));
   for (int i = 0; i <= OPPOSITE_DIRECTION; ++i) {
     u_set(self, names[i], u_bind(vector_method, self, i, 0));
   }
@@ -482,7 +484,7 @@ static void zx_module_init(void) {
       "boolean; isCollinearOpposite(other: Vector2, epsilon?: number): boolean; "
       "isPerpendicular(other: Vector2, epsilon?: number): boolean; "
       "hasSameDirection(other: Vector2): boolean; hasOppositeDirection(other: "
-      "Vector2): boolean; }\n"
+      "Vector2): boolean; mul(matrix: {val: number[]}): Vector2; }\n"
       "export interface Rectangle { x: number; y: number; width: number; height: "
       "number; set(x: Rectangle | number, y?: number, width?: number, height?: "
       "number): Rectangle; setPosition(x: Vector2 | number, y?: number): Rectangle; "

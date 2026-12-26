@@ -26,11 +26,25 @@ and `dst2` accept individual coordinates. `Vector2` also provides static
 `angleDeg` and `angleRad`. Components round to Java float precision on assignment.
 `idt` compares numeric values while `equals` and `hashCode` use Java float bits.
 
+`vector3.c` also exports `Plane`, `Sphere`, `Segment`, `Ray` and `BoundingBox`. Constructors
+copy input vectors. Ray directions are normalized on construction and `set()`.
+After editing `box.min` or `box.max` directly, call `box.update()` to refresh the
+cached center and dimensions. Tangent spheres do not overlap. Boxes can intersect
+at a shared boundary.
+
 Vector operations include length limiting and clamping, angles in degrees and
 radians, rotation around a point, and tolerance and direction comparisons.
 Rectangle merging and fitting mutate the receiver; `getPosition`, `getSize`
 and `getCenter` write into the supplied vector. The adapter preserves libGDX's
 float boundary and defaults while calling the shared vector core for arithmetic.
+
+`Matrix3` in `math.c` stores its nine values in column-major order. `getValues()`
+returns the live `val` array. `trn` adds a translation directly and `translate`
+postmultiplies the matrix. Both vector classes accept `mul(matrix)`.
+
+`Affine2` in `math.c` composes 2D transforms. `mul` postmultiplies, `preMul`
+premultiplies, and `applyTo` changes the supplied point in place. Inverting
+a singular matrix throws before changing any of its coefficients.
 
 `math.c` exposes the libGDX 1.14.2 `Interpolation` presets and custom
 `Pow`, `Exp`, `Elastic`, `Swing` and `Bounce` curves with their `In` and `Out`
@@ -127,7 +141,9 @@ model rendering and live sockets require their respective host capabilities.
 The SDK reference suite compares observable field mutation and deep-copy versus
 shared-reference ownership against libGDX, rather than crediting export presence.
 
-`CharArray` can read, count and append Unicode code points. Indices and widths
+`CharArray` can read, count, append and reverse Unicode code points. Use
+`drainChars` to copy a range into a caller-owned array and remove only the
+units that fit. Text replacement skips the new text. Indices and widths
 are UTF-16 code units. `offsetByCodePoints` walks either direction, counting
 an unpaired surrogate as one unit. Fixed-width fields truncate on the padded
 side. `appendln` uses the same numeric character convention as `append`.

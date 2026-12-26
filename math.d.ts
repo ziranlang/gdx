@@ -32,6 +32,95 @@ export interface WindowedMean {
   getWindowValues: () => number[];
 }
 
+export interface Matrix3 {
+  val: number[];
+  getValues: () => number[];
+  set: (arg0: Matrix3 | Affine2 | number[]) => Matrix3;
+  idt: () => Matrix3;
+  mul: (arg0: Matrix3) => Matrix3;
+  mulLeft: (arg0: Matrix3) => Matrix3;
+  det: () => number;
+  inv: () => Matrix3;
+  transpose: () => Matrix3;
+  getRotation: () => number;
+  getRotationRad: () => number;
+  getTranslation: <T extends AffinePoint>(arg0: T) => T;
+  getScale: <T extends AffinePoint>(arg0: T) => T;
+  setToTranslation: ((arg0: AffinePoint) => Matrix3) &
+    ((arg0: number, arg1: number) => Matrix3);
+  translate: ((arg0: AffinePoint) => Matrix3) &
+    ((arg0: number, arg1: number) => Matrix3);
+  trn: ((arg0: AffinePoint) => Matrix3) & ((arg0: number, arg1: number) => Matrix3);
+  setToScaling: ((arg0: AffinePoint) => Matrix3) &
+    ((arg0: number, arg1: number) => Matrix3);
+  scale: ((arg0: AffinePoint) => Matrix3) & ((arg0: number, arg1: number) => Matrix3);
+  scl: (arg0: AffinePoint | number) => Matrix3;
+  setToRotation: ((arg0: number) => Matrix3) &
+    ((arg0: { x: number; y: number; z: number }, arg1: number) => Matrix3) &
+    ((
+      arg0: { x: number; y: number; z: number },
+      arg1: number,
+      arg2: number
+    ) => Matrix3);
+  setToRotationRad: (arg0: number) => Matrix3;
+  rotate: (arg0: number) => Matrix3;
+  rotateRad: (arg0: number) => Matrix3;
+}
+
+export interface AffinePoint {
+  x: number;
+  y: number;
+}
+
+export interface Affine2 {
+  m00: number;
+  m01: number;
+  m02: number;
+  m10: number;
+  m11: number;
+  m12: number;
+  idt: () => Affine2;
+  set: (arg0: Affine2 | Matrix3) => Affine2;
+  setToProduct: (arg0: Affine2, arg1: Affine2) => Affine2;
+  mul: (arg0: Affine2) => Affine2;
+  preMul: (arg0: Affine2) => Affine2;
+  inv: () => Affine2;
+  det: () => number;
+  isIdt: () => boolean;
+  isTranslation: () => boolean;
+  getTranslation: <T extends AffinePoint>(arg0: T) => T;
+  applyTo: (arg0: AffinePoint) => void;
+  setToTranslation: ((arg0: AffinePoint) => Affine2) &
+    ((arg0: number, arg1: number) => Affine2);
+  setToScaling: ((arg0: AffinePoint) => Affine2) &
+    ((arg0: number, arg1: number) => Affine2);
+  setToShearing: ((arg0: AffinePoint) => Affine2) &
+    ((arg0: number, arg1: number) => Affine2);
+  translate: ((arg0: AffinePoint) => Affine2) &
+    ((arg0: number, arg1: number) => Affine2);
+  preTranslate: ((arg0: AffinePoint) => Affine2) &
+    ((arg0: number, arg1: number) => Affine2);
+  scale: ((arg0: AffinePoint) => Affine2) & ((arg0: number, arg1: number) => Affine2);
+  preScale: ((arg0: AffinePoint) => Affine2) &
+    ((arg0: number, arg1: number) => Affine2);
+  shear: ((arg0: AffinePoint) => Affine2) & ((arg0: number, arg1: number) => Affine2);
+  preShear: ((arg0: AffinePoint) => Affine2) &
+    ((arg0: number, arg1: number) => Affine2);
+  setToRotation: ((arg0: number) => Affine2) &
+    ((arg0: number, arg1: number) => Affine2);
+  setToRotationRad: (arg0: number) => Affine2;
+  rotate: (arg0: number) => Affine2;
+  rotateRad: (arg0: number) => Affine2;
+  preRotate: (arg0: number) => Affine2;
+  preRotateRad: (arg0: number) => Affine2;
+  setToTrnScl: ((arg0: AffinePoint, arg1: AffinePoint) => Affine2) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Affine2);
+  setToTrnRotScl: ((arg0: AffinePoint, arg1: number, arg2: AffinePoint) => Affine2) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number, arg4: number) => Affine2);
+  setToTrnRotRadScl: ((arg0: AffinePoint, arg1: number, arg2: AffinePoint) => Affine2) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number, arg4: number) => Affine2);
+}
+
 export interface MathUtils {
   sin: (arg0: number) => number;
   cos: (arg0: number) => number;
@@ -173,4 +262,17 @@ export declare const Interpolation: {
 };
 export declare const FloatCounter: { new (arg0: number): FloatCounter };
 export declare const WindowedMean: { new (arg0: number): WindowedMean };
+export declare const Matrix3: {
+  new (arg0?: Matrix3 | number[]): Matrix3;
+  readonly M00: number;
+  readonly M01: number;
+  readonly M02: number;
+  readonly M10: number;
+  readonly M11: number;
+  readonly M12: number;
+  readonly M20: number;
+  readonly M21: number;
+  readonly M22: number;
+};
+export declare const Affine2: { new (): Affine2; new (arg0: Affine2): Affine2 };
 export declare const MathUtils: MathUtils;

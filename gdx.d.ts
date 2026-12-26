@@ -96,6 +96,7 @@ export interface Vector2 {
   isPerpendicular: (arg0: Vector2, arg1?: number) => boolean;
   hasSameDirection: (arg0: Vector2) => boolean;
   hasOppositeDirection: (arg0: Vector2) => boolean;
+  mul: (arg0: { val: number[] }) => Vector2;
 }
 
 export declare const Rectangle: {

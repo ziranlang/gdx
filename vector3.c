@@ -1,4 +1,5 @@
 #include "vector_values.h"
+#include "matrix_values.h"
 
 static ZxMathVec3 v3_coords(zx_value value) {
   return zx_vec3((float)u_num(value, "x"), (float)u_num(value, "y"),
@@ -71,7 +72,7 @@ static zx_value v3_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), first = u_at(args, 0);
   int op = u_int(binding, 1);
   ZxMathVec3 a = v3_coords(self), b = v3_args(args);
-  float length2 = (float)zx_vec3_dot(a, a);
+  float length2 = vector_float_dot(a, a);
   switch (op) {
   case V3_SET:
     return v3_store(self, b);
@@ -92,7 +93,7 @@ static zx_value v3_method(zx_value binding, zx_value args) {
     if (length2 == 0 || length2 == 1) {
       return self;
     }
-    return v3_store(self, zx_vec3_scale(a, (float)(1 / sqrt(length2))));
+    return v3_store(self, zx_vec3_scale(a, 1.0f / (float)sqrt(length2)));
   case V3_LENGTH:
     return zxv_number((float)sqrt(length2));
   case V3_SQUARED:
@@ -100,7 +101,8 @@ static zx_value v3_method(zx_value binding, zx_value args) {
   case V3_DISTANCE:
   case V3_DISTANCE2: {
     ZxMathVec3 delta = zx_vec3_sub(a, b);
-    float squared = (float)zx_vec3_dot(delta, delta);
+    delta = zx_vec3((float)delta.x, (float)delta.y, (float)delta.z);
+    float squared = vector_float_dot(delta, delta);
     return zxv_number(op == V3_DISTANCE ? (float)sqrt(squared) : squared);
   }
   case V3_DOT:
@@ -223,6 +225,9 @@ static zx_value v3_new_value(ZxMathVec3 value) {
                          "hasSameDirection",
                          "hasOppositeDirection"};
   zx_value self = v3_store(vector_fields(3), value);
+  u_set(self, "[[java:com.badlogic.gdx.math.Vector3]]", zxv_boolean(1));
+  u_set(self, "mul", u_bind(gdx_matrix_vector, self, 3, 0));
+  u_set(self, "traMul", u_bind(gdx_matrix_vector, self, 3, 1));
   for (int i = 0; i <= V3_OPPOSITE; i++) {
     u_set(self, names[i], u_bind(v3_method, self, i, 0));
   }
@@ -233,8 +238,59 @@ static zx_value new_vector3(zx_value context, zx_value args) {
   return v3_new_value(v3_args(args));
 }
 
+#include "collision.h"
+#include "bounding_box.h"
+#include "plane.h"
+
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface PlaneSideValue { name(): string; ordinal(): number; "
+      "equals(other: unknown): boolean; toString(): string; }\n"
+      "export interface Plane { readonly normal: Vector3; d: number; getNormal(): "
+      "Vector3; getD(): number; distance(point: Vector3): number; "
+      "isFrontFacing(direction: Vector3): boolean; testPoint(point: Vector3): "
+      "PlaneSideValue; testPoint(x: number,y: number,z: number): PlaneSideValue; "
+      "set(other: Plane): void; set(point: Vector3, normal: Vector3): void; set(a: "
+      "Vector3,b: Vector3,c: Vector3): void; set(nx: number,ny: number,nz: number,d: "
+      "number): void; set(x: number,y: number,z: number,nx: number,ny: number,nz: "
+      "number): void; }\n"
+      "export declare const Plane: { new (): Plane; new (normal: Vector3, value: "
+      "Vector3 | number): Plane; new (a: Vector3,b: Vector3,c: Vector3): Plane };\n",
+      "export interface Sphere { readonly center: Vector3; radius: number; "
+      "overlaps(other: Sphere): boolean; volume(): number; surfaceArea(): number; "
+      "equals(other: unknown): boolean; hashCode(): number; }\n"
+      "export declare const Sphere: { new (center: Vector3, radius: number): Sphere "
+      "};\n"
+      "export interface Segment { readonly a: Vector3; readonly b: Vector3; len(): "
+      "number; len2(): number; equals(other: unknown): boolean; hashCode(): number; }\n"
+      "export declare const Segment: { new (a: Vector3, b: Vector3): Segment; new (ax: "
+      "number, ay: number, az: number, bx: number, by: number, bz: number): Segment "
+      "};\n"
+      "export interface Ray { readonly origin: Vector3; readonly direction: Vector3; "
+      "cpy(): Ray; getEndPoint(out: Vector3, distance: number): Vector3; set(ray: "
+      "Ray): Ray; set(origin: Vector3, direction: Vector3): Ray; set(x: number, y: "
+      "number, z: number, dx: number, dy: number, dz: number): Ray; equals(other: "
+      "unknown): boolean; hashCode(): number; }\n"
+      "export declare const Ray: { new (): Ray; new (origin: Vector3, direction: "
+      "Vector3): Ray };\n",
+      "export interface BoundingBox { readonly min: Vector3; readonly max: Vector3; "
+      "set(box: BoundingBox): BoundingBox; set(min: Vector3,max: Vector3): "
+      "BoundingBox; set(points: Vector3[]): BoundingBox; "
+      "ext(box: BoundingBox): BoundingBox; ext(point: Vector3, radius?: number): "
+      "BoundingBox; ext(x: number,y: number,z: number): BoundingBox; "
+      "inf(): BoundingBox; clr(): BoundingBox; update(): void; isValid(): boolean; "
+      "contains(value: Vector3 | BoundingBox): boolean; intersects(box: BoundingBox): "
+      "boolean; "
+      "getCenterX(): number; getCenterY(): number; getCenterZ(): number; getWidth(): "
+      "number; getHeight(): number; getDepth(): number; "
+      "getMin(out: Vector3): Vector3; getMax(out: Vector3): Vector3; getCenter(out: "
+      "Vector3): Vector3; getDimensions(out: Vector3): Vector3; "
+      "getCorner000(out: Vector3): Vector3; getCorner001(out: Vector3): Vector3; "
+      "getCorner010(out: Vector3): Vector3; getCorner011(out: Vector3): Vector3; "
+      "getCorner100(out: Vector3): Vector3; getCorner101(out: Vector3): Vector3; "
+      "getCorner110(out: Vector3): Vector3; getCorner111(out: Vector3): Vector3; }\n"
+      "export declare const BoundingBox: { new (): BoundingBox; new (box: "
+      "BoundingBox): BoundingBox; new (min: Vector3,max: Vector3): BoundingBox };\n",
       "export interface Vector3 { idt(other: Vector3 | null): boolean; equals(other: "
       "unknown): boolean; hashCode(): number; x: number; y: number; z: number; "
       "set(value: "
@@ -261,7 +317,8 @@ static void zx_module_init(void) {
       "Vector3, epsilon?: number): boolean; isCollinearOpposite(other: Vector3, "
       "epsilon?: number): boolean; isPerpendicular(other: Vector3, epsilon?: "
       "number): boolean; hasSameDirection(other: Vector3): boolean; "
-      "hasOppositeDirection(other: Vector3): boolean; }\n"
+      "hasOppositeDirection(other: Vector3): boolean; mul(matrix: {val: number[]}): "
+      "Vector3; traMul(matrix: {val: number[]}): Vector3; }\n"
       "export declare const Vector3: { new (x?: number | Vector3 | {x: number; y: "
       "number} | number[], y?: "
       "number, z?: number): Vector3; X: Vector3; Y: Vector3; Z: Vector3; Zero: "
@@ -278,4 +335,9 @@ static void zx_module_init(void) {
   u_set(constructor, "Zero", v3_new_value(zx_vec3(0, 0, 0)));
   u_set(constructor, "One", v3_new_value(zx_vec3(1, 1, 1)));
   zxv_export("Vector3", constructor);
+  zxv_export("Plane", zxv_bind(plane_new, zxv_undefined()));
+  zxv_export("Sphere", zxv_bind(collision_new, zxv_number(GDX_SPHERE)));
+  zxv_export("Segment", zxv_bind(collision_new, zxv_number(GDX_SEGMENT)));
+  zxv_export("Ray", zxv_bind(collision_new, zxv_number(GDX_RAY)));
+  zxv_export("BoundingBox", zxv_bind(bounds_new, zxv_undefined()));
 }

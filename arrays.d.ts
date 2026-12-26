@@ -61,6 +61,28 @@ export interface CharArrayConstructor {
 export interface CharArray {
   removeAll: (arg0: CharArray) => boolean;
   sort: () => void;
+  set: ((arg0: string | CharSequence | null) => CharArray) &
+    ((arg0: number, arg1: number) => void);
+  append: ((arg0: string | null, arg1: string | null) => CharArray) &
+    ((
+      arg0: string | number | boolean | number[] | CharSequence | null,
+      arg1?: number,
+      arg2?: number
+    ) => CharArray);
+  insert: ((arg0: number, arg1: string | boolean | number[] | null) => CharArray) &
+    ((arg0: number, arg1: number[], arg2: number, arg3: number) => CharArray) &
+    ((arg0: number, arg1: number) => void);
+  deleteFirst: (arg0: string | number | null) => CharArray;
+  deleteAll: (arg0: string | number | null) => CharArray;
+  replace: ((arg0: number, arg1: string) => CharArray) &
+    ((arg0: number, arg1: number, arg2: string) => CharArray);
+  replaceAll: ((arg0: string, arg1: string) => CharArray) &
+    ((arg0: number, arg1: number) => number);
+  replaceFirst: ((arg0: string, arg1: string) => CharArray) &
+    ((arg0: number, arg1: number) => boolean);
+  drainChar: (arg0: number) => number;
+  drainChars: (arg0: number, arg1: number, arg2: number[], arg3: number) => number;
+  reverseCodePoints: () => CharArray;
   equals: (arg0: CharArray | null) => boolean;
   hashCode: () => number;
   items: number[];
@@ -68,10 +90,8 @@ export interface CharArray {
   ordered: boolean;
   add: (arg0: number, arg1?: number, arg2?: number, arg3?: number) => void;
   get: (arg0: number) => number;
-  set: (arg0: number, arg1: number) => void;
   incr: (arg0: number, arg1?: number) => void;
   mul: (arg0: number, arg1?: number) => void;
-  insert: (arg0: number, arg1: number) => void;
   swap: (arg0: number, arg1: number) => void;
   contains: (arg0: number | string) => boolean;
   indexOf: (arg0: number | string, arg1?: number) => number;
@@ -93,8 +113,6 @@ export interface CharArray {
   addAll: (arg0: CharArray | number[], arg1?: number, arg2?: number) => void;
   removeRange: (arg0: number, arg1: number) => void;
   insertRange: (arg0: number, arg1: number) => void;
-  replaceFirst: (arg0: number, arg1: number) => boolean;
-  replaceAll: (arg0: number, arg1: number) => number;
   length: () => number;
   capacity: () => number;
   charAt: (arg0: number) => number;
@@ -114,11 +132,6 @@ export interface CharArray {
   equalsString: (arg0: string | null) => boolean;
   getChars: ((arg0: number[] | null) => number[]) &
     ((arg0: number, arg1: number, arg2: number[], arg3: number) => void);
-  append: (
-    arg0: string | number | boolean | number[] | CharSequence | null,
-    arg1?: number,
-    arg2?: number
-  ) => CharArray;
   leftString: (arg0: number) => string;
   rightString: (arg0: number) => string;
   midString: (arg0: number, arg1: number) => string;

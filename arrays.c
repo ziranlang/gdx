@@ -157,12 +157,28 @@ static zx_value array_compare(zx_value context, zx_value args) {
 
 static zx_value char_text_method(zx_value binding, zx_value args);
 static void char_extra_bind(zx_value self);
+static void char_bind_edits(zx_value self);
+static zx_value char_insert_value(zx_value self, zx_value args);
+static zx_value char_substitute(zx_value self, zx_value find, zx_value replacement,
+                                int all, int deleting);
 
 static zx_value primitive_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), items = u_get(self, "items");
   int op = u_int(binding, 1), kind = u_int(binding, 2);
   int size = u_num(self, "size"), index = u_at_number(args, 0);
   zx_value first = u_at(args, 0), second = u_at(args, 1);
+  if (kind == A_CHAR) {
+    if (op == A_SET && array_arg_count(args) == 1) {
+      u_number(self, "size", 0);
+      return zxv_method1(self, "append", first);
+    }
+    if (op == A_INSERT && !zxv_is_number(second)) {
+      return char_insert_value(self, args);
+    }
+    if ((op == A_REPLACE_FIRST || op == A_REPLACE_ALL) && !zxv_is_number(first)) {
+      return char_substitute(self, first, second, op == A_REPLACE_ALL, 0);
+    }
+  }
   switch (op) {
   case A_HASH: {
     if (!zxv_truth(u_get(self, "ordered"))) {
@@ -516,6 +532,7 @@ static zx_value new_primitive_array(zx_value context, zx_value args) {
         "equalsString", "getChars",    "append",           "leftString",
         "rightString",  "midString"};
     char_extra_bind(self);
+    char_bind_edits(self);
     for (int i = 0; i < 26; i++) {
       u_set(self, methods[i], u_bind(char_text_method, self, i, 0));
     }
@@ -535,6 +552,7 @@ static zx_value array_constructor(int kind) {
 
 #include "array_text.h"
 #include "array_unicode.h"
+#include "array_edits.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
@@ -569,7 +587,20 @@ static void zx_module_init(void) {
       "export type ByteArray = PrimitiveArray;\n"
       "export type ShortArray = PrimitiveArray;\n"
       "export interface CharArray { removeAll(source: CharArray): boolean; sort(): "
-      "void; equals(other: CharArray | null): boolean; hashCode(): number; items: "
+      "void; set(text: string | CharSequence | null): CharArray; append(text: string | "
+      "null, separator: string | null): CharArray; "
+      "insert(index: number, value: string | boolean | number[] | null): CharArray; "
+      "insert(index: number, value: number[], offset: number, length: number): "
+      "CharArray; "
+      "deleteFirst(find: string | number | null): CharArray; deleteAll(find: string | "
+      "number | null): CharArray; "
+      "replace(find: number, text: string): CharArray; replace(start: number, end: "
+      "number, text: string): CharArray; "
+      "replaceAll(find: string, text: string): CharArray; replaceFirst(find: string, "
+      "text: string): CharArray; "
+      "drainChar(index: number): number; drainChars(start: number, end: number, "
+      "target: number[], offset: number): number; reverseCodePoints(): CharArray; "
+      "equals(other: CharArray | null): boolean; hashCode(): number; items: "
       "number[]; size: number; ordered: boolean; add(a: number, b?: number, c?: "
       "number, d?: number): void; get(index: number): number; set(index: number, "
       "value: number): void; incr(indexOrValue: number, value?: number): void; "

@@ -1,0 +1,198 @@
+#ifndef GDX_BOUNDING_BOX_H
+#define GDX_BOUNDING_BOX_H
+
+/* libGDX keeps these derived values until update(), even if a client writes
+ * through the public min and max vectors. */
+static void bounds_update(zx_value box) {
+  ZxMathVec3 lo = v3_coords(u_get(box, "min")), hi = v3_coords(u_get(box, "max"));
+  ZxMathVec3 sum = zx_vec3_add(lo, hi);
+  v3_store(u_get(box, "__center"),
+           zx_vec3_scale(zx_vec3((float)sum.x, (float)sum.y, (float)sum.z), 0.5));
+  v3_store(u_get(box, "__dimensions"), zx_vec3_sub(hi, lo));
+}
+
+static int bounds_valid(zx_value box) {
+  ZxMathVec3 a = v3_coords(u_get(box, "min")), b = v3_coords(u_get(box, "max"));
+  return a.x <= b.x && a.y <= b.y && a.z <= b.z;
+}
+
+static void bounds_clear(zx_value box, int infinite) {
+  float low = infinite ? INFINITY : 0, high = infinite ? -INFINITY : 0;
+  v3_store(u_get(box, "min"), zx_vec3(low, low, low));
+  v3_store(u_get(box, "max"), zx_vec3(high, high, high));
+  v3_store(u_get(box, "__center"), zx_vec3(0, 0, 0));
+  v3_store(u_get(box, "__dimensions"), zx_vec3(0, 0, 0));
+}
+
+static void bounds_set(zx_value box, zx_value a, zx_value b) {
+  zx_value lo = u_get(box, "min"), hi = u_get(box, "max");
+  const char *axes[] = {"x", "y", "z"};
+  /* Read the upper bound after setting min, since either input may be min. */
+  for (int i = 0; i < 3; ++i) {
+    const char *k = axes[i];
+    float x = u_num(a, k), y = u_num(b, k);
+    u_number(lo, k, x < y ? x : y);
+    x = u_num(a, k);
+    y = u_num(b, k);
+    u_number(hi, k, x > y ? x : y);
+  }
+  bounds_update(box);
+}
+
+static void bounds_extend(zx_value box, ZxMathVec3 a, ZxMathVec3 b) {
+  zx_value lo = u_get(box, "min"), hi = u_get(box, "max");
+  const char *axes[] = {"x", "y", "z"};
+  float first[] = {(float)a.x, (float)a.y, (float)a.z};
+  float last[] = {(float)b.x, (float)b.y, (float)b.z};
+  for (int i = 0; i < 3; ++i) {
+    const char *k = axes[i];
+    float x = u_num(lo, k), y = u_num(hi, k);
+    u_number(lo, k, x > first[i] ? first[i] : x);
+    u_number(hi, k, y > last[i] ? y : last[i]);
+  }
+  bounds_set(box, lo, hi);
+}
+
+enum {
+  BB_SET,
+  BB_EXT,
+  BB_INF,
+  BB_CLR,
+  BB_UPDATE,
+  BB_VALID,
+  BB_CONTAINS,
+  BB_INTERSECTS
+};
+
+static zx_value bounds_method(zx_value binding, zx_value args) {
+  zx_value box = u_at(binding, 0), first = u_at(args, 0);
+  int op = u_int(binding, 1);
+  int is_box =
+      u_is_object(first) &&
+      zxv_truth(u_get(first, "[[java:com.badlogic.gdx.math.collision.BoundingBox]]"));
+  switch (op) {
+  case BB_SET:
+    if (zxv_is_array(first)) {
+      bounds_clear(box, 1);
+      int n = zxv_length(first);
+      for (int i = 0; i < n; ++i) {
+        zx_value point = u_at(first, i);
+        if (u_is_null(point)) {
+          zxv_throw(zxv_record("name", zxv_string("NullPointerException")));
+        }
+        ZxMathVec3 v = v3_coords(point);
+        bounds_extend(box, v, v);
+      }
+    } else if (is_box) {
+      bounds_set(box, u_get(first, "min"), u_get(first, "max"));
+    } else {
+      bounds_set(box, first, u_at(args, 1));
+    }
+    break;
+  case BB_EXT:
+    if (is_box) {
+      bounds_extend(box, v3_coords(u_get(first, "min")),
+                    v3_coords(u_get(first, "max")));
+    } else {
+      ZxMathVec3 point = v3_args(args);
+      if (zxv_length(args) == 2) {
+        float radius = u_at_number(args, 1);
+        ZxMathVec3 r = zx_vec3(radius, radius, radius);
+        bounds_extend(box, zx_vec3_sub(point, r), zx_vec3_add(point, r));
+      } else {
+        bounds_extend(box, point, point);
+      }
+    }
+    break;
+  case BB_INF:
+  case BB_CLR:
+    bounds_clear(box, op == BB_INF);
+    break;
+  case BB_UPDATE:
+    bounds_update(box);
+    return zxv_undefined();
+  case BB_VALID:
+    return zxv_boolean(bounds_valid(box));
+  case BB_CONTAINS: {
+    if (is_box && !bounds_valid(box)) {
+      return zxv_boolean(1);
+    }
+    ZxMathVec3 a = v3_coords(u_get(box, "min")), b = v3_coords(u_get(box, "max"));
+    ZxMathVec3 low = v3_coords(is_box ? u_get(first, "min") : first);
+    ZxMathVec3 high = is_box ? v3_coords(u_get(first, "max")) : low;
+    return zxv_boolean(a.x <= low.x && a.y <= low.y && a.z <= low.z && b.x >= high.x &&
+                       b.y >= high.y && b.z >= high.z);
+  }
+  case BB_INTERSECTS: {
+    if (!bounds_valid(box)) {
+      return zxv_boolean(0);
+    }
+    const char *axes[] = {"x", "y", "z"};
+    for (int i = 0; i < 3; ++i) {
+      const char *k = axes[i];
+      float delta =
+          u_num(u_get(box, "__center"), k) - u_num(u_get(first, "__center"), k);
+      float a = u_num(u_get(box, "__dimensions"), k),
+            b = u_num(u_get(first, "__dimensions"), k);
+      if (!(fabs(delta) <= (a * 0.5f + b * 0.5f))) {
+        return zxv_boolean(0);
+      }
+    }
+    return zxv_boolean(1);
+  }
+  }
+  return box;
+}
+
+static zx_value bounds_read(zx_value binding, zx_value args) {
+  zx_value box = u_at(binding, 0), out = u_at(args, 0);
+  int group = u_int(binding, 1), index = u_int(binding, 2);
+  if (group == 0) {
+    const char *axes[] = {"x", "y", "z"};
+    return u_get(u_get(box, index < 3 ? "__center" : "__dimensions"), axes[index % 3]);
+  }
+  if (group == 1) {
+    const char *fields[] = {"min", "max", "__center", "__dimensions"};
+    return v3_store(out, v3_coords(u_get(box, fields[index])));
+  }
+  ZxMathVec3 lo = v3_coords(u_get(box, "min")), hi = v3_coords(u_get(box, "max"));
+  return v3_store(out, zx_vec3(index & 4 ? hi.x : lo.x, index & 2 ? hi.y : lo.y,
+                               index & 1 ? hi.z : lo.z));
+}
+
+static zx_value bounds_new(zx_value context, zx_value args) {
+  zx_value box = zxv_object();
+  u_set(box, "[[java:com.badlogic.gdx.math.collision.BoundingBox]]", zxv_boolean(1));
+  u_set(box, "min", v3_new_value(zx_vec3(0, 0, 0)));
+  u_set(box, "max", v3_new_value(zx_vec3(0, 0, 0)));
+  u_set(box, "__center", zxv_object());
+  u_set(box, "__dimensions", zxv_object());
+  const char *methods[] = {"set",    "ext",     "inf",      "clr",
+                           "update", "isValid", "contains", "intersects"};
+  const char *scalars[] = {"getCenterX", "getCenterY", "getCenterZ",
+                           "getWidth",   "getHeight",  "getDepth"};
+  const char *vectors[] = {"getMin", "getMax", "getCenter", "getDimensions"};
+  const char *corners[] = {"getCorner000", "getCorner001", "getCorner010",
+                           "getCorner011", "getCorner100", "getCorner101",
+                           "getCorner110", "getCorner111"};
+  for (int i = 0; i <= BB_INTERSECTS; ++i) {
+    u_set(box, methods[i], u_bind(bounds_method, box, i, 0));
+  }
+  for (int i = 0; i < 6; ++i) {
+    u_set(box, scalars[i], u_bind(bounds_read, box, 0, i));
+  }
+  for (int i = 0; i < 4; ++i) {
+    u_set(box, vectors[i], u_bind(bounds_read, box, 1, i));
+  }
+  for (int i = 0; i < 8; ++i) {
+    u_set(box, corners[i], u_bind(bounds_read, box, 2, i));
+  }
+  if (zxv_length(args)) {
+    zxv_call(u_get(box, "set"), args);
+  } else {
+    bounds_clear(box, 0);
+  }
+  return box;
+}
+
+#endif

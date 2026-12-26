@@ -2,9 +2,12 @@
 
 ## Unreleased
 
+- Add 2D affine transforms and 3×3 matrices with inversion, composition and vector multiplication.
+- Add 3D sphere and box collision tests, planes, segment lengths and normalized rays.
+
 - Match rectangle bounds for circles and point arrays, float fields, shared temporaries, equality and hashes.
 
-- Add Unicode traversal, code point insertion, line endings and padding to `CharArray`.
+- Add Unicode traversal, code point reversal, insertion, replacement, draining and padding to `CharArray`.
 
 - Add double-ended queues with indexed removal and reusable iterators.
 

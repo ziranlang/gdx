@@ -199,6 +199,12 @@ static zx_value char_text_method(zx_value binding, zx_value args) {
     return zxv_boolean(1);
   }
   if (op == 22) {
+    if (array_arg_count(args) == 2) {
+      if (size) {
+        zxv_method1(self, "append", u_at(args, 1));
+      }
+      return zxv_method1(self, "append", first);
+    }
     zx_value input = first;
     int own_array =
         u_is_object(first) && !u_is_undefined(u_get(first, "__gdxArrayKind"));

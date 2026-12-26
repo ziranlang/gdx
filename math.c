@@ -241,9 +241,66 @@ static zx_value math_method(zx_value context, zx_value args) {
 
 #include "interpolation.h"
 #include "counters.h"
+#include "affine.h"
+#include "matrix3.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface Matrix3 { val: number[]; getValues(): number[]; set(other: "
+      "Matrix3 | Affine2 | number[]): Matrix3; idt(): Matrix3; mul(other: Matrix3): "
+      "Matrix3; mulLeft(other: Matrix3): Matrix3; det(): number; inv(): Matrix3; "
+      "transpose(): Matrix3; "
+      "getRotation(): number; getRotationRad(): number; getTranslation<T extends "
+      "AffinePoint>(v: T): T; getScale<T extends AffinePoint>(v: T): T; "
+      "setToTranslation(v: AffinePoint): Matrix3; setToTranslation(x: number,y: "
+      "number): Matrix3; translate(v: AffinePoint): Matrix3; translate(x: number,y: "
+      "number): Matrix3; trn(v: AffinePoint): Matrix3; trn(x: number,y: number): "
+      "Matrix3; "
+      "setToScaling(v: AffinePoint): Matrix3; setToScaling(x: number,y: number): "
+      "Matrix3; scale(v: AffinePoint): Matrix3; scale(x: number,y: number): Matrix3; "
+      "scl(v: AffinePoint | number): Matrix3; "
+      "setToRotation(degrees: number): Matrix3; setToRotation(axis: {x: number; y: "
+      "number; z: number}, degrees: number): Matrix3; setToRotation(axis: {x: number; "
+      "y: number; z: number}, cos: number, sin: number): Matrix3; "
+      "setToRotationRad(radians: number): Matrix3; rotate(degrees: number): Matrix3; "
+      "rotateRad(radians: number): Matrix3; }\n"
+      "export declare const Matrix3: { new (other?: Matrix3 | number[]): Matrix3; "
+      "readonly M00: number; readonly M01: number; readonly M02: number; readonly M10: "
+      "number; readonly M11: number; readonly M12: number; readonly M20: number; "
+      "readonly M21: number; readonly M22: number; };\n",
+      "export interface AffinePoint { x: number; y: number; }\n"
+      "export interface Affine2 { m00: number; m01: number; m02: number; m10: number; "
+      "m11: number; m12: number; "
+      "idt(): Affine2; set(other: Affine2 | Matrix3): Affine2; setToProduct(left: "
+      "Affine2, right: Affine2): Affine2; mul(other: Affine2): Affine2; preMul(other: "
+      "Affine2): Affine2; inv(): Affine2; det(): number; "
+      "isIdt(): boolean; isTranslation(): boolean; getTranslation<T extends "
+      "AffinePoint>(point: T): T; applyTo(point: AffinePoint): void; "
+      "setToTranslation(v: AffinePoint): Affine2; setToTranslation(x: number,y: "
+      "number): Affine2; setToScaling(v: AffinePoint): Affine2; setToScaling(x: "
+      "number,y: number): Affine2; setToShearing(v: AffinePoint): Affine2; "
+      "setToShearing(x: number,y: number): Affine2; "
+      "translate(v: AffinePoint): Affine2; translate(x: number,y: number): Affine2; "
+      "preTranslate(v: AffinePoint): Affine2; preTranslate(x: number,y: number): "
+      "Affine2; "
+      "scale(v: AffinePoint): Affine2; scale(x: number,y: number): Affine2; "
+      "preScale(v: AffinePoint): Affine2; preScale(x: number,y: number): Affine2; "
+      "shear(v: AffinePoint): Affine2; shear(x: number,y: number): Affine2; "
+      "preShear(v: AffinePoint): Affine2; preShear(x: number,y: number): Affine2; "
+      "setToRotation(degrees: number): Affine2; setToRotation(cos: number,sin: "
+      "number): Affine2; setToRotationRad(radians: number): Affine2; "
+      "rotate(degrees: number): Affine2; rotateRad(radians: number): Affine2; "
+      "preRotate(degrees: number): Affine2; preRotateRad(radians: number): Affine2; "
+      "setToTrnScl(trn: AffinePoint,scale: AffinePoint): Affine2; setToTrnScl(x: "
+      "number,y: number,sx: number,sy: number): Affine2; "
+      "setToTrnRotScl(trn: AffinePoint,degrees: number,scale: AffinePoint): Affine2; "
+      "setToTrnRotScl(x: number,y: number,degrees: number,sx: number,sy: number): "
+      "Affine2; "
+      "setToTrnRotRadScl(trn: AffinePoint,radians: number,scale: AffinePoint): "
+      "Affine2; setToTrnRotRadScl(x: number,y: number,radians: number,sx: number,sy: "
+      "number): Affine2; }\n"
+      "export declare const Affine2: { new (): Affine2; new (other: Affine2): Affine2 "
+      "};\n",
       "export interface MathUtils { sin(value: number): number; cos(value: number): "
       "number; sinDeg(value: number): number; cosDeg(value: number): number; "
       "tan(value: number): number; tanDeg(value: number): number; "
@@ -399,6 +456,8 @@ static void zx_module_init(void) {
   u_number(value, "degreesToRadians", GDX_PI / 180);
   u_number(value, "degRad", GDX_PI / 180);
   zxv_export("MathUtils", value);
+  zxv_export("Affine2", zxv_bind(affine_new, zxv_undefined()));
+  zxv_export("Matrix3", mat3_constructor());
   zxv_export("WindowedMean", zxv_bind(window_new, zxv_undefined()));
   zxv_export("FloatCounter", zxv_bind(counter_new, zxv_undefined()));
   zxv_export("Interpolation", interpolation_curves());

@@ -1,4 +1,39 @@
 // Generated from the ZX01 image descriptor table.
+export interface BoundingBox {
+  readonly min: Vector3;
+  readonly max: Vector3;
+  set: ((arg0: BoundingBox) => BoundingBox) &
+    ((arg0: Vector3, arg1: Vector3) => BoundingBox) &
+    ((arg0: Vector3[]) => BoundingBox);
+  ext: ((arg0: BoundingBox) => BoundingBox) &
+    ((arg0: Vector3, arg1?: number) => BoundingBox) &
+    ((arg0: number, arg1: number, arg2: number) => BoundingBox);
+  inf: () => BoundingBox;
+  clr: () => BoundingBox;
+  update: () => void;
+  isValid: () => boolean;
+  contains: (arg0: Vector3 | BoundingBox) => boolean;
+  intersects: (arg0: BoundingBox) => boolean;
+  getCenterX: () => number;
+  getCenterY: () => number;
+  getCenterZ: () => number;
+  getWidth: () => number;
+  getHeight: () => number;
+  getDepth: () => number;
+  getMin: (arg0: Vector3) => Vector3;
+  getMax: (arg0: Vector3) => Vector3;
+  getCenter: (arg0: Vector3) => Vector3;
+  getDimensions: (arg0: Vector3) => Vector3;
+  getCorner000: (arg0: Vector3) => Vector3;
+  getCorner001: (arg0: Vector3) => Vector3;
+  getCorner010: (arg0: Vector3) => Vector3;
+  getCorner011: (arg0: Vector3) => Vector3;
+  getCorner100: (arg0: Vector3) => Vector3;
+  getCorner101: (arg0: Vector3) => Vector3;
+  getCorner110: (arg0: Vector3) => Vector3;
+  getCorner111: (arg0: Vector3) => Vector3;
+}
+
 export interface Vector3 {
   idt: (arg0: Vector3 | null) => boolean;
   equals: (arg0: unknown) => boolean;
@@ -49,8 +84,101 @@ export interface Vector3 {
   isPerpendicular: (arg0: Vector3, arg1?: number) => boolean;
   hasSameDirection: (arg0: Vector3) => boolean;
   hasOppositeDirection: (arg0: Vector3) => boolean;
+  mul: (arg0: { val: number[] }) => Vector3;
+  traMul: (arg0: { val: number[] }) => Vector3;
 }
 
+export interface Ray {
+  readonly origin: Vector3;
+  readonly direction: Vector3;
+  cpy: () => Ray;
+  getEndPoint: (arg0: Vector3, arg1: number) => Vector3;
+  set: ((arg0: Ray) => Ray) &
+    ((arg0: Vector3, arg1: Vector3) => Ray) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => Ray);
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+}
+
+export interface Segment {
+  readonly a: Vector3;
+  readonly b: Vector3;
+  len: () => number;
+  len2: () => number;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+}
+
+export interface Sphere {
+  readonly center: Vector3;
+  radius: number;
+  overlaps: (arg0: Sphere) => boolean;
+  volume: () => number;
+  surfaceArea: () => number;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+}
+
+export interface Plane {
+  readonly normal: Vector3;
+  d: number;
+  getNormal: () => Vector3;
+  getD: () => number;
+  distance: (arg0: Vector3) => number;
+  isFrontFacing: (arg0: Vector3) => boolean;
+  testPoint: ((arg0: Vector3) => PlaneSideValue) &
+    ((arg0: number, arg1: number, arg2: number) => PlaneSideValue);
+  set: ((arg0: Plane) => void) &
+    ((arg0: Vector3, arg1: Vector3) => void) &
+    ((arg0: Vector3, arg1: Vector3, arg2: Vector3) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => void);
+}
+
+export interface PlaneSideValue {
+  name: () => string;
+  ordinal: () => number;
+  equals: (arg0: unknown) => boolean;
+  toString: () => string;
+}
+
+export declare const BoundingBox: {
+  new (): BoundingBox;
+  new (arg0: BoundingBox): BoundingBox;
+  new (arg0: Vector3, arg1: Vector3): BoundingBox;
+};
+export declare const Ray: { new (): Ray; new (arg0: Vector3, arg1: Vector3): Ray };
+export declare const Segment: {
+  new (arg0: Vector3, arg1: Vector3): Segment;
+  new (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number
+  ): Segment;
+};
+export declare const Sphere: { new (arg0: Vector3, arg1: number): Sphere };
+export declare const Plane: {
+  new (): Plane;
+  new (arg0: Vector3, arg1: Vector3 | number): Plane;
+  new (arg0: Vector3, arg1: Vector3, arg2: Vector3): Plane;
+};
 export declare const Vector3: {
   new (
     arg0?: number | Vector3 | { x: number; y: number } | number[],

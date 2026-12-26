@@ -1,0 +1,80 @@
+#ifndef GDX_PLANE_H
+#define GDX_PLANE_H
+
+enum { PL_SET, PL_DISTANCE, PL_TEST, PL_FRONT, PL_NORMAL, PL_D };
+
+static zx_value plane_method(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), first = u_at(args, 0),
+           normal = u_get(self, "normal");
+  int op = u_int(binding, 1);
+  if (op == PL_NORMAL) {
+    return normal;
+  }
+  if (op == PL_D) {
+    return u_get(self, "d");
+  }
+  if (op == PL_SET) {
+    int n = zxv_length(args);
+    float d;
+    if (n == 1) {
+      v3_store(normal, v3_coords(u_get(first, "normal")));
+      d = u_num(first, "d");
+    } else if (n == 2) {
+      /* set(point, normal) keeps the magnitude. The constructor takes
+       * (normal, point) and normalizes before computing the distance. */
+      v3_store(normal, v3_coords(u_at(args, 1)));
+      d = -vector_float_dot(v3_coords(first), v3_coords(normal));
+    } else if (n == 3) {
+      zx_value second = u_at(args, 1), third = u_at(args, 2);
+      v3_store(normal, v3_coords(first));
+      zxv_method1(normal, "sub", second);
+      ZxMathVec3 v = zx_vec3_sub(v3_coords(second), v3_coords(third));
+      zxv_method3(normal, "crs", zxv_number(v.x), zxv_number(v.y), zxv_number(v.z));
+      zxv_method0(normal, "nor");
+      d = -vector_float_dot(v3_coords(first), v3_coords(normal));
+    } else if (n == 4) {
+      v3_store(normal, vector_static_args(args, 3, 0));
+      d = u_at_number(args, 3);
+    } else {
+      v3_store(normal, vector_static_args(args, 3, 3));
+      d = -vector_float_dot(vector_static_args(args, 3, 0), v3_coords(normal));
+    }
+    u_number(self, "d", d);
+    return zxv_undefined();
+  }
+  float dot = vector_float_dot(v3_coords(normal), v3_args(args));
+  if (op == PL_FRONT) {
+    return zxv_boolean(dot <= 0);
+  }
+  float distance = dot + (float)u_num(self, "d");
+  if (op == PL_DISTANCE) {
+    return zxv_number(distance);
+  }
+  zx_value side = zxv_import("./contracts.c", "PlaneSide");
+  return u_get(side, distance == 0 ? "OnPlane" : distance < 0 ? "Back" : "Front");
+}
+
+static zx_value plane_new(zx_value context, zx_value args) {
+  zx_value self = zxv_object(), normal = v3_new_value(zx_vec3(0, 0, 0));
+  u_set(self, "[[java:com.badlogic.gdx.math.Plane]]", zxv_boolean(1));
+  u_set(self, "normal", normal);
+  gdx_number_field(self, zxv_object(), "d", 0, zxv_number(0));
+  const char *names[] = {"set",           "distance",  "testPoint",
+                         "isFrontFacing", "getNormal", "getD"};
+  for (int i = 0; i <= PL_D; ++i) {
+    u_set(self, names[i], u_bind(plane_method, self, i, 0));
+  }
+  if (zxv_length(args) == 2) {
+    zx_value second = u_at(args, 1);
+    v3_store(normal, v3_coords(u_at(args, 0)));
+    zxv_method0(normal, "nor");
+    u_number(self, "d",
+             zxv_is_number(second)
+                 ? u_at_number(args, 1)
+                 : -vector_float_dot(v3_coords(normal), v3_coords(second)));
+  } else if (zxv_length(args) == 3) {
+    zxv_call(u_get(self, "set"), args);
+  }
+  return self;
+}
+#endif
