@@ -69,17 +69,17 @@ export interface CharArray {
       arg1?: number,
       arg2?: number
     ) => CharArray);
-  insert: ((arg0: number, arg1: string | boolean | number[] | null) => CharArray) &
-    ((arg0: number, arg1: number[], arg2: number, arg3: number) => CharArray) &
-    ((arg0: number, arg1: number) => void);
+  insert: ((arg0: number, arg1: number) => void) &
+    ((arg0: number, arg1: string | boolean | number[] | null) => CharArray) &
+    ((arg0: number, arg1: number[], arg2: number, arg3: number) => CharArray);
   deleteFirst: (arg0: string | number | null) => CharArray;
   deleteAll: (arg0: string | number | null) => CharArray;
   replace: ((arg0: number, arg1: string) => CharArray) &
     ((arg0: number, arg1: number, arg2: string) => CharArray);
-  replaceAll: ((arg0: string, arg1: string) => CharArray) &
-    ((arg0: number, arg1: number) => number);
-  replaceFirst: ((arg0: string, arg1: string) => CharArray) &
-    ((arg0: number, arg1: number) => boolean);
+  replaceAll: ((arg0: number, arg1: number) => number) &
+    ((arg0: string, arg1: string) => CharArray);
+  replaceFirst: ((arg0: number, arg1: number) => boolean) &
+    ((arg0: string, arg1: string) => CharArray);
   drainChar: (arg0: number) => number;
   drainChars: (arg0: number, arg1: number, arg2: number[], arg3: number) => number;
   reverseCodePoints: () => CharArray;
