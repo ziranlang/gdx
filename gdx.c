@@ -260,6 +260,8 @@ static zx_value vector(ZpVec p) {
                          "hasSameDirection",
                          "hasOppositeDirection"};
   zx_value self = position(vector_fields(2), p);
+  /* Match the nominal class marker emitted for Java source instances. */
+  u_set(self, "[[java:com.badlogic.gdx.math.Vector2]]", zxv_boolean(1));
   for (int i = 0; i <= OPPOSITE_DIRECTION; ++i) {
     u_set(self, names[i], u_bind(vector_method, self, i, 0));
   }

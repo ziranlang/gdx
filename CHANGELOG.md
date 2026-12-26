@@ -8,7 +8,7 @@
 
 - Add double-ended queues with indexed removal and reusable iterators.
 
-- Support vector constants, static geometry, float field writes, equality and hashing.
+- Support vector constants, static geometry, float field writes, equality, hashing and Java Vector2 array stores.
 
 - Add `Bits` for mutable bit sets, searches, set operations and copying.
 
