@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Support rolling sample statistics and explicitly typed Java `Array<T>` variables.
+
 - Add interpolation curves, custom easing parameters and vector interpolation.
 
 - Restore the TypeScript types of every entry: constructors, overloads and

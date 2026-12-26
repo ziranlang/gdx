@@ -492,6 +492,7 @@ static void zx_module_init(void) {
       "remove(): void; reset(): void; toArray(): { items: number[]; size: number; "
       "get(index: number): number }; toArray(target: { add(value: number): void }): "
       "unknown; }\n"
+      "export type Array<T = unknown> = GdxArray<T>;\n"
       "export declare const Array: GdxArrayConstructor;\n"
       "export declare const ObjectMap: ObjectMapConstructor;\n"
       "export declare const ObjectIntMap: ObjectIntMapConstructor;\n"

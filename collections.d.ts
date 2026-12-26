@@ -255,6 +255,7 @@ export interface GdxArrayConstructor {
   with: <T>(arg0: T[]) => GdxArray<T>;
 }
 
+export type Array<T = unknown> = GdxArray<T>;
 export declare const IntFloatMap: IntFloatMapConstructor;
 export declare const IntIntMap: IntIntMapConstructor;
 export declare const IntMap: IntMapConstructor;

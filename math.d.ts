@@ -4,6 +4,34 @@ export interface Interpolation {
     ((arg0: number, arg1: number, arg2: number) => number);
 }
 
+export interface FloatCounter {
+  count: number;
+  total: number;
+  min: number;
+  max: number;
+  average: number;
+  latest: number;
+  value: number;
+  readonly mean: WindowedMean | null;
+  put: (arg0: number) => void;
+  reset: () => void;
+}
+
+export interface WindowedMean {
+  addValue: (arg0: number) => void;
+  clear: () => void;
+  hasEnoughData: () => boolean;
+  getMean: () => number;
+  getLatest: () => number;
+  getOldest: () => number;
+  standardDeviation: () => number;
+  getLowest: () => number;
+  getHighest: () => number;
+  getValueCount: () => number;
+  getWindowSize: () => number;
+  getWindowValues: () => number[];
+}
+
 export interface MathUtils {
   sin: (arg0: number) => number;
   cos: (arg0: number) => number;
@@ -143,4 +171,6 @@ export declare const Interpolation: {
   readonly slowFast: Interpolation;
   readonly fastSlow: Interpolation;
 };
+export declare const FloatCounter: { new (arg0: number): FloatCounter };
+export declare const WindowedMean: { new (arg0: number): WindowedMean };
 export declare const MathUtils: MathUtils;

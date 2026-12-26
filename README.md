@@ -40,6 +40,11 @@ const halfway = Interpolation.smooth.apply(10, 20, 0.5);
 const point = new Vector2(0, 0).interpolate(new Vector2(8, 4), 0.5, new PowIn(2));
 ```
 
+`WindowedMean` and `FloatCounter` in `math.c` track samples and streaming
+statistics. `getWindowValues()` returns an independent array ordered from oldest
+to newest. Windows report zero mean and deviation until full. A counter with a
+window size of one or less uses the latest raw sample directly.
+
 These operations were checked against the Apache-2.0 libGDX 1.14.2
 `Vector2.java` and `Rectangle.java` sources. No Java implementation or external
 math backend is bundled. Existing BSD-3-Clause Ziran math primitives remain the

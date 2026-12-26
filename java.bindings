@@ -23,6 +23,8 @@ com.badlogic.gdx.math.Ellipse geometry.c
 com.badlogic.gdx.math.GridPoint2 geometry.c
 com.badlogic.gdx.math.GridPoint3 geometry.c
 com.badlogic.gdx.math.MathUtils math.c
+com.badlogic.gdx.math.WindowedMean math.c
+com.badlogic.gdx.math.FloatCounter math.c
 com.badlogic.gdx.math.Interpolation math.c
 com.badlogic.gdx.math.Interpolation.Pow math.c
 com.badlogic.gdx.math.Interpolation.PowIn math.c

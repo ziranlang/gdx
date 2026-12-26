@@ -240,6 +240,7 @@ static zx_value math_method(zx_value context, zx_value args) {
 }
 
 #include "interpolation.h"
+#include "counters.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
@@ -268,6 +269,16 @@ static void zx_module_init(void) {
       "readonly E: number; readonly radiansToDegrees: number; readonly radDeg: "
       "number; readonly degreesToRadians: number; readonly degRad: number; }\n"
       "export declare const MathUtils: MathUtils;\n"
+      "export interface WindowedMean { addValue(value: number): void; clear(): void; "
+      "hasEnoughData(): boolean; getMean(): number; getLatest(): number; getOldest(): "
+      "number; standardDeviation(): number; getLowest(): number; getHighest(): number; "
+      "getValueCount(): number; getWindowSize(): number; getWindowValues(): number[]; "
+      "}\n"
+      "export declare const WindowedMean: { new (windowSize: number): WindowedMean };\n"
+      "export interface FloatCounter { count: number; total: number; min: number; max: "
+      "number; average: number; latest: number; value: number; readonly mean: "
+      "WindowedMean | null; put(value: number): void; reset(): void; }\n"
+      "export declare const FloatCounter: { new (windowSize: number): FloatCounter };\n"
       "export interface Interpolation { apply(alpha: number): number; apply(start: "
       "number, end: number, alpha: number): number; }\n"
       "export declare const Interpolation: { "
@@ -388,6 +399,8 @@ static void zx_module_init(void) {
   u_number(value, "degreesToRadians", GDX_PI / 180);
   u_number(value, "degRad", GDX_PI / 180);
   zxv_export("MathUtils", value);
+  zxv_export("WindowedMean", zxv_bind(window_new, zxv_undefined()));
+  zxv_export("FloatCounter", zxv_bind(counter_new, zxv_undefined()));
   zxv_export("Interpolation", interpolation_curves());
   zxv_export("Pow", u_bind(curve_new, zxv_undefined(), I_POW, I_BOTH));
   zxv_export("PowIn", u_bind(curve_new, zxv_undefined(), I_POW, I_IN));
