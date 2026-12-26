@@ -278,6 +278,36 @@ export interface Bits {
   equals: (arg0: unknown) => boolean;
 }
 
+export type QueueIterable<T = unknown> = { iterator: () => QueueIterator<T> };
+export type QueueIterator<T = unknown> = {
+  hasNext: () => boolean;
+  next: () => T | null;
+  remove: () => void;
+  reset: () => void;
+  iterator: () => QueueIterator<T>;
+};
+export type Queue<T = unknown> = {
+  size: number;
+  addFirst: (arg0: T | null) => void;
+  addLast: (arg0: T | null) => void;
+  ensureCapacity: (arg0: number) => void;
+  removeFirst: () => T | null;
+  removeLast: () => T | null;
+  indexOf: (arg0: T | null, arg1: boolean) => number;
+  removeValue: (arg0: T | null, arg1: boolean) => boolean;
+  removeIndex: (arg0: number) => T | null;
+  notEmpty: () => boolean;
+  isEmpty: () => boolean;
+  first: () => T | null;
+  last: () => T | null;
+  get: (arg0: number) => T | null;
+  clear: () => void;
+  iterator: () => QueueIterator<T>;
+  toString: (arg0?: string) => string;
+  hashCode: () => number;
+  equals: (arg0: unknown) => boolean;
+  equalsIdentity: (arg0: unknown) => boolean;
+};
 export type Array<T = unknown> = GdxArray<T>;
 export declare const IntFloatMap: IntFloatMapConstructor;
 export declare const IntIntMap: IntIntMapConstructor;
@@ -287,3 +317,10 @@ export declare const ObjectIntMap: ObjectIntMapConstructor;
 export declare const ObjectMap: ObjectMapConstructor;
 export declare const Array: GdxArrayConstructor;
 export declare const Bits: { new (arg0?: number | Bits | null): Bits };
+export declare const QueueIterable: {
+  new <T>(arg0: Queue<T>, arg1?: boolean): QueueIterable<T>;
+};
+export declare const QueueIterator: {
+  new <T>(arg0: Queue<T>, arg1?: boolean): QueueIterator<T>;
+};
+export declare const Queue: { new <T>(arg0?: number): Queue<T> };

@@ -92,6 +92,13 @@ Token contracts and MathUtils approximation rules follow libGDX core 1.14.2,
 Copyright 2011 the libGDX authors, Apache-2.0; see `LIBGDX-LICENSE`. Adapter
 code is BSD-3-Clause except where this upstream attribution applies.
 
+`collections.c` provides `Queue<T>`, `QueueIterator<T>` and `QueueIterable<T>`.
+Enqueue or remove at either end, reserve capacity, or remove a logical index.
+The default iterator pair alternates on each call to `iterator()`. Construct
+an independent `QueueIterator` for nested traversal. The array supplier and
+reflection constructors and the global iterator allocation switch remain outside
+this binding.
+
 `collections.c` exports `Bits` for Java and TypeScript. `length()` reports the
 highest set index plus one, or zero when empty. `numBits()` reports allocated
 capacity in multiples of 64. Clearing bits retains capacity. `new Bits(other)`

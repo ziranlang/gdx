@@ -370,9 +370,29 @@ static zx_value map_constructor(zx_value binding, zx_value args) {
 }
 
 #include "bits.h"
+#include "queue.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface Queue<T = unknown> { size: number; addFirst(value: T | null): "
+      "void; addLast(value: T | null): void; ensureCapacity(additional: number): void; "
+      "removeFirst(): T | null; removeLast(): T | null; indexOf(value: T | null, "
+      "identity: boolean): "
+      "number; removeValue(value: T | null, identity: boolean): boolean; "
+      "removeIndex(index: number): T | null; notEmpty(): boolean; isEmpty(): boolean; "
+      "first(): T | null; last(): T | null; get(index: number): T | null; clear(): "
+      "void; iterator(): "
+      "QueueIterator<T>; toString(separator?: string): string; hashCode(): number; "
+      "equals(other: unknown): boolean; equalsIdentity(other: unknown): boolean; }\n"
+      "export interface QueueIterator<T = unknown> { hasNext(): boolean; next(): T | "
+      "null; "
+      "remove(): void; reset(): void; iterator(): QueueIterator<T>; }\n"
+      "export interface QueueIterable<T = unknown> { iterator(): QueueIterator<T>; }\n"
+      "export declare const Queue: { new <T>(initialSize?: number): Queue<T> };\n"
+      "export declare const QueueIterator: { new <T>(queue: Queue<T>, allowRemove?: "
+      "boolean): QueueIterator<T> };\n"
+      "export declare const QueueIterable: { new <T>(queue: Queue<T>, allowRemove?: "
+      "boolean): QueueIterable<T> };\n"
       "export interface Bits { get(index: number): boolean; getAndClear(index: "
       "number): boolean; getAndSet(index: number): boolean; set(index: number): void; "
       "flip(index: number): void; clear(index?: number): void; numBits(): number; "
@@ -516,6 +536,9 @@ static void zx_module_init(void) {
       "export declare const IntFloatMap: IntFloatMapConstructor;\n");
   zx_value array = zxv_bind(object_array_constructor, zxv_undefined());
   u_set(array, "with", zxv_bind(object_array_with, zxv_undefined()));
+  zxv_export("Queue", zxv_bind(queue_new, zxv_undefined()));
+  zxv_export("QueueIterator", zxv_bind(queue_iterator_new, zxv_undefined()));
+  zxv_export("QueueIterable", zxv_bind(queue_iterable_new, zxv_undefined()));
   zxv_export("Bits", zxv_bind(bits_new, zxv_undefined()));
   zxv_export("Array", array);
   zxv_export("ObjectMap", zxv_bind(map_constructor, zxv_number(M_OBJECT)));

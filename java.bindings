@@ -115,6 +115,9 @@ com.badlogic.gdx.utils.IntMap collections.c
 com.badlogic.gdx.utils.IntIntMap collections.c
 com.badlogic.gdx.utils.IntFloatMap collections.c
 com.badlogic.gdx.utils.Bits collections.c
+com.badlogic.gdx.utils.Queue collections.c
+com.badlogic.gdx.utils.Queue.QueueIterator collections.c
+com.badlogic.gdx.utils.Queue.QueueIterable collections.c
 com.badlogic.gdx.utils.Array collections.c
 com.badlogic.gdx.graphics.Color color.c
 com.badlogic.gdx.graphics.g2d.BitmapFont.Glyph records.c

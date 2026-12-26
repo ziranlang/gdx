@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add double-ended queues with indexed removal and reusable iterators.
+
 - Support vector constants, static geometry, float field writes, equality and hashing.
 
 - Add `Bits` for mutable bit sets, searches, set operations and copying.
