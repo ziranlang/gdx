@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add interpolation curves, custom easing parameters and vector interpolation.
+
 - Restore the TypeScript types of every entry: constructors, overloads and
   optional parameters. Java imports of the audio and listener types work again.
 

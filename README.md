@@ -26,6 +26,20 @@ Rectangle merging and fitting mutate the receiver; `getPosition`, `getSize`
 and `getCenter` write into the supplied vector. The adapter preserves libGDX's
 float boundary and defaults while calling the shared vector core for arithmetic.
 
+`math.c` exposes the libGDX 1.14.2 `Interpolation` presets and custom
+`Pow`, `Exp`, `Elastic`, `Swing` and `Bounce` curves with their `In` and `Out`
+variants. Import nested Java classes such as `com.badlogic.gdx.math.Interpolation.PowIn`
+by name. Each curve accepts an alpha or a start, end and alpha. `Vector2` and
+`Vector3` interpolate in place.
+
+```ts
+import { Interpolation, PowIn } from "./math.c";
+import { Vector2 } from "./gdx.c";
+
+const halfway = Interpolation.smooth.apply(10, 20, 0.5);
+const point = new Vector2(0, 0).interpolate(new Vector2(8, 4), 0.5, new PowIn(2));
+```
+
 These operations were checked against the Apache-2.0 libGDX 1.14.2
 `Vector2.java` and `Rectangle.java` sources. No Java implementation or external
 math backend is bundled. Existing BSD-3-Clause Ziran math primitives remain the

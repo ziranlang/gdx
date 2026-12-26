@@ -36,6 +36,7 @@ enum {
   IS_ZERO,
   ZERO,
   LERP,
+  INTERPOLATE,
   RADIANS,
   DEGREES,
   MUL_ADD,
@@ -106,8 +107,12 @@ static zx_value vector_method(zx_value binding, zx_value args) {
                                                      : (float)zp_dot(a, a) < b.x);
   case ZERO:
     return position(self, (ZpVec){0, 0});
-  case LERP: {
+  case LERP:
+  case INTERPOLATE: {
     float t = u_at_number(args, 1);
+    if (op == INTERPOLATE) {
+      t = u_value_number(zxv_method1(u_at(args, 2), "apply", zxv_number(t)));
+    }
     return position(self, zp_add(zp_mul(a, 1.0f - t), zp_mul(b, t)));
   }
   case MUL_ADD:
@@ -224,6 +229,7 @@ static zx_value vector(ZpVec p) {
                          "isZero",
                          "setZero",
                          "lerp",
+                         "interpolate",
                          "rotateRad",
                          "rotateDeg",
                          "mulAdd",
@@ -396,7 +402,9 @@ static void zx_module_init(void) {
       "dst2(value: Vector2 | number, y?: number): number; dot(value: Vector2 | "
       "number, y?: number): number; crs(value: Vector2 | number, y?: number): "
       "number; isZero(margin?: number): boolean; setZero(): Vector2; lerp(target: "
-      "Vector2, alpha: number): Vector2; rotateRad(radians: number): Vector2; "
+      "Vector2, alpha: number): Vector2; interpolate(target: Vector2, alpha: number, "
+      "interpolation: { apply(alpha: number): number }): Vector2; rotateRad(radians: "
+      "number): Vector2; "
       "rotateDeg(degrees: number): Vector2; mulAdd(value: Vector2, scalar: number | "
       "Vector2): Vector2; limit(length: number): Vector2; limit2(lengthSquared: "
       "number): Vector2; clamp(min: number, max: number): Vector2; "

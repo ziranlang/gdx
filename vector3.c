@@ -41,6 +41,7 @@ enum {
   V3_CROSS,
   V3_ZERO,
   V3_LERP,
+  V3_INTERPOLATE,
   V3_MUL_ADD,
   V3_LIMIT,
   V3_LIMIT2,
@@ -102,8 +103,13 @@ static zx_value v3_method(zx_value binding, zx_value args) {
     return v3_store(self, zx_vec3_cross(a, b));
   case V3_ZERO:
     return v3_store(self, zx_vec3(0, 0, 0));
-  case V3_LERP: {
+  case V3_LERP:
+  case V3_INTERPOLATE: {
     float t = u_at_number(args, 1);
+    if (op == V3_INTERPOLATE) {
+      t = u_value_number(zxv_method3(u_at(args, 2), "apply", zxv_number(0),
+                                     zxv_number(1), zxv_number(t)));
+    }
     return v3_store(self, zx_vec3_add(a, zx_vec3_scale(zx_vec3_sub(b, a), t)));
   }
   case V3_MUL_ADD: {
@@ -194,6 +200,7 @@ static zx_value v3_new_value(ZxMathVec3 value) {
                          "crs",
                          "setZero",
                          "lerp",
+                         "interpolate",
                          "mulAdd",
                          "limit",
                          "limit2",
@@ -231,7 +238,10 @@ static void zx_module_init(void) {
       "number): number; dst2(value: Vector3 | number, y?: number, z?: number): "
       "number; dot(value: Vector3 | number, y?: number, z?: number): number; "
       "crs(value: Vector3 | number, y?: number, z?: number): Vector3; setZero(): "
-      "Vector3; lerp(target: Vector3, alpha: number): Vector3; mulAdd(value: "
+      "Vector3; lerp(target: Vector3, alpha: number): Vector3; interpolate(target: "
+      "Vector3, alpha: number, interpolation: { apply(start: number, end: number, "
+      "alpha: number): number }): "
+      "Vector3; mulAdd(value: "
       "Vector3, multiplier: Vector3 | number): Vector3; limit(length: number): "
       "Vector3; limit2(lengthSquared: number): Vector3; clamp(min: number, max: "
       "number): Vector3; setLength(length: number): Vector3; "
@@ -245,6 +255,5 @@ static void zx_module_init(void) {
       "hasOppositeDirection(other: Vector3): boolean; }\n"
       "export declare const Vector3: { new (x?: number | Vector3 | number[], y?: "
       "number, z?: number): Vector3 };\n");
-  zxv_export(
-      "Vector3", zxv_bind(new_vector3, zxv_undefined()));
+  zxv_export("Vector3", zxv_bind(new_vector3, zxv_undefined()));
 }

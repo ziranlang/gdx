@@ -17,6 +17,11 @@ export interface Vector3 {
   crs: (arg0: Vector3 | number, arg1?: number, arg2?: number) => Vector3;
   setZero: () => Vector3;
   lerp: (arg0: Vector3, arg1: number) => Vector3;
+  interpolate: (
+    arg0: Vector3,
+    arg1: number,
+    arg2: { apply: (arg0: number, arg1: number, arg2: number) => number }
+  ) => Vector3;
   mulAdd: (arg0: Vector3, arg1: Vector3 | number) => Vector3;
   limit: (arg0: number) => Vector3;
   limit2: (arg0: number) => Vector3;

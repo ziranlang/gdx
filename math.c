@@ -239,6 +239,8 @@ static zx_value math_method(zx_value context, zx_value args) {
   return zxv_number(value);
 }
 
+#include "interpolation.h"
+
 static void zx_module_init(void) {
   zxv_type_source(
       "export interface MathUtils { sin(value: number): number; cos(value: number): "
@@ -265,7 +267,94 @@ static void zx_module_init(void) {
       "readonly PI: number; readonly PI2: number; readonly HALF_PI: number; "
       "readonly E: number; readonly radiansToDegrees: number; readonly radDeg: "
       "number; readonly degreesToRadians: number; readonly degRad: number; }\n"
-      "export declare const MathUtils: MathUtils;\n");
+      "export declare const MathUtils: MathUtils;\n"
+      "export interface Interpolation { apply(alpha: number): number; apply(start: "
+      "number, end: number, alpha: number): number; }\n"
+      "export declare const Interpolation: { "
+      "readonly linear: Interpolation; "
+      "readonly smooth: Interpolation; "
+      "readonly smooth2: Interpolation; "
+      "readonly smoother: Interpolation; "
+      "readonly pow2InInverse: Interpolation; "
+      "readonly pow2OutInverse: Interpolation; "
+      "readonly pow3InInverse: Interpolation; "
+      "readonly pow3OutInverse: Interpolation; "
+      "readonly sine: Interpolation; "
+      "readonly sineIn: Interpolation; "
+      "readonly sineOut: Interpolation; "
+      "readonly circle: Interpolation; "
+      "readonly circleIn: Interpolation; "
+      "readonly circleOut: Interpolation; "
+      "readonly pow2: Interpolation; "
+      "readonly pow2In: Interpolation; "
+      "readonly pow2Out: Interpolation; "
+      "readonly pow3: Interpolation; "
+      "readonly pow3In: Interpolation; "
+      "readonly pow3Out: Interpolation; "
+      "readonly pow4: Interpolation; "
+      "readonly pow4In: Interpolation; "
+      "readonly pow4Out: Interpolation; "
+      "readonly pow5: Interpolation; "
+      "readonly pow5In: Interpolation; "
+      "readonly pow5Out: Interpolation; "
+      "readonly exp5: Interpolation; "
+      "readonly exp5In: Interpolation; "
+      "readonly exp5Out: Interpolation; "
+      "readonly exp10: Interpolation; "
+      "readonly exp10In: Interpolation; "
+      "readonly exp10Out: Interpolation; "
+      "readonly elastic: Interpolation; "
+      "readonly elasticIn: Interpolation; "
+      "readonly elasticOut: Interpolation; "
+      "readonly swing: Interpolation; "
+      "readonly swingIn: Interpolation; "
+      "readonly swingOut: Interpolation; "
+      "readonly bounce: Interpolation; "
+      "readonly bounceIn: Interpolation; "
+      "readonly bounceOut: Interpolation; "
+      "readonly fade: Interpolation; "
+      "readonly slowFast: Interpolation; "
+      "readonly fastSlow: Interpolation; "
+      "};\n"
+      "export type Pow = Interpolation;\n"
+      "export declare const Pow: { new (power: number): Interpolation; };\n"
+      "export type PowIn = Interpolation;\n"
+      "export declare const PowIn: { new (power: number): Interpolation; };\n"
+      "export type PowOut = Interpolation;\n"
+      "export declare const PowOut: { new (power: number): Interpolation; };\n"
+      "export type Exp = Interpolation;\n"
+      "export declare const Exp: { new (value: number, power: number): Interpolation; "
+      "};\n"
+      "export type ExpIn = Interpolation;\n"
+      "export declare const ExpIn: { new (value: number, power: number): "
+      "Interpolation; };\n"
+      "export type ExpOut = Interpolation;\n"
+      "export declare const ExpOut: { new (value: number, power: number): "
+      "Interpolation; };\n"
+      "export type Elastic = Interpolation;\n"
+      "export declare const Elastic: { new (value: number, power: number, bounces: "
+      "number, scale: number): Interpolation; };\n"
+      "export type ElasticIn = Interpolation;\n"
+      "export declare const ElasticIn: { new (value: number, power: number, bounces: "
+      "number, scale: number): Interpolation; };\n"
+      "export type ElasticOut = Interpolation;\n"
+      "export declare const ElasticOut: { new (value: number, power: number, bounces: "
+      "number, scale: number): Interpolation; };\n"
+      "export type Swing = Interpolation;\n"
+      "export declare const Swing: { new (scale: number): Interpolation; };\n"
+      "export type SwingIn = Interpolation;\n"
+      "export declare const SwingIn: { new (scale: number): Interpolation; };\n"
+      "export type SwingOut = Interpolation;\n"
+      "export declare const SwingOut: { new (scale: number): Interpolation; };\n"
+      "export type Bounce = Interpolation;\n"
+      "export declare const Bounce: { new (bounces: number): Interpolation; new "
+      "(widths: number[], heights: number[]): Interpolation; };\n"
+      "export type BounceIn = Interpolation;\n"
+      "export declare const BounceIn: { new (bounces: number): Interpolation; new "
+      "(widths: number[], heights: number[]): Interpolation; };\n"
+      "export type BounceOut = Interpolation;\n"
+      "export declare const BounceOut: { new (bounces: number): Interpolation; new "
+      "(widths: number[], heights: number[]): Interpolation; };\n");
   zx_value value = zxv_object();
   const char *names[] = {"sin",           "cos",
                          "sinDeg",        "cosDeg",
@@ -299,4 +388,20 @@ static void zx_module_init(void) {
   u_number(value, "degreesToRadians", GDX_PI / 180);
   u_number(value, "degRad", GDX_PI / 180);
   zxv_export("MathUtils", value);
+  zxv_export("Interpolation", interpolation_curves());
+  zxv_export("Pow", u_bind(curve_new, zxv_undefined(), I_POW, I_BOTH));
+  zxv_export("PowIn", u_bind(curve_new, zxv_undefined(), I_POW, I_IN));
+  zxv_export("PowOut", u_bind(curve_new, zxv_undefined(), I_POW, I_OUT));
+  zxv_export("Exp", u_bind(curve_new, zxv_undefined(), I_EXP, I_BOTH));
+  zxv_export("ExpIn", u_bind(curve_new, zxv_undefined(), I_EXP, I_IN));
+  zxv_export("ExpOut", u_bind(curve_new, zxv_undefined(), I_EXP, I_OUT));
+  zxv_export("Elastic", u_bind(curve_new, zxv_undefined(), I_ELASTIC, I_BOTH));
+  zxv_export("ElasticIn", u_bind(curve_new, zxv_undefined(), I_ELASTIC, I_IN));
+  zxv_export("ElasticOut", u_bind(curve_new, zxv_undefined(), I_ELASTIC, I_OUT));
+  zxv_export("Swing", u_bind(curve_new, zxv_undefined(), I_SWING, I_BOTH));
+  zxv_export("SwingIn", u_bind(curve_new, zxv_undefined(), I_SWING, I_IN));
+  zxv_export("SwingOut", u_bind(curve_new, zxv_undefined(), I_SWING, I_OUT));
+  zxv_export("Bounce", u_bind(curve_new, zxv_undefined(), I_BOUNCE, I_BOTH));
+  zxv_export("BounceIn", u_bind(curve_new, zxv_undefined(), I_BOUNCE, I_IN));
+  zxv_export("BounceOut", u_bind(curve_new, zxv_undefined(), I_BOUNCE, I_OUT));
 }

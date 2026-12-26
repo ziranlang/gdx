@@ -52,6 +52,11 @@ export interface Vector2 {
   isZero: (arg0?: number) => boolean;
   setZero: () => Vector2;
   lerp: (arg0: Vector2, arg1: number) => Vector2;
+  interpolate: (
+    arg0: Vector2,
+    arg1: number,
+    arg2: { apply: (arg0: number) => number }
+  ) => Vector2;
   rotateRad: (arg0: number) => Vector2;
   rotateDeg: (arg0: number) => Vector2;
   mulAdd: (arg0: Vector2, arg1: number | Vector2) => Vector2;
