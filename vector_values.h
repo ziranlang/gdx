@@ -1,0 +1,98 @@
+#ifndef GDX_VECTOR_VALUES_H
+#define GDX_VECTOR_VALUES_H
+#include "value.h"
+#include "../math/ziran_vector3.h"
+
+/* libGDX uses float arithmetic for idt, but compares canonical Java float
+ * bit patterns in equals and hashCode. */
+static uint32_t vector_bits(float value) {
+  return isnan(value) ? 0x7fc00000u : gdx_float_bits(value);
+}
+
+enum { VECTOR_IDT, VECTOR_EQUALS, VECTOR_HASH };
+
+static zx_value vector_compare(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), other = u_at(args, 0);
+  int op = u_int(binding, 1), dim = u_int(binding, 2);
+  if (op == VECTOR_EQUALS &&
+      (!u_is_object(other) || u_num(other, "__gdxVectorDimension") != dim)) {
+    return zxv_boolean(0);
+  }
+  if (op == VECTOR_IDT && u_is_null(other)) {
+    zxv_throw(zxv_record("name", zxv_string("NullPointerException")));
+  }
+  const char *fields[] = {"x", "y", "z"};
+  uint32_t hash = 1;
+  for (int i = 0; i < dim; i++) {
+    float a = u_num(self, fields[i]);
+    if (op == VECTOR_HASH) {
+      hash = hash * 31u + vector_bits(a);
+    } else {
+      float b = u_num(other, fields[i]);
+      if (op == VECTOR_IDT ? a != b : vector_bits(a) != vector_bits(b)) {
+        return zxv_boolean(0);
+      }
+    }
+  }
+  return op == VECTOR_HASH ? zxv_number((int32_t)hash) : zxv_boolean(1);
+}
+
+static zx_value vector_fields(int dim) {
+  zx_value self = zxv_object(), storage = zxv_object();
+  const char *fields[] = {"x", "y", "z"};
+  u_number(self, "__gdxVectorDimension", dim);
+  for (int i = 0; i < dim; i++) {
+    gdx_number_field(self, storage, fields[i], 0, zxv_number(0));
+  }
+  u_set(self, "idt", u_bind(vector_compare, self, VECTOR_IDT, dim));
+  u_set(self, "equals", u_bind(vector_compare, self, VECTOR_EQUALS, dim));
+  u_set(self, "hashCode", u_bind(vector_compare, self, VECTOR_HASH, dim));
+  return self;
+}
+
+enum { VS_LEN, VS_LEN2, VS_DST, VS_DST2, VS_DOT, VS_DEG, VS_RAD };
+
+static ZxMathVec3 vector_static_args(zx_value args, int dim, int offset) {
+  return zx_vec3((float)u_at_number(args, offset), (float)u_at_number(args, offset + 1),
+                 dim == 3 ? (float)u_at_number(args, offset + 2) : 0);
+}
+
+/* The shared core's double dot product rounds only at the end. Java rounds
+ * every multiplication and addition, which matters when terms cancel. */
+static float vector_float_dot(ZxMathVec3 a, ZxMathVec3 b) {
+  float xy = (float)(a.x * b.x) + (float)(a.y * b.y);
+  return (float)(xy + (float)(a.z * b.z));
+}
+
+static zx_value vector_static(zx_value binding, zx_value args) {
+  int op = u_int(binding, 1), dim = u_int(binding, 2);
+  ZxMathVec3 a = vector_static_args(args, dim, 0);
+  if (op == VS_DEG || op == VS_RAD) {
+    float angle = (float)atan2(a.y, a.x);
+    if (op == VS_DEG) {
+      angle *= (float)(180 / M_PI);
+      if (angle < 0) {
+        angle += 360;
+      }
+    }
+    return zxv_number(angle);
+  }
+  if (op == VS_DST || op == VS_DST2 || op == VS_DOT) {
+    ZxMathVec3 b = vector_static_args(args, dim, dim);
+    if (op == VS_DOT) {
+      return zxv_number(vector_float_dot(a, b));
+    }
+    ZxMathVec3 delta = zx_vec3_sub(b, a);
+    a = zx_vec3((float)delta.x, (float)delta.y, (float)delta.z);
+  }
+  float squared = vector_float_dot(a, a);
+  return zxv_number(op == VS_LEN || op == VS_DST ? (float)sqrt(squared) : squared);
+}
+
+static void vector_statics(zx_value constructor, int dim) {
+  const char *names[] = {"len", "len2", "dst", "dst2", "dot", "angleDeg", "angleRad"};
+  for (int i = 0; i <= (dim == 2 ? VS_RAD : VS_DOT); i++) {
+    u_set(constructor, names[i], u_bind(vector_static, zxv_undefined(), i, dim));
+  }
+}
+#endif

@@ -20,6 +20,12 @@ only in the reference process. The module neither loads Java bytecode nor
 starts a JVM. The pinned upstream version is a measurement target, and the
 bindings cover a subset of it.
 
+`Vector2` and `Vector3` expose shared axis, `Zero` and `One` objects. Call
+`cpy()` before changing a shared vector. Static `len`, `len2`, `dot`, `dst`
+and `dst2` accept individual coordinates. `Vector2` also provides static
+`angleDeg` and `angleRad`. Components round to Java float precision on assignment.
+`idt` compares numeric values while `equals` and `hashCode` use Java float bits.
+
 Vector operations include length limiting and clamping, angles in degrees and
 radians, rotation around a point, and tolerance and direction comparisons.
 Rectangle merging and fitting mutate the receiver; `getPosition`, `getSize`

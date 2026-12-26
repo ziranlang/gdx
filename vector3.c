@@ -1,5 +1,4 @@
-#include "../ui/components.h"
-#include "../math/ziran_vector3.h"
+#include "vector_values.h"
 
 static ZxMathVec3 v3_coords(zx_value value) {
   return zx_vec3((float)u_num(value, "x"), (float)u_num(value, "y"),
@@ -9,11 +8,18 @@ static ZxMathVec3 v3_coords(zx_value value) {
 static ZxMathVec3 v3_args(zx_value args) {
   zx_value first = u_at(args, 0);
   if (zxv_is_array(first)) {
+    if (zxv_length(first) < 3) {
+      zxv_throw(zxv_record("name", zxv_string("ArrayIndexOutOfBoundsException")));
+    }
     return zx_vec3((float)u_at_number(first, 0), (float)u_at_number(first, 1),
                    (float)u_at_number(first, 2));
   }
   if (u_is_object(first)) {
-    return v3_coords(first);
+    ZxMathVec3 result = v3_coords(first);
+    if (u_is_undefined(u_get(first, "z")) && zxv_is_number(u_at(args, 1))) {
+      result.z = (float)u_at_number(args, 1);
+    }
+    return result;
   }
   return zx_vec3((float)u_at_number(args, 0), (float)u_at_number(args, 1),
                  (float)u_at_number(args, 2));
@@ -98,7 +104,7 @@ static zx_value v3_method(zx_value binding, zx_value args) {
     return zxv_number(op == V3_DISTANCE ? (float)sqrt(squared) : squared);
   }
   case V3_DOT:
-    return zxv_number((float)zx_vec3_dot(a, b));
+    return zxv_number((float)vector_float_dot(a, b));
   case V3_CROSS:
     return v3_store(self, zx_vec3_cross(a, b));
   case V3_ZERO:
@@ -160,9 +166,9 @@ static zx_value v3_method(zx_value binding, zx_value args) {
                          fabs(a.z - b.z) > epsilon));
   }
   case V3_SAME:
-    return zxv_boolean(zx_vec3_dot(a, b) > 0);
+    return zxv_boolean(vector_float_dot(a, b) > 0);
   case V3_OPPOSITE:
-    return zxv_boolean(zx_vec3_dot(a, b) < 0);
+    return zxv_boolean(vector_float_dot(a, b) < 0);
   case V3_LINE:
   case V3_COLLINEAR:
   case V3_OPPOSITE_COLLINEAR:
@@ -170,7 +176,7 @@ static zx_value v3_method(zx_value binding, zx_value args) {
     float epsilon =
         u_is_undefined(u_at(args, 1)) ? 0.000001f : (float)u_at_number(args, 1);
     ZxMathVec3 cross = zx_vec3_cross(a, b);
-    float dot = (float)zx_vec3_dot(a, b);
+    float dot = (float)vector_float_dot(a, b);
     int matches = op == V3_PERPENDICULAR ? fabs(dot) <= epsilon
                                          : zx_vec3_dot(cross, cross) <= epsilon;
     if (op == V3_COLLINEAR) {
@@ -216,7 +222,7 @@ static zx_value v3_new_value(ZxMathVec3 value) {
                          "isPerpendicular",
                          "hasSameDirection",
                          "hasOppositeDirection"};
-  zx_value self = v3_store(zxv_object(), value);
+  zx_value self = v3_store(vector_fields(3), value);
   for (int i = 0; i <= V3_OPPOSITE; i++) {
     u_set(self, names[i], u_bind(v3_method, self, i, 0));
   }
@@ -229,8 +235,11 @@ static zx_value new_vector3(zx_value context, zx_value args) {
 
 static void zx_module_init(void) {
   zxv_type_source(
-      "export interface Vector3 { x: number; y: number; z: number; set(value: "
-      "Vector3 | number[] | number, y?: number, z?: number): Vector3; cpy(): "
+      "export interface Vector3 { idt(other: Vector3 | null): boolean; equals(other: "
+      "unknown): boolean; hashCode(): number; x: number; y: number; z: number; "
+      "set(value: "
+      "Vector3 | {x: number; y: number} | number[] | number, y?: number, z?: number): "
+      "Vector3; cpy(): "
       "Vector3; add(value: Vector3 | number, y?: number, z?: number): Vector3; "
       "sub(value: Vector3 | number, y?: number, z?: number): Vector3; scl(value: "
       "Vector3 | number, y?: number, z?: number): Vector3; nor(): Vector3; len(): "
@@ -253,7 +262,20 @@ static void zx_module_init(void) {
       "epsilon?: number): boolean; isPerpendicular(other: Vector3, epsilon?: "
       "number): boolean; hasSameDirection(other: Vector3): boolean; "
       "hasOppositeDirection(other: Vector3): boolean; }\n"
-      "export declare const Vector3: { new (x?: number | Vector3 | number[], y?: "
-      "number, z?: number): Vector3 };\n");
-  zxv_export("Vector3", zxv_bind(new_vector3, zxv_undefined()));
+      "export declare const Vector3: { new (x?: number | Vector3 | {x: number; y: "
+      "number} | number[], y?: "
+      "number, z?: number): Vector3; X: Vector3; Y: Vector3; Z: Vector3; Zero: "
+      "Vector3; One: Vector3; len(x: number, y: number, z: number): number; len2(x: "
+      "number, y: number, z: number): number; dot(x1: number, y1: number, z1: number, "
+      "x2: number, y2: number, z2: number): number; dst(x1: number, y1: number, z1: "
+      "number, x2: number, y2: number, z2: number): number; dst2(x1: number, y1: "
+      "number, z1: number, x2: number, y2: number, z2: number): number; };\n");
+  zx_value constructor = zxv_bind(new_vector3, zxv_undefined());
+  vector_statics(constructor, 3);
+  u_set(constructor, "X", v3_new_value(zx_vec3(1, 0, 0)));
+  u_set(constructor, "Y", v3_new_value(zx_vec3(0, 1, 0)));
+  u_set(constructor, "Z", v3_new_value(zx_vec3(0, 0, 1)));
+  u_set(constructor, "Zero", v3_new_value(zx_vec3(0, 0, 0)));
+  u_set(constructor, "One", v3_new_value(zx_vec3(1, 1, 1)));
+  zxv_export("Vector3", constructor);
 }

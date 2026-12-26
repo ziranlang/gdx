@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Support vector constants, static geometry, float field writes, equality and hashing.
+
 - Add `Bits` for mutable bit sets, searches, set operations and copying.
 
 - Support rolling sample statistics and explicitly typed Java `Array<T>` variables.

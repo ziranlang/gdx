@@ -35,6 +35,9 @@ export interface Rectangle {
 }
 
 export interface Vector2 {
+  idt: (arg0: Vector2 | null) => boolean;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
   x: number;
   y: number;
   set: (arg0: Vector2 | number, arg1?: number) => Vector2;
@@ -98,4 +101,17 @@ export declare const Rectangle: {
     arg3?: number
   ): Rectangle;
 };
-export declare const Vector2: { new (arg0?: number | Vector2, arg1?: number): Vector2 };
+export declare const Vector2: {
+  new (arg0?: number | Vector2, arg1?: number): Vector2;
+  X: Vector2;
+  Y: Vector2;
+  Zero: Vector2;
+  One: Vector2;
+  len: (arg0: number, arg1: number) => number;
+  len2: (arg0: number, arg1: number) => number;
+  dot: (arg0: number, arg1: number, arg2: number, arg3: number) => number;
+  dst: (arg0: number, arg1: number, arg2: number, arg3: number) => number;
+  dst2: (arg0: number, arg1: number, arg2: number, arg3: number) => number;
+  angleDeg: (arg0: number, arg1: number) => number;
+  angleRad: (arg0: number, arg1: number) => number;
+};

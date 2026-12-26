@@ -1,9 +1,13 @@
-#include "../ui/components.h"
+#include "vector_values.h"
 #include "../math/ziran_vector.h"
 
 /* Ziran's geometry works in doubles. Round at the libGDX float boundary. */
 static ZpVec coords(zx_value v) {
   return (ZpVec){(float)u_num(v, "x"), (float)u_num(v, "y")};
+}
+
+static float vector2_float_dot(ZpVec a, ZpVec b) {
+  return vector_float_dot(zx_vec3(a.x, a.y, 0), zx_vec3(b.x, b.y, 0));
 }
 
 static ZpVec pair(zx_value args) {
@@ -99,7 +103,7 @@ static zx_value vector_method(zx_value binding, zx_value args) {
     return zxv_number((float)zp_dot(delta, delta));
   }
   case DOT:
-    return zxv_number((float)zp_dot(a, b));
+    return zxv_number((float)vector2_float_dot(a, b));
   case CROSS:
     return zxv_number((float)zp_cross(a, b));
   case IS_ZERO:
@@ -144,7 +148,7 @@ static zx_value vector_method(zx_value binding, zx_value args) {
   case ANGLE_RAD: {
     float radians = (float)atan2(a.y, a.x);
     if (u_is_object(u_at(args, 0))) {
-      float cross = (float)zp_cross(b, a), dot = (float)zp_dot(b, a);
+      float cross = (float)zp_cross(b, a), dot = (float)vector2_float_dot(b, a);
       radians = (float)atan2(op == ANGLE ? -cross : cross, dot);
     }
     if (op == ANGLE_RAD) {
@@ -187,22 +191,23 @@ static zx_value vector_method(zx_value binding, zx_value args) {
     return zxv_boolean(fabs((float)zp_dot(a, a) - 1.0f) < margin);
   }
   case SAME_DIRECTION:
-    return zxv_boolean(zp_dot(a, b) > 0);
+    return zxv_boolean(vector2_float_dot(a, b) > 0);
   case OPPOSITE_DIRECTION:
-    return zxv_boolean(zp_dot(a, b) < 0);
+    return zxv_boolean(vector2_float_dot(a, b) < 0);
   case ON_LINE:
   case COLLINEAR:
   case OPPOSITE_COLLINEAR:
   case PERPENDICULAR: {
     float epsilon =
         u_is_undefined(u_at(args, 1)) ? 0.000001f : (float)u_at_number(args, 1);
-    float value = (float)(op == PERPENDICULAR ? zp_dot(a, b) : zp_cross(a, b));
+    float value =
+        (float)(op == PERPENDICULAR ? vector2_float_dot(a, b) : zp_cross(a, b));
     int matches = fabs(value) <= epsilon;
     if (op == COLLINEAR) {
-      matches = matches && zp_dot(a, b) > 0;
+      matches = matches && vector2_float_dot(a, b) > 0;
     }
     if (op == OPPOSITE_COLLINEAR) {
-      matches = matches && zp_dot(a, b) < 0;
+      matches = matches && vector2_float_dot(a, b) < 0;
     }
     return zxv_boolean(matches);
   }
@@ -254,7 +259,7 @@ static zx_value vector(ZpVec p) {
                          "isPerpendicular",
                          "hasSameDirection",
                          "hasOppositeDirection"};
-  zx_value self = position(zxv_object(), p);
+  zx_value self = position(vector_fields(2), p);
   for (int i = 0; i <= OPPOSITE_DIRECTION; ++i) {
     u_set(self, names[i], u_bind(vector_method, self, i, 0));
   }
@@ -394,7 +399,9 @@ static zx_value new_rectangle(zx_value context, zx_value args) {
 
 static void zx_module_init(void) {
   zxv_type_source(
-      "export interface Vector2 { x: number; y: number; set(value: Vector2 | "
+      "export interface Vector2 { idt(other: Vector2 | null): boolean; equals(other: "
+      "unknown): boolean; hashCode(): number; x: number; y: number; set(value: Vector2 "
+      "| "
       "number, y?: number): Vector2; cpy(): Vector2; add(value: Vector2 | number, "
       "y?: number): Vector2; sub(value: Vector2 | number, y?: number): Vector2; "
       "scl(value: Vector2 | number, y?: number): Vector2; nor(): Vector2; len(): "
@@ -438,9 +445,20 @@ static void zx_module_init(void) {
       "number): Rectangle; setWidth(width: number): Rectangle; setHeight(height: "
       "number): Rectangle; }\n"
       "export declare const Vector2: { new (x?: number | Vector2, y?: number): "
-      "Vector2 };\n"
+      "Vector2; X: Vector2; Y: Vector2; Zero: Vector2; One: Vector2; len(x: number, y: "
+      "number): number; len2(x: number, y: number): number; dot(x1: number, y1: "
+      "number, x2: number, y2: number): number; dst(x1: number, y1: number, x2: "
+      "number, y2: number): number; dst2(x1: number, y1: number, x2: number, y2: "
+      "number): number; angleDeg(x: number, y: number): number; angleRad(x: number, y: "
+      "number): number; };\n"
       "export declare const Rectangle: { new (x?: number | Rectangle, y?: number, "
       "width?: number, height?: number): Rectangle };\n");
-  zxv_export("Vector2", zxv_bind(new_vector, zxv_undefined()));
+  zx_value constructor = zxv_bind(new_vector, zxv_undefined());
+  vector_statics(constructor, 2);
+  u_set(constructor, "X", vector((ZpVec){1, 0}));
+  u_set(constructor, "Y", vector((ZpVec){0, 1}));
+  u_set(constructor, "Zero", vector((ZpVec){0, 0}));
+  u_set(constructor, "One", vector((ZpVec){1, 1}));
+  zxv_export("Vector2", constructor);
   zxv_export("Rectangle", zxv_bind(new_rectangle, zxv_undefined()));
 }
