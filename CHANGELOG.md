@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Match rectangle bounds for circles and point arrays, float fields, shared temporaries, equality and hashes.
+
 - Add Unicode traversal, code point insertion, line endings and padding to `CharArray`.
 
 - Add double-ended queues with indexed removal and reusable iterators.

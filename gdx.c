@@ -289,6 +289,8 @@ enum {
   MERGE,
   FIT_INSIDE,
   FIT_OUTSIDE,
+  RECT_HASH,
+  RECT_EQUALS,
   GET_X,
   GET_Y,
   GET_W,
@@ -313,6 +315,24 @@ static zx_value rect_method(zx_value binding, zx_value args) {
     return u_get(self, keys[op - GET_X]);
   }
   switch (op) {
+  case RECT_HASH:
+  case RECT_EQUALS: {
+    if (op == RECT_EQUALS &&
+        (!u_is_object(first) || u_is_undefined(u_get(first, "__gdxRectangle")))) {
+      return zxv_boolean(0);
+    }
+    const char *order[] = {"height", "width", "x", "y"};
+    uint32_t hash = 1;
+    for (int i = 0; i < 4; i++) {
+      uint32_t bits = gdx_float_bits(u_num(self, order[i]));
+      if (op == RECT_HASH) {
+        hash = hash * 31u + bits;
+      } else if (bits != gdx_float_bits(u_num(first, order[i]))) {
+        return zxv_boolean(0);
+      }
+    }
+    return op == RECT_HASH ? zxv_number(gdx_i32(hash)) : zxv_boolean(1);
+  }
   case RECT_SET:
     position(self, b);
     w = u_is_object(first) ? u_num(first, "width") : u_at_number(args, 2);
@@ -335,6 +355,26 @@ static zx_value rect_method(zx_value binding, zx_value args) {
   case ASPECT:
     return zxv_number(h == 0 ? NAN : w / h);
   case MERGE: {
+    if (zxv_is_array(first)) {
+      /* Defer all writes until the last point, as a null point aborts the merge. */
+      float left = a.x, bottom = a.y, right = left + w, top = bottom + h;
+      int count = zxv_length(first);
+      for (int i = 0; i < count; ++i) {
+        zx_value point = u_at(first, i);
+        if (u_is_null(point)) {
+          zxv_throw(zxv_record("name", zxv_string("NullPointerException")));
+        }
+        ZpVec v = coords(point);
+        left = isnan(v.x) || isnan(left) ? NAN : fmin(left, v.x);
+        bottom = isnan(v.y) || isnan(bottom) ? NAN : fmin(bottom, v.y);
+        right = isnan(v.x) || isnan(right) ? NAN : fmax(right, v.x);
+        top = isnan(v.y) || isnan(top) ? NAN : fmax(top, v.y);
+      }
+      position(self, (ZpVec){left, bottom});
+      w = right - left;
+      h = top - bottom;
+      break;
+    }
     float right = b.x, top = b.y;
     if (u_is_object(first) && zxv_is_number(u_get(first, "width"))) {
       right += (float)u_num(first, "width");
@@ -363,6 +403,12 @@ static zx_value rect_method(zx_value binding, zx_value args) {
     break;
   }
   case CONTAINS:
+    if (u_is_object(first) && zxv_is_number(u_get(first, "radius"))) {
+      float radius = u_num(first, "radius");
+      return zxv_boolean(
+          (float)(b.x - radius) >= a.x && (float)(b.x + radius) <= (float)(a.x + w) &&
+          (float)(b.y - radius) >= a.y && (float)(b.y + radius) <= (float)(a.y + h));
+    }
     if (u_is_object(first) && zxv_is_number(u_get(first, "width"))) {
       return zxv_boolean(b.x > a.x && b.y > a.y &&
                          b.x + u_num(first, "width") < a.x + w &&
@@ -384,13 +430,18 @@ static zx_value rect_method(zx_value binding, zx_value args) {
 }
 
 static zx_value new_rectangle(zx_value context, zx_value args) {
-  const char *names[] = {"set",       "setPosition", "setSize",    "setCenter",
-                         "getCenter", "contains",    "overlaps",   "area",
-                         "perimeter", "getPosition", "getSize",    "getAspectRatio",
-                         "merge",     "fitInside",   "fitOutside", "getX",
-                         "getY",      "getWidth",    "getHeight",  "setX",
-                         "setY",      "setWidth",    "setHeight"};
-  zx_value self = zxv_object();
+  const char *names[] = {
+      "set",       "setPosition",    "setSize", "setCenter", "getCenter",
+      "contains",  "overlaps",       "area",    "perimeter", "getPosition",
+      "getSize",   "getAspectRatio", "merge",   "fitInside", "fitOutside",
+      "hashCode",  "equals",         "getX",    "getY",      "getWidth",
+      "getHeight", "setX",           "setY",    "setWidth",  "setHeight"};
+  zx_value self = zxv_object(), storage = zxv_object();
+  u_set(self, "__gdxRectangle", zxv_boolean(1));
+  const char *fields[] = {"x", "y", "width", "height"};
+  for (int i = 0; i < 4; i++) {
+    gdx_number_field(self, storage, fields[i], 0, zxv_number(0));
+  }
   for (int i = 0; i <= SET_H; ++i) {
     u_set(self, names[i], u_bind(rect_method, self, i, 0));
   }
@@ -435,10 +486,13 @@ static void zx_module_init(void) {
       "number): Rectangle; setPosition(x: Vector2 | number, y?: number): Rectangle; "
       "setSize(width: number, height?: number): Rectangle; setCenter(x: Vector2 | "
       "number, y?: number): Rectangle; getCenter(out: Vector2): Vector2; "
-      "contains(x: Vector2 | Rectangle | number, y?: number): boolean; "
+      "equals(other: unknown): boolean; hashCode(): number; "
+      "contains(x: Vector2 | Rectangle | {x: number; y: number; radius: number} | "
+      "number, y?: number): boolean; "
       "overlaps(other: Rectangle): boolean; area(): number; perimeter(): number; "
       "getPosition(out: Vector2): Vector2; getSize(out: Vector2): Vector2; "
-      "getAspectRatio(): number; merge(value: Rectangle | Vector2 | number, y?: "
+      "getAspectRatio(): number; merge(value: Rectangle | Vector2 | Vector2[] | "
+      "number, y?: "
       "number): Rectangle; fitInside(other: Rectangle): Rectangle; "
       "fitOutside(other: Rectangle): Rectangle; getX(): number; getY(): number; "
       "getWidth(): number; getHeight(): number; setX(x: number): Rectangle; setY(y: "
@@ -452,7 +506,8 @@ static void zx_module_init(void) {
       "number): number; angleDeg(x: number, y: number): number; angleRad(x: number, y: "
       "number): number; };\n"
       "export declare const Rectangle: { new (x?: number | Rectangle, y?: number, "
-      "width?: number, height?: number): Rectangle };\n");
+      "width?: number, height?: number): Rectangle; readonly tmp: Rectangle; readonly "
+      "tmp2: Rectangle; };\n");
   zx_value constructor = zxv_bind(new_vector, zxv_undefined());
   vector_statics(constructor, 2);
   u_set(constructor, "X", vector((ZpVec){1, 0}));
@@ -460,5 +515,8 @@ static void zx_module_init(void) {
   u_set(constructor, "Zero", vector((ZpVec){0, 0}));
   u_set(constructor, "One", vector((ZpVec){1, 1}));
   zxv_export("Vector2", constructor);
-  zxv_export("Rectangle", zxv_bind(new_rectangle, zxv_undefined()));
+  zx_value rectangle = zxv_bind(new_rectangle, zxv_undefined());
+  u_set(rectangle, "tmp", new_rectangle(zxv_undefined(), zxv_array()));
+  u_set(rectangle, "tmp2", new_rectangle(zxv_undefined(), zxv_array()));
+  zxv_export("Rectangle", rectangle);
 }

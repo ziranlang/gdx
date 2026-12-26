@@ -14,14 +14,19 @@ export interface Rectangle {
   setSize: (arg0: number, arg1?: number) => Rectangle;
   setCenter: (arg0: Vector2 | number, arg1?: number) => Rectangle;
   getCenter: (arg0: Vector2) => Vector2;
-  contains: (arg0: Vector2 | Rectangle | number, arg1?: number) => boolean;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  contains: (
+    arg0: Vector2 | Rectangle | { x: number; y: number; radius: number } | number,
+    arg1?: number
+  ) => boolean;
   overlaps: (arg0: Rectangle) => boolean;
   area: () => number;
   perimeter: () => number;
   getPosition: (arg0: Vector2) => Vector2;
   getSize: (arg0: Vector2) => Vector2;
   getAspectRatio: () => number;
-  merge: (arg0: Rectangle | Vector2 | number, arg1?: number) => Rectangle;
+  merge: (arg0: Rectangle | Vector2 | Vector2[] | number, arg1?: number) => Rectangle;
   fitInside: (arg0: Rectangle) => Rectangle;
   fitOutside: (arg0: Rectangle) => Rectangle;
   getX: () => number;
@@ -100,6 +105,8 @@ export declare const Rectangle: {
     arg2?: number,
     arg3?: number
   ): Rectangle;
+  readonly tmp: Rectangle;
+  readonly tmp2: Rectangle;
 };
 export declare const Vector2: {
   new (arg0?: number | Vector2, arg1?: number): Vector2;
