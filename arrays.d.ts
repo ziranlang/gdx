@@ -50,6 +50,27 @@ export interface PrimitiveArray {
   replaceAll: (arg0: number, arg1: number) => number;
 }
 
+export interface Node {
+  getValue: () => number;
+  toString: () => string;
+}
+
+export type BinaryHeap<T extends Node = Node> = {
+  size: number;
+  add: (arg0: T, arg1?: number) => T;
+  contains: (arg0: T | null, arg1: boolean) => boolean;
+  peek: () => T;
+  pop: () => T;
+  remove: (arg0: T) => T;
+  notEmpty: () => boolean;
+  isEmpty: () => boolean;
+  clear: () => void;
+  setValue: (arg0: T, arg1: number) => void;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  toString: () => string;
+};
+
 export interface CharArrayConstructor {
   new (): CharArray;
   new (arg0: string | CharSequence): CharArray;
@@ -218,6 +239,11 @@ export type ShortArray = PrimitiveArray;
 export declare const ShortArray: PrimitiveArrayConstructor;
 export declare const ByteArray: PrimitiveArrayConstructor;
 export declare const FloatArray: PrimitiveArrayConstructor;
+export declare const Node: { new (arg0: number): Node };
+export declare const BinaryHeap: {
+  new <T extends Node = Node>(): BinaryHeap<T>;
+  new <T extends Node = Node>(arg0: number, arg1: boolean): BinaryHeap<T>;
+};
 export declare const IntArray: PrimitiveArrayConstructor;
 export declare const LongArray: PrimitiveArrayConstructor;
 export declare const CharArray: CharArrayConstructor;

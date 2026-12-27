@@ -12,7 +12,7 @@
 - Add native input settings and validation, particle curves and emitter settings, asset settings, atlas metadata, 3D materials, texture descriptors, environment lights, ambient cubemaps and spherical harmonics.
 - Add cubemap orientations, pixmap formats, graphics metadata, HTTP status codes, Justify, JSON values and XML element editing.
 - Add weighted sampling with raw, uniform and normalized cumulative distributions.
-- Add object and primitive sets, ordered maps and sets, ArrayMap, long collections and Java array formatting.
+- Add binary heaps, object and primitive sets, ordered maps and sets, ArrayMap, long collections and Java array formatting.
 - Add Vector4 arithmetic, quaternion rotations, vector and rectangle parsing, shape and counter formatting and seeded random directions.
 - Add affine, Matrix3 and Matrix4 transforms, camera views, inverses and strided vector operations.
 - Add Bezier curves, cubic B-splines, Catmull-Rom splines, polygons, polylines, triangle geometry, orthographic and perspective cameras, frustum tests, oriented boxes, spheres, planes, segments and rays.

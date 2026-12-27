@@ -390,6 +390,12 @@ side. `appendln` uses the same numeric character convention as `append`.
 The second numeric argument of `appendSeparator` is a loop index. The Java
 `(char, char)` overload and numeric formatting overloads remain unmeasured.
 
+### Binary heaps
+
+`BinaryHeap` in `arrays.c` maintains either a minimum or maximum heap of
+`BinaryHeap.Node` values. Use `setValue` to restore heap order after a
+priority change. The TypeScript entry exports the node constructor as `Node`.
+
 ### Spatial queries
 
 `QuadTreeFloat` in `contracts.c` stores value and coordinate triples in each

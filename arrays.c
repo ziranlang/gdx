@@ -582,9 +582,20 @@ static zx_value array_constructor(int kind) {
 #include "array_text.h"
 #include "array_unicode.h"
 #include "array_edits.h"
+#include "binary_heap.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface Node { getValue():number; toString():string; } export "
+      "declare const Node:{new(value:number):Node}; export interface "
+      "BinaryHeap<T extends Node=Node> { "
+      "size:number;add(node:T,value?:number):T; "
+      "contains(node:T|null,identity:boolean):boolean;peek():T;pop():T;remove(node:T):"
+      "T;notEmpty():boolean;isEmpty():boolean;clear():void;setValue(node:T,value:"
+      "number):void;equals(other:unknown):boolean;hashCode():number;toString():string; "
+      "} export declare const BinaryHeap:{new<T extends "
+      "Node=Node>():BinaryHeap<T>;new<T extends "
+      "Node=Node>(capacity:number,max:boolean):BinaryHeap<T>}; "
       "export interface CharSequence { length(): number; charAt(index: number): "
       "number; }\n"
       "export interface PrimitiveArray { toString(separator?: string | null): string; "
@@ -718,6 +729,8 @@ static void zx_module_init(void) {
   zxv_export("CharArray", char_constructor);
   zxv_export("LongArray", array_constructor(A_LONG));
   zxv_export("IntArray", array_constructor(A_INT));
+  zxv_export("BinaryHeap", zxv_bind(heap_new, zxv_null()));
+  zxv_export("Node", zxv_bind(heap_node_new, zxv_null()));
   zxv_export("FloatArray", array_constructor(A_FLOAT));
   zxv_export("ByteArray", array_constructor(A_BYTE));
   zxv_export("ShortArray", array_constructor(A_SHORT));
