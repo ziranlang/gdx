@@ -324,3 +324,8 @@ A numeric constraint uses `Fixed.valueOf`, which shares integral values from
 −10 through 100. A percentage bound to an actor reads its current size each
 time the constraint is evaluated. `Cell.defaults()` supplies the initial
 constraints for new and reset cells. The entry does not lay out a `Table`.
+
+`Widget` and `WidgetGroup` track layout changes until `validate()` runs.
+Resizing a widget invalidates it. Changing a group's children invalidates its
+layout and its layout-aware parents. `setFillParent(true)` adopts the parent's
+size during validation. `pack()` uses the preferred dimensions.

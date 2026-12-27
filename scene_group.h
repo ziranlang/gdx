@@ -41,6 +41,9 @@ static zx_value scene_find(zx_value children, zx_value name) {
 }
 
 static zx_value scene_hit(zx_value self, float x, float y, int touch) {
+  if (!u_is_null(u_get(self, "children")) && u_is_function(u_get(self, "validate"))) {
+    zxv_method0(self, "validate");
+  }
   if (!zxv_truth(u_get(self, "visible"))) {
     return zxv_null();
   }
@@ -108,6 +111,12 @@ enum {
   SG_HAS
 };
 
+static void scene_children_changed(zx_value self) {
+  if (u_is_function(u_get(self, "invalidateHierarchy"))) {
+    zxv_method0(self, "invalidateHierarchy");
+  }
+}
+
 static zx_value scene_children(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), children = u_get(self, "children");
   zx_value a = u_at(args, 0), b = u_at(args, 1);
@@ -142,19 +151,24 @@ static zx_value scene_children(zx_value binding, zx_value args) {
       zxv_method2(children, "insert", zxv_number(index), child);
     }
     u_set(child, "parent", self);
+    scene_children_changed(self);
   } else if (op == SG_REMOVE) {
     int index = scene_index(children, a);
     if (index >= 0) {
       scene_detach(children, index);
+      scene_children_changed(self);
     }
     return zxv_boolean(index >= 0);
   } else if (op == SG_REMOVE_AT) {
-    return scene_detach(children, u_int(args, 0));
+    zx_value child = scene_detach(children, u_int(args, 0));
+    scene_children_changed(self);
+    return child;
   } else if (op == SG_CLEAR) {
     for (int i = 0; i < n; i++) {
       u_set(scene_child(children, i), "parent", zxv_null());
     }
     zxv_method0(children, "clear");
+    scene_children_changed(self);
   } else if (op == SG_FIND) {
     return scene_find(children, a);
   } else if (op == SG_SWAP) {
@@ -270,6 +284,7 @@ static zx_value scene_actor_method(zx_value binding, zx_value args) {
 
 static zx_value scene_actor_new(zx_value binding, zx_value args) {
   zx_value self = zxv_object(), modes = u_at(binding, 0);
+  u_set(self, "[[java:com.badlogic.gdx.scenes.scene2d.Actor]]", zxv_boolean(1));
   u_set(self, "__sceneActor", zxv_bind(scene_identity, self));
   scene_geometry_init(self);
   scene_ticks_init(self);
@@ -300,6 +315,7 @@ static zx_value scene_actor_new(zx_value binding, zx_value args) {
     }
   }
   if (group) {
+    u_set(self, "[[java:com.badlogic.gdx.scenes.scene2d.Group]]", zxv_boolean(1));
     u_set(self, "children",
           zxv_call2(zxv_import("./collections.c", "SnapshotArray"), zxv_boolean(1),
                     zxv_number(4)));

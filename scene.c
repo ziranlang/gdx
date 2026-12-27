@@ -54,6 +54,7 @@ static void scene_property(zx_value self, const char *key, const char *getter,
 #include "scene_group.h"
 #include "scene_values.h"
 #include "scene_cells.h"
+#include "scene_widgets.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
@@ -377,7 +378,22 @@ static void zx_module_init(void) {
       "setActorWidth(value: number): void; getActorWidth(): number; "
       "setActorHeight(value: number): void; getActorHeight(): number; reset(): "
       "void; }\n"
-      "export declare const Cell: { new(): Cell; defaults(): Cell; };\n");
+      "export declare const Cell: { new(): Cell; defaults(): Cell; };\n"
+      "export interface Widget extends Actor { getMinWidth(): number; "
+      "getMinHeight(): number; getPrefWidth(): number; getPrefHeight(): number; "
+      "getMaxWidth(): number; getMaxHeight(): number; layout(): void; "
+      "setLayoutEnabled(enabled: boolean): void; setFillParent(fill: boolean): "
+      "void; validate(): void; invalidate(): void; invalidateHierarchy(): void; "
+      "pack(): void; needsLayout(): boolean; }\n"
+      "export interface WidgetGroup extends Group { getMinWidth(): number; "
+      "getMinHeight(): number; getPrefWidth(): number; getPrefHeight(): number; "
+      "getMaxWidth(): number; getMaxHeight(): number; layout(): void; "
+      "setLayoutEnabled(enabled: boolean): void; setFillParent(fill: boolean): "
+      "void; validate(): void; invalidate(): void; invalidateHierarchy(): void; "
+      "pack(): void; needsLayout(): boolean; }\n"
+      "export declare const Widget: { new(): Widget; };\n"
+      "export declare const WidgetGroup: { new(): WidgetGroup; new(actors: "
+      "Actor[]): WidgetGroup; new(...actors: Actor[]): WidgetGroup; };\n");
   zxv_export("Event", zxv_bind(scene_event_new, zxv_boolean(0)));
   zxv_export("InputEvent", zxv_bind(scene_event_new, zxv_boolean(1)));
   zxv_export("Type", scene_input_types());
@@ -434,4 +450,6 @@ static void zx_module_init(void) {
   zxv_export("Value", values);
   zxv_export("Fixed", fixed);
   zxv_export("Cell", layout_cell_constructor(cache, values));
+  zxv_export("Widget", u_bind(widget_new, modes, 0, 0));
+  zxv_export("WidgetGroup", u_bind(widget_new, modes, 1, 0));
 }
