@@ -1,4 +1,5 @@
 com.badlogic.gdx.math.Vector2 gdx.c
+com.badlogic.gdx.utils.Scaling gdx.c
 com.badlogic.gdx.math.Vector3 vector3.c
 com.badlogic.gdx.math.Vector4 vector3.c
 com.badlogic.gdx.math.Plane vector3.c
@@ -78,6 +79,8 @@ com.badlogic.gdx.graphics.glutils.ShaderProgram contracts.c
 com.badlogic.gdx.input.RemoteSender contracts.c
 com.badlogic.gdx.graphics.g2d.TextureRegion contracts.c
 com.badlogic.gdx.maps.tiled.tiles.StaticTiledMapTile contracts.c
+com.badlogic.gdx.maps.Map contracts.c
+com.badlogic.gdx.maps.tiled.TiledMap contracts.c
 com.badlogic.gdx.maps.MapProperties contracts.c
 com.badlogic.gdx.maps.MapObject contracts.c
 com.badlogic.gdx.maps.MapObjects contracts.c

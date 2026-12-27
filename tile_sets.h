@@ -78,4 +78,46 @@ static zx_value tile_sets_new(zx_value binding, zx_value args) {
   u_set(self, "iterator", u_get(list, "iterator"));
   return self;
 }
+
+static zx_value map_new(zx_value binding, zx_value args) {
+  zx_value self = zxv_object();
+  u_set(self, "getLayers",
+        zxv_bind(contract_constant, map_list_new(zxv_boolean(1), args)));
+  u_set(self, "getProperties",
+        zxv_bind(contract_constant, properties_new(binding, args)));
+  /* The base Map owns no disposable resources. */
+  u_set(self, "dispose", zxv_bind(contract_constant, zxv_undefined()));
+  return self;
+}
+
+static zx_value tiled_map_own(zx_value state, zx_value args) {
+  /* Lua passes nil across the value boundary as undefined. */
+  zx_value resources = u_at(args, 0);
+  u_set(state, "owned", u_is_undefined(resources) ? zxv_null() : resources);
+  return zxv_undefined();
+}
+
+static zx_value tiled_map_dispose(zx_value state, zx_value args) {
+  zx_value resources = u_get(state, "owned");
+  if (!u_is_null(resources)) {
+    zx_value it = zxv_call0(u_get(resources, "iterator"));
+    while (zxv_truth(zxv_call0(u_get(it, "hasNext")))) {
+      zx_value resource = zxv_call0(u_get(it, "next"));
+      if (u_is_null(resource)) {
+        contract_error("NullPointerException");
+        return zxv_undefined();
+      }
+      zxv_method0(resource, "dispose");
+    }
+  }
+  return zxv_undefined();
+}
+
+static zx_value tiled_map_new(zx_value binding, zx_value args) {
+  zx_value self = map_new(binding, args), state = zxv_record("owned", zxv_null());
+  u_set(self, "getTileSets", zxv_bind(contract_constant, tile_sets_new(binding, args)));
+  u_set(self, "setOwnedResources", zxv_bind(tiled_map_own, state));
+  u_set(self, "dispose", zxv_bind(tiled_map_dispose, state));
+  return self;
+}
 #endif

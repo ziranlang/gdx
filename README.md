@@ -26,6 +26,11 @@ and `dst2` accept individual coordinates. `Vector2` also provides static
 `angleDeg` and `angleRad`. Components round to Java float precision on assignment.
 `idt` compares numeric values while `equals` and `hashCode` use Java float bits.
 
+`Scaling` in `gdx.c` implements `fit`, `contain`, `fill`, `fillX`, `fillY`,
+`stretch`, `stretchX`, `stretchY` and `none`. These modes share one mutable
+`Vector2`. Use `Scaling.fit.apply(8, 4, 32, 12).cpy()` to retain a size across
+subsequent calls. `contain` caps the scale at one.
+
 `MathUtils.random.setSeed(seed)` controls the stream shared by all three
 `setToRandomDirection()` methods and the boolean, sign and triangular draws.
 Construct `RandomXS128` for an independent stream. Seeds and bounds must be
@@ -262,6 +267,17 @@ classifies lines and matches code points. `OutputType` quotes names and values
 in JSON, JavaScript and minimal syntax. At the object boundary, characters and
 integer-valued doubles have no separate Java boxing information. Numeric GL
 constants continue to be provided separately by `gl.c`.
+
+`contracts.c` also provides map properties, layers, geometric objects, cells,
+static tiles and tile sets. `getByType` accepts a Java class literal or the
+corresponding constructor in TypeScript. An output array is cleared and reused.
+When tile sets overlap, name lookup starts at the first set and tile lookup
+starts at the last. `TiledMap.dispose()` visits the current owned resource
+array in order on each call. The base map keeps its layers and properties.
+These APIs operate on map data in memory. They do not load TMX or draw tiles.
+
+`Base` exposes the LZMA state transitions and length-to-position mapping.
+This API operates on individual integer states and does not process streams.
 
 `records.c` supplies headless model data, glyph fields, network configuration
 records, style copying and vertex attribute metadata. These records allocate no

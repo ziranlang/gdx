@@ -160,6 +160,10 @@ export interface Polygon {
   resetTransformations: () => void;
 }
 
+export interface Scaling {
+  apply: (arg0: number, arg1: number, arg2: number, arg3: number) => Vector2;
+}
+
 export interface VertexPath {
   getVertices: () => number[];
   getTransformedVertices: () => number[];
@@ -288,6 +292,17 @@ export declare const Rectangle: {
   ): Rectangle;
   readonly tmp: Rectangle;
   readonly tmp2: Rectangle;
+};
+export declare const Scaling: {
+  readonly fit: Scaling;
+  readonly contain: Scaling;
+  readonly fill: Scaling;
+  readonly fillX: Scaling;
+  readonly fillY: Scaling;
+  readonly stretch: Scaling;
+  readonly stretchX: Scaling;
+  readonly stretchY: Scaling;
+  readonly none: Scaling;
 };
 export declare const Vector2: {
   new (arg0?: number | Vector2, arg1?: number): Vector2;

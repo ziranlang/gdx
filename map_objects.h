@@ -12,6 +12,18 @@ enum {
   OBJ_TEXTURE
 };
 
+static const char *map_shape_type(int kind) {
+  const char *types[] = {"com.badlogic.gdx.maps.objects.RectangleMapObject",
+                         "com.badlogic.gdx.maps.objects.CircleMapObject",
+                         "com.badlogic.gdx.maps.objects.EllipseMapObject",
+                         "com.badlogic.gdx.maps.objects.PointMapObject",
+                         "com.badlogic.gdx.maps.objects.PolygonMapObject",
+                         "com.badlogic.gdx.maps.objects.PolylineMapObject",
+                         "com.badlogic.gdx.maps.objects.TextMapObject",
+                         "com.badlogic.gdx.maps.objects.TextureMapObject"};
+  return types[kind];
+}
+
 enum { OBJ_REF, OBJ_FLOAT, OBJ_INT };
 
 static zx_value object_property(zx_value binding, zx_value args) {
@@ -71,6 +83,7 @@ static void map_texture_fields(zx_value self, zx_value region) {
 static zx_value map_shape_new(zx_value binding, zx_value args) {
   zx_value self = map_object_new(binding, args), first = u_at(args, 0);
   int kind = zxv_as_number(binding), empty = u_is_undefined(first);
+  map_type(self, map_shape_type(kind));
   if (kind == OBJ_TEXTURE) {
     map_texture_fields(self, empty ? zxv_null() : first);
     return self;

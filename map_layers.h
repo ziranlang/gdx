@@ -134,6 +134,7 @@ static zx_value map_layer_method(zx_value binding, zx_value args) {
 
 static zx_value map_layer_new(zx_value binding, zx_value args) {
   zx_value self = zxv_object(), color = zxv_import("./color.c", "Color");
+  map_type(self, "com.badlogic.gdx.maps.MapLayer");
   u_set(self, "__calculateRenderOffsets", zxv_bind(map_render_offsets, self));
   u_set(self, "getProperties",
         zxv_bind(contract_constant, properties_new(binding, args)));
@@ -169,6 +170,7 @@ static zx_value map_layer_new(zx_value binding, zx_value args) {
 static zx_value map_group_new(zx_value binding, zx_value args) {
   zx_value self = map_layer_new(binding, args),
            layers = map_list_new(zxv_boolean(1), args);
+  map_type(self, "com.badlogic.gdx.maps.MapGroupLayer");
   u_set(self, "children", layers);
   u_set(self, "getLayers", zxv_bind(contract_constant, layers));
   return self;
@@ -202,6 +204,7 @@ static zx_value tiled_layer_new(zx_value binding, zx_value args) {
     return zxv_undefined();
   }
   zx_value self = map_layer_new(binding, args);
+  map_type(self, "com.badlogic.gdx.maps.tiled.TiledMapTileLayer");
   const char *getters[] = {"getWidth", "getHeight", "getTileWidth", "getTileHeight"};
   for (int i = 0; i < 4; i++) {
     u_set(self, getters[i],

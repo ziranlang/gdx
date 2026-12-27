@@ -63,8 +63,16 @@ static zx_value map_object_method(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
+/* Class literals carry their Java binary name. Other frontends pass the
+ * exported constructor, which shares a type name with its instances. */
+static zx_value map_type(zx_value value, const char *name) {
+  u_set(value, "__mapType", zxv_string(name));
+  return value;
+}
+
 static zx_value map_object_new(zx_value binding, zx_value args) {
   zx_value self = zxv_object(), color = zxv_import("./color.c", "Color");
+  map_type(self, "com.badlogic.gdx.maps.MapObject");
   u_set(self, "name", zxv_string(""));
   u_set(self, "color", zxv_call1(color, u_get(color, "WHITE")));
   u_set(self, "visible", zxv_boolean(1));
@@ -120,10 +128,43 @@ static zx_value map_list_method(zx_value binding, zx_value args) {
   return zxv_call2(u_get(list, "indexOf"), item, zxv_boolean(1));
 }
 
+static zx_value map_list_filter(zx_value binding, zx_value args) {
+  zx_value list = u_at(binding, 0), type = u_at(args, 0);
+  zx_value fill = zxv_length(args) == 1
+                      ? zxv_call0(zxv_import("./collections.c", "Array"))
+                      : u_at(args, 1);
+  if (u_is_null(fill)) {
+    contract_error("NullPointerException");
+    return zxv_undefined();
+  }
+  zxv_method0(fill, "clear");
+  int count = u_num(list, "size");
+  if (!count) {
+    return fill;
+  }
+  if (u_is_null(type)) {
+    contract_error("NullPointerException");
+    return zxv_undefined();
+  }
+  zx_value name =
+      u_is_function(type) ? u_get(type, "__mapType") : zxv_method0(type, "getName");
+  int base = zxv_equal(name, zxv_string(u_int(binding, 1)
+                                            ? "com.badlogic.gdx.maps.MapLayer"
+                                            : "com.badlogic.gdx.maps.MapObject"));
+  for (int i = 0; i < count; i++) {
+    zx_value value = u_at(u_get(list, "items"), i);
+    if (!u_is_null(value) && (base || zxv_equal(name, u_get(value, "__mapType")))) {
+      zxv_method1(fill, "add", value);
+    }
+  }
+  return fill;
+}
+
 static zx_value map_list_new(zx_value layers, zx_value args) {
   zx_value self = zxv_object(),
            list = zxv_call0(zxv_import("./collections.c", "Array"));
   u_set(self, "get", u_bind(map_list_method, list, MAP_LIST_GET, 0));
+  u_set(self, "getByType", u_bind(map_list_filter, list, zxv_truth(layers), 0));
   u_set(self, "getIndex", u_bind(map_list_method, list, MAP_LIST_INDEX, 0));
   u_set(self, "getCount", u_bind(map_list_method, list, MAP_LIST_COUNT, 0));
   if (zxv_truth(layers)) {

@@ -456,8 +456,68 @@ static zx_value new_rectangle(zx_value context, zx_value args) {
 
 #include "geometry_utils.h"
 
+/* Scaling.apply shares one mutable Vector2 across all nine strategies. */
+enum {
+  SCALE_FIT,
+  SCALE_CONTAIN,
+  SCALE_FILL,
+  SCALE_X,
+  SCALE_Y,
+  STRETCH,
+  STRETCH_X,
+  STRETCH_Y,
+  SCALE_NONE
+};
+
+static float scale_ratio(float a, float b) {
+  if (b != 0) {
+    return a / b;
+  }
+  if (a == 0 || isnan(a)) {
+    return NAN;
+  }
+  return (gdx_float_bits(a) ^ gdx_float_bits(b)) >> 31 ? -INFINITY : INFINITY;
+}
+
+static zx_value scale_size(zx_value binding, zx_value args) {
+  zx_value out = u_at(binding, 0);
+  int mode = u_int(binding, 1);
+  float w = u_at_number(args, 0), h = u_at_number(args, 1);
+  float tw = u_at_number(args, 2), th = u_at_number(args, 3);
+  if (mode >= STRETCH) {
+    return position(out, (ZpVec){mode == STRETCH || mode == STRETCH_X ? tw : w,
+                                 mode == STRETCH || mode == STRETCH_Y ? th : h});
+  }
+  int horizontal = mode == SCALE_X;
+  if (mode <= SCALE_FILL) {
+    float target = scale_ratio(th, tw), source = scale_ratio(h, w);
+    horizontal = mode == SCALE_FILL ? target < source : target > source;
+  }
+  float scale = horizontal ? scale_ratio(tw, w) : scale_ratio(th, h);
+  if (mode == SCALE_CONTAIN && scale > 1) {
+    scale = 1;
+  }
+  return position(out, (ZpVec){w * scale, h * scale});
+}
+
+static zx_value scaling_modes(void) {
+  zx_value modes = zxv_object(), out = vector((ZpVec){0, 0});
+  const char *names[] = {"fit",     "contain",  "fill",     "fillX", "fillY",
+                         "stretch", "stretchX", "stretchY", "none"};
+  for (int i = 0; i <= SCALE_NONE; i++) {
+    u_set(modes, names[i], zxv_record("apply", u_bind(scale_size, out, i, 0)));
+  }
+  return modes;
+}
+
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface Scaling { apply(sourceWidth: number, sourceHeight: number, "
+      "targetWidth: number, targetHeight: number): Vector2; }\n"
+      "export declare const Scaling: { readonly fit: Scaling; readonly contain: "
+      "Scaling; readonly fill: Scaling; readonly fillX: Scaling; readonly fillY: "
+      "Scaling; readonly stretch: Scaling; readonly stretchX: Scaling; readonly "
+      "stretchY: Scaling; readonly none: Scaling; };\n"
       "export interface VertexPath { getVertices(): number[]; "
       "getTransformedVertices(): number[]; getBoundingRectangle(): Rectangle; "
       "contains(point: Vector2): boolean; contains(x: number, y: number): boolean; "
@@ -568,6 +628,7 @@ static void zx_module_init(void) {
   u_set(constructor, "Zero", vector((ZpVec){0, 0}));
   u_set(constructor, "One", vector((ZpVec){1, 1}));
   zxv_export("Vector2", constructor);
+  zxv_export("Scaling", scaling_modes());
   zx_value rectangle = zxv_bind(new_rectangle, zxv_undefined());
   u_set(rectangle, "tmp", new_rectangle(zxv_undefined(), zxv_array()));
   u_set(rectangle, "tmp2", new_rectangle(zxv_undefined(), zxv_array()));

@@ -1116,8 +1116,42 @@ static zx_value constants_StreamUtils(void) {
   return result;
 }
 
+enum {
+  LZMA_LITERAL,
+  LZMA_MATCH,
+  LZMA_REP,
+  LZMA_SHORT_REP,
+  LZMA_IS_LITERAL,
+  LZMA_LENGTH
+};
+
+static zx_value lzma_state(zx_value binding, zx_value args) {
+  int op = zxv_as_number(binding), index = u_int(args, 0);
+  if (op == LZMA_LITERAL) {
+    return zxv_number(index < 4 ? 0 : index < 10 ? index - 3 : index - 6);
+  }
+  if (op == LZMA_IS_LITERAL) {
+    return zxv_boolean(index < 7);
+  }
+  if (op == LZMA_LENGTH) {
+    int offset = gdx_i32((double)index - 2);
+    return zxv_number(offset < 4 ? offset : 3);
+  }
+  if (index < 7) {
+    return zxv_number(op == LZMA_MATCH ? 7 : op == LZMA_REP ? 8 : 9);
+  }
+  return zxv_number(op == LZMA_MATCH ? 10 : 11);
+}
+
 static zx_value constants_Base(void) {
   zx_value result = zxv_object();
+  const char *methods[] = {"StateUpdateChar",  "StateUpdateMatch",
+                           "StateUpdateRep",   "StateUpdateShortRep",
+                           "StateIsCharState", "GetLenToPosState"};
+  u_set(result, "StateInit", zxv_bind(contract_constant, zxv_number(0)));
+  for (int i = 0; i <= LZMA_LENGTH; i++) {
+    u_set(result, methods[i], zxv_bind(lzma_state, zxv_number(i)));
+  }
   u_set(result, "kNumRepDistances", zxv_number(4));
   u_set(result, "kNumStates", zxv_number(12));
   u_set(result, "kNumPosSlotBits", zxv_number(6));
@@ -1312,15 +1346,26 @@ static void zx_module_init(void) {
       "MapTint | null): void; "
       "getProperties(): MapProperties; }\n"
       "export interface MapObjectConstructor { new (): MapObject; }\n"
+      "interface MapSelection<T> { size: number; items: T[]; get(index: number): T; "
+      "clear(): void; add(value: T | null): void; iterator(): MapCursor<T | null>; }\n"
+      "interface MapClass<T> { new (...args: any[]): T; }\n"
+      "interface JavaMapClass { isInstance(value: unknown): boolean; getName(): "
+      "string; }\n"
       "export interface MapObjects { get(key: number | string): MapObject | null; "
       "getIndex(key: MapObject | string): number; "
-      "add(item: MapObject): void; remove(item: MapObject | number): void; getCount(): "
-      "number; iterator(): MapCursor<MapObject>; }\n"
+      "getByType<T extends MapObject>(type: MapClass<T> | JavaMapClass | null, fill?: "
+      "MapSelection<T> | null): MapSelection<T>; "
+      "add(item: MapObject | null): void; remove(item: MapObject | number | null): "
+      "void; getCount(): "
+      "number; iterator(): MapCursor<MapObject | null>; }\n"
       "export interface MapObjectsConstructor { new (): MapObjects; }\n"
       "export interface MapLayers { get(key: number | string): MapLayer | null; "
       "getIndex(key: MapLayer | string): number; "
-      "add(item: MapLayer): void; remove(item: MapLayer | number): void; getCount(): "
-      "number; size(): number; iterator(): MapCursor<MapLayer>; }\n"
+      "getByType<T extends MapLayer>(type: MapClass<T> | JavaMapClass | null, fill?: "
+      "MapSelection<T> | null): MapSelection<T>; "
+      "add(item: MapLayer | null): void; remove(item: MapLayer | number | null): void; "
+      "getCount(): "
+      "number; size(): number; iterator(): MapCursor<MapLayer | null>; }\n"
       "export interface MapLayersConstructor { new (): MapLayers; }\n"
       "interface MapPoint { x: number; y: number; }\n"
       "interface MapBounds extends MapPoint { width: number; height: number; }\n"
@@ -1428,6 +1473,16 @@ static void zx_module_init(void) {
       "TextureRegion | null): void; }\n"
       "export interface StaticTiledMapTileConstructor { new (source: TextureRegion | "
       "StaticTiledMapTile | null): StaticTiledMapTile; }\n"
+      "export interface GdxMap { getLayers(): MapLayers; getProperties(): "
+      "MapProperties; "
+      "dispose(): void; }\n"
+      "export interface MapConstructor { new (): GdxMap; }\n"
+      "export interface TiledMap extends GdxMap { getTileSets(): TiledMapTileSets; "
+      "setOwnedResources(resources: { iterator(): MapCursor<{ dispose(): void } | "
+      "null> } | null): void; }\n"
+      "export interface TiledMapConstructor { new (): TiledMap; }\n"
+      "export declare const Map: MapConstructor;\n"
+      "export declare const TiledMap: TiledMapConstructor;\n"
       "export interface TiledMapTileSet { getName(): string | null; setName(name: "
       "string | null): void; "
       "getProperties(): MapProperties; size(): number; getTile(id: number): "
@@ -1538,7 +1593,12 @@ static void zx_module_init(void) {
       "number; readonly kNumLowLenBits: number; readonly kNumMidLenBits: number; "
       "readonly kNumHighLenBits: number; readonly kNumLowLenSymbols: number; "
       "readonly kNumMidLenSymbols: number; readonly kNumLenSymbols: number; "
-      "readonly kMatchMaxLen: number; }\n"
+      "readonly kMatchMaxLen: number; StateInit(): number; StateUpdateChar(index: "
+      "number): number; "
+      "StateUpdateMatch(index: number): number; StateUpdateRep(index: number): number; "
+      "StateUpdateShortRep(index: number): number; StateIsCharState(index: number): "
+      "boolean; "
+      "GetLenToPosState(length: number): number; }\n"
       "export type ApplicationType = EnumValue;\n"
       "export interface ApplicationTypeEnum { readonly Android: EnumValue; readonly "
       "Desktop: EnumValue; readonly HeadlessDesktop: EnumValue; readonly Applet: "
@@ -1820,20 +1880,41 @@ static void zx_module_init(void) {
   zxv_export("ShaderProgram", constants_ShaderProgram());
   zxv_export("RemoteSender", constants_RemoteSender());
   zxv_export("MapProperties", zxv_bind(properties_new, zxv_undefined()));
-  zxv_export("MapObject", zxv_bind(map_object_new, zxv_undefined()));
+  zxv_export("MapObject", map_type(zxv_bind(map_object_new, zxv_undefined()),
+                                   "com.badlogic.gdx.maps.MapObject"));
   zxv_export("MapObjects", zxv_bind(map_list_new, zxv_boolean(0)));
+  zxv_export("Map", zxv_bind(map_new, zxv_undefined()));
+  zxv_export("TiledMap", zxv_bind(tiled_map_new, zxv_undefined()));
   zxv_export("MapLayers", zxv_bind(map_list_new, zxv_boolean(1)));
-  zxv_export("RectangleMapObject", zxv_bind(map_shape_new, zxv_number(OBJ_RECT)));
-  zxv_export("CircleMapObject", zxv_bind(map_shape_new, zxv_number(OBJ_CIRCLE)));
-  zxv_export("EllipseMapObject", zxv_bind(map_shape_new, zxv_number(OBJ_ELLIPSE)));
-  zxv_export("PointMapObject", zxv_bind(map_shape_new, zxv_number(OBJ_POINT)));
-  zxv_export("PolygonMapObject", zxv_bind(map_shape_new, zxv_number(OBJ_POLYGON)));
-  zxv_export("PolylineMapObject", zxv_bind(map_shape_new, zxv_number(OBJ_POLYLINE)));
-  zxv_export("TextMapObject", zxv_bind(map_shape_new, zxv_number(OBJ_TEXT)));
-  zxv_export("TextureMapObject", zxv_bind(map_shape_new, zxv_number(OBJ_TEXTURE)));
-  zxv_export("MapGroupLayer", zxv_bind(map_group_new, zxv_undefined()));
-  zxv_export("MapLayer", zxv_bind(map_layer_new, zxv_undefined()));
-  zxv_export("TiledMapTileLayer", zxv_bind(tiled_layer_new, zxv_undefined()));
+  zxv_export("RectangleMapObject",
+             map_type(zxv_bind(map_shape_new, zxv_number(OBJ_RECT)),
+                      map_shape_type(OBJ_RECT)));
+  zxv_export("CircleMapObject",
+             map_type(zxv_bind(map_shape_new, zxv_number(OBJ_CIRCLE)),
+                      map_shape_type(OBJ_CIRCLE)));
+  zxv_export("EllipseMapObject",
+             map_type(zxv_bind(map_shape_new, zxv_number(OBJ_ELLIPSE)),
+                      map_shape_type(OBJ_ELLIPSE)));
+  zxv_export("PointMapObject", map_type(zxv_bind(map_shape_new, zxv_number(OBJ_POINT)),
+                                        map_shape_type(OBJ_POINT)));
+  zxv_export("PolygonMapObject",
+             map_type(zxv_bind(map_shape_new, zxv_number(OBJ_POLYGON)),
+                      map_shape_type(OBJ_POLYGON)));
+  zxv_export("PolylineMapObject",
+             map_type(zxv_bind(map_shape_new, zxv_number(OBJ_POLYLINE)),
+                      map_shape_type(OBJ_POLYLINE)));
+  zxv_export("TextMapObject", map_type(zxv_bind(map_shape_new, zxv_number(OBJ_TEXT)),
+                                       map_shape_type(OBJ_TEXT)));
+  zxv_export("TextureMapObject",
+             map_type(zxv_bind(map_shape_new, zxv_number(OBJ_TEXTURE)),
+                      map_shape_type(OBJ_TEXTURE)));
+  zxv_export("MapGroupLayer", map_type(zxv_bind(map_group_new, zxv_undefined()),
+                                       "com.badlogic.gdx.maps.MapGroupLayer"));
+  zxv_export("MapLayer", map_type(zxv_bind(map_layer_new, zxv_undefined()),
+                                  "com.badlogic.gdx.maps.MapLayer"));
+  zxv_export("TiledMapTileLayer",
+             map_type(zxv_bind(tiled_layer_new, zxv_undefined()),
+                      "com.badlogic.gdx.maps.tiled.TiledMapTileLayer"));
   zxv_export("TiledMapTileSet", zxv_bind(tile_set_new, zxv_undefined()));
   zxv_export("TiledMapTileSets", zxv_bind(tile_sets_new, zxv_undefined()));
   zxv_export("Cell", constants_Cell());

@@ -161,10 +161,14 @@ export interface MapProperties {
 export interface MapObjects {
   get: (arg0: number | string) => MapObject | null;
   getIndex: (arg0: MapObject | string) => number;
-  add: (arg0: MapObject) => void;
-  remove: (arg0: MapObject | number) => void;
+  getByType: <T extends MapObject>(
+    arg0: MapClass<T> | JavaMapClass | null,
+    arg1?: MapSelection<T> | null
+  ) => MapSelection<T>;
+  add: (arg0: MapObject | null) => void;
+  remove: (arg0: MapObject | number | null) => void;
   getCount: () => number;
-  iterator: () => MapCursor<MapObject>;
+  iterator: () => MapCursor<MapObject | null>;
 }
 
 export interface MapObject {
@@ -188,12 +192,26 @@ export interface MapTint {
   cpy: () => MapTint;
 }
 
+export interface JavaMapClass {
+  isInstance: (arg0: unknown) => boolean;
+  getName: () => string;
+}
+
 export type BlendMode = EnumValue;
 export type MapCursor<T> = {
   hasNext: () => boolean;
   next: () => T;
   remove: () => void;
 };
+export type MapSelection<T> = {
+  size: number;
+  items: T[];
+  get: (arg0: number) => T;
+  clear: () => void;
+  add: (arg0: T | null) => void;
+  iterator: () => MapCursor<T | null>;
+};
+export type MapClass<T> = { new (...arg0: any[]): T };
 
 export interface TextureRegionConstructor {
   new (): TextureRegion;
@@ -633,6 +651,13 @@ export interface Base {
   readonly kNumMidLenSymbols: number;
   readonly kNumLenSymbols: number;
   readonly kMatchMaxLen: number;
+  StateInit: () => number;
+  StateUpdateChar: (arg0: number) => number;
+  StateUpdateMatch: (arg0: number) => number;
+  StateUpdateRep: (arg0: number) => number;
+  StateUpdateShortRep: (arg0: number) => number;
+  StateIsCharState: (arg0: number) => boolean;
+  GetLenToPosState: (arg0: number) => number;
 }
 
 export interface StreamUtils {
@@ -955,11 +980,15 @@ export interface MapGroupLayer {
 export interface MapLayers {
   get: (arg0: number | string) => MapLayer | null;
   getIndex: (arg0: MapLayer | string) => number;
-  add: (arg0: MapLayer) => void;
-  remove: (arg0: MapLayer | number) => void;
+  getByType: <T extends MapLayer>(
+    arg0: MapClass<T> | JavaMapClass | null,
+    arg1?: MapSelection<T> | null
+  ) => MapSelection<T>;
+  add: (arg0: MapLayer | null) => void;
+  remove: (arg0: MapLayer | number | null) => void;
   getCount: () => number;
   size: () => number;
-  iterator: () => MapCursor<MapLayer>;
+  iterator: () => MapCursor<MapLayer | null>;
 }
 
 export interface TextureMapObjectConstructor {
@@ -1189,6 +1218,30 @@ export interface RectangleMapObject {
 
 export interface MapLayersConstructor {
   new (): MapLayers;
+}
+
+export interface TiledMapConstructor {
+  new (): TiledMap;
+}
+
+export interface TiledMap {
+  getLayers: () => MapLayers;
+  getProperties: () => MapProperties;
+  dispose: () => void;
+  getTileSets: () => TiledMapTileSets;
+  setOwnedResources: (
+    arg0: { iterator: () => MapCursor<{ dispose: () => void } | null> } | null
+  ) => void;
+}
+
+export interface MapConstructor {
+  new (): GdxMap;
+}
+
+export interface GdxMap {
+  getLayers: () => MapLayers;
+  getProperties: () => MapProperties;
+  dispose: () => void;
 }
 
 export interface MapObjectsConstructor {
@@ -1684,6 +1737,8 @@ export declare const EllipseMapObject: EllipseMapObjectConstructor;
 export declare const CircleMapObject: CircleMapObjectConstructor;
 export declare const RectangleMapObject: RectangleMapObjectConstructor;
 export declare const MapLayers: MapLayersConstructor;
+export declare const TiledMap: TiledMapConstructor;
+export declare const Map: MapConstructor;
 export declare const MapObjects: MapObjectsConstructor;
 export declare const MapObject: MapObjectConstructor;
 export declare const MapProperties: MapPropertiesConstructor;
