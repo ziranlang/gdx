@@ -852,6 +852,7 @@ static zx_value constants_RemoteSender(void) {
 #include "map_objects.h"
 #include "map_layers.h"
 #include "tile_region.h"
+#include "quad_tree.h"
 #include "sprite.h"
 #include "tile_sets.h"
 
@@ -1037,7 +1038,7 @@ static zx_value constants_Logger(void) {
 }
 
 static zx_value constants_QuadTreeFloat(void) {
-  zx_value result = zxv_object();
+  zx_value result = zxv_bind(quad_new, zxv_array());
   u_set(result, "VALUE", zxv_number(0));
   u_set(result, "X", zxv_number(1));
   u_set(result, "Y", zxv_number(2));
@@ -1119,6 +1120,15 @@ static zx_value constants_Base(void) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface QuadResults {size:number; add(v:number):void; "
+      "clear():void; get(i:number):number;} export interface QuadTreeFloat "
+      "{readonly maxValues:number; readonly maxDepth:number; "
+      "x:number;y:number;width:number;height:number;depth:number;count:number;values:"
+      "number[];nw:QuadTreeFloat|null;sw:QuadTreeFloat|null;ne:QuadTreeFloat|null;se:"
+      "QuadTreeFloat|null;setBounds(x:number,y:number,w:number,h:number):void;reset():"
+      "void;add(value:number,x:number,y:number):void;query(rect:MapBounds,results:"
+      "QuadResults):void;query(x:number,y:number,r:number,results:QuadResults):void;"
+      "nearest(x:number,y:number,result:QuadResults):boolean;} "
       "export interface SpriteColor extends MapTint { toFloatBits():number; "
       "toString():string; } export interface Sprite extends TextureRegion "
       "{getX():number;getY():number;getWidth():number;getHeight():number;getOriginX():"
@@ -1528,7 +1538,9 @@ static void zx_module_init(void) {
       "}\n"
       "export interface Logger { readonly NONE: number; readonly ERROR: number; "
       "readonly INFO: number; readonly DEBUG: number; }\n"
-      "export interface QuadTreeFloat { readonly VALUE: number; readonly X: number; "
+      "export interface QuadTreeFloatConstructor { "
+      "new():QuadTreeFloat;new(maxValues:number,maxDepth:number):QuadTreeFloat; "
+      "readonly VALUE: number; readonly X: number; "
       "readonly Y: number; readonly DISTSQR: number; }\n"
       "export interface StreamUtils { readonly DEFAULT_BUFFER_SIZE: number; }\n"
       "export interface Base { readonly kNumRepDistances: number; readonly "
@@ -1773,7 +1785,7 @@ static void zx_module_init(void) {
       "export declare const RepeatAction: RepeatAction;\n"
       "export declare const Align: Align;\n"
       "export declare const Logger: Logger;\n"
-      "export declare const QuadTreeFloat: QuadTreeFloat;\n"
+      "export declare const QuadTreeFloat: QuadTreeFloatConstructor;\n"
       "export declare const StreamUtils: StreamUtils;\n"
       "export declare const Base: Base;\n"
       "export declare const ApplicationType: ApplicationTypeEnum;\n"

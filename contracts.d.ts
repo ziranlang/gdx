@@ -738,11 +738,42 @@ export interface StreamUtils {
   readonly DEFAULT_BUFFER_SIZE: number;
 }
 
-export interface QuadTreeFloat {
+export interface QuadTreeFloatConstructor {
+  new (): QuadTreeFloat;
+  new (arg0: number, arg1: number): QuadTreeFloat;
   readonly VALUE: number;
   readonly X: number;
   readonly Y: number;
   readonly DISTSQR: number;
+}
+
+export interface QuadTreeFloat {
+  readonly maxValues: number;
+  readonly maxDepth: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  depth: number;
+  count: number;
+  values: number[];
+  nw: QuadTreeFloat | null;
+  sw: QuadTreeFloat | null;
+  ne: QuadTreeFloat | null;
+  se: QuadTreeFloat | null;
+  setBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  reset: () => void;
+  add: (arg0: number, arg1: number, arg2: number) => void;
+  query: ((arg0: MapBounds, arg1: QuadResults) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: QuadResults) => void);
+  nearest: (arg0: number, arg1: number, arg2: QuadResults) => boolean;
+}
+
+export interface QuadResults {
+  size: number;
+  add: (arg0: number) => void;
+  clear: () => void;
+  get: (arg0: number) => number;
 }
 
 export interface Logger {
@@ -1783,7 +1814,7 @@ export declare const FileType: FileTypeEnum;
 export declare const ApplicationType: ApplicationTypeEnum;
 export declare const Base: Base;
 export declare const StreamUtils: StreamUtils;
-export declare const QuadTreeFloat: QuadTreeFloat;
+export declare const QuadTreeFloat: QuadTreeFloatConstructor;
 export declare const Logger: Logger;
 export declare const Align: Align;
 export declare const RepeatAction: RepeatAction;

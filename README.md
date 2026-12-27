@@ -390,6 +390,14 @@ side. `appendln` uses the same numeric character convention as `append`.
 The second numeric argument of `appendSeparator` is a loop index. The Java
 `(char, char)` overload and numeric formatting overloads remain unmeasured.
 
+### Spatial queries
+
+`QuadTreeFloat` in `contracts.c` stores value and coordinate triples in each
+leaf. Call `setBounds` before adding points. Rectangle queries append triples
+to a `FloatArray`. Circular queries also append the squared distance.
+`nearest` clears its output and returns whether it found a point. `reset`
+returns the children to the shared pool and preserves the root bounds.
+
 ### Sprites
 
 `Sprite` in `contracts.c` builds an untextured quad and supports copying,
