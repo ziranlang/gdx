@@ -730,9 +730,52 @@ static zx_value drawable_constructor(zx_value binding, zx_value args) {
 
 #include "records_drawable.h"
 #include "mesh_builder.h"
+#include "mesh_data.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "interface MeshBounds {min:LightVector; max:LightVector;}\n"
+      "interface MeshMatrix {readonly val:number[];}\n"
+      "export interface Mesh {\n"
+      " getNumVertices():number; getMaxVertices():number; getNumIndices():number;\n"
+      " getMaxIndices():number; getVertexSize():number; isInstanced():boolean;\n"
+      " getVertexAttributes():VertexAttributes; "
+      "getVertexAttribute(usage:number):VertexAttribute|null;\n"
+      " setVertices(src:number[],offset?:number,count?:number):Mesh;\n"
+      " setIndices(src:number[],offset?:number,count?:number):Mesh;\n"
+      " updateVertices(dst:number,src:number[],offset?:number,count?:number):Mesh;\n"
+      " getVertices(out:number[]):number[]; "
+      "getVertices(start:number,out:number[]):number[];\n"
+      " getVertices(start:number,count:number,out:number[],offset?:number):number[];\n"
+      " getIndices(out:number[],offset?:number):void; "
+      "getIndices(start:number,out:number[],offset:number):void;\n"
+      " getIndices(start:number,count:number,out:number[],offset:number):void;\n"
+      " calculateBoundingBox():MeshBounds; calculateBoundingBox(out:MeshBounds):void;\n"
+      " calculateBoundingBox<T extends "
+      "MeshBounds>(out:T,start:number,count:number,matrix?:WorldMatrix|null):T;\n"
+      " extendBoundingBox<T extends "
+      "MeshBounds>(out:T,start:number,count:number,matrix?:WorldMatrix|null):T;\n"
+      " calculateRadius(center:LightVector,start?:number,count?:number,matrix?:"
+      "WorldMatrix|null):number;\n"
+      " calculateRadius(x:number,y:number,z:number,start?:number,count?:number,matrix?:"
+      "WorldMatrix|null):number;\n"
+      " calculateRadiusSquared(x:number,y:number,z:number,start:number,count:number,"
+      "matrix:WorldMatrix|null):number;\n"
+      " scale(x:number,y:number,z:number):void; "
+      "transform(matrix:WorldMatrix,start?:number,count?:number):void;\n"
+      " transformUV(matrix:MeshMatrix):void; dispose():void;\n"
+      "}\n"
+      "export declare const Mesh:{\n"
+      " new(kind:unknown,isStatic:boolean,maxVertices:number,maxIndices:number,layout:"
+      "VertexAttributes):Mesh;\n"
+      " new(kind:unknown,isStatic:boolean,maxVertices:number,maxIndices:number,..."
+      "attributes:VertexAttribute[]):Mesh;\n"
+      " transform(matrix:WorldMatrix,vertices:number[],stride:number,offset:number,"
+      "dimensions:number,start:number,count:number):void;\n"
+      " transformUV(matrix:MeshMatrix,vertices:number[],stride:number,offset:number,"
+      "start:number,count:number):void;\n"
+      " getManagedStatus():string; clearAllMeshes(app:unknown):void;\n"
+      "};\n"
       "export interface Validator { "
       "validate(shader:unknown,id:number,renderable:Renderable|null):boolean; }\n"
       "export declare const Validator:object;\n"
@@ -2009,6 +2052,7 @@ static void zx_module_init(void) {
   zxv_export("Renderable", zxv_bind(renderable_new, zxv_null()));
   zxv_export("MeshPartBuilder",
              gdx_register(zxv_object(), BUILDER_PACKAGE "MeshPartBuilder", 0, NULL));
+  zxv_export("Mesh", mesh_data_class());
   zxv_export("MeshBuilder", builder_class());
   zxv_export("PatchShapeBuilder", shape_class(SHAPE_PATCH));
   zxv_export("BoxShapeBuilder", shape_class(SHAPE_BOX));

@@ -382,6 +382,12 @@ can require separate material and environment masks and a combined mask.
 `validate` checks all three against the renderable. Missing attribute sets
 contribute no bits. These checks run before any shader is compiled.
 
+For a client-side `Mesh`, choose `VertexDataType.VertexArray` and pass the
+vertex and index capacities and a `VertexAttributes` layout. Whole-mesh
+bounds include every vertex. Ranged bounds follow the index order when
+indices exist. Position and UV transforms preserve other interleaved data.
+Call `dispose()` when finished. This path does not upload buffers or draw.
+
 `MeshBuilder` in `records.c` stages interleaved vertices and indices for
 lines, triangles and rectangles. Call `begin` with a usage mask or vertex
 layout, then read the staging arrays with `getVertices` and `getIndices`.

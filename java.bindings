@@ -165,6 +165,7 @@ com.badlogic.gdx.Input.VibrationType contracts.c
 com.badlogic.gdx.Net.Protocol contracts.c
 com.badlogic.gdx.graphics.Cubemap.CubemapSide contracts.c
 com.badlogic.gdx.graphics.Cursor.SystemCursor contracts.c
+com.badlogic.gdx.graphics.Mesh records.c
 com.badlogic.gdx.graphics.Mesh.VertexDataType contracts.c
 com.badlogic.gdx.graphics.Pixmap.Blending contracts.c
 com.badlogic.gdx.graphics.Pixmap.Filter contracts.c

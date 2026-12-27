@@ -9,7 +9,7 @@
 - Split and scroll texture regions, transform sprites and decals, edit vertex colors and blending, and submit sprites, nine-patches and transformed Scene2D images to a batch.
 - Allocate GL-only textures, change filters and wrapping, bind texture units, reload custom data and dispose handles.
 - Install `GLProfiler` on GL20 through GL32 drivers, track calls and vertices, and log or throw GL errors.
-- Add packed vertex layouts, 3D vertex interpolation, indexed mesh construction and 3D shape builders, mesh parts, renderable inputs, model hierarchies, bone transforms, model instances and animation keyframes.
+- Add packed vertex layouts, 3D vertex interpolation, client-side vertex arrays with indexed bounds and transforms, indexed mesh construction and 3D shape builders, mesh parts, renderable inputs, model hierarchies, bone transforms, model instances and animation keyframes.
 - Support typed Vector, Layout and Drawable calls, including padding and minimum-size setters.
 - Add Scene2D actor transforms, group ordering, hit testing, event propagation, click and drag listeners, timed actions, sequences, action pools, scroll panes, table layout, cell constraints, containers, wrapping groups, stacks, progress bars, image layout, draggable split panes and ordered selections.
 - Add input multiplexing, timed event queues, HTTP request builders, Base64 coding and JSON writers.

@@ -2672,6 +2672,75 @@ export interface MeshBuilder {
   ensureRectangles: (arg0: number, arg1?: number) => void;
 }
 
+export interface Mesh {
+  getNumVertices: () => number;
+  getMaxVertices: () => number;
+  getNumIndices: () => number;
+  getMaxIndices: () => number;
+  getVertexSize: () => number;
+  isInstanced: () => boolean;
+  getVertexAttributes: () => VertexAttributes;
+  getVertexAttribute: (arg0: number) => VertexAttribute | null;
+  setVertices: (arg0: number[], arg1?: number, arg2?: number) => Mesh;
+  setIndices: (arg0: number[], arg1?: number, arg2?: number) => Mesh;
+  updateVertices: (arg0: number, arg1: number[], arg2?: number, arg3?: number) => Mesh;
+  getVertices: ((arg0: number[]) => number[]) &
+    ((arg0: number, arg1: number[]) => number[]) &
+    ((arg0: number, arg1: number, arg2: number[], arg3?: number) => number[]);
+  getIndices: ((arg0: number[], arg1?: number) => void) &
+    ((arg0: number, arg1: number[], arg2: number) => void) &
+    ((arg0: number, arg1: number, arg2: number[], arg3: number) => void);
+  calculateBoundingBox: (() => MeshBounds) &
+    ((arg0: MeshBounds) => void) &
+    (<T extends MeshBounds>(
+      arg0: T,
+      arg1: number,
+      arg2: number,
+      arg3?: WorldMatrix | null
+    ) => T);
+  extendBoundingBox: <T extends MeshBounds>(
+    arg0: T,
+    arg1: number,
+    arg2: number,
+    arg3?: WorldMatrix | null
+  ) => T;
+  calculateRadius: ((
+    arg0: LightVector,
+    arg1?: number,
+    arg2?: number,
+    arg3?: WorldMatrix | null
+  ) => number) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3?: number,
+      arg4?: number,
+      arg5?: WorldMatrix | null
+    ) => number);
+  calculateRadiusSquared: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: WorldMatrix | null
+  ) => number;
+  scale: (arg0: number, arg1: number, arg2: number) => void;
+  transform: (arg0: WorldMatrix, arg1?: number, arg2?: number) => void;
+  transformUV: (arg0: MeshMatrix) => void;
+  dispose: () => void;
+}
+
+export interface MeshBounds {
+  min: LightVector;
+  max: LightVector;
+}
+
+export interface MeshMatrix {
+  readonly val: number[];
+}
+
 export interface Inputs {}
 
 export interface Uniform {
@@ -3769,6 +3838,41 @@ export declare const MeshBuilder: {
   readonly MAX_VERTICES: number;
   readonly MAX_INDEX: number;
   createAttributes: (arg0: number) => VertexAttributes;
+};
+export declare const Mesh: {
+  new (
+    arg0: unknown,
+    arg1: boolean,
+    arg2: number,
+    arg3: number,
+    arg4: VertexAttributes
+  ): Mesh;
+  new (
+    arg0: unknown,
+    arg1: boolean,
+    arg2: number,
+    arg3: number,
+    ...arg4: VertexAttribute[]
+  ): Mesh;
+  transform: (
+    arg0: WorldMatrix,
+    arg1: number[],
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number
+  ) => void;
+  transformUV: (
+    arg0: MeshMatrix,
+    arg1: number[],
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number
+  ) => void;
+  getManagedStatus: () => string;
+  clearAllMeshes: (arg0: unknown) => void;
 };
 export declare const MeshPartBuilder: object;
 export declare const Renderable: { new (): Renderable };
