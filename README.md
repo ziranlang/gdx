@@ -335,3 +335,9 @@ size constraints, fill and alignment determine its bounds. Rounding floors
 the position and rounds the dimensions up. A background can supply padding
 and minimum preferred dimensions. Clipping limits hit tests to the container,
 and a child group receives its culling rectangle in local coordinates.
+
+`HorizontalGroup` lays out children from left to right and `VerticalGroup`
+from top to bottom. `reverse()` changes the child order. `wrap()` uses the
+available width or height to break lines. Read `getRows()` or `getColumns()`
+after validation. Each line has its own alignment within the group. Call
+`invalidate()` after changing spacing or padding on a measured group.

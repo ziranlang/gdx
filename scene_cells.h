@@ -101,7 +101,8 @@ static zx_value layout_flags(zx_value binding, zx_value args) {
     }
     return zxv_undefined();
   } else {
-    int align = u_num(self, "_align");
+    const char *key = axis ? "lineAlign" : "_align";
+    int align = u_num(self, key);
     if (op == LC_ALIGN) {
       align = u_int(args, 0);
     }
@@ -120,7 +121,7 @@ static zx_value layout_flags(zx_value binding, zx_value args) {
     if (op == LC_RIGHT) {
       align = (align | 16) & ~8;
     }
-    u_number(self, "_align", align);
+    u_number(self, key, align);
   }
   return self;
 }

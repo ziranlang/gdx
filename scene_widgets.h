@@ -151,4 +151,19 @@ static zx_value widget_new(zx_value binding, zx_value args) {
   }
   return self;
 }
+
+static void scene_place_child(zx_value actor, float x, float y, float width,
+                              float height, int round) {
+  if (round) {
+    x = floor(x);
+    y = floor(y);
+    width = ceil(width);
+    height = ceil(height);
+  }
+  zxv_call(u_get(actor, "setBounds"), zxv_list(zxv_number(x), zxv_number(y),
+                                               zxv_number(width), zxv_number(height)));
+  if (u_is_function(u_get(actor, "validate"))) {
+    zxv_method0(actor, "validate");
+  }
+}
 #endif

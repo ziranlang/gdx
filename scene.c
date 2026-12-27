@@ -56,6 +56,7 @@ static void scene_property(zx_value self, const char *key, const char *getter,
 #include "scene_cells.h"
 #include "scene_widgets.h"
 #include "scene_container.h"
+#include "scene_flow.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
@@ -435,7 +436,46 @@ static void zx_module_init(void) {
       "Container; right(): Container; bottom(): Container; align(align: number): "
       "Container; getAlign(): number; }\n"
       "export declare const Container: { new(): Container; new(actor: Actor | "
-      "null): Container; };\n");
+      "null): Container; };\n"
+      "export interface HorizontalGroup extends WidgetGroup { setRound(value: "
+      "boolean): void; getRows(): number; padTop(value: number): HorizontalGroup; "
+      "getPadTop(): number; padLeft(value: number): HorizontalGroup; "
+      "getPadLeft(): number; padBottom(value: number): HorizontalGroup; "
+      "getPadBottom(): number; padRight(value: number): HorizontalGroup; "
+      "getPadRight(): number; space(value: number): HorizontalGroup; getSpace(): "
+      "number; wrapSpace(value: number): HorizontalGroup; getWrapSpace(): number; "
+      "fill(value?: number): HorizontalGroup; getFill(): number; reverse(value?: "
+      "boolean): HorizontalGroup; getReverse(): boolean; expand(value?: boolean): "
+      "HorizontalGroup; getExpand(): boolean; wrap(value?: boolean): "
+      "HorizontalGroup; getWrap(): boolean; wrapReverse(value?: boolean): "
+      "HorizontalGroup; getWrapReverse(): boolean; grow(): HorizontalGroup; "
+      "pad(all: number): HorizontalGroup; pad(top: number,left: number,bottom: "
+      "number,right: number): HorizontalGroup; getAlign(): number; align(align: "
+      "number): HorizontalGroup; rowAlign(align: number): HorizontalGroup; "
+      "center(): HorizontalGroup; rowCenter(): HorizontalGroup; top(): "
+      "HorizontalGroup; rowTop(): HorizontalGroup; bottom(): HorizontalGroup; "
+      "rowBottom(): HorizontalGroup; left(): HorizontalGroup; rowLeft(): "
+      "HorizontalGroup; right(): HorizontalGroup; rowRight(): HorizontalGroup; }\n"
+      "export declare const HorizontalGroup: { new(): HorizontalGroup; };\n"
+      "export interface VerticalGroup extends WidgetGroup { setRound(value: "
+      "boolean): void; getColumns(): number; padTop(value: number): "
+      "VerticalGroup; getPadTop(): number; padLeft(value: number): VerticalGroup; "
+      "getPadLeft(): number; padBottom(value: number): VerticalGroup; "
+      "getPadBottom(): number; padRight(value: number): VerticalGroup; "
+      "getPadRight(): number; space(value: number): VerticalGroup; getSpace(): "
+      "number; wrapSpace(value: number): VerticalGroup; getWrapSpace(): number; "
+      "fill(value?: number): VerticalGroup; getFill(): number; reverse(value?: "
+      "boolean): VerticalGroup; getReverse(): boolean; expand(value?: boolean): "
+      "VerticalGroup; getExpand(): boolean; wrap(value?: boolean): VerticalGroup; "
+      "getWrap(): boolean; grow(): VerticalGroup; pad(all: number): "
+      "VerticalGroup; pad(top: number,left: number,bottom: number,right: number): "
+      "VerticalGroup; getAlign(): number; align(align: number): VerticalGroup; "
+      "columnAlign(align: number): VerticalGroup; center(): VerticalGroup; "
+      "columnCenter(): VerticalGroup; top(): VerticalGroup; columnTop(): "
+      "VerticalGroup; bottom(): VerticalGroup; columnBottom(): VerticalGroup; "
+      "left(): VerticalGroup; columnLeft(): VerticalGroup; right(): "
+      "VerticalGroup; columnRight(): VerticalGroup; }\n"
+      "export declare const VerticalGroup: { new(): VerticalGroup; };\n");
   zxv_export("Event", zxv_bind(scene_event_new, zxv_boolean(0)));
   zxv_export("InputEvent", zxv_bind(scene_event_new, zxv_boolean(1)));
   zxv_export("Type", scene_input_types());
@@ -495,4 +535,6 @@ static void zx_module_init(void) {
   zxv_export("Widget", u_bind(widget_new, modes, 0, 0));
   zxv_export("WidgetGroup", u_bind(widget_new, modes, 1, 0));
   zxv_export("Container", zxv_bind(container_new, zxv_list(modes, values, cache)));
+  zxv_export("HorizontalGroup", u_bind(flow_new, modes, 0, 0));
+  zxv_export("VerticalGroup", u_bind(flow_new, modes, 1, 0));
 }

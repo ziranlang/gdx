@@ -77,17 +77,7 @@ static zx_value container_layout(zx_value self, zx_value args) {
   } else if (!(align & 4)) {
     y += (available_y - height) / 2;
   }
-  if (zxv_truth(u_get(self, "_round"))) {
-    x = floor(x);
-    y = floor(y);
-    width = ceil(width);
-    height = ceil(height);
-  }
-  zxv_call(u_get(actor, "setBounds"), zxv_list(zxv_number(x), zxv_number(y),
-                                               zxv_number(width), zxv_number(height)));
-  if (u_is_function(u_get(actor, "validate"))) {
-    zxv_method0(actor, "validate");
-  }
+  scene_place_child(actor, x, y, width, height, zxv_truth(u_get(self, "_round")));
   return zxv_undefined();
 }
 
