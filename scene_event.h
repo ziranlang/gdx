@@ -64,8 +64,8 @@ static zx_value scene_event_new(zx_value binding, zx_value args) {
   for (int i = 0; i < (input ? 7 : 4); i++) {
     u_set(self, methods[i], u_bind(scene_event_method, self, i, input));
   }
-  scene_property(self, "target", "getTarget", "setTarget", 5);
-  scene_property(self, "listenerActor", "getListenerActor", "setListenerActor", 5);
+  scene_property(self, "target", "getTarget", "setTarget", 7);
+  scene_property(self, "listenerActor", "getListenerActor", "setListenerActor", 7);
   scene_property(self, "capture", "isCapture", "setCapture", 4);
   scene_property(self, "bubbles", "getBubbles", "setBubbles", 4);
   scene_read(self, "handled", "isHandled");
@@ -76,7 +76,7 @@ static zx_value scene_event_new(zx_value binding, zx_value args) {
     u_set(self, "relatedActor", zxv_null());
     u_set(self, "touchFocus", zxv_boolean(1));
     scene_property(self, "type", "getType", "setType", 5);
-    scene_property(self, "relatedActor", "getRelatedActor", "setRelatedActor", 5);
+    scene_property(self, "relatedActor", "getRelatedActor", "setRelatedActor", 7);
     scene_property(self, "touchFocus", "getTouchFocus", "setTouchFocus", 4);
     const char *keys[] = {"stageX",  "stageY",  "scrollAmountX", "scrollAmountY",
                           "pointer", "keyCode", "button",        "character"};

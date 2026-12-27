@@ -152,6 +152,9 @@ enum {
 static zx_value scene_coordinates(zx_value binding, zx_value args) {
   zx_value actor = u_at(binding, 0), other = u_at(args, 0);
   int op = u_int(binding, 1);
+  if (op >= SC_ASCEND) {
+    other = scene_actor_ref(other);
+  }
   zx_value point = op >= SC_ASCEND ? u_at(args, 1) : other;
   if (op == SC_LOCAL_PARENT || op == SC_PARENT_LOCAL) {
     scene_transform(actor, point, op == SC_PARENT_LOCAL);

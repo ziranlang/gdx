@@ -2,7 +2,8 @@
 #define GDX_SCENE_GROUP_H
 
 static int scene_index(zx_value children, zx_value child) {
-  return u_value_number(zxv_method2(children, "indexOf", child, zxv_boolean(1)));
+  return u_value_number(
+      zxv_method2(children, "indexOf", scene_actor_ref(child), zxv_boolean(1)));
 }
 
 static zx_value scene_child(zx_value children, int index) {
@@ -112,7 +113,7 @@ static zx_value scene_children(zx_value binding, zx_value args) {
   zx_value a = u_at(args, 0), b = u_at(args, 1);
   int op = u_int(binding, 1), n = u_num(children, "size");
   if (op <= SG_AFTER) {
-    zx_value child = op == SG_ADD ? a : b;
+    zx_value child = scene_actor_ref(op == SG_ADD ? a : b);
     if (u_is_null(child)) {
       contract_error("NullPointerException");
     }
@@ -202,6 +203,7 @@ static zx_value scene_actor_method(zx_value binding, zx_value args) {
     if (u_is_null(a)) {
       contract_error("IllegalArgumentException");
     }
+    a = scene_actor_ref(a);
     zx_value p = op == SA_DESCENDANT ? self : a, match = op == SA_DESCENDANT ? a : self;
     while (!u_is_null(p)) {
       if (zxv_equal(p, match)) {
@@ -268,6 +270,7 @@ static zx_value scene_actor_method(zx_value binding, zx_value args) {
 
 static zx_value scene_actor_new(zx_value binding, zx_value args) {
   zx_value self = zxv_object(), modes = u_at(binding, 0);
+  u_set(self, "__sceneActor", zxv_bind(scene_identity, self));
   scene_geometry_init(self);
   u_set(self, "parent", zxv_null());
   u_set(self, "children", zxv_null());

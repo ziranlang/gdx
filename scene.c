@@ -2,6 +2,19 @@
 #include "contract_enum.h"
 
 /* libGDX 1.14.2 Scene2D actors and events (Apache-2.0). */
+/* A frontend may marshal a record by value. Bound methods still refer to the
+ * live actor, which must be shared by the tree and all event targets. */
+static zx_value scene_identity(zx_value self, zx_value args) {
+  return self;
+}
+
+static zx_value scene_actor_ref(zx_value value) {
+  if (u_is_null(value) || u_is_undefined(value)) {
+    return zxv_null();
+  }
+  return zxv_call0(u_get(value, "__sceneActor"));
+}
+
 static zx_value scene_get(zx_value binding, zx_value args) {
   return zxv_get(u_at(binding, 0), u_at(binding, 1));
 }
@@ -9,7 +22,9 @@ static zx_value scene_get(zx_value binding, zx_value args) {
 static zx_value scene_set(zx_value binding, zx_value args) {
   int kind = u_int(binding, 2);
   zx_value value = u_at(args, 0);
-  if (kind == 6) {
+  if (kind == 7) {
+    value = scene_actor_ref(value);
+  } else if (kind == 6) {
     int code = zxv_value_type(value) == ZXV_STRING ? zxv_char_code(value, 0)
                                                    : gdx_i32(u_value_number(value));
     value = zxv_number((uint16_t)code);
