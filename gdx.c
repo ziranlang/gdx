@@ -452,8 +452,52 @@ static zx_value new_rectangle(zx_value context, zx_value args) {
   return zxv_call(u_get(self, "set"), args);
 }
 
+#include "geometry_utils.h"
+
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface VertexPath { getVertices(): number[]; "
+      "getTransformedVertices(): number[]; getBoundingRectangle(): Rectangle; "
+      "contains(point: Vector2): boolean; contains(x: number, y: number): boolean; "
+      "dirty(): void; setVertices(vertices: number[]): void; setOrigin(x: number, y: "
+      "number): void; setPosition(x: number, y: number): void; translate(x: number, y: "
+      "number): void; setRotation(degrees: number): void; rotate(degrees: number): "
+      "void; setScale(x: number, y: number): void; scale(amount: number): void; "
+      "getX(): number; getY(): number; getOriginX(): number; getOriginY(): number; "
+      "getScaleX(): number; getScaleY(): number; getRotation(): number; }\n"
+      "export interface Polygon extends VertexPath { area(): number; getVertexCount(): "
+      "number; setVertex(index: number, x: number, y: number): void; getVertex(index: "
+      "number, out: Vector2): Vector2; getCentroid(out: Vector2): Vector2; "
+      "resetTransformations(): void; }\n"
+      "export interface Polyline extends VertexPath { getLength(): number; "
+      "getScaledLength(): number; calculateLength(): void; calculateScaledLength(): "
+      "void; }\n"
+      "export declare const Polygon: { new (vertices?: number[]): Polygon; };\n"
+      "export declare const Polyline: { new (vertices?: number[]): Polyline; };\n"
+      "export declare const GeometryUtils: { polygonArea(vertices: number[], offset: "
+      "number, count: number): number; polygonCentroid(vertices: number[], offset: "
+      "number, count: number, out: Vector2): Vector2; isClockwise(vertices: number[], "
+      "offset: number, count: number): boolean; isCCW(vertices: number[], offset: "
+      "number, count: number): boolean; ensureClockwise(vertices: number[]): void; "
+      "ensureClockwise(vertices: number[], offset: number, count: number): void; "
+      "ensureCCW(vertices: number[]): void; ensureCCW(vertices: number[], offset: "
+      "number, count: number): void; reverseVertices(vertices: number[], offset: "
+      "number, count: number): void; toBarycoord(p: Vector2, a: Vector2, b: Vector2, "
+      "c: Vector2, out: Vector2): Vector2; fromBarycoord(p: Vector2, a: Vector2, b: "
+      "Vector2, c: Vector2, out: Vector2): Vector2; fromBarycoord(p: Vector2, a: "
+      "number, b: number, c: number): number; barycoordInsideTriangle(p: Vector2): "
+      "boolean; lowestPositiveRoot(a: number, b: number, c: number): number; "
+      "colinear(x1: number, y1: number, x2: number, y2: number, x3: number, y3: "
+      "number): boolean; triangleArea(x1: number, y1: number, x2: number, y2: number, "
+      "x3: number, y3: number): number; triangleCircumcenter(x1: number, y1: number, "
+      "x2: number, y2: number, x3: number, y3: number, out: Vector2): Vector2; "
+      "triangleCircumradius(x1: number, y1: number, x2: number, y2: number, x3: "
+      "number, y3: number): number; triangleQuality(x1: number, y1: number, x2: "
+      "number, y2: number, x3: number, y3: number): number; triangleCentroid(x1: "
+      "number, y1: number, x2: number, y2: number, x3: number, y3: number, out: "
+      "Vector2): Vector2; quadrilateralCentroid(x1: number, y1: number, x2: number, "
+      "y2: number, x3: number, y3: number, x4: number, y4: number, out: Vector2): "
+      "Vector2; };\n"
       "export interface Vector2 { setToRandomDirection(): Vector2; toString(): string; "
       "fromString(text: string): "
       "Vector2; idt(other: Vector2 | null): boolean; equals(other: "
@@ -525,4 +569,7 @@ static void zx_module_init(void) {
   u_set(rectangle, "tmp", new_rectangle(zxv_undefined(), zxv_array()));
   u_set(rectangle, "tmp2", new_rectangle(zxv_undefined(), zxv_array()));
   zxv_export("Rectangle", rectangle);
+  zxv_export("Polygon", zxv_bind(poly_new, zxv_boolean(0)));
+  zxv_export("Polyline", zxv_bind(poly_new, zxv_boolean(1)));
+  zxv_export("GeometryUtils", geometry_utilities());
 }

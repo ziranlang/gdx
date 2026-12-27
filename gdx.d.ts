@@ -1,44 +1,4 @@
 // Generated from the ZX01 image descriptor table.
-export interface Rectangle {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  set: (
-    arg0: Rectangle | number,
-    arg1?: number,
-    arg2?: number,
-    arg3?: number
-  ) => Rectangle;
-  setPosition: (arg0: Vector2 | number, arg1?: number) => Rectangle;
-  setSize: (arg0: number, arg1?: number) => Rectangle;
-  setCenter: (arg0: Vector2 | number, arg1?: number) => Rectangle;
-  getCenter: (arg0: Vector2) => Vector2;
-  equals: (arg0: unknown) => boolean;
-  hashCode: () => number;
-  contains: (
-    arg0: Vector2 | Rectangle | { x: number; y: number; radius: number } | number,
-    arg1?: number
-  ) => boolean;
-  overlaps: (arg0: Rectangle) => boolean;
-  area: () => number;
-  perimeter: () => number;
-  getPosition: (arg0: Vector2) => Vector2;
-  getSize: (arg0: Vector2) => Vector2;
-  getAspectRatio: () => number;
-  merge: (arg0: Rectangle | Vector2 | Vector2[] | number, arg1?: number) => Rectangle;
-  fitInside: (arg0: Rectangle) => Rectangle;
-  fitOutside: (arg0: Rectangle) => Rectangle;
-  getX: () => number;
-  getY: () => number;
-  getWidth: () => number;
-  getHeight: () => number;
-  setX: (arg0: number) => Rectangle;
-  setY: (arg0: number) => Rectangle;
-  setWidth: (arg0: number) => Rectangle;
-  setHeight: (arg0: number) => Rectangle;
-}
-
 export interface Vector2 {
   setToRandomDirection: () => Vector2;
   toString: () => string;
@@ -102,6 +62,221 @@ export interface Vector2 {
   mul: (arg0: { val: number[] }) => Vector2;
 }
 
+export interface Polyline {
+  getVertices: () => number[];
+  getTransformedVertices: () => number[];
+  getBoundingRectangle: () => Rectangle;
+  contains: ((arg0: Vector2) => boolean) & ((arg0: number, arg1: number) => boolean);
+  dirty: () => void;
+  setVertices: (arg0: number[]) => void;
+  setOrigin: (arg0: number, arg1: number) => void;
+  setPosition: (arg0: number, arg1: number) => void;
+  translate: (arg0: number, arg1: number) => void;
+  setRotation: (arg0: number) => void;
+  rotate: (arg0: number) => void;
+  setScale: (arg0: number, arg1: number) => void;
+  scale: (arg0: number) => void;
+  getX: () => number;
+  getY: () => number;
+  getOriginX: () => number;
+  getOriginY: () => number;
+  getScaleX: () => number;
+  getScaleY: () => number;
+  getRotation: () => number;
+  getLength: () => number;
+  getScaledLength: () => number;
+  calculateLength: () => void;
+  calculateScaledLength: () => void;
+}
+
+export interface Rectangle {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  set: (
+    arg0: Rectangle | number,
+    arg1?: number,
+    arg2?: number,
+    arg3?: number
+  ) => Rectangle;
+  setPosition: (arg0: Vector2 | number, arg1?: number) => Rectangle;
+  setSize: (arg0: number, arg1?: number) => Rectangle;
+  setCenter: (arg0: Vector2 | number, arg1?: number) => Rectangle;
+  getCenter: (arg0: Vector2) => Vector2;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  contains: (
+    arg0: Vector2 | Rectangle | { x: number; y: number; radius: number } | number,
+    arg1?: number
+  ) => boolean;
+  overlaps: (arg0: Rectangle) => boolean;
+  area: () => number;
+  perimeter: () => number;
+  getPosition: (arg0: Vector2) => Vector2;
+  getSize: (arg0: Vector2) => Vector2;
+  getAspectRatio: () => number;
+  merge: (arg0: Rectangle | Vector2 | Vector2[] | number, arg1?: number) => Rectangle;
+  fitInside: (arg0: Rectangle) => Rectangle;
+  fitOutside: (arg0: Rectangle) => Rectangle;
+  getX: () => number;
+  getY: () => number;
+  getWidth: () => number;
+  getHeight: () => number;
+  setX: (arg0: number) => Rectangle;
+  setY: (arg0: number) => Rectangle;
+  setWidth: (arg0: number) => Rectangle;
+  setHeight: (arg0: number) => Rectangle;
+}
+
+export interface Polygon {
+  getVertices: () => number[];
+  getTransformedVertices: () => number[];
+  getBoundingRectangle: () => Rectangle;
+  contains: ((arg0: Vector2) => boolean) & ((arg0: number, arg1: number) => boolean);
+  dirty: () => void;
+  setVertices: (arg0: number[]) => void;
+  setOrigin: (arg0: number, arg1: number) => void;
+  setPosition: (arg0: number, arg1: number) => void;
+  translate: (arg0: number, arg1: number) => void;
+  setRotation: (arg0: number) => void;
+  rotate: (arg0: number) => void;
+  setScale: (arg0: number, arg1: number) => void;
+  scale: (arg0: number) => void;
+  getX: () => number;
+  getY: () => number;
+  getOriginX: () => number;
+  getOriginY: () => number;
+  getScaleX: () => number;
+  getScaleY: () => number;
+  getRotation: () => number;
+  area: () => number;
+  getVertexCount: () => number;
+  setVertex: (arg0: number, arg1: number, arg2: number) => void;
+  getVertex: (arg0: number, arg1: Vector2) => Vector2;
+  getCentroid: (arg0: Vector2) => Vector2;
+  resetTransformations: () => void;
+}
+
+export interface VertexPath {
+  getVertices: () => number[];
+  getTransformedVertices: () => number[];
+  getBoundingRectangle: () => Rectangle;
+  contains: ((arg0: Vector2) => boolean) & ((arg0: number, arg1: number) => boolean);
+  dirty: () => void;
+  setVertices: (arg0: number[]) => void;
+  setOrigin: (arg0: number, arg1: number) => void;
+  setPosition: (arg0: number, arg1: number) => void;
+  translate: (arg0: number, arg1: number) => void;
+  setRotation: (arg0: number) => void;
+  rotate: (arg0: number) => void;
+  setScale: (arg0: number, arg1: number) => void;
+  scale: (arg0: number) => void;
+  getX: () => number;
+  getY: () => number;
+  getOriginX: () => number;
+  getOriginY: () => number;
+  getScaleX: () => number;
+  getScaleY: () => number;
+  getRotation: () => number;
+}
+
+export declare const GeometryUtils: {
+  polygonArea: (arg0: number[], arg1: number, arg2: number) => number;
+  polygonCentroid: (
+    arg0: number[],
+    arg1: number,
+    arg2: number,
+    arg3: Vector2
+  ) => Vector2;
+  isClockwise: (arg0: number[], arg1: number, arg2: number) => boolean;
+  isCCW: (arg0: number[], arg1: number, arg2: number) => boolean;
+  ensureClockwise: ((arg0: number[]) => void) &
+    ((arg0: number[], arg1: number, arg2: number) => void);
+  ensureCCW: ((arg0: number[]) => void) &
+    ((arg0: number[], arg1: number, arg2: number) => void);
+  reverseVertices: (arg0: number[], arg1: number, arg2: number) => void;
+  toBarycoord: (
+    arg0: Vector2,
+    arg1: Vector2,
+    arg2: Vector2,
+    arg3: Vector2,
+    arg4: Vector2
+  ) => Vector2;
+  fromBarycoord: ((
+    arg0: Vector2,
+    arg1: Vector2,
+    arg2: Vector2,
+    arg3: Vector2,
+    arg4: Vector2
+  ) => Vector2) &
+    ((arg0: Vector2, arg1: number, arg2: number, arg3: number) => number);
+  barycoordInsideTriangle: (arg0: Vector2) => boolean;
+  lowestPositiveRoot: (arg0: number, arg1: number, arg2: number) => number;
+  colinear: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number
+  ) => boolean;
+  triangleArea: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number
+  ) => number;
+  triangleCircumcenter: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: Vector2
+  ) => Vector2;
+  triangleCircumradius: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number
+  ) => number;
+  triangleQuality: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number
+  ) => number;
+  triangleCentroid: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: Vector2
+  ) => Vector2;
+  quadrilateralCentroid: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number,
+    arg7: number,
+    arg8: Vector2
+  ) => Vector2;
+};
+export declare const Polyline: { new (arg0?: number[]): Polyline };
+export declare const Polygon: { new (arg0?: number[]): Polygon };
 export declare const Rectangle: {
   new (
     arg0?: number | Rectangle,

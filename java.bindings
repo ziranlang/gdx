@@ -9,6 +9,9 @@ com.badlogic.gdx.math.collision.Ray vector3.c
 com.badlogic.gdx.math.collision.BoundingBox vector3.c
 com.badlogic.gdx.math.collision.OrientedBoundingBox vector3.c
 com.badlogic.gdx.math.Rectangle gdx.c
+com.badlogic.gdx.math.Polygon gdx.c
+com.badlogic.gdx.math.Polyline gdx.c
+com.badlogic.gdx.math.GeometryUtils gdx.c
 com.badlogic.gdx.utils.IntArray arrays.c
 com.badlogic.gdx.utils.LongArray arrays.c
 com.badlogic.gdx.utils.FloatArray arrays.c

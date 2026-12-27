@@ -138,6 +138,12 @@ for voice controls and the [SDK guide](https://git.waozi.xyz/ziran/ziran/src/bra
 for the supported subset and host requirements.
 
 
+`gdx.c` also exports `Polygon`, `Polyline` and `GeometryUtils`. Shapes retain
+the supplied vertex array. After editing its coordinates directly, call `dirty()`
+to refresh the world vertices. On a polyline, call `calculateLength()` and
+`calculateScaledLength()` to invalidate the two independently cached lengths.
+`getBoundingRectangle()` returns the same mutable rectangle on successive calls.
+
 Additional portable entries expose `Vector3` (`vector3.c`), `IntArray`,
 `LongArray`, `FloatArray`, `ByteArray` and `ShortArray` (`arrays.c`), circle/ellipse/grid
 geometry (`geometry.c`) and deterministic libGDX `MathUtils` (`math.c`).
