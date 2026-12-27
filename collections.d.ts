@@ -122,6 +122,8 @@ export type MapValues<T = unknown> = {
   toArray: (() => GdxArray<T>) & ((arg0: GdxArray<T>) => GdxArray<T>);
 };
 export type GdxArray<T = unknown> = {
+  shuffle: () => void;
+  random: () => T | null;
   items: T[];
   size: number;
   ordered: boolean;

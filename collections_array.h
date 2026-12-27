@@ -391,6 +391,7 @@ static zx_value object_array_new(zx_value args) {
   u_set(self, "items", items);
   u_number(self, "size", size);
   u_set(self, "ordered", zxv_boolean(ordered));
+  gdx_array_random_bind(self, zxv_null());
   u_set(self, "__gdxObjectArray", zxv_boolean(1));
   u_number(self, "__gdxIdentityHash", ++identity);
   const char *names[] = {

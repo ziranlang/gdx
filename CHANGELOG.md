@@ -26,8 +26,7 @@
   modules. Describe the sound and music factories and their distinct playback
   controls in the portable C99 entry.
 
-- Add portable object and primitive maps, generic arrays, BooleanArray and
-  UTF-16 CharArray text operations through the shared collection/text core.
+- Add object and primitive maps, UTF-16 text operations, array sampling and shuffling.
 - Add mutable colors and packed pixel conversion, enum/key/alignment/version
   contracts, headless model/style records and vertex attribute metadata.
 - Extend functional reference probes for mutation, copies, aliasing, errors,

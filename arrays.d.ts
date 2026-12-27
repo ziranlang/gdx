@@ -9,6 +9,8 @@ export interface PrimitiveArrayConstructor {
 }
 
 export interface PrimitiveArray {
+  shuffle: () => void;
+  random: () => number;
   removeAll: (arg0: PrimitiveArray) => boolean;
   sort: () => void;
   equals: (arg0: unknown, arg1?: number) => boolean;
@@ -59,6 +61,8 @@ export interface CharArrayConstructor {
 }
 
 export interface CharArray {
+  shuffle: () => void;
+  random: () => number;
   removeAll: (arg0: CharArray) => boolean;
   sort: () => void;
   set: ((arg0: string | CharSequence | null) => CharArray) &
@@ -171,6 +175,8 @@ export interface BooleanArrayConstructor {
 }
 
 export interface BooleanArray {
+  shuffle: () => void;
+  random: () => boolean;
   items: boolean[];
   size: number;
   ordered: boolean;

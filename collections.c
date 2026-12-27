@@ -1,4 +1,5 @@
 #include "value.h"
+#include "array_random.h"
 
 /* libGDX semantics over the shared portable Map/Set storage. No adapter hash
  * table or host backend. Capacity APIs and unspecified hash iteration order
@@ -498,7 +499,8 @@ static void zx_module_init(void) {
       "number>; keys(): PrimitiveMapKeys; values(): PrimitiveMapValues<number>; }\n"
       "export interface IntFloatMapConstructor { new (): IntFloatMap; new (source: "
       "IntFloatMap): IntFloatMap; }\n"
-      "export interface GdxArray<T = unknown> { items: T[]; size: number; ordered: "
+      "export interface GdxArray<T = unknown> { shuffle(): void; random(): T | null; "
+      "items: T[]; size: number; ordered: "
       "boolean; add(a: T, b?: T, c?: T, d?: T): void; addAll(source: GdxArray<T> | "
       "T[], offset?: number, length?: number): void; get(index: number): T; "
       "set(index: number, value: T): void; insert(index: number, value: T): void; "

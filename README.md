@@ -163,8 +163,11 @@ copies the contents and capacity so each instance can change independently.
 `collections.c` adapts six libGDX maps and the generic `Array`. Core portable
 maps and arrays own storage, copying, iteration and sorting. The adapter owns
 libGDX equality, primitive conversion, iterator invalidation and return values.
-Capacity/hash-table internals, randomized operations and class-token constructors
-are outside the declared subset.
+Generic and primitive arrays use the shared `MathUtils.random` stream for
+`random()` and `shuffle()`. Shuffling preserves the backing array and unused
+capacity. Empty arrays return the element type's default value without drawing.
+Map capacity and hash table internals and class-token constructors are outside
+the declared subset.
 
 `arrays.c` also supplies `BooleanArray` and UTF-16 `CharArray`, including text
 ranges, appending, searching and backing-storage ownership. Exact long and

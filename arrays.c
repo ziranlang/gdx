@@ -1,4 +1,5 @@
 #include "value.h"
+#include "array_random.h"
 
 /* libGDX primitive-array state and coercions. Storage, slicing, searches,
  * overlap-safe movement and sorting are owned by the portable ZX array core. */
@@ -500,6 +501,7 @@ static zx_value new_primitive_array(zx_value context, zx_value args) {
   }
   static int next_hash = 0;
   zx_value self = zxv_object();
+  gdx_array_random_bind(self, array_number(kind, 0));
   u_number(self, "__gdxArrayKind", kind);
   u_number(self, "__gdxHash", ++next_hash);
   u_set(self, "items", zxv_array());
@@ -558,7 +560,8 @@ static void zx_module_init(void) {
   zxv_type_source(
       "export interface CharSequence { length(): number; charAt(index: number): "
       "number; }\n"
-      "export interface PrimitiveArray { removeAll(source: PrimitiveArray): "
+      "export interface PrimitiveArray { shuffle(): void; random(): number; "
+      "removeAll(source: PrimitiveArray): "
       "boolean; sort(): void; equals(other: unknown, epsilon?: number): boolean; "
       "hashCode(): number; items: number[]; size: number; ordered: boolean; add(a: "
       "number, b?: number, c?: number, d?: number): void; get(index: number): "
@@ -586,7 +589,8 @@ static void zx_module_init(void) {
       "export type FloatArray = PrimitiveArray;\n"
       "export type ByteArray = PrimitiveArray;\n"
       "export type ShortArray = PrimitiveArray;\n"
-      "export interface CharArray { removeAll(source: CharArray): boolean; sort(): "
+      "export interface CharArray { shuffle(): void; random(): number; "
+      "removeAll(source: CharArray): boolean; sort(): "
       "void; set(text: string | CharSequence | null): CharArray; append(text: string | "
       "null, separator: string | null): CharArray; "
       "insert(index: number, value: number): void; "
@@ -650,7 +654,8 @@ static void zx_module_init(void) {
       "CharArray; new (ordered: boolean, capacity: number): CharArray; new (source: "
       "CharArray | number[]): CharArray; new (ordered: boolean, source: number[], "
       "offset: number, count: number): CharArray; }\n"
-      "export interface BooleanArray { items: boolean[]; size: number; ordered: "
+      "export interface BooleanArray { shuffle(): void; random(): boolean; items: "
+      "boolean[]; size: number; ordered: "
       "boolean; add(a: boolean, b?: boolean, c?: boolean, d?: boolean): void; "
       "addAll(source: BooleanArray | boolean[], offset?: number, length?: number): "
       "void; get(index: number): boolean; set(index: number, value: boolean): void; "
