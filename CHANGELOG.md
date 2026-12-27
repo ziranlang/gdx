@@ -2,16 +2,14 @@
 
 ## Unreleased
 
+- Add weighted sampling with raw, uniform and normalized cumulative distributions.
 - Add LongArray and Java text formatting for primitive and generic arrays.
 - Add Vector4 arithmetic, quaternion rotations, vector text conversion and seeded random directions.
 - Add affine, Matrix3 and Matrix4 transforms, camera views, inverses and strided vector operations.
 - Add polygons, polylines, triangle geometry, camera frustum tests, oriented boxes, spheres, planes, segments and rays.
 - Match rectangle bounds for circles and point arrays, float fields, shared temporaries, equality and hashes.
-
 - Add Unicode traversal, code point reversal, insertion, replacement, draining and padding to `CharArray`.
-
 - Add double-ended queues with indexed removal and reusable iterators.
-
 - Support vector constants, static geometry, float field writes, equality, hashing and Java Vector2 array stores.
 
 - Add `Bits` for mutable bit sets, searches, set operations and copying.

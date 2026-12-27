@@ -108,6 +108,13 @@ const halfway = Interpolation.smooth.apply(10, 20, 0.5);
 const point = new Vector2(0, 0).interpolate(new Vector2(8, 4), 0.5, new PowIn(2));
 ```
 
+`CumulativeDistribution<T>` in `math.c` supports raw, normalized and uniform
+frequencies. Call a generation method after changing weights. `value()` uses
+`MathUtils.random`, and `value(p)` searches the stored frequencies. Numeric
+arguments to `setInterval` select an index. For object keys the first matching
+reference is updated. ZX cannot distinguish a boxed numeric key from an index
+or separate string objects with identical text.
+
 `WindowedMean` and `FloatCounter` in `math.c` track samples and streaming
 statistics. `getWindowValues()` returns an independent array ordered from oldest
 to newest. Windows report zero mean and deviation until full. A counter with a

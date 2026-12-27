@@ -357,6 +357,19 @@ export interface AffinePoint {
   y: number;
 }
 
+export type CumulativeDistribution<T = unknown> = {
+  add: (arg0: T, arg1?: number) => void;
+  generate: () => void;
+  generateNormalized: () => void;
+  generateUniform: () => void;
+  value: (arg0?: number) => T;
+  size: () => number;
+  getInterval: (arg0: number) => number;
+  getValue: (arg0: number) => T;
+  setInterval: (arg0: number | T, arg1: number) => void;
+  clear: () => void;
+};
+
 export interface MathUtils {
   random: RandomXS128 & (() => number);
   randomBoolean: (arg0?: number) => boolean;
@@ -590,5 +603,8 @@ export declare const Matrix3: {
   readonly M22: number;
 };
 export declare const Affine2: { new (): Affine2; new (arg0: Affine2): Affine2 };
+export declare const CumulativeDistribution: {
+  new <T = unknown>(): CumulativeDistribution<T>;
+};
 export declare const MathUtils: MathUtils;
 export declare const RandomXS128: { new (arg0?: number, arg1?: number): RandomXS128 };

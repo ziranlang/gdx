@@ -216,6 +216,7 @@ static zx_value math_method(zx_value context, zx_value args) {
 
 #include "interpolation.h"
 #include "counters.h"
+#include "distribution.h"
 #include "affine.h"
 #include "matrix3.h"
 #include "quaternion.h"
@@ -432,6 +433,15 @@ static void zx_module_init(void) {
       "number): Affine2; }\n"
       "export declare const Affine2: { new (): Affine2; new (other: Affine2): Affine2 "
       "};\n",
+      "export interface CumulativeDistribution<T = unknown> { add(value: T, interval?: "
+      "number): void; "
+      "generate(): void; generateNormalized(): void; generateUniform(): void; "
+      "value(probability?: number): T; "
+      "size(): number; getInterval(index: number): number; getValue(index: number): T; "
+      "setInterval(indexOrValue: number | T, interval: number): void; clear(): void; "
+      "}\n"
+      "export declare const CumulativeDistribution: {new <T = unknown>(): "
+      "CumulativeDistribution<T>};\n"
       "export interface RandomXS128 { setSeed(seed: number): void; setState(a: number, "
       "b: number): void; "
       "nextFloat(): number; nextDouble(): number; nextBoolean(): boolean; "
@@ -602,6 +612,7 @@ static void zx_module_init(void) {
   u_set(value, "randomTriangular", u_bind(gdx_random_method, value, 2, 0));
   zxv_export("RandomXS128", zxv_bind(xs_new, zxv_undefined()));
   zxv_export("MathUtils", value);
+  zxv_export("CumulativeDistribution", zxv_bind(dist_new, value));
   zxv_export("Affine2", zxv_bind(affine_new, zxv_undefined()));
   zxv_export("Matrix3", mat3_constructor());
   zxv_export("Quaternion", quat_constructor());
