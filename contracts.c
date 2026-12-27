@@ -915,6 +915,7 @@ static zx_value constants_RemoteSender(void) {
 }
 
 #include "map_layers.h"
+#include "tile_region.h"
 
 static zx_value constants_Cell(void) {
   zx_value result = zxv_bind(cell_new, zxv_undefined());
@@ -1312,7 +1313,26 @@ static void zx_module_init(void) {
       "setCell(x: number, y: number, cell: Cell | null): void; }\n"
       "export interface TiledMapTileLayerConstructor { new (width: number, height: "
       "number, tileWidth: number, tileHeight: number): TiledMapTileLayer; }\n"
-      "export interface Cell { getTile(): unknown; setTile(tile: unknown): Cell; "
+      "interface RegionTexture { getWidth(): number; getHeight(): number; dispose(): "
+      "void; }\n"
+      "export interface TextureRegion { getTexture(): RegionTexture | null; "
+      "setTexture(texture: RegionTexture | null): void; "
+      "getU(): number; getV(): number; getU2(): number; getV2(): number; setU(u: "
+      "number): void; setV(v: number): void; "
+      "setU2(u2: number): void; setV2(v2: number): void; getRegionWidth(): number; "
+      "getRegionHeight(): number; "
+      "flip(x: boolean, y: boolean): void; isFlipX(): boolean; isFlipY(): boolean; }\n"
+      "export interface TextureRegionConstructor { new (): TextureRegion; }\n"
+      "export interface StaticTiledMapTile { getId(): number; setId(id: number): void; "
+      "getOffsetX(): number; getOffsetY(): number; setOffsetX(x: number): void; "
+      "setOffsetY(y: number): void; "
+      "getBlendMode(): BlendMode | null; setBlendMode(mode: BlendMode | null): void; "
+      "getTextureRegion(): TextureRegion | null; setTextureRegion(region: "
+      "TextureRegion | null): void; }\n"
+      "export interface StaticTiledMapTileConstructor { new (source: TextureRegion | "
+      "StaticTiledMapTile | null): StaticTiledMapTile; }\n"
+      "export interface Cell { getTile(): StaticTiledMapTile | null; setTile(tile: "
+      "StaticTiledMapTile | null): Cell; "
       "getFlipHorizontally(): boolean; setFlipHorizontally(value: boolean): Cell; "
       "getFlipVertically(): boolean; setFlipVertically(value: boolean): Cell; "
       "getRotation(): number; setRotation(rotation: number): Cell; }\n"
@@ -1613,6 +1633,8 @@ static void zx_module_init(void) {
       "export declare const RemoteSender: RemoteSender;\n"
       "export declare const MapLayer: MapLayerConstructor;\n"
       "export declare const TiledMapTileLayer: TiledMapTileLayerConstructor;\n"
+      "export declare const TextureRegion: TextureRegionConstructor;\n"
+      "export declare const StaticTiledMapTile: StaticTiledMapTileConstructor;\n"
       "export declare const Cell: CellConstructor;\n"
       "export declare const HttpRequestHeader: HttpRequestHeader;\n"
       "export declare const HttpResponseHeader: HttpResponseHeader;\n"
@@ -1841,9 +1863,11 @@ static void zx_module_init(void) {
                            u_array((zx_value[]){zxv_string("Point"), zxv_string("Line"),
                                                 zxv_string("Filled")},
                                    3)));
-  zxv_export(
-      "BlendMode",
-      contract_enum(u_array((zx_value[]){zxv_string("NONE"), zxv_string("ALPHA")}, 2)));
+  zx_value blend =
+      contract_enum(u_array((zx_value[]){zxv_string("NONE"), zxv_string("ALPHA")}, 2));
+  zxv_export("BlendMode", blend);
+  zxv_export("TextureRegion", zxv_bind(region_new, zxv_undefined()));
+  zxv_export("StaticTiledMapTile", zxv_bind(tile_new, u_get(blend, "ALPHA")));
   zxv_export("PlaneSide", contract_enum(u_array((zx_value[]){zxv_string("OnPlane"),
                                                              zxv_string("Back"),
                                                              zxv_string("Front")},

@@ -99,6 +99,53 @@ export interface PlaneSideEnum {
   valueOf: (arg0: string | null) => EnumValue;
 }
 
+export interface StaticTiledMapTileConstructor {
+  new (arg0: TextureRegion | StaticTiledMapTile | null): StaticTiledMapTile;
+}
+
+export interface TextureRegion {
+  getTexture: () => RegionTexture | null;
+  setTexture: (arg0: RegionTexture | null) => void;
+  getU: () => number;
+  getV: () => number;
+  getU2: () => number;
+  getV2: () => number;
+  setU: (arg0: number) => void;
+  setV: (arg0: number) => void;
+  setU2: (arg0: number) => void;
+  setV2: (arg0: number) => void;
+  getRegionWidth: () => number;
+  getRegionHeight: () => number;
+  flip: (arg0: boolean, arg1: boolean) => void;
+  isFlipX: () => boolean;
+  isFlipY: () => boolean;
+}
+
+export interface RegionTexture {
+  getWidth: () => number;
+  getHeight: () => number;
+  dispose: () => void;
+}
+
+export interface StaticTiledMapTile {
+  getId: () => number;
+  setId: (arg0: number) => void;
+  getOffsetX: () => number;
+  getOffsetY: () => number;
+  setOffsetX: (arg0: number) => void;
+  setOffsetY: (arg0: number) => void;
+  getBlendMode: () => BlendMode | null;
+  setBlendMode: (arg0: BlendMode | null) => void;
+  getTextureRegion: () => TextureRegion | null;
+  setTextureRegion: (arg0: TextureRegion | null) => void;
+}
+
+export type BlendMode = EnumValue;
+
+export interface TextureRegionConstructor {
+  new (): TextureRegion;
+}
+
 export interface BlendModeEnum {
   readonly NONE: EnumValue;
   readonly ALPHA: EnumValue;
@@ -715,8 +762,8 @@ export interface CellConstructor {
 }
 
 export interface Cell {
-  getTile: () => unknown;
-  setTile: (arg0: unknown) => Cell;
+  getTile: () => StaticTiledMapTile | null;
+  setTile: (arg0: StaticTiledMapTile | null) => Cell;
   getFlipHorizontally: () => boolean;
   setFlipHorizontally: (arg0: boolean) => Cell;
   getFlipVertically: () => boolean;
@@ -1210,7 +1257,6 @@ export type ParticleType = EnumValue;
 export type EmissionMode = EnumValue;
 export type SpawnSide = EnumValue;
 export type HdpiMode = EnumValue;
-export type BlendMode = EnumValue;
 export type PlaneSide = EnumValue;
 export type Touchable = EnumValue;
 export type Debug = EnumValue;
@@ -1223,6 +1269,8 @@ export declare const TokenType: TokenTypeEnum;
 export declare const Debug: DebugEnum;
 export declare const Touchable: TouchableEnum;
 export declare const PlaneSide: PlaneSideEnum;
+export declare const StaticTiledMapTile: StaticTiledMapTileConstructor;
+export declare const TextureRegion: TextureRegionConstructor;
 export declare const BlendMode: BlendModeEnum;
 export declare const ShapeType: ShapeTypeEnum;
 export declare const HdpiMode: HdpiModeEnum;
