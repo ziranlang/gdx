@@ -677,6 +677,192 @@ export interface VertexAttribute {
   hashCode: () => number;
 }
 
+export interface Config {
+  defaultCullFace: number;
+  defaultDepthFunc: number;
+  fragmentShader: string | null;
+  ignoreUnimplemented: boolean;
+  numBoneWeights: number;
+  numBones: number;
+  numDirectionalLights: number;
+  numPointLights: number;
+  numSpotLights: number;
+  vertexShader: string | null;
+}
+
+export interface PrettyPrintSettings {
+  outputType: AssetEnum | null;
+  singleLineColumns: number;
+  wrapNumericArrays: boolean;
+}
+
+export interface AssetEnum {
+  name: () => string;
+  ordinal: () => number;
+  toString: () => string;
+}
+
+export interface BufferFormat {
+  readonly a: number;
+  readonly b: number;
+  readonly coverageSampling: boolean;
+  readonly depth: number;
+  readonly g: number;
+  readonly r: number;
+  readonly samples: number;
+  readonly stencil: number;
+  toString: () => string;
+}
+
+export interface Resolution {
+  readonly folder: string | null;
+  readonly portraitHeight: number;
+  readonly portraitWidth: number;
+}
+
+export interface Bounds {
+  height: number;
+  width: number;
+  x: number;
+  y: number;
+  set: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+}
+
+export interface Region {
+  degrees: number;
+  flip: boolean;
+  height: number;
+  index: number;
+  left: number;
+  name: string | null;
+  names: string[] | null;
+  offsetX: number;
+  offsetY: number;
+  originalHeight: number;
+  originalWidth: number;
+  page: Page | null;
+  rotate: boolean;
+  top: number;
+  values: number[][] | null;
+  width: number;
+  findValue: (arg0: string) => number[] | null;
+}
+
+export interface Page {
+  format: AssetEnum | null;
+  height: number;
+  magFilter: AssetEnum | null;
+  minFilter: AssetEnum | null;
+  name: string | null;
+  pma: boolean;
+  texture: unknown;
+  textureFile: unknown;
+  uWrap: AssetEnum | null;
+  useMipMaps: boolean;
+  vWrap: AssetEnum | null;
+  width: number;
+}
+
+export interface SaveParameters {
+  format: AssetEnum | null;
+  magFilter: AssetEnum | null;
+  minFilter: AssetEnum | null;
+  useIndexes: boolean;
+}
+
+export interface Parameters {
+  convertObjectToTileSpace: boolean;
+  flipY: boolean;
+  forceTextureFilters: boolean;
+  generateMipMaps: boolean;
+  projectFilePath: string | null;
+  textureMagFilter: AssetEnum | null;
+  textureMinFilter: AssetEnum | null;
+  loadedCallback: unknown;
+}
+
+export interface PolygonRegionParameters {
+  readerBuffer: number;
+  textureExtensions: string[];
+  texturePrefix: string | null;
+  loadedCallback: unknown;
+}
+
+export interface SkinParameter {
+  readonly resources: AssetResources | null;
+  readonly textureAtlasPath: string | null;
+  loadedCallback: unknown;
+}
+
+export interface AssetResources {
+  size: number;
+}
+
+export interface ObjLoaderParameters {
+  flipV: boolean;
+  textureParameter: TextureParameter;
+  loadedCallback: unknown;
+}
+
+export interface TextureParameter {
+  format: AssetEnum | null;
+  genMipMaps: boolean;
+  magFilter: AssetEnum | null;
+  minFilter: AssetEnum | null;
+  texture: unknown;
+  textureData: unknown;
+  wrapU: AssetEnum | null;
+  wrapV: AssetEnum | null;
+  loadedCallback: unknown;
+}
+
+export interface ModelParameters {
+  textureParameter: TextureParameter;
+  loadedCallback: unknown;
+}
+
+export interface ShaderProgramParameter {
+  fragmentFile: string | null;
+  logOnCompileFailure: boolean;
+  prependFragmentCode: string | null;
+  prependVertexCode: string | null;
+  vertexFile: string | null;
+  loadedCallback: unknown;
+}
+
+export interface ParticleEffectParameter {
+  atlasFile: string | null;
+  atlasPrefix: string | null;
+  imagesDir: unknown;
+  loadedCallback: unknown;
+}
+
+export interface TextureAtlasParameter {
+  flip: boolean;
+  loadedCallback: unknown;
+}
+
+export interface BitmapFontParameter {
+  atlasName: string | null;
+  bitmapFontData: unknown;
+  flip: boolean;
+  genMipMaps: boolean;
+  magFilter: AssetEnum | null;
+  minFilter: AssetEnum | null;
+  loadedCallback: unknown;
+}
+
+export interface CubemapParameter {
+  cubemap: unknown;
+  cubemapData: unknown;
+  format: AssetEnum | null;
+  magFilter: AssetEnum | null;
+  minFilter: AssetEnum | null;
+  wrapU: AssetEnum | null;
+  wrapV: AssetEnum | null;
+  loadedCallback: unknown;
+}
+
 export declare const BaseDrawable: BaseDrawableConstructor;
 export declare const WindowStyle: WindowStyleConstructor;
 export declare const TreeStyle: TreeStyleConstructor;
@@ -709,3 +895,47 @@ export declare const ModelData: ModelDataConstructor;
 export declare const ModelAnimation: ModelAnimationConstructor;
 export declare const Glyph: GlyphConstructor;
 export declare const VertexAttribute: VertexAttributeConstructor;
+export declare const Config: {
+  new (): Config;
+  new (arg0: string | null, arg1: string | null): Config;
+};
+export declare const PrettyPrintSettings: { new (): PrettyPrintSettings };
+export declare const BufferFormat: {
+  new (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number,
+    arg7: boolean
+  ): BufferFormat;
+};
+export declare const Resolution: {
+  new (arg0: number, arg1: number, arg2: string): Resolution;
+};
+export declare const Bounds: {
+  new (): Bounds;
+  new (arg0: number, arg1: number, arg2: number, arg3: number): Bounds;
+};
+export declare const Region: { new (): Region };
+export declare const Page: { new (): Page };
+export declare const SaveParameters: { new (): SaveParameters };
+export declare const Parameters: { new (): Parameters };
+export declare const PolygonRegionParameters: { new (): PolygonRegionParameters };
+export declare const SkinParameter: {
+  new (): SkinParameter;
+  new (arg0: AssetResources): SkinParameter;
+  new (arg0: string | null, arg1?: AssetResources | null): SkinParameter;
+};
+export declare const ObjLoaderParameters: { new (arg0?: boolean): ObjLoaderParameters };
+export declare const ModelParameters: { new (): ModelParameters };
+export declare const ShaderProgramParameter: { new (): ShaderProgramParameter };
+export declare const ParticleEffectParameter: { new (): ParticleEffectParameter };
+export declare const TextureAtlasParameter: {
+  new (arg0?: boolean): TextureAtlasParameter;
+};
+export declare const BitmapFontParameter: { new (): BitmapFontParameter };
+export declare const CubemapParameter: { new (): CubemapParameter };
+export declare const TextureParameter: { new (): TextureParameter };

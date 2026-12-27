@@ -1,39 +1,58 @@
 // Generated from the ZX01 image descriptor table.
-export interface BoundingBox {
+export interface SphericalHarmonics {
+  readonly data: number[];
+  set: ((arg0: number[]) => SphericalHarmonics) &
+    ((arg0: AmbientCubemap) => SphericalHarmonics) &
+    ((arg0: Color) => SphericalHarmonics) &
+    ((arg0: number, arg1: number, arg2: number) => SphericalHarmonics);
+}
+
+export interface AmbientCubemap {
+  readonly data: number[];
+  set: ((arg0: number[]) => AmbientCubemap) &
+    ((arg0: AmbientCubemap) => AmbientCubemap) &
+    ((arg0: Color) => AmbientCubemap) &
+    ((arg0: number, arg1: number, arg2: number) => AmbientCubemap);
+  clear: () => AmbientCubemap;
+  clamp: () => AmbientCubemap;
+  getColor: (arg0: Color, arg1: number) => Color;
   toString: () => string;
-  readonly min: Vector3;
-  readonly max: Vector3;
-  set: ((arg0: BoundingBox) => BoundingBox) &
-    ((arg0: Vector3, arg1: Vector3) => BoundingBox) &
-    ((arg0: Vector3[]) => BoundingBox);
-  mul: (arg0: { val: number[] }) => BoundingBox;
-  ext: ((arg0: BoundingBox, arg1?: { val: number[] }) => BoundingBox) &
-    ((arg0: Vector3, arg1?: number) => BoundingBox) &
-    ((arg0: number, arg1: number, arg2: number) => BoundingBox);
-  inf: () => BoundingBox;
-  clr: () => BoundingBox;
-  update: () => void;
-  isValid: () => boolean;
-  contains: (arg0: Vector3 | BoundingBox) => boolean;
-  intersects: (arg0: BoundingBox) => boolean;
-  getCenterX: () => number;
-  getCenterY: () => number;
-  getCenterZ: () => number;
-  getWidth: () => number;
-  getHeight: () => number;
-  getDepth: () => number;
-  getMin: (arg0: Vector3) => Vector3;
-  getMax: (arg0: Vector3) => Vector3;
-  getCenter: (arg0: Vector3) => Vector3;
-  getDimensions: (arg0: Vector3) => Vector3;
-  getCorner000: (arg0: Vector3) => Vector3;
-  getCorner001: (arg0: Vector3) => Vector3;
-  getCorner010: (arg0: Vector3) => Vector3;
-  getCorner011: (arg0: Vector3) => Vector3;
-  getCorner100: (arg0: Vector3) => Vector3;
-  getCorner101: (arg0: Vector3) => Vector3;
-  getCorner110: (arg0: Vector3) => Vector3;
-  getCorner111: (arg0: Vector3) => Vector3;
+  add: ((arg0: Color) => AmbientCubemap) &
+    ((arg0: Color, arg1: Vector3) => AmbientCubemap) &
+    ((arg0: Color, arg1: number, arg2: number, arg3: number) => AmbientCubemap) &
+    ((arg0: number, arg1: number, arg2: number) => AmbientCubemap) &
+    ((arg0: number, arg1: number, arg2: number, arg3: Vector3) => AmbientCubemap) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => AmbientCubemap) &
+    ((arg0: Color, arg1: Vector3, arg2: Vector3, arg3?: number) => AmbientCubemap);
+}
+
+export interface Color {
+  r: number;
+  g: number;
+  b: number;
+  a: number;
+  set: ((arg0: Color, arg1?: number) => Color) &
+    ((arg0: number, arg1?: number, arg2?: number, arg3?: number) => Color);
+  mul: (arg0: Color | number, arg1?: number, arg2?: number, arg3?: number) => Color;
+  add: (arg0: Color | number, arg1?: number, arg2?: number, arg3?: number) => Color;
+  sub: (arg0: Color | number, arg1?: number, arg2?: number, arg3?: number) => Color;
+  clamp: () => Color;
+  lerp: ((arg0: Color, arg1: number) => Color) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number, arg4: number) => Color);
+  premultiplyAlpha: () => Color;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  toFloatBits: () => number;
+  toIntBits: () => number;
+  toString: () => string;
+  cpy: () => Color;
 }
 
 export interface Vector3 {
@@ -103,6 +122,177 @@ export interface Vector3 {
   untransform: (arg0: { val: number[] }) => Vector3;
   prj: (arg0: { val: number[] }) => Vector3;
   mul4x3: (arg0: number[]) => Vector3;
+}
+
+export interface SpotLight {
+  readonly color: Color;
+  setColor: ((arg0: Color) => SpotLight) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => SpotLight);
+  set: ((arg0: SpotLight) => SpotLight) &
+    ((
+      arg0: Color | null,
+      arg1: Vector3 | null,
+      arg2: Vector3 | null,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => SpotLight) &
+    ((
+      arg0: Color | null,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number
+    ) => SpotLight) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: Vector3 | null,
+      arg4: Vector3 | null,
+      arg5: number,
+      arg6: number,
+      arg7: number
+    ) => SpotLight) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number,
+      arg11: number
+    ) => SpotLight);
+  equals: (arg0: unknown) => boolean;
+  readonly position: Vector3;
+  setPosition: ((arg0: Vector3) => SpotLight) &
+    ((arg0: number, arg1: number, arg2: number) => SpotLight);
+  readonly direction: Vector3;
+  setDirection: ((arg0: Vector3) => SpotLight) &
+    ((arg0: number, arg1: number, arg2: number) => SpotLight);
+  intensity: number;
+  setIntensity: (arg0: number) => SpotLight;
+  cutoffAngle: number;
+  setCutoffAngle: (arg0: number) => SpotLight;
+  exponent: number;
+  setExponent: (arg0: number) => SpotLight;
+  setTarget: (arg0: Vector3) => SpotLight;
+}
+
+export interface PointLight {
+  readonly color: Color;
+  setColor: ((arg0: Color) => PointLight) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => PointLight);
+  set: ((arg0: PointLight) => PointLight) &
+    ((arg0: Color | null, arg1: Vector3 | null, arg2: number) => PointLight) &
+    ((
+      arg0: Color | null,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number
+    ) => PointLight) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: Vector3 | null,
+      arg4: number
+    ) => PointLight) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number
+    ) => PointLight);
+  equals: (arg0: unknown) => boolean;
+  readonly position: Vector3;
+  setPosition: ((arg0: Vector3) => PointLight) &
+    ((arg0: number, arg1: number, arg2: number) => PointLight);
+  intensity: number;
+  setIntensity: (arg0: number) => PointLight;
+}
+
+export interface DirectionalLight {
+  readonly color: Color;
+  setColor: ((arg0: Color) => DirectionalLight) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => DirectionalLight);
+  set: ((arg0: DirectionalLight) => DirectionalLight) &
+    ((arg0: Color | null, arg1: Vector3 | null) => DirectionalLight) &
+    ((
+      arg0: Color | null,
+      arg1: number,
+      arg2: number,
+      arg3: number
+    ) => DirectionalLight) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: Vector3 | null
+    ) => DirectionalLight) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => DirectionalLight);
+  equals: (arg0: unknown) => boolean;
+  readonly direction: Vector3;
+  setDirection: ((arg0: Vector3) => DirectionalLight) &
+    ((arg0: number, arg1: number, arg2: number) => DirectionalLight);
+}
+
+export interface BoundingBox {
+  toString: () => string;
+  readonly min: Vector3;
+  readonly max: Vector3;
+  set: ((arg0: BoundingBox) => BoundingBox) &
+    ((arg0: Vector3, arg1: Vector3) => BoundingBox) &
+    ((arg0: Vector3[]) => BoundingBox);
+  mul: (arg0: { val: number[] }) => BoundingBox;
+  ext: ((arg0: BoundingBox, arg1?: { val: number[] }) => BoundingBox) &
+    ((arg0: Vector3, arg1?: number) => BoundingBox) &
+    ((arg0: number, arg1: number, arg2: number) => BoundingBox);
+  inf: () => BoundingBox;
+  clr: () => BoundingBox;
+  update: () => void;
+  isValid: () => boolean;
+  contains: (arg0: Vector3 | BoundingBox) => boolean;
+  intersects: (arg0: BoundingBox) => boolean;
+  getCenterX: () => number;
+  getCenterY: () => number;
+  getCenterZ: () => number;
+  getWidth: () => number;
+  getHeight: () => number;
+  getDepth: () => number;
+  getMin: (arg0: Vector3) => Vector3;
+  getMax: (arg0: Vector3) => Vector3;
+  getCenter: (arg0: Vector3) => Vector3;
+  getDimensions: (arg0: Vector3) => Vector3;
+  getCorner000: (arg0: Vector3) => Vector3;
+  getCorner001: (arg0: Vector3) => Vector3;
+  getCorner010: (arg0: Vector3) => Vector3;
+  getCorner011: (arg0: Vector3) => Vector3;
+  getCorner100: (arg0: Vector3) => Vector3;
+  getCorner101: (arg0: Vector3) => Vector3;
+  getCorner110: (arg0: Vector3) => Vector3;
+  getCorner111: (arg0: Vector3) => Vector3;
 }
 
 export interface Ray {
@@ -281,6 +471,17 @@ export interface Vector4 {
   isPerpendicular: (arg0: Vector4, arg1?: number) => boolean;
 }
 
+export declare const SphericalHarmonics: {
+  new (): SphericalHarmonics;
+  new (arg0: number[]): SphericalHarmonics;
+};
+export declare const AmbientCubemap: {
+  new (): AmbientCubemap;
+  new (arg0: number[] | AmbientCubemap): AmbientCubemap;
+};
+export declare const SpotLight: { new (): SpotLight };
+export declare const PointLight: { new (): PointLight };
+export declare const DirectionalLight: { new (): DirectionalLight };
 export declare const BoundingBox: {
   new (): BoundingBox;
   new (arg0: BoundingBox): BoundingBox;

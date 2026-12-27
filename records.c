@@ -25,6 +25,7 @@ static void record_null(void) {
 }
 
 #include "records_vertex.h"
+#include "records_assets.h"
 
 static zx_value constants_ModelTexture(void) {
   zx_value result = zxv_object();
@@ -880,7 +881,114 @@ static void zx_module_init(void) {
       "TouchpadStyle: TouchpadStyleConstructor; export declare const "
       "TreeStyle: TreeStyleConstructor; export declare const WindowStyle: "
       "WindowStyleConstructor; export declare const BaseDrawable: "
-      "BaseDrawableConstructor;");
+      "BaseDrawableConstructor; "
+      "interface AssetEnum { name(): string; ordinal(): number; toString(): "
+      "string; } interface AssetResources { size: number; } export interface "
+      "TextureParameter { format: AssetEnum | null; genMipMaps: boolean; "
+      "magFilter: AssetEnum | null; minFilter: AssetEnum | null; texture: "
+      "unknown; textureData: unknown; wrapU: AssetEnum | null; wrapV: AssetEnum "
+      "| null; loadedCallback: unknown; } export declare const TextureParameter: "
+      "{ new(): TextureParameter; }; export interface CubemapParameter { "
+      "cubemap: unknown; cubemapData: unknown; format: AssetEnum | null; "
+      "magFilter: AssetEnum | null; minFilter: AssetEnum | null; wrapU: "
+      "AssetEnum | null; wrapV: AssetEnum | null; loadedCallback: unknown; } "
+      "export declare const CubemapParameter: { new(): CubemapParameter; }; "
+      "export interface BitmapFontParameter { atlasName: string | null; "
+      "bitmapFontData: unknown; flip: boolean; genMipMaps: boolean; magFilter: "
+      "AssetEnum | null; minFilter: AssetEnum | null; loadedCallback: unknown; } "
+      "export declare const BitmapFontParameter: { new(): BitmapFontParameter; "
+      "}; export interface TextureAtlasParameter { flip: boolean; "
+      "loadedCallback: unknown; } export declare const TextureAtlasParameter: { "
+      "new(flip?: boolean): TextureAtlasParameter; }; export interface "
+      "ParticleEffectParameter { atlasFile: string | null; atlasPrefix: string | "
+      "null; imagesDir: unknown; loadedCallback: unknown; } export declare const "
+      "ParticleEffectParameter: { new(): ParticleEffectParameter; }; export "
+      "interface ShaderProgramParameter { fragmentFile: string | null; "
+      "logOnCompileFailure: boolean; prependFragmentCode: string | null; "
+      "prependVertexCode: string | null; vertexFile: string | null; "
+      "loadedCallback: unknown; } export declare const ShaderProgramParameter: { "
+      "new(): ShaderProgramParameter; }; export interface ModelParameters { "
+      "textureParameter: TextureParameter; loadedCallback: unknown; } export "
+      "declare const ModelParameters: { new(): ModelParameters; }; export "
+      "interface ObjLoaderParameters { flipV: boolean; textureParameter: "
+      "TextureParameter; loadedCallback: unknown; } export declare const "
+      "ObjLoaderParameters: { new(flipV?: boolean): ObjLoaderParameters; }; "
+      "export interface SkinParameter { readonly resources: AssetResources | "
+      "null; readonly textureAtlasPath: string | null; loadedCallback: unknown; "
+      "} export declare const SkinParameter: { new(): SkinParameter; "
+      "new(resources: AssetResources): SkinParameter; new(textureAtlasPath: "
+      "string | null,resources?: AssetResources | null): SkinParameter; }; "
+      "export interface PolygonRegionParameters { readerBuffer: number; "
+      "textureExtensions: string[]; texturePrefix: string | null; "
+      "loadedCallback: unknown; } export declare const PolygonRegionParameters: "
+      "{ new(): PolygonRegionParameters; }; export interface Parameters { "
+      "convertObjectToTileSpace: boolean; flipY: boolean; forceTextureFilters: "
+      "boolean; generateMipMaps: boolean; projectFilePath: string | null; "
+      "textureMagFilter: AssetEnum | null; textureMinFilter: AssetEnum | null; "
+      "loadedCallback: unknown; } export declare const Parameters: { new(): "
+      "Parameters; }; export interface SaveParameters { format: AssetEnum | "
+      "null; magFilter: AssetEnum | null; minFilter: AssetEnum | null; "
+      "useIndexes: boolean; } export declare const SaveParameters: { new(): "
+      "SaveParameters; }; export interface Page { format: AssetEnum | null; "
+      "height: number; magFilter: AssetEnum | null; minFilter: AssetEnum | null; "
+      "name: string | null; pma: boolean; texture: unknown; textureFile: "
+      "unknown; uWrap: AssetEnum | null; useMipMaps: boolean; vWrap: AssetEnum | "
+      "null; width: number; } export declare const Page: { new(): Page; }; "
+      "export interface Region { degrees: number; flip: boolean; height: number; "
+      "index: number; left: number; name: string | null; names: string[] | null; "
+      "offsetX: number; offsetY: number; originalHeight: number; originalWidth: "
+      "number; page: Page | null; rotate: boolean; top: number; values: "
+      "number[][] | null; width: number; findValue(name: string): number[] | "
+      "null; } export declare const Region: { new(): Region; }; export interface "
+      "Bounds { height: number; width: number; x: number; y: number; set(x: "
+      "number,y: number,width: number,height: number): void; } export declare "
+      "const Bounds: { new(): Bounds; new(x: number, y: number, width: number, "
+      "height: number): Bounds; }; export interface Resolution { readonly "
+      "folder: string | null; readonly portraitHeight: number; readonly "
+      "portraitWidth: number; } export declare const Resolution: { "
+      "new(portraitWidth: number, portraitHeight: number, folder: string): "
+      "Resolution; }; export interface BufferFormat { readonly a: number; "
+      "readonly b: number; readonly coverageSampling: boolean; readonly depth: "
+      "number; readonly g: number; readonly r: number; readonly samples: number; "
+      "readonly stencil: number; toString(): string; } export declare const "
+      "BufferFormat: { new(r: number, g: number, b: number, a: number, depth: "
+      "number, stencil: number, samples: number, coverageSampling: boolean): "
+      "BufferFormat; }; export interface PrettyPrintSettings { outputType: "
+      "AssetEnum | null; singleLineColumns: number; wrapNumericArrays: boolean; "
+      "} export declare const PrettyPrintSettings: { new(): PrettyPrintSettings; "
+      "}; export interface Config { defaultCullFace: number; defaultDepthFunc: "
+      "number; fragmentShader: string | null; ignoreUnimplemented: boolean; "
+      "numBoneWeights: number; numBones: number; numDirectionalLights: number; "
+      "numPointLights: number; numSpotLights: number; vertexShader: string | "
+      "null; } export declare const Config: { new(): Config; new(vertexShader: "
+      "string | null, fragmentShader: string | null): Config; };");
+  zxv_export("TextureParameter",
+             zxv_bind(asset_constructor, zxv_number(ASSET_TEXTURE)));
+  zxv_export("CubemapParameter",
+             zxv_bind(asset_constructor, zxv_number(ASSET_CUBEMAP)));
+  zxv_export("BitmapFontParameter",
+             zxv_bind(asset_constructor, zxv_number(ASSET_FONT)));
+  zxv_export("TextureAtlasParameter",
+             zxv_bind(asset_constructor, zxv_number(ASSET_ATLAS)));
+  zxv_export("ParticleEffectParameter",
+             zxv_bind(asset_constructor, zxv_number(ASSET_PARTICLE)));
+  zxv_export("ShaderProgramParameter",
+             zxv_bind(asset_constructor, zxv_number(ASSET_SHADER)));
+  zxv_export("ModelParameters", zxv_bind(asset_constructor, zxv_number(ASSET_MODEL)));
+  zxv_export("ObjLoaderParameters", zxv_bind(asset_constructor, zxv_number(ASSET_OBJ)));
+  zxv_export("SkinParameter", zxv_bind(asset_constructor, zxv_number(ASSET_SKIN)));
+  zxv_export("PolygonRegionParameters",
+             zxv_bind(asset_constructor, zxv_number(ASSET_POLYGON)));
+  zxv_export("Parameters", zxv_bind(asset_constructor, zxv_number(ASSET_TILED)));
+  zxv_export("SaveParameters", zxv_bind(asset_constructor, zxv_number(ASSET_SAVE)));
+  zxv_export("Page", zxv_bind(asset_constructor, zxv_number(ASSET_PAGE)));
+  zxv_export("Region", zxv_bind(asset_constructor, zxv_number(ASSET_REGION)));
+  zxv_export("Bounds", zxv_bind(asset_constructor, zxv_number(ASSET_BOUNDS)));
+  zxv_export("Resolution", zxv_bind(asset_constructor, zxv_number(ASSET_RESOLUTION)));
+  zxv_export("BufferFormat", zxv_bind(asset_constructor, zxv_number(ASSET_BUFFER)));
+  zxv_export("PrettyPrintSettings",
+             zxv_bind(asset_constructor, zxv_number(ASSET_PRETTY)));
+  zxv_export("Config", zxv_bind(asset_constructor, zxv_number(ASSET_CONFIG)));
   zxv_export("VertexAttribute", vertex_class());
 
   zx_value ctor_Glyph = zxv_bind(record_constructor, zxv_number(0));

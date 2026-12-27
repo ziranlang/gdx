@@ -45,6 +45,11 @@ For `boundsInFrustum` the vector overload takes full dimensions, while the
 six-number overload takes half extents. `OrientedBoundingBox.setTransform()`
 refreshes the cached inverse, axes and vertices after a transform change.
 
+`DirectionalLight`, `PointLight` and `SpotLight` retain their color and vector
+objects when updated. The combined `set` methods normalize directions, while
+`setDirection` stores the supplied components. `AmbientCubemap.add` accumulates
+light across the six faces. `SphericalHarmonics` stores 27 RGB coefficients.
+
 Constructors copy input vectors. Ray directions are normalized on construction and `set()`.
 After editing `box.min` or `box.max` directly, call `box.update()` to refresh the
 cached center and dimensions. Tangent spheres do not overlap. Boxes can intersect
@@ -280,7 +285,10 @@ These APIs operate on map data in memory. They do not load TMX or draw tiles.
 This API operates on individual integer states and does not process streams.
 
 `records.c` supplies headless model data, glyph fields, network configuration
-records, style copying and vertex attribute metadata. These records allocate no
+records, style copying, vertex attribute metadata and loader parameters.
+Texture, model, atlas and tiled map settings can be edited before loading.
+Atlas regions look up named integer arrays by reference with `findValue`.
+`BufferFormat` describes the requested framebuffer. These records allocate no
 GPU resources and implement no Scene2D widget or glyph drawing. Font loading,
 model rendering and live sockets require their respective host capabilities.
 The SDK reference suite compares observable field mutation and deep-copy versus
