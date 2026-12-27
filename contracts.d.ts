@@ -935,6 +935,231 @@ export interface MapLayers {
   iterator: () => MapCursor<MapLayer>;
 }
 
+export interface TextureMapObjectConstructor {
+  new (): TextureMapObject;
+  new (arg0: TextureRegion | null): TextureMapObject;
+}
+
+export interface TextureMapObject {
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  getOpacity: () => number;
+  setOpacity: (arg0: number) => void;
+  getColor: () => MapTint | null;
+  setColor: (arg0: MapTint | null) => void;
+  getProperties: () => MapProperties;
+  getX: () => number;
+  setX: (arg0: number) => void;
+  getY: () => number;
+  setY: (arg0: number) => void;
+  getOriginX: () => number;
+  setOriginX: (arg0: number) => void;
+  getOriginY: () => number;
+  setOriginY: (arg0: number) => void;
+  getScaleX: () => number;
+  setScaleX: (arg0: number) => void;
+  getScaleY: () => number;
+  setScaleY: (arg0: number) => void;
+  getRotation: () => number;
+  setRotation: (arg0: number) => void;
+  getTextureRegion: () => TextureRegion | null;
+  setTextureRegion: (arg0: TextureRegion | null) => void;
+}
+
+export interface TextMapObjectConstructor {
+  new (): TextMapObject;
+  new (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: string | null
+  ): TextMapObject;
+}
+
+export interface TextMapObject {
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  getOpacity: () => number;
+  setOpacity: (arg0: number) => void;
+  getColor: () => MapTint | null;
+  setColor: (arg0: MapTint | null) => void;
+  getProperties: () => MapProperties;
+  getRectangle: () => MapBounds;
+  getX: () => number;
+  getY: () => number;
+  getWidth: () => number;
+  getHeight: () => number;
+  getRotation: () => number;
+  setRotation: (arg0: number) => void;
+  getPixelSize: () => number;
+  setPixelSize: (arg0: number) => void;
+  getText: () => string | null;
+  setText: (arg0: string | null) => void;
+  getHorizontalAlign: () => string | null;
+  setHorizontalAlign: (arg0: string | null) => void;
+  getVerticalAlign: () => string | null;
+  setVerticalAlign: (arg0: string | null) => void;
+  getFontFamily: () => string | null;
+  setFontFamily: (arg0: string | null) => void;
+  isBold: () => boolean;
+  setBold: (arg0: boolean) => void;
+  isItalic: () => boolean;
+  setItalic: (arg0: boolean) => void;
+  isUnderline: () => boolean;
+  setUnderline: (arg0: boolean) => void;
+  isStrikeout: () => boolean;
+  setStrikeout: (arg0: boolean) => void;
+  isKerning: () => boolean;
+  setKerning: (arg0: boolean) => void;
+  isWrap: () => boolean;
+  setWrap: (arg0: boolean) => void;
+}
+
+export interface MapBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface PolylineMapObjectConstructor {
+  new (): PolylineMapObject;
+  new (arg0: number[]): PolylineMapObject;
+  new (arg0: MapPolyline | null): PolylineMapObject;
+}
+
+export interface PolylineMapObject {
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  getOpacity: () => number;
+  setOpacity: (arg0: number) => void;
+  getColor: () => MapTint | null;
+  setColor: (arg0: MapTint | null) => void;
+  getProperties: () => MapProperties;
+  getPolyline: () => MapPolyline | null;
+  setPolyline: (arg0: MapPolyline | null) => void;
+}
+
+export interface MapPolyline {
+  getVertices: () => number[];
+  getLength: () => number;
+}
+
+export interface PolygonMapObjectConstructor {
+  new (): PolygonMapObject;
+  new (arg0: number[]): PolygonMapObject;
+  new (arg0: MapPolygon | null): PolygonMapObject;
+}
+
+export interface PolygonMapObject {
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  getOpacity: () => number;
+  setOpacity: (arg0: number) => void;
+  getColor: () => MapTint | null;
+  setColor: (arg0: MapTint | null) => void;
+  getProperties: () => MapProperties;
+  getPolygon: () => MapPolygon | null;
+  setPolygon: (arg0: MapPolygon | null) => void;
+}
+
+export interface MapPolygon {
+  getVertices: () => number[];
+  area: () => number;
+}
+
+export interface PointMapObjectConstructor {
+  new (): PointMapObject;
+  new (arg0: number, arg1: number): PointMapObject;
+}
+
+export interface PointMapObject {
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  getOpacity: () => number;
+  setOpacity: (arg0: number) => void;
+  getColor: () => MapTint | null;
+  setColor: (arg0: MapTint | null) => void;
+  getProperties: () => MapProperties;
+  getPoint: () => MapPoint;
+}
+
+export interface MapPoint {
+  x: number;
+  y: number;
+}
+
+export interface EllipseMapObjectConstructor {
+  new (): EllipseMapObject;
+  new (arg0: number, arg1: number, arg2: number, arg3: number): EllipseMapObject;
+}
+
+export interface EllipseMapObject {
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  getOpacity: () => number;
+  setOpacity: (arg0: number) => void;
+  getColor: () => MapTint | null;
+  setColor: (arg0: MapTint | null) => void;
+  getProperties: () => MapProperties;
+  getEllipse: () => MapBounds;
+}
+
+export interface CircleMapObjectConstructor {
+  new (): CircleMapObject;
+  new (arg0: number, arg1: number, arg2: number): CircleMapObject;
+}
+
+export interface CircleMapObject {
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  getOpacity: () => number;
+  setOpacity: (arg0: number) => void;
+  getColor: () => MapTint | null;
+  setColor: (arg0: MapTint | null) => void;
+  getProperties: () => MapProperties;
+  getCircle: () => MapCircle;
+}
+
+export interface MapCircle {
+  x: number;
+  y: number;
+  radius: number;
+}
+
+export interface RectangleMapObjectConstructor {
+  new (): RectangleMapObject;
+  new (arg0: number, arg1: number, arg2: number, arg3: number): RectangleMapObject;
+}
+
+export interface RectangleMapObject {
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  getOpacity: () => number;
+  setOpacity: (arg0: number) => void;
+  getColor: () => MapTint | null;
+  setColor: (arg0: MapTint | null) => void;
+  getProperties: () => MapProperties;
+  getRectangle: () => MapBounds;
+}
+
 export interface MapLayersConstructor {
   new (): MapLayers;
 }
@@ -1421,6 +1646,14 @@ export declare const Cell: CellConstructor;
 export declare const TiledMapTileLayer: TiledMapTileLayerConstructor;
 export declare const MapLayer: MapLayerConstructor;
 export declare const MapGroupLayer: MapGroupLayerConstructor;
+export declare const TextureMapObject: TextureMapObjectConstructor;
+export declare const TextMapObject: TextMapObjectConstructor;
+export declare const PolylineMapObject: PolylineMapObjectConstructor;
+export declare const PolygonMapObject: PolygonMapObjectConstructor;
+export declare const PointMapObject: PointMapObjectConstructor;
+export declare const EllipseMapObject: EllipseMapObjectConstructor;
+export declare const CircleMapObject: CircleMapObjectConstructor;
+export declare const RectangleMapObject: RectangleMapObjectConstructor;
 export declare const MapLayers: MapLayersConstructor;
 export declare const MapObjects: MapObjectsConstructor;
 export declare const MapObject: MapObjectConstructor;

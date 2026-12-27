@@ -915,6 +915,7 @@ static zx_value constants_RemoteSender(void) {
 }
 
 #include "map_metadata.h"
+#include "map_objects.h"
 #include "map_layers.h"
 #include "tile_region.h"
 
@@ -1320,6 +1321,69 @@ static void zx_module_init(void) {
       "add(item: MapLayer): void; remove(item: MapLayer | number): void; getCount(): "
       "number; size(): number; iterator(): MapCursor<MapLayer>; }\n"
       "export interface MapLayersConstructor { new (): MapLayers; }\n"
+      "interface MapPoint { x: number; y: number; }\n"
+      "interface MapBounds extends MapPoint { width: number; height: number; }\n"
+      "interface MapCircle extends MapPoint { radius: number; }\n"
+      "interface MapPolygon { getVertices(): number[]; area(): number; }\n"
+      "interface MapPolyline { getVertices(): number[]; getLength(): number; }\n"
+      "export interface RectangleMapObject extends MapObject { getRectangle(): "
+      "MapBounds; }\n"
+      "export interface RectangleMapObjectConstructor { new (): RectangleMapObject; "
+      "new (x: number, y: number, width: number, height: number): RectangleMapObject; "
+      "}\n"
+      "export declare const RectangleMapObject: RectangleMapObjectConstructor;\n"
+      "export interface CircleMapObject extends MapObject { getCircle(): MapCircle; }\n"
+      "export interface CircleMapObjectConstructor { new (): CircleMapObject; new (x: "
+      "number, y: number, radius: number): CircleMapObject; }\n"
+      "export declare const CircleMapObject: CircleMapObjectConstructor;\n"
+      "export interface EllipseMapObject extends MapObject { getEllipse(): MapBounds; "
+      "}\n"
+      "export interface EllipseMapObjectConstructor { new (): EllipseMapObject; new "
+      "(x: number, y: number, width: number, height: number): EllipseMapObject; }\n"
+      "export declare const EllipseMapObject: EllipseMapObjectConstructor;\n"
+      "export interface PointMapObject extends MapObject { getPoint(): MapPoint; }\n"
+      "export interface PointMapObjectConstructor { new (): PointMapObject; new (x: "
+      "number, y: number): PointMapObject; }\n"
+      "export declare const PointMapObject: PointMapObjectConstructor;\n"
+      "export interface PolygonMapObject extends MapObject { getPolygon(): MapPolygon "
+      "| null; setPolygon(path: MapPolygon | null): void; }\n"
+      "export interface PolygonMapObjectConstructor { new (): PolygonMapObject; new "
+      "(vertices: number[]): PolygonMapObject; new (path: MapPolygon | null): "
+      "PolygonMapObject; }\n"
+      "export declare const PolygonMapObject: PolygonMapObjectConstructor;\n"
+      "export interface PolylineMapObject extends MapObject { getPolyline(): "
+      "MapPolyline | null; setPolyline(path: MapPolyline | null): void; }\n"
+      "export interface PolylineMapObjectConstructor { new (): PolylineMapObject; new "
+      "(vertices: number[]): PolylineMapObject; new (path: MapPolyline | null): "
+      "PolylineMapObject; }\n"
+      "export declare const PolylineMapObject: PolylineMapObjectConstructor;\n"
+      "export interface TextMapObject extends MapObject { getRectangle(): MapBounds; "
+      "getX(): number; getY(): number; getWidth(): number; getHeight(): number; "
+      "getRotation(): number; setRotation(value: number): void; getPixelSize(): "
+      "number; setPixelSize(value: number): void; getText(): string | null; "
+      "setText(value: string | null): void; getHorizontalAlign(): string | null; "
+      "setHorizontalAlign(value: string | null): void; getVerticalAlign(): string | "
+      "null; setVerticalAlign(value: string | null): void; getFontFamily(): string | "
+      "null; setFontFamily(value: string | null): void; isBold(): boolean; "
+      "setBold(value: boolean): void; isItalic(): boolean; setItalic(value: boolean): "
+      "void; isUnderline(): boolean; setUnderline(value: boolean): void; "
+      "isStrikeout(): boolean; setStrikeout(value: boolean): void; isKerning(): "
+      "boolean; setKerning(value: boolean): void; isWrap(): boolean; setWrap(value: "
+      "boolean): void; }\n"
+      "export interface TextMapObjectConstructor { new (): TextMapObject; new (x: "
+      "number, y: number, width: number, height: number, text: string | null): "
+      "TextMapObject; }\n"
+      "export declare const TextMapObject: TextMapObjectConstructor;\n"
+      "export interface TextureMapObject extends MapObject { getX(): number; "
+      "setX(value: number): void; getY(): number; setY(value: number): void; "
+      "getOriginX(): number; setOriginX(value: number): void; getOriginY(): number; "
+      "setOriginY(value: number): void; getScaleX(): number; setScaleX(value: number): "
+      "void; getScaleY(): number; setScaleY(value: number): void; getRotation(): "
+      "number; setRotation(value: number): void; getTextureRegion(): TextureRegion | "
+      "null; setTextureRegion(value: TextureRegion | null): void; }\n"
+      "export interface TextureMapObjectConstructor { new (): TextureMapObject; new "
+      "(region: TextureRegion | null): TextureMapObject; }\n"
+      "export declare const TextureMapObject: TextureMapObjectConstructor;\n"
       "export interface MapGroupLayer extends MapLayer { getLayers(): MapLayers; }\n"
       "export interface MapGroupLayerConstructor { new (): MapGroupLayer; }\n"
       "export interface MapLayer { getProperties(): MapProperties; getObjects(): "
@@ -1741,6 +1805,14 @@ static void zx_module_init(void) {
   zxv_export("MapObject", zxv_bind(map_object_new, zxv_undefined()));
   zxv_export("MapObjects", zxv_bind(map_list_new, zxv_boolean(0)));
   zxv_export("MapLayers", zxv_bind(map_list_new, zxv_boolean(1)));
+  zxv_export("RectangleMapObject", zxv_bind(map_shape_new, zxv_number(OBJ_RECT)));
+  zxv_export("CircleMapObject", zxv_bind(map_shape_new, zxv_number(OBJ_CIRCLE)));
+  zxv_export("EllipseMapObject", zxv_bind(map_shape_new, zxv_number(OBJ_ELLIPSE)));
+  zxv_export("PointMapObject", zxv_bind(map_shape_new, zxv_number(OBJ_POINT)));
+  zxv_export("PolygonMapObject", zxv_bind(map_shape_new, zxv_number(OBJ_POLYGON)));
+  zxv_export("PolylineMapObject", zxv_bind(map_shape_new, zxv_number(OBJ_POLYLINE)));
+  zxv_export("TextMapObject", zxv_bind(map_shape_new, zxv_number(OBJ_TEXT)));
+  zxv_export("TextureMapObject", zxv_bind(map_shape_new, zxv_number(OBJ_TEXTURE)));
   zxv_export("MapGroupLayer", zxv_bind(map_group_new, zxv_undefined()));
   zxv_export("MapLayer", zxv_bind(map_layer_new, zxv_undefined()));
   zxv_export("TiledMapTileLayer", zxv_bind(tiled_layer_new, zxv_undefined()));

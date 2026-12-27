@@ -83,6 +83,14 @@ com.badlogic.gdx.maps.MapObject contracts.c
 com.badlogic.gdx.maps.MapObjects contracts.c
 com.badlogic.gdx.maps.MapLayers contracts.c
 com.badlogic.gdx.maps.MapGroupLayer contracts.c
+com.badlogic.gdx.maps.objects.RectangleMapObject contracts.c
+com.badlogic.gdx.maps.objects.CircleMapObject contracts.c
+com.badlogic.gdx.maps.objects.EllipseMapObject contracts.c
+com.badlogic.gdx.maps.objects.PointMapObject contracts.c
+com.badlogic.gdx.maps.objects.PolygonMapObject contracts.c
+com.badlogic.gdx.maps.objects.PolylineMapObject contracts.c
+com.badlogic.gdx.maps.objects.TextMapObject contracts.c
+com.badlogic.gdx.maps.objects.TextureMapObject contracts.c
 com.badlogic.gdx.maps.MapLayer contracts.c
 com.badlogic.gdx.maps.tiled.TiledMapTileLayer contracts.c
 com.badlogic.gdx.maps.tiled.TiledMapTileLayer.Cell contracts.c
