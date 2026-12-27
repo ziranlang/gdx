@@ -193,10 +193,17 @@ B-spline control points to recompute the knots used for nearest-point queries.
 `gl.c` exports numeric GL20, GL30, GL31 and GL32 tokens, including inheritance.
 The matching profiling interceptors forward calls to a supplied GL driver,
 count texture binds, program changes, draw calls and vertices, and check
-for errors after forwarding. Provide a profiler with a listener to receive
-errors. `getVertexCount()` returns a live counter. `reset()` clears the
-statistics in place. The interceptors provide no GL implementation or GPU
-context. The GL interface methods remain outside the measured coverage.
+for errors after forwarding. `getVertexCount()` returns a live counter.
+`reset()` clears the statistics in place. These calls require a supplied
+GL driver. They do not create a GPU context.
+
+Install the driver through `Gdx.graphics.setGL20` or a higher version before
+creating `new GLProfiler(Gdx.graphics)`. `enable()` selects the highest
+version present at construction and updates `Gdx.gl` and the versioned aliases.
+By default, GL errors go to `Gdx.app.error`. A caller can supply a listener or
+select `GLErrorListener.THROWING_LISTENER`. With independent provider slots,
+libGDX 1.14.2 restores the higher slots on `disable()` but leaves the GL20
+interceptor installed when the selected driver was GL30 or higher.
 
 The SDK's `tests/coverage/libgdx/RESEARCH.md` records source versions and reuse.
 Token contracts and MathUtils approximation rules follow libGDX core 1.14.2,

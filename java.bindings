@@ -19,6 +19,7 @@ com.badlogic.gdx.utils.FloatArray arrays.c
 com.badlogic.gdx.utils.ByteArray arrays.c
 com.badlogic.gdx.utils.ShortArray arrays.c
 com.badlogic.gdx.Gdx game.c
+com.badlogic.gdx.Graphics game.c
 com.badlogic.gdx.Game game.c
 com.badlogic.gdx.utils.viewport.FitViewport game.c
 com.badlogic.gdx.graphics.Texture game.c
@@ -363,3 +364,5 @@ com.badlogic.gdx.utils.BinaryHeap arrays.c
 com.badlogic.gdx.utils.BinaryHeap.Node arrays.c
 com.badlogic.gdx.graphics.VertexAttributes records.c
 com.badlogic.gdx.math.Intersector geometry.c
+com.badlogic.gdx.graphics.profiling.GLProfiler gl.c
+com.badlogic.gdx.graphics.profiling.GLErrorListener gl.c

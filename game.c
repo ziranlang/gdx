@@ -1,5 +1,6 @@
 #include "../ui/components.h"
 #include "../math/ziran_batch.h"
+#include "gl_slots.h"
 
 static zx_value state;
 
@@ -9,6 +10,16 @@ static zx_value property(zx_value key, zx_value args) {
 
 static zx_value getter(zx_value obj, const char *key) {
   return zxv_bind(property, zxv_list(obj, zxv_string(key)));
+}
+
+static zx_value graphics_slot(zx_value binding, zx_value args) {
+  zx_value graphics = u_at(binding, 0);
+  int slot = u_int(binding, 2);
+  if (u_int(binding, 1)) {
+    return zxv_boolean(!u_is_null(u_get(graphics, gl_slots[slot])));
+  }
+  u_set(graphics, gl_slots[slot], u_at(args, 0));
+  return zxv_undefined();
 }
 
 static int flag(zx_value obj, const char *key) {
@@ -301,6 +312,7 @@ static zx_value batch_new(zx_value view) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+#include "gl_calls.h"
       "interface Vector2 { x: number; y: number; set(value: Vector2 | number, "
       "y?: number): Vector2; cpy(): Vector2; add(value: Vector2 | number, y?: "
       "number): Vector2; sub(value: Vector2 | number, y?: number): Vector2; "
@@ -336,8 +348,18 @@ static void zx_module_init(void) {
       "resize(width: number, height: number): void; pause(): void; resume(): "
       "void; dispose(): void; } export interface Game extends "
       "ApplicationListener { setScreen(screen: Screen | null): void; "
-      "getScreen(): Screen | null; } export interface Services { graphics: { "
-      "getWidth(): number; getHeight(): number; getDeltaTime(): number }; "
+      "getScreen(): Screen | null; } export interface Graphics { "
+      "getWidth(): number; getHeight(): number; getDeltaTime(): number; "
+      "getGL20():GL20Calls|null;getGL30():GL30Calls|null;getGL31():GL31Calls|null;"
+      "getGL32():GL32Calls|null;"
+      "setGL20(value:GL20Calls|null):void;setGL30(value:GL30Calls|null):void;setGL31("
+      "value:GL31Calls|null):"
+      "void;setGL32(value:GL32Calls|null):void;"
+      "isGL30Available():boolean;isGL31Available():boolean;isGL32Available():boolean; "
+      "} export interface Services { graphics:Graphics; "
+      "gl:GL20Calls;gl20:GL20Calls;gl30:GL30Calls;gl31:GL31Calls;gl32:GL32Calls;app:{"
+      "error(tag:"
+      "string,message:string,exception?:unknown):void}|null; "
       "input: { getX(): number; getY(): number; isTouched(): boolean; "
       "justTouched(): boolean; }; } export interface Host { frame(timeMillis: "
       "number, width: number, height: number): boolean; pointer(x: number, y: "
@@ -368,7 +390,19 @@ static void zx_module_init(void) {
   zx_value input =
       zxv_record("getX", getter(state, "x"), "getY", getter(state, "y"), "isTouched",
                  getter(state, "down"), "justTouched", getter(state, "just"));
-  zxv_export("Gdx", zxv_record("graphics", graphics, "input", input));
+  zx_value services = zxv_record("graphics", graphics, "input", input, "app",
+                                 zxv_null(), "gl", zxv_null());
+  const char *available[] = {"isGL30Available", "isGL31Available", "isGL32Available"};
+  for (int i = 0; i < 4; i++) {
+    u_set(services, gl_slots[i], zxv_null());
+    u_set(graphics, gl_slots[i], zxv_null());
+    u_set(graphics, gl_readers[i], getter(graphics, gl_slots[i]));
+    u_set(graphics, gl_writers[i], u_bind(graphics_slot, graphics, 0, i));
+    if (i) {
+      u_set(graphics, available[i - 1], u_bind(graphics_slot, graphics, 1, i));
+    }
+  }
+  zxv_export("Gdx", services);
   zxv_export("createApplication", zxv_callback(application));
   zxv_export("Game", zxv_callback(game_new));
   zxv_export("FitViewport", zxv_callback(viewport_new));

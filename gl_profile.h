@@ -377,6 +377,10 @@ static zx_value gl_error_name(zx_value context, zx_value args) {
 static const char *gl_stats[] = {"calls", "textureBindings", "drawCalls",
                                  "shaderSwitches", "vertexCount"};
 
+static const char *gl_getters[] = {"getCalls",       "getTextureBindings",
+                                   "getDrawCalls",   "getShaderSwitches",
+                                   "getVertexCount", "reset"};
+
 static zx_value gl_stat(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0);
   int index = u_int(binding, 1);
@@ -426,7 +430,16 @@ static zx_value gl_forward(zx_value binding, zx_value args) {
         zxv_throw(zxv_record("name", zxv_string("NullPointerException")));
         return zxv_undefined();
       }
-      zxv_method1(zxv_method0(profiler, "getListener"), "onError", code);
+      zx_value listener = zxv_method0(profiler, "getListener");
+      if (u_is_null(listener)) {
+        zxv_throw(zxv_record("name", zxv_string("NullPointerException")));
+        return zxv_undefined();
+      }
+      if (zxv_equal(listener, u_get(profiler, "defaultListener"))) {
+        zxv_method2(listener, "onError", code, zxv_string(gl_methods[i].name));
+      } else {
+        zxv_method1(listener, "onError", code);
+      }
     }
   }
   return result;
@@ -436,13 +449,11 @@ static zx_value gl_profile_new(zx_value level, zx_value args) {
   zx_value self = zxv_record("driver", u_at(args, 1), "profiler", u_at(args, 0));
   u_set(self, "vertexCount",
         zxv_call1(zxv_import("./math.c", "FloatCounter"), zxv_number(0)));
-  const char *getters[] = {"getCalls",          "getTextureBindings", "getDrawCalls",
-                           "getShaderSwitches", "getVertexCount",     "reset"};
   for (int i = 0; i < 4; i++) {
     u_number(self, gl_stats[i], 0);
   }
-  for (int i = 0; i < u_count(getters); i++) {
-    u_set(self, getters[i], u_bind(gl_stat, self, i, 0));
+  for (int i = 0; i < u_count(gl_getters); i++) {
+    u_set(self, gl_getters[i], u_bind(gl_stat, self, i, 0));
   }
   for (int i = 0;
        i < u_count(gl_methods) && gl_methods[i].level <= zxv_as_number(level); i++) {
