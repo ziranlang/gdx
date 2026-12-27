@@ -1,4 +1,4 @@
-#include "value.h"
+#include "vector3_values.h"
 
 /* libGDX 1.14.2 public key, token and enum contracts (Apache-2.0). */
 
@@ -77,6 +77,25 @@ static zx_value graphics_constant(zx_value value, zx_value args) {
   return value;
 }
 
+static zx_value face_copy(zx_value vector, zx_value args) {
+  zx_value out = u_at(args, 0);
+  if (u_is_null(out)) {
+    contract_error("NullPointerException");
+  }
+  return zxv_method1(out, "set", vector);
+}
+
+static void face_vectors(zx_value face, int index) {
+  int sign = index % 2 ? -1 : 1, axis = index / 2;
+  zx_value direction = v3_new_value(
+      zx_vec3(axis == 0 ? sign : 0, axis == 1 ? sign : 0, axis == 2 ? sign : 0));
+  zx_value up = v3_new_value(axis == 1 ? zx_vec3(0, 0, sign) : zx_vec3(0, -1, 0));
+  u_set(face, "up", up);
+  u_set(face, "direction", direction);
+  u_set(face, "getUp", zxv_bind(face_copy, up));
+  u_set(face, "getDirection", zxv_bind(face_copy, direction));
+}
+
 /* The GL values follow the declaration order of each libGDX 1.14.2 enum. */
 static zx_value graphics_enum(int kind, zx_value names) {
   zx_value type = contract_enum(names), values = u_get(type, "__values");
@@ -102,6 +121,7 @@ static zx_value graphics_enum(int kind, zx_value names) {
     } else if (kind == GDX_FACE) {
       u_number(value, "index", i);
       u_number(value, "glEnum", gl);
+      face_vectors(value, i);
     }
   }
   return type;
@@ -1332,9 +1352,11 @@ static void zx_module_init(void) {
       "valueOf(name: string | null): EnumValue; }\n"
       "export type Protocol = EnumValue;\n"
       "export interface ProtocolEnum { readonly TCP: EnumValue; values(): "
-      "EnumValue[]; valueOf(name: string | null): EnumValue; }\n"
+      "EnumValue[]; valueOf(name: string | null): EnumValue; }\n" GDX_VECTOR3_TYPE
       "export interface CubemapSide extends EnumValue { readonly index: number; "
-      "readonly glEnum: number; getGLEnum(): number; }\n"
+      "readonly glEnum: number; getGLEnum(): number; "
+      "readonly direction: Vector3; readonly up: Vector3; "
+      "getDirection(out: Vector3): Vector3; getUp(out: Vector3): Vector3; }\n"
       "export interface CubemapSideEnum { readonly PositiveX: CubemapSide; readonly "
       "NegativeX: CubemapSide; readonly PositiveY: CubemapSide; readonly NegativeY: "
       "CubemapSide; readonly PositiveZ: CubemapSide; readonly NegativeZ: CubemapSide; "

@@ -252,8 +252,9 @@ hex strings and packed pixel conversion through shared math and IEEE-754 bytes.
 HSV conversion remains unsupported. `contracts.c` exposes public tokens, enum
 identity/lookup, key names, alignment flags and version comparison. Texture
 filters and wraps, cubemap face indices and GL targets, shape primitives and
-atlas image extensions can be queried without a GL context. Cubemap direction
-and up vectors remain unsupported. `Justify`
+atlas image extensions can be queried without a GL context. Each cubemap face
+owns mutable `direction` and `up` vectors. `getDirection(out)` and `getUp(out)`
+copy into the supplied `Vector3` and return it. `Justify`
 classifies lines and matches code points. `OutputType` quotes names and values
 in JSON, JavaScript and minimal syntax. At the object boundary, characters and
 integer-valued doubles have no separate Java boxing information. Numeric GL

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Add graphics enum metadata, Justify text matching and JsonWriter.OutputType quoting rules.
+- Add cubemap orientations, graphics enum metadata, Justify text matching and JsonWriter.OutputType quoting rules.
 - Add weighted sampling with raw, uniform and normalized cumulative distributions.
 - Add object and primitive sets, ordered maps and sets, ArrayMap, long collections and Java array formatting.
 - Add Vector4 arithmetic, quaternion rotations, vector and rectangle parsing, shape and counter formatting and seeded random directions.
