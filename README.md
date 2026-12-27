@@ -179,6 +179,13 @@ queue iterator. Map entry iterators reuse one mutable entry with Java-style
 `key=value` formatting. Array supplier and reflection constructors remain
 outside this binding.
 
+`SnapshotArray.begin()` returns the current backing array. Save the size at
+that point, since an append can still use spare capacity. Edits to existing
+elements detach the storage. Call `end()` before discarding the snapshot,
+which can then be cleared and reused. `DelayedRemovalArray` defers removals
+until the outermost `end()`. During iteration, `clear()` marks only the
+current elements, additions remain visible and other edits throw.
+
 `SortedIntList` exposes mutable nodes in signed index order. Replacing a value
 keeps its node and returns null. Clearing the list recycles nodes. Its single
 cached cursor resets on each acquisition unless independent iteration is enabled.

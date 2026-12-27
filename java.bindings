@@ -140,6 +140,8 @@ com.badlogic.gdx.utils.Queue collections.c
 com.badlogic.gdx.utils.Queue.QueueIterator collections.c
 com.badlogic.gdx.utils.Queue.QueueIterable collections.c
 com.badlogic.gdx.utils.Array collections.c
+com.badlogic.gdx.utils.SnapshotArray collections.c
+com.badlogic.gdx.utils.DelayedRemovalArray collections.c
 com.badlogic.gdx.utils.Array.ArrayIterator collections.c
 com.badlogic.gdx.utils.Array.ArrayIterable collections.c
 com.badlogic.gdx.utils.Collections collections.c

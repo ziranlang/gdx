@@ -141,6 +141,7 @@ static uint32_t map_hash(zx_value value) {
 #include "indexed_iterator.h"
 #include "sorted_list.h"
 #include "collections_array.h"
+#include "array_iteration.h"
 
 static zx_value new_map_value(int kind, zx_value source);
 static zx_value map_iteration(zx_value self, int projection);
@@ -650,6 +651,26 @@ static void zx_module_init(void) {
       "number): GdxArray<T>; new <T>(source: GdxArray<T> | T[]): GdxArray<T>; new "
       "<T>(ordered: boolean, source: T[], offset: number, count: number): "
       "GdxArray<T>; with<T>(source: T[]): GdxArray<T>; }\n"
+      "export interface SnapshotArray<T = unknown> extends GdxArray<T> { begin(): (T | "
+      "null)[]; end(): void; }\n"
+      "export interface SnapshotArrayConstructor { new <T>(): SnapshotArray<T>; new "
+      "<T>(capacity: number): SnapshotArray<T>; new <T>(ordered: boolean, capacity: "
+      "number): SnapshotArray<T>; new <T>(source: GdxArray<T> | T[]): "
+      "SnapshotArray<T>; new "
+      "<T>(ordered: boolean, source: T[], offset: number, count: number): "
+      "SnapshotArray<T>; with<T>(source: T[]): SnapshotArray<T>; }\n"
+      "export declare const SnapshotArray: SnapshotArrayConstructor;\n"
+      "export interface DelayedRemovalArray<T = unknown> extends GdxArray<T> { "
+      "begin(): void; end(): void; }\n"
+      "export interface DelayedRemovalArrayConstructor { new <T>(): "
+      "DelayedRemovalArray<T>; new "
+      "<T>(capacity: number): DelayedRemovalArray<T>; new <T>(ordered: boolean, "
+      "capacity: "
+      "number): DelayedRemovalArray<T>; new <T>(source: GdxArray<T> | T[]): "
+      "DelayedRemovalArray<T>; new "
+      "<T>(ordered: boolean, source: T[], offset: number, count: number): "
+      "DelayedRemovalArray<T>; with<T>(source: T[]): DelayedRemovalArray<T>; }\n"
+      "export declare const DelayedRemovalArray: DelayedRemovalArrayConstructor;\n"
       "export interface PrimitiveMapKeys { hasNext: boolean; next(): number; "
       "remove(): void; reset(): void; toArray(): { items: number[]; size: number; "
       "sort(): void; get(index: number): number }; toArray(target: { add(value: "
@@ -669,6 +690,8 @@ static void zx_module_init(void) {
   u_set(array, "with", zxv_bind(object_array_with, zxv_undefined()));
   collections_settings = zxv_bind(collections_new, zxv_undefined());
   u_set(collections_settings, "allocateIterators", zxv_boolean(0));
+  zxv_export("SnapshotArray", iteration_array_constructor(0));
+  zxv_export("DelayedRemovalArray", iteration_array_constructor(1));
   zxv_export("SortedIntList", zxv_bind(sorted_list_new, zxv_undefined()));
   zxv_export("Node", zxv_bind(sorted_node_new, zxv_undefined()));
   zxv_export("Sort", ranking_constructor(RANK_SORT));

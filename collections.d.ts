@@ -453,6 +453,34 @@ export type SortedIntListIterator<T> = {
   remove: () => void;
   reset: () => SortedIntListIterator<T>;
 };
+
+export interface DelayedRemovalArrayConstructor {
+  new <T>(): DelayedRemovalArray<T>;
+  new <T>(arg0: number): DelayedRemovalArray<T>;
+  new <T>(arg0: boolean, arg1: number): DelayedRemovalArray<T>;
+  new <T>(arg0: GdxArray<T> | T[]): DelayedRemovalArray<T>;
+  new <T>(arg0: boolean, arg1: T[], arg2: number, arg3: number): DelayedRemovalArray<T>;
+  with: <T>(arg0: T[]) => DelayedRemovalArray<T>;
+}
+
+export type DelayedRemovalArray<T = unknown> = GdxArray<T> & {
+  begin: () => void;
+  end: () => void;
+};
+
+export interface SnapshotArrayConstructor {
+  new <T>(): SnapshotArray<T>;
+  new <T>(arg0: number): SnapshotArray<T>;
+  new <T>(arg0: boolean, arg1: number): SnapshotArray<T>;
+  new <T>(arg0: GdxArray<T> | T[]): SnapshotArray<T>;
+  new <T>(arg0: boolean, arg1: T[], arg2: number, arg3: number): SnapshotArray<T>;
+  with: <T>(arg0: T[]) => SnapshotArray<T>;
+}
+
+export type SnapshotArray<T = unknown> = GdxArray<T> & {
+  begin: () => (T | null)[];
+  end: () => void;
+};
 export type Array<T = unknown> = GdxArray<T>;
 export declare const IntFloatMap: IntFloatMapConstructor;
 export declare const IntIntMap: IntIntMapConstructor;
@@ -484,3 +512,5 @@ export declare const QuickSelect: { new <T>(): QuickSelect<T> };
 export declare const Sort: { new (): Sort; instance: () => Sort };
 export declare const Node: { new <T>(): Node<T> };
 export declare const SortedIntList: { new <T>(): SortedIntList<T> };
+export declare const DelayedRemovalArray: DelayedRemovalArrayConstructor;
+export declare const SnapshotArray: SnapshotArrayConstructor;
