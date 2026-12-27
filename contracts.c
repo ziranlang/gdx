@@ -733,42 +733,6 @@ static zx_value constants_NinePatch(void) {
   return result;
 }
 
-static zx_value constants_Decal(void) {
-  zx_value result = zxv_object();
-  u_set(result, "SIZE", zxv_number(24));
-  u_set(result, "X1", zxv_number(0));
-  u_set(result, "Y1", zxv_number(1));
-  u_set(result, "Z1", zxv_number(2));
-  u_set(result, "C1", zxv_number(3));
-  u_set(result, "U1", zxv_number(4));
-  u_set(result, "V1", zxv_number(5));
-  u_set(result, "X2", zxv_number(6));
-  u_set(result, "Y2", zxv_number(7));
-  u_set(result, "Z2", zxv_number(8));
-  u_set(result, "C2", zxv_number(9));
-  u_set(result, "U2", zxv_number(10));
-  u_set(result, "V2", zxv_number(11));
-  u_set(result, "X3", zxv_number(12));
-  u_set(result, "Y3", zxv_number(13));
-  u_set(result, "Z3", zxv_number(14));
-  u_set(result, "C3", zxv_number(15));
-  u_set(result, "U3", zxv_number(16));
-  u_set(result, "V3", zxv_number(17));
-  u_set(result, "X4", zxv_number(18));
-  u_set(result, "Y4", zxv_number(19));
-  u_set(result, "Z4", zxv_number(20));
-  u_set(result, "C4", zxv_number(21));
-  u_set(result, "U4", zxv_number(22));
-  u_set(result, "V4", zxv_number(23));
-  return result;
-}
-
-static zx_value constants_DecalMaterial(void) {
-  zx_value result = zxv_object();
-  u_set(result, "NO_BLEND", zxv_number(-1));
-  return result;
-}
-
 static zx_value constants_G3dModelLoader(void) {
   zx_value result = zxv_object();
   u_set(result, "VERSION_HI", zxv_number(0));
@@ -856,6 +820,45 @@ static zx_value constants_RemoteSender(void) {
 #include "tile_region.h"
 #include "quad_tree.h"
 #include "sprite.h"
+#include "decal.h"
+
+static zx_value constants_Decal(void) {
+  zx_value result = zxv_bind(decal_new, zxv_null());
+  u_set(result, "newDecal", zxv_bind(decal_factory, zxv_null()));
+  u_set(result, "SIZE", zxv_number(24));
+  u_set(result, "X1", zxv_number(0));
+  u_set(result, "Y1", zxv_number(1));
+  u_set(result, "Z1", zxv_number(2));
+  u_set(result, "C1", zxv_number(3));
+  u_set(result, "U1", zxv_number(4));
+  u_set(result, "V1", zxv_number(5));
+  u_set(result, "X2", zxv_number(6));
+  u_set(result, "Y2", zxv_number(7));
+  u_set(result, "Z2", zxv_number(8));
+  u_set(result, "C2", zxv_number(9));
+  u_set(result, "U2", zxv_number(10));
+  u_set(result, "V2", zxv_number(11));
+  u_set(result, "X3", zxv_number(12));
+  u_set(result, "Y3", zxv_number(13));
+  u_set(result, "Z3", zxv_number(14));
+  u_set(result, "C3", zxv_number(15));
+  u_set(result, "U3", zxv_number(16));
+  u_set(result, "V3", zxv_number(17));
+  u_set(result, "X4", zxv_number(18));
+  u_set(result, "Y4", zxv_number(19));
+  u_set(result, "Z4", zxv_number(20));
+  u_set(result, "C4", zxv_number(21));
+  u_set(result, "U4", zxv_number(22));
+  u_set(result, "V4", zxv_number(23));
+  return gdx_register(result, DECAL_CLASS, GDX_DEFAULT_CTOR, NULL);
+}
+
+static zx_value constants_DecalMaterial(void) {
+  zx_value result = zxv_bind(decal_material_new, zxv_null());
+  u_set(result, "NO_BLEND", zxv_number(-1));
+  return gdx_register(result, DECAL_MATERIAL_CLASS, GDX_DEFAULT_CTOR, NULL);
+}
+
 #include "particle_spawn.h"
 #include "tile_sets.h"
 
@@ -1319,7 +1322,43 @@ static void zx_module_init(void) {
       "number; readonly TOP_RIGHT: number; readonly MIDDLE_LEFT: number; readonly "
       "MIDDLE_CENTER: number; readonly MIDDLE_RIGHT: number; readonly BOTTOM_LEFT: "
       "number; readonly BOTTOM_CENTER: number; readonly BOTTOM_RIGHT: number; }\n"
-      "export interface Decal { readonly SIZE: number; readonly X1: number; "
+      "export interface DecalRotation "
+      "{x:number;y:number;z:number;w:number;idt():DecalRotation; }\n"
+      "export interface Decal { value:number; transformationOffset:MapPoint|null; "
+      "getX():number;getY():number;getZ():number;getWidth():number;getHeight():number;"
+      "getScaleX():number;getScaleY():number;"
+      "setX(x:number):void;setY(y:number):void;setZ(z:number):void;setWidth(w:number):"
+      "void;setHeight(h:number):void;"
+      "setDimensions(w:number,h:number):void; "
+      "setScaleX(x:number):void;setScaleY(y:number):void;setScale(x:number,y?:number):"
+      "void;"
+      "getPosition():Vector3; setPosition(position:Vector3):void; "
+      "setPosition(x:number,y:number,z:number):void;"
+      "translate(offset:Vector3):void;translate(x:number,y:number,z:number):void;"
+      "translateX(x:number):void;translateY(y:number):void;translateZ(z:number):void;"
+      "getRotation():DecalRotation;setRotation(q:DecalRotation):void;setRotation(yaw:"
+      "number,pitch:number,roll:number):void;setRotation(dir:Vector3,up:Vector3):void;"
+      "lookAt(position:Vector3,up:Vector3):void;setRotationX(angle:number):void;"
+      "setRotationY(angle:number):void;setRotationZ(angle:number):void;"
+      "rotateX(angle:number):void; "
+      "rotateY(angle:number):void;rotateZ(angle:number):void;"
+      "getColor():SpriteColor;setColor(tint:SpriteColor):void;setColor(r:number,g:"
+      "number,b:number,a:number):void;setPackedColor(color:number):void;"
+      "getVertices():number[];getTextureRegion():TextureRegion|null;setTextureRegion("
+      "region:TextureRegion):void;getMaterial():DecalMaterial;"
+      "setMaterial(material:DecalMaterial):void;setBlending(src:number,dst:number):"
+      "void;}\n"
+      "export interface DecalMaterial { "
+      "set():void;isOpaque():boolean;getSrcBlendFactor():number;getDstBlendFactor():"
+      "number;equals(other:unknown):boolean;hashCode():number;}\n"
+      "export interface DecalConstructor { "
+      "new(material?:DecalMaterial):Decal;newDecal(region:TextureRegion,transparent?:"
+      "boolean):Decal;"
+      "newDecal(width:number,height:number,region:TextureRegion,transparent?:boolean):"
+      "Decal;"
+      "newDecal(width:number,height:number,region:TextureRegion,src:number,dst:number,"
+      "material?:DecalMaterial):Decal;"
+      "readonly SIZE: number; readonly X1: number; "
       "readonly Y1: number; readonly Z1: number; readonly C1: number; readonly U1: "
       "number; readonly V1: number; readonly X2: number; readonly Y2: number; "
       "readonly Z2: number; readonly C2: number; readonly U2: number; readonly V2: "
@@ -1327,7 +1366,8 @@ static void zx_module_init(void) {
       "readonly C3: number; readonly U3: number; readonly V3: number; readonly X4: "
       "number; readonly Y4: number; readonly Z4: number; readonly C4: number; "
       "readonly U4: number; readonly V4: number; }\n"
-      "export interface DecalMaterial { readonly NO_BLEND: number; }\n"
+      "export interface DecalMaterialConstructor {new():DecalMaterial; readonly "
+      "NO_BLEND: number; }\n"
       "export interface G3dModelLoader { readonly VERSION_HI: number; readonly "
       "VERSION_LO: number; }\n"
       "export interface ParticleChannels { readonly CurrentLifeOffset: number; "
@@ -1829,8 +1869,8 @@ static void zx_module_init(void) {
       "export declare const Batch: Batch;\n"
       "export declare const Gdx2DPixmap: Gdx2DPixmap;\n"
       "export declare const NinePatch: NinePatch;\n"
-      "export declare const Decal: Decal;\n"
-      "export declare const DecalMaterial: DecalMaterial;\n"
+      "export declare const Decal: DecalConstructor;\n"
+      "export declare const DecalMaterial: DecalMaterialConstructor;\n"
       "export declare const G3dModelLoader: G3dModelLoader;\n"
       "export declare const ParticleChannels: ParticleChannels;\n"
       "export declare const DefaultTextureBinder: DefaultTextureBinder;\n"

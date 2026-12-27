@@ -1630,11 +1630,32 @@ export interface G3dModelLoader {
   readonly VERSION_LO: number;
 }
 
-export interface DecalMaterial {
+export interface DecalMaterialConstructor {
+  new (): DecalMaterial;
   readonly NO_BLEND: number;
 }
 
-export interface Decal {
+export interface DecalMaterial {
+  set: () => void;
+  isOpaque: () => boolean;
+  getSrcBlendFactor: () => number;
+  getDstBlendFactor: () => number;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+}
+
+export interface DecalConstructor {
+  new (arg0?: DecalMaterial): Decal;
+  newDecal: ((arg0: TextureRegion, arg1?: boolean) => Decal) &
+    ((arg0: number, arg1: number, arg2: TextureRegion, arg3?: boolean) => Decal) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: TextureRegion,
+      arg3: number,
+      arg4: number,
+      arg5?: DecalMaterial
+    ) => Decal);
   readonly SIZE: number;
   readonly X1: number;
   readonly Y1: number;
@@ -1660,6 +1681,64 @@ export interface Decal {
   readonly C4: number;
   readonly U4: number;
   readonly V4: number;
+}
+
+export interface Decal {
+  value: number;
+  transformationOffset: MapPoint | null;
+  getX: () => number;
+  getY: () => number;
+  getZ: () => number;
+  getWidth: () => number;
+  getHeight: () => number;
+  getScaleX: () => number;
+  getScaleY: () => number;
+  setX: (arg0: number) => void;
+  setY: (arg0: number) => void;
+  setZ: (arg0: number) => void;
+  setWidth: (arg0: number) => void;
+  setHeight: (arg0: number) => void;
+  setDimensions: (arg0: number, arg1: number) => void;
+  setScaleX: (arg0: number) => void;
+  setScaleY: (arg0: number) => void;
+  setScale: (arg0: number, arg1?: number) => void;
+  getPosition: () => Vector3;
+  setPosition: ((arg0: Vector3) => void) &
+    ((arg0: number, arg1: number, arg2: number) => void);
+  translate: ((arg0: Vector3) => void) &
+    ((arg0: number, arg1: number, arg2: number) => void);
+  translateX: (arg0: number) => void;
+  translateY: (arg0: number) => void;
+  translateZ: (arg0: number) => void;
+  getRotation: () => DecalRotation;
+  setRotation: ((arg0: DecalRotation) => void) &
+    ((arg0: number, arg1: number, arg2: number) => void) &
+    ((arg0: Vector3, arg1: Vector3) => void);
+  lookAt: (arg0: Vector3, arg1: Vector3) => void;
+  setRotationX: (arg0: number) => void;
+  setRotationY: (arg0: number) => void;
+  setRotationZ: (arg0: number) => void;
+  rotateX: (arg0: number) => void;
+  rotateY: (arg0: number) => void;
+  rotateZ: (arg0: number) => void;
+  getColor: () => SpriteColor;
+  setColor: ((arg0: SpriteColor) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  setPackedColor: (arg0: number) => void;
+  getVertices: () => number[];
+  getTextureRegion: () => TextureRegion | null;
+  setTextureRegion: (arg0: TextureRegion) => void;
+  getMaterial: () => DecalMaterial;
+  setMaterial: (arg0: DecalMaterial) => void;
+  setBlending: (arg0: number, arg1: number) => void;
+}
+
+export interface DecalRotation {
+  x: number;
+  y: number;
+  z: number;
+  w: number;
+  idt: () => DecalRotation;
 }
 
 export interface NinePatch {
@@ -2131,8 +2210,8 @@ export declare const MeshBuilder: MeshBuilder;
 export declare const DefaultTextureBinder: DefaultTextureBinder;
 export declare const ParticleChannels: ParticleChannels;
 export declare const G3dModelLoader: G3dModelLoader;
-export declare const DecalMaterial: DecalMaterial;
-export declare const Decal: Decal;
+export declare const DecalMaterial: DecalMaterialConstructor;
+export declare const Decal: DecalConstructor;
 export declare const NinePatch: NinePatch;
 export declare const Gdx2DPixmap: Gdx2DPixmap;
 export declare const Batch: Batch;

@@ -445,6 +445,15 @@ to a `FloatArray`. Circular queries also append the squared distance.
 `nearest` clears its output and returns whether it found a point. `reset`
 returns the children to the shared pool and preserves the root bounds.
 
+### 3D decals
+
+`Decal` in `contracts.c` stores a live 24-float quad. Position, size, scale,
+rotation, facing and the transformation offset affect its four corners.
+Changing tint or the texture region updates the packed colors or UVs without
+rebuilding cached positions. `DecalMaterial` tracks texture identity and blend
+factors. The CPU tests cover untextured regions and leave actual texture
+binding, blending on a device and batch rendering unverified.
+
 ### Sprites
 
 `Sprite` in `contracts.c` builds an untextured quad and supports copying,
