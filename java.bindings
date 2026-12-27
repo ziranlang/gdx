@@ -1,5 +1,6 @@
 com.badlogic.gdx.math.Vector2 gdx.c
 com.badlogic.gdx.math.Vector3 vector3.c
+com.badlogic.gdx.math.Vector4 vector3.c
 com.badlogic.gdx.math.Plane vector3.c
 com.badlogic.gdx.math.collision.Sphere vector3.c
 com.badlogic.gdx.math.collision.Segment vector3.c

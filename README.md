@@ -20,13 +20,13 @@ only in the reference process. The module neither loads Java bytecode nor
 starts a JVM. The pinned upstream version is a measurement target, and the
 bindings cover a subset of it.
 
-`Vector2` and `Vector3` expose shared axis, `Zero` and `One` objects. Call
+`Vector2`, `Vector3` and `Vector4` expose shared axis, `Zero` and `One` objects. Call
 `cpy()` before changing a shared vector. Static `len`, `len2`, `dot`, `dst`
 and `dst2` accept individual coordinates. `Vector2` also provides static
 `angleDeg` and `angleRad`. Components round to Java float precision on assignment.
 `idt` compares numeric values while `equals` and `hashCode` use Java float bits.
 
-`vector3.c` also exports `Plane`, `Sphere`, `Segment`, `Ray` and `BoundingBox`. Constructors
+`vector3.c` also exports `Vector4`, `Plane`, `Sphere`, `Segment`, `Ray` and `BoundingBox`. Constructors
 copy input vectors. Ray directions are normalized on construction and `set()`.
 After editing `box.min` or `box.max` directly, call `box.update()` to refresh the
 cached center and dimensions. Tangent spheres do not overlap. Boxes can intersect
@@ -38,11 +38,15 @@ Rectangle merging and fitting mutate the receiver; `getPosition`, `getSize`
 and `getCenter` write into the supplied vector. The adapter preserves libGDX's
 float boundary and defaults while calling the shared vector core for arithmetic.
 
-`Vector2` and `Vector3` parse parenthesized, comma-separated coordinates with
+`Vector2`, `Vector3` and `Vector4` parse parenthesized, comma-separated coordinates with
 `fromString`. Parsing validates every coordinate before changing the receiver.
 `Vector3.rotate` accepts an axis and an angle in degrees or an angle followed
 by the three axis components. `rotateRad` and `setFromSpherical` take radians.
 `Vector3.slerp` uses linear interpolation for nearly parallel or opposite inputs.
+
+`Vector4` accepts four scalars, a float array, a copy, a `Vector2` with two
+more coordinates or a `Vector3` with a fourth coordinate. `isOnLine` compares
+the ratios for the nonzero coordinates, using the supplied tolerance.
 
 `Matrix3` in `math.c` stores its nine values in column-major order. `getValues()`
 returns the live `val` array. `trn` adds a translation directly and `translate`

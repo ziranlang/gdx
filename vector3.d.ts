@@ -175,6 +175,67 @@ export interface PlaneSideValue {
   toString: () => string;
 }
 
+export interface Vector4 {
+  x: number;
+  y: number;
+  z: number;
+  w: number;
+  toString: () => string;
+  fromString: (arg0: string) => Vector4;
+  cpy: () => Vector4;
+  setZero: () => Vector4;
+  idt: (arg0: Vector4) => boolean;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  set: ((arg0: Vector4 | number[]) => Vector4) &
+    ((arg0: { x: number; y: number }, arg1: number, arg2: number) => Vector4) &
+    ((arg0: Vector3, arg1: number) => Vector4) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Vector4);
+  add: ((arg0: Vector4 | number) => Vector4) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Vector4);
+  sub: ((arg0: Vector4 | number) => Vector4) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Vector4);
+  scl: ((arg0: Vector4 | number) => Vector4) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Vector4);
+  mulAdd: (arg0: Vector4, arg1: Vector4 | number) => Vector4;
+  lerp: (arg0: Vector4, arg1: number) => Vector4;
+  interpolate: (
+    arg0: Vector4,
+    arg1: number,
+    arg2: { apply: (arg0: number) => number }
+  ) => Vector4;
+  len: () => number;
+  len2: () => number;
+  nor: () => Vector4;
+  clamp: (arg0: number, arg1: number) => Vector4;
+  limit: (arg0: number) => Vector4;
+  limit2: (arg0: number) => Vector4;
+  setLength: (arg0: number) => Vector4;
+  setLength2: (arg0: number) => Vector4;
+  isUnit: (arg0?: number) => boolean;
+  isZero: (arg0?: number) => boolean;
+  hasSameDirection: (arg0: Vector4) => boolean;
+  hasOppositeDirection: (arg0: Vector4) => boolean;
+  epsilonEquals: ((arg0: Vector4 | null, arg1?: number) => boolean) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4?: number
+    ) => boolean);
+  dst: ((arg0: Vector4) => number) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => number);
+  dst2: ((arg0: Vector4) => number) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => number);
+  dot: ((arg0: Vector4) => number) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => number);
+  isOnLine: (arg0: Vector4, arg1?: number) => boolean;
+  isCollinear: (arg0: Vector4, arg1?: number) => boolean;
+  isCollinearOpposite: (arg0: Vector4, arg1?: number) => boolean;
+  isPerpendicular: (arg0: Vector4, arg1?: number) => boolean;
+}
+
 export declare const BoundingBox: {
   new (): BoundingBox;
   new (arg0: BoundingBox): BoundingBox;
@@ -197,6 +258,51 @@ export declare const Plane: {
   new (): Plane;
   new (arg0: Vector3, arg1: Vector3 | number): Plane;
   new (arg0: Vector3, arg1: Vector3, arg2: Vector3): Plane;
+};
+export declare const Vector4: {
+  new (): Vector4;
+  new (arg0: Vector4 | number[]): Vector4;
+  new (arg0: { x: number; y: number }, arg1: number, arg2: number): Vector4;
+  new (arg0: Vector3, arg1: number): Vector4;
+  new (arg0: number, arg1: number, arg2: number, arg3: number): Vector4;
+  readonly X: Vector4;
+  readonly Y: Vector4;
+  readonly Z: Vector4;
+  readonly W: Vector4;
+  readonly Zero: Vector4;
+  readonly One: Vector4;
+  len: (arg0: number, arg1: number, arg2: number, arg3: number) => number;
+  len2: (arg0: number, arg1: number, arg2: number, arg3: number) => number;
+  dot: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number,
+    arg7: number
+  ) => number;
+  dst: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number,
+    arg7: number
+  ) => number;
+  dst2: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number,
+    arg7: number
+  ) => number;
 };
 export declare const Vector3: {
   new (

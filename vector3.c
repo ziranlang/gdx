@@ -295,12 +295,69 @@ static zx_value new_vector3(zx_value context, zx_value args) {
   return v3_new_value(v3_args(args));
 }
 
+#include "vector4.h"
 #include "collision.h"
 #include "bounding_box.h"
 #include "plane.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface Vector4 { x: number; y: number; z: number; w: number; "
+      "toString(): string; fromString(text: string): Vector4; cpy(): Vector4; "
+      "setZero(): Vector4; "
+      "idt(other: Vector4): boolean; equals(other: unknown): boolean; hashCode(): "
+      "number; "
+      "set(value: Vector4 | number[]): Vector4; "
+      "set(value: {x:number; y:number}, z: number, w: number): Vector4; "
+      "set(value: Vector3, w: number): Vector4; "
+      "set(x: number, y: number, z: number, w: number): Vector4; "
+      "add(v: Vector4 | number): Vector4; add(x: number, y: number, z: number, w: "
+      "number): Vector4; "
+      "sub(v: Vector4 | number): Vector4; sub(x: number, y: number, z: number, w: "
+      "number): Vector4; "
+      "scl(v: Vector4 | number): Vector4; scl(x: number, y: number, z: number, w: "
+      "number): Vector4; "
+      "mulAdd(v: Vector4, scale: Vector4 | number): Vector4; lerp(target: Vector4, "
+      "alpha: number): Vector4; "
+      "interpolate(target: Vector4, alpha: number, interpolator: "
+      "{apply(alpha:number):number}): Vector4; "
+      "len(): number; len2(): number; nor(): Vector4; clamp(min: number, max: number): "
+      "Vector4; "
+      "limit(value: number): Vector4; limit2(value: number): Vector4; setLength(value: "
+      "number): Vector4; setLength2(value: number): Vector4; "
+      "isUnit(margin?: number): boolean; isZero(margin?: number): boolean; "
+      "hasSameDirection(other: Vector4): boolean; hasOppositeDirection(other: "
+      "Vector4): boolean; "
+      "epsilonEquals(other: Vector4 | null, epsilon?: number): boolean; "
+      "epsilonEquals(x: number, y: number, z: number, w: number, epsilon?: number): "
+      "boolean; "
+      "dst(v: Vector4): number; dst(x: number, y: number, z: number, w: number): "
+      "number; "
+      "dst2(v: Vector4): number; dst2(x: number, y: number, z: number, w: number): "
+      "number; "
+      "dot(v: Vector4): number; dot(x: number, y: number, z: number, w: number): "
+      "number; "
+      "isOnLine(other: Vector4, epsilon?: number): boolean; "
+      "isCollinear(other: Vector4, epsilon?: number): boolean; "
+      "isCollinearOpposite(other: Vector4, epsilon?: number): boolean; "
+      "isPerpendicular(other: Vector4, epsilon?: number): boolean; "
+      "}\n"
+      "export declare const Vector4: { new (): Vector4; "
+      "new (value: Vector4 | number[]): Vector4; "
+      "new (value: {x:number; y:number}, z: number, w: number): Vector4; "
+      "new (value: Vector3, w: number): Vector4; "
+      "new (x: number, y: number, z: number, w: number): Vector4; "
+      "readonly X: Vector4; readonly Y: Vector4; readonly Z: Vector4; readonly W: "
+      "Vector4; readonly Zero: Vector4; readonly One: Vector4; "
+      "len(x: number, y: number, z: number, w: number): number; len2(x: number, y: "
+      "number, z: number, w: number): number; "
+      "dot(x1: number, y1: number, z1: number, w1: number, x2: number, y2: number, z2: "
+      "number, w2: number): number; "
+      "dst(x1: number, y1: number, z1: number, w1: number, x2: number, y2: number, z2: "
+      "number, w2: number): number; "
+      "dst2(x1: number, y1: number, z1: number, w1: number, x2: number, y2: number, "
+      "z2: number, w2: number): number; "
+      "};\n",
       "export interface PlaneSideValue { name(): string; ordinal(): number; "
       "equals(other: unknown): boolean; toString(): string; }\n"
       "export interface Plane { toString(): string; readonly normal: Vector3; d: "
@@ -410,6 +467,7 @@ static void zx_module_init(void) {
   u_set(constructor, "Zero", v3_new_value(zx_vec3(0, 0, 0)));
   u_set(constructor, "One", v3_new_value(zx_vec3(1, 1, 1)));
   zxv_export("Vector3", constructor);
+  zxv_export("Vector4", v4_constructor());
   zxv_export("Plane", zxv_bind(plane_new, zxv_undefined()));
   zxv_export("Sphere", zxv_bind(collision_new, zxv_number(GDX_SPHERE)));
   zxv_export("Segment", zxv_bind(collision_new, zxv_number(GDX_SEGMENT)));

@@ -22,7 +22,7 @@ static zx_value vector_compare(zx_value binding, zx_value args) {
   if (op == VECTOR_IDT && u_is_null(other)) {
     zxv_throw(zxv_record("name", zxv_string("NullPointerException")));
   }
-  const char *fields[] = {"x", "y", "z"};
+  const char *fields[] = {"x", "y", "z", "w"};
   uint32_t hash = 1;
   for (int i = 0; i < dim; i++) {
     float a = u_num(self, fields[i]);
@@ -40,7 +40,7 @@ static zx_value vector_compare(zx_value binding, zx_value args) {
 
 static zx_value vector_fields(int dim) {
   zx_value self = zxv_object(), storage = zxv_object();
-  const char *fields[] = {"x", "y", "z"};
+  const char *fields[] = {"x", "y", "z", "w"};
   u_number(self, "__gdxVectorDimension", dim);
   for (int i = 0; i < dim; i++) {
     gdx_number_field(self, storage, fields[i], 0, zxv_number(0));
