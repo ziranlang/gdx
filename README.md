@@ -308,6 +308,11 @@ channels. Light lists copy the array and share the lights. Texture copies own
 their sampler settings and share the texture. Descriptor hashes and ordering
 for bound textures require a GL target and object handle.
 
+`Attributes` stores one entry per registered type, supports mask queries and
+iterates in type order. `Material.copy()` copies its attributes and keeps the
+material ID. `Environment` groups lights by kind and removes a group when its
+last light is removed.
+
 `NativeInputConfiguration` stores the keyboard type, text wrapper, input
 validator, completion options and close callback. Its fluent setters retain
 the supplied objects. `validate()` checks the combination before use. Opening

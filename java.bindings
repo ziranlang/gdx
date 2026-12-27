@@ -315,3 +315,7 @@ com.badlogic.gdx.graphics.g3d.attributes.PointLightsAttribute records.c
 com.badlogic.gdx.graphics.g3d.attributes.SpotLightsAttribute records.c
 com.badlogic.gdx.graphics.g3d.attributes.TextureAttribute records.c
 com.badlogic.gdx.graphics.g3d.attributes.CubemapAttribute records.c
+com.badlogic.gdx.graphics.g3d.Attributes records.c
+com.badlogic.gdx.graphics.g3d.Material records.c
+com.badlogic.gdx.graphics.g3d.Environment records.c
+com.badlogic.gdx.graphics.g3d.environment.BaseLight records.c

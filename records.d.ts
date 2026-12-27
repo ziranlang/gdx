@@ -1056,6 +1056,108 @@ export interface JsonIterator {
   iterator: () => JsonIterator;
 }
 
+export interface Environment {
+  getMask: () => number;
+  get: ((arg0: number) => Attribute | null) &
+    ((arg0: GdxArray<Attribute>, arg1: number) => GdxArray<Attribute>) &
+    ((arg0: unknown, arg1: number) => Attribute | null);
+  has: (arg0: number) => boolean;
+  clear: () => void;
+  size: () => number;
+  sort: () => void;
+  set: ((
+    arg0: Attribute,
+    arg1?: Attribute,
+    arg2?: Attribute,
+    arg3?: Attribute
+  ) => void) &
+    ((arg0: Attribute[] | GdxArray<Attribute> | Attributes) => void);
+  same: (arg0: Attributes | null, arg1?: boolean) => boolean;
+  compare: (arg0: Attribute, arg1: Attribute) => number;
+  iterator: () => AttributeIterator;
+  attributesHash: () => number;
+  hashCode: () => number;
+  equals: (arg0: unknown) => boolean;
+  compareTo: (arg0: Attributes) => number;
+  shadowMap: unknown;
+  add: (arg0: BaseLight | BaseLight[] | GdxArray<BaseLight>) => Environment;
+  remove: ((arg0: number) => void) &
+    ((arg0: BaseLight | BaseLight[] | GdxArray<BaseLight>) => Environment);
+}
+
+export interface AttributeIterator {
+  hasNext: () => boolean;
+  next: () => Attribute;
+  remove: () => void;
+}
+
+export interface BaseLight {
+  readonly color: Color;
+}
+
+export interface Attributes {
+  getMask: () => number;
+  get: ((arg0: number) => Attribute | null) &
+    ((arg0: GdxArray<Attribute>, arg1: number) => GdxArray<Attribute>) &
+    ((arg0: unknown, arg1: number) => Attribute | null);
+  has: (arg0: number) => boolean;
+  clear: () => void;
+  size: () => number;
+  sort: () => void;
+  remove: (arg0: number) => void;
+  set: ((
+    arg0: Attribute,
+    arg1?: Attribute,
+    arg2?: Attribute,
+    arg3?: Attribute
+  ) => void) &
+    ((arg0: Attribute[] | GdxArray<Attribute> | Attributes) => void);
+  same: (arg0: Attributes | null, arg1?: boolean) => boolean;
+  compare: (arg0: Attribute, arg1: Attribute) => number;
+  iterator: () => AttributeIterator;
+  attributesHash: () => number;
+  hashCode: () => number;
+  equals: (arg0: unknown) => boolean;
+  compareTo: (arg0: Attributes) => number;
+}
+
+export interface Attribute {
+  readonly type: number;
+  copy: () => Attribute;
+  hashCode: () => number;
+  compareTo: (arg0: Attribute) => number;
+  toString: () => string;
+  equals: (arg0: unknown) => boolean;
+}
+
+export interface Material {
+  getMask: () => number;
+  get: ((arg0: number) => Attribute | null) &
+    ((arg0: GdxArray<Attribute>, arg1: number) => GdxArray<Attribute>) &
+    ((arg0: unknown, arg1: number) => Attribute | null);
+  has: (arg0: number) => boolean;
+  clear: () => void;
+  size: () => number;
+  sort: () => void;
+  remove: (arg0: number) => void;
+  set: ((
+    arg0: Attribute,
+    arg1?: Attribute,
+    arg2?: Attribute,
+    arg3?: Attribute
+  ) => void) &
+    ((arg0: Attribute[] | GdxArray<Attribute> | Attributes) => void);
+  same: (arg0: Attributes | null, arg1?: boolean) => boolean;
+  compare: (arg0: Attribute, arg1: Attribute) => number;
+  iterator: () => AttributeIterator;
+  attributesHash: () => number;
+  hashCode: () => number;
+  equals: (arg0: unknown) => boolean;
+  compareTo: (arg0: Attributes) => number;
+  id: string;
+  copy: () => Material;
+}
+
 export interface CubemapAttribute {
   readonly type: number;
   hashCode: () => number;
@@ -1092,15 +1194,6 @@ export interface MaterialTexture {
 
 export interface TextureSetting {
   getGLEnum: () => number;
-}
-
-export interface Attribute {
-  readonly type: number;
-  copy: () => Attribute;
-  hashCode: () => number;
-  compareTo: (arg0: Attribute) => number;
-  toString: () => string;
-  equals: (arg0: unknown) => boolean;
 }
 
 export interface TextureAttribute {
@@ -1504,6 +1597,22 @@ export declare const JsonValue: {
   new (arg0: JsonValue | AssetEnum | string | null | boolean | number): JsonValue;
   new (arg0: number, arg1: string | null): JsonValue;
 };
+export declare const Environment: { new (): Environment };
+export declare const Material: {
+  new (): Material;
+  new (arg0: string): Material;
+  new (arg0: Attribute[] | GdxArray<Attribute> | Material): Material;
+  new (arg0: string, arg1: Attribute[] | GdxArray<Attribute> | Material): Material;
+  new (arg0: Attribute, arg1?: Attribute, arg2?: Attribute, arg3?: Attribute): Material;
+  new (
+    arg0: string,
+    arg1: Attribute,
+    arg2?: Attribute,
+    arg3?: Attribute,
+    arg4?: Attribute
+  ): Material;
+};
+export declare const Attributes: { new (): Attributes };
 export declare const CubemapAttribute: {
   new (arg0: CubemapAttribute): CubemapAttribute;
   new (

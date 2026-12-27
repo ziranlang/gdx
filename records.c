@@ -30,6 +30,7 @@ static void record_null(void) {
 #include "json_tree.h"
 #include "input_config.h"
 #include "material_attribute.h"
+#include "attribute_set.h"
 #include "xml_element.h"
 
 static zx_value constants_ModelTexture(void) {
@@ -648,6 +649,31 @@ static zx_value drawable_constructor(zx_value binding, zx_value args) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "interface AttributeIterator { hasNext():boolean; next():Attribute; "
+      "remove():void; } export interface Attributes { getMask():number; "
+      "get(type:number): Attribute|null; "
+      "get(out:GdxArray<Attribute>,type:number):GdxArray<Attribute>; "
+      "get(cls:unknown,type:number):Attribute|null; has(type:number):boolean; "
+      "clear():void; size():number; sort():void; remove(type:number):void; "
+      "set(a:Attribute,b?:Attribute,c?:Attribute,d?:Attribute):void; "
+      "set(values:Attribute[]|GdxArray<Attribute>|Attributes):void; "
+      "same(other:Attributes|null,compareValues?:boolean):boolean; "
+      "compare(a:Attribute,b:Attribute):number; iterator():AttributeIterator; "
+      "attributesHash():number; hashCode():number; equals(other:unknown):boolean; "
+      "compareTo(other:Attributes):number; } export declare const Attributes:{ "
+      "new():Attributes; }; export interface Material extends Attributes { "
+      "id:string; copy():Material; } export declare const Material:{ "
+      "new():Material; new(id:string):Material; "
+      "new(values:Attribute[]|GdxArray<Attribute>|Material):Material; "
+      "new(id:string,values:Attribute[]|GdxArray<Attribute>|Material):Material; "
+      "new(a:Attribute,b?:Attribute,c?:Attribute,d?:Attribute):Material; "
+      "new(id:string,a:Attribute,b?:Attribute,c?:Attribute,d?:Attribute):Material; "
+      "}; export interface BaseLight { readonly color:Color; } export interface "
+      "Environment extends Attributes { shadowMap:unknown; "
+      "add(lights:BaseLight|BaseLight[]|GdxArray<BaseLight>):Environment; "
+      "remove(type:number):void; "
+      "remove(lights:BaseLight|BaseLight[]|GdxArray<BaseLight>):Environment; } "
+      "export declare const Environment:{new():Environment;}; "
       "interface MaterialTexture { getWidth():number; getHeight():number; } "
       "interface LightVector { x:number; y:number; z:number; } "
       "interface DirectionalSource { readonly color:Color; readonly "
@@ -1337,6 +1363,9 @@ static void zx_module_init(void) {
   zxv_export("SpotLightsAttribute", material_class(registry, MA_SPOT));
   zxv_export("TextureAttribute", material_class(registry, MA_TEXTURE));
   zxv_export("CubemapAttribute", material_class(registry, MA_CUBEMAP));
+  zxv_export("Attributes", u_bind(attributes_new, registry, AS_BASE, 0));
+  zxv_export("Material", u_bind(attributes_new, registry, AS_MATERIAL, 0));
+  zxv_export("Environment", u_bind(attributes_new, registry, AS_ENVIRONMENT, 0));
   zxv_export("JsonValue", zxv_bind(json_new, zxv_null()));
   zxv_export("Element", zxv_bind(xml_new, zxv_null()));
   zxv_export("NativeInputConfiguration", zxv_bind(input_config_new, zxv_null()));

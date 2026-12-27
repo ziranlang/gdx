@@ -387,6 +387,9 @@ static zx_value material_class(zx_value registry, int kind) {
   zx_value cls = zxv_record("registry", registry, "kind", zxv_number(kind), "first",
                             zxv_number(0));
   zx_value ctor = zxv_bind(material_new, cls);
+  if (kind >= MA_DIRECTIONAL && kind <= MA_SPOT) {
+    u_set(registry, material_aliases[material_offsets[kind]].alias, cls);
+  }
   for (int i = material_offsets[kind]; i < material_offsets[kind + 1]; i++) {
     const MaterialAlias *a = &material_aliases[i];
     int index = i - material_offsets[kind];
