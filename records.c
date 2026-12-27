@@ -28,6 +28,7 @@ static void record_null(void) {
 #include "records_assets.h"
 #include "particle_emitter.h"
 #include "json_tree.h"
+#include "vertex_layout.h"
 #include "json_output.h"
 #include "base64_coder.h"
 #include "input_processors.h"
@@ -656,6 +657,18 @@ static zx_value drawable_constructor(zx_value binding, zx_value args) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface VertexLayoutIterator { hasNext(): boolean; next(): "
+      "VertexAttribute; remove(): void; } export interface VertexAttributes { "
+      "readonly vertexSize: number; size(): number; get(index: number): "
+      "VertexAttribute; findByUsage(usage: number): VertexAttribute | null; "
+      "getOffset(usage: number, missing?: number): number; getMask(): number; "
+      "getMaskWithSizePacked(): number; getBoneWeights(): number; "
+      "getTextureCoordinates(): number; hashCode(): number; toString(): "
+      "string; equals(other: unknown): boolean; compareTo(other: "
+      "VertexAttributes): number; iterator(): VertexLayoutIterator; } export "
+      "declare const VertexAttributes: { new (...attributes: "
+      "VertexAttribute[]): VertexAttributes; new (attributes: "
+      "VertexAttribute[]): VertexAttributes; }; "
       "interface JsonSink "
       "{write(data:string|number|number[],offset?:number,count?:number):void;close():"
       "void;flush():void;} "
@@ -1612,6 +1625,7 @@ static void zx_module_init(void) {
   zxv_export("CharMap", zxv_bind(coder_map, zxv_null()));
   zxv_export("JsonWriter", zxv_bind(json_output_new, zxv_boolean(1)));
   zxv_export("JsonString", zxv_bind(json_output_new, zxv_boolean(0)));
+  zxv_export("VertexAttributes", zxv_bind(vertex_layout_new, zxv_null()));
   zxv_export("TextureParameter",
              zxv_bind(asset_constructor, zxv_number(ASSET_TEXTURE)));
   zxv_export("CubemapParameter",

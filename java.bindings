@@ -361,3 +361,5 @@ com.badlogic.gdx.scenes.scene2d.utils.Selection scene.c
 com.badlogic.gdx.graphics.g2d.Sprite contracts.c
 com.badlogic.gdx.utils.BinaryHeap arrays.c
 com.badlogic.gdx.utils.BinaryHeap.Node arrays.c
+com.badlogic.gdx.graphics.VertexAttributes records.c
+com.badlogic.gdx.math.Intersector geometry.c

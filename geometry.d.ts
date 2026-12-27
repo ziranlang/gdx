@@ -29,6 +29,12 @@ export interface GridPoint2 {
 }
 
 export interface Vector2 {
+  setToRandomDirection: () => Vector2;
+  toString: () => string;
+  fromString: (arg0: string) => Vector2;
+  idt: (arg0: Vector2 | null) => boolean;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
   x: number;
   y: number;
   set: (arg0: Vector2 | number, arg1?: number) => Vector2;
@@ -46,6 +52,11 @@ export interface Vector2 {
   isZero: (arg0?: number) => boolean;
   setZero: () => Vector2;
   lerp: (arg0: Vector2, arg1: number) => Vector2;
+  interpolate: (
+    arg0: Vector2,
+    arg1: number,
+    arg2: { apply: (arg0: number) => number }
+  ) => Vector2;
   rotateRad: (arg0: number) => Vector2;
   rotateDeg: (arg0: number) => Vector2;
   mulAdd: (arg0: Vector2, arg1: number | Vector2) => Vector2;
@@ -77,6 +88,7 @@ export interface Vector2 {
   isPerpendicular: (arg0: Vector2, arg1?: number) => boolean;
   hasSameDirection: (arg0: Vector2) => boolean;
   hasOppositeDirection: (arg0: Vector2) => boolean;
+  mul: (arg0: { val: number[] }) => Vector2;
 }
 
 export interface Circle {
@@ -165,6 +177,59 @@ export type Bezier<T> = Path<T> & {
     ((arg0: T[]) => any) &
     ((arg0: T[] | CurvePoints<T>, arg1: number, arg2: number) => any);
 };
+
+export interface IntersectionPoints {
+  size: number;
+  get: (arg0: number) => Vector2;
+  peek: () => Vector2;
+}
+
+export interface IntersectionPolygon {
+  getTransformedVertices: () => number[];
+}
+
+export interface Rectangle {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  toString: () => string;
+  fromString: (arg0: string) => Rectangle;
+  set: (
+    arg0: Rectangle | number,
+    arg1?: number,
+    arg2?: number,
+    arg3?: number
+  ) => Rectangle;
+  setPosition: (arg0: Vector2 | number, arg1?: number) => Rectangle;
+  setSize: (arg0: number, arg1?: number) => Rectangle;
+  setCenter: (arg0: Vector2 | number, arg1?: number) => Rectangle;
+  getCenter: (arg0: Vector2) => Vector2;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  contains: (
+    arg0: Vector2 | Rectangle | { x: number; y: number; radius: number } | number,
+    arg1?: number
+  ) => boolean;
+  overlaps: (arg0: Rectangle) => boolean;
+  area: () => number;
+  perimeter: () => number;
+  getPosition: (arg0: Vector2) => Vector2;
+  getSize: (arg0: Vector2) => Vector2;
+  getAspectRatio: () => number;
+  merge: (arg0: Rectangle | Vector2 | Vector2[] | number, arg1?: number) => Rectangle;
+  fitInside: (arg0: Rectangle) => Rectangle;
+  fitOutside: (arg0: Rectangle) => Rectangle;
+  getX: () => number;
+  getY: () => number;
+  getWidth: () => number;
+  getHeight: () => number;
+  setX: (arg0: number) => Rectangle;
+  setY: (arg0: number) => Rectangle;
+  setWidth: (arg0: number) => Rectangle;
+  setHeight: (arg0: number) => Rectangle;
+}
+
 export declare const GridPoint3: {
   new (arg0?: number | GridPoint3, arg1?: number, arg2?: number): GridPoint3;
 };
@@ -267,4 +332,144 @@ export declare const Bezier: {
     arg5: T,
     arg6: T
   ) => T;
+};
+export declare const Intersector: {
+  pointLineSide: ((arg0: Vector2, arg1: Vector2, arg2: Vector2) => number) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => number);
+  isPointInTriangle: ((
+    arg0: Vector2,
+    arg1: Vector2,
+    arg2: Vector2,
+    arg3: Vector2
+  ) => boolean) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number
+    ) => boolean);
+  isPointInPolygon: ((arg0: IntersectionPoints, arg1: Vector2) => boolean) &
+    ((
+      arg0: number[],
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number
+    ) => boolean);
+  distanceLinePoint: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number
+  ) => number;
+  distanceSegmentPoint: ((arg0: Vector2, arg1: Vector2, arg2: Vector2) => number) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => number);
+  nearestSegmentPoint: ((
+    arg0: Vector2,
+    arg1: Vector2,
+    arg2: Vector2,
+    arg3: Vector2
+  ) => Vector2) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: Vector2
+    ) => Vector2);
+  intersectSegmentCircle: (
+    arg0: Vector2,
+    arg1: Vector2,
+    arg2: Vector2,
+    arg3: number
+  ) => boolean;
+  intersectLines: ((
+    arg0: Vector2,
+    arg1: Vector2,
+    arg2: Vector2,
+    arg3: Vector2,
+    arg4: Vector2 | null
+  ) => boolean) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: Vector2 | null
+    ) => boolean);
+  intersectSegments: ((
+    arg0: Vector2,
+    arg1: Vector2,
+    arg2: Vector2,
+    arg3: Vector2,
+    arg4: Vector2 | null
+  ) => boolean) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: Vector2 | null
+    ) => boolean);
+  intersectRayRay: (
+    arg0: Vector2,
+    arg1: Vector2,
+    arg2: Vector2,
+    arg3: Vector2
+  ) => number;
+  intersectSegmentRectangle: ((
+    arg0: Vector2,
+    arg1: Vector2,
+    arg2: Rectangle
+  ) => boolean) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: Rectangle
+    ) => boolean);
+  intersectLinePolygon: (
+    arg0: Vector2,
+    arg1: Vector2,
+    arg2: IntersectionPolygon
+  ) => boolean;
+  intersectSegmentPolygon: (
+    arg0: Vector2,
+    arg1: Vector2,
+    arg2: IntersectionPolygon
+  ) => boolean;
+  intersectRectangles: (arg0: Rectangle, arg1: Rectangle, arg2: Rectangle) => boolean;
+  overlaps: ((arg0: Circle, arg1: Circle | Rectangle) => boolean) &
+    ((arg0: Rectangle, arg1: Rectangle) => boolean);
 };

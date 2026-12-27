@@ -884,6 +884,29 @@ export interface CubemapParameter {
   loadedCallback: unknown;
 }
 
+export interface VertexAttributes {
+  readonly vertexSize: number;
+  size: () => number;
+  get: (arg0: number) => VertexAttribute;
+  findByUsage: (arg0: number) => VertexAttribute | null;
+  getOffset: (arg0: number, arg1?: number) => number;
+  getMask: () => number;
+  getMaskWithSizePacked: () => number;
+  getBoneWeights: () => number;
+  getTextureCoordinates: () => number;
+  hashCode: () => number;
+  toString: () => string;
+  equals: (arg0: unknown) => boolean;
+  compareTo: (arg0: VertexAttributes) => number;
+  iterator: () => VertexLayoutIterator;
+}
+
+export interface VertexLayoutIterator {
+  hasNext: () => boolean;
+  next: () => VertexAttribute;
+  remove: () => void;
+}
+
 export interface JsonString {
   object: (arg0?: string) => any;
   array: (arg0?: string) => any;
@@ -1990,6 +2013,10 @@ export declare const TextureAtlasParameter: {
 export declare const BitmapFontParameter: { new (): BitmapFontParameter };
 export declare const CubemapParameter: { new (): CubemapParameter };
 export declare const TextureParameter: { new (): TextureParameter };
+export declare const VertexAttributes: {
+  new (...arg0: VertexAttribute[]): VertexAttributes;
+  new (arg0: VertexAttribute[]): VertexAttributes;
+};
 export declare const JsonString: { new (arg0?: number): JsonString };
 export declare const JsonWriter: { new (arg0: JsonSink): JsonWriter };
 export declare const CharMap: { new (arg0: number, arg1: number): CharMap };

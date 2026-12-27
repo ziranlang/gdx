@@ -5,7 +5,7 @@
 - Subdivide point data and search by rectangle, radius or nearest neighbor with `QuadTreeFloat`.
 - Transform sprites, update packed colors and rotate or flip texture coordinates on the live vertex array.
 - Profile GL20 through GL32 calls, draw counts, vertex totals and errors on a supplied driver.
-- Add 3D vertex interpolation, mesh parts, renderable inputs, model hierarchies, bone transforms, model instances and animation keyframes.
+- Add packed vertex layouts, 3D vertex interpolation, mesh parts, renderable inputs, model hierarchies, bone transforms, model instances and animation keyframes.
 - Support typed Vector, Layout and Drawable calls, including padding and minimum-size setters.
 - Add Scene2D actor transforms, group ordering, hit testing, event propagation, click and drag listeners, timed actions, sequences, action pools, cell constraints, containers, wrapping groups, stacks, progress bars, image layout, draggable split panes and ordered selections.
 - Add input multiplexing, timed event queues, HTTP request builders, Base64 coding and JSON writers.
@@ -15,7 +15,7 @@
 - Add binary heaps, object and primitive sets, ordered maps and sets, ArrayMap, long collections and Java array formatting.
 - Add Vector4 arithmetic, quaternion rotations, vector and rectangle parsing, shape and counter formatting and seeded random directions.
 - Add affine, Matrix3 and Matrix4 transforms, camera views, inverses and strided vector operations.
-- Add Bezier curves, cubic B-splines, Catmull-Rom splines, polygons, polylines, triangle geometry, orthographic and perspective cameras, frustum tests, oriented boxes, spheres, planes, segments and rays.
+- Add Bezier curves, cubic B-splines, Catmull-Rom splines, polygons, polylines, 2D intersections, triangle geometry, orthographic and perspective cameras, frustum tests, oriented boxes, spheres, planes, segments and rays.
 - Preserve full grid coordinates and match rectangle bounds, float fields, shared temporaries, equality and hashes.
 - Add Unicode traversal, code point reversal, insertion, replacement, draining and padding to `CharArray`.
 - Add pooled linked lists, sorted integer lists, range sorting and ranked array selection.

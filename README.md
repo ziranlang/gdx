@@ -172,6 +172,11 @@ to refresh the world vertices. On a polyline, call `calculateLength()` and
 `calculateScaledLength()` to invalidate the two independently cached lengths.
 `getBoundingRectangle()` returns the same mutable rectangle on successive calls.
 
+`Intersector` in `geometry.c` handles 2D point tests, projections, distances,
+line and segment crossings, and overlaps. Supply a `Vector2` for the computed
+intersection or `null` to test for a crossing alone. A miss leaves the output
+unchanged. `intersectSegmentCircle` takes the squared radius.
+
 Additional portable entries expose `Vector3` (`vector3.c`), `IntArray`,
 `LongArray`, `FloatArray`, `ByteArray` and `ShortArray` (`arrays.c`), circle/ellipse/grid
 geometry (`geometry.c`) and deterministic libGDX `MathUtils` (`math.c`).
@@ -301,6 +306,11 @@ This API operates on individual integer states and does not process streams.
 
 `records.c` supplies headless model data, glyph fields, network configuration
 records, style copying, vertex attribute metadata and loader parameters.
+`VertexAttributes` copies the list of attributes and sets each supplied
+attribute’s byte offset. `vertexSize` is the byte stride. `getOffset` returns
+the first matching offset in four-byte units. The read-only iterator reuses
+two cursors unless `Collections.allocateIterators` is enabled.
+
 Texture, model, atlas and tiled map settings can be edited before loading.
 Atlas regions look up named integer arrays by reference with `findValue`.
 `BufferFormat` describes the requested framebuffer. These records allocate no
