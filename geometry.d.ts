@@ -122,6 +122,49 @@ export interface Ellipse {
   hashCode: () => number;
 }
 
+export type BSpline<T> = SplinePath<T> & {
+  degree: number;
+  knots: CurvePoints<T>;
+  set: (arg0: T[], arg1: number, arg2: boolean) => any;
+};
+export type CurvePoints<T> = {
+  size: number;
+  items: T[];
+  get: (arg0: number) => T;
+  first: () => T;
+  peek: () => T;
+  add: (arg0: T) => void;
+  clear: () => void;
+};
+export type SplinePath<T> = Path<T> & {
+  controlPoints: T[];
+  continuous: boolean;
+  spanCount: number;
+  valueAt: ((arg0: T, arg1: number) => T) &
+    ((arg0: T, arg1: number, arg2: number) => T);
+  derivativeAt: ((arg0: T, arg1: number) => T) &
+    ((arg0: T, arg1: number, arg2: number) => T);
+  nearest: ((arg0: T) => number) & ((arg0: T, arg1: number, arg2: number) => number);
+  approximate: ((arg0: T) => number) &
+    ((arg0: T, arg1: number) => number) &
+    ((arg0: T, arg1: number, arg2: number) => number);
+};
+export type Path<T> = {
+  valueAt: (arg0: T, arg1: number) => T;
+  derivativeAt: (arg0: T, arg1: number) => T;
+  approximate: (arg0: T) => number;
+  locate: (arg0: T) => number;
+  approxLength: (arg0: number) => number;
+};
+export type CatmullRomSpline<T> = SplinePath<T> & {
+  set: (arg0: T[], arg1: boolean) => any;
+};
+export type Bezier<T> = Path<T> & {
+  points: CurvePoints<T>;
+  set: ((...arg0: T[]) => any) &
+    ((arg0: T[]) => any) &
+    ((arg0: T[] | CurvePoints<T>, arg1: number, arg2: number) => any);
+};
 export declare const GridPoint3: {
   new (arg0?: number | GridPoint3, arg1?: number, arg2?: number): GridPoint3;
 };
@@ -142,4 +185,86 @@ export declare const Circle: {
     arg1?: number | Vector2,
     arg2?: number
   ): Circle;
+};
+export declare const BSpline: {
+  new <T>(): BSpline<T>;
+  new <T>(arg0: T[], arg1: number, arg2: boolean): BSpline<T>;
+  calculate: (<T>(
+    arg0: T,
+    arg1: number,
+    arg2: T[],
+    arg3: number,
+    arg4: boolean,
+    arg5: T
+  ) => T) &
+    (<T>(
+      arg0: T,
+      arg1: number,
+      arg2: number,
+      arg3: T[],
+      arg4: number,
+      arg5: boolean,
+      arg6: T
+    ) => T);
+  derivative: (<T>(
+    arg0: T,
+    arg1: number,
+    arg2: T[],
+    arg3: number,
+    arg4: boolean,
+    arg5: T
+  ) => T) &
+    (<T>(
+      arg0: T,
+      arg1: number,
+      arg2: number,
+      arg3: T[],
+      arg4: number,
+      arg5: boolean,
+      arg6: T
+    ) => T);
+  cubic: (<T>(arg0: T, arg1: number, arg2: T[], arg3: boolean, arg4: T) => T) &
+    (<T>(arg0: T, arg1: number, arg2: number, arg3: T[], arg4: boolean, arg5: T) => T);
+  cubic_derivative: (<T>(
+    arg0: T,
+    arg1: number,
+    arg2: T[],
+    arg3: boolean,
+    arg4: T
+  ) => T) &
+    (<T>(arg0: T, arg1: number, arg2: number, arg3: T[], arg4: boolean, arg5: T) => T);
+};
+export declare const CatmullRomSpline: {
+  new <T>(): CatmullRomSpline<T>;
+  new <T>(arg0: T[], arg1: boolean): CatmullRomSpline<T>;
+  calculate: (<T>(arg0: T, arg1: number, arg2: T[], arg3: boolean, arg4: T) => T) &
+    (<T>(arg0: T, arg1: number, arg2: number, arg3: T[], arg4: boolean, arg5: T) => T);
+  derivative: (<T>(arg0: T, arg1: number, arg2: T[], arg3: boolean, arg4: T) => T) &
+    (<T>(arg0: T, arg1: number, arg2: number, arg3: T[], arg4: boolean, arg5: T) => T);
+};
+export declare const Bezier: {
+  new <T>(...arg0: T[]): Bezier<T>;
+  new <T>(arg0: T[]): Bezier<T>;
+  new <T>(arg0: T[] | CurvePoints<T>, arg1: number, arg2: number): Bezier<T>;
+  linear: <T>(arg0: T, arg1: number, arg2: T, arg3: T, arg4: T) => T;
+  linear_derivative: <T>(arg0: T, arg1: number, arg2: T, arg3: T, arg4: T) => T;
+  quadratic: <T>(arg0: T, arg1: number, arg2: T, arg3: T, arg4: T, arg5: T) => T;
+  quadratic_derivative: <T>(
+    arg0: T,
+    arg1: number,
+    arg2: T,
+    arg3: T,
+    arg4: T,
+    arg5: T
+  ) => T;
+  cubic: <T>(arg0: T, arg1: number, arg2: T, arg3: T, arg4: T, arg5: T, arg6: T) => T;
+  cubic_derivative: <T>(
+    arg0: T,
+    arg1: number,
+    arg2: T,
+    arg3: T,
+    arg4: T,
+    arg5: T,
+    arg6: T
+  ) => T;
 };

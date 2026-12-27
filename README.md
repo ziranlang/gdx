@@ -179,6 +179,12 @@ Generated declarations list the supported operations. Array adapters preserve
 backing storage, capacity, mutating state, primitive narrowing and ordering;
 storage, slicing, sorting and overlap-safe moves use the shared portable core.
 
+`geometry.c` also provides `Bezier`, `CatmullRomSpline` and `BSpline` through
+`Path<T>`. Use two to four points for Bezier curves and degree three for
+B-splines. The splines support open and continuous paths. `valueAt` and
+`derivativeAt` update the supplied output vector. Reapply `set` after editing
+B-spline control points to recompute the knots used for nearest-point queries.
+
 `gl.c` exports numeric GL20, GL30, GL31 and GL32 tokens, including inheritance.
 It performs no graphics calls and does not implement GL rendering. Those
 function signatures remain untested in the fixed compatibility inventory.

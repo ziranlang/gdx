@@ -11,7 +11,7 @@
 - Add object and primitive sets, ordered maps and sets, ArrayMap, long collections and Java array formatting.
 - Add Vector4 arithmetic, quaternion rotations, vector and rectangle parsing, shape and counter formatting and seeded random directions.
 - Add affine, Matrix3 and Matrix4 transforms, camera views, inverses and strided vector operations.
-- Add polygons, polylines, triangle geometry, orthographic and perspective cameras, frustum tests, oriented boxes, spheres, planes, segments and rays.
+- Add Bezier curves, cubic B-splines, Catmull-Rom splines, polygons, polylines, triangle geometry, orthographic and perspective cameras, frustum tests, oriented boxes, spheres, planes, segments and rays.
 - Preserve full grid coordinates and match rectangle bounds, float fields, shared temporaries, equality and hashes.
 - Add Unicode traversal, code point reversal, insertion, replacement, draining and padding to `CharArray`.
 - Add pooled linked lists, sorted integer lists, range sorting and ranked array selection.

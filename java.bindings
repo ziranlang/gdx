@@ -333,3 +333,7 @@ com.badlogic.gdx.graphics.g3d.ModelInstance records.c
 com.badlogic.gdx.graphics.Camera vector3.c
 com.badlogic.gdx.graphics.OrthographicCamera vector3.c
 com.badlogic.gdx.graphics.PerspectiveCamera vector3.c
+com.badlogic.gdx.math.Bezier geometry.c
+com.badlogic.gdx.math.CatmullRomSpline geometry.c
+com.badlogic.gdx.math.BSpline geometry.c
+com.badlogic.gdx.math.Path geometry.c
