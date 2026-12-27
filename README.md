@@ -294,8 +294,11 @@ the declared subset.
 `arrays.c` also supplies `BooleanArray` and UTF-16 `CharArray`, including text
 ranges, appending, searching and backing-storage ownership. `LongArray` supports
 exact integers through ±(2⁵³ − 1), matching the Java frontend. Array operations
-reject an inexact result instead of storing a rounded number. `CharArray` numeric
-append overloads remain unsupported.
+reject an inexact result instead of storing a rounded number. `CharArray` supports
+case-insensitive search, joins from arrays and iterators, radix character
+counts and integer appends with a minimum width. A single numeric append
+argument denotes a character. Numeric arguments lose the Java overload
+identity, so padded −2147483648 uses `Integer.MIN_VALUE` semantics.
 
 `color.c` provides mutable float RGBA colors, copying, interpolation, arithmetic,
 hex strings and packed pixel conversion through shared math and IEEE-754 bytes.
@@ -373,6 +376,15 @@ for bound textures require a GL target and object handle.
 iterates in type order. `Material.copy()` copies its attributes and keeps the
 material ID. `Environment` groups lights by kind and removes a group when its
 last light is removed.
+
+`MeshBuilder` in `records.c` stages interleaved vertices and indices for
+lines, triangles and rectangles. Call `begin` with a usage mask or vertex
+layout, then read the staging arrays with `getVertices` and `getIndices`.
+Starting a new part finalizes the previous part's bounds and index range.
+Use `MeshPartBuilder` or the static shape builders for patches, boxes,
+spheres, circles, ellipses, cylinders, cones, arrows and capsules. Pass a vector
+center and normal for the two ambiguous 11-number ellipse overloads.
+The CPU builder does not supply `end` or upload a GPU mesh.
 
 Use `VertexInfo` to interpolate position, normal, color and texture coordinates
 that are present on both vertices. `MeshPart`, `NodePart` and `Renderable`
@@ -480,7 +492,19 @@ It retains the source texture, captures UVs and computes edge sizes and
 padding independently of the stretched middle. Drawing submits tinted,
 optionally transformed quads to the supplied batch. The caller owns rendering.
 
+`ShaderProgram` takes vertex and fragment source strings. Install a GL20
+implementation on `Gdx.gl20` before constructing a program. The driver
+compiles and links the stages and supplies symbol names, sizes, types and
+locations. Programs retain the log, cache lookups, forward uniform and
+attribute values and support invalidation by application. The file and
+NIO buffer overloads are outside this entry.
+
 ### Scene2D
+
+`NinePatchDrawable`, `SpriteDrawable` and `TextureRegionDrawable` wrap a
+source object and capture its layout dimensions. `Image.draw` applies
+actor tint and parent alpha, then submits the region or vertices to the
+supplied batch. Rotated or scaled images use `TransformDrawable` dispatch.
 
 `scene.c` provides headless `Actor` and `Group` trees, `Event`, `InputEvent`
 and the input `Type` enum. Coordinate conversions mutate the supplied vector.

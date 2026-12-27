@@ -644,6 +644,11 @@ static zx_value record_class(int kind) {
                       type->modifiers, parent);
 }
 
+static zx_value base_draw(zx_value self, zx_value args) {
+  /* The base class has no content to submit. */
+  return zxv_undefined();
+}
+
 static const char *drawable_fields[] = {"leftWidth",    "rightWidth", "topHeight",
                                         "bottomHeight", "minWidth",   "minHeight",
                                         "name"};
@@ -678,7 +683,7 @@ static zx_value drawable_method(zx_value binding, zx_value args) {
   }
   if (op == 14) {
     zx_value name = u_get(self, "name");
-    return u_is_null(name) ? zxv_string("BaseDrawable") : name;
+    return u_is_null(name) ? u_get(self, "_className") : name;
   }
   if (op % 2) {
     u_set(self, drawable_fields[op / 2],
@@ -716,11 +721,253 @@ static zx_value drawable_constructor(zx_value binding, zx_value args) {
       }
     }
   }
-  return self;
+  u_set(self, "_className", zxv_string("BaseDrawable"));
+  u_set(self, "draw", zxv_bind(base_draw, self));
+  gdx_identify(self, "com.badlogic.gdx.scenes.scene2d.utils.Drawable");
+  return gdx_identify(self, "com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable");
 }
+
+#include "records_drawable.h"
+#include "mesh_builder.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "interface BuilderBounds {getCorner000(out:VertexPoint):LightVector;} "
+      "export declare const PatchShapeBuilder:{ "
+      "build(target:MeshPartBuilder, v0:VertexInfo, v1:VertexInfo, "
+      "v2:VertexInfo, v3:VertexInfo, v4:number, v5:number):void; "
+      "build(target:MeshPartBuilder, v0:LightVector, v1:LightVector, "
+      "v2:LightVector, v3:LightVector, v4:LightVector, v5:number, "
+      "v6:number):void; "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, v3:number, "
+      "v4:number, v5:number, v6:number, v7:number, v8:number, v9:number, "
+      "v10:number, v11:number, v12:number, v13:number, v14:number, v15:number, "
+      "v16:number):void; "
+      "}; "
+      "export declare const BoxShapeBuilder:{ "
+      "build(target:MeshPartBuilder, v0:LightVector, v1:LightVector, "
+      "v2:LightVector, v3:LightVector, v4:LightVector, v5:LightVector, "
+      "v6:LightVector, v7:LightVector):void; "
+      "build(target:MeshPartBuilder, v0:VertexInfo, v1:VertexInfo, "
+      "v2:VertexInfo, v3:VertexInfo, v4:VertexInfo, v5:VertexInfo, "
+      "v6:VertexInfo, v7:VertexInfo):void; "
+      "build(target:MeshPartBuilder, v0:WorldMatrix):void; "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:number):void; "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, v3:number, "
+      "v4:number, v5:number):void; "
+      "build(target:MeshPartBuilder, v0:BuilderBounds):void; "
+      "}; "
+      "export declare const SphereShapeBuilder:{ "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, v3:number, "
+      "v4:number):void; "
+      "build(target:MeshPartBuilder, v0:WorldMatrix, v1:number, v2:number, "
+      "v3:number, v4:number, v5:number):void; "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, v3:number, "
+      "v4:number, v5:number, v6:number, v7:number, v8:number):void; "
+      "build(target:MeshPartBuilder, v0:WorldMatrix, v1:number, v2:number, "
+      "v3:number, v4:number, v5:number, v6:number, v7:number, v8:number, "
+      "v9:number):void; "
+      "}; "
+      "export declare const EllipseShapeBuilder:{ "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:LightVector, "
+      "v3:LightVector):void; "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:LightVector, "
+      "v3:LightVector, v4:LightVector, v5:LightVector):void; "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:LightVector, "
+      "v3:LightVector, v4:number, v5:number):void; "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:LightVector, "
+      "v3:LightVector, v4:LightVector, v5:LightVector, v6:number, "
+      "v7:number):void; "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, v3:number, "
+      "v4:number, v5:number, v6:number, v7:number):void; "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, v3:number, "
+      "v4:number, v5:number, v6:number, v7:number, v8:number, v9:number):void; "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, v3:number, "
+      "v4:number, v5:number, v6:number, v7:number, v8:number, v9:number, "
+      "v10:number, v11:number, v12:number, v13:number):void; "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, v3:number, "
+      "v4:number, v5:number, v6:number, v7:number, v8:number, v9:number, "
+      "v10:number, v11:number, v12:number, v13:number, v14:number, "
+      "v15:number):void; "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, "
+      "v3:LightVector, v4:LightVector):void; "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, "
+      "v3:LightVector, v4:LightVector, v5:LightVector, v6:LightVector):void; "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, "
+      "v3:LightVector, v4:LightVector, v5:number, v6:number):void; "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, "
+      "v3:LightVector, v4:LightVector, v5:LightVector, v6:LightVector, "
+      "v7:number, v8:number):void; "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, v3:number, "
+      "v4:number, v5:number, v6:number, v7:number, v8:number):void; "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, v3:number, "
+      "v4:number, v5:number, v6:number, v7:number, v8:number, v9:number, "
+      "v10:number, v11:number, v12:number, v13:number, v14:number):void; "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, v3:number, "
+      "v4:number, v5:number, v6:number, v7:number, v8:number, v9:number, "
+      "v10:number, v11:number, v12:number, v13:number, v14:number, v15:number, "
+      "v16:number):void; "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, v3:number, "
+      "v4:number, v5:LightVector, v6:LightVector):void; "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, v3:number, "
+      "v4:number, v5:number, v6:number, v7:number, v8:number, v9:number, "
+      "v10:number, v11:number, v12:number):void; "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, v3:number, "
+      "v4:number, v5:number, v6:number, v7:number, v8:number, v9:number, "
+      "v10:number, v11:number, v12:number, v13:number, v14:number, v15:number, "
+      "v16:number, v17:number, v18:number):void; "
+      "}; "
+      "export declare const CylinderShapeBuilder:{ "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, "
+      "v3:number):void; "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, v3:number, "
+      "v4:number, v5:number):void; "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, v3:number, "
+      "v4:number, v5:number, v6:boolean):void; "
+      "}; "
+      "export declare const ConeShapeBuilder:{ "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, "
+      "v3:number):void; "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, v3:number, "
+      "v4:number, v5:number):void; "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, v3:number, "
+      "v4:number, v5:number, v6:boolean):void; "
+      "}; "
+      "export declare const ArrowShapeBuilder:{ build(target:MeshPartBuilder,"
+      "x1:number,y1:number,z1:number,x2:number,y2:number,z2:number,capLength:number,"
+      "stemThickness:number,divisions:number):void; }; "
+      "export declare const CapsuleShapeBuilder:{ "
+      "build(target:MeshPartBuilder, v0:number, v1:number, v2:number):void; "
+      "}; "
+      "interface BuilderUV "
+      "{getU():number;getV():number;getU2():number;getV2():number;} export "
+      "interface MeshPartBuilder { getAttributes():VertexAttributes|null; "
+      "getMeshPart():MeshPart|null; getPrimitiveType():number; "
+      "setColor(tint:Color|null):void; "
+      "setColor(r:number,g:number,b:number,a:number):void; "
+      "setUVRange(region:BuilderUV|null):void; "
+      "setUVRange(u:number,v:number,u2:number,v2:number):void; getVertexTransform<T "
+      "extends WorldMatrix>(out:T):T; setVertexTransform(m:WorldMatrix|null):void; "
+      "isVertexTransformationEnabled():boolean; "
+      "setVertexTransformationEnabled(enabled:boolean):void; "
+      "ensureVertices(n:number):void; ensureIndices(n:number):void; "
+      "ensureCapacity(vertices:number,indices:number):void; "
+      "ensureTriangleIndices(n:number):void; ensureRectangleIndices(n:number):void; "
+      "vertex(info:VertexInfo):number; "
+      "vertex(pos:LightVector,nor:LightVector|null,col:Color|null,uv:VertexUV|null):"
+      "number; "
+      "vertex(values:number[]):number; vertex(...values:number[]):number; "
+      "lastIndex():number; addMesh(vertices:number[],indices:number[]):void; "
+      "addMesh(vertices:number[],indices:number[],start:number,count:number):void; "
+      "line(p0:number,p1:number):void; line(p0:VertexInfo,p1:VertexInfo):void; "
+      "line(p0:LightVector,p1:LightVector):void; "
+      "line(p0:LightVector,c0:Color,p1:LightVector,c1:Color):void; "
+      "line(v0:number,v1:number,v2:number,v3:number,v4:number,v5:number):void; "
+      "triangle(p0:number,p1:number,p2:number):void; "
+      "triangle(p0:VertexInfo,p1:VertexInfo,p2:VertexInfo):void; "
+      "triangle(p0:LightVector,p1:LightVector,p2:LightVector):void; "
+      "triangle(p0:LightVector,c0:Color,p1:LightVector,c1:Color,p2:LightVector,c2:"
+      "Color):void; "
+      "rect(p0:number,p1:number,p2:number,p3:number):void; "
+      "rect(p0:VertexInfo,p1:VertexInfo,p2:VertexInfo,p3:VertexInfo):void; "
+      "rect(p0:LightVector,p1:LightVector,p2:LightVector,p3:LightVector,p4:LightVector)"
+      ":void; "
+      "rect(v0:number,v1:number,v2:number,v3:number,v4:number,v5:number,v6:number,v7:"
+      "number,v8:number,v9:number,v10:number,v11:number,v12:number,v13:number,v14:"
+      "number):void; "
+      "index(i0:number):void; index(i0:number,i1:number):void; "
+      "index(i0:number,i1:number,i2:number):void; "
+      "index(i0:number,i1:number,i2:number,i3:number):void; "
+      "index(i0:number,i1:number,i2:number,i3:number,i4:number,i5:number):void; "
+      "index(i0:number,i1:number,i2:number,i3:number,i4:number,i5:number,i6:number,i7:"
+      "number):void; "
+      "patch(v0:VertexInfo, v1:VertexInfo, v2:VertexInfo, v3:VertexInfo, "
+      "v4:number, v5:number):void; "
+      "patch(v0:LightVector, v1:LightVector, v2:LightVector, v3:LightVector, "
+      "v4:LightVector, v5:number, v6:number):void; "
+      "patch(v0:number, v1:number, v2:number, v3:number, v4:number, v5:number, "
+      "v6:number, v7:number, v8:number, v9:number, v10:number, v11:number, "
+      "v12:number, v13:number, v14:number, v15:number, v16:number):void; "
+      "box(v0:LightVector, v1:LightVector, v2:LightVector, v3:LightVector, "
+      "v4:LightVector, v5:LightVector, v6:LightVector, v7:LightVector):void; "
+      "box(v0:VertexInfo, v1:VertexInfo, v2:VertexInfo, v3:VertexInfo, "
+      "v4:VertexInfo, v5:VertexInfo, v6:VertexInfo, v7:VertexInfo):void; "
+      "box(v0:WorldMatrix):void; "
+      "box(v0:number, v1:number, v2:number):void; "
+      "box(v0:number, v1:number, v2:number, v3:number, v4:number, "
+      "v5:number):void; "
+      "sphere(v0:number, v1:number, v2:number, v3:number, v4:number):void; "
+      "sphere(v0:WorldMatrix, v1:number, v2:number, v3:number, v4:number, "
+      "v5:number):void; "
+      "sphere(v0:number, v1:number, v2:number, v3:number, v4:number, v5:number, "
+      "v6:number, v7:number, v8:number):void; "
+      "sphere(v0:WorldMatrix, v1:number, v2:number, v3:number, v4:number, "
+      "v5:number, v6:number, v7:number, v8:number, v9:number):void; "
+      "circle(v0:number, v1:number, v2:LightVector, v3:LightVector):void; "
+      "circle(v0:number, v1:number, v2:LightVector, v3:LightVector, "
+      "v4:LightVector, v5:LightVector):void; "
+      "circle(v0:number, v1:number, v2:LightVector, v3:LightVector, v4:number, "
+      "v5:number):void; "
+      "circle(v0:number, v1:number, v2:LightVector, v3:LightVector, "
+      "v4:LightVector, v5:LightVector, v6:number, v7:number):void; "
+      "circle(v0:number, v1:number, v2:number, v3:number, v4:number, v5:number, "
+      "v6:number, v7:number):void; "
+      "circle(v0:number, v1:number, v2:number, v3:number, v4:number, v5:number, "
+      "v6:number, v7:number, v8:number, v9:number):void; "
+      "circle(v0:number, v1:number, v2:number, v3:number, v4:number, v5:number, "
+      "v6:number, v7:number, v8:number, v9:number, v10:number, v11:number, "
+      "v12:number, v13:number):void; "
+      "circle(v0:number, v1:number, v2:number, v3:number, v4:number, v5:number, "
+      "v6:number, v7:number, v8:number, v9:number, v10:number, v11:number, "
+      "v12:number, v13:number, v14:number, v15:number):void; "
+      "ellipse(v0:number, v1:number, v2:number, v3:LightVector, "
+      "v4:LightVector):void; "
+      "ellipse(v0:number, v1:number, v2:number, v3:LightVector, v4:LightVector, "
+      "v5:LightVector, v6:LightVector):void; "
+      "ellipse(v0:number, v1:number, v2:number, v3:LightVector, v4:LightVector, "
+      "v5:number, v6:number):void; "
+      "ellipse(v0:number, v1:number, v2:number, v3:LightVector, v4:LightVector, "
+      "v5:LightVector, v6:LightVector, v7:number, v8:number):void; "
+      "ellipse(v0:number, v1:number, v2:number, v3:number, v4:number, v5:number, "
+      "v6:number, v7:number, v8:number):void; "
+      "ellipse(v0:number, v1:number, v2:number, v3:number, v4:number, v5:number, "
+      "v6:number, v7:number, v8:number, v9:number, v10:number, v11:number, "
+      "v12:number, v13:number, v14:number):void; "
+      "ellipse(v0:number, v1:number, v2:number, v3:number, v4:number, v5:number, "
+      "v6:number, v7:number, v8:number, v9:number, v10:number, v11:number, "
+      "v12:number, v13:number, v14:number, v15:number, v16:number):void; "
+      "ellipse(v0:number, v1:number, v2:number, v3:number, v4:number, "
+      "v5:LightVector, v6:LightVector):void; "
+      "ellipse(v0:number, v1:number, v2:number, v3:number, v4:number, v5:number, "
+      "v6:number, v7:number, v8:number, v9:number, v10:number, v11:number, "
+      "v12:number):void; "
+      "ellipse(v0:number, v1:number, v2:number, v3:number, v4:number, v5:number, "
+      "v6:number, v7:number, v8:number, v9:number, v10:number, v11:number, "
+      "v12:number, v13:number, v14:number, v15:number, v16:number, v17:number, "
+      "v18:number):void; "
+      "cylinder(v0:number, v1:number, v2:number, v3:number):void; "
+      "cylinder(v0:number, v1:number, v2:number, v3:number, v4:number, "
+      "v5:number):void; "
+      "cylinder(v0:number, v1:number, v2:number, v3:number, v4:number, "
+      "v5:number, v6:boolean):void; "
+      "cone(v0:number, v1:number, v2:number, v3:number):void; "
+      "cone(v0:number, v1:number, v2:number, v3:number, v4:number, "
+      "v5:number):void; "
+      "arrow(x1:number,y1:number,z1:number,x2:number,y2:number,z2:number,"
+      "capLength:number,stemThickness:number,divisions:number):void; "
+      "capsule(v0:number, v1:number, v2:number):void; "
+      "} export declare const MeshPartBuilder:object; export interface MeshBuilder "
+      "extends MeshPartBuilder { "
+      "begin(layout:VertexAttributes|number,primitive?:number):void; clear():void; "
+      "part(id:string,primitive:number,part?:MeshPart):MeshPart; "
+      "getFloatsPerVertex():number; getNumVertices():number; "
+      "getNumIndices():number; getVertices(out:number[],offset:number):void; "
+      "getIndices(out:number[],offset:number):void; "
+      "ensureTriangles(count:number,triangles?:number):void; "
+      "ensureRectangles(count:number,rectangles?:number):void; } export declare "
+      "const MeshBuilder:{new():MeshBuilder; readonly MAX_VERTICES:number;readonly "
+      "MAX_INDEX:number;createAttributes(usage:number):VertexAttributes;}; "
+      "\n",
       "export interface VertexLayoutIterator { hasNext(): boolean; next(): "
       "VertexAttribute; remove(): void; } export interface VertexAttributes { "
       "readonly vertexSize: number; size(): number; get(index: number): "
@@ -1495,7 +1742,9 @@ static void zx_module_init(void) {
       "titleFontColor: Color | null; stageBackground: any; } export interface "
       "WindowStyleConstructor { new (): WindowStyle; new (arg0: any, arg1: "
       "Color | null, arg2: any): WindowStyle; new (arg0: WindowStyle | null): "
-      "WindowStyle; } export interface Drawable { getLeftWidth(): number; "
+      "WindowStyle; } export interface Drawable { "
+      "draw(batch:unknown,x:number,y:number,w:number,h:number):void;getLeftWidth(): "
+      "number; "
       "setLeftWidth(value: number): void; getRightWidth(): number; "
       "setRightWidth(value: number): void; getTopHeight(): number; "
       "setTopHeight(value: number): void; getBottomHeight(): number; "
@@ -1509,7 +1758,49 @@ static void zx_module_init(void) {
       "Drawable { getName(): string | null; "
       "setName(name: string | null): void; toString(): string; } export "
       "interface BaseDrawableConstructor { new (): BaseDrawable; new "
-      "(drawable: Drawable): BaseDrawable; } export interface "
+      "(drawable: Drawable): BaseDrawable; } "
+      "export interface TransformDrawable extends Drawable "
+      "{draw(batch:unknown,x:number,y:number,w:number,h:number):void;draw(batch:"
+      "unknown,x:number,y:number,ox:number,oy:number,w:number,h:number,sx:number,sy:"
+      "number,rotation:number):void;} "
+      "export declare const Drawable:object; export declare const "
+      "TransformDrawable:object; "
+      "interface DrawableColor "
+      "{r:number;g:number;b:number;a:number;toFloatBits():number;} interface "
+      "PatchSource "
+      "{getTotalWidth():number;getTotalHeight():number;getColor():DrawableColor;"
+      "getPadLeft():"
+      "number;} "
+      "interface SpriteSource "
+      "{getWidth():number;getHeight():number;getColor():DrawableColor;getRotation():"
+      "number;"
+      "getScaleX():number;getVertices():number[];} "
+      "interface RegionSource "
+      "{getRegionWidth():number;getRegionHeight():number;getTexture():unknown;} "
+      "interface DrawableTexture "
+      "{getWidth():number;getHeight():number;dispose():void;} "
+      "interface DrawableBase extends TransformDrawable "
+      "{getName():string|null;setName(name:string|null):void;toString():string;} "
+      "export interface NinePatchDrawable extends DrawableBase "
+      "{getPatch():PatchSource|null;setPatch(patch:PatchSource|null):void;tint(color:"
+      "Color):NinePatchDrawable;} "
+      "export interface SpriteDrawable extends DrawableBase "
+      "{getSprite():SpriteSource|null;setSprite(sprite:SpriteSource):void;tint(color:"
+      "Color):SpriteDrawable;} "
+      "export interface TextureRegionDrawable extends DrawableBase "
+      "{getRegion():RegionSource|null;setRegion(region:RegionSource|null):void;tint("
+      "color:Color):SpriteDrawable;} "
+      "export declare const "
+      "NinePatchDrawable:{new():NinePatchDrawable;new(value:NinePatchDrawable|"
+      "PatchSource|null):NinePatchDrawable;}; "
+      "export declare const "
+      "SpriteDrawable:{new():SpriteDrawable;new(value:SpriteDrawable|SpriteSource):"
+      "SpriteDrawable;}; "
+      "export declare const "
+      "TextureRegionDrawable:{new():TextureRegionDrawable;new(value:"
+      "TextureRegionDrawable|RegionSource|DrawableTexture|null):TextureRegionDrawable;}"
+      "; "
+      "export interface "
       "VertexAttribute { readonly usage: number; readonly numComponents: "
       "number; readonly type: number; readonly normalized: boolean; offset: "
       "number; alias: string | null; unit: number; copy(): VertexAttribute; "
@@ -1673,6 +1964,17 @@ static void zx_module_init(void) {
   zxv_export("Animation", zxv_bind(model_animation_new, zxv_null()));
   zxv_export("NodePart", zxv_bind(node_part_new, zxv_null()));
   zxv_export("Renderable", zxv_bind(renderable_new, zxv_null()));
+  zxv_export("MeshPartBuilder",
+             gdx_register(zxv_object(), BUILDER_PACKAGE "MeshPartBuilder", 0, NULL));
+  zxv_export("MeshBuilder", builder_class());
+  zxv_export("PatchShapeBuilder", shape_class(SHAPE_PATCH));
+  zxv_export("BoxShapeBuilder", shape_class(SHAPE_BOX));
+  zxv_export("SphereShapeBuilder", shape_class(SHAPE_SPHERE));
+  zxv_export("EllipseShapeBuilder", shape_class(SHAPE_ELLIPSE));
+  zxv_export("CylinderShapeBuilder", shape_class(SHAPE_CYLINDER));
+  zxv_export("ConeShapeBuilder", shape_class(SHAPE_CONE));
+  zxv_export("ArrowShapeBuilder", shape_class(SHAPE_ARROW));
+  zxv_export("CapsuleShapeBuilder", shape_class(SHAPE_CAPSULE));
   zxv_export("VertexInfo", zxv_bind(vertex_info_new, zxv_null()));
   zxv_export("Node", model_node_class());
   zxv_export("Model", zxv_bind(model_new, zxv_null()));
@@ -1791,5 +2093,16 @@ static void zx_module_init(void) {
   zxv_export("TreeStyle", ctor_TreeStyle);
   zx_value ctor_WindowStyle = record_class(29);
   zxv_export("WindowStyle", ctor_WindowStyle);
-  zxv_export("BaseDrawable", zxv_bind(drawable_constructor, zxv_undefined()));
+  zxv_export("Drawable",
+             gdx_register(zxv_object(), DRAWABLE_PACKAGE "Drawable", 0, NULL));
+  zxv_export("TransformDrawable",
+             gdx_register(zxv_object(), DRAWABLE_PACKAGE "TransformDrawable", 0,
+                          DRAWABLE_PACKAGE "Drawable"));
+  zxv_export("BaseDrawable",
+             gdx_register(zxv_bind(drawable_constructor, zxv_undefined()),
+                          DRAWABLE_PACKAGE "BaseDrawable", GDX_DEFAULT_CTOR,
+                          DRAWABLE_PACKAGE "Drawable"));
+  zxv_export("NinePatchDrawable", drawable_class(DRAW_PATCH));
+  zxv_export("SpriteDrawable", drawable_class(DRAW_SPRITE));
+  zxv_export("TextureRegionDrawable", drawable_class(DRAW_REGION));
 }

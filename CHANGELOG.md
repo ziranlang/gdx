@@ -2,13 +2,14 @@
 
 ## Unreleased
 
-- Recognize enum, map, model, socket, glyph and Scene2D style instances by type and expose their class relationships through `ClassReflection`.
+- Compile and link shader sources through GL20, inspect uniforms and attributes, and update shader parameters.
+- Recognize primitive array, enum, map, model, socket, glyph and Scene2D style instances by type and expose their class relationships through `ClassReflection`.
 - Support camera picking, viewport scaling and gutters, logical and physical display sizes, and nested GL clipping.
 - Subdivide point data and search by rectangle, radius or nearest neighbor with `QuadTreeFloat`.
-- Split and scroll texture regions, transform sprites and decals, edit vertex colors and blending, and submit sprites and nine-patches to a batch.
+- Split and scroll texture regions, transform sprites and decals, edit vertex colors and blending, and submit sprites, nine-patches and transformed Scene2D images to a batch.
 - Allocate GL-only textures, change filters and wrapping, bind texture units, reload custom data and dispose handles.
 - Install `GLProfiler` on GL20 through GL32 drivers, track calls and vertices, and log or throw GL errors.
-- Add packed vertex layouts, 3D vertex interpolation, mesh parts, renderable inputs, model hierarchies, bone transforms, model instances and animation keyframes.
+- Add packed vertex layouts, 3D vertex interpolation, indexed mesh construction and 3D shape builders, mesh parts, renderable inputs, model hierarchies, bone transforms, model instances and animation keyframes.
 - Support typed Vector, Layout and Drawable calls, including padding and minimum-size setters.
 - Add Scene2D actor transforms, group ordering, hit testing, event propagation, click and drag listeners, timed actions, sequences, action pools, scroll panes, table layout, cell constraints, containers, wrapping groups, stacks, progress bars, image layout, draggable split panes and ordered selections.
 - Add input multiplexing, timed event queues, HTTP request builders, Base64 coding and JSON writers.
@@ -20,7 +21,7 @@
 - Add affine, Matrix3 and Matrix4 transforms, camera views, inverses and strided vector operations.
 - Add Bezier curves, cubic B-splines, Catmull-Rom splines, polygons, polylines, 2D intersections, triangle geometry, orthographic and perspective cameras, frustum tests, oriented boxes, spheres, planes, segments and rays.
 - Preserve full grid coordinates and match rectangle bounds, float fields, shared temporaries, equality and hashes.
-- Add Unicode traversal, code point reversal, insertion, replacement, draining and padding to `CharArray`.
+- Add Unicode traversal, code point reversal, editing, draining, joins, case-insensitive search and integer padding to `CharArray`.
 - Add pooled linked lists, sorted integer lists, range sorting and ranked array selection.
 - Add array and queue iterators, SnapshotArray, DelayedRemovalArray and map entry formatting.
 - Add double-ended queues and LongQueue with indexed removal.

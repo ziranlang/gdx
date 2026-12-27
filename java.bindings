@@ -86,7 +86,6 @@ com.badlogic.gdx.graphics.g3d.decals.DecalMaterial contracts.c
 com.badlogic.gdx.graphics.g3d.loader.G3dModelLoader contracts.c
 com.badlogic.gdx.graphics.g3d.particles.ParticleChannels contracts.c
 com.badlogic.gdx.graphics.g3d.utils.DefaultTextureBinder contracts.c
-com.badlogic.gdx.graphics.g3d.utils.MeshBuilder contracts.c
 com.badlogic.gdx.graphics.glutils.ShaderProgram contracts.c
 com.badlogic.gdx.input.RemoteSender contracts.c
 com.badlogic.gdx.graphics.g2d.TextureRegion contracts.c
@@ -271,6 +270,10 @@ com.badlogic.gdx.scenes.scene2d.ui.Touchpad.TouchpadStyle records.c
 com.badlogic.gdx.scenes.scene2d.ui.Tree.TreeStyle records.c
 com.badlogic.gdx.scenes.scene2d.ui.Window.WindowStyle records.c
 com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable records.c
+com.badlogic.gdx.scenes.scene2d.utils.TransformDrawable records.c
+com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable records.c
+com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable records.c
+com.badlogic.gdx.scenes.scene2d.utils.SpriteDrawable records.c
 com.badlogic.gdx.graphics.VertexAttribute records.c
 com.badlogic.gdx.assets.loaders.TextureLoader.TextureParameter records.c
 com.badlogic.gdx.assets.loaders.CubemapLoader.CubemapParameter records.c
@@ -339,7 +342,17 @@ com.badlogic.gdx.graphics.g3d.model.NodeKeyframe records.c
 com.badlogic.gdx.graphics.g3d.model.Animation records.c
 com.badlogic.gdx.graphics.g3d.model.NodePart records.c
 com.badlogic.gdx.graphics.g3d.Renderable records.c
+com.badlogic.gdx.graphics.g3d.utils.MeshBuilder records.c
+com.badlogic.gdx.graphics.g3d.utils.MeshPartBuilder records.c
 com.badlogic.gdx.graphics.g3d.utils.MeshPartBuilder.VertexInfo records.c
+com.badlogic.gdx.graphics.g3d.utils.shapebuilders.PatchShapeBuilder records.c
+com.badlogic.gdx.graphics.g3d.utils.shapebuilders.BoxShapeBuilder records.c
+com.badlogic.gdx.graphics.g3d.utils.shapebuilders.SphereShapeBuilder records.c
+com.badlogic.gdx.graphics.g3d.utils.shapebuilders.EllipseShapeBuilder records.c
+com.badlogic.gdx.graphics.g3d.utils.shapebuilders.CylinderShapeBuilder records.c
+com.badlogic.gdx.graphics.g3d.utils.shapebuilders.ConeShapeBuilder records.c
+com.badlogic.gdx.graphics.g3d.utils.shapebuilders.CapsuleShapeBuilder records.c
+com.badlogic.gdx.graphics.g3d.utils.shapebuilders.ArrowShapeBuilder records.c
 com.badlogic.gdx.graphics.g3d.model.Node records.c
 com.badlogic.gdx.graphics.g3d.Model records.c
 com.badlogic.gdx.utils.Disposable records.c

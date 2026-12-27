@@ -57,13 +57,59 @@ static zx_value image_method(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
+static zx_value image_draw(zx_value self, zx_value args) {
+  zxv_method0(self, "validate");
+  zx_value batch = u_at(args, 0), d = u_get(self, "_drawable"),
+           color = zxv_method0(self, "getColor");
+  float alpha = (float)u_num(color, "a") * (float)u_at_number(args, 1);
+  zxv_call_receiver(u_get(batch, "setColor"), batch,
+                    zxv_list(u_get(color, "r"), u_get(color, "g"), u_get(color, "b"),
+                             zxv_number(alpha)));
+  if (u_is_null(d)) {
+    return zxv_undefined();
+  }
+  float dx = u_num(self, "_imageX"), dy = u_num(self, "_imageY"),
+        w = u_num(self, "_imageW"), h = u_num(self, "_imageH");
+  float x = (float)zxv_as_number(zxv_method0(self, "getX")) + dx,
+        y = (float)zxv_as_number(zxv_method0(self, "getY")) + dy;
+  float sx = zxv_as_number(zxv_method0(self, "getScaleX")),
+        sy = zxv_as_number(zxv_method0(self, "getScaleY")),
+        rotation = zxv_as_number(zxv_method0(self, "getRotation"));
+  if (zxv_truth(u_get(d, "_transformDrawable")) &&
+      (sx != 1 || sy != 1 || rotation != 0)) {
+    float ox = (float)zxv_as_number(zxv_method0(self, "getOriginX")) - dx,
+          oy = (float)zxv_as_number(zxv_method0(self, "getOriginY")) - dy;
+    zxv_call_receiver(u_get(d, "draw"), d,
+                      zxv_list(batch, zxv_number(x), zxv_number(y), zxv_number(ox),
+                               zxv_number(oy), zxv_number(w), zxv_number(h),
+                               zxv_number(sx), zxv_number(sy), zxv_number(rotation)));
+  } else {
+    zxv_call_receiver(u_get(d, "draw"), d,
+                      zxv_list(batch, zxv_number(x), zxv_number(y), zxv_number(w * sx),
+                               zxv_number(h * sy)));
+  }
+  return zxv_undefined();
+}
+
 static zx_value image_new(zx_value binding, zx_value args) {
   zx_value self = widget_new(binding, zxv_array());
   int n = zxv_length(args);
   while (n > 0 && u_is_undefined(u_at(args, n - 1))) {
     n--;
   }
-  u_set(self, "_drawable", n ? u_at(args, 0) : zxv_null());
+  zx_value drawable = n ? u_at(args, 0) : zxv_null();
+  if (n == 1 && !u_is_null(drawable) &&
+      !u_is_function(u_get(drawable, "getMinWidth"))) {
+    if (u_is_function(u_get(drawable, "getTotalWidth"))) {
+      drawable = zxv_call1(zxv_import("./records.c", "NinePatchDrawable"), drawable);
+    } else if (u_is_function(u_get(drawable, "getRegionWidth")) ||
+               u_is_function(u_get(drawable, "getTextureData"))) {
+      drawable =
+          zxv_call1(zxv_import("./records.c", "TextureRegionDrawable"), drawable);
+    }
+  }
+  u_set(self, "_drawable", drawable);
+  u_set(self, "draw", zxv_bind(image_draw, self));
   u_set(self, "_scaling",
         n > 1 ? u_at(args, 1) : u_get(zxv_import("./gdx.c", "Scaling"), "stretch"));
   u_number(self, "_align", n > 2 ? u_int(args, 2) : 1);

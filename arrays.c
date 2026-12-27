@@ -1,4 +1,5 @@
 #include "value.h"
+#include "type_registry.h"
 #include "array_random.h"
 #include "array_strings.h"
 #include "long_value.h"
@@ -6,6 +7,15 @@
 /* libGDX primitive-array state and coercions. Storage, slicing, searches,
  * overlap-safe movement and sorting are owned by the portable ZX array core. */
 enum { A_INT, A_FLOAT, A_BYTE, A_SHORT, A_BOOL, A_CHAR, A_LONG };
+
+static const char *array_type_name(int kind) {
+  const char *names[] = {
+      "com.badlogic.gdx.utils.IntArray",     "com.badlogic.gdx.utils.FloatArray",
+      "com.badlogic.gdx.utils.ByteArray",    "com.badlogic.gdx.utils.ShortArray",
+      "com.badlogic.gdx.utils.BooleanArray", "com.badlogic.gdx.utils.CharArray",
+      "com.badlogic.gdx.utils.LongArray"};
+  return names[kind];
+}
 
 enum {
   A_ADD,
@@ -386,7 +396,10 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
   case A_ENSURE:
     index = u_int(args, 0);
     if (index < 0) {
-      array_error("IllegalArgumentException", "negative additional capacity");
+      zx_value message = zxv_concat(zxv_string("additionalCapacity must be >= 0: "),
+                                    zxv_to_string(zxv_number(index)));
+      zxv_throw(zxv_record("name", zxv_string("IllegalArgumentException"), "message",
+                           message));
     }
     return array_reserve(self, size + index, 1.75f);
   case A_SIZE:
@@ -552,21 +565,44 @@ static zx_value new_primitive_array(zx_value context, zx_value args) {
     u_set(self, names[i], u_bind(primitive_method, self, i, kind));
   }
   if (kind == A_CHAR) {
-    const char *methods[] = {
-        "length",       "capacity",    "charAt",           "toString",
-        "substring",    "subSequence", "toStringAndClear", "toCharArray",
-        "startsWith",   "endsWith",    "contains",         "indexOf",
-        "lastIndexOf",  "setCharAt",   "setLength",        "trim",
-        "trimToSize",   "delete",      "deleteCharAt",     "equals",
-        "equalsString", "getChars",    "append",           "leftString",
-        "rightString",  "midString"};
+    const char *methods[] = {"length",
+                             "capacity",
+                             "charAt",
+                             "toString",
+                             "substring",
+                             "subSequence",
+                             "toStringAndClear",
+                             "toCharArray",
+                             "startsWith",
+                             "endsWith",
+                             "contains",
+                             "indexOf",
+                             "lastIndexOf",
+                             "setCharAt",
+                             "setLength",
+                             "trim",
+                             "trimToSize",
+                             "delete",
+                             "deleteCharAt",
+                             "equals",
+                             "equalsString",
+                             "getChars",
+                             "append",
+                             "leftString",
+                             "rightString",
+                             "midString",
+                             "indexOfIgnoreCase",
+                             "containsIgnoreCase",
+                             "equalsIgnoreCase",
+                             "appendAll",
+                             "appendWithSeparators"};
     char_extra_bind(self);
     char_bind_edits(self);
-    for (int i = 0; i < 26; i++) {
+    for (int i = 0; i < u_count(methods); i++) {
       u_set(self, methods[i], u_bind(char_text_method, self, i, 0));
     }
   }
-  return self;
+  return gdx_identify(self, array_type_name(kind));
 }
 
 static zx_value array_with(zx_value context, zx_value args) {
@@ -576,7 +612,7 @@ static zx_value array_with(zx_value context, zx_value args) {
 static zx_value array_constructor(int kind) {
   zx_value result = zxv_bind(new_primitive_array, zxv_number(kind));
   u_set(result, "with", zxv_bind(array_with, zxv_number(kind)));
-  return result;
+  return gdx_register(result, array_type_name(kind), GDX_DEFAULT_CTOR, NULL);
 }
 
 #include "array_text.h"
@@ -629,7 +665,17 @@ static void zx_module_init(void) {
       "export type FloatArray = PrimitiveArray;\n"
       "export type ByteArray = PrimitiveArray;\n"
       "export type ShortArray = PrimitiveArray;\n"
-      "export interface CharArray { shuffle(): void; random(): number; "
+      "interface CharIterator {hasNext():boolean;next():unknown;} "
+      "type CharSource=unknown[]|CharIterator|{iterator():CharIterator}; "
+      "export interface CharArray { "
+      "indexOfIgnoreCase(text:string,start:number):number; "
+      "containsIgnoreCase(text:string):boolean; "
+      "equalsIgnoreCase(value:CharArray|string|null):boolean; "
+      "appendAll(values:CharSource|null):CharArray; "
+      "appendAll(...values:unknown[]):CharArray; "
+      "appendWithSeparators(values:CharSource,separator:string|null):CharArray; "
+      "append(value:number,minLength:number,prefix?:number):CharArray; shuffle(): "
+      "void; random(): number; "
       "removeAll(source: CharArray): boolean; sort(): "
       "void; set(text: string | CharSequence | null): CharArray; append(text: string | "
       "null, separator: string | null): CharArray; "
@@ -688,7 +734,8 @@ static void zx_module_init(void) {
       "number[] | CharArray | null, start?: number, end?: number): CharArray; "
       "appendSeparator(separator: string | number | null, defaultOrIndex?: string | "
       "number | null): CharArray; }\n"
-      "export interface CharArrayConstructor { wrap(source: number[], length?: "
+      "export interface CharArrayConstructor { "
+      "numChars(value:number,radix:number):number; wrap(source: number[], length?: "
       "number): CharArray; with(source: number[]): CharArray; new (): CharArray; "
       "new (source: string | CharSequence): CharArray; new (capacity: number): "
       "CharArray; new (ordered: boolean, capacity: number): CharArray; new (source: "
@@ -726,6 +773,7 @@ static void zx_module_init(void) {
   zxv_export("BooleanArray", array_constructor(A_BOOL));
   zx_value char_constructor = array_constructor(A_CHAR);
   u_set(char_constructor, "wrap", zxv_bind(char_array_wrap, zxv_undefined()));
+  u_set(char_constructor, "numChars", zxv_bind(char_num_chars, zxv_undefined()));
   zxv_export("CharArray", char_constructor);
   zxv_export("LongArray", array_constructor(A_LONG));
   zxv_export("IntArray", array_constructor(A_INT));

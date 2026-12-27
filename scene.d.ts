@@ -982,13 +982,20 @@ export interface ScrollPane {
   ) => void;
 }
 
-export interface ImageScaling {
-  apply: (
-    arg0: number,
-    arg1: number,
-    arg2: number,
-    arg3: number
-  ) => { x: number; y: number };
+export interface ImageTexture {
+  getWidth: () => number;
+  getHeight: () => number;
+  dispose: () => void;
+}
+
+export interface ImagePatch {
+  getTotalWidth: () => number;
+  getTotalHeight: () => number;
+}
+
+export interface ImageRegion {
+  getRegionWidth: () => number;
+  getRegionHeight: () => number;
 }
 
 export interface Image {
@@ -1088,6 +1095,7 @@ export interface Image {
   invalidateHierarchy: () => void;
   pack: () => void;
   needsLayout: () => boolean;
+  draw: (arg0: unknown, arg1: number) => void;
   getDrawable: () => SceneDrawable | null;
   setDrawable: (arg0: SceneDrawable | null) => void;
   getAlign: () => number;
@@ -1097,6 +1105,15 @@ export interface Image {
   getImageY: () => number;
   getImageWidth: () => number;
   getImageHeight: () => number;
+}
+
+export interface ImageScaling {
+  apply: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number
+  ) => { x: number; y: number };
 }
 
 export interface Stack {
@@ -2998,6 +3015,7 @@ export declare const ScrollPane: {
   new (arg0: Actor | null, arg1?: ScrollStyle): ScrollPane;
 };
 export declare const Image: {
+  new (arg0: ImageTexture | ImagePatch | ImageRegion): Image;
   new (arg0?: SceneDrawable | null, arg1?: ImageScaling, arg2?: number): Image;
 };
 export declare const Stack: {

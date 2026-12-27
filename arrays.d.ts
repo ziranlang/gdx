@@ -78,23 +78,31 @@ export interface CharArrayConstructor {
   new (arg0: boolean, arg1: number): CharArray;
   new (arg0: CharArray | number[]): CharArray;
   new (arg0: boolean, arg1: number[], arg2: number, arg3: number): CharArray;
+  numChars: (arg0: number, arg1: number) => number;
   wrap: (arg0: number[], arg1?: number) => CharArray;
   with: (arg0: number[]) => CharArray;
 }
 
 export interface CharArray {
+  indexOfIgnoreCase: (arg0: string, arg1: number) => number;
+  containsIgnoreCase: (arg0: string) => boolean;
+  equalsIgnoreCase: (arg0: CharArray | string | null) => boolean;
+  appendAll: ((arg0: CharSource | null) => CharArray) &
+    ((...arg0: unknown[]) => CharArray);
+  appendWithSeparators: (arg0: CharSource, arg1: string | null) => CharArray;
+  append: ((arg0: number, arg1: number, arg2?: number) => CharArray) &
+    ((arg0: string | null, arg1: string | null) => CharArray) &
+    ((
+      arg0: string | number | boolean | number[] | CharSequence | null,
+      arg1?: number,
+      arg2?: number
+    ) => CharArray);
   shuffle: () => void;
   random: () => number;
   removeAll: (arg0: CharArray) => boolean;
   sort: () => void;
   set: ((arg0: string | CharSequence | null) => CharArray) &
     ((arg0: number, arg1: number) => void);
-  append: ((arg0: string | null, arg1: string | null) => CharArray) &
-    ((
-      arg0: string | number | boolean | number[] | CharSequence | null,
-      arg1?: number,
-      arg2?: number
-    ) => CharArray);
   insert: ((arg0: number, arg1: number) => void) &
     ((arg0: number, arg1: string | boolean | number[] | null) => CharArray) &
     ((arg0: number, arg1: number[], arg2: number, arg3: number) => CharArray);
@@ -180,6 +188,13 @@ export interface CharArray {
     arg0: string | number | null,
     arg1?: string | number | null
   ) => CharArray;
+}
+
+export type CharSource = unknown[] | CharIterator | { iterator: () => CharIterator };
+
+export interface CharIterator {
+  hasNext: () => boolean;
+  next: () => unknown;
 }
 
 export interface CharSequence {

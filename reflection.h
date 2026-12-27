@@ -36,7 +36,8 @@ static zx_value reflect_method(zx_value context, zx_value args) {
   case 6: {
     zx_value cursor = reflected_class(other);
     while (!u_is_undefined(cursor)) {
-      if (zxv_equal(cursor, info)) {
+      if (zxv_equal(cursor, info) ||
+          zxv_equal(u_get(cursor, "interfaceName"), u_get(info, "name"))) {
         return zxv_boolean(1);
       }
       zx_value parent = u_get(cursor, "parent");

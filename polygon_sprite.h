@@ -11,7 +11,7 @@ static zx_value polygon_region_new(zx_value context, zx_value args) {
   if (u_is_null(r) || u_is_null(points)) {
     contract_error("NullPointerException");
   }
-  if (zxv_length(points) % 2) {
+  if ((int)zxv_length(points) % 2) {
     contract_error("ArrayIndexOutOfBoundsException");
   }
   float u = u_num(r, "u"), v = u_num(r, "v"), du = (float)u_num(r, "u2") - u,

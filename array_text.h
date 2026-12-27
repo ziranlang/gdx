@@ -30,9 +30,143 @@ static zx_value char_array_wrap(zx_value binding, zx_value args) {
   return self;
 }
 
+static zx_value char_num_chars(zx_value context, zx_value args) {
+  int64_t n = gdx_long(u_at_number(args, 0));
+  int radix = u_int(args, 1), digits = n < 0 ? 2 : 1;
+  if (!radix) {
+    array_error("ArithmeticException", "/ by zero");
+  }
+  if (n && (radix == 1 || radix == -1)) {
+    array_error("IllegalArgumentException", "invalid radix");
+  }
+  while ((n /= radix) != 0) {
+    digits++;
+  }
+  return zxv_number(digits);
+}
+
+static zx_value char_append_integer(zx_value self, zx_value args) {
+  int64_t n = gdx_long(u_at_number(args, 0));
+  int width = u_int(args, 1);
+  if (n == -2147483648LL) {
+    return zxv_method1(self, "append", zxv_string("-2147483648"));
+  }
+  if (n < 0) {
+    zxv_method1(self, "append", zxv_number(45));
+    n = -n;
+  }
+  zx_value digits = zxv_to_string(zxv_number((double)n));
+  zx_value prefix = array_arg_count(args) > 2 ? u_at(args, 2) : zxv_number(48);
+  for (int i = zxv_length(digits); i < width; i++) {
+    zxv_method1(self, "append", prefix);
+  }
+  return zxv_method1(self, "append", digits);
+}
+
+static void char_append_element(zx_value self, zx_value value) {
+  if (u_is_object(value)) {
+    value = zxv_method0(value, "toString");
+  }
+  zxv_method1(self, "append", zxv_to_string(value));
+}
+
+static zx_value char_join(zx_value self, zx_value args, int separated) {
+  zx_value source = u_at(args, 0), sep = separated ? u_at(args, 1) : zxv_null();
+  if (!separated &&
+      (array_arg_count(args) != 1 ||
+       (!u_is_null(source) && !zxv_is_array(source) &&
+        (!u_is_object(source) || (u_is_undefined(u_get(source, "hasNext")) &&
+                                  u_is_undefined(u_get(source, "iterator"))))))) {
+    source = args;
+  }
+  if (u_is_null(source)) {
+    if (separated) {
+      array_error("NullPointerException", "null source");
+    }
+    return self;
+  }
+  if (zxv_is_array(source)) {
+    for (int i = 0; i < zxv_length(source); i++) {
+      if (i && !u_is_null(sep)) {
+        zxv_method1(self, "append", sep);
+      }
+      char_append_element(self, u_at(source, i));
+    }
+  } else {
+    zx_value it = u_is_undefined(u_get(source, "hasNext"))
+                      ? zxv_method0(source, "iterator")
+                      : source;
+    while (zxv_truth(zxv_method0(it, "hasNext"))) {
+      char_append_element(self, zxv_method0(it, "next"));
+      if (separated && zxv_truth(zxv_method0(it, "hasNext")) && !u_is_null(sep)) {
+        zxv_method1(self, "append", sep);
+      }
+    }
+  }
+  return self;
+}
+
+/* CharArray compares a UTF-16 unit to the upper and lower form of the
+ * query, without expanding sharp s or composing adjacent surrogate units. */
+static int char_matches(int stored, int query) {
+  zx_value upper = zxv_method0(zxv_char(query), "toUpperCase");
+  if (zxv_length(upper) != 1) {
+    if ((query >= 0x1f80 && query <= 0x1faf && !(query & 8)) || query == 0x1fb3 ||
+        query == 0x1fc3 || query == 0x1ff3) {
+      query += 8;
+    }
+    upper = zxv_char(query);
+  }
+  return stored == zxv_char_code(upper, 0) ||
+         stored == zxv_char_code(zxv_method0(upper, "toLowerCase"), 0);
+}
+
+static zx_value char_find_folded(zx_value self, zx_value args, int op) {
+  zx_value needle = u_at(args, 0), items = u_get(self, "items");
+  int size = u_num(self, "size"), start = op == 26 ? u_int(args, 1) : 0,
+      exact = op == 28;
+  if (u_is_null(needle)) {
+    if (exact) {
+      return zxv_boolean(0);
+    }
+    array_error("NullPointerException", "null search string");
+  }
+  if (exact && zxv_equal(needle, self)) {
+    return zxv_boolean(1);
+  }
+  int text = zxv_is_string(needle),
+      length = text ? zxv_length(needle) : u_num(needle, "size");
+  if (exact && size != length) {
+    return zxv_boolean(0);
+  }
+  if (start < 0) {
+    start = 0;
+  }
+  if (!length && start > size) {
+    start = size;
+  }
+  for (int i = start; i <= size - length; i++) {
+    int j = 0;
+    for (; j < length; j++) {
+      int ch = text ? zxv_char_code(needle, j) : u_at_number(u_get(needle, "items"), j);
+      if (!char_matches(u_at_number(items, i + j), ch)) {
+        break;
+      }
+    }
+    if (j == length) {
+      return op == 26 ? zxv_number(i) : zxv_boolean(1);
+    }
+  }
+  return op == 26 ? zxv_number(-1) : zxv_boolean(0);
+}
+
 static zx_value char_text_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), first = u_at(args, 0), items = u_get(self, "items");
-  int op = u_int(binding, 1), size = u_num(self, "size"), index = u_value_number(first);
+  int op = u_int(binding, 1), size = u_num(self, "size");
+  if (op == 22 && zxv_is_number(first) && zxv_is_number(u_at(args, 1))) {
+    return char_append_integer(self, args);
+  }
+  int index = u_value_number(first);
   if (zxv_is_string(first)) {
     first = zxv_to_string(first);
   }
@@ -197,6 +331,12 @@ static zx_value char_text_method(zx_value binding, zx_value args) {
       }
     }
     return zxv_boolean(1);
+  }
+  if (op >= 29) {
+    return char_join(self, args, op == 30);
+  }
+  if (op >= 26) {
+    return char_find_folded(self, args, op);
   }
   if (op == 22) {
     if (array_arg_count(args) == 2) {

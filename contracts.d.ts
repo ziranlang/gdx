@@ -1671,7 +1671,15 @@ export interface RemoteSender {
   readonly GYRO: number;
 }
 
-export interface ShaderProgram {
+export interface ShaderProgramConstructor {
+  new (arg0: string | null, arg1: string | null): ShaderProgram;
+  pedantic: boolean;
+  prependVertexCode: string | null;
+  prependFragmentCode: string | null;
+  getNumManagedShaderPrograms: () => number;
+  getManagedStatus: () => string;
+  clearAllShaderPrograms: (arg0: unknown) => void;
+  invalidateAllShaderPrograms: (arg0: unknown) => void;
   readonly POSITION_ATTRIBUTE: string;
   readonly NORMAL_ATTRIBUTE: string;
   readonly COLOR_ATTRIBUTE: string;
@@ -1679,6 +1687,131 @@ export interface ShaderProgram {
   readonly TANGENT_ATTRIBUTE: string;
   readonly BINORMAL_ATTRIBUTE: string;
   readonly BONEWEIGHT_ATTRIBUTE: string;
+}
+
+export interface ShaderProgram {
+  begin: () => void;
+  bind: () => void;
+  end: () => void;
+  dispose: () => void;
+  getVertexShaderSource: () => string;
+  getFragmentShaderSource: () => string;
+  getLog: () => string;
+  isCompiled: () => boolean;
+  getHandle: () => number;
+  fetchUniformLocation: (arg0: string, arg1: boolean) => number;
+  hasUniform: (arg0: string) => boolean;
+  getUniforms: () => string[];
+  getUniformLocation: (arg0: string) => number;
+  getUniformSize: (arg0: string) => number;
+  getUniformType: (arg0: string) => number;
+  hasAttribute: (arg0: string) => boolean;
+  getAttributes: () => string[];
+  getAttributeLocation: (arg0: string) => number;
+  getAttributeSize: (arg0: string) => number;
+  getAttributeType: (arg0: string) => number;
+  enableVertexAttribute: (arg0: string | number) => void;
+  disableVertexAttribute: (arg0: string | number) => void;
+  setVertexAttribute: (
+    arg0: string | number,
+    arg1: number,
+    arg2: number,
+    arg3: boolean,
+    arg4: number,
+    arg5: number
+  ) => void;
+  setAttributef: (
+    arg0: string,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void;
+  setUniformf: ((arg0: string | number, arg1: ShaderVector | SpriteColor) => void) &
+    ((arg0: string | number, arg1: number) => void) &
+    ((arg0: string | number, arg1: number, arg2: number) => void) &
+    ((arg0: string | number, arg1: number, arg2: number, arg3: number) => void) &
+    ((
+      arg0: string | number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number
+    ) => void);
+  setUniformi: ((arg0: string | number, arg1: number) => void) &
+    ((arg0: string | number, arg1: number, arg2: number) => void) &
+    ((arg0: string | number, arg1: number, arg2: number, arg3: number) => void) &
+    ((
+      arg0: string | number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number
+    ) => void);
+  setUniform1iv: (
+    arg0: string | number,
+    arg1: number[],
+    arg2: number,
+    arg3: number
+  ) => void;
+  setUniform2iv: (
+    arg0: string | number,
+    arg1: number[],
+    arg2: number,
+    arg3: number
+  ) => void;
+  setUniform3iv: (
+    arg0: string | number,
+    arg1: number[],
+    arg2: number,
+    arg3: number
+  ) => void;
+  setUniform4iv: (
+    arg0: string | number,
+    arg1: number[],
+    arg2: number,
+    arg3: number
+  ) => void;
+  setUniform1fv: (
+    arg0: string | number,
+    arg1: number[],
+    arg2: number,
+    arg3: number
+  ) => void;
+  setUniform2fv: (
+    arg0: string | number,
+    arg1: number[],
+    arg2: number,
+    arg3: number
+  ) => void;
+  setUniform3fv: (
+    arg0: string | number,
+    arg1: number[],
+    arg2: number,
+    arg3: number
+  ) => void;
+  setUniform4fv: (
+    arg0: string | number,
+    arg1: number[],
+    arg2: number,
+    arg3: number
+  ) => void;
+  setUniformMatrix: (arg0: string | number, arg1: ShaderMatrix, arg2?: boolean) => void;
+  setUniformMatrix4fv: (
+    arg0: string | number,
+    arg1: number[],
+    arg2: number,
+    arg3: number
+  ) => void;
+}
+
+export interface ShaderVector {
+  x: number;
+  y: number;
+}
+
+export interface ShaderMatrix {
+  val: number[];
 }
 
 export interface MeshBuilder {
@@ -2389,7 +2522,7 @@ export declare const MapObjects: MapObjectsConstructor;
 export declare const MapObject: MapObjectConstructor;
 export declare const MapProperties: MapPropertiesConstructor;
 export declare const RemoteSender: RemoteSender;
-export declare const ShaderProgram: ShaderProgram;
+export declare const ShaderProgram: ShaderProgramConstructor;
 export declare const MeshBuilder: MeshBuilder;
 export declare const DefaultTextureBinder: DefaultTextureBinder;
 export declare const ParticleChannels: ParticleChannels;

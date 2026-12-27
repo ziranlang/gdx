@@ -1,10 +1,5 @@
 // Generated from the ZX01 image descriptor table.
-export interface BaseDrawableConstructor {
-  new (): BaseDrawable;
-  new (arg0: Drawable): BaseDrawable;
-}
-
-export interface BaseDrawable {
+export interface TextureRegionDrawable {
   getLeftWidth: () => number;
   setLeftWidth: (arg0: number) => void;
   getRightWidth: () => number;
@@ -20,40 +15,37 @@ export interface BaseDrawable {
   setMinSize: (arg0: number, arg1: number) => void;
   setPadding: ((arg0: number | Drawable) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  draw: ((
+    arg0: unknown,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void) &
+    ((
+      arg0: unknown,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number
+    ) => void);
   getName: () => string | null;
   setName: (arg0: string | null) => void;
   toString: () => string;
+  getRegion: () => RegionSource | null;
+  setRegion: (arg0: RegionSource | null) => void;
+  tint: (arg0: Color) => SpriteDrawable;
 }
 
-export interface Drawable {
-  getLeftWidth: () => number;
-  setLeftWidth: (arg0: number) => void;
-  getRightWidth: () => number;
-  setRightWidth: (arg0: number) => void;
-  getTopHeight: () => number;
-  setTopHeight: (arg0: number) => void;
-  getBottomHeight: () => number;
-  setBottomHeight: (arg0: number) => void;
-  getMinWidth: () => number;
-  setMinWidth: (arg0: number) => void;
-  getMinHeight: () => number;
-  setMinHeight: (arg0: number) => void;
-  setMinSize: (arg0: number, arg1: number) => void;
-  setPadding: ((arg0: number | Drawable) => void) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-}
-
-export interface WindowStyleConstructor {
-  new (): WindowStyle;
-  new (arg0: any, arg1: Color | null, arg2: any): WindowStyle;
-  new (arg0: WindowStyle | null): WindowStyle;
-}
-
-export interface WindowStyle {
-  background: any;
-  titleFont: any;
-  titleFontColor: Color | null;
-  stageBackground: any;
+export interface RegionSource {
+  getRegionWidth: () => number;
+  getRegionHeight: () => number;
+  getTexture: () => unknown;
 }
 
 export interface Color {
@@ -76,6 +68,181 @@ export interface Color {
   toIntBits: () => number;
   toString: () => string;
   cpy: () => Color;
+}
+
+export interface SpriteDrawable {
+  getLeftWidth: () => number;
+  setLeftWidth: (arg0: number) => void;
+  getRightWidth: () => number;
+  setRightWidth: (arg0: number) => void;
+  getTopHeight: () => number;
+  setTopHeight: (arg0: number) => void;
+  getBottomHeight: () => number;
+  setBottomHeight: (arg0: number) => void;
+  getMinWidth: () => number;
+  setMinWidth: (arg0: number) => void;
+  getMinHeight: () => number;
+  setMinHeight: (arg0: number) => void;
+  setMinSize: (arg0: number, arg1: number) => void;
+  setPadding: ((arg0: number | Drawable) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  draw: ((
+    arg0: unknown,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void) &
+    ((
+      arg0: unknown,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number
+    ) => void);
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  toString: () => string;
+  getSprite: () => SpriteSource | null;
+  setSprite: (arg0: SpriteSource) => void;
+  tint: (arg0: Color) => SpriteDrawable;
+}
+
+export interface SpriteSource {
+  getWidth: () => number;
+  getHeight: () => number;
+  getColor: () => DrawableColor;
+  getRotation: () => number;
+  getScaleX: () => number;
+  getVertices: () => number[];
+}
+
+export interface DrawableColor {
+  r: number;
+  g: number;
+  b: number;
+  a: number;
+  toFloatBits: () => number;
+}
+
+export interface DrawableTexture {
+  getWidth: () => number;
+  getHeight: () => number;
+  dispose: () => void;
+}
+
+export interface Drawable {
+  draw: (arg0: unknown, arg1: number, arg2: number, arg3: number, arg4: number) => void;
+  getLeftWidth: () => number;
+  setLeftWidth: (arg0: number) => void;
+  getRightWidth: () => number;
+  setRightWidth: (arg0: number) => void;
+  getTopHeight: () => number;
+  setTopHeight: (arg0: number) => void;
+  getBottomHeight: () => number;
+  setBottomHeight: (arg0: number) => void;
+  getMinWidth: () => number;
+  setMinWidth: (arg0: number) => void;
+  getMinHeight: () => number;
+  setMinHeight: (arg0: number) => void;
+  setMinSize: (arg0: number, arg1: number) => void;
+  setPadding: ((arg0: number | Drawable) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+}
+
+export interface NinePatchDrawable {
+  getLeftWidth: () => number;
+  setLeftWidth: (arg0: number) => void;
+  getRightWidth: () => number;
+  setRightWidth: (arg0: number) => void;
+  getTopHeight: () => number;
+  setTopHeight: (arg0: number) => void;
+  getBottomHeight: () => number;
+  setBottomHeight: (arg0: number) => void;
+  getMinWidth: () => number;
+  setMinWidth: (arg0: number) => void;
+  getMinHeight: () => number;
+  setMinHeight: (arg0: number) => void;
+  setMinSize: (arg0: number, arg1: number) => void;
+  setPadding: ((arg0: number | Drawable) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  draw: ((
+    arg0: unknown,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void) &
+    ((
+      arg0: unknown,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number
+    ) => void);
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  toString: () => string;
+  getPatch: () => PatchSource | null;
+  setPatch: (arg0: PatchSource | null) => void;
+  tint: (arg0: Color) => NinePatchDrawable;
+}
+
+export interface PatchSource {
+  getTotalWidth: () => number;
+  getTotalHeight: () => number;
+  getColor: () => DrawableColor;
+  getPadLeft: () => number;
+}
+
+export interface BaseDrawableConstructor {
+  new (): BaseDrawable;
+  new (arg0: Drawable): BaseDrawable;
+}
+
+export interface BaseDrawable {
+  draw: (arg0: unknown, arg1: number, arg2: number, arg3: number, arg4: number) => void;
+  getLeftWidth: () => number;
+  setLeftWidth: (arg0: number) => void;
+  getRightWidth: () => number;
+  setRightWidth: (arg0: number) => void;
+  getTopHeight: () => number;
+  setTopHeight: (arg0: number) => void;
+  getBottomHeight: () => number;
+  setBottomHeight: (arg0: number) => void;
+  getMinWidth: () => number;
+  setMinWidth: (arg0: number) => void;
+  getMinHeight: () => number;
+  setMinHeight: (arg0: number) => void;
+  setMinSize: (arg0: number, arg1: number) => void;
+  setPadding: ((arg0: number | Drawable) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  toString: () => string;
+}
+
+export interface WindowStyleConstructor {
+  new (): WindowStyle;
+  new (arg0: any, arg1: Color | null, arg2: any): WindowStyle;
+  new (arg0: WindowStyle | null): WindowStyle;
+}
+
+export interface WindowStyle {
+  background: any;
+  titleFont: any;
+  titleFontColor: Color | null;
+  stageBackground: any;
 }
 
 export interface TreeStyleConstructor {
@@ -1572,6 +1739,939 @@ export interface VertexUV {
   y: number;
 }
 
+export interface MeshPartBuilder {
+  getAttributes: () => VertexAttributes | null;
+  getMeshPart: () => MeshPart | null;
+  getPrimitiveType: () => number;
+  setColor: ((arg0: Color | null) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  setUVRange: ((arg0: BuilderUV | null) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  getVertexTransform: <T extends WorldMatrix>(arg0: T) => T;
+  setVertexTransform: (arg0: WorldMatrix | null) => void;
+  isVertexTransformationEnabled: () => boolean;
+  setVertexTransformationEnabled: (arg0: boolean) => void;
+  ensureVertices: (arg0: number) => void;
+  ensureIndices: (arg0: number) => void;
+  ensureCapacity: (arg0: number, arg1: number) => void;
+  ensureTriangleIndices: (arg0: number) => void;
+  ensureRectangleIndices: (arg0: number) => void;
+  vertex: ((arg0: VertexInfo) => number) &
+    ((
+      arg0: LightVector,
+      arg1: LightVector | null,
+      arg2: Color | null,
+      arg3: VertexUV | null
+    ) => number) &
+    ((arg0: number[]) => number) &
+    ((...arg0: number[]) => number);
+  lastIndex: () => number;
+  addMesh: ((arg0: number[], arg1: number[]) => void) &
+    ((arg0: number[], arg1: number[], arg2: number, arg3: number) => void);
+  line: ((arg0: number, arg1: number) => void) &
+    ((arg0: VertexInfo, arg1: VertexInfo) => void) &
+    ((arg0: LightVector, arg1: LightVector) => void) &
+    ((arg0: LightVector, arg1: Color, arg2: LightVector, arg3: Color) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => void);
+  triangle: ((arg0: number, arg1: number, arg2: number) => void) &
+    ((arg0: VertexInfo, arg1: VertexInfo, arg2: VertexInfo) => void) &
+    ((arg0: LightVector, arg1: LightVector, arg2: LightVector) => void) &
+    ((
+      arg0: LightVector,
+      arg1: Color,
+      arg2: LightVector,
+      arg3: Color,
+      arg4: LightVector,
+      arg5: Color
+    ) => void);
+  rect: ((arg0: number, arg1: number, arg2: number, arg3: number) => void) &
+    ((arg0: VertexInfo, arg1: VertexInfo, arg2: VertexInfo, arg3: VertexInfo) => void) &
+    ((
+      arg0: LightVector,
+      arg1: LightVector,
+      arg2: LightVector,
+      arg3: LightVector,
+      arg4: LightVector
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number,
+      arg11: number,
+      arg12: number,
+      arg13: number,
+      arg14: number
+    ) => void);
+  index: ((arg0: number) => void) &
+    ((arg0: number, arg1: number) => void) &
+    ((arg0: number, arg1: number, arg2: number) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number
+    ) => void);
+  patch: ((
+    arg0: VertexInfo,
+    arg1: VertexInfo,
+    arg2: VertexInfo,
+    arg3: VertexInfo,
+    arg4: number,
+    arg5: number
+  ) => void) &
+    ((
+      arg0: LightVector,
+      arg1: LightVector,
+      arg2: LightVector,
+      arg3: LightVector,
+      arg4: LightVector,
+      arg5: number,
+      arg6: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number,
+      arg11: number,
+      arg12: number,
+      arg13: number,
+      arg14: number,
+      arg15: number,
+      arg16: number
+    ) => void);
+  box: ((
+    arg0: LightVector,
+    arg1: LightVector,
+    arg2: LightVector,
+    arg3: LightVector,
+    arg4: LightVector,
+    arg5: LightVector,
+    arg6: LightVector,
+    arg7: LightVector
+  ) => void) &
+    ((
+      arg0: VertexInfo,
+      arg1: VertexInfo,
+      arg2: VertexInfo,
+      arg3: VertexInfo,
+      arg4: VertexInfo,
+      arg5: VertexInfo,
+      arg6: VertexInfo,
+      arg7: VertexInfo
+    ) => void) &
+    ((arg0: WorldMatrix) => void) &
+    ((arg0: number, arg1: number, arg2: number) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => void);
+  sphere: ((
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void) &
+    ((
+      arg0: WorldMatrix,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number
+    ) => void) &
+    ((
+      arg0: WorldMatrix,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number
+    ) => void);
+  circle: ((arg0: number, arg1: number, arg2: LightVector, arg3: LightVector) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: LightVector,
+      arg3: LightVector,
+      arg4: LightVector,
+      arg5: LightVector
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: LightVector,
+      arg3: LightVector,
+      arg4: number,
+      arg5: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: LightVector,
+      arg3: LightVector,
+      arg4: LightVector,
+      arg5: LightVector,
+      arg6: number,
+      arg7: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number,
+      arg11: number,
+      arg12: number,
+      arg13: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number,
+      arg11: number,
+      arg12: number,
+      arg13: number,
+      arg14: number,
+      arg15: number
+    ) => void);
+  ellipse: ((
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: LightVector,
+    arg4: LightVector
+  ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: LightVector,
+      arg4: LightVector,
+      arg5: LightVector,
+      arg6: LightVector
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: LightVector,
+      arg4: LightVector,
+      arg5: number,
+      arg6: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: LightVector,
+      arg4: LightVector,
+      arg5: LightVector,
+      arg6: LightVector,
+      arg7: number,
+      arg8: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number,
+      arg11: number,
+      arg12: number,
+      arg13: number,
+      arg14: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number,
+      arg11: number,
+      arg12: number,
+      arg13: number,
+      arg14: number,
+      arg15: number,
+      arg16: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: LightVector,
+      arg6: LightVector
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number,
+      arg11: number,
+      arg12: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number,
+      arg11: number,
+      arg12: number,
+      arg13: number,
+      arg14: number,
+      arg15: number,
+      arg16: number,
+      arg17: number,
+      arg18: number
+    ) => void);
+  cylinder: ((arg0: number, arg1: number, arg2: number, arg3: number) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: boolean
+    ) => void);
+  cone: ((arg0: number, arg1: number, arg2: number, arg3: number) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => void);
+  arrow: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number,
+    arg7: number,
+    arg8: number
+  ) => void;
+  capsule: (arg0: number, arg1: number, arg2: number) => void;
+}
+
+export interface BuilderUV {
+  getU: () => number;
+  getV: () => number;
+  getU2: () => number;
+  getV2: () => number;
+}
+
+export interface BuilderBounds {
+  getCorner000: (arg0: VertexPoint) => LightVector;
+}
+
+export interface MeshBuilder {
+  getAttributes: () => VertexAttributes | null;
+  getMeshPart: () => MeshPart | null;
+  getPrimitiveType: () => number;
+  setColor: ((arg0: Color | null) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  setUVRange: ((arg0: BuilderUV | null) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  getVertexTransform: <T extends WorldMatrix>(arg0: T) => T;
+  setVertexTransform: (arg0: WorldMatrix | null) => void;
+  isVertexTransformationEnabled: () => boolean;
+  setVertexTransformationEnabled: (arg0: boolean) => void;
+  ensureVertices: (arg0: number) => void;
+  ensureIndices: (arg0: number) => void;
+  ensureCapacity: (arg0: number, arg1: number) => void;
+  ensureTriangleIndices: (arg0: number) => void;
+  ensureRectangleIndices: (arg0: number) => void;
+  vertex: ((arg0: VertexInfo) => number) &
+    ((
+      arg0: LightVector,
+      arg1: LightVector | null,
+      arg2: Color | null,
+      arg3: VertexUV | null
+    ) => number) &
+    ((arg0: number[]) => number) &
+    ((...arg0: number[]) => number);
+  lastIndex: () => number;
+  addMesh: ((arg0: number[], arg1: number[]) => void) &
+    ((arg0: number[], arg1: number[], arg2: number, arg3: number) => void);
+  line: ((arg0: number, arg1: number) => void) &
+    ((arg0: VertexInfo, arg1: VertexInfo) => void) &
+    ((arg0: LightVector, arg1: LightVector) => void) &
+    ((arg0: LightVector, arg1: Color, arg2: LightVector, arg3: Color) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => void);
+  triangle: ((arg0: number, arg1: number, arg2: number) => void) &
+    ((arg0: VertexInfo, arg1: VertexInfo, arg2: VertexInfo) => void) &
+    ((arg0: LightVector, arg1: LightVector, arg2: LightVector) => void) &
+    ((
+      arg0: LightVector,
+      arg1: Color,
+      arg2: LightVector,
+      arg3: Color,
+      arg4: LightVector,
+      arg5: Color
+    ) => void);
+  rect: ((arg0: number, arg1: number, arg2: number, arg3: number) => void) &
+    ((arg0: VertexInfo, arg1: VertexInfo, arg2: VertexInfo, arg3: VertexInfo) => void) &
+    ((
+      arg0: LightVector,
+      arg1: LightVector,
+      arg2: LightVector,
+      arg3: LightVector,
+      arg4: LightVector
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number,
+      arg11: number,
+      arg12: number,
+      arg13: number,
+      arg14: number
+    ) => void);
+  index: ((arg0: number) => void) &
+    ((arg0: number, arg1: number) => void) &
+    ((arg0: number, arg1: number, arg2: number) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number
+    ) => void);
+  patch: ((
+    arg0: VertexInfo,
+    arg1: VertexInfo,
+    arg2: VertexInfo,
+    arg3: VertexInfo,
+    arg4: number,
+    arg5: number
+  ) => void) &
+    ((
+      arg0: LightVector,
+      arg1: LightVector,
+      arg2: LightVector,
+      arg3: LightVector,
+      arg4: LightVector,
+      arg5: number,
+      arg6: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number,
+      arg11: number,
+      arg12: number,
+      arg13: number,
+      arg14: number,
+      arg15: number,
+      arg16: number
+    ) => void);
+  box: ((
+    arg0: LightVector,
+    arg1: LightVector,
+    arg2: LightVector,
+    arg3: LightVector,
+    arg4: LightVector,
+    arg5: LightVector,
+    arg6: LightVector,
+    arg7: LightVector
+  ) => void) &
+    ((
+      arg0: VertexInfo,
+      arg1: VertexInfo,
+      arg2: VertexInfo,
+      arg3: VertexInfo,
+      arg4: VertexInfo,
+      arg5: VertexInfo,
+      arg6: VertexInfo,
+      arg7: VertexInfo
+    ) => void) &
+    ((arg0: WorldMatrix) => void) &
+    ((arg0: number, arg1: number, arg2: number) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => void);
+  sphere: ((
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void) &
+    ((
+      arg0: WorldMatrix,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number
+    ) => void) &
+    ((
+      arg0: WorldMatrix,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number
+    ) => void);
+  circle: ((arg0: number, arg1: number, arg2: LightVector, arg3: LightVector) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: LightVector,
+      arg3: LightVector,
+      arg4: LightVector,
+      arg5: LightVector
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: LightVector,
+      arg3: LightVector,
+      arg4: number,
+      arg5: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: LightVector,
+      arg3: LightVector,
+      arg4: LightVector,
+      arg5: LightVector,
+      arg6: number,
+      arg7: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number,
+      arg11: number,
+      arg12: number,
+      arg13: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number,
+      arg11: number,
+      arg12: number,
+      arg13: number,
+      arg14: number,
+      arg15: number
+    ) => void);
+  ellipse: ((
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: LightVector,
+    arg4: LightVector
+  ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: LightVector,
+      arg4: LightVector,
+      arg5: LightVector,
+      arg6: LightVector
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: LightVector,
+      arg4: LightVector,
+      arg5: number,
+      arg6: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: LightVector,
+      arg4: LightVector,
+      arg5: LightVector,
+      arg6: LightVector,
+      arg7: number,
+      arg8: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number,
+      arg11: number,
+      arg12: number,
+      arg13: number,
+      arg14: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number,
+      arg11: number,
+      arg12: number,
+      arg13: number,
+      arg14: number,
+      arg15: number,
+      arg16: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: LightVector,
+      arg6: LightVector
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number,
+      arg11: number,
+      arg12: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number,
+      arg11: number,
+      arg12: number,
+      arg13: number,
+      arg14: number,
+      arg15: number,
+      arg16: number,
+      arg17: number,
+      arg18: number
+    ) => void);
+  cylinder: ((arg0: number, arg1: number, arg2: number, arg3: number) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: boolean
+    ) => void);
+  cone: ((arg0: number, arg1: number, arg2: number, arg3: number) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => void);
+  arrow: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number,
+    arg7: number,
+    arg8: number
+  ) => void;
+  capsule: (arg0: number, arg1: number, arg2: number) => void;
+  begin: (arg0: VertexAttributes | number, arg1?: number) => void;
+  clear: () => void;
+  part: (arg0: string, arg1: number, arg2?: MeshPart) => MeshPart;
+  getFloatsPerVertex: () => number;
+  getNumVertices: () => number;
+  getNumIndices: () => number;
+  getVertices: (arg0: number[], arg1: number) => void;
+  getIndices: (arg0: number[], arg1: number) => void;
+  ensureTriangles: (arg0: number, arg1?: number) => void;
+  ensureRectangles: (arg0: number, arg1?: number) => void;
+}
+
 export interface CubemapAttribute {
   readonly type: number;
   hashCode: () => number;
@@ -1937,7 +3037,100 @@ export interface JsonOutput {
   }) => void;
 }
 
+export interface TransformDrawable {
+  getLeftWidth: () => number;
+  setLeftWidth: (arg0: number) => void;
+  getRightWidth: () => number;
+  setRightWidth: (arg0: number) => void;
+  getTopHeight: () => number;
+  setTopHeight: (arg0: number) => void;
+  getBottomHeight: () => number;
+  setBottomHeight: (arg0: number) => void;
+  getMinWidth: () => number;
+  setMinWidth: (arg0: number) => void;
+  getMinHeight: () => number;
+  setMinHeight: (arg0: number) => void;
+  setMinSize: (arg0: number, arg1: number) => void;
+  setPadding: ((arg0: number | Drawable) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  draw: ((
+    arg0: unknown,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void) &
+    ((
+      arg0: unknown,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number
+    ) => void);
+}
+
+export interface DrawableBase {
+  getLeftWidth: () => number;
+  setLeftWidth: (arg0: number) => void;
+  getRightWidth: () => number;
+  setRightWidth: (arg0: number) => void;
+  getTopHeight: () => number;
+  setTopHeight: (arg0: number) => void;
+  getBottomHeight: () => number;
+  setBottomHeight: (arg0: number) => void;
+  getMinWidth: () => number;
+  setMinWidth: (arg0: number) => void;
+  getMinHeight: () => number;
+  setMinHeight: (arg0: number) => void;
+  setMinSize: (arg0: number, arg1: number) => void;
+  setPadding: ((arg0: number | Drawable) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  draw: ((
+    arg0: unknown,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void) &
+    ((
+      arg0: unknown,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number
+    ) => void);
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  toString: () => string;
+}
+
+export declare const TextureRegionDrawable: {
+  new (): TextureRegionDrawable;
+  new (
+    arg0: TextureRegionDrawable | RegionSource | DrawableTexture | null
+  ): TextureRegionDrawable;
+};
+export declare const SpriteDrawable: {
+  new (): SpriteDrawable;
+  new (arg0: SpriteDrawable | SpriteSource): SpriteDrawable;
+};
+export declare const NinePatchDrawable: {
+  new (): NinePatchDrawable;
+  new (arg0: NinePatchDrawable | PatchSource | null): NinePatchDrawable;
+};
 export declare const BaseDrawable: BaseDrawableConstructor;
+export declare const TransformDrawable: object;
+export declare const Drawable: object;
 export declare const WindowStyle: WindowStyleConstructor;
 export declare const TreeStyle: TreeStyleConstructor;
 export declare const TouchpadStyle: TouchpadStyleConstructor;
@@ -2127,6 +3320,443 @@ export declare const Node: {
   ) => Node | null;
 };
 export declare const VertexInfo: { new (): VertexInfo };
+export declare const CapsuleShapeBuilder: {
+  build: (arg0: MeshPartBuilder, arg1: number, arg2: number, arg3: number) => void;
+};
+export declare const ArrowShapeBuilder: {
+  build: (
+    arg0: MeshPartBuilder,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number,
+    arg7: number,
+    arg8: number,
+    arg9: number
+  ) => void;
+};
+export declare const ConeShapeBuilder: {
+  build: ((
+    arg0: MeshPartBuilder,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number
+    ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: boolean
+    ) => void);
+};
+export declare const CylinderShapeBuilder: {
+  build: ((
+    arg0: MeshPartBuilder,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number
+    ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: boolean
+    ) => void);
+};
+export declare const EllipseShapeBuilder: {
+  build: ((
+    arg0: MeshPartBuilder,
+    arg1: number,
+    arg2: number,
+    arg3: LightVector,
+    arg4: LightVector
+  ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: number,
+      arg2: number,
+      arg3: LightVector,
+      arg4: LightVector,
+      arg5: LightVector,
+      arg6: LightVector
+    ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: number,
+      arg2: number,
+      arg3: LightVector,
+      arg4: LightVector,
+      arg5: number,
+      arg6: number
+    ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: number,
+      arg2: number,
+      arg3: LightVector,
+      arg4: LightVector,
+      arg5: LightVector,
+      arg6: LightVector,
+      arg7: number,
+      arg8: number
+    ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number
+    ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number
+    ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number,
+      arg11: number,
+      arg12: number,
+      arg13: number,
+      arg14: number
+    ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number,
+      arg11: number,
+      arg12: number,
+      arg13: number,
+      arg14: number,
+      arg15: number,
+      arg16: number
+    ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: LightVector,
+      arg5: LightVector
+    ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: LightVector,
+      arg5: LightVector,
+      arg6: LightVector,
+      arg7: LightVector
+    ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: LightVector,
+      arg5: LightVector,
+      arg6: number,
+      arg7: number
+    ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: LightVector,
+      arg5: LightVector,
+      arg6: LightVector,
+      arg7: LightVector,
+      arg8: number,
+      arg9: number
+    ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number
+    ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number,
+      arg11: number,
+      arg12: number,
+      arg13: number,
+      arg14: number,
+      arg15: number
+    ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number,
+      arg11: number,
+      arg12: number,
+      arg13: number,
+      arg14: number,
+      arg15: number,
+      arg16: number,
+      arg17: number
+    ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: LightVector,
+      arg7: LightVector
+    ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number,
+      arg11: number,
+      arg12: number,
+      arg13: number
+    ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number,
+      arg11: number,
+      arg12: number,
+      arg13: number,
+      arg14: number,
+      arg15: number,
+      arg16: number,
+      arg17: number,
+      arg18: number,
+      arg19: number
+    ) => void);
+};
+export declare const SphereShapeBuilder: {
+  build: ((
+    arg0: MeshPartBuilder,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number
+  ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: WorldMatrix,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number
+    ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number
+    ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: WorldMatrix,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number
+    ) => void);
+};
+export declare const BoxShapeBuilder: {
+  build: ((
+    arg0: MeshPartBuilder,
+    arg1: LightVector,
+    arg2: LightVector,
+    arg3: LightVector,
+    arg4: LightVector,
+    arg5: LightVector,
+    arg6: LightVector,
+    arg7: LightVector,
+    arg8: LightVector
+  ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: VertexInfo,
+      arg2: VertexInfo,
+      arg3: VertexInfo,
+      arg4: VertexInfo,
+      arg5: VertexInfo,
+      arg6: VertexInfo,
+      arg7: VertexInfo,
+      arg8: VertexInfo
+    ) => void) &
+    ((arg0: MeshPartBuilder, arg1: WorldMatrix) => void) &
+    ((arg0: MeshPartBuilder, arg1: number, arg2: number, arg3: number) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number
+    ) => void) &
+    ((arg0: MeshPartBuilder, arg1: BuilderBounds) => void);
+};
+export declare const PatchShapeBuilder: {
+  build: ((
+    arg0: MeshPartBuilder,
+    arg1: VertexInfo,
+    arg2: VertexInfo,
+    arg3: VertexInfo,
+    arg4: VertexInfo,
+    arg5: number,
+    arg6: number
+  ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: LightVector,
+      arg2: LightVector,
+      arg3: LightVector,
+      arg4: LightVector,
+      arg5: LightVector,
+      arg6: number,
+      arg7: number
+    ) => void) &
+    ((
+      arg0: MeshPartBuilder,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number,
+      arg11: number,
+      arg12: number,
+      arg13: number,
+      arg14: number,
+      arg15: number,
+      arg16: number,
+      arg17: number
+    ) => void);
+};
+export declare const MeshBuilder: {
+  new (): MeshBuilder;
+  readonly MAX_VERTICES: number;
+  readonly MAX_INDEX: number;
+  createAttributes: (arg0: number) => VertexAttributes;
+};
+export declare const MeshPartBuilder: object;
 export declare const Renderable: { new (): Renderable };
 export declare const NodePart: {
   new (): NodePart;
