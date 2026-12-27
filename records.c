@@ -40,6 +40,7 @@ static void record_null(void) {
 #include "input_config.h"
 #include "material_attribute.h"
 #include "attribute_set.h"
+#include "shader_inputs.h"
 #include "model_parts.h"
 #include "model_nodes.h"
 #include "model_instance.h"
@@ -732,6 +733,35 @@ static zx_value drawable_constructor(zx_value binding, zx_value args) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface Validator { "
+      "validate(shader:unknown,id:number,renderable:Renderable|null):boolean; }\n"
+      "export declare const Validator:object;\n"
+      "export interface Uniform extends Validator { readonly alias:string|null; "
+      "readonly materialMask:number; readonly environmentMask:number; readonly "
+      "overallMask:number; }\n"
+      "export declare const Uniform: { new(alias:string|null):Uniform; "
+      "new(alias:string|null,overallMask:number):Uniform; "
+      "new(alias:string|null,materialMask:number,environmentMask:number):Uniform; "
+      "new(alias:string|null,materialMask:number,environmentMask:number,overallMask:"
+      "number):Uniform; };\n"
+      "export interface Inputs {} export declare const Inputs: { new():Inputs; "
+      "readonly projTrans:Uniform; readonly viewTrans:Uniform; readonly "
+      "projViewTrans:Uniform; readonly cameraPosition:Uniform; readonly "
+      "cameraDirection:Uniform; readonly cameraUp:Uniform; readonly "
+      "cameraNearFar:Uniform; readonly worldTrans:Uniform; readonly "
+      "viewWorldTrans:Uniform; readonly projViewWorldTrans:Uniform; readonly "
+      "normalMatrix:Uniform; readonly bones:Uniform; readonly shininess:Uniform; "
+      "readonly opacity:Uniform; readonly diffuseColor:Uniform; readonly "
+      "diffuseTexture:Uniform; readonly diffuseUVTransform:Uniform; readonly "
+      "specularColor:Uniform; readonly specularTexture:Uniform; readonly "
+      "specularUVTransform:Uniform; readonly emissiveColor:Uniform; readonly "
+      "emissiveTexture:Uniform; readonly emissiveUVTransform:Uniform; readonly "
+      "reflectionColor:Uniform; readonly reflectionTexture:Uniform; readonly "
+      "reflectionUVTransform:Uniform; readonly normalTexture:Uniform; readonly "
+      "normalUVTransform:Uniform; readonly ambientTexture:Uniform; readonly "
+      "ambientUVTransform:Uniform; readonly alphaTest:Uniform; readonly "
+      "ambientCube:Uniform; readonly dirLights:Uniform; readonly pointLights:Uniform; "
+      "readonly spotLights:Uniform; readonly environmentCubemap:Uniform; };\n"
       "interface BuilderBounds {getCorner000(out:VertexPoint):LightVector;} "
       "export declare const PatchShapeBuilder:{ "
       "build(target:MeshPartBuilder, v0:VertexInfo, v1:VertexInfo, "
@@ -1944,17 +1974,30 @@ static void zx_module_init(void) {
              u_bind(particle_value_new, particle_scratch, PV_SHAPE, 0));
   zx_value registry = material_registry();
   zxv_export("Attribute", registry);
-  zxv_export("ColorAttribute", material_class(registry, MA_COLOR));
-  zxv_export("FloatAttribute", material_class(registry, MA_FLOAT));
+  zx_value shaderColor = material_class(registry, MA_COLOR);
+  zxv_export("ColorAttribute", shaderColor);
+  zx_value shaderFloat = material_class(registry, MA_FLOAT);
+  zxv_export("FloatAttribute", shaderFloat);
   zxv_export("IntAttribute", material_class(registry, MA_INT));
-  zxv_export("BlendingAttribute", material_class(registry, MA_BLEND));
+  zx_value shaderBlending = material_class(registry, MA_BLEND);
+  zxv_export("BlendingAttribute", shaderBlending);
   zxv_export("DepthTestAttribute", material_class(registry, MA_DEPTH));
   zxv_export("TextureDescriptor", zxv_bind(descriptor_new, zxv_undefined()));
   zxv_export("DirectionalLightsAttribute", material_class(registry, MA_DIRECTIONAL));
   zxv_export("PointLightsAttribute", material_class(registry, MA_POINT));
   zxv_export("SpotLightsAttribute", material_class(registry, MA_SPOT));
-  zxv_export("TextureAttribute", material_class(registry, MA_TEXTURE));
+  zx_value shaderTexture = material_class(registry, MA_TEXTURE);
+  zxv_export("TextureAttribute", shaderTexture);
   zxv_export("CubemapAttribute", material_class(registry, MA_CUBEMAP));
+  zxv_export("Validator", gdx_register(zxv_object(), GDX_SHADERS "BaseShader.Validator",
+                                       GDX_MEMBER | GDX_STATIC, NULL));
+  zxv_export("Uniform",
+             gdx_register(zxv_bind(uniform_new, zxv_null()),
+                          GDX_SHADERS "BaseShader.Uniform", GDX_MEMBER | GDX_STATIC,
+                          GDX_SHADERS "BaseShader.Validator"));
+  zxv_export("Inputs",
+             shader_inputs_class(zxv_list(shaderFloat, shaderBlending, shaderColor,
+                                          shaderTexture, zxv_array())));
   zxv_export("Attributes", u_bind(attributes_new, registry, AS_BASE, 0));
   zxv_export("Material", u_bind(attributes_new, registry, AS_MATERIAL, 0));
   zxv_export("Environment", u_bind(attributes_new, registry, AS_ENVIRONMENT, 0));

@@ -293,6 +293,9 @@ com.badlogic.gdx.graphics.g2d.PixmapPacker.Bounds records.c
 com.badlogic.gdx.assets.loaders.resolvers.ResolutionFileResolver.Resolution records.c
 com.badlogic.gdx.Graphics.BufferFormat records.c
 com.badlogic.gdx.utils.JsonValue.PrettyPrintSettings records.c
+com.badlogic.gdx.graphics.g3d.shaders.BaseShader.Uniform records.c
+com.badlogic.gdx.graphics.g3d.shaders.BaseShader.Validator records.c
+com.badlogic.gdx.graphics.g3d.shaders.DefaultShader.Inputs records.c
 com.badlogic.gdx.graphics.g3d.shaders.DefaultShader.Config records.c
 com.badlogic.gdx.graphics.g3d.environment.DirectionalLight vector3.c
 com.badlogic.gdx.graphics.g3d.environment.PointLight vector3.c

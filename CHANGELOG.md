@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Compile and link shader sources through GL20, inspect uniforms and attributes, and update shader parameters.
+- Compile and link shader sources through GL20, inspect uniforms and attributes, update shader parameters and validate default shader uniform masks.
 - Recognize primitive array, enum, map, model, socket, glyph and Scene2D style instances by type and expose their class relationships through `ClassReflection`.
 - Support camera picking, viewport scaling and gutters, logical and physical display sizes, and nested GL clipping.
 - Subdivide point data and search by rectangle, radius or nearest neighbor with `QuadTreeFloat`.

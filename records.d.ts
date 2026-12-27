@@ -2672,6 +2672,16 @@ export interface MeshBuilder {
   ensureRectangles: (arg0: number, arg1?: number) => void;
 }
 
+export interface Inputs {}
+
+export interface Uniform {
+  validate: (arg0: unknown, arg1: number, arg2: Renderable | null) => boolean;
+  readonly alias: string | null;
+  readonly materialMask: number;
+  readonly environmentMask: number;
+  readonly overallMask: number;
+}
+
 export interface CubemapAttribute {
   readonly type: number;
   hashCode: () => number;
@@ -3021,6 +3031,10 @@ export interface ParticleEmitter {
   getSpawnWidth: () => ScaledNumericValue;
   getSpawnHeight: () => ScaledNumericValue;
   getSpawnShape: () => SpawnShapeValue;
+}
+
+export interface Validator {
+  validate: (arg0: unknown, arg1: number, arg2: Renderable | null) => boolean;
 }
 
 export interface JsonOutput {
@@ -3791,6 +3805,52 @@ export declare const Material: {
   ): Material;
 };
 export declare const Attributes: { new (): Attributes };
+export declare const Inputs: {
+  new (): Inputs;
+  readonly projTrans: Uniform;
+  readonly viewTrans: Uniform;
+  readonly projViewTrans: Uniform;
+  readonly cameraPosition: Uniform;
+  readonly cameraDirection: Uniform;
+  readonly cameraUp: Uniform;
+  readonly cameraNearFar: Uniform;
+  readonly worldTrans: Uniform;
+  readonly viewWorldTrans: Uniform;
+  readonly projViewWorldTrans: Uniform;
+  readonly normalMatrix: Uniform;
+  readonly bones: Uniform;
+  readonly shininess: Uniform;
+  readonly opacity: Uniform;
+  readonly diffuseColor: Uniform;
+  readonly diffuseTexture: Uniform;
+  readonly diffuseUVTransform: Uniform;
+  readonly specularColor: Uniform;
+  readonly specularTexture: Uniform;
+  readonly specularUVTransform: Uniform;
+  readonly emissiveColor: Uniform;
+  readonly emissiveTexture: Uniform;
+  readonly emissiveUVTransform: Uniform;
+  readonly reflectionColor: Uniform;
+  readonly reflectionTexture: Uniform;
+  readonly reflectionUVTransform: Uniform;
+  readonly normalTexture: Uniform;
+  readonly normalUVTransform: Uniform;
+  readonly ambientTexture: Uniform;
+  readonly ambientUVTransform: Uniform;
+  readonly alphaTest: Uniform;
+  readonly ambientCube: Uniform;
+  readonly dirLights: Uniform;
+  readonly pointLights: Uniform;
+  readonly spotLights: Uniform;
+  readonly environmentCubemap: Uniform;
+};
+export declare const Uniform: {
+  new (arg0: string | null): Uniform;
+  new (arg0: string | null, arg1: number): Uniform;
+  new (arg0: string | null, arg1: number, arg2: number): Uniform;
+  new (arg0: string | null, arg1: number, arg2: number, arg3: number): Uniform;
+};
+export declare const Validator: object;
 export declare const CubemapAttribute: {
   new (arg0: CubemapAttribute): CubemapAttribute;
   new (

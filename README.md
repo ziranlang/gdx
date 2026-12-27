@@ -377,6 +377,11 @@ iterates in type order. `Material.copy()` copies its attributes and keeps the
 material ID. `Environment` groups lights by kind and removes a group when its
 last light is removed.
 
+Use `DefaultShader.Inputs` to read shared `Uniform` descriptors. A uniform
+can require separate material and environment masks and a combined mask.
+`validate` checks all three against the renderable. Missing attribute sets
+contribute no bits. These checks run before any shader is compiled.
+
 `MeshBuilder` in `records.c` stages interleaved vertices and indices for
 lines, triangles and rectangles. Call `begin` with a usage mask or vertex
 layout, then read the staging arrays with `getVertices` and `getIndices`.
