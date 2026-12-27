@@ -1,4 +1,6 @@
-/* libGDX 1.14.2 Queue.java (Apache-2.0, see LIBGDX-LICENSE). Logical
+#include "long_value.h"
+
+/* libGDX 1.14.2 Queue.java and LongQueue.java (Apache-2.0, see LIBGDX-LICENSE). Logical
  * indices start at the head of a circular portable array. */
 enum {
   Q_ADD_FIRST,
@@ -74,6 +76,14 @@ static zx_value queue_method(zx_value binding, zx_value args) {
   int op = u_int(binding, 1), size = u_num(self, "size"), head = u_num(self, "__head");
   zx_value items = u_get(self, "__queueItems");
   int length = zxv_length(items);
+  int longs = zxv_truth(u_get(self, "__longQueue"));
+  if (longs && (op == Q_ADD_FIRST || op == Q_ADD_LAST || op == Q_INDEX ||
+                op == Q_REMOVE_VALUE)) {
+    if (!zxv_is_number(first)) {
+      map_error("IllegalArgumentException");
+    }
+    first = zxv_number((double)gdx_long(zxv_as_number(first)));
+  }
   if (op == Q_ADD_FIRST || op == Q_ADD_LAST) {
     if (!length) {
       map_error("ArrayIndexOutOfBoundsException");
@@ -119,6 +129,7 @@ static zx_value queue_method(zx_value binding, zx_value args) {
     return op == Q_INDEX ? zxv_number(-1) : zxv_boolean(0);
   } else if (op == Q_EQUAL || op == Q_IDENTITY) {
     if (!u_is_object(first) || !zxv_is_array(u_get(first, "__queueItems")) ||
+        zxv_truth(u_get(first, "__longQueue")) != longs ||
         u_num(first, "size") != size) {
       return zxv_boolean(0);
     }
@@ -131,7 +142,12 @@ static zx_value queue_method(zx_value binding, zx_value args) {
   } else if (op == Q_HASH) {
     uint32_t hash = size + 1;
     for (int i = 0; i < size; i++) {
-      hash = hash * 31u + map_hash(queue_item(self, i));
+      zx_value item = queue_item(self, i);
+      if (longs) {
+        hash += 31u * gdx_long_hash(zxv_as_number(item));
+      } else {
+        hash = hash * 31u + map_hash(item);
+      }
     }
     return zxv_number((int32_t)hash);
   } else if (op == Q_STRING) {
@@ -161,7 +177,8 @@ static zx_value queue_new(zx_value binding, zx_value args) {
   if (capacity < 0) {
     map_error("NegativeArraySizeException");
   }
-  zx_value self = zxv_record("size", zxv_number(0));
+  int longs = zxv_truth(binding);
+  zx_value self = zxv_record("size", zxv_number(0), "__longQueue", zxv_boolean(longs));
   queue_resize(self, capacity);
   const char *names[] = {"addFirst",   "addLast", "ensureCapacity", "removeFirst",
                          "removeLast", "indexOf", "removeValue",    "removeIndex",
@@ -169,7 +186,9 @@ static zx_value queue_new(zx_value binding, zx_value args) {
                          "get",        "clear",   "iterator",       "toString",
                          "hashCode",   "equals",  "equalsIdentity"};
   for (int i = 0; i <= Q_IDENTITY; i++) {
-    u_set(self, names[i], u_bind(queue_method, self, i, 0));
+    if (!longs || (i != Q_ITERATOR && i != Q_IDENTITY)) {
+      u_set(self, names[i], u_bind(queue_method, self, i, 0));
+    }
   }
   return self;
 }

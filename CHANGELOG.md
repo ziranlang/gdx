@@ -11,7 +11,7 @@
 - Add Unicode traversal, code point reversal, insertion, replacement, draining and padding to `CharArray`.
 - Add sorted integer lists with mutable nodes, range sorting and ranked array selection with custom comparators.
 - Add array and queue iterators, nested collection traversal and map entry formatting.
-- Add double-ended queues with indexed removal.
+- Add double-ended queues and LongQueue with indexed removal.
 - Support vector constants, static geometry, float field writes, equality, hashing and Java Vector2 array stores.
 
 - Add `Bits` for mutable bit sets, searches, set operations and copying.

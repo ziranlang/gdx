@@ -1,6 +1,7 @@
 #include "value.h"
 #include "array_random.h"
 #include "array_strings.h"
+#include "long_value.h"
 
 /* libGDX primitive-array state and coercions. Storage, slicing, searches,
  * overlap-safe movement and sorting are owned by the portable ZX array core. */
@@ -57,18 +58,9 @@ static int array_arg_count(zx_value args) {
   return count;
 }
 
-/* Match the Java frontend's exact numeric range for long values. Reject a
- * lossy conversion before turning it into a different array element. */
-static int64_t array_long(double value) {
-  if (!(fabs(value) <= 9007199254740991.0) || trunc(value) != value) {
-    array_error("ArithmeticException", "long outside exact numeric range");
-  }
-  return (int64_t)value;
-}
-
 static zx_value array_number(int kind, double value) {
   if (kind == A_LONG) {
-    return zxv_number((double)array_long(value));
+    return zxv_number((double)gdx_long(value));
   }
   if (kind == A_BOOL) {
     return zxv_boolean(value != 0);
@@ -201,8 +193,7 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
     uint32_t hash = kind == A_CHAR ? 31 + size : 1;
     for (int i = 0; i < size; i++) {
       if (kind == A_LONG) {
-        uint64_t word = (uint64_t)array_long(u_at_number(items, i));
-        hash = hash * 31 + (uint32_t)(word ^ (word >> 32));
+        hash = hash * 31 + gdx_long_hash(u_at_number(items, i));
         continue;
       }
       hash = hash * 31 + (kind == A_FLOAT  ? gdx_float_bits(u_at_number(items, i))
@@ -292,7 +283,7 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
       double old = u_at_number(items, i);
       double result;
       if (kind == A_LONG) {
-        uint64_t left = (uint64_t)array_long(old), right = (uint64_t)array_long(value);
+        uint64_t left = (uint64_t)gdx_long(old), right = (uint64_t)gdx_long(value);
         result = (double)(int64_t)(op == A_INCR ? left + right : left * right);
       } else if (kind == A_FLOAT) {
         result = op == A_INCR ? old + value : old * value;

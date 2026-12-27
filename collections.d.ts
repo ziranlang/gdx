@@ -327,6 +327,28 @@ export type Queue<T = unknown> = {
   equals: (arg0: unknown) => boolean;
   equalsIdentity: (arg0: unknown) => boolean;
 };
+
+export interface LongQueue {
+  size: number;
+  addFirst: (arg0: number) => void;
+  addLast: (arg0: number) => void;
+  ensureCapacity: (arg0: number) => void;
+  removeFirst: () => number;
+  removeLast: () => number;
+  indexOf: (arg0: number) => number;
+  removeValue: (arg0: number) => boolean;
+  removeIndex: (arg0: number) => number;
+  notEmpty: () => boolean;
+  isEmpty: () => boolean;
+  first: () => number;
+  last: () => number;
+  get: (arg0: number) => number;
+  clear: () => void;
+  toString: (arg0?: string) => string;
+  hashCode: () => number;
+  equals: (arg0: unknown) => boolean;
+}
+
 export type ArrayIterable<T = unknown> = { iterator: () => ArrayIterator<T> };
 
 export interface Select {
@@ -381,6 +403,7 @@ export declare const QueueIterator: {
   new <T>(arg0: Queue<T>, arg1?: boolean): QueueIterator<T>;
 };
 export declare const Queue: { new <T>(arg0?: number): Queue<T> };
+export declare const LongQueue: { new (arg0?: number): LongQueue };
 export declare const ArrayIterable: {
   new <T>(arg0: GdxArray<T>, arg1?: boolean): ArrayIterable<T>;
 };

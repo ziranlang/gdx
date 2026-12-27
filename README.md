@@ -169,6 +169,8 @@ code is BSD-3-Clause except where this upstream attribution applies.
 
 `collections.c` provides `Queue<T>`, `QueueIterator<T>` and `QueueIterable<T>`.
 Enqueue or remove at either end, reserve capacity, or remove a logical index.
+`LongQueue` shares those operations and supports exact integers through
+±(2⁵³ − 1). Its searches use numeric equality and take no identity flag.
 Arrays expose `ArrayIterator<T>` and `ArrayIterable<T>`. Each array, queue,
 iterable or map view alternates between two cached iterators. Acquiring the
 second invalidates the first until reuse. Set `Collections.allocateIterators`

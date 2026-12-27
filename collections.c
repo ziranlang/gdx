@@ -390,6 +390,14 @@ static zx_value map_constructor(zx_value binding, zx_value args) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface LongQueue { size: number; addFirst(value: number): void; "
+      "addLast(value: number): void; ensureCapacity(additional: number): void; "
+      "removeFirst(): number; removeLast(): number; indexOf(value: number): number; "
+      "removeValue(value: number): boolean; removeIndex(index: number): number; "
+      "notEmpty(): boolean; isEmpty(): boolean; first(): number; last(): number; "
+      "get(index: number): number; clear(): void; toString(separator?: string): string; "
+      "hashCode(): number; equals(other: unknown): boolean; }\n"
+      "export declare const LongQueue: { new (initialSize?: number): LongQueue };\n"
       "export interface Queue<T = unknown> { size: number; addFirst(value: T | null): "
       "void; addLast(value: T | null): void; ensureCapacity(additional: number): void; "
       "removeFirst(): T | null; removeLast(): T | null; indexOf(value: T | null, "
@@ -603,7 +611,8 @@ static void zx_module_init(void) {
   zxv_export("Collections", collections_settings);
   zxv_export("ArrayIterator", zxv_bind(indexed_iterator_new, zxv_undefined()));
   zxv_export("ArrayIterable", zxv_bind(indexed_iterable_new, zxv_undefined()));
-  zxv_export("Queue", zxv_bind(queue_new, zxv_undefined()));
+  zxv_export("LongQueue", zxv_bind(queue_new, zxv_boolean(1)));
+  zxv_export("Queue", zxv_bind(queue_new, zxv_boolean(0)));
   zxv_export("QueueIterator", zxv_bind(indexed_iterator_new, zxv_undefined()));
   zxv_export("QueueIterable", zxv_bind(indexed_iterable_new, zxv_undefined()));
   zxv_export("Bits", zxv_bind(bits_new, zxv_undefined()));
