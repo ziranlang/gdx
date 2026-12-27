@@ -79,6 +79,6 @@ static zx_value plane_new(zx_value context, zx_value args) {
   } else if (zxv_length(args) == 3) {
     zxv_call(u_get(self, "set"), args);
   }
-  return self;
+  return gdx_identify(self, "com.badlogic.gdx.math.Plane");
 }
 #endif

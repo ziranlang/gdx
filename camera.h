@@ -211,6 +211,7 @@ static zx_value camera_new(zx_value context, zx_value args) {
   if (n) {
     camera_update(self, ortho, 1);
   }
-  return self;
+  return gdx_identify(self, ortho ? "com.badlogic.gdx.graphics.OrthographicCamera"
+                                  : "com.badlogic.gdx.graphics.PerspectiveCamera");
 }
 #endif

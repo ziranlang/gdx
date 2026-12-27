@@ -177,6 +177,6 @@ static zx_value oriented_new(zx_value context, zx_value args) {
     u_set(self, corners[i], u_bind(oriented_method, self, OB_CORNER, i));
   }
   oriented_update(self, bounds, 1);
-  return self;
+  return gdx_identify(self, "com.badlogic.gdx.math.collision.OrientedBoundingBox");
 }
 #endif

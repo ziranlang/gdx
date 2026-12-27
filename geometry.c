@@ -1,5 +1,6 @@
 #include "geometry_types.h"
 #include "value.h"
+#include "type_registry.h"
 #include "angles.h"
 #include "paths.h"
 #include "intersector.h"
@@ -245,7 +246,10 @@ static zx_value shape_new(zx_value context, zx_value args) {
       u_set(self, names[i], u_bind(shape_method, self, i, kind));
     }
   }
-  return self;
+  const char *classes[] = {
+      "com.badlogic.gdx.math.Circle", "com.badlogic.gdx.math.Ellipse",
+      "com.badlogic.gdx.math.GridPoint2", "com.badlogic.gdx.math.GridPoint3"};
+  return gdx_identify(self, classes[kind]);
 }
 
 static void zx_module_init(void) {
@@ -388,11 +392,25 @@ static void zx_module_init(void) {
       "const GridPoint3: { new (x?: number | GridPoint3, y?: number, z?: "
       "number): GridPoint3; };");
   zxv_export("Intersector", intersector_type());
-  zxv_export("Bezier", path_type(PATH_BEZIER));
-  zxv_export("CatmullRomSpline", path_type(PATH_CATMULL));
-  zxv_export("BSpline", path_type(PATH_BSPLINE));
-  zxv_export("Circle", zxv_bind(shape_new, zxv_number(SH_CIRCLE)));
-  zxv_export("Ellipse", zxv_bind(shape_new, zxv_number(SH_ELLIPSE)));
-  zxv_export("GridPoint2", zxv_bind(shape_new, zxv_number(SH_GRID2)));
-  zxv_export("GridPoint3", zxv_bind(shape_new, zxv_number(SH_GRID3)));
+  zxv_export("Bezier",
+             gdx_register(path_type(PATH_BEZIER), "com.badlogic.gdx.math.Bezier",
+                          GDX_DEFAULT_CTOR, NULL));
+  zxv_export("CatmullRomSpline", gdx_register(path_type(PATH_CATMULL),
+                                              "com.badlogic.gdx.math.CatmullRomSpline",
+                                              GDX_DEFAULT_CTOR, NULL));
+  zxv_export("BSpline",
+             gdx_register(path_type(PATH_BSPLINE), "com.badlogic.gdx.math.BSpline",
+                          GDX_DEFAULT_CTOR, NULL));
+  zxv_export("Circle",
+             gdx_register(zxv_bind(shape_new, zxv_number(SH_CIRCLE)),
+                          "com.badlogic.gdx.math.Circle", GDX_DEFAULT_CTOR, NULL));
+  zxv_export("Ellipse",
+             gdx_register(zxv_bind(shape_new, zxv_number(SH_ELLIPSE)),
+                          "com.badlogic.gdx.math.Ellipse", GDX_DEFAULT_CTOR, NULL));
+  zxv_export("GridPoint2",
+             gdx_register(zxv_bind(shape_new, zxv_number(SH_GRID2)),
+                          "com.badlogic.gdx.math.GridPoint2", GDX_DEFAULT_CTOR, NULL));
+  zxv_export("GridPoint3",
+             gdx_register(zxv_bind(shape_new, zxv_number(SH_GRID3)),
+                          "com.badlogic.gdx.math.GridPoint3", GDX_DEFAULT_CTOR, NULL));
 }

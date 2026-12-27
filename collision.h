@@ -139,7 +139,10 @@ static zx_value collision_new(zx_value context, zx_value args) {
       zxv_call(u_get(self, "set"), args);
     }
   }
-  return self;
+  const char *classes[] = {"com.badlogic.gdx.math.collision.Sphere",
+                           "com.badlogic.gdx.math.collision.Segment",
+                           "com.badlogic.gdx.math.collision.Ray"};
+  return gdx_identify(self, classes[kind - GDX_SPHERE]);
 }
 
 #endif

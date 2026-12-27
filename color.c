@@ -1,4 +1,5 @@
 #include "value.h"
+#include "type_registry.h"
 #include "../math/ziran_vector3.h"
 
 /* libGDX color mutation and packing rules. Shared C99 vector arithmetic and
@@ -243,7 +244,7 @@ static zx_value color_value(zx_value args) {
   for (int i = 0; i < 13; i++) {
     u_set(self, names[i], u_bind(color_method, self, i, 0));
   }
-  return self;
+  return gdx_identify(self, "com.badlogic.gdx.graphics.Color");
 }
 
 static zx_value color_constructor(zx_value binding, zx_value args) {
@@ -456,5 +457,6 @@ static void zx_module_init(void) {
   u_set(ctor, "MAROON", color_value(zxv_list(zxv_number(0xb03060ff))));
   u_set(ctor, "WHITE_FLOAT_BITS",
         zxv_call0(u_get(u_get(ctor, "WHITE"), "toFloatBits")));
-  zxv_export("Color", ctor);
+  zxv_export("Color", gdx_register(ctor, "com.badlogic.gdx.graphics.Color",
+                                   GDX_DEFAULT_CTOR, NULL));
 }

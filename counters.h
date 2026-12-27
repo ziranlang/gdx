@@ -119,7 +119,7 @@ static zx_value window_new(zx_value context, zx_value args) {
   for (int i = 0; i <= WINDOW_VALUES; i++) {
     u_set(window, names[i], u_bind(window_method, state, i, 0));
   }
-  return window;
+  return gdx_identify(window, "com.badlogic.gdx.math.WindowedMean");
 }
 
 static zx_value counter_reset(zx_value self, zx_value args) {
@@ -193,5 +193,5 @@ static zx_value counter_new(zx_value context, zx_value args) {
   u_set(counter, "put", zxv_bind(counter_put, counter));
   u_set(counter, "reset", zxv_bind(counter_reset, counter));
   counter_reset(counter, args);
-  return counter;
+  return gdx_identify(counter, "com.badlogic.gdx.math.FloatCounter");
 }

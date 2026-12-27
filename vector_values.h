@@ -1,6 +1,7 @@
 #ifndef GDX_VECTOR_VALUES_H
 #define GDX_VECTOR_VALUES_H
 #include "value.h"
+#include "type_registry.h"
 #include "vector_text.h"
 #include "random_values.h"
 #include "../math/ziran_vector3.h"
@@ -52,7 +53,10 @@ static zx_value vector_fields(int dim) {
   u_set(self, "idt", u_bind(vector_compare, self, VECTOR_IDT, dim));
   u_set(self, "equals", u_bind(vector_compare, self, VECTOR_EQUALS, dim));
   u_set(self, "hashCode", u_bind(vector_compare, self, VECTOR_HASH, dim));
-  return self;
+  const char *names[] = {"com.badlogic.gdx.math.Vector2",
+                         "com.badlogic.gdx.math.Vector3",
+                         "com.badlogic.gdx.math.Vector4"};
+  return gdx_identify(self, names[dim - 2]);
 }
 
 enum { VS_LEN, VS_LEN2, VS_DST, VS_DST2, VS_DOT, VS_DEG, VS_RAD };

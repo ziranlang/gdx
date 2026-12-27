@@ -297,7 +297,10 @@ static zx_value path_method(zx_value binding, zx_value args) {
 
 static zx_value path_new(zx_value context, zx_value args) {
   int kind = zxv_as_number(context);
-  zx_value self = zxv_object();
+  const char *classes[] = {"com.badlogic.gdx.math.Bezier",
+                           "com.badlogic.gdx.math.CatmullRomSpline",
+                           "com.badlogic.gdx.math.BSpline"};
+  zx_value self = gdx_identify(zxv_object(), classes[kind]);
   if (kind == PATH_BEZIER) {
     u_set(self, "points", zxv_call0(zxv_import("./collections.c", "Array")));
   } else {

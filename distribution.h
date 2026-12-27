@@ -128,6 +128,6 @@ static zx_value dist_new(zx_value math, zx_value args) {
   for (int i = 0; i <= DIST_CLEAR; ++i) {
     u_set(self, names[i], u_bind(dist_method, state, i, 0));
   }
-  return self;
+  return gdx_identify(self, "com.badlogic.gdx.math.CumulativeDistribution");
 }
 #endif

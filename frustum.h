@@ -99,6 +99,6 @@ static zx_value frustum_new(zx_value context, zx_value args) {
   for (int i = 0; i <= FR_BOUNDS; ++i) {
     u_set(self, names[i], u_bind(frustum_method, self, i, 0));
   }
-  return self;
+  return gdx_identify(self, "com.badlogic.gdx.math.Frustum");
 }
 #endif

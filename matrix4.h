@@ -197,7 +197,8 @@ static zx_value mat4_method(zx_value binding, zx_value args) {
 }
 
 static zx_value mat4_new(zx_value context, zx_value args) {
-  zx_value self = zxv_object(), values = zxv_array();
+  zx_value self = gdx_identify(zxv_object(), "com.badlogic.gdx.math.Matrix4"),
+           values = zxv_array();
   u_set(self, "[[java:com.badlogic.gdx.math.Matrix4]]", zxv_boolean(1));
   u_set(self, "val", values);
   for (int i = 0; i < 16; ++i) {

@@ -178,7 +178,34 @@ static zx_value curve(int kind, int direction, zx_value params) {
   if (kind == I_BOUNCE) {
     params = bounce_parameters(params);
   }
-  return zxv_record("apply", u_bind(curve_apply, params, kind, direction));
+  zx_value value = zxv_record("apply", u_bind(curve_apply, params, kind, direction));
+  gdx_identify(value, "com.badlogic.gdx.math.Interpolation");
+  if (kind >= I_POW && kind <= I_BOUNCE) {
+    const char *classes[] = {"com.badlogic.gdx.math.Interpolation.Pow",
+                             "com.badlogic.gdx.math.Interpolation.PowIn",
+                             "com.badlogic.gdx.math.Interpolation.PowOut",
+                             "com.badlogic.gdx.math.Interpolation.Exp",
+                             "com.badlogic.gdx.math.Interpolation.ExpIn",
+                             "com.badlogic.gdx.math.Interpolation.ExpOut",
+                             "com.badlogic.gdx.math.Interpolation.Elastic",
+                             "com.badlogic.gdx.math.Interpolation.ElasticIn",
+                             "com.badlogic.gdx.math.Interpolation.ElasticOut",
+                             "com.badlogic.gdx.math.Interpolation.Swing",
+                             "com.badlogic.gdx.math.Interpolation.SwingIn",
+                             "com.badlogic.gdx.math.Interpolation.SwingOut",
+                             "com.badlogic.gdx.math.Interpolation.Bounce",
+                             "com.badlogic.gdx.math.Interpolation.BounceIn",
+                             "com.badlogic.gdx.math.Interpolation.BounceOut"};
+    int index = 3 * (kind - I_POW);
+    if (kind <= I_ELASTIC && direction != I_BOTH) {
+      gdx_identify(value, classes[index]);
+    }
+    if (kind == I_BOUNCE && direction != I_OUT) {
+      gdx_identify(value, classes[index + I_OUT]);
+    }
+    gdx_identify(value, classes[index + direction]);
+  }
+  return value;
 }
 
 static zx_value curve_new(zx_value binding, zx_value args) {

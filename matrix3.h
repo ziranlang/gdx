@@ -155,7 +155,8 @@ static zx_value mat3_method(zx_value binding, zx_value args) {
 }
 
 static zx_value mat3_new(zx_value context, zx_value args) {
-  zx_value self = zxv_object(), values = zxv_array();
+  zx_value self = gdx_identify(zxv_object(), "com.badlogic.gdx.math.Matrix3"),
+           values = zxv_array();
   u_set(self, "[[java:com.badlogic.gdx.math.Matrix3]]", zxv_boolean(1));
   for (int i = 0; i < 9; ++i) {
     zxv_method1(values, "push", zxv_number(i % 4 == 0));

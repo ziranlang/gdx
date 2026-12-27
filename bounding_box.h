@@ -225,7 +225,7 @@ static zx_value bounds_new(zx_value context, zx_value args) {
   } else {
     bounds_clear(box, 0);
   }
-  return box;
+  return gdx_identify(box, "com.badlogic.gdx.math.collision.BoundingBox");
 }
 
 #endif

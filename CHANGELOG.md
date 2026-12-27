@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Compile and link shader sources through GL20, inspect uniforms and attributes, update shader parameters and validate default shader uniform masks.
-- Recognize primitive array, enum, map, model, socket, glyph and Scene2D style instances by type and expose their class relationships through `ClassReflection`.
+- Extend `ClassReflection` to math, color, camera, primitive array, enum, map, model, socket, glyph and Scene2D style instances.
 - Support camera picking, viewport scaling and gutters, logical and physical display sizes, and nested GL clipping.
 - Subdivide point data and search by rectangle, radius or nearest neighbor with `QuadTreeFloat`.
 - Transform sprites and decals, split and scroll texture regions, and submit atlas sprites, nine-patches and Scene2D images to a batch.
@@ -17,7 +17,7 @@
 - Add native input settings and validation, 2D emitter settings, 3D particle curves and seeded spawn shapes, asset settings, atlas metadata, 3D materials, texture descriptors, environment lights, ambient cubemaps and spherical harmonics.
 - Add cubemap orientations, pixmap formats, graphics metadata, HTTP status codes, Justify, JSON tree editing and pretty printing, and XML element editing.
 - Add binary heaps, object and primitive sets, ordered maps and sets, ArrayMap, long collections and Java array formatting.
-- Add Vector4 arithmetic, quaternion rotations, vector and rectangle parsing, shape and counter formatting and seeded random directions.
+- Add Vector4 arithmetic, quaternion rotations, vector and rectangle parsing, shape and counter formatting and seeded random directions. Preserve one-argument `RandomXS128` seeds in typed clients.
 - Add affine, Matrix3 and Matrix4 transforms, camera views, inverses and strided vector operations.
 - Add Bezier curves, cubic B-splines, Catmull-Rom splines, polygons, polylines, 2D intersections, triangle geometry, orthographic and perspective cameras, frustum tests, oriented boxes, spheres, planes, segments and rays.
 - Preserve full grid coordinates and match rectangle bounds, float fields, shared temporaries, equality and hashes.

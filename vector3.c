@@ -285,17 +285,39 @@ static void zx_module_init(void) {
   u_set(constructor, "Z", v3_new_value(zx_vec3(0, 0, 1)));
   u_set(constructor, "Zero", v3_new_value(zx_vec3(0, 0, 0)));
   u_set(constructor, "One", v3_new_value(zx_vec3(1, 1, 1)));
-  zxv_export("Vector3", constructor);
-  zxv_export("Vector4", v4_constructor());
-  zxv_export("OrientedBoundingBox", zxv_bind(oriented_new, zxv_undefined()));
-  zxv_export("OrthographicCamera", zxv_bind(camera_new, zxv_boolean(1)));
-  zxv_export("PerspectiveCamera", zxv_bind(camera_new, zxv_boolean(0)));
-  zxv_export("Frustum", zxv_bind(frustum_new, zxv_undefined()));
-  zxv_export("Plane", zxv_bind(plane_new, zxv_undefined()));
-  zxv_export("Sphere", zxv_bind(collision_new, zxv_number(GDX_SPHERE)));
-  zxv_export("Segment", zxv_bind(collision_new, zxv_number(GDX_SEGMENT)));
-  zxv_export("Ray", zxv_bind(collision_new, zxv_number(GDX_RAY)));
-  zxv_export("BoundingBox", zxv_bind(bounds_new, zxv_undefined()));
+  zxv_export("Vector3", gdx_register(constructor, "com.badlogic.gdx.math.Vector3",
+                                     GDX_DEFAULT_CTOR, NULL));
+  zxv_export("Vector4", gdx_register(v4_constructor(), "com.badlogic.gdx.math.Vector4",
+                                     GDX_DEFAULT_CTOR, NULL));
+  zxv_export("OrientedBoundingBox",
+             gdx_register(zxv_bind(oriented_new, zxv_undefined()),
+                          "com.badlogic.gdx.math.collision.OrientedBoundingBox",
+                          GDX_DEFAULT_CTOR, NULL));
+  zxv_export("OrthographicCamera",
+             gdx_register(zxv_bind(camera_new, zxv_boolean(1)),
+                          "com.badlogic.gdx.graphics.OrthographicCamera",
+                          GDX_DEFAULT_CTOR, NULL));
+  zxv_export("PerspectiveCamera",
+             gdx_register(zxv_bind(camera_new, zxv_boolean(0)),
+                          "com.badlogic.gdx.graphics.PerspectiveCamera",
+                          GDX_DEFAULT_CTOR, NULL));
+  zxv_export("Frustum",
+             gdx_register(zxv_bind(frustum_new, zxv_undefined()),
+                          "com.badlogic.gdx.math.Frustum", GDX_DEFAULT_CTOR, NULL));
+  zxv_export("Plane",
+             gdx_register(zxv_bind(plane_new, zxv_undefined()),
+                          "com.badlogic.gdx.math.Plane", GDX_DEFAULT_CTOR, NULL));
+  zxv_export("Sphere", gdx_register(zxv_bind(collision_new, zxv_number(GDX_SPHERE)),
+                                    "com.badlogic.gdx.math.collision.Sphere", 0, NULL));
+  zxv_export("Segment",
+             gdx_register(zxv_bind(collision_new, zxv_number(GDX_SEGMENT)),
+                          "com.badlogic.gdx.math.collision.Segment", 0, NULL));
+  zxv_export("Ray", gdx_register(zxv_bind(collision_new, zxv_number(GDX_RAY)),
+                                 "com.badlogic.gdx.math.collision.Ray",
+                                 GDX_DEFAULT_CTOR, NULL));
+  zxv_export("BoundingBox", gdx_register(zxv_bind(bounds_new, zxv_undefined()),
+                                         "com.badlogic.gdx.math.collision.BoundingBox",
+                                         GDX_DEFAULT_CTOR, NULL));
   zxv_export("DirectionalLight", zxv_bind(light_new, zxv_number(LIGHT_DIRECTIONAL)));
   zxv_export("PointLight", zxv_bind(light_new, zxv_number(LIGHT_POINT)));
   zxv_export("SpotLight", zxv_bind(light_new, zxv_number(LIGHT_SPOT)));

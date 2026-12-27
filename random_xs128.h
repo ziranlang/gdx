@@ -127,12 +127,13 @@ static zx_value xs_new(zx_value context, zx_value args) {
   for (int i = 0; i <= XS_BYTES; ++i) {
     u_set(self, methods[i], u_bind(xs_method, state, i, 0));
   }
-  if (zxv_length(args) == 1) {
-    xs_seed(state, (uint64_t)xs_integer(args, 0));
-  } else if (zxv_length(args) > 1) {
+  /* Typed callers may supply undefined for omitted optional arguments. */
+  if (!u_is_undefined(u_at(args, 1))) {
     xs_store(state, (uint64_t)xs_integer(args, 0), (uint64_t)xs_integer(args, 1));
+  } else if (!u_is_undefined(u_at(args, 0))) {
+    xs_seed(state, (uint64_t)xs_integer(args, 0));
   }
-  return self;
+  return gdx_identify(self, "com.badlogic.gdx.math.RandomXS128");
 }
 
 static zx_value gdx_random_method(zx_value binding, zx_value args) {

@@ -1,4 +1,5 @@
 #include "value.h"
+#include "type_registry.h"
 #include <float.h>
 
 #include "angles.h"
@@ -611,29 +612,100 @@ static void zx_module_init(void) {
   u_set(value, "randomBoolean", u_bind(gdx_random_method, value, 0, 0));
   u_set(value, "randomSign", u_bind(gdx_random_method, value, 1, 0));
   u_set(value, "randomTriangular", u_bind(gdx_random_method, value, 2, 0));
-  zxv_export("RandomXS128", zxv_bind(xs_new, zxv_undefined()));
+  zxv_export("RandomXS128",
+             gdx_register(zxv_bind(xs_new, zxv_undefined()),
+                          "com.badlogic.gdx.math.RandomXS128", GDX_DEFAULT_CTOR, NULL));
   zxv_export("MathUtils", value);
-  zxv_export("CumulativeDistribution", zxv_bind(dist_new, value));
-  zxv_export("Affine2", zxv_bind(affine_new, zxv_undefined()));
-  zxv_export("Matrix3", mat3_constructor());
-  zxv_export("Quaternion", quat_constructor());
-  zxv_export("Matrix4", mat4_constructor());
-  zxv_export("WindowedMean", zxv_bind(window_new, zxv_undefined()));
-  zxv_export("FloatCounter", zxv_bind(counter_new, zxv_undefined()));
-  zxv_export("Interpolation", interpolation_curves());
-  zxv_export("Pow", u_bind(curve_new, zxv_undefined(), I_POW, I_BOTH));
-  zxv_export("PowIn", u_bind(curve_new, zxv_undefined(), I_POW, I_IN));
-  zxv_export("PowOut", u_bind(curve_new, zxv_undefined(), I_POW, I_OUT));
-  zxv_export("Exp", u_bind(curve_new, zxv_undefined(), I_EXP, I_BOTH));
-  zxv_export("ExpIn", u_bind(curve_new, zxv_undefined(), I_EXP, I_IN));
-  zxv_export("ExpOut", u_bind(curve_new, zxv_undefined(), I_EXP, I_OUT));
-  zxv_export("Elastic", u_bind(curve_new, zxv_undefined(), I_ELASTIC, I_BOTH));
-  zxv_export("ElasticIn", u_bind(curve_new, zxv_undefined(), I_ELASTIC, I_IN));
-  zxv_export("ElasticOut", u_bind(curve_new, zxv_undefined(), I_ELASTIC, I_OUT));
-  zxv_export("Swing", u_bind(curve_new, zxv_undefined(), I_SWING, I_BOTH));
-  zxv_export("SwingIn", u_bind(curve_new, zxv_undefined(), I_SWING, I_IN));
-  zxv_export("SwingOut", u_bind(curve_new, zxv_undefined(), I_SWING, I_OUT));
-  zxv_export("Bounce", u_bind(curve_new, zxv_undefined(), I_BOUNCE, I_BOTH));
-  zxv_export("BounceIn", u_bind(curve_new, zxv_undefined(), I_BOUNCE, I_IN));
-  zxv_export("BounceOut", u_bind(curve_new, zxv_undefined(), I_BOUNCE, I_OUT));
+  zxv_export("CumulativeDistribution",
+             gdx_register(zxv_bind(dist_new, value),
+                          "com.badlogic.gdx.math.CumulativeDistribution",
+                          GDX_DEFAULT_CTOR, NULL));
+  zxv_export("Affine2",
+             gdx_register(zxv_bind(affine_new, zxv_undefined()),
+                          "com.badlogic.gdx.math.Affine2", GDX_DEFAULT_CTOR, NULL));
+  zxv_export("Matrix3",
+             gdx_register(mat3_constructor(), "com.badlogic.gdx.math.Matrix3",
+                          GDX_DEFAULT_CTOR, NULL));
+  zxv_export("Quaternion",
+             gdx_register(quat_constructor(), "com.badlogic.gdx.math.Quaternion",
+                          GDX_DEFAULT_CTOR, NULL));
+  zxv_export("Matrix4",
+             gdx_register(mat4_constructor(), "com.badlogic.gdx.math.Matrix4",
+                          GDX_DEFAULT_CTOR, NULL));
+  zxv_export("WindowedMean",
+             gdx_register(zxv_bind(window_new, zxv_undefined()),
+                          "com.badlogic.gdx.math.WindowedMean", 0, NULL));
+  zxv_export("FloatCounter",
+             gdx_register(zxv_bind(counter_new, zxv_undefined()),
+                          "com.badlogic.gdx.math.FloatCounter", 0, NULL));
+  zxv_export("Interpolation",
+             gdx_register(interpolation_curves(), "com.badlogic.gdx.math.Interpolation",
+                          0, NULL));
+  zxv_export("Pow", gdx_register(u_bind(curve_new, zxv_undefined(), I_POW, I_BOTH),
+                                 "com.badlogic.gdx.math.Interpolation.Pow",
+                                 GDX_MEMBER | GDX_STATIC,
+                                 "com.badlogic.gdx.math.Interpolation"));
+  zxv_export("PowIn", gdx_register(u_bind(curve_new, zxv_undefined(), I_POW, I_IN),
+                                   "com.badlogic.gdx.math.Interpolation.PowIn",
+                                   GDX_MEMBER | GDX_STATIC,
+                                   "com.badlogic.gdx.math.Interpolation.Pow"));
+  zxv_export("PowOut", gdx_register(u_bind(curve_new, zxv_undefined(), I_POW, I_OUT),
+                                    "com.badlogic.gdx.math.Interpolation.PowOut",
+                                    GDX_MEMBER | GDX_STATIC,
+                                    "com.badlogic.gdx.math.Interpolation.Pow"));
+  zxv_export("Exp", gdx_register(u_bind(curve_new, zxv_undefined(), I_EXP, I_BOTH),
+                                 "com.badlogic.gdx.math.Interpolation.Exp",
+                                 GDX_MEMBER | GDX_STATIC,
+                                 "com.badlogic.gdx.math.Interpolation"));
+  zxv_export("ExpIn", gdx_register(u_bind(curve_new, zxv_undefined(), I_EXP, I_IN),
+                                   "com.badlogic.gdx.math.Interpolation.ExpIn",
+                                   GDX_MEMBER | GDX_STATIC,
+                                   "com.badlogic.gdx.math.Interpolation.Exp"));
+  zxv_export("ExpOut", gdx_register(u_bind(curve_new, zxv_undefined(), I_EXP, I_OUT),
+                                    "com.badlogic.gdx.math.Interpolation.ExpOut",
+                                    GDX_MEMBER | GDX_STATIC,
+                                    "com.badlogic.gdx.math.Interpolation.Exp"));
+  zxv_export("Elastic",
+             gdx_register(u_bind(curve_new, zxv_undefined(), I_ELASTIC, I_BOTH),
+                          "com.badlogic.gdx.math.Interpolation.Elastic",
+                          GDX_MEMBER | GDX_STATIC,
+                          "com.badlogic.gdx.math.Interpolation"));
+  zxv_export("ElasticIn",
+             gdx_register(u_bind(curve_new, zxv_undefined(), I_ELASTIC, I_IN),
+                          "com.badlogic.gdx.math.Interpolation.ElasticIn",
+                          GDX_MEMBER | GDX_STATIC,
+                          "com.badlogic.gdx.math.Interpolation.Elastic"));
+  zxv_export("ElasticOut",
+             gdx_register(u_bind(curve_new, zxv_undefined(), I_ELASTIC, I_OUT),
+                          "com.badlogic.gdx.math.Interpolation.ElasticOut",
+                          GDX_MEMBER | GDX_STATIC,
+                          "com.badlogic.gdx.math.Interpolation.Elastic"));
+  zxv_export("Swing", gdx_register(u_bind(curve_new, zxv_undefined(), I_SWING, I_BOTH),
+                                   "com.badlogic.gdx.math.Interpolation.Swing",
+                                   GDX_MEMBER | GDX_STATIC,
+                                   "com.badlogic.gdx.math.Interpolation"));
+  zxv_export("SwingIn", gdx_register(u_bind(curve_new, zxv_undefined(), I_SWING, I_IN),
+                                     "com.badlogic.gdx.math.Interpolation.SwingIn",
+                                     GDX_MEMBER | GDX_STATIC,
+                                     "com.badlogic.gdx.math.Interpolation"));
+  zxv_export("SwingOut",
+             gdx_register(u_bind(curve_new, zxv_undefined(), I_SWING, I_OUT),
+                          "com.badlogic.gdx.math.Interpolation.SwingOut",
+                          GDX_MEMBER | GDX_STATIC,
+                          "com.badlogic.gdx.math.Interpolation"));
+  zxv_export("Bounce",
+             gdx_register(u_bind(curve_new, zxv_undefined(), I_BOUNCE, I_BOTH),
+                          "com.badlogic.gdx.math.Interpolation.Bounce",
+                          GDX_MEMBER | GDX_STATIC,
+                          "com.badlogic.gdx.math.Interpolation.BounceOut"));
+  zxv_export("BounceIn",
+             gdx_register(u_bind(curve_new, zxv_undefined(), I_BOUNCE, I_IN),
+                          "com.badlogic.gdx.math.Interpolation.BounceIn",
+                          GDX_MEMBER | GDX_STATIC,
+                          "com.badlogic.gdx.math.Interpolation.BounceOut"));
+  zxv_export("BounceOut",
+             gdx_register(u_bind(curve_new, zxv_undefined(), I_BOUNCE, I_OUT),
+                          "com.badlogic.gdx.math.Interpolation.BounceOut",
+                          GDX_MEMBER | GDX_STATIC,
+                          "com.badlogic.gdx.math.Interpolation"));
 }

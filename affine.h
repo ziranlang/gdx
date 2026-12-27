@@ -245,6 +245,6 @@ static zx_value affine_new(zx_value context, zx_value args) {
   for (int i = 0; i <= AF_TEXT; ++i) {
     u_set(self, methods[i], u_bind(affine_method, self, i, 0));
   }
-  return self;
+  return gdx_identify(self, "com.badlogic.gdx.math.Affine2");
 }
 #endif

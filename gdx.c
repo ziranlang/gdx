@@ -441,7 +441,8 @@ static zx_value new_rectangle(zx_value context, zx_value args) {
       "getSize",   "getAspectRatio", "merge",   "fitInside", "fitOutside",
       "hashCode",  "equals",         "getX",    "getY",      "getWidth",
       "getHeight", "setX",           "setY",    "setWidth",  "setHeight"};
-  zx_value self = zxv_object(), storage = zxv_object();
+  zx_value self = gdx_identify(zxv_object(), "com.badlogic.gdx.math.Rectangle"),
+           storage = zxv_object();
   u_set(self, "__gdxRectangle", zxv_boolean(1));
   const char *fields[] = {"x", "y", "width", "height"};
   for (int i = 0; i < 4; i++) {
@@ -593,13 +594,19 @@ static void zx_module_init(void) {
   u_set(constructor, "Y", vector((ZpVec){0, 1}));
   u_set(constructor, "Zero", vector((ZpVec){0, 0}));
   u_set(constructor, "One", vector((ZpVec){1, 1}));
-  zxv_export("Vector2", constructor);
+  zxv_export("Vector2", gdx_register(constructor, "com.badlogic.gdx.math.Vector2",
+                                     GDX_DEFAULT_CTOR, NULL));
   zxv_export("Scaling", scaling_modes());
   zx_value rectangle = zxv_bind(new_rectangle, zxv_undefined());
   u_set(rectangle, "tmp", new_rectangle(zxv_undefined(), zxv_array()));
   u_set(rectangle, "tmp2", new_rectangle(zxv_undefined(), zxv_array()));
-  zxv_export("Rectangle", rectangle);
-  zxv_export("Polygon", zxv_bind(poly_new, zxv_boolean(0)));
-  zxv_export("Polyline", zxv_bind(poly_new, zxv_boolean(1)));
+  zxv_export("Rectangle", gdx_register(rectangle, "com.badlogic.gdx.math.Rectangle",
+                                       GDX_DEFAULT_CTOR, NULL));
+  zxv_export("Polygon",
+             gdx_register(zxv_bind(poly_new, zxv_boolean(0)),
+                          "com.badlogic.gdx.math.Polygon", GDX_DEFAULT_CTOR, NULL));
+  zxv_export("Polyline",
+             gdx_register(zxv_bind(poly_new, zxv_boolean(1)),
+                          "com.badlogic.gdx.math.Polyline", GDX_DEFAULT_CTOR, NULL));
   zxv_export("GeometryUtils", geometry_utilities());
 }

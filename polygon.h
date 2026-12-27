@@ -347,6 +347,7 @@ static zx_value poly_new(zx_value context, zx_value args) {
       u_set(self, names[i], u_bind(poly_method, state, i, line));
     }
   }
-  return self;
+  return gdx_identify(self, line ? "com.badlogic.gdx.math.Polyline"
+                                 : "com.badlogic.gdx.math.Polygon");
 }
 #endif
