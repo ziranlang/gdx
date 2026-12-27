@@ -55,7 +55,8 @@ static zx_value gdx_transform3(zx_value v, zx_value values, int op) {
     zxv_throw(zxv_record("name", zxv_string("NullPointerException")));
   }
   int packed = op == GDX_MUL43;
-  if (zxv_length(values) < (packed ? 12 : 16)) {
+  int required = packed ? 12 : op == GDX_ROT ? 11 : op == GDX_MUL ? 15 : 16;
+  if (zxv_length(values) < required) {
     zxv_throw(zxv_record("name", zxv_string("ArrayIndexOutOfBoundsException")));
   }
   ZxMat3f basis = packed ? gdx_mat3_read(values) : gdx_mat4_basis(values);

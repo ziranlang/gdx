@@ -227,8 +227,41 @@ static zx_value mat4_new(zx_value context, zx_value args) {
   return u_is_undefined(source) ? self : mat4_set(self, source, 0);
 }
 
+/* Transform only the three coordinates at each stride. Preserve padding,
+ * the offset prefix, and any trailing data in the caller's original array. */
+static zx_value mat4_array_transform(zx_value binding, zx_value args) {
+  zx_value values = u_at(args, 0), points = u_at(args, 1);
+  int op = (int)u_value_number(binding);
+  int strided = !u_is_undefined(u_at(args, 2));
+  int offset = strided ? u_int(args, 2) : 0;
+  int count = strided ? u_int(args, 3) : 1;
+  int stride = strided ? u_int(args, 4) : 3;
+  if (u_is_null(points) || u_is_null(values)) {
+    zxv_throw(zxv_record("name", zxv_string("NullPointerException")));
+  }
+  zx_value v = zxv_object();
+  for (int i = 0; i < count; ++i) {
+    double index = offset + (double)i * stride;
+    if (index < 0 || index + 2 >= zxv_length(points)) {
+      zxv_throw(zxv_record("name", zxv_string("ArrayIndexOutOfBoundsException")));
+    }
+    int j = (int)index;
+    u_number(v, "x", u_at_number(points, j));
+    u_number(v, "y", u_at_number(points, j + 1));
+    u_number(v, "z", u_at_number(points, j + 2));
+    gdx_transform3(v, values, op);
+    zxv_set(points, zxv_number(j), u_get(v, "x"));
+    zxv_set(points, zxv_number(j + 1), u_get(v, "y"));
+    zxv_set(points, zxv_number(j + 2), u_get(v, "z"));
+  }
+  return zxv_undefined();
+}
+
 static zx_value mat4_constructor(void) {
   zx_value ctor = zxv_bind(mat4_new, zxv_undefined());
+  u_set(ctor, "mulVec", zxv_bind(mat4_array_transform, zxv_number(GDX_MUL)));
+  u_set(ctor, "prj", zxv_bind(mat4_array_transform, zxv_number(GDX_PRJ)));
+  u_set(ctor, "rot", zxv_bind(mat4_array_transform, zxv_number(GDX_ROT)));
   const char *names[] = {"M00", "M10", "M20", "M30", "M01", "M11", "M21", "M31",
                          "M02", "M12", "M22", "M32", "M03", "M13", "M23", "M33"};
   for (int i = 0; i < 16; ++i) {

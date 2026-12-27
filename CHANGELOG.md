@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Add quaternion rotations, interpolation, vector transforms and matrix conversions.
-- Add affine transforms, Matrix3 composition, Matrix4 projections and 3D transforms.
+- Add affine transforms, Matrix3 composition, Matrix4 projections and strided vector transforms.
 - Add 3D sphere and box collision tests, planes, segment lengths and normalized rays.
 - Match rectangle bounds for circles and point arrays, float fields, shared temporaries, equality and hashes.
 

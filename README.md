@@ -48,7 +48,9 @@ only the linear part. A transformed ray normalizes its new direction. A box
 transforms all eight corners before reporting its new axis-aligned bounds.
 `scale` multiplies whole columns, while `scl` changes the three diagonal
 entries. `translate` uses the current basis. Orthographic and perspective
-projections overwrite the matrix, including its fourth row.
+projections overwrite the matrix, including its fourth row. The static
+`mulVec`, `prj` and `rot` methods transform a single triple or a strided
+range of triples in a flat array. The stride and offset count floats.
 
 `Quaternion` uses `(x, y, z, w)` order and angles in degrees unless the method
 ends in `Rad`. `mul` multiplies on the right and `mulLeft` on the left.

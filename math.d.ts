@@ -486,6 +486,30 @@ export declare const WindowedMean: { new (arg0: number): WindowedMean };
 export declare const Matrix4: {
   new (arg0?: Matrix4 | Quaternion | number[]): Matrix4;
   new (arg0: MatrixPoint3, arg1: Quaternion, arg2: MatrixPoint3): Matrix4;
+  mulVec: ((arg0: number[], arg1: number[]) => void) &
+    ((
+      arg0: number[],
+      arg1: number[],
+      arg2: number,
+      arg3: number,
+      arg4: number
+    ) => void);
+  prj: ((arg0: number[], arg1: number[]) => void) &
+    ((
+      arg0: number[],
+      arg1: number[],
+      arg2: number,
+      arg3: number,
+      arg4: number
+    ) => void);
+  rot: ((arg0: number[], arg1: number[]) => void) &
+    ((
+      arg0: number[],
+      arg1: number[],
+      arg2: number,
+      arg3: number,
+      arg4: number
+    ) => void);
   readonly M00: number;
   readonly M01: number;
   readonly M02: number;
