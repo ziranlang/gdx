@@ -86,6 +86,65 @@ export interface Matrix4 {
       arg4: number,
       arg5: number
     ) => Matrix4);
+  scl: ((arg0: MatrixPoint3 | number) => Matrix4) &
+    ((arg0: number, arg1: number, arg2: number) => Matrix4);
+  translate: ((arg0: MatrixPoint3) => Matrix4) &
+    ((arg0: number, arg1: number, arg2: number) => Matrix4);
+  scale: (arg0: number, arg1: number, arg2: number) => Matrix4;
+  lerp: (arg0: Matrix4, arg1: number) => Matrix4;
+  det3x3: () => number;
+  getScale: <T extends MatrixPoint3>(arg0: T) => T;
+  getScaleX: () => number;
+  getScaleXSquared: () => number;
+  getScaleY: () => number;
+  getScaleYSquared: () => number;
+  getScaleZ: () => number;
+  getScaleZSquared: () => number;
+  setToOrtho: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number
+  ) => Matrix4;
+  setToProjection: ((
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number
+  ) => Matrix4) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Matrix4);
+  setToOrtho2D: ((arg0: number, arg1: number, arg2: number, arg3: number) => Matrix4) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => Matrix4);
+  setFromEulerAngles: (arg0: number, arg1: number, arg2: number) => Matrix4;
+  setToRotation: ((arg0: MatrixPoint3, arg1: number | MatrixPoint3) => Matrix4) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Matrix4) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => Matrix4);
+  rotate: ((arg0: MatrixPoint3, arg1: number | MatrixPoint3) => Matrix4) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Matrix4) &
+    ((arg0: Quaternion) => Matrix4);
+  setFromEulerAnglesRad: (arg0: number, arg1: number, arg2: number) => Matrix4;
+  setToRotationRad: ((arg0: MatrixPoint3, arg1: number) => Matrix4) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Matrix4);
+  rotateRad: ((arg0: MatrixPoint3, arg1: number) => Matrix4) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Matrix4);
   getRotation: (arg0: Quaternion, arg1?: boolean) => Quaternion;
   getTranslation: <T extends MatrixPoint3>(arg0: T) => T;
   hasRotationOrScaling: () => boolean;

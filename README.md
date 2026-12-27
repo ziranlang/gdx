@@ -46,6 +46,9 @@ postmultiplies the matrix. Both vector classes accept `mul(matrix)`.
 only the six 2D coefficients. `Vector3.mul` includes translation and `rot` uses
 only the linear part. A transformed ray normalizes its new direction. A box
 transforms all eight corners before reporting its new axis-aligned bounds.
+`scale` multiplies whole columns, while `scl` changes the three diagonal
+entries. `translate` uses the current basis. Orthographic and perspective
+projections overwrite the matrix, including its fourth row.
 
 `Quaternion` uses `(x, y, z, w)` order and angles in degrees unless the method
 ends in `Rad`. `mul` multiplies on the right and `mulLeft` on the left.

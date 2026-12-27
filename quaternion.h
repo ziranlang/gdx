@@ -265,6 +265,15 @@ static ZxQuatf quat_basis(ZxMat3f m, int normalize) {
   return zx_quatf_from_matrix(m);
 }
 
+static ZxQuatf quat_cross(zx_value args) {
+  ZxQuatf a = quat_args(args, 0),
+          b = quat_args(args, u_is_object(u_at(args, 0)) ? 1 : 3);
+  float d = a.x * b.x + a.y * b.y + a.z * b.z;
+  ZxQuatf axis = {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x,
+                  0};
+  return quat_rotation(axis, acos(d < -1 ? -1 : d > 1 ? 1 : d));
+}
+
 static zx_value quat_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), first = u_at(args, 0);
   int op = u_int(binding, 1), is_static = u_int(binding, 2);
@@ -294,13 +303,8 @@ static zx_value quat_method(zx_value binding, zx_value args) {
     ZxMat3f m = gdx_is_matrix4(matrix) ? gdx_mat4_basis(values) : gdx_mat3_read(values);
     return quat_store(self, quat_basis(m, flag && zxv_truth(first)));
   }
-  case Q_CROSS: {
-    ZxQuatf a = quat_args(args, 0), b = quat_args(args, u_is_object(first) ? 1 : 3);
-    float d = a.x * b.x + a.y * b.y + a.z * b.z;
-    ZxQuatf axis = {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x,
-                    0};
-    return quat_store(self, quat_rotation(axis, acos(d < -1 ? -1 : d > 1 ? 1 : d)));
-  }
+  case Q_CROSS:
+    return quat_store(self, quat_cross(args));
   case Q_EXP:
     return quat_store(self, quat_power(q, u_value_number(first)));
   case Q_SLERP:
