@@ -115,6 +115,8 @@ static uint32_t map_hash(zx_value value) {
   return (uint32_t)u_num(value, "__gdxIdentityHash");
 }
 
+#include "indexed_iterator.h"
+#include "sorted_list.h"
 #include "collections_array.h"
 
 static zx_value new_map_value(int kind, zx_value source);
@@ -315,27 +317,39 @@ static zx_value map_iterator_method(zx_value binding, zx_value args) {
   return entry;
 }
 
+static zx_value map_entry_text(zx_value binding, zx_value args) {
+  zx_value entry = u_at(binding, 0);
+  zx_value key = gdx_element_text(u_get(entry, "key"));
+  int kind = u_int(binding, 1);
+  zx_value text = kind == M_INT_FLOAT || kind == M_OBJECT_FLOAT
+                      ? gdx_float_text(u_num(entry, "value"))
+                      : gdx_element_text(u_get(entry, "value"));
+  return zxv_concat(zxv_concat(key, zxv_string("=")), text);
+}
+
 static zx_value map_iteration(zx_value self, int mode) {
   const char *slot = mode == 0   ? "__entriesIterator"
                      : mode == 1 ? "__keysIterator"
                                  : "__valuesIterator";
-  zx_value old = u_get(self, slot);
-  if (u_is_object(old)) {
-    u_set(old, "__valid", zxv_boolean(0));
+  zx_value iterator = iterator_acquire(self, slot);
+  if (u_is_undefined(u_get(iterator, "__map"))) {
+    u_set(iterator, "__map", self);
+    u_number(iterator, "__mode", mode);
+    if (mode == 0) {
+      zx_value entry = zxv_object();
+      u_set(entry, "toString",
+            u_bind(map_entry_text, entry, u_num(self, "__gdxMapKind"), 0));
+      u_set(iterator, "__entry", entry);
+    }
+    const char *methods[] = {"next",   "hasNext", "iterator",
+                             "remove", "reset",   "toArray"};
+    for (int i = 0; i < 6; i++) {
+      u_set(iterator, methods[i], u_bind(map_iterator_method, iterator, i, 0));
+    }
   }
-  zx_value iterator = zxv_object();
-  u_set(self, slot, iterator);
-  u_set(iterator, "__map", self);
   u_set(iterator, "__pairs", map_pairs(u_get(self, "__storage")));
   u_number(iterator, "__index", 0);
   u_number(iterator, "__last", -1);
-  u_number(iterator, "__mode", mode);
-  u_set(iterator, "__valid", zxv_boolean(1));
-  u_set(iterator, "__entry", zxv_object());
-  const char *methods[] = {"next", "hasNext", "iterator", "remove", "reset", "toArray"};
-  for (int i = 0; i < 6; i++) {
-    u_set(iterator, methods[i], u_bind(map_iterator_method, iterator, i, 0));
-  }
   if (mode == 1 && u_num(self, "__gdxMapKind") >= M_INT_OBJECT) {
     u_set(iterator, "hasNext", zxv_boolean(zxv_length(u_get(iterator, "__pairs")) > 0));
   }
@@ -407,7 +421,8 @@ static void zx_module_init(void) {
       "boolean; "
       "hashCode(): number; equals(other: unknown): boolean; }\n"
       "export declare const Bits: { new (source?: number | Bits | null): Bits };\n"
-      "export interface MapEntry<K = unknown, V = unknown> { key: K; value: V; }\n"
+      "export interface MapEntry<K = unknown, V = unknown> { key: K; value: V; "
+      "toString(): string; }\n"
       "export interface MapEntries<K = unknown, V = unknown> { next(): MapEntry<K, "
       "V>; hasNext(): boolean; iterator(): MapEntries<K, V>; remove(): void; "
       "reset(): void; }\n"
@@ -500,10 +515,45 @@ static void zx_module_init(void) {
       "number>; keys(): PrimitiveMapKeys; values(): PrimitiveMapValues<number>; }\n"
       "export interface IntFloatMapConstructor { new (): IntFloatMap; new (source: "
       "IntFloatMap): IntFloatMap; }\n"
-      "export interface GdxArray<T = unknown> { toString(separator?: string | null): "
+      "export interface Node<T = unknown> { index: number; value: T | null; }\n"
+      "export interface SortedIntListIterator<T> { hasNext(): boolean; next(): Node<T>; "
+      "remove(): void; reset(): SortedIntListIterator<T>; }\n"
+      "export interface SortedIntList<T = unknown> { insert(index: number, value: T | "
+      "null): T | null; get(index: number): T | null; clear(): void; size(): number; "
+      "isEmpty(): boolean; notEmpty(): boolean; iterator(): SortedIntListIterator<T>; }\n"
+      "export declare const Node: { new <T>(): Node<T> };\n"
+      "export declare const SortedIntList: { new <T>(): SortedIntList<T> };\n"
+      "export type GdxComparator<T> = ((left: T, right: T) => number) | { "
+      "compare(left: T, right: T): number };\n"
+      "export interface Sort { sort<T>(items: GdxArray<T> | T[], comparator?: "
+      "GdxComparator<T>): void; "
+      "sort<T>(items: T[], start: number, end: number): void; sort<T>(items: T[], "
+      "comparator: GdxComparator<T>, start: number, end: number): void; }\n"
+      "export interface Select { select<T>(items: T[], comparator: GdxComparator<T>, "
+      "rank: number, size: number): T; "
+      "selectIndex<T>(items: T[], comparator: GdxComparator<T>, rank: number, size: "
+      "number): number; }\n"
+      "export interface QuickSelect<T = unknown> { select(items: T[], comparator: "
+      "GdxComparator<T>, rank: number, size: number): number; }\n"
+      "export declare const Sort: { new (): Sort; instance(): Sort };\n"
+      "export declare const Select: { new (): Select; instance(): Select };\n"
+      "export declare const QuickSelect: { new <T>(): QuickSelect<T> };\n"
+      "export declare const Collections: { new (): object; allocateIterators: boolean "
+      "};\n"
+      "export interface ArrayIterator<T = unknown> { hasNext(): boolean; next(): T | "
+      "null; "
+      "remove(): void; reset(): void; iterator(): ArrayIterator<T>; }\n"
+      "export interface ArrayIterable<T = unknown> { iterator(): ArrayIterator<T>; }\n"
+      "export declare const ArrayIterator: { new <T>(array: GdxArray<T>, allowRemove?: "
+      "boolean): ArrayIterator<T> };\n"
+      "export declare const ArrayIterable: { new <T>(array: GdxArray<T>, allowRemove?: "
+      "boolean): ArrayIterable<T> };\n"
+      "export interface GdxArray<T = unknown> { iterator(): ArrayIterator<T>; "
+      "toString(separator?: string | null): "
       "string; shuffle(): void; random(): T | null; "
       "items: T[]; size: number; ordered: "
-      "boolean; add(a: T, b?: T, c?: T, d?: T): void; addAll(source: GdxArray<T> | "
+      "boolean; add(a: T | null, b?: T | null, c?: T | null, d?: T | null): void; "
+      "addAll(source: GdxArray<T> | "
       "T[], offset?: number, length?: number): void; get(index: number): T; "
       "set(index: number, value: T): void; insert(index: number, value: T): void; "
       "insertRange(index: number, count: number): void; swap(first: number, second: "
@@ -516,7 +566,10 @@ static void zx_module_init(void) {
       "boolean; clear(): void; shrink(): T[]; ensureCapacity(additional: number): "
       "T[]; setSize(size: number): T[]; reverse(): void; truncate(size: number): "
       "void; toArray(): T[]; equals(other: unknown): boolean; equalsIdentity(other: "
-      "unknown): boolean; hashCode(): number; sort(comparator?: unknown): void; "
+      "unknown): boolean; hashCode(): number; sort(comparator?: GdxComparator<T>): "
+      "void; "
+      "selectRanked(comparator: GdxComparator<T>, rank: number): T; "
+      "selectRankedIndex(comparator: GdxComparator<T>, rank: number): number; "
       "containsAll(source: GdxArray<T>, identity: boolean): boolean; "
       "containsAny(source: GdxArray<T>, identity: boolean): boolean; "
       "replaceFirst(value: T | null, identity: boolean, replacement: T): boolean; "
@@ -540,9 +593,19 @@ static void zx_module_init(void) {
       "export declare const IntFloatMap: IntFloatMapConstructor;\n");
   zx_value array = zxv_bind(object_array_constructor, zxv_undefined());
   u_set(array, "with", zxv_bind(object_array_with, zxv_undefined()));
+  collections_settings = zxv_bind(collections_new, zxv_undefined());
+  u_set(collections_settings, "allocateIterators", zxv_boolean(0));
+  zxv_export("SortedIntList", zxv_bind(sorted_list_new, zxv_undefined()));
+  zxv_export("Node", zxv_bind(sorted_node_new, zxv_undefined()));
+  zxv_export("Sort", ranking_constructor(RANK_SORT));
+  zxv_export("QuickSelect", ranking_constructor(RANK_QUICK));
+  zxv_export("Select", ranking_constructor(RANK_SELECT));
+  zxv_export("Collections", collections_settings);
+  zxv_export("ArrayIterator", zxv_bind(indexed_iterator_new, zxv_undefined()));
+  zxv_export("ArrayIterable", zxv_bind(indexed_iterable_new, zxv_undefined()));
   zxv_export("Queue", zxv_bind(queue_new, zxv_undefined()));
-  zxv_export("QueueIterator", zxv_bind(queue_iterator_new, zxv_undefined()));
-  zxv_export("QueueIterable", zxv_bind(queue_iterable_new, zxv_undefined()));
+  zxv_export("QueueIterator", zxv_bind(indexed_iterator_new, zxv_undefined()));
+  zxv_export("QueueIterable", zxv_bind(indexed_iterable_new, zxv_undefined()));
   zxv_export("Bits", zxv_bind(bits_new, zxv_undefined()));
   zxv_export("Array", array);
   zxv_export("ObjectMap", zxv_bind(map_constructor, zxv_number(M_OBJECT)));

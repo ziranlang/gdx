@@ -55,7 +55,11 @@ export type MapEntries<K = unknown, V = unknown> = {
   remove: () => void;
   reset: () => void;
 };
-export type MapEntry<K = unknown, V = unknown> = { key: K; value: V };
+export type MapEntry<K = unknown, V = unknown> = {
+  key: K;
+  value: V;
+  toString: () => string;
+};
 
 export interface IntIntMapConstructor {
   new (): IntIntMap;
@@ -122,13 +126,14 @@ export type MapValues<T = unknown> = {
   toArray: (() => GdxArray<T>) & ((arg0: GdxArray<T>) => GdxArray<T>);
 };
 export type GdxArray<T = unknown> = {
+  iterator: () => ArrayIterator<T>;
   toString: (arg0?: string | null) => string;
   shuffle: () => void;
   random: () => T | null;
   items: T[];
   size: number;
   ordered: boolean;
-  add: (arg0: T, arg1?: T, arg2?: T, arg3?: T) => void;
+  add: (arg0: T | null, arg1?: T | null, arg2?: T | null, arg3?: T | null) => void;
   addAll: (arg0: GdxArray<T> | T[], arg1?: number, arg2?: number) => void;
   get: (arg0: number) => T;
   set: (arg0: number, arg1: T) => void;
@@ -157,11 +162,22 @@ export type GdxArray<T = unknown> = {
   equals: (arg0: unknown) => boolean;
   equalsIdentity: (arg0: unknown) => boolean;
   hashCode: () => number;
-  sort: (arg0?: unknown) => void;
+  sort: (arg0?: GdxComparator<T>) => void;
+  selectRanked: (arg0: GdxComparator<T>, arg1: number) => T;
+  selectRankedIndex: (arg0: GdxComparator<T>, arg1: number) => number;
   containsAll: (arg0: GdxArray<T>, arg1: boolean) => boolean;
   containsAny: (arg0: GdxArray<T>, arg1: boolean) => boolean;
   replaceFirst: (arg0: T | null, arg1: boolean, arg2: T) => boolean;
   replaceAll: (arg0: T | null, arg1: boolean, arg2: T) => number;
+};
+export type GdxComparator<T> =
+  ((arg0: T, arg1: T) => number) | { compare: (arg0: T, arg1: T) => number };
+export type ArrayIterator<T = unknown> = {
+  hasNext: () => boolean;
+  next: () => T | null;
+  remove: () => void;
+  reset: () => void;
+  iterator: () => ArrayIterator<T>;
 };
 
 export interface ObjectFloatMapConstructor {
@@ -311,6 +327,44 @@ export type Queue<T = unknown> = {
   equals: (arg0: unknown) => boolean;
   equalsIdentity: (arg0: unknown) => boolean;
 };
+export type ArrayIterable<T = unknown> = { iterator: () => ArrayIterator<T> };
+
+export interface Select {
+  select: <T>(arg0: T[], arg1: GdxComparator<T>, arg2: number, arg3: number) => T;
+  selectIndex: <T>(
+    arg0: T[],
+    arg1: GdxComparator<T>,
+    arg2: number,
+    arg3: number
+  ) => number;
+}
+
+export type QuickSelect<T = unknown> = {
+  select: (arg0: T[], arg1: GdxComparator<T>, arg2: number, arg3: number) => number;
+};
+
+export interface Sort {
+  sort: (<T>(arg0: GdxArray<T> | T[], arg1?: GdxComparator<T>) => void) &
+    (<T>(arg0: T[], arg1: number, arg2: number) => void) &
+    (<T>(arg0: T[], arg1: GdxComparator<T>, arg2: number, arg3: number) => void);
+}
+
+export type Node<T = unknown> = { index: number; value: T | null };
+export type SortedIntList<T = unknown> = {
+  insert: (arg0: number, arg1: T | null) => T | null;
+  get: (arg0: number) => T | null;
+  clear: () => void;
+  size: () => number;
+  isEmpty: () => boolean;
+  notEmpty: () => boolean;
+  iterator: () => SortedIntListIterator<T>;
+};
+export type SortedIntListIterator<T> = {
+  hasNext: () => boolean;
+  next: () => Node<T>;
+  remove: () => void;
+  reset: () => SortedIntListIterator<T>;
+};
 export type Array<T = unknown> = GdxArray<T>;
 export declare const IntFloatMap: IntFloatMapConstructor;
 export declare const IntIntMap: IntIntMapConstructor;
@@ -327,3 +381,15 @@ export declare const QueueIterator: {
   new <T>(arg0: Queue<T>, arg1?: boolean): QueueIterator<T>;
 };
 export declare const Queue: { new <T>(arg0?: number): Queue<T> };
+export declare const ArrayIterable: {
+  new <T>(arg0: GdxArray<T>, arg1?: boolean): ArrayIterable<T>;
+};
+export declare const ArrayIterator: {
+  new <T>(arg0: GdxArray<T>, arg1?: boolean): ArrayIterator<T>;
+};
+export declare const Collections: { new (): object; allocateIterators: boolean };
+export declare const Select: { new (): Select; instance: () => Select };
+export declare const QuickSelect: { new <T>(): QuickSelect<T> };
+export declare const Sort: { new (): Sort; instance: () => Sort };
+export declare const Node: { new <T>(): Node<T> };
+export declare const SortedIntList: { new <T>(): SortedIntList<T> };

@@ -89,11 +89,12 @@ enum {
   O_CONTAINS_ANY,
   O_INSERT_RANGE,
   O_REPLACE_FIRST,
-  O_REPLACE_ALL
+  O_REPLACE_ALL,
+  O_RANKED,
+  O_RANKED_INDEX
 };
 
-static zx_value object_array_compare(zx_value comparator, zx_value args) {
-  zx_value a = u_at(args, 0), b = u_at(args, 1);
+static zx_value object_array_compare_pair(zx_value comparator, zx_value a, zx_value b) {
   if (!u_is_undefined(comparator)) {
     return u_is_function(comparator) ? zxv_call2(comparator, a, b)
                                      : zxv_call2(u_get(comparator, "compare"), a, b);
@@ -106,6 +107,12 @@ static zx_value object_array_compare(zx_value comparator, zx_value args) {
   }
   return zxv_number(zxv_equal(a, b) ? 0 : zxv_less_equal(a, b) ? -1 : 1);
 }
+
+static zx_value object_array_compare(zx_value comparator, zx_value args) {
+  return object_array_compare_pair(comparator, u_at(args, 0), u_at(args, 1));
+}
+
+#include "ranking.h"
 
 static zx_value object_array_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), items = u_get(self, "items"), first = u_at(args, 0),
@@ -244,16 +251,15 @@ static zx_value object_array_method(zx_value binding, zx_value args) {
     return zxv_method2(items, "slice", zxv_number(0), zxv_number(size));
   }
   if (op == O_REVERSE || op == O_SORT) {
-    zx_value active = zxv_method2(items, "slice", zxv_number(0), zxv_number(size));
-    if (op == O_REVERSE) {
-      zxv_method0(active, "reverse");
-    } else {
-      zxv_method1(active, "sort", zxv_bind(object_array_compare, first));
+    return rank_range(items, first, 0, size, op == O_REVERSE);
+  }
+  if (op == O_RANKED || op == O_RANKED_INDEX) {
+    int rank = u_int(args, 1);
+    if (rank < 1) {
+      map_error("GdxRuntimeException");
     }
-    for (int i = 0; i < size; i++) {
-      zxv_set(items, zxv_number(i), u_at(active, i));
-    }
-    return zxv_undefined();
+    int selected = rank_index(items, first, rank, size, 0);
+    return op == O_RANKED ? u_at(items, selected) : zxv_number(selected);
   }
   if (op == O_ADD_ALL) {
     zx_value source = zxv_is_array(first) ? first : u_get(first, "items");
@@ -393,17 +399,22 @@ static zx_value object_array_new(zx_value args) {
   u_set(self, "ordered", zxv_boolean(ordered));
   gdx_array_random_bind(self, zxv_null());
   u_set(self, "toString", u_bind(gdx_array_string, self, 0, 0));
+  u_set(self, "iterator", zxv_bind(indexed_acquire, self));
   u_set(self, "__gdxObjectArray", zxv_boolean(1));
   u_number(self, "__gdxIdentityHash", ++identity);
-  const char *names[] = {
-      "add",         "addAll",         "get",          "set",         "insert",
-      "swap",        "contains",       "indexOf",      "lastIndexOf", "removeValue",
-      "removeIndex", "removeRange",    "pop",          "peek",        "first",
-      "isEmpty",     "notEmpty",       "clear",        "shrink",      "ensureCapacity",
-      "setSize",     "reverse",        "truncate",     "toArray",     "removeAll",
-      "equals",      "equalsIdentity", "hashCode",     "sort",        "containsAll",
-      "containsAny", "insertRange",    "replaceFirst", "replaceAll"};
-  for (int i = 0; i < 34; i++) {
+  const char *names[] = {"add",         "addAll",         "get",
+                         "set",         "insert",         "swap",
+                         "contains",    "indexOf",        "lastIndexOf",
+                         "removeValue", "removeIndex",    "removeRange",
+                         "pop",         "peek",           "first",
+                         "isEmpty",     "notEmpty",       "clear",
+                         "shrink",      "ensureCapacity", "setSize",
+                         "reverse",     "truncate",       "toArray",
+                         "removeAll",   "equals",         "equalsIdentity",
+                         "hashCode",    "sort",           "containsAll",
+                         "containsAny", "insertRange",    "replaceFirst",
+                         "replaceAll",  "selectRanked",   "selectRankedIndex"};
+  for (int i = 0; i <= O_RANKED_INDEX; i++) {
     u_set(self, names[i], u_bind(object_array_method, self, i, 0));
   }
   return self;

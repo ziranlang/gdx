@@ -69,83 +69,6 @@ static zx_value queue_remove(zx_value queue, int index) {
   return value;
 }
 
-enum { QI_HAS, QI_NEXT, QI_REMOVE, QI_RESET, QI_SELF };
-
-static zx_value queue_iterator_method(zx_value binding, zx_value args) {
-  zx_value self = u_at(binding, 0), queue = u_get(self, "queue");
-  int index = u_num(self, "index"), op = u_int(binding, 1);
-  if (op == QI_SELF) {
-    return self;
-  }
-  if (op == QI_RESET) {
-    u_number(self, "index", 0);
-    return zxv_undefined();
-  }
-  if (op == QI_REMOVE) {
-    if (!zxv_truth(u_get(self, "allowRemove"))) {
-      map_error("GdxRuntimeException");
-    }
-    u_number(self, "index", --index);
-    queue_remove(queue, index);
-    return zxv_undefined();
-  }
-  int size = u_num(queue, "size");
-  if (op == QI_NEXT && index >= size) {
-    map_error("NoSuchElementException");
-  }
-  if (!zxv_truth(u_get(self, "valid"))) {
-    map_error("GdxRuntimeException");
-  }
-  if (op == QI_HAS) {
-    return zxv_boolean(index < size);
-  }
-  u_number(self, "index", index + 1);
-  object_array_bounds(index, size, 0);
-  return queue_item(queue, index);
-}
-
-static zx_value queue_iterator_new(zx_value binding, zx_value args) {
-  zx_value self = zxv_object(), allow = u_at(args, 1);
-  u_set(self, "queue", u_at(args, 0));
-  u_set(self, "allowRemove", u_is_undefined(allow) ? zxv_boolean(1) : allow);
-  u_set(self, "valid", zxv_boolean(1));
-  u_number(self, "index", 0);
-  const char *names[] = {"hasNext", "next", "remove", "reset", "iterator"};
-  for (int i = 0; i <= QI_SELF; i++) {
-    u_set(self, names[i], u_bind(queue_iterator_method, self, i, 0));
-  }
-  return self;
-}
-
-static zx_value queue_acquire(zx_value self, zx_value args) {
-  zx_value queue = u_get(self, "queue"), allow = u_get(self, "allowRemove");
-  if (u_is_undefined(queue)) {
-    queue = self;
-  }
-  /* By default libGDX alternates between two cached iterators. A second
-   * acquisition invalidates the preceding iterator until it is reused. */
-  zx_value first = u_get(self, "__first"), second = u_get(self, "__second");
-  if (u_is_undefined(first)) {
-    zx_value params = zxv_list(queue, allow);
-    first = queue_iterator_new(zxv_undefined(), params);
-    second = queue_iterator_new(zxv_undefined(), params);
-    u_set(self, "__first", first);
-    u_set(self, "__second", second);
-  }
-  int use_second = zxv_truth(u_get(first, "valid"));
-  zx_value active = use_second ? second : first;
-  u_number(active, "index", 0);
-  u_set(first, "valid", zxv_boolean(!use_second));
-  u_set(second, "valid", zxv_boolean(use_second));
-  return active;
-}
-
-static zx_value queue_iterable_new(zx_value binding, zx_value args) {
-  zx_value self = zxv_record("queue", u_at(args, 0), "allowRemove", u_at(args, 1));
-  u_set(self, "iterator", zxv_bind(queue_acquire, self));
-  return self;
-}
-
 static zx_value queue_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), first = u_at(args, 0);
   int op = u_int(binding, 1), size = u_num(self, "size"), head = u_num(self, "__head");
@@ -181,7 +104,7 @@ static zx_value queue_method(zx_value binding, zx_value args) {
   } else if (op == Q_EMPTY || op == Q_NOT_EMPTY) {
     return zxv_boolean(op == Q_EMPTY ? size == 0 : size > 0);
   } else if (op == Q_ITERATOR) {
-    return queue_acquire(self, args);
+    return indexed_acquire(self, args);
   } else if (op == Q_INDEX || op == Q_REMOVE_VALUE) {
     int identity = zxv_truth(u_at(args, 1));
     for (int i = 0; i < size; i++) {

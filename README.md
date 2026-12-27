@@ -169,10 +169,17 @@ code is BSD-3-Clause except where this upstream attribution applies.
 
 `collections.c` provides `Queue<T>`, `QueueIterator<T>` and `QueueIterable<T>`.
 Enqueue or remove at either end, reserve capacity, or remove a logical index.
-The default iterator pair alternates on each call to `iterator()`. Construct
-an independent `QueueIterator` for nested traversal. The array supplier and
-reflection constructors and the global iterator allocation switch remain outside
-this binding.
+Arrays expose `ArrayIterator<T>` and `ArrayIterable<T>`. Each array, queue,
+iterable or map view alternates between two cached iterators. Acquiring the
+second invalidates the first until reuse. Set `Collections.allocateIterators`
+to `true` for independent nested traversals, or construct a separate array or
+queue iterator. Map entry iterators reuse one mutable entry with Java-style
+`key=value` formatting. Array supplier and reflection constructors remain
+outside this binding.
+
+`SortedIntList` exposes mutable nodes in signed index order. Replacing a value
+keeps its node and returns null. Clearing the list recycles nodes. Its single
+cached cursor resets on each acquisition unless independent iteration is enabled.
 
 `collections.c` exports `Bits` for Java and TypeScript. `length()` reports the
 highest set index plus one, or zero when empty. `numBits()` reports allocated
@@ -185,6 +192,10 @@ libGDX equality, primitive conversion, iterator invalidation and return values.
 Generic and primitive arrays use the shared `MathUtils.random` stream for
 `random()` and `shuffle()`. Shuffling preserves the backing array and unused
 capacity. Empty arrays return the element type's default value without drawing.
+`Sort` accepts an array, a comparator and an optional half-open range.
+`Select` and the generic array's `selectRanked` methods use one-based ranks.
+The minimum and maximum scans preserve order. Interior ranks and `QuickSelect`
+partition the active prefix in place, leaving unused storage untouched.
 Map capacity and hash table internals and class-token constructors are outside
 the declared subset.
 

@@ -137,6 +137,14 @@ com.badlogic.gdx.utils.Queue collections.c
 com.badlogic.gdx.utils.Queue.QueueIterator collections.c
 com.badlogic.gdx.utils.Queue.QueueIterable collections.c
 com.badlogic.gdx.utils.Array collections.c
+com.badlogic.gdx.utils.Array.ArrayIterator collections.c
+com.badlogic.gdx.utils.Array.ArrayIterable collections.c
+com.badlogic.gdx.utils.Collections collections.c
+com.badlogic.gdx.utils.SortedIntList collections.c
+com.badlogic.gdx.utils.SortedIntList.Node collections.c
+com.badlogic.gdx.utils.Sort collections.c
+com.badlogic.gdx.utils.Select collections.c
+com.badlogic.gdx.utils.QuickSelect collections.c
 com.badlogic.gdx.graphics.Color color.c
 com.badlogic.gdx.graphics.g2d.BitmapFont.Glyph records.c
 com.badlogic.gdx.graphics.g3d.model.data.ModelAnimation records.c
