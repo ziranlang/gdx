@@ -178,6 +178,36 @@ export type Bezier<T> = Path<T> & {
     ((arg0: T[] | CurvePoints<T>, arg1: number, arg2: number) => any);
 };
 
+export interface HitPoint {
+  x: number;
+  y: number;
+  z: number;
+}
+
+export interface HitPlane {
+  normal: HitPoint;
+  d: number;
+}
+
+export interface HitRay {
+  origin: HitPoint;
+  direction: HitPoint;
+}
+
+export interface HitBox {
+  min: HitPoint;
+  max: HitPoint;
+}
+
+export interface HitOrientedBox {
+  getBounds: () => HitBox;
+  getTransform: () => { val: number[] };
+}
+
+export interface HitFrustum {
+  planePoints: HitPoint[];
+}
+
 export interface IntersectionPoints {
   size: number;
   get: (arg0: number) => Vector2;
@@ -334,21 +364,13 @@ export declare const Bezier: {
   ) => T;
 };
 export declare const Intersector: {
-  pointLineSide: ((arg0: Vector2, arg1: Vector2, arg2: Vector2) => number) &
-    ((
-      arg0: number,
-      arg1: number,
-      arg2: number,
-      arg3: number,
-      arg4: number,
-      arg5: number
-    ) => number);
   isPointInTriangle: ((
-    arg0: Vector2,
-    arg1: Vector2,
-    arg2: Vector2,
-    arg3: Vector2
+    arg0: HitPoint,
+    arg1: HitPoint,
+    arg2: HitPoint,
+    arg3: HitPoint
   ) => boolean) &
+    ((arg0: Vector2, arg1: Vector2, arg2: Vector2, arg3: Vector2) => boolean) &
     ((
       arg0: number,
       arg1: number,
@@ -359,6 +381,83 @@ export declare const Intersector: {
       arg6: number,
       arg7: number
     ) => boolean);
+  intersectSegmentPlane: (
+    arg0: HitPoint,
+    arg1: HitPoint,
+    arg2: HitPlane,
+    arg3: HitPoint
+  ) => boolean;
+  intersectLinePlane: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: HitPlane,
+    arg7: HitPoint | null
+  ) => number;
+  intersectRayPlane: (arg0: HitRay, arg1: HitPlane, arg2: HitPoint | null) => boolean;
+  intersectPlanes: (
+    arg0: HitPlane,
+    arg1: HitPlane,
+    arg2: HitPlane,
+    arg3: HitPoint
+  ) => boolean;
+  intersectBoundsPlaneFast: ((arg0: HitBox, arg1: HitPlane) => boolean) &
+    ((arg0: HitPoint, arg1: HitPoint, arg2: HitPoint, arg3: number) => boolean);
+  intersectRayTriangle: (
+    arg0: HitRay,
+    arg1: HitPoint,
+    arg2: HitPoint,
+    arg3: HitPoint,
+    arg4: HitPoint | null
+  ) => boolean;
+  intersectRayTriangles: ((
+    arg0: HitRay,
+    arg1: number[],
+    arg2: HitPoint | null
+  ) => boolean) &
+    ((
+      arg0: HitRay,
+      arg1: number[],
+      arg2: number[],
+      arg3: number,
+      arg4: HitPoint | null
+    ) => boolean);
+  intersectRaySphere: (
+    arg0: HitRay,
+    arg1: HitPoint,
+    arg2: number,
+    arg3: HitPoint | null
+  ) => boolean;
+  intersectRayBounds: (arg0: HitRay, arg1: HitBox, arg2: HitPoint | null) => boolean;
+  intersectRayBoundsFast: ((arg0: HitRay, arg1: HitBox) => boolean) &
+    ((arg0: HitRay, arg1: HitPoint, arg2: HitPoint) => boolean);
+  intersectRayOrientedBounds: ((
+    arg0: HitRay,
+    arg1: HitBox,
+    arg2: { val: number[] },
+    arg3: HitPoint | null
+  ) => boolean) &
+    ((arg0: HitRay, arg1: HitOrientedBox, arg2: HitPoint | null) => boolean);
+  intersectRayOrientedBoundsFast: ((
+    arg0: HitRay,
+    arg1: HitBox,
+    arg2: { val: number[] }
+  ) => boolean) &
+    ((arg0: HitRay, arg1: HitOrientedBox) => boolean);
+  intersectFrustumBounds: (arg0: HitFrustum, arg1: HitBox | HitOrientedBox) => boolean;
+  hasOverlap: (arg0: HitPoint[], arg1: HitPoint[], arg2: HitPoint[]) => boolean;
+  pointLineSide: ((arg0: Vector2, arg1: Vector2, arg2: Vector2) => number) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => number);
   isPointInPolygon: ((arg0: IntersectionPoints, arg1: Vector2) => boolean) &
     ((
       arg0: number[],

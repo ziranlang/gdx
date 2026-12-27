@@ -190,6 +190,13 @@ line and segment crossings, and overlaps. Supply a `Vector2` for the computed
 intersection or `null` to test for a crossing alone. A miss leaves the output
 unchanged. `intersectSegmentCircle` takes the squared radius.
 
+For 3D picking, pass a `Ray` and a `Vector3` output to the plane, sphere,
+triangle or box query. A `null` output requests only the hit flag. For a
+triangle buffer, pass packed XYZ triples or a vertex array, short indices and
+a stride in floats. Each query selects the nearest hit. `intersectLinePlane`
+returns the line parameter, including hits beyond the segment endpoints.
+`intersectSegmentPlane` and `intersectPlanes` require a writable output.
+
 Additional portable entries expose `Vector3` (`vector3.c`), `IntArray`,
 `LongArray`, `FloatArray`, `ByteArray` and `ShortArray` (`arrays.c`), circle/ellipse/grid
 geometry (`geometry.c`) and deterministic libGDX `MathUtils` (`math.c`).

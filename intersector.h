@@ -1,6 +1,7 @@
 #ifndef GDX_INTERSECTOR_H
 #define GDX_INTERSECTOR_H
 #include "../math/ziran_polygon.h"
+#include "intersector3.h"
 
 enum {
   IX_SIDE,
@@ -139,6 +140,11 @@ static zx_value ix_shapes(zx_value args, int op) {
 
 static zx_value ix_method(zx_value binding, zx_value args) {
   int op = zxv_as_number(binding);
+  if (op == IX_TRIANGLE && u_is_object(u_at(args, 0)) &&
+      !u_is_undefined(u_get(u_at(args, 0), "z"))) {
+    return zxv_boolean(ix3_inside(v3_coords(u_at(args, 0)), v3_coords(u_at(args, 1)),
+                                  v3_coords(u_at(args, 2)), v3_coords(u_at(args, 3))));
+  }
   if (op == IX_POLYGON) {
     return zxv_boolean(ix_inside(args));
   }
@@ -205,6 +211,7 @@ static zx_value intersector_type(void) {
   for (int i = 0; i < u_count(names); i++) {
     u_set(type, names[i], zxv_bind(ix_method, zxv_number(i)));
   }
+  ix3_register(type);
   return type;
 }
 #endif
