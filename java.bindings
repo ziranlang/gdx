@@ -130,6 +130,9 @@ com.badlogic.gdx.scenes.scene2d.actions.AfterAction scene.c
 com.badlogic.gdx.scenes.scene2d.actions.AddAction scene.c
 com.badlogic.gdx.scenes.scene2d.actions.RemoveAction scene.c
 com.badlogic.gdx.scenes.scene2d.actions.Actions scene.c
+com.badlogic.gdx.scenes.scene2d.ui.Cell scene.c
+com.badlogic.gdx.scenes.scene2d.ui.Value scene.c
+com.badlogic.gdx.scenes.scene2d.ui.Value.Fixed scene.c
 com.badlogic.gdx.scenes.scene2d.actions.RepeatAction contracts.c
 com.badlogic.gdx.utils.Align contracts.c
 com.badlogic.gdx.utils.Logger contracts.c
