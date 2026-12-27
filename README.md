@@ -294,6 +294,12 @@ model rendering and live sockets require their respective host capabilities.
 The SDK reference suite compares observable field mutation and deep-copy versus
 shared-reference ownership against libGDX, rather than crediting export presence.
 
+`ParticleEmitter` in `records.c` exposes the editor settings for 2D particle
+systems. Edit ranges, interpolate tint and scale along a timeline, copy emitter
+settings or match another emitter’s size and motion. `getColor` reuses a shared
+result array. Copy its components to retain a sample. Particle simulation,
+sprite drawing and descriptor file I/O are outside this entry.
+
 `CharArray` can read, count, append and reverse Unicode code points. Use
 `drainChars` to copy a range into a caller-owned array and remove only the
 units that fit. Text replacement skips the new text. Indices and widths

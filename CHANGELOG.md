@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Add Scene2D actor transforms, group ordering, hit testing, input events, timed actions, sequences, action pools, cell constraints, containers and wrapping widget groups.
-- Add asset settings, atlas metadata, 3D lights, ambient cubemaps and spherical harmonics.
+- Add particle curves and emitter settings, asset settings, atlas metadata, 3D lights, ambient cubemaps and spherical harmonics.
 - Add cubemap orientations, pixmap formats, graphics metadata, HTTP status codes, Justify and JSON quoting.
 - Add weighted sampling with raw, uniform and normalized cumulative distributions.
 - Add object and primitive sets, ordered maps and sets, ArrayMap, long collections and Java array formatting.

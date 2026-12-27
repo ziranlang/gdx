@@ -863,6 +863,189 @@ export interface CubemapParameter {
   loadedCallback: unknown;
 }
 
+export interface SpawnShapeValue {
+  isActive: () => boolean;
+  isAlwaysActive: () => boolean;
+  setActive: (arg0: boolean) => void;
+  setAlwaysActive: (arg0: boolean) => void;
+  load: (arg0: ParticleValue) => void;
+  isEdges: () => boolean;
+  setEdges: (arg0: boolean) => void;
+  getShape: () => AssetEnum;
+  setShape: (arg0: AssetEnum) => void;
+  getSide: () => AssetEnum;
+  setSide: (arg0: AssetEnum) => void;
+}
+
+export interface ParticleValue {
+  isActive: () => boolean;
+  isAlwaysActive: () => boolean;
+  setActive: (arg0: boolean) => void;
+  setAlwaysActive: (arg0: boolean) => void;
+  load: (arg0: ParticleValue) => void;
+}
+
+export interface GradientColorValue {
+  isActive: () => boolean;
+  isAlwaysActive: () => boolean;
+  setActive: (arg0: boolean) => void;
+  setAlwaysActive: (arg0: boolean) => void;
+  load: (arg0: ParticleValue) => void;
+  getColor: (arg0: number) => number[];
+  getColors: () => number[];
+  setColors: (arg0: number[]) => void;
+  getTimeline: () => number[];
+  setTimeline: (arg0: number[]) => void;
+}
+
+export interface IndependentScaledNumericValue {
+  isActive: () => boolean;
+  isAlwaysActive: () => boolean;
+  setActive: (arg0: boolean) => void;
+  setAlwaysActive: (arg0: boolean) => void;
+  load: (arg0: ParticleValue) => void;
+  set: (arg0: RangedNumericValue) => void;
+  scale: (arg0: number) => void;
+  newLowValue: () => number;
+  setLow: (arg0: number, arg1?: number) => void;
+  setLowMin: (arg0: number) => void;
+  getLowMin: () => number;
+  setLowMax: (arg0: number) => void;
+  getLowMax: () => number;
+  isRelative: () => boolean;
+  setRelative: (arg0: boolean) => void;
+  getScale: (arg0: number) => number;
+  newHighValue: () => number;
+  setHigh: (arg0: number, arg1?: number) => void;
+  setHighMin: (arg0: number) => void;
+  getHighMin: () => number;
+  setHighMax: (arg0: number) => void;
+  getHighMax: () => number;
+  getScaling: () => number[];
+  setScaling: (arg0: number[]) => void;
+  getTimeline: () => number[];
+  setTimeline: (arg0: number[]) => void;
+  isIndependent: () => boolean;
+  setIndependent: (arg0: boolean) => void;
+}
+
+export interface RangedNumericValue {
+  isActive: () => boolean;
+  isAlwaysActive: () => boolean;
+  setActive: (arg0: boolean) => void;
+  setAlwaysActive: (arg0: boolean) => void;
+  load: (arg0: ParticleValue) => void;
+  set: (arg0: RangedNumericValue) => void;
+  scale: (arg0: number) => void;
+  newLowValue: () => number;
+  setLow: (arg0: number, arg1?: number) => void;
+  setLowMin: (arg0: number) => void;
+  getLowMin: () => number;
+  setLowMax: (arg0: number) => void;
+  getLowMax: () => number;
+}
+
+export interface ScaledNumericValue {
+  isActive: () => boolean;
+  isAlwaysActive: () => boolean;
+  setActive: (arg0: boolean) => void;
+  setAlwaysActive: (arg0: boolean) => void;
+  load: (arg0: ParticleValue) => void;
+  set: (arg0: RangedNumericValue) => void;
+  scale: (arg0: number) => void;
+  newLowValue: () => number;
+  setLow: (arg0: number, arg1?: number) => void;
+  setLowMin: (arg0: number) => void;
+  getLowMin: () => number;
+  setLowMax: (arg0: number) => void;
+  getLowMax: () => number;
+  isRelative: () => boolean;
+  setRelative: (arg0: boolean) => void;
+  getScale: (arg0: number) => number;
+  newHighValue: () => number;
+  setHigh: (arg0: number, arg1?: number) => void;
+  setHighMin: (arg0: number) => void;
+  getHighMin: () => number;
+  setHighMax: (arg0: number) => void;
+  getHighMax: () => number;
+  getScaling: () => number[];
+  setScaling: (arg0: number[]) => void;
+  getTimeline: () => number[];
+  setTimeline: (arg0: number[]) => void;
+}
+
+export interface NumericValue {
+  isActive: () => boolean;
+  isAlwaysActive: () => boolean;
+  setActive: (arg0: boolean) => void;
+  setAlwaysActive: (arg0: boolean) => void;
+  load: (arg0: ParticleValue) => void;
+  getValue: () => number;
+  setValue: (arg0: number) => void;
+}
+
+export interface ParticleEmitter {
+  duration: number;
+  durationTimer: number;
+  getX: () => number;
+  getY: () => number;
+  setPosition: (arg0: number, arg1: number) => void;
+  isComplete: () => boolean;
+  getPercentComplete: () => number;
+  getAllowCompletion: () => boolean;
+  allowCompletion: () => void;
+  flipY: () => void;
+  scaleSize: (arg0: number, arg1?: number) => void;
+  scaleMotion: (arg0: number) => void;
+  matchSize: (arg0: ParticleEmitter) => void;
+  matchXSize: (arg0: ParticleEmitter) => void;
+  matchYSize: (arg0: ParticleEmitter) => void;
+  matchMotion: (arg0: ParticleEmitter) => void;
+  isAttached: () => boolean;
+  setAttached: (arg0: boolean) => void;
+  isContinuous: () => boolean;
+  setContinuous: (arg0: boolean) => void;
+  isAligned: () => boolean;
+  setAligned: (arg0: boolean) => void;
+  isAdditive: () => boolean;
+  setAdditive: (arg0: boolean) => void;
+  cleansUpBlendFunction: () => boolean;
+  setCleansUpBlendFunction: (arg0: boolean) => void;
+  isBehind: () => boolean;
+  setBehind: (arg0: boolean) => void;
+  isPremultipliedAlpha: () => boolean;
+  setPremultipliedAlpha: (arg0: boolean) => void;
+  getMinParticleCount: () => number;
+  setMinParticleCount: (arg0: number) => void;
+  getMaxParticleCount: () => number;
+  setMaxParticleCount: (arg0: number) => void;
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  getSpriteMode: () => AssetEnum;
+  setSpriteMode: (arg0: AssetEnum) => void;
+  getImagePaths: () => GdxArray<string>;
+  setImagePaths: (arg0: GdxArray<string>) => void;
+  getDelay: () => RangedNumericValue;
+  getDuration: () => RangedNumericValue;
+  getLife: () => ScaledNumericValue;
+  getLifeOffset: () => ScaledNumericValue;
+  getEmission: () => ScaledNumericValue;
+  getXScale: () => ScaledNumericValue;
+  getYScale: () => ScaledNumericValue;
+  getRotation: () => ScaledNumericValue;
+  getVelocity: () => ScaledNumericValue;
+  getAngle: () => ScaledNumericValue;
+  getWind: () => ScaledNumericValue;
+  getGravity: () => ScaledNumericValue;
+  getTransparency: () => ScaledNumericValue;
+  getTint: () => GradientColorValue;
+  getXOffsetValue: () => RangedNumericValue;
+  getYOffsetValue: () => RangedNumericValue;
+  getSpawnWidth: () => ScaledNumericValue;
+  getSpawnHeight: () => ScaledNumericValue;
+  getSpawnShape: () => SpawnShapeValue;
+}
+
 export declare const BaseDrawable: BaseDrawableConstructor;
 export declare const WindowStyle: WindowStyleConstructor;
 export declare const TreeStyle: TreeStyleConstructor;
@@ -939,3 +1122,13 @@ export declare const TextureAtlasParameter: {
 export declare const BitmapFontParameter: { new (): BitmapFontParameter };
 export declare const CubemapParameter: { new (): CubemapParameter };
 export declare const TextureParameter: { new (): TextureParameter };
+export declare const SpawnShapeValue: { new (): SpawnShapeValue };
+export declare const GradientColorValue: { new (): GradientColorValue };
+export declare const IndependentScaledNumericValue: {
+  new (): IndependentScaledNumericValue;
+};
+export declare const ScaledNumericValue: { new (): ScaledNumericValue };
+export declare const RangedNumericValue: { new (): RangedNumericValue };
+export declare const NumericValue: { new (): NumericValue };
+export declare const ParticleValue: { new (): ParticleValue };
+export declare const ParticleEmitter: { new (arg0?: ParticleEmitter): ParticleEmitter };

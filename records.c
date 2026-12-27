@@ -26,6 +26,7 @@ static void record_null(void) {
 
 #include "records_vertex.h"
 #include "records_assets.h"
+#include "particle_emitter.h"
 
 static zx_value constants_ModelTexture(void) {
   zx_value result = zxv_object();
@@ -617,6 +618,73 @@ static zx_value drawable_constructor(zx_value binding, zx_value args) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface ParticleEmitter { duration: number; durationTimer: "
+      "number; getX(): number; getY(): number; setPosition(x: number, y: "
+      "number): void; isComplete(): boolean; getPercentComplete(): number; "
+      "getAllowCompletion(): boolean; allowCompletion(): void; flipY(): void; "
+      "scaleSize(x: number, y?: number): void; scaleMotion(scale: number): "
+      "void; matchSize(template: ParticleEmitter): void; matchXSize(template: "
+      "ParticleEmitter): void; matchYSize(template: ParticleEmitter): void; "
+      "matchMotion(template: ParticleEmitter): void; isAttached(): boolean; "
+      "setAttached(value: boolean): void; isContinuous(): boolean; "
+      "setContinuous(value: boolean): void; isAligned(): boolean; "
+      "setAligned(value: boolean): void; isAdditive(): boolean; "
+      "setAdditive(value: boolean): void; cleansUpBlendFunction(): boolean; "
+      "setCleansUpBlendFunction(value: boolean): void; isBehind(): boolean; "
+      "setBehind(value: boolean): void; isPremultipliedAlpha(): boolean; "
+      "setPremultipliedAlpha(value: boolean): void; getMinParticleCount(): "
+      "number; setMinParticleCount(value: number): void; "
+      "getMaxParticleCount(): number; setMaxParticleCount(value: number): "
+      "void; getName(): string | null; setName(value: string | null): void; "
+      "getSpriteMode(): AssetEnum; setSpriteMode(value: AssetEnum): void; "
+      "getImagePaths(): GdxArray<string>; setImagePaths(value: "
+      "GdxArray<string>): void; getDelay(): RangedNumericValue; "
+      "getDuration(): RangedNumericValue; getLife(): ScaledNumericValue; "
+      "getLifeOffset(): ScaledNumericValue; getEmission(): "
+      "ScaledNumericValue; getXScale(): ScaledNumericValue; getYScale(): "
+      "ScaledNumericValue; getRotation(): ScaledNumericValue; getVelocity(): "
+      "ScaledNumericValue; getAngle(): ScaledNumericValue; getWind(): "
+      "ScaledNumericValue; getGravity(): ScaledNumericValue; "
+      "getTransparency(): ScaledNumericValue; getTint(): GradientColorValue; "
+      "getXOffsetValue(): RangedNumericValue; getYOffsetValue(): "
+      "RangedNumericValue; getSpawnWidth(): ScaledNumericValue; "
+      "getSpawnHeight(): ScaledNumericValue; getSpawnShape(): "
+      "SpawnShapeValue; } export declare const ParticleEmitter: { "
+      "new(source?: ParticleEmitter): ParticleEmitter; }; export interface "
+      "ParticleValue { isActive(): boolean; isAlwaysActive(): boolean; "
+      "setActive(value: boolean): void; setAlwaysActive(value: boolean): "
+      "void; load(other: ParticleValue): void; } export declare const "
+      "ParticleValue: { new(): ParticleValue; }; export interface "
+      "NumericValue extends ParticleValue { getValue(): number; "
+      "setValue(value: number): void; } export declare const NumericValue: { "
+      "new(): NumericValue; }; export interface RangedNumericValue extends "
+      "ParticleValue { set(other: RangedNumericValue): void; scale(factor: "
+      "number): void; newLowValue(): number; setLow(min: number, max?: "
+      "number): void; setLowMin(value: number): void; getLowMin(): number; "
+      "setLowMax(value: number): void; getLowMax(): number; } export declare "
+      "const RangedNumericValue: { new(): RangedNumericValue; }; export "
+      "interface ScaledNumericValue extends RangedNumericValue { "
+      "isRelative(): boolean; setRelative(value: boolean): void; "
+      "getScale(percent: number): number; newHighValue(): number; "
+      "setHigh(min: number, max?: number): void; setHighMin(value: number): "
+      "void; getHighMin(): number; setHighMax(value: number): void; "
+      "getHighMax(): number; getScaling(): number[]; setScaling(values: "
+      "number[]): void; getTimeline(): number[]; setTimeline(values: "
+      "number[]): void; } export declare const ScaledNumericValue: { new(): "
+      "ScaledNumericValue; }; export interface IndependentScaledNumericValue "
+      "extends ScaledNumericValue { isIndependent(): boolean; "
+      "setIndependent(value: boolean): void; } export declare const "
+      "IndependentScaledNumericValue: { new(): IndependentScaledNumericValue; "
+      "}; export interface GradientColorValue extends ParticleValue { "
+      "getColor(percent: number): number[]; getColors(): number[]; "
+      "setColors(values: number[]): void; getTimeline(): number[]; "
+      "setTimeline(values: number[]): void; } export declare const "
+      "GradientColorValue: { new(): GradientColorValue; }; export interface "
+      "SpawnShapeValue extends ParticleValue { isEdges(): boolean; "
+      "setEdges(value: boolean): void; getShape(): AssetEnum; setShape(value: "
+      "AssetEnum): void; getSide(): AssetEnum; setSide(value: AssetEnum): "
+      "void; } export declare const SpawnShapeValue: { new(): "
+      "SpawnShapeValue; }; "
       "interface Color { r: number; g: number; b: number; a: number; "
       "set(color: Color, alpha?: number): Color; set(r: number, g?: number, "
       "b?: number, a?: number): Color; mul(color: Color | number, g?: number, "
@@ -962,6 +1030,22 @@ static void zx_module_init(void) {
       "numPointLights: number; numSpotLights: number; vertexShader: string | "
       "null; } export declare const Config: { new(): Config; new(vertexShader: "
       "string | null, fragmentShader: string | null): Config; };");
+  zx_value particle_scratch =
+      zxv_list(zxv_number(0), zxv_number(0), zxv_number(0), zxv_number(0));
+  zxv_export("ParticleEmitter", zxv_bind(emitter_new, particle_scratch));
+  zxv_export("ParticleValue", u_bind(particle_value_new, particle_scratch, PV_BASE, 0));
+  zxv_export("NumericValue",
+             u_bind(particle_value_new, particle_scratch, PV_NUMERIC, 0));
+  zxv_export("RangedNumericValue",
+             u_bind(particle_value_new, particle_scratch, PV_RANGE, 0));
+  zxv_export("ScaledNumericValue",
+             u_bind(particle_value_new, particle_scratch, PV_SCALED, 0));
+  zxv_export("IndependentScaledNumericValue",
+             u_bind(particle_value_new, particle_scratch, PV_INDEPENDENT, 0));
+  zxv_export("GradientColorValue",
+             u_bind(particle_value_new, particle_scratch, PV_GRADIENT, 0));
+  zxv_export("SpawnShapeValue",
+             u_bind(particle_value_new, particle_scratch, PV_SHAPE, 0));
   zxv_export("TextureParameter",
              zxv_bind(asset_constructor, zxv_number(ASSET_TEXTURE)));
   zxv_export("CubemapParameter",
