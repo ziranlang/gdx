@@ -576,6 +576,31 @@ static const char *drawable_fields[] = {"leftWidth",    "rightWidth", "topHeight
 static zx_value drawable_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0);
   int op = u_int(binding, 1);
+  if (op == 15) {
+    zxv_method1(self, "setMinWidth", u_at(args, 0));
+    zxv_method1(self, "setMinHeight", u_at(args, 1));
+    return zxv_undefined();
+  }
+  if (op == 16) {
+    zx_value source = u_at(args, 0);
+    if (u_is_null(source)) {
+      record_null();
+    }
+    const char *get[] = {"getTopHeight", "getLeftWidth", "getBottomHeight",
+                         "getRightWidth"};
+    const char *set[] = {"setTopHeight", "setLeftWidth", "setBottomHeight",
+                         "setRightWidth"};
+    zx_value padding[4];
+    for (int i = 0; i < 4; i++) {
+      padding[i] = zxv_length(args) == 4   ? u_at(args, i)
+                   : zxv_is_number(source) ? source
+                                           : zxv_call0(u_get(source, get[i]));
+    }
+    for (int i = 0; i < 4; i++) {
+      zxv_call1(u_get(self, set[i]), padding[i]);
+    }
+    return zxv_undefined();
+  }
   if (op == 14) {
     zx_value name = u_get(self, "name");
     return u_is_null(name) ? zxv_string("BaseDrawable") : name;
@@ -594,11 +619,12 @@ static zx_value drawable_constructor(zx_value binding, zx_value args) {
                            "setRightWidth",   "getTopHeight",    "setTopHeight",
                            "getBottomHeight", "setBottomHeight", "getMinWidth",
                            "setMinWidth",     "getMinHeight",    "setMinHeight",
-                           "getName",         "setName",         "toString"};
+                           "getName",         "setName",         "toString",
+                           "setMinSize",      "setPadding"};
   for (int i = 0; i < 7; i++) {
     u_set(self, drawable_fields[i], i == 6 ? zxv_null() : zxv_number(0));
   }
-  for (int i = 0; i < 15; i++) {
+  for (int i = 0; i < u_count(methods); i++) {
     u_set(self, methods[i], u_bind(drawable_method, self, i, 0));
   }
   if (!u_is_undefined(source)) {
@@ -970,16 +996,21 @@ static void zx_module_init(void) {
       "titleFontColor: Color | null; stageBackground: any; } export interface "
       "WindowStyleConstructor { new (): WindowStyle; new (arg0: any, arg1: "
       "Color | null, arg2: any): WindowStyle; new (arg0: WindowStyle | null): "
-      "WindowStyle; } export interface BaseDrawable { getLeftWidth(): number; "
+      "WindowStyle; } export interface Drawable { getLeftWidth(): number; "
       "setLeftWidth(value: number): void; getRightWidth(): number; "
       "setRightWidth(value: number): void; getTopHeight(): number; "
       "setTopHeight(value: number): void; getBottomHeight(): number; "
       "setBottomHeight(value: number): void; getMinWidth(): number; "
       "setMinWidth(value: number): void; getMinHeight(): number; "
-      "setMinHeight(value: number): void; getName(): string | null; "
+      "setMinHeight(value: number): void; setMinSize(width: number, height: number): "
+      "void; "
+      "setPadding(padding: number | Drawable): void; setPadding(top: number, left: "
+      "number, "
+      "bottom: number, right: number): void; } export interface BaseDrawable extends "
+      "Drawable { getName(): string | null; "
       "setName(name: string | null): void; toString(): string; } export "
       "interface BaseDrawableConstructor { new (): BaseDrawable; new "
-      "(drawable: BaseDrawable): BaseDrawable; } export interface "
+      "(drawable: Drawable): BaseDrawable; } export interface "
       "VertexAttribute { readonly usage: number; readonly numComponents: "
       "number; readonly type: number; readonly normalized: boolean; offset: "
       "number; alias: string | null; unit: number; copy(): VertexAttribute; "

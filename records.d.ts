@@ -1,7 +1,7 @@
 // Generated from the ZX01 image descriptor table.
 export interface BaseDrawableConstructor {
   new (): BaseDrawable;
-  new (arg0: BaseDrawable): BaseDrawable;
+  new (arg0: Drawable): BaseDrawable;
 }
 
 export interface BaseDrawable {
@@ -17,9 +17,30 @@ export interface BaseDrawable {
   setMinWidth: (arg0: number) => void;
   getMinHeight: () => number;
   setMinHeight: (arg0: number) => void;
+  setMinSize: (arg0: number, arg1: number) => void;
+  setPadding: ((arg0: number | Drawable) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
   getName: () => string | null;
   setName: (arg0: string | null) => void;
   toString: () => string;
+}
+
+export interface Drawable {
+  getLeftWidth: () => number;
+  setLeftWidth: (arg0: number) => void;
+  getRightWidth: () => number;
+  setRightWidth: (arg0: number) => void;
+  getTopHeight: () => number;
+  setTopHeight: (arg0: number) => void;
+  getBottomHeight: () => number;
+  setBottomHeight: (arg0: number) => void;
+  getMinWidth: () => number;
+  setMinWidth: (arg0: number) => void;
+  getMinHeight: () => number;
+  setMinHeight: (arg0: number) => void;
+  setMinSize: (arg0: number, arg1: number) => void;
+  setPadding: ((arg0: number | Drawable) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
 }
 
 export interface WindowStyleConstructor {

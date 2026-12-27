@@ -294,6 +294,12 @@ model rendering and live sockets require their respective host capabilities.
 The SDK reference suite compares observable field mutation and deep-copy versus
 shared-reference ownership against libGDX, rather than crediting export presence.
 
+Use `Vector<T>` with a concrete vector type for dimension-safe arithmetic.
+`Layout` accepts widgets and widget groups. `Drawable` exposes layout metrics
+and padding. `setPadding(top, left, bottom, right)` also accepts one uniform
+value or another drawable whose padding is copied. These metric operations
+work without a renderer.
+
 `XmlReader.Element` (exported as `Element` in `records.c`) edits in-memory
 XML trees. `getAttributes` and `getChildren` expose live collections after
 first use. Typed getters try an attribute before the first matching child.

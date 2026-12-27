@@ -187,6 +187,38 @@ export interface VertexPath {
   getRotation: () => number;
 }
 
+export type Vector<T> = {
+  cpy: () => T;
+  len: () => number;
+  len2: () => number;
+  set: (arg0: T) => T;
+  add: (arg0: T) => T;
+  sub: (arg0: T) => T;
+  scl: (arg0: number | T) => T;
+  nor: () => T;
+  dot: (arg0: T) => number;
+  dst: (arg0: T) => number;
+  dst2: (arg0: T) => number;
+  limit: (arg0: number) => T;
+  limit2: (arg0: number) => T;
+  clamp: (arg0: number, arg1: number) => T;
+  setLength: (arg0: number) => T;
+  setLength2: (arg0: number) => T;
+  lerp: (arg0: T, arg1: number) => T;
+  interpolate: (arg0: T, arg1: number, arg2: { apply: (arg0: number) => number }) => T;
+  setToRandomDirection: () => T;
+  isUnit: (arg0?: number) => boolean;
+  isZero: (arg0?: number) => boolean;
+  isOnLine: (arg0: T, arg1?: number) => boolean;
+  isCollinear: (arg0: T, arg1?: number) => boolean;
+  isCollinearOpposite: (arg0: T, arg1?: number) => boolean;
+  isPerpendicular: (arg0: T, arg1?: number) => boolean;
+  hasSameDirection: (arg0: T) => boolean;
+  hasOppositeDirection: (arg0: T) => boolean;
+  epsilonEquals: (arg0: T, arg1: number) => boolean;
+  mulAdd: (arg0: T, arg1: number | T) => T;
+  setZero: () => T;
+};
 export declare const GeometryUtils: {
   polygonArea: (arg0: number[], arg1: number, arg2: number) => number;
   polygonCentroid: (
