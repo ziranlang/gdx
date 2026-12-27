@@ -40,11 +40,19 @@ static zx_value scene_find(zx_value children, zx_value name) {
   return zxv_null();
 }
 
+static int scroll_handle_hit(zx_value self, float x, float y);
+
 static zx_value scene_hit(zx_value self, float x, float y, int touch) {
   if (zxv_truth(u_get(self, "_clip")) &&
       ((touch && zxv_equal(u_get(self, "touchable"), u_get(self, "disabled"))) ||
        x < 0 || x >= u_num(self, "_width") || y < 0 || y >= u_num(self, "_height"))) {
     return zxv_null();
+  }
+  if (touch && !u_is_undefined(u_get(self, "dragAxis")) &&
+      zxv_truth(u_get(self, "visible")) &&
+      zxv_equal(u_get(self, "touchable"), u_get(self, "enabled")) &&
+      scroll_handle_hit(self, x, y)) {
+    return self;
   }
   if (!u_is_null(u_get(self, "children")) && u_is_function(u_get(self, "validate"))) {
     zxv_method0(self, "validate");

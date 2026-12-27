@@ -477,6 +477,12 @@ column spans, expansion and alignment determine the final actor bounds.
 Background drawables supply padding unless the table sets its own padding. Clipping affects hit testing. Skin-based labels and drawing are outside
 this layout implementation.
 
+`ScrollPane` accepts an actor with an optional `ScrollPaneStyle`. It measures the
+scrollable area, updates child culling, scrolls to regions and processes wheel,
+single-pointer pan, scrollbar and fling input. `act(delta)` advances visual
+scrolling, fades and overscroll recovery. Skin loading, multi-touch, stage
+focus management and rendering are outside this implementation.
+
 `Stack` measures its children and lays them out at the full stack size.
 `ProgressBar` applies range limits and step rounding, fires cancellable changes,
 and advances the displayed value through `act(delta)`. Supply an explicit

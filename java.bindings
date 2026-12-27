@@ -248,6 +248,7 @@ com.badlogic.gdx.scenes.scene2d.ui.ImageTextButton.ImageTextButtonStyle records.
 com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle records.c
 com.badlogic.gdx.scenes.scene2d.ui.List.ListStyle records.c
 com.badlogic.gdx.scenes.scene2d.ui.ProgressBar.ProgressBarStyle records.c
+com.badlogic.gdx.scenes.scene2d.ui.ScrollPane scene.c
 com.badlogic.gdx.scenes.scene2d.ui.ScrollPane.ScrollPaneStyle records.c
 com.badlogic.gdx.scenes.scene2d.ui.SelectBox.SelectBoxStyle records.c
 com.badlogic.gdx.scenes.scene2d.ui.Slider.SliderStyle records.c
