@@ -326,3 +326,6 @@ com.badlogic.gdx.graphics.g3d.model.Animation records.c
 com.badlogic.gdx.graphics.g3d.model.NodePart records.c
 com.badlogic.gdx.graphics.g3d.Renderable records.c
 com.badlogic.gdx.graphics.g3d.utils.MeshPartBuilder.VertexInfo records.c
+com.badlogic.gdx.graphics.g3d.model.Node records.c
+com.badlogic.gdx.graphics.g3d.Model records.c
+com.badlogic.gdx.utils.Disposable records.c

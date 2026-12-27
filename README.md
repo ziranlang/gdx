@@ -318,6 +318,10 @@ that are present on both vertices. `MeshPart`, `NodePart` and `Renderable`
 store geometry ranges, bounds and draw inputs. Renderable copies preserve
 material and environment references and copy transform and mesh metadata.
 `Animation`, `NodeAnimation` and `NodeKeyframe` describe model animation tracks.
+`Node` manages parent links and updates local, global and bone transforms.
+`Model` owns root nodes, animations, materials and managed disposables. Model
+lookups search nodes recursively by default and ignore case by default for
+materials and animations.
 
 `NativeInputConfiguration` stores the keyboard type, text wrapper, input
 validator, completion options and close callback. Its fluent setters retain

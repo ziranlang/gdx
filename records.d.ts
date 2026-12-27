@@ -1056,62 +1056,84 @@ export interface JsonIterator {
   iterator: () => JsonIterator;
 }
 
-export interface VertexInfo {
-  readonly position: VertexPoint;
-  readonly normal: VertexPoint;
-  readonly color: Color;
-  readonly uv: VertexUV;
-  hasPosition: boolean;
-  hasNormal: boolean;
-  hasColor: boolean;
-  hasUV: boolean;
-  reset: () => void;
-  set: ((arg0: VertexInfo | null) => VertexInfo) &
-    ((
-      arg0: LightVector | null,
-      arg1: LightVector | null,
-      arg2: Color | null,
-      arg3: VertexUV | null
-    ) => VertexInfo);
-  setPos: ((arg0: LightVector | null) => VertexInfo) &
-    ((arg0: number, arg1: number, arg2: number) => VertexInfo);
-  setNor: ((arg0: LightVector | null) => VertexInfo) &
-    ((arg0: number, arg1: number, arg2: number) => VertexInfo);
-  setCol: ((arg0: Color | null) => VertexInfo) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => VertexInfo);
-  setUV: ((arg0: VertexUV | null) => VertexInfo) &
-    ((arg0: number, arg1: number) => VertexInfo);
-  lerp: (arg0: VertexInfo, arg1: number) => VertexInfo;
+export interface Model {
+  readonly materials: GdxArray<Material>;
+  readonly nodes: GdxArray<Node>;
+  readonly animations: GdxArray<Animation>;
+  readonly meshes: GdxArray<unknown>;
+  readonly meshParts: GdxArray<MeshPart>;
+  manageDisposable: (arg0: Disposable) => void;
+  getManagedDisposables: () => ManagedObjects;
+  dispose: () => void;
+  calculateTransforms: () => void;
+  calculateBoundingBox: (arg0: ModelBounds) => ModelBounds;
+  extendBoundingBox: (arg0: ModelBounds) => ModelBounds;
+  getAnimation: (arg0: string, arg1?: boolean) => Animation | null;
+  getMaterial: (arg0: string, arg1?: boolean) => Material | null;
+  getNode: (arg0: string, arg1?: boolean, arg2?: boolean) => Node | null;
 }
 
-export interface VertexPoint {
+export interface Node {
+  id: string | null;
+  inheritTransform: boolean;
+  isAnimated: boolean;
+  readonly translation: VertexPoint;
+  readonly scale: VertexPoint;
+  readonly rotation: NodeRotation;
+  readonly localTransform: WorldMatrix;
+  readonly globalTransform: WorldMatrix;
+  parts: GdxArray<NodePart>;
+  calculateLocalTransform: () => WorldMatrix;
+  calculateWorldTransform: () => WorldMatrix;
+  calculateTransforms: (arg0: boolean) => void;
+  calculateBoneTransforms: (arg0: boolean) => void;
+  calculateBoundingBox: (arg0: ModelBounds, arg1?: boolean) => ModelBounds;
+  extendBoundingBox: (arg0: ModelBounds, arg1?: boolean) => ModelBounds;
+  attachTo: (arg0: Node) => void;
+  detach: () => void;
+  hasChildren: () => boolean;
+  getChildCount: () => number;
+  getChild: ((arg0: number) => Node) &
+    ((arg0: string, arg1: boolean, arg2: boolean) => Node | null);
+  addChild: (arg0: Node) => number;
+  insertChild: (arg0: number, arg1: Node) => number;
+  addChildren: (arg0: GdxArray<Node> | NodeChildren) => number;
+  insertChildren: (arg0: number, arg1: GdxArray<Node> | NodeChildren) => number;
+  removeChild: (arg0: Node) => boolean;
+  getChildren: () => NodeChildren;
+  getParent: () => Node | null;
+  hasParent: () => boolean;
+  copy: () => Node;
+}
+
+export interface NodeRotation {
   x: number;
   y: number;
   z: number;
-  set: ((arg0: number, arg1: number, arg2: number) => VertexPoint) &
-    ((arg0: LightVector) => VertexPoint);
+  w: number;
+  set: (arg0: number, arg1: number, arg2: number, arg3: number) => NodeRotation;
 }
 
-export interface LightVector {
-  x: number;
-  y: number;
-  z: number;
+export interface ModelBounds {
+  inf: () => ModelBounds;
+  isValid: () => boolean;
 }
 
-export interface VertexUV {
-  x: number;
-  y: number;
+export interface NodeChildren {
+  iterator: () => NodeCursor;
 }
 
-export interface Renderable {
-  readonly meshPart: MeshPart;
-  readonly worldTransform: WorldMatrix;
-  material: Material | null;
-  environment: Environment | null;
-  bones: WorldMatrix[] | null;
-  shader: unknown;
-  userData: unknown;
-  set: (arg0: Renderable) => Renderable;
+export interface Disposable {
+  dispose: () => void;
+}
+
+export interface ManagedObjects {
+  iterator: () => ManagedCursor;
+}
+
+export interface ManagedCursor {
+  hasNext: () => boolean;
+  next: () => Disposable;
 }
 
 export interface MeshPart {
@@ -1134,9 +1156,64 @@ export interface MeshPart {
   equals: (arg0: unknown) => boolean;
 }
 
+export interface VertexPoint {
+  x: number;
+  y: number;
+  z: number;
+  set: ((arg0: number, arg1: number, arg2: number) => VertexPoint) &
+    ((arg0: LightVector) => VertexPoint);
+}
+
+export interface LightVector {
+  x: number;
+  y: number;
+  z: number;
+}
+
+export interface Animation {
+  id: string | null;
+  duration: number;
+  nodeAnimations: GdxArray<NodeAnimation>;
+}
+
+export interface NodeAnimation {
+  node: Node | null;
+  translation: GdxArray<NodeKeyframe<any>> | null;
+  scaling: GdxArray<NodeKeyframe<any>> | null;
+  rotation: GdxArray<NodeKeyframe<any>> | null;
+}
+
+export type NodeKeyframe<T> = { keytime: number; readonly value: T };
+
+export interface NodeCursor {
+  hasNext: () => boolean;
+  next: () => Node;
+}
+
+export interface NodePart {
+  meshPart: MeshPart | null;
+  material: Material | null;
+  enabled: boolean;
+  bones: WorldMatrix[] | null;
+  invBoneBindTransforms: any;
+  copy: () => NodePart;
+  setRenderable: (arg0: Renderable) => Renderable;
+}
+
 export interface WorldMatrix {
   readonly val: number[];
   setTranslation: (arg0: number, arg1: number, arg2: number) => WorldMatrix;
+}
+
+export interface Renderable {
+  readonly meshPart: MeshPart;
+  readonly worldTransform: WorldMatrix;
+  material: Material | null;
+  environment: Environment | null;
+  bones: WorldMatrix[] | null;
+  shader: unknown;
+  userData: unknown;
+  set: (arg0: Renderable) => Renderable;
 }
 
 export interface Environment {
@@ -1241,30 +1318,38 @@ export interface Material {
   copy: () => Material;
 }
 
-export interface NodePart {
-  meshPart: MeshPart | null;
-  material: Material | null;
-  enabled: boolean;
-  bones: WorldMatrix[] | null;
-  invBoneBindTransforms: any;
-  copy: () => NodePart;
-  setRenderable: (arg0: Renderable) => Renderable;
+export interface VertexInfo {
+  readonly position: VertexPoint;
+  readonly normal: VertexPoint;
+  readonly color: Color;
+  readonly uv: VertexUV;
+  hasPosition: boolean;
+  hasNormal: boolean;
+  hasColor: boolean;
+  hasUV: boolean;
+  reset: () => void;
+  set: ((arg0: VertexInfo | null) => VertexInfo) &
+    ((
+      arg0: LightVector | null,
+      arg1: LightVector | null,
+      arg2: Color | null,
+      arg3: VertexUV | null
+    ) => VertexInfo);
+  setPos: ((arg0: LightVector | null) => VertexInfo) &
+    ((arg0: number, arg1: number, arg2: number) => VertexInfo);
+  setNor: ((arg0: LightVector | null) => VertexInfo) &
+    ((arg0: number, arg1: number, arg2: number) => VertexInfo);
+  setCol: ((arg0: Color | null) => VertexInfo) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => VertexInfo);
+  setUV: ((arg0: VertexUV | null) => VertexInfo) &
+    ((arg0: number, arg1: number) => VertexInfo);
+  lerp: (arg0: VertexInfo, arg1: number) => VertexInfo;
 }
 
-export interface Animation {
-  id: string | null;
-  duration: number;
-  nodeAnimations: GdxArray<NodeAnimation>;
+export interface VertexUV {
+  x: number;
+  y: number;
 }
-
-export interface NodeAnimation {
-  node: unknown;
-  translation: GdxArray<NodeKeyframe<any>> | null;
-  scaling: GdxArray<NodeKeyframe<any>> | null;
-  rotation: GdxArray<NodeKeyframe<any>> | null;
-}
-
-export type NodeKeyframe<T> = { keytime: number; readonly value: T };
 
 export interface CubemapAttribute {
   readonly type: number;
@@ -1698,6 +1783,16 @@ export declare const Element: { new (arg0: string, arg1: Element | null): Elemen
 export declare const JsonValue: {
   new (arg0: JsonValue | AssetEnum | string | null | boolean | number): JsonValue;
   new (arg0: number, arg1: string | null): JsonValue;
+};
+export declare const Model: { new (): Model };
+export declare const Node: {
+  new (): Node;
+  getNode: (
+    arg0: GdxArray<Node>,
+    arg1: string,
+    arg2: boolean,
+    arg3: boolean
+  ) => Node | null;
 };
 export declare const VertexInfo: { new (): VertexInfo };
 export declare const Renderable: { new (): Renderable };

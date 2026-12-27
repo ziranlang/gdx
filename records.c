@@ -32,6 +32,7 @@ static void record_null(void) {
 #include "material_attribute.h"
 #include "attribute_set.h"
 #include "model_parts.h"
+#include "model_nodes.h"
 #include "xml_element.h"
 
 static zx_value constants_ModelTexture(void) {
@@ -650,6 +651,47 @@ static zx_value drawable_constructor(zx_value binding, zx_value args) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "interface NodeRotation { x:number; y:number; z:number; w:number; "
+      "set(x:number,y:number,z:number,w:number):NodeRotation; } interface "
+      "ModelBounds { inf():ModelBounds; isValid():boolean; } interface "
+      "NodeChildren { iterator():NodeCursor; } interface NodeCursor { "
+      "hasNext():boolean; next():Node; } export interface Node { id:string|null; "
+      "inheritTransform:boolean; isAnimated:boolean; readonly "
+      "translation:VertexPoint; readonly scale:VertexPoint; readonly "
+      "rotation:NodeRotation; readonly localTransform:WorldMatrix; readonly "
+      "globalTransform:WorldMatrix; parts:GdxArray<NodePart>; "
+      "calculateLocalTransform():WorldMatrix; "
+      "calculateWorldTransform():WorldMatrix; "
+      "calculateTransforms(recursive:boolean):void; "
+      "calculateBoneTransforms(recursive:boolean):void; "
+      "calculateBoundingBox(out:ModelBounds,transform?:boolean):ModelBounds; "
+      "extendBoundingBox(out:ModelBounds,transform?:boolean):ModelBounds; "
+      "attachTo(parent:Node):void; detach():void; hasChildren():boolean; "
+      "getChildCount():number; getChild(index:number):Node; "
+      "getChild(id:string,recursive:boolean,ignoreCase:boolean):Node|null; "
+      "addChild(child:Node):number; insertChild(index:number,child:Node):number; "
+      "addChildren(nodes:GdxArray<Node>|NodeChildren):number; "
+      "insertChildren(index:number,nodes:GdxArray<Node>|NodeChildren):number; "
+      "removeChild(child:Node):boolean; getChildren():NodeChildren; "
+      "getParent():Node|null; hasParent():boolean; copy():Node; } export declare "
+      "const Node:{ new():Node; "
+      "getNode(nodes:GdxArray<Node>,id:string,recursive:boolean,ignoreCase:boolean):"
+      "Node|null; "
+      "}; export interface Disposable { dispose():void; } interface "
+      "ManagedObjects { iterator():ManagedCursor; } interface ManagedCursor { "
+      "hasNext():boolean; next():Disposable; } export interface Model { readonly "
+      "materials:GdxArray<Material>; readonly nodes:GdxArray<Node>; readonly "
+      "animations:GdxArray<Animation>; readonly meshes:GdxArray<unknown>; "
+      "readonly meshParts:GdxArray<MeshPart>; "
+      "manageDisposable(item:Disposable):void; "
+      "getManagedDisposables():ManagedObjects; dispose():void; "
+      "calculateTransforms():void; "
+      "calculateBoundingBox(out:ModelBounds):ModelBounds; "
+      "extendBoundingBox(out:ModelBounds):ModelBounds; "
+      "getAnimation(id:string,ignoreCase?:boolean):Animation|null; "
+      "getMaterial(id:string,ignoreCase?:boolean):Material|null; "
+      "getNode(id:string,recursive?:boolean,ignoreCase?:boolean):Node|null; } "
+      "export declare const Model:{ new():Model; }; "
       "interface VertexPoint extends LightVector { "
       "set(x:number,y:number,z:number):VertexPoint; "
       "set(value:LightVector):VertexPoint; } interface VertexUV { x:number; "
@@ -675,7 +717,7 @@ static void zx_module_init(void) {
       "new(meshPart:MeshPart|null,material:Material|null):NodePart; }; export "
       "interface NodeKeyframe<T> { keytime:number; readonly value:T; } export "
       "declare const NodeKeyframe:{ new<T>(time:number,value:T):NodeKeyframe<T>; "
-      "}; export interface NodeAnimation { node:unknown; "
+      "}; export interface NodeAnimation { node:Node|null; "
       "translation:GdxArray<NodeKeyframe<any>>|null; "
       "scaling:GdxArray<NodeKeyframe<any>>|null; "
       "rotation:GdxArray<NodeKeyframe<any>>|null; } export interface Animation { "
@@ -1422,6 +1464,8 @@ static void zx_module_init(void) {
   zxv_export("NodePart", zxv_bind(node_part_new, zxv_null()));
   zxv_export("Renderable", zxv_bind(renderable_new, zxv_null()));
   zxv_export("VertexInfo", zxv_bind(vertex_info_new, zxv_null()));
+  zxv_export("Node", model_node_class());
+  zxv_export("Model", zxv_bind(model_new, zxv_null()));
   zxv_export("JsonValue", zxv_bind(json_new, zxv_null()));
   zxv_export("Element", zxv_bind(xml_new, zxv_null()));
   zxv_export("NativeInputConfiguration", zxv_bind(input_config_new, zxv_null()));
