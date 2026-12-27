@@ -59,9 +59,35 @@ static void scene_property(zx_value self, const char *key, const char *getter,
 #include "scene_widgets.h"
 #include "scene_container.h"
 #include "scene_flow.h"
+#include "scene_controls.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface Stack extends WidgetGroup { add(actor:Actor):void; } "
+      "export declare const "
+      "Stack:{new(...actors:Actor[]):Stack;new(actors:Actor[]):Stack}; export "
+      "interface SceneBarStyle { background:SceneDrawable|null; "
+      "knob:SceneDrawable|null; disabledBackground:SceneDrawable|null; "
+      "disabledKnob:SceneDrawable|null; knobBefore:SceneDrawable|null; "
+      "disabledKnobBefore:SceneDrawable|null; knobAfter:SceneDrawable|null; "
+      "disabledKnobAfter:SceneDrawable|null; } export interface ProgressBar "
+      "extends Widget { getMinValue():number; getMaxValue():number; "
+      "getValue():number; setValue(value:number):boolean; "
+      "getStepSize():number;setStepSize(step:number):void;setRange(min:number,max:"
+      "number):void; "
+      "getStyle():SceneBarStyle;setStyle(style:SceneBarStyle):void; "
+      "isVertical():boolean;isDisabled():boolean;setDisabled(disabled:boolean):void;"
+      "getProgrammaticChangeEvents():boolean;setProgrammaticChangeEvents(events:"
+      "boolean):void; "
+      "getVisualValue():number; getPercent():number; "
+      "getVisualPercent():number; isAnimating():boolean; "
+      "updateVisualValue():void; "
+      "setAnimateInterpolation(interpolation:SceneCurve|null):void;"
+      "setVisualInterpolation("
+      "interpolation:SceneCurve):void;setAnimateDuration(duration:number):void; "
+      "} export declare const "
+      "ProgressBar:{new(min:number,max:number,step:number,vertical:boolean,style:"
+      "SceneBarStyle):ProgressBar}; "
       "export interface ListenerList { readonly size: number; get(index: "
       "number): EventListener; add(value: EventListener): void; "
       "removeValue(value: EventListener, identity: boolean): boolean; "
@@ -597,6 +623,8 @@ static void zx_module_init(void) {
   zxv_export("Widget", u_bind(widget_new, modes, 0, 0));
   zxv_export("WidgetGroup", u_bind(widget_new, modes, 1, 0));
   zxv_export("Container", zxv_bind(container_new, zxv_list(modes, values, cache)));
+  zxv_export("ProgressBar", u_bind(bar_new, modes, 0, 0));
+  zxv_export("Stack", u_bind(stack_new, modes, 1, 0));
   zxv_export("HorizontalGroup", u_bind(flow_new, modes, 0, 0));
   zxv_export("VerticalGroup", u_bind(flow_new, modes, 1, 0));
 }

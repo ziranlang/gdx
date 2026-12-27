@@ -4,7 +4,8 @@
 
 - Add 3D vertex interpolation, mesh parts, renderable inputs, model hierarchies, bone transforms, model instances and animation keyframes.
 - Support typed Vector, Layout and Drawable calls, including padding and minimum-size setters.
-- Add Scene2D actor transforms, group ordering, hit testing, event propagation, click and drag listeners, timed actions, sequences, action pools, cell constraints, containers and wrapping widget groups.
+- Add Scene2D actor transforms, group ordering, hit testing, event propagation, click and drag listeners, timed actions, sequences, action pools, cell constraints, containers, wrapping groups, stacks and progress bars.
+- Add input multiplexing, timed event queues, HTTP request builders, Base64 coding and JSON writers.
 - Add native input settings and validation, particle curves and emitter settings, asset settings, atlas metadata, 3D materials, texture descriptors, environment lights, ambient cubemaps and spherical harmonics.
 - Add cubemap orientations, pixmap formats, graphics metadata, HTTP status codes, Justify, JSON values and XML element editing.
 - Add weighted sampling with raw, uniform and normalized cumulative distributions.

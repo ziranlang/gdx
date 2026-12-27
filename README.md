@@ -338,6 +338,20 @@ tracks to the copied nodes and shares keyframes by default. Instance animation
 lookups are case sensitive by default. `getRenderable` combines instance and
 node transforms for unskinned parts.
 
+`InputAdapter` leaves events unhandled by default. `InputMultiplexer` visits
+its processors in order and stops at the first one that handles the event.
+`InputEventQueue` coalesces pending mouse moves and per-pointer drags. Its
+`drain` method sends the remaining events with their original timestamps.
+
+`HttpRequest` and `HttpRequestBuilder` hold request metadata and body references.
+They perform no network I/O. The standalone environment has no `Gdx.app`, so
+disabling redirects triggers the same missing-application error as upstream.
+
+`Base64Coder` accepts byte arrays and UTF-8 strings. A `CharMap` selects the
+last two characters in the encoding alphabet. `JsonString` accumulates text
+in memory and `JsonWriter` sends text to a caller-provided writer. Neither
+exposes `setQuoteLongValues`, which requires Java numeric type information.
+
 `NativeInputConfiguration` stores the keyboard type, text wrapper, input
 validator, completion options and close callback. Its fluent setters retain
 the supplied objects. `validate()` checks the combination before use. Opening
@@ -404,6 +418,11 @@ A numeric constraint uses `Fixed.valueOf`, which shares integral values from
 −10 through 100. A percentage bound to an actor reads its current size each
 time the constraint is evaluated. `Cell.defaults()` supplies the initial
 constraints for new and reset cells. The entry does not lay out a `Table`.
+
+`Stack` measures its children and lays them out at the full stack size.
+`ProgressBar` applies range limits and step rounding, fires cancellable changes,
+and advances the displayed value through `act(delta)`. Supply an explicit
+`ProgressBarStyle`. These controls support headless layout and state changes.
 
 `Widget` and `WidgetGroup` track layout changes until `validate()` runs.
 Resizing a widget invalidates it. Changing a group's children invalidates its

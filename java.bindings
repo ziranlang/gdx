@@ -337,3 +337,15 @@ com.badlogic.gdx.math.Bezier geometry.c
 com.badlogic.gdx.math.CatmullRomSpline geometry.c
 com.badlogic.gdx.math.BSpline geometry.c
 com.badlogic.gdx.math.Path geometry.c
+com.badlogic.gdx.Net.HttpRequest records.c
+com.badlogic.gdx.net.HttpRequestBuilder records.c
+com.badlogic.gdx.InputProcessor records.c
+com.badlogic.gdx.InputAdapter records.c
+com.badlogic.gdx.InputMultiplexer records.c
+com.badlogic.gdx.InputEventQueue records.c
+com.badlogic.gdx.utils.Base64Coder records.c
+com.badlogic.gdx.utils.Base64Coder.CharMap records.c
+com.badlogic.gdx.utils.JsonString records.c
+com.badlogic.gdx.utils.JsonWriter records.c
+com.badlogic.gdx.scenes.scene2d.ui.Stack scene.c
+com.badlogic.gdx.scenes.scene2d.ui.ProgressBar scene.c

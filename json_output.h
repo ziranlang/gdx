@@ -1,0 +1,216 @@
+#ifndef GDX_JSON_OUTPUT_H
+#define GDX_JSON_OUTPUT_H
+
+/* JsonString owns a mutable buffer. JsonWriter writes directly to the
+ * caller's writer, including when the writer changes mid-document. */
+static zx_value jo_buffer(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), text = u_get(self, "text");
+  switch (u_int(binding, 1)) {
+  case 0:
+    u_set(self, "text", zxv_concat(text, zxv_to_string(u_at(args, 0))));
+    return self;
+  case 1:
+    return text;
+  case 2:
+    return zxv_number(zxv_length(text));
+  case 3: {
+    int n = u_int(args, 0);
+    if (n < 0) {
+      zxv_throw(zxv_record("name", zxv_string("StringIndexOutOfBoundsException")));
+      return zxv_undefined();
+    }
+    if (n < zxv_length(text)) {
+      text = zxv_units(text, 0, n);
+    }
+    while (zxv_length(text) < n) {
+      text = zxv_concat(text, zxv_char(0));
+    }
+    u_set(self, "text", text);
+    break;
+  }
+  }
+  return zxv_undefined();
+}
+
+static zx_value jo_buffer_new(void) {
+  zx_value self = zxv_record("text", zxv_string(""));
+  const char *ops[] = {"append", "toString", "length", "setLength"};
+  for (int i = 0; i < u_count(ops); i++) {
+    u_set(self, ops[i], u_bind(jo_buffer, self, i, 0));
+  }
+  return self;
+}
+
+static void jo_emit(zx_value self, zx_value text) {
+  zx_value sink = u_get(self, "_sink");
+  if (u_is_null(sink)) {
+    record_null();
+    return;
+  }
+  if (zxv_truth(u_get(self, "_stream"))) {
+    zxv_method1(sink, "write", text);
+  } else {
+    zxv_method1(sink, "append", text);
+  }
+}
+
+static void jo_bad_state(const char *message) {
+  zxv_throw(zxv_record("name", zxv_string("IllegalStateException"), "message",
+                       zxv_string(message)));
+}
+
+static void jo_prefix(zx_value self, int named, zx_value name) {
+  zx_value stack = u_get(self, "_stack");
+  int depth = zxv_length(stack);
+  zx_value frame = depth ? u_at(stack, depth - 1) : zxv_null();
+  int object = depth && zxv_truth(u_get(frame, "object"));
+  if (named && !object) {
+    jo_bad_state("Current item must be an object.");
+    return;
+  }
+  if (!named && object) {
+    if (!zxv_truth(u_get(self, "_named"))) {
+      jo_bad_state("Name must be set.");
+      return;
+    }
+    u_set(self, "_named", zxv_boolean(0));
+    return;
+  }
+  if (depth) {
+    if (zxv_truth(u_get(frame, "comma"))) {
+      jo_emit(self, zxv_string(","));
+    }
+    u_set(frame, "comma", zxv_boolean(1));
+  }
+  if (named) {
+    jo_emit(self, zxv_method1(u_get(self, "_output"), "quoteName", name));
+    jo_emit(self, zxv_string(":"));
+  }
+}
+
+static void jo_pop(zx_value self) {
+  if (zxv_truth(u_get(self, "_named"))) {
+    jo_bad_state("Expected an object, array, or value since a name was set.");
+    return;
+  }
+  zx_value stack = u_get(self, "_stack");
+  if (!zxv_length(stack)) {
+    jo_emit(self, zxv_char(0));
+    return;
+  }
+  zx_value frame = zxv_method0(stack, "pop");
+  jo_emit(self, zxv_string(zxv_truth(u_get(frame, "object")) ? "}" : "]"));
+}
+
+enum {
+  JO_OBJECT,
+  JO_ARRAY,
+  JO_NAME,
+  JO_SET,
+  JO_VALUE,
+  JO_RAW,
+  JO_POP,
+  JO_CLOSE,
+  JO_MODE,
+  JO_SINK,
+  JO_TEXT,
+  JO_RESET,
+  JO_SET_WRITER,
+  JO_WRITE,
+  JO_FLUSH
+};
+
+static zx_value jo_operation(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), a = u_at(args, 0), sink = u_get(self, "_sink"),
+           stack = u_get(self, "_stack");
+  int op = u_int(binding, 1), n = zxv_length(args);
+  switch (op) {
+  case JO_OBJECT:
+  case JO_ARRAY: {
+    int object = op == JO_OBJECT;
+    jo_prefix(self, n != 0, a);
+    jo_emit(self, zxv_string(object ? "{" : "["));
+    u_push(stack, zxv_record("object", zxv_boolean(object), "comma", zxv_boolean(0)));
+    break;
+  }
+  case JO_NAME:
+    jo_prefix(self, 1, a);
+    u_set(self, "_named", zxv_boolean(1));
+    break;
+  case JO_SET:
+  case JO_VALUE:
+  case JO_RAW: {
+    jo_prefix(self, n == 2, a);
+    zx_value v = u_at(args, n - 1);
+    if (op == JO_RAW) {
+      jo_emit(self, zxv_to_string(v));
+    } else {
+      jo_emit(self, zxv_method1(u_get(self, "_output"), "quoteValue", v));
+    }
+    break;
+  }
+  case JO_POP:
+    jo_pop(self);
+    break;
+  case JO_CLOSE:
+    if (zxv_truth(u_get(self, "_named"))) {
+      jo_pop(self);
+      return zxv_undefined();
+    }
+    while (zxv_length(stack)) {
+      jo_pop(self);
+    }
+    if (zxv_truth(u_get(self, "_stream"))) {
+      return zxv_method0(sink, "close");
+    }
+    break;
+  case JO_MODE:
+    u_set(self, "_output", a);
+    return zxv_undefined();
+  case JO_SINK:
+    return sink;
+  case JO_TEXT:
+    return zxv_method0(sink, "toString");
+  case JO_RESET:
+    zxv_method1(sink, "setLength", zxv_number(0));
+    u_set(self, "_stack", zxv_array());
+    u_set(self, "_named", zxv_boolean(0));
+    return zxv_undefined();
+  case JO_SET_WRITER:
+    u_set(self, "_sink", a);
+    return zxv_undefined();
+  case JO_WRITE:
+    return zxv_method3(sink, "write", a, u_at(args, 1), u_at(args, 2));
+  case JO_FLUSH:
+    return zxv_method0(sink, "flush");
+  }
+  return self;
+}
+
+static zx_value json_output_new(zx_value context, zx_value args) {
+  int stream = zxv_truth(context);
+  if (!stream && zxv_length(args) && u_int(args, 0) < 0) {
+    zxv_throw(zxv_record("name", zxv_string("NegativeArraySizeException")));
+    return zxv_undefined();
+  }
+  zx_value self = zxv_record("_sink", stream ? u_at(args, 0) : jo_buffer_new(),
+                             "_stream", context, "_stack", zxv_array(), "_output",
+                             u_get(zxv_import("./contracts.c", "OutputType"), "json"));
+  u_set(self, "_named", zxv_boolean(0));
+  const char *ops[] = {"object",        "array",
+                       "name",          "set",
+                       "value",         "json",
+                       "pop",           "close",
+                       "setOutputType", stream ? "getWriter" : "getBuffer",
+                       "toString",      "reset",
+                       "setWriter",     "write",
+                       "flush"};
+  for (int i = 0; i < u_count(ops); i++) {
+    if (stream ? (i == JO_TEXT || i == JO_RESET) : i >= JO_SET_WRITER) {
+      continue;
+    }
+    u_set(self, ops[i], u_bind(jo_operation, self, i, 0));
+  }
+  return self;
+}
+#endif

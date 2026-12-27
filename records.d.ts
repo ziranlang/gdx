@@ -884,6 +884,180 @@ export interface CubemapParameter {
   loadedCallback: unknown;
 }
 
+export interface JsonString {
+  object: (arg0?: string) => any;
+  array: (arg0?: string) => any;
+  name: (arg0: string) => any;
+  set: (arg0: string, arg1: unknown) => any;
+  value: (arg0: unknown) => any;
+  json: ((arg0: string) => any) & ((arg0: string, arg1: string) => any);
+  pop: () => any;
+  setOutputType: (arg0: {
+    quoteName: (arg0: string) => string;
+    quoteValue: (arg0: unknown) => string;
+  }) => void;
+  getBuffer: () => JsonBuffer;
+  reset: () => void;
+  toString: () => string;
+  close: () => any;
+}
+
+export interface JsonBuffer {
+  append: (arg0: unknown) => any;
+  toString: () => string;
+  length: () => number;
+  setLength: (arg0: number) => void;
+}
+
+export interface JsonSink {
+  write: (arg0: string | number | number[], arg1?: number, arg2?: number) => void;
+  close: () => void;
+  flush: () => void;
+}
+
+export interface JsonWriter {
+  object: (arg0?: string) => any;
+  array: (arg0?: string) => any;
+  name: (arg0: string) => any;
+  set: (arg0: string, arg1: unknown) => any;
+  value: (arg0: unknown) => any;
+  json: ((arg0: string) => any) & ((arg0: string, arg1: string) => any);
+  pop: () => any;
+  setOutputType: (arg0: {
+    quoteName: (arg0: string) => string;
+    quoteValue: (arg0: unknown) => string;
+  }) => void;
+  getWriter: () => JsonSink;
+  setWriter: (arg0: JsonSink) => void;
+  write: (arg0: number[], arg1: number, arg2: number) => void;
+  close: () => void;
+  flush: () => void;
+}
+
+export interface CharMap {
+  getEncodingMap: () => number[];
+  getDecodingMap: () => number[];
+}
+
+export interface InputEventQueue {
+  keyDown: (arg0: number, arg1: number) => boolean;
+  keyUp: (arg0: number, arg1: number) => boolean;
+  keyTyped: (arg0: number, arg1: number) => boolean;
+  touchDown: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => boolean;
+  touchUp: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => boolean;
+  touchDragged: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  mouseMoved: (arg0: number, arg1: number, arg2: number) => boolean;
+  scrolled: (arg0: number, arg1: number, arg2: number) => boolean;
+  drain: (arg0: InputProcessor | null) => void;
+  getCurrentEventTime: () => number;
+}
+
+export interface InputProcessor {
+  keyDown: (arg0: number) => boolean;
+  keyUp: (arg0: number) => boolean;
+  keyTyped: (arg0: number) => boolean;
+  touchDown: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  touchUp: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  touchCancelled: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  touchDragged: (arg0: number, arg1: number, arg2: number) => boolean;
+  mouseMoved: (arg0: number, arg1: number) => boolean;
+  scrolled: (arg0: number, arg1: number) => boolean;
+}
+
+export interface InputMultiplexer {
+  keyDown: (arg0: number) => boolean;
+  keyUp: (arg0: number) => boolean;
+  keyTyped: (arg0: number) => boolean;
+  touchDown: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  touchUp: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  touchCancelled: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  touchDragged: (arg0: number, arg1: number, arg2: number) => boolean;
+  mouseMoved: (arg0: number, arg1: number) => boolean;
+  scrolled: (arg0: number, arg1: number) => boolean;
+  addProcessor: ((arg0: InputProcessor) => void) &
+    ((arg0: number, arg1: InputProcessor) => void);
+  removeProcessor: (arg0: InputProcessor | number) => void;
+  size: () => number;
+  clear: () => void;
+  setProcessors: ((arg0: ProcessorList | InputProcessor[]) => void) &
+    ((...arg0: InputProcessor[]) => void);
+  getProcessors: () => ProcessorList;
+}
+
+export interface ProcessorList {
+  size: number;
+  get: (arg0: number) => InputProcessor;
+  first: () => InputProcessor;
+  peek: () => InputProcessor;
+  add: (arg0: InputProcessor) => void;
+  clear: () => void;
+}
+
+export interface InputAdapter {
+  keyDown: (arg0: number) => boolean;
+  keyUp: (arg0: number) => boolean;
+  keyTyped: (arg0: number) => boolean;
+  touchDown: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  touchUp: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  touchCancelled: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  touchDragged: (arg0: number, arg1: number, arg2: number) => boolean;
+  mouseMoved: (arg0: number, arg1: number) => boolean;
+  scrolled: (arg0: number, arg1: number) => boolean;
+}
+
+export interface HttpRequestBuilder {
+  newRequest: () => any;
+  method: (arg0: string) => any;
+  url: (arg0: string) => any;
+  timeout: (arg0: number) => any;
+  content: ((arg0: string) => any) & ((arg0: unknown, arg1: number) => any);
+  header: (arg0: string, arg1: string) => any;
+  followRedirects: (arg0: boolean) => any;
+  includeCredentials: (arg0: boolean) => any;
+  build: () => HttpRequest;
+}
+
+export interface HttpRequest {
+  getMethod: () => string | null;
+  setMethod: (arg0: string) => void;
+  getUrl: () => string | null;
+  setUrl: (arg0: string) => void;
+  getHeaders: () => HttpHeaders;
+  setHeader: (arg0: string, arg1: string) => void;
+  getContent: () => string | null;
+  setContent: ((arg0: string) => void) & ((arg0: unknown, arg1: number) => void);
+  getContentStream: () => unknown;
+  getContentLength: () => number;
+  getTimeOut: () => number;
+  setTimeOut: (arg0: number) => void;
+  getFollowRedirects: () => boolean;
+  setFollowRedirects: (arg0: boolean) => void;
+  getIncludeCredentials: () => boolean;
+  setIncludeCredentials: (arg0: boolean) => void;
+  reset: () => void;
+}
+
+export interface HttpHeaders {
+  get: (arg0: string) => string | null;
+  put: (arg0: string, arg1: string) => string | null;
+  containsKey: (arg0: string) => boolean;
+  remove: (arg0: string) => string | null;
+  size: () => number;
+  clear: () => void;
+}
+
 export interface NativeInputConfiguration {
   getType: () => AssetEnum | null;
   setType: (arg0: AssetEnum | null) => NativeInputConfiguration;
@@ -1726,6 +1900,20 @@ export interface ParticleEmitter {
   getSpawnShape: () => SpawnShapeValue;
 }
 
+export interface JsonOutput {
+  object: (arg0?: string) => any;
+  array: (arg0?: string) => any;
+  name: (arg0: string) => any;
+  set: (arg0: string, arg1: unknown) => any;
+  value: (arg0: unknown) => any;
+  json: ((arg0: string) => any) & ((arg0: string, arg1: string) => any);
+  pop: () => any;
+  setOutputType: (arg0: {
+    quoteName: (arg0: string) => string;
+    quoteValue: (arg0: unknown) => string;
+  }) => void;
+}
+
 export declare const BaseDrawable: BaseDrawableConstructor;
 export declare const WindowStyle: WindowStyleConstructor;
 export declare const TreeStyle: TreeStyleConstructor;
@@ -1802,6 +1990,51 @@ export declare const TextureAtlasParameter: {
 export declare const BitmapFontParameter: { new (): BitmapFontParameter };
 export declare const CubemapParameter: { new (): CubemapParameter };
 export declare const TextureParameter: { new (): TextureParameter };
+export declare const JsonString: { new (arg0?: number): JsonString };
+export declare const JsonWriter: { new (arg0: JsonSink): JsonWriter };
+export declare const CharMap: { new (arg0: number, arg1: number): CharMap };
+export declare const Base64Coder: {
+  readonly regularMap: CharMap;
+  readonly urlsafeMap: CharMap;
+  encodeString: (arg0: string, arg1?: boolean) => string;
+  decodeString: (arg0: string, arg1?: boolean) => string;
+  encode: ((arg0: number[], arg1?: number | number[] | CharMap) => number[]) &
+    ((
+      arg0: number[],
+      arg1: number,
+      arg2: number,
+      arg3: number[] | CharMap
+    ) => number[]);
+  decode: ((arg0: string | number[], arg1?: CharMap | number[]) => number[]) &
+    ((
+      arg0: number[],
+      arg1: number,
+      arg2: number,
+      arg3: number[] | CharMap
+    ) => number[]);
+  encodeLines: ((arg0: number[]) => string) &
+    ((
+      arg0: number[],
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: string,
+      arg5: CharMap | number[]
+    ) => string);
+  decodeLines: (arg0: string, arg1?: number[] | CharMap) => number[];
+};
+export declare const InputEventQueue: { new (): InputEventQueue };
+export declare const InputMultiplexer: {
+  new (...arg0: InputProcessor[]): InputMultiplexer;
+  new (arg0: InputProcessor[]): InputMultiplexer;
+};
+export declare const InputAdapter: { new (): InputAdapter };
+export declare const HttpRequestBuilder: {
+  new (): HttpRequestBuilder;
+  baseUrl: string;
+  defaultTimeout: number;
+};
+export declare const HttpRequest: { new (arg0?: string): HttpRequest };
 export declare const NativeInputConfiguration: { new (): NativeInputConfiguration };
 export declare const Element: { new (arg0: string, arg1: Element | null): Element };
 export declare const JsonValue: {
