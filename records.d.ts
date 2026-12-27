@@ -1624,6 +1624,9 @@ export interface JsonValue {
   nameEquals: (arg0: string | null) => boolean;
   equalsString: (arg0: string | null) => boolean;
   isEmpty: () => boolean;
+  prettyPrint: ((arg0: AssetEnum, arg1: number) => string) &
+    ((arg0: PrettyPrintSettings) => string);
+  toString: () => string | null;
   notEmpty: () => boolean;
   trace: () => string;
   toJson: (arg0: AssetEnum) => string | null;
@@ -1735,6 +1738,7 @@ export interface MeshPart {
   radius: number;
   readonly center: VertexPoint;
   readonly halfExtents: VertexPoint;
+  update: () => void;
   set: ((arg0: MeshPart) => MeshPart) &
     ((
       arg0: string | null,
@@ -2026,9 +2030,11 @@ export interface MeshPartBuilder {
     ) => number) &
     ((arg0: number[]) => number) &
     ((...arg0: number[]) => number);
-  lastIndex: () => number;
-  addMesh: ((arg0: number[], arg1: number[]) => void) &
+  addMesh: ((arg0: Mesh | MeshPart) => void) &
+    ((arg0: Mesh, arg1: number, arg2: number) => void) &
+    ((arg0: number[], arg1: number[]) => void) &
     ((arg0: number[], arg1: number[], arg2: number, arg3: number) => void);
+  lastIndex: () => number;
   line: ((arg0: number, arg1: number) => void) &
     ((arg0: VertexInfo, arg1: VertexInfo) => void) &
     ((arg0: LightVector, arg1: LightVector) => void) &
@@ -2463,6 +2469,75 @@ export interface BuilderUV {
   getV2: () => number;
 }
 
+export interface Mesh {
+  getNumVertices: () => number;
+  getMaxVertices: () => number;
+  getNumIndices: () => number;
+  getMaxIndices: () => number;
+  getVertexSize: () => number;
+  isInstanced: () => boolean;
+  getVertexAttributes: () => VertexAttributes;
+  getVertexAttribute: (arg0: number) => VertexAttribute | null;
+  setVertices: (arg0: number[], arg1?: number, arg2?: number) => Mesh;
+  setIndices: (arg0: number[], arg1?: number, arg2?: number) => Mesh;
+  updateVertices: (arg0: number, arg1: number[], arg2?: number, arg3?: number) => Mesh;
+  getVertices: ((arg0: number[]) => number[]) &
+    ((arg0: number, arg1: number[]) => number[]) &
+    ((arg0: number, arg1: number, arg2: number[], arg3?: number) => number[]);
+  getIndices: ((arg0: number[], arg1?: number) => void) &
+    ((arg0: number, arg1: number[], arg2: number) => void) &
+    ((arg0: number, arg1: number, arg2: number[], arg3: number) => void);
+  calculateBoundingBox: (() => MeshBounds) &
+    ((arg0: MeshBounds) => void) &
+    (<T extends MeshBounds>(
+      arg0: T,
+      arg1: number,
+      arg2: number,
+      arg3?: WorldMatrix | null
+    ) => T);
+  extendBoundingBox: <T extends MeshBounds>(
+    arg0: T,
+    arg1: number,
+    arg2: number,
+    arg3?: WorldMatrix | null
+  ) => T;
+  calculateRadius: ((
+    arg0: LightVector,
+    arg1?: number,
+    arg2?: number,
+    arg3?: WorldMatrix | null
+  ) => number) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3?: number,
+      arg4?: number,
+      arg5?: WorldMatrix | null
+    ) => number);
+  calculateRadiusSquared: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: WorldMatrix | null
+  ) => number;
+  scale: (arg0: number, arg1: number, arg2: number) => void;
+  transform: (arg0: WorldMatrix, arg1?: number, arg2?: number) => void;
+  transformUV: (arg0: MeshMatrix) => void;
+  dispose: () => void;
+}
+
+export interface MeshBounds {
+  min: LightVector;
+  max: LightVector;
+}
+
+export interface MeshMatrix {
+  readonly val: number[];
+}
+
 export interface BuilderBounds {
   getCorner000: (arg0: VertexPoint) => LightVector;
 }
@@ -2493,9 +2568,11 @@ export interface MeshBuilder {
     ) => number) &
     ((arg0: number[]) => number) &
     ((...arg0: number[]) => number);
-  lastIndex: () => number;
-  addMesh: ((arg0: number[], arg1: number[]) => void) &
+  addMesh: ((arg0: Mesh | MeshPart) => void) &
+    ((arg0: Mesh, arg1: number, arg2: number) => void) &
+    ((arg0: number[], arg1: number[]) => void) &
     ((arg0: number[], arg1: number[], arg2: number, arg3: number) => void);
+  lastIndex: () => number;
   line: ((arg0: number, arg1: number) => void) &
     ((arg0: VertexInfo, arg1: VertexInfo) => void) &
     ((arg0: LightVector, arg1: LightVector) => void) &
@@ -2923,6 +3000,7 @@ export interface MeshBuilder {
   capsule: (arg0: number, arg1: number, arg2: number) => void;
   begin: (arg0: VertexAttributes | number, arg1?: number) => void;
   clear: () => void;
+  end: (arg0: Mesh) => Mesh;
   part: (arg0: string, arg1: number, arg2?: MeshPart) => MeshPart;
   getFloatsPerVertex: () => number;
   getNumVertices: () => number;
@@ -2931,75 +3009,6 @@ export interface MeshBuilder {
   getIndices: (arg0: number[], arg1: number) => void;
   ensureTriangles: (arg0: number, arg1?: number) => void;
   ensureRectangles: (arg0: number, arg1?: number) => void;
-}
-
-export interface Mesh {
-  getNumVertices: () => number;
-  getMaxVertices: () => number;
-  getNumIndices: () => number;
-  getMaxIndices: () => number;
-  getVertexSize: () => number;
-  isInstanced: () => boolean;
-  getVertexAttributes: () => VertexAttributes;
-  getVertexAttribute: (arg0: number) => VertexAttribute | null;
-  setVertices: (arg0: number[], arg1?: number, arg2?: number) => Mesh;
-  setIndices: (arg0: number[], arg1?: number, arg2?: number) => Mesh;
-  updateVertices: (arg0: number, arg1: number[], arg2?: number, arg3?: number) => Mesh;
-  getVertices: ((arg0: number[]) => number[]) &
-    ((arg0: number, arg1: number[]) => number[]) &
-    ((arg0: number, arg1: number, arg2: number[], arg3?: number) => number[]);
-  getIndices: ((arg0: number[], arg1?: number) => void) &
-    ((arg0: number, arg1: number[], arg2: number) => void) &
-    ((arg0: number, arg1: number, arg2: number[], arg3: number) => void);
-  calculateBoundingBox: (() => MeshBounds) &
-    ((arg0: MeshBounds) => void) &
-    (<T extends MeshBounds>(
-      arg0: T,
-      arg1: number,
-      arg2: number,
-      arg3?: WorldMatrix | null
-    ) => T);
-  extendBoundingBox: <T extends MeshBounds>(
-    arg0: T,
-    arg1: number,
-    arg2: number,
-    arg3?: WorldMatrix | null
-  ) => T;
-  calculateRadius: ((
-    arg0: LightVector,
-    arg1?: number,
-    arg2?: number,
-    arg3?: WorldMatrix | null
-  ) => number) &
-    ((
-      arg0: number,
-      arg1: number,
-      arg2: number,
-      arg3?: number,
-      arg4?: number,
-      arg5?: WorldMatrix | null
-    ) => number);
-  calculateRadiusSquared: (
-    arg0: number,
-    arg1: number,
-    arg2: number,
-    arg3: number,
-    arg4: number,
-    arg5: WorldMatrix | null
-  ) => number;
-  scale: (arg0: number, arg1: number, arg2: number) => void;
-  transform: (arg0: WorldMatrix, arg1?: number, arg2?: number) => void;
-  transformUV: (arg0: MeshMatrix) => void;
-  dispose: () => void;
-}
-
-export interface MeshBounds {
-  min: LightVector;
-  max: LightVector;
-}
-
-export interface MeshMatrix {
-  readonly val: number[];
 }
 
 export interface Inputs {}

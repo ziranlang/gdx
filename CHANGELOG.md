@@ -10,12 +10,12 @@
 - Allocate GL-only textures, change filters and wrapping, bind texture units, reload custom data and dispose handles.
 - Install `GLProfiler` on GL20 through GL32 drivers, track calls and vertices, and log or throw GL errors.
 - Measure bitmap font glyph advances with kerning, scale line metrics and draw cached glyph runs from texture pages.
-- Add packed vertex layouts, 3D vertex interpolation, client-side vertex arrays with indexed bounds and transforms, indexed mesh construction and 3D shape builders, mesh parts, renderable inputs, model hierarchies, bone transforms, model instances and animation keyframes.
+- Add packed vertex layouts, 3D vertex interpolation, client-side vertex arrays with indexed bounds and transforms, mesh assembly from indexed slices, 3D shape builders, mesh part bounds, renderable inputs, model hierarchies, bone transforms, model instances and animation keyframes.
 - Support typed Vector, Layout and Drawable calls, including padding and minimum-size setters.
 - Add Scene2D actor transforms, group ordering, hit testing, event propagation, click and drag listeners, timed actions, sequences, action pools, scroll panes, table layout, cell constraints, containers, wrapping groups, stacks, progress bars, image layout, draggable split panes and ordered selections.
 - Add input multiplexing, timed event queues, HTTP request builders, Base64 coding and JSON writers.
 - Add native input settings and validation, 2D emitter settings, 3D particle curves and seeded spawn shapes, asset settings, atlas metadata, 3D materials, texture descriptors, environment lights, ambient cubemaps and spherical harmonics.
-- Add cubemap orientations, pixmap formats, graphics metadata, HTTP status codes, Justify, JSON values and XML element editing.
+- Add cubemap orientations, pixmap formats, graphics metadata, HTTP status codes, Justify, JSON tree editing and pretty printing, and XML element editing.
 - Add binary heaps, object and primitive sets, ordered maps and sets, ArrayMap, long collections and Java array formatting.
 - Add Vector4 arithmetic, quaternion rotations, vector and rectangle parsing, shape and counter formatting and seeded random directions.
 - Add affine, Matrix3 and Matrix4 transforms, camera views, inverses and strided vector operations.

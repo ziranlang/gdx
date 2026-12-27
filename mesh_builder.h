@@ -25,6 +25,7 @@ static void builder_clear(zx_value self) {
   zxv_method0(u_get(self, "vertices"), "clear");
   zxv_method0(u_get(self, "indices"), "clear");
   u_set(self, "partValue", zxv_null());
+  u_set(self, "parts", zxv_array());
   u_number(self, "start", 0);
   u_number(self, "last", -1);
 }
@@ -76,29 +77,84 @@ static void builder_begin(zx_value self, zx_value args) {
   zxv_method0(u_get(self, "bounds"), "inf");
 }
 
-static zx_value builder_part(zx_value self, zx_value args) {
-  if (u_is_null(u_get(self, "layout"))) {
-    builder_error("RuntimeException", "Call begin() first");
-  }
+static void builder_end_part(zx_value self) {
   zx_value old = u_get(self, "partValue"), bounds = u_get(self, "bounds");
   if (!u_is_null(old)) {
-    zx_value half = u_get(old, "halfExtents");
-    zxv_method1(bounds, "getCenter", u_get(old, "center"));
-    zxv_method1(bounds, "getDimensions", half);
-    zxv_method1(half, "scl", zxv_number(0.5));
-    u_set(old, "radius", zxv_method0(half, "len"));
+    mesh_part_bounds(old, bounds);
+    u_set(self, "partValue", zxv_null());
     zxv_method0(bounds, "inf");
     int count = u_num(u_get(self, "indices"), "size");
     u_set(old, "offset", u_get(self, "start"));
     u_number(old, "size", count - u_num(self, "start"));
     u_number(self, "start", count);
   }
+}
+
+static void builder_match_layout(zx_value self, zx_value mesh, int finish) {
+  zx_value layout = u_get(self, "layout");
+  if (u_is_null(layout)) {
+    builder_error("GdxRuntimeException", "Call begin() first");
+  }
+  if (u_is_null(mesh)) {
+    record_null();
+  }
+  if (!zxv_truth(
+          zxv_method1(layout, "equals", zxv_method0(mesh, "getVertexAttributes")))) {
+    builder_error("GdxRuntimeException", finish ? "Mesh attributes don't match"
+                                                : "Vertex attributes do not match");
+  }
+}
+
+static void builder_capacity(zx_value capacity, zx_value size, int stride) {
+  if (zxv_as_number(capacity) * (stride ? stride : 1) >= zxv_as_number(size)) {
+    return;
+  }
+  zx_value text = zxv_string(stride ? "Mesh can't hold enough vertices: "
+                                    : "Mesh can't hold enough indices: ");
+  text = zxv_concat(text, zxv_to_string(capacity));
+  if (stride) {
+    text = zxv_concat(text, zxv_string(" * "));
+    text = zxv_concat(text, zxv_to_string(zxv_number(stride)));
+  }
+  text = zxv_concat(zxv_concat(text, zxv_string(" < ")), zxv_to_string(size));
+  zxv_throw(zxv_record("name", zxv_string("GdxRuntimeException"), "message", text));
+}
+
+static zx_value builder_end(zx_value self, zx_value args) {
+  builder_end_part(self);
+  zx_value mesh = u_at(args, 0);
+  builder_match_layout(self, mesh, 1);
+  zx_value vertices = u_get(self, "vertices"), indices = u_get(self, "indices"),
+           parts = u_get(self, "parts");
+  builder_capacity(zxv_method0(mesh, "getMaxVertices"), u_get(vertices, "size"),
+                   u_num(self, "stride"));
+  builder_capacity(zxv_method0(mesh, "getMaxIndices"), u_get(indices, "size"), 0);
+  zxv_method3(mesh, "setVertices", u_get(vertices, "items"), zxv_number(0),
+              u_get(vertices, "size"));
+  zxv_method3(mesh, "setIndices", u_get(indices, "items"), zxv_number(0),
+              u_get(indices, "size"));
+  for (int i = 0; i < zxv_length(parts); i++) {
+    u_set(u_at(parts, i), "mesh", mesh);
+  }
+  u_set(self, "parts", zxv_array());
+  u_set(self, "layout", zxv_null());
+  zxv_method0(vertices, "clear");
+  zxv_method0(indices, "clear");
+  return mesh;
+}
+
+static zx_value builder_part(zx_value self, zx_value args) {
+  if (u_is_null(u_get(self, "layout"))) {
+    builder_error("RuntimeException", "Call begin() first");
+  }
+  builder_end_part(self);
   zx_value part =
       zxv_length(args) == 3 ? u_at(args, 2) : mesh_part_new(zxv_null(), zxv_array());
   if (u_is_null(part)) {
     record_null();
   }
   u_set(self, "partValue", part);
+  u_push(u_get(self, "parts"), part);
   u_set(part, "id", u_at(args, 0));
   u_set(part, "primitiveType", u_at(args, 1));
   u_set(self, "primitive", u_at(args, 1));
@@ -362,6 +418,31 @@ static void builder_add_mesh(zx_value self, zx_value args) {
   if (stride <= 0) {
     builder_error("ArithmeticException", "/ by zero");
   }
+  if (zxv_length(args) == 1 || zxv_length(args) == 3) {
+    if (u_is_null(values)) {
+      record_null();
+    }
+    int part = zxv_truth(u_get(values, "__meshPart"));
+    if (part && u_num(values, "primitiveType") != u_num(self, "primitive")) {
+      builder_error("GdxRuntimeException", "Primitive type doesn't match");
+    }
+    zx_value mesh = part ? u_get(values, "mesh") : values;
+    builder_match_layout(self, mesh, 0);
+    int total = zxv_as_number(zxv_method0(mesh, "getNumIndices"));
+    int start =
+        part ? u_num(values, "offset") : (zxv_length(args) == 3 ? u_int(args, 1) : 0);
+    int count =
+        part ? u_num(values, "size") : (zxv_length(args) == 3 ? u_int(args, 2) : total);
+    if (count <= 0) {
+      return;
+    }
+    if (start < 0 || count > total - start) {
+      builder_error("IllegalArgumentException", "Invalid index range");
+    }
+    values = u_get(mesh, "vertices");
+    indices = u_get(mesh, "indices");
+    args = zxv_list(values, indices, zxv_number(start), zxv_number(count));
+  }
   if (u_is_null(values) || u_is_null(indices)) {
     record_null();
   }
@@ -550,6 +631,7 @@ static zx_value builder_new(zx_value context, zx_value args) {
   for (int i = 0; i < u_count(methods); i++) {
     u_set(self, methods[i], u_bind(builder_method, self, i, 0));
   }
+  u_set(self, "end", zxv_bind(builder_end, self));
   u_set(self, "patch", u_bind(shape_build, self, SHAPE_PATCH, 0));
   u_set(self, "box", u_bind(shape_build, self, SHAPE_BOX, 0));
   u_set(self, "sphere", u_bind(shape_build, self, SHAPE_SPHERE, 0));

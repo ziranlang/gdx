@@ -416,7 +416,11 @@ Starting a new part finalizes the previous part's bounds and index range.
 Use `MeshPartBuilder` or the static shape builders for patches, boxes,
 spheres, circles, ellipses, cylinders, cones, arrows and capsules. Pass a vector
 center and normal for the two ambiguous 11-number ellipse overloads.
-The CPU builder does not supply `end` or upload a GPU mesh.
+`addMesh` accepts a mesh, an indexed slice or a matching `MeshPart`. It copies
+vertices in order of first use. `end(mesh)` checks the destination layout and
+capacity before writing the staged data and assigning the mesh to each part.
+Call `MeshPart.update()` to recalculate bounds after changing the mesh.
+The no-argument `end()` requires GPU buffer allocation and is unavailable.
 
 Use `VertexInfo` to interpolate position, normal, color and texture coordinates
 that are present on both vertices. `MeshPart`, `NodePart` and `Renderable`
@@ -464,6 +468,9 @@ copies descendants, while `set` copies just the scalar state. Numeric arguments
 that are exact safe integers use the long overload. Other numbers use double.
 Use `setType(ValueType.doubleValue)` to retain a whole number as a double.
 Long conversions are limited to the exact portable integer range.
+`prettyPrint` accepts an output type and column limit or a `PrettyPrintSettings`
+object. Numeric arrays stay on one line unless `wrapNumericArrays` is enabled.
+`toString()` includes the node name and uses minimal syntax for containers.
 
 `ParticleEmitter` in `records.c` exposes the editor settings for 2D particle
 systems. Edit ranges, interpolate tint and scale along a timeline, copy emitter

@@ -179,6 +179,8 @@ static zx_value json_render(zx_value self, zx_value output, int nested) {
   return zxv_concat(text, zxv_string(kind == JV_ARRAY ? "]" : "}"));
 }
 
+#include "json_pretty.h"
+
 enum {
   JT_GET,
   JT_IGNORE,
@@ -345,6 +347,8 @@ static zx_value json_new(zx_value binding, zx_value args) {
       json_link(self, json_new(binding, zxv_list(child)), 0);
     }
   }
+  u_set(self, "prettyPrint", zxv_bind(json_pretty, self));
+  u_set(self, "toString", zxv_bind(json_description, self));
   const char *edit[] = {
       "get",          "getIgnoreCase", "require",  "has",     "getChild",
       "hasChild",     "iterator",      "remove",   "replace", "setChild",
