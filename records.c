@@ -29,6 +29,7 @@ static void record_null(void) {
 #include "particle_emitter.h"
 #include "json_tree.h"
 #include "input_config.h"
+#include "material_attribute.h"
 #include "xml_element.h"
 
 static zx_value constants_ModelTexture(void) {
@@ -647,6 +648,69 @@ static zx_value drawable_constructor(zx_value binding, zx_value args) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface Attribute { readonly type:number; copy():Attribute; "
+      "hashCode():number; compareTo(other:Attribute):number; toString():string; "
+      "equals(other:unknown):boolean; } export declare const Attribute:{ "
+      "getAttributeType(alias:string):number; "
+      "getAttributeAlias(type:number):string|null; }; export interface "
+      "ColorAttribute extends Attribute { readonly color:Color; "
+      "copy():ColorAttribute; } export declare const ColorAttribute: { "
+      "new(type:number):ColorAttribute; "
+      "new(type:number,color:Color|null):ColorAttribute; "
+      "new(type:number,r:number,g:number,b:number,a:number):ColorAttribute; "
+      "new(source:ColorAttribute):ColorAttribute; is(mask:number):boolean; "
+      "readonly Diffuse:number; readonly DiffuseAlias:string; "
+      "createDiffuse(color:Color|null):ColorAttribute; "
+      "createDiffuse(r:number,g:number,b:number,a:number):ColorAttribute; "
+      "readonly Specular:number; readonly SpecularAlias:string; "
+      "createSpecular(color:Color|null):ColorAttribute; "
+      "createSpecular(r:number,g:number,b:number,a:number):ColorAttribute; "
+      "readonly Ambient:number; readonly AmbientAlias:string; "
+      "createAmbient(color:Color|null):ColorAttribute; "
+      "createAmbient(r:number,g:number,b:number,a:number):ColorAttribute; "
+      "readonly Emissive:number; readonly EmissiveAlias:string; "
+      "createEmissive(color:Color|null):ColorAttribute; "
+      "createEmissive(r:number,g:number,b:number,a:number):ColorAttribute; "
+      "readonly Reflection:number; readonly ReflectionAlias:string; "
+      "createReflection(color:Color|null):ColorAttribute; "
+      "createReflection(r:number,g:number,b:number,a:number):ColorAttribute; "
+      "readonly AmbientLight:number; readonly AmbientLightAlias:string; "
+      "createAmbientLight(color:Color|null):ColorAttribute; "
+      "createAmbientLight(r:number,g:number,b:number,a:number):ColorAttribute; "
+      "readonly Fog:number; readonly FogAlias:string; "
+      "createFog(color:Color|null):ColorAttribute; "
+      "createFog(r:number,g:number,b:number,a:number):ColorAttribute; }; export "
+      "interface FloatAttribute extends Attribute { value:number; "
+      "copy():FloatAttribute; } export declare const FloatAttribute: { "
+      "new(type:number,value?:number):FloatAttribute; readonly Shininess:number; "
+      "readonly ShininessAlias:string; "
+      "createShininess(value:number):FloatAttribute; readonly AlphaTest:number; "
+      "readonly AlphaTestAlias:string; "
+      "createAlphaTest(value:number):FloatAttribute; }; export interface "
+      "IntAttribute extends Attribute { value:number; copy():IntAttribute; } "
+      "export declare const IntAttribute: { "
+      "new(type:number,value?:number):IntAttribute; readonly CullFace:number; "
+      "readonly CullFaceAlias:string; createCullFace(value:number):IntAttribute; "
+      "}; export interface BlendingAttribute extends Attribute { blended:boolean; "
+      "sourceFunction:number; destFunction:number; opacity:number; "
+      "copy():BlendingAttribute; } export declare const BlendingAttribute: { "
+      "new():BlendingAttribute; new(opacity:number):BlendingAttribute; "
+      "new(source:BlendingAttribute|null):BlendingAttribute; "
+      "new(blended:boolean,opacity:number):BlendingAttribute; "
+      "new(source:number,dest:number,opacity?:number):BlendingAttribute; "
+      "new(blended:boolean,source:number,dest:number,opacity:number):BlendingAttribute;"
+      " "
+      "readonly Type:number; readonly Alias:string; is(mask:number):boolean; }; "
+      "export interface DepthTestAttribute extends Attribute { depthFunc:number; "
+      "depthRangeNear:number; depthRangeFar:number; depthMask:boolean; "
+      "copy():DepthTestAttribute; } export declare const DepthTestAttribute: { "
+      "new():DepthTestAttribute; new(mask:boolean):DepthTestAttribute; "
+      "new(func:number,mask?:boolean):DepthTestAttribute; "
+      "new(source:DepthTestAttribute):DepthTestAttribute; "
+      "new(func:number,near:number,far:number,mask?:boolean):DepthTestAttribute; "
+      "new(type:number,func:number,near:number,far:number,mask:boolean):"
+      "DepthTestAttribute; "
+      "readonly Type:number; readonly Alias:string; is(mask:number):boolean; }; "
       "export interface TextInputWrapper { getText(): string; "
       "getSelectionStart(): number; getSelectionEnd():number; "
       "writeResults(text:string,start:number,end:number):void; } export "
@@ -1181,6 +1245,13 @@ static void zx_module_init(void) {
              u_bind(particle_value_new, particle_scratch, PV_GRADIENT, 0));
   zxv_export("SpawnShapeValue",
              u_bind(particle_value_new, particle_scratch, PV_SHAPE, 0));
+  zx_value registry = material_registry();
+  zxv_export("Attribute", registry);
+  zxv_export("ColorAttribute", material_class(registry, MA_COLOR));
+  zxv_export("FloatAttribute", material_class(registry, MA_FLOAT));
+  zxv_export("IntAttribute", material_class(registry, MA_INT));
+  zxv_export("BlendingAttribute", material_class(registry, MA_BLEND));
+  zxv_export("DepthTestAttribute", material_class(registry, MA_DEPTH));
   zxv_export("JsonValue", zxv_bind(json_new, zxv_null()));
   zxv_export("Element", zxv_bind(xml_new, zxv_null()));
   zxv_export("NativeInputConfiguration", zxv_bind(input_config_new, zxv_null()));

@@ -1056,6 +1056,71 @@ export interface JsonIterator {
   iterator: () => JsonIterator;
 }
 
+export interface DepthTestAttribute {
+  readonly type: number;
+  hashCode: () => number;
+  compareTo: (arg0: Attribute) => number;
+  toString: () => string;
+  equals: (arg0: unknown) => boolean;
+  depthFunc: number;
+  depthRangeNear: number;
+  depthRangeFar: number;
+  depthMask: boolean;
+  copy: () => DepthTestAttribute;
+}
+
+export interface Attribute {
+  readonly type: number;
+  copy: () => Attribute;
+  hashCode: () => number;
+  compareTo: (arg0: Attribute) => number;
+  toString: () => string;
+  equals: (arg0: unknown) => boolean;
+}
+
+export interface BlendingAttribute {
+  readonly type: number;
+  hashCode: () => number;
+  compareTo: (arg0: Attribute) => number;
+  toString: () => string;
+  equals: (arg0: unknown) => boolean;
+  blended: boolean;
+  sourceFunction: number;
+  destFunction: number;
+  opacity: number;
+  copy: () => BlendingAttribute;
+}
+
+export interface IntAttribute {
+  readonly type: number;
+  hashCode: () => number;
+  compareTo: (arg0: Attribute) => number;
+  toString: () => string;
+  equals: (arg0: unknown) => boolean;
+  value: number;
+  copy: () => IntAttribute;
+}
+
+export interface FloatAttribute {
+  readonly type: number;
+  hashCode: () => number;
+  compareTo: (arg0: Attribute) => number;
+  toString: () => string;
+  equals: (arg0: unknown) => boolean;
+  value: number;
+  copy: () => FloatAttribute;
+}
+
+export interface ColorAttribute {
+  readonly type: number;
+  hashCode: () => number;
+  compareTo: (arg0: Attribute) => number;
+  toString: () => string;
+  equals: (arg0: unknown) => boolean;
+  readonly color: Color;
+  copy: () => ColorAttribute;
+}
+
 export interface SpawnShapeValue {
   isActive: () => boolean;
   isAlwaysActive: () => boolean;
@@ -1320,6 +1385,94 @@ export declare const Element: { new (arg0: string, arg1: Element | null): Elemen
 export declare const JsonValue: {
   new (arg0: JsonValue | AssetEnum | string | null | boolean | number): JsonValue;
   new (arg0: number, arg1: string | null): JsonValue;
+};
+export declare const DepthTestAttribute: {
+  new (): DepthTestAttribute;
+  new (arg0: boolean): DepthTestAttribute;
+  new (arg0: number, arg1?: boolean): DepthTestAttribute;
+  new (arg0: DepthTestAttribute): DepthTestAttribute;
+  new (arg0: number, arg1: number, arg2: number, arg3?: boolean): DepthTestAttribute;
+  new (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: boolean
+  ): DepthTestAttribute;
+  readonly Type: number;
+  readonly Alias: string;
+  is: (arg0: number) => boolean;
+};
+export declare const BlendingAttribute: {
+  new (): BlendingAttribute;
+  new (arg0: number): BlendingAttribute;
+  new (arg0: BlendingAttribute | null): BlendingAttribute;
+  new (arg0: boolean, arg1: number): BlendingAttribute;
+  new (arg0: number, arg1: number, arg2?: number): BlendingAttribute;
+  new (arg0: boolean, arg1: number, arg2: number, arg3: number): BlendingAttribute;
+  readonly Type: number;
+  readonly Alias: string;
+  is: (arg0: number) => boolean;
+};
+export declare const IntAttribute: {
+  new (arg0: number, arg1?: number): IntAttribute;
+  readonly CullFace: number;
+  readonly CullFaceAlias: string;
+  createCullFace: (arg0: number) => IntAttribute;
+};
+export declare const FloatAttribute: {
+  new (arg0: number, arg1?: number): FloatAttribute;
+  readonly Shininess: number;
+  readonly ShininessAlias: string;
+  createShininess: (arg0: number) => FloatAttribute;
+  readonly AlphaTest: number;
+  readonly AlphaTestAlias: string;
+  createAlphaTest: (arg0: number) => FloatAttribute;
+};
+export declare const ColorAttribute: {
+  new (arg0: number): ColorAttribute;
+  new (arg0: number, arg1: Color | null): ColorAttribute;
+  new (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ): ColorAttribute;
+  new (arg0: ColorAttribute): ColorAttribute;
+  is: (arg0: number) => boolean;
+  readonly Diffuse: number;
+  readonly DiffuseAlias: string;
+  createDiffuse: ((arg0: Color | null) => ColorAttribute) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => ColorAttribute);
+  readonly Specular: number;
+  readonly SpecularAlias: string;
+  createSpecular: ((arg0: Color | null) => ColorAttribute) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => ColorAttribute);
+  readonly Ambient: number;
+  readonly AmbientAlias: string;
+  createAmbient: ((arg0: Color | null) => ColorAttribute) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => ColorAttribute);
+  readonly Emissive: number;
+  readonly EmissiveAlias: string;
+  createEmissive: ((arg0: Color | null) => ColorAttribute) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => ColorAttribute);
+  readonly Reflection: number;
+  readonly ReflectionAlias: string;
+  createReflection: ((arg0: Color | null) => ColorAttribute) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => ColorAttribute);
+  readonly AmbientLight: number;
+  readonly AmbientLightAlias: string;
+  createAmbientLight: ((arg0: Color | null) => ColorAttribute) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => ColorAttribute);
+  readonly Fog: number;
+  readonly FogAlias: string;
+  createFog: ((arg0: Color | null) => ColorAttribute) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => ColorAttribute);
+};
+export declare const Attribute: {
+  getAttributeType: (arg0: string) => number;
+  getAttributeAlias: (arg0: number) => string | null;
 };
 export declare const SpawnShapeValue: { new (): SpawnShapeValue };
 export declare const GradientColorValue: { new (): GradientColorValue };

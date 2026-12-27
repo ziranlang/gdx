@@ -300,6 +300,11 @@ and padding. `setPadding(top, left, bottom, right)` also accepts one uniform
 value or another drawable whose padding is copied. These metric operations
 work without a renderer.
 
+Material attributes register type bits on first use of each class. Reading an
+alias string leaves the registry unchanged. Use `Attribute.getAttributeType`
+and `Attribute.getAttributeAlias` to look up registered color, float, integer,
+blending and depth attributes. Color copies own their channels.
+
 `NativeInputConfiguration` stores the keyboard type, text wrapper, input
 validator, completion options and close callback. Its fluent setters retain
 the supplied objects. `validate()` checks the combination before use. Opening
