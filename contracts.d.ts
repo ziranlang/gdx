@@ -825,6 +825,33 @@ export interface Cell {
   setRotation: (arg0: number) => Cell;
 }
 
+export interface TiledMapTileSetsConstructor {
+  new (): TiledMapTileSets;
+}
+
+export interface TiledMapTileSets {
+  getTileSet: (arg0: number | string) => TiledMapTileSet | null;
+  addTileSet: (arg0: TiledMapTileSet) => void;
+  removeTileSet: (arg0: number | TiledMapTileSet) => void;
+  getTile: (arg0: number) => StaticTiledMapTile | null;
+  iterator: () => MapCursor<TiledMapTileSet>;
+}
+
+export interface TiledMapTileSet {
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  getProperties: () => MapProperties;
+  size: () => number;
+  getTile: (arg0: number) => StaticTiledMapTile | null;
+  putTile: (arg0: number, arg1: StaticTiledMapTile | null) => void;
+  removeTile: (arg0: number) => void;
+  iterator: () => MapCursor<StaticTiledMapTile | null>;
+}
+
+export interface TiledMapTileSetConstructor {
+  new (): TiledMapTileSet;
+}
+
 export interface TiledMapTileLayerConstructor {
   new (arg0: number, arg1: number, arg2: number, arg3: number): TiledMapTileLayer;
 }
@@ -1643,6 +1670,8 @@ export declare const HttpStatus: HttpStatusConstructor;
 export declare const HttpResponseHeader: HttpResponseHeader;
 export declare const HttpRequestHeader: HttpRequestHeader;
 export declare const Cell: CellConstructor;
+export declare const TiledMapTileSets: TiledMapTileSetsConstructor;
+export declare const TiledMapTileSet: TiledMapTileSetConstructor;
 export declare const TiledMapTileLayer: TiledMapTileLayerConstructor;
 export declare const MapLayer: MapLayerConstructor;
 export declare const MapGroupLayer: MapGroupLayerConstructor;

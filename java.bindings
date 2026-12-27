@@ -92,6 +92,8 @@ com.badlogic.gdx.maps.objects.PolylineMapObject contracts.c
 com.badlogic.gdx.maps.objects.TextMapObject contracts.c
 com.badlogic.gdx.maps.objects.TextureMapObject contracts.c
 com.badlogic.gdx.maps.MapLayer contracts.c
+com.badlogic.gdx.maps.tiled.TiledMapTileSet contracts.c
+com.badlogic.gdx.maps.tiled.TiledMapTileSets contracts.c
 com.badlogic.gdx.maps.tiled.TiledMapTileLayer contracts.c
 com.badlogic.gdx.maps.tiled.TiledMapTileLayer.Cell contracts.c
 com.badlogic.gdx.net.HttpRequestHeader contracts.c

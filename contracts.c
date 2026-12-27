@@ -918,6 +918,7 @@ static zx_value constants_RemoteSender(void) {
 #include "map_objects.h"
 #include "map_layers.h"
 #include "tile_region.h"
+#include "tile_sets.h"
 
 static zx_value constants_Cell(void) {
   zx_value result = zxv_bind(cell_new, zxv_undefined());
@@ -1427,6 +1428,23 @@ static void zx_module_init(void) {
       "TextureRegion | null): void; }\n"
       "export interface StaticTiledMapTileConstructor { new (source: TextureRegion | "
       "StaticTiledMapTile | null): StaticTiledMapTile; }\n"
+      "export interface TiledMapTileSet { getName(): string | null; setName(name: "
+      "string | null): void; "
+      "getProperties(): MapProperties; size(): number; getTile(id: number): "
+      "StaticTiledMapTile | null; "
+      "putTile(id: number, tile: StaticTiledMapTile | null): void; removeTile(id: "
+      "number): void; "
+      "iterator(): MapCursor<StaticTiledMapTile | null>; }\n"
+      "export interface TiledMapTileSetConstructor { new (): TiledMapTileSet; }\n"
+      "export interface TiledMapTileSets { getTileSet(key: number | string): "
+      "TiledMapTileSet | null; "
+      "addTileSet(set: TiledMapTileSet): void; removeTileSet(key: number | "
+      "TiledMapTileSet): void; "
+      "getTile(id: number): StaticTiledMapTile | null; iterator(): "
+      "MapCursor<TiledMapTileSet>; }\n"
+      "export interface TiledMapTileSetsConstructor { new (): TiledMapTileSets; }\n"
+      "export declare const TiledMapTileSet: TiledMapTileSetConstructor;\n"
+      "export declare const TiledMapTileSets: TiledMapTileSetsConstructor;\n"
       "export interface Cell { getTile(): StaticTiledMapTile | null; setTile(tile: "
       "StaticTiledMapTile | null): Cell; "
       "getFlipHorizontally(): boolean; setFlipHorizontally(value: boolean): Cell; "
@@ -1816,6 +1834,8 @@ static void zx_module_init(void) {
   zxv_export("MapGroupLayer", zxv_bind(map_group_new, zxv_undefined()));
   zxv_export("MapLayer", zxv_bind(map_layer_new, zxv_undefined()));
   zxv_export("TiledMapTileLayer", zxv_bind(tiled_layer_new, zxv_undefined()));
+  zxv_export("TiledMapTileSet", zxv_bind(tile_set_new, zxv_undefined()));
+  zxv_export("TiledMapTileSets", zxv_bind(tile_sets_new, zxv_undefined()));
   zxv_export("Cell", constants_Cell());
   zxv_export("HttpRequestHeader", constants_HttpRequestHeader());
   zxv_export("HttpResponseHeader", constants_HttpResponseHeader());
