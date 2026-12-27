@@ -3,6 +3,8 @@
 /* libGDX 1.14.2 public key, token and enum contracts (Apache-2.0). */
 
 #include "contract_enum.h"
+#include "type_registry.h"
+#include "reflection.h"
 #include "text_modes.h"
 
 enum { GDX_FILTER, GDX_WRAP, GDX_FACE, GDX_PRIMITIVE, GDX_IMAGE };
@@ -1121,6 +1123,13 @@ static zx_value constants_Base(void) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export declare const ClassReflection:{getSimpleName(type:unknown):string;"
+      "isEnum(type:unknown):boolean;isMemberClass(type:unknown):boolean;isStaticClass("
+      "type:unknown):boolean;"
+      "getEnumConstants(type:unknown):unknown[]|null; "
+      "isInstance(type:unknown,value:unknown):boolean;"
+      "isAssignableFrom(type:unknown,other:unknown):boolean; "
+      "newInstance(type:unknown):unknown;}; "
       "export interface ParticleValue { active:boolean; isActive():boolean; "
       "setActive(value:boolean):void; load(other:ParticleValue):void; } export "
       "interface NumericValue extends ParticleValue { getValue():number; "
@@ -1950,148 +1959,237 @@ static void zx_module_init(void) {
   zxv_export("QuadTreeFloat", constants_QuadTreeFloat());
   zxv_export("StreamUtils", constants_StreamUtils());
   zxv_export("Base", constants_Base());
-  zxv_export("ApplicationType",
-             contract_enum(u_array(
-                 (zx_value[]){zxv_string("Android"), zxv_string("Desktop"),
-                              zxv_string("HeadlessDesktop"), zxv_string("Applet"),
-                              zxv_string("WebGL"), zxv_string("iOS")},
-                 6)));
+  zxv_export("ClassReflection", class_reflection());
+  zxv_export(
+      "ApplicationType",
+      gdx_register(contract_enum(u_array(
+                       (zx_value[]){zxv_string("Android"), zxv_string("Desktop"),
+                                    zxv_string("HeadlessDesktop"), zxv_string("Applet"),
+                                    zxv_string("WebGL"), zxv_string("iOS")},
+                       6)),
+                   "com.badlogic.gdx.Application.ApplicationType",
+                   GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
   zxv_export(
       "FileType",
-      contract_enum(u_array((zx_value[]){zxv_string("Classpath"),
-                                         zxv_string("Internal"), zxv_string("External"),
-                                         zxv_string("Absolute"), zxv_string("Local")},
-                            5)));
-  zxv_export("GraphicsType", contract_enum(u_array(
-                                 (zx_value[]){zxv_string("AndroidGL"),
-                                              zxv_string("LWJGL"), zxv_string("WebGL"),
-                                              zxv_string("iOSGL"), zxv_string("JGLFW"),
-                                              zxv_string("Mock"), zxv_string("LWJGL3")},
-                                 7)));
+      gdx_register(contract_enum(u_array(
+                       (zx_value[]){zxv_string("Classpath"), zxv_string("Internal"),
+                                    zxv_string("External"), zxv_string("Absolute"),
+                                    zxv_string("Local")},
+                       5)),
+                   "com.badlogic.gdx.Files.FileType",
+                   GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
+  zxv_export("GraphicsType",
+             gdx_register(contract_enum(u_array(
+                              (zx_value[]){zxv_string("AndroidGL"), zxv_string("LWJGL"),
+                                           zxv_string("WebGL"), zxv_string("iOSGL"),
+                                           zxv_string("JGLFW"), zxv_string("Mock"),
+                                           zxv_string("LWJGL3")},
+                              7)),
+                          "com.badlogic.gdx.Graphics.GraphicsType",
+                          GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
   zxv_export(
       "OnscreenKeyboardType",
-      contract_enum(u_array((zx_value[]){zxv_string("Default"), zxv_string("NumberPad"),
-                                         zxv_string("PhonePad"), zxv_string("Email"),
-                                         zxv_string("Password"), zxv_string("URI")},
-                            6)));
+      gdx_register(contract_enum(u_array(
+                       (zx_value[]){zxv_string("Default"), zxv_string("NumberPad"),
+                                    zxv_string("PhonePad"), zxv_string("Email"),
+                                    zxv_string("Password"), zxv_string("URI")},
+                       6)),
+                   "com.badlogic.gdx.Input.OnscreenKeyboardType",
+                   GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
   zxv_export("Orientation",
-             contract_enum(u_array(
-                 (zx_value[]){zxv_string("Landscape"), zxv_string("Portrait")}, 2)));
+             gdx_register(
+                 contract_enum(u_array(
+                     (zx_value[]){zxv_string("Landscape"), zxv_string("Portrait")}, 2)),
+                 "com.badlogic.gdx.Input.Orientation",
+                 GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
+  zxv_export("Peripheral",
+             gdx_register(
+                 contract_enum(u_array(
+                     (zx_value[]){
+                         zxv_string("HardwareKeyboard"), zxv_string("OnscreenKeyboard"),
+                         zxv_string("MultitouchScreen"), zxv_string("Accelerometer"),
+                         zxv_string("Compass"), zxv_string("Vibrator"),
+                         zxv_string("HapticFeedback"), zxv_string("Gyroscope"),
+                         zxv_string("RotationVector"), zxv_string("Pressure")},
+                     10)),
+                 "com.badlogic.gdx.Input.Peripheral",
+                 GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
+  zxv_export("VibrationType",
+             gdx_register(contract_enum(u_array((zx_value[]){zxv_string("LIGHT"),
+                                                             zxv_string("MEDIUM"),
+                                                             zxv_string("HEAVY")},
+                                                3)),
+                          "com.badlogic.gdx.Input.VibrationType",
+                          GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
+  zxv_export("Protocol",
+             gdx_register(contract_enum(u_array((zx_value[]){zxv_string("TCP")}, 1)),
+                          "com.badlogic.gdx.Net.Protocol",
+                          GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
   zxv_export(
-      "Peripheral",
-      contract_enum(u_array(
-          (zx_value[]){zxv_string("HardwareKeyboard"), zxv_string("OnscreenKeyboard"),
-                       zxv_string("MultitouchScreen"), zxv_string("Accelerometer"),
-                       zxv_string("Compass"), zxv_string("Vibrator"),
-                       zxv_string("HapticFeedback"), zxv_string("Gyroscope"),
-                       zxv_string("RotationVector"), zxv_string("Pressure")},
-          10)));
-  zxv_export("VibrationType", contract_enum(u_array((zx_value[]){zxv_string("LIGHT"),
-                                                                 zxv_string("MEDIUM"),
-                                                                 zxv_string("HEAVY")},
-                                                    3)));
-  zxv_export("Protocol", contract_enum(u_array((zx_value[]){zxv_string("TCP")}, 1)));
-  zxv_export("CubemapSide",
-             graphics_enum(
-                 GDX_FACE,
-                 u_array((zx_value[]){zxv_string("PositiveX"), zxv_string("NegativeX"),
-                                      zxv_string("PositiveY"), zxv_string("NegativeY"),
-                                      zxv_string("PositiveZ"), zxv_string("NegativeZ")},
-                         6)));
-  zxv_export("SystemCursor",
-             contract_enum(u_array(
-                 (zx_value[]){zxv_string("Arrow"), zxv_string("Ibeam"),
-                              zxv_string("Crosshair"), zxv_string("Hand"),
-                              zxv_string("HorizontalResize"),
-                              zxv_string("VerticalResize"), zxv_string("NWSEResize"),
-                              zxv_string("NESWResize"), zxv_string("AllResize"),
-                              zxv_string("NotAllowed"), zxv_string("None")},
-                 11)));
+      "CubemapSide",
+      gdx_register(
+          graphics_enum(
+              GDX_FACE,
+              u_array((zx_value[]){zxv_string("PositiveX"), zxv_string("NegativeX"),
+                                   zxv_string("PositiveY"), zxv_string("NegativeY"),
+                                   zxv_string("PositiveZ"), zxv_string("NegativeZ")},
+                      6)),
+          "com.badlogic.gdx.graphics.Cubemap.CubemapSide",
+          GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
   zxv_export(
-      "VertexDataType",
-      contract_enum(u_array((zx_value[]){zxv_string("VertexArray"),
-                                         zxv_string("VertexBufferObject"),
-                                         zxv_string("VertexBufferObjectSubData"),
-                                         zxv_string("VertexBufferObjectWithVAO")},
-                            4)));
-  zxv_export("Blending",
-             contract_enum(u_array(
-                 (zx_value[]){zxv_string("None"), zxv_string("SourceOver")}, 2)));
+      "SystemCursor",
+      gdx_register(
+          contract_enum(u_array(
+              (zx_value[]){zxv_string("Arrow"), zxv_string("Ibeam"),
+                           zxv_string("Crosshair"), zxv_string("Hand"),
+                           zxv_string("HorizontalResize"), zxv_string("VerticalResize"),
+                           zxv_string("NWSEResize"), zxv_string("NESWResize"),
+                           zxv_string("AllResize"), zxv_string("NotAllowed"),
+                           zxv_string("None")},
+              11)),
+          "com.badlogic.gdx.graphics.Cursor.SystemCursor",
+          GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
+  zxv_export("VertexDataType",
+             gdx_register(contract_enum(u_array(
+                              (zx_value[]){zxv_string("VertexArray"),
+                                           zxv_string("VertexBufferObject"),
+                                           zxv_string("VertexBufferObjectSubData"),
+                                           zxv_string("VertexBufferObjectWithVAO")},
+                              4)),
+                          "com.badlogic.gdx.graphics.Mesh.VertexDataType",
+                          GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
+  zxv_export(
+      "Blending",
+      gdx_register(contract_enum(u_array(
+                       (zx_value[]){zxv_string("None"), zxv_string("SourceOver")}, 2)),
+                   "com.badlogic.gdx.graphics.Pixmap.Blending",
+                   GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
   zxv_export(
       "Filter",
-      contract_enum(u_array(
-          (zx_value[]){zxv_string("NearestNeighbour"), zxv_string("BiLinear")}, 2)));
+      gdx_register(
+          contract_enum(u_array(
+              (zx_value[]){zxv_string("NearestNeighbour"), zxv_string("BiLinear")}, 2)),
+          "com.badlogic.gdx.graphics.Pixmap.Filter", GDX_ENUM | GDX_MEMBER | GDX_STATIC,
+          NULL));
   zxv_export(
       "Format",
-      pixmap_methods(contract_enum(u_array(
-                         (zx_value[]){zxv_string("Alpha"), zxv_string("Intensity"),
-                                      zxv_string("LuminanceAlpha"),
-                                      zxv_string("RGB565"), zxv_string("RGBA4444"),
-                                      zxv_string("RGB888"), zxv_string("RGBA8888")},
-                         7)),
-                     0));
+      gdx_register(
+          pixmap_methods(contract_enum(u_array(
+                             (zx_value[]){zxv_string("Alpha"), zxv_string("Intensity"),
+                                          zxv_string("LuminanceAlpha"),
+                                          zxv_string("RGB565"), zxv_string("RGBA4444"),
+                                          zxv_string("RGB888"), zxv_string("RGBA8888")},
+                             7)),
+                         0),
+          "com.badlogic.gdx.graphics.Pixmap.Format", GDX_ENUM | GDX_MEMBER | GDX_STATIC,
+          NULL));
   zxv_export(
       "TextureFilter",
-      graphics_enum(
-          GDX_FILTER,
-          u_array((zx_value[]){zxv_string("Nearest"), zxv_string("Linear"),
-                               zxv_string("MipMap"), zxv_string("MipMapNearestNearest"),
-                               zxv_string("MipMapLinearNearest"),
-                               zxv_string("MipMapNearestLinear"),
-                               zxv_string("MipMapLinearLinear")},
-                  7)));
-  zxv_export("TextureWrap",
-             graphics_enum(GDX_WRAP, u_array((zx_value[]){zxv_string("MirroredRepeat"),
-                                                          zxv_string("ClampToEdge"),
-                                                          zxv_string("Repeat")},
-                                             3)));
-  zxv_export("TextureDataType",
-             contract_enum(
-                 u_array((zx_value[]){zxv_string("Pixmap"), zxv_string("Custom")}, 2)));
-  zxv_export("PlayMode",
-             contract_enum(u_array(
-                 (zx_value[]){zxv_string("NORMAL"), zxv_string("REVERSED"),
-                              zxv_string("LOOP"), zxv_string("LOOP_REVERSED"),
-                              zxv_string("LOOP_PINGPONG"), zxv_string("LOOP_RANDOM")},
-                 6)));
-  zxv_export("WrapState", contract_enum(u_array((zx_value[]){zxv_string("notWrapped"),
+      gdx_register(
+          graphics_enum(GDX_FILTER,
+                        u_array((zx_value[]){zxv_string("Nearest"),
+                                             zxv_string("Linear"), zxv_string("MipMap"),
+                                             zxv_string("MipMapNearestNearest"),
+                                             zxv_string("MipMapLinearNearest"),
+                                             zxv_string("MipMapNearestLinear"),
+                                             zxv_string("MipMapLinearLinear")},
+                                7)),
+          "com.badlogic.gdx.graphics.Texture.TextureFilter",
+          GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
+  zxv_export(
+      "TextureWrap",
+      gdx_register(
+          graphics_enum(GDX_WRAP, u_array((zx_value[]){zxv_string("MirroredRepeat"),
+                                                       zxv_string("ClampToEdge"),
+                                                       zxv_string("Repeat")},
+                                          3)),
+          "com.badlogic.gdx.graphics.Texture.TextureWrap",
+          GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
+  zxv_export(
+      "TextureDataType",
+      gdx_register(contract_enum(u_array(
+                       (zx_value[]){zxv_string("Pixmap"), zxv_string("Custom")}, 2)),
+                   "com.badlogic.gdx.graphics.TextureData.TextureDataType",
+                   GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
+  zxv_export(
+      "PlayMode",
+      gdx_register(
+          contract_enum(u_array(
+              (zx_value[]){zxv_string("NORMAL"), zxv_string("REVERSED"),
+                           zxv_string("LOOP"), zxv_string("LOOP_REVERSED"),
+                           zxv_string("LOOP_PINGPONG"), zxv_string("LOOP_RANDOM")},
+              6)),
+          "com.badlogic.gdx.graphics.g2d.Animation.PlayMode",
+          GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
+  zxv_export("WrapState",
+             gdx_register(contract_enum(u_array((zx_value[]){zxv_string("notWrapped"),
                                                              zxv_string("wrapped"),
                                                              zxv_string("lastWrapped")},
-                                                3)));
-  zxv_export("SpawnEllipseSide",
-             contract_enum(u_array((zx_value[]){zxv_string("both"), zxv_string("top"),
-                                                zxv_string("bottom")},
-                                   3)));
+                                                3)),
+                          "com.badlogic.gdx.graphics.g2d.GlyphLayout.WrapState",
+                          GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
   zxv_export(
-      "SpawnShape",
-      contract_enum(u_array((zx_value[]){zxv_string("point"), zxv_string("line"),
-                                         zxv_string("square"), zxv_string("ellipse")},
-                            4)));
-  zxv_export("SpriteMode", contract_enum(u_array((zx_value[]){zxv_string("single"),
-                                                              zxv_string("random"),
-                                                              zxv_string("animated")},
-                                                 3)));
+      "SpawnEllipseSide",
+      gdx_register(
+          contract_enum(u_array(
+              (zx_value[]){zxv_string("both"), zxv_string("top"), zxv_string("bottom")},
+              3)),
+          "com.badlogic.gdx.graphics.g2d.ParticleEmitter.SpawnEllipseSide",
+          GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
+  zxv_export("SpawnShape",
+             gdx_register(contract_enum(u_array(
+                              (zx_value[]){zxv_string("point"), zxv_string("line"),
+                                           zxv_string("square"), zxv_string("ellipse")},
+                              4)),
+                          "com.badlogic.gdx.graphics.g2d.ParticleEmitter.SpawnShape",
+                          GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
+  zxv_export("SpriteMode",
+             gdx_register(contract_enum(u_array((zx_value[]){zxv_string("single"),
+                                                             zxv_string("random"),
+                                                             zxv_string("animated")},
+                                                3)),
+                          "com.badlogic.gdx.graphics.g2d.ParticleEmitter.SpriteMode",
+                          GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
   zxv_export(
       "ImageFormat",
-      graphics_enum(GDX_IMAGE,
-                    u_array((zx_value[]){zxv_string("CIM"), zxv_string("PNG")}, 2)));
+      gdx_register(
+          graphics_enum(GDX_IMAGE,
+                        u_array((zx_value[]){zxv_string("CIM"), zxv_string("PNG")}, 2)),
+          "com.badlogic.gdx.graphics.g2d.PixmapPackerIO.ImageFormat",
+          GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
   zxv_export("MaterialType",
-             contract_enum(
-                 u_array((zx_value[]){zxv_string("Lambert"), zxv_string("Phong")}, 2)));
-  zxv_export("AlignMode",
-             contract_enum(u_array(
-                 (zx_value[]){zxv_string("Screen"), zxv_string("ViewPoint")}, 2)));
+             gdx_register(
+                 contract_enum(u_array(
+                     (zx_value[]){zxv_string("Lambert"), zxv_string("Phong")}, 2)),
+                 "com.badlogic.gdx.graphics.g3d.model.data.ModelMaterial.MaterialType",
+                 GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
+  zxv_export(
+      "AlignMode",
+      gdx_register(contract_enum(u_array(
+                       (zx_value[]){zxv_string("Screen"), zxv_string("ViewPoint")}, 2)),
+                   "com.badlogic.gdx.graphics.g3d.particles.ParticleShader.AlignMode",
+                   GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
   zxv_export("ParticleType",
-             contract_enum(u_array(
-                 (zx_value[]){zxv_string("Billboard"), zxv_string("Point")}, 2)));
+             gdx_register(
+                 contract_enum(u_array(
+                     (zx_value[]){zxv_string("Billboard"), zxv_string("Point")}, 2)),
+                 "com.badlogic.gdx.graphics.g3d.particles.ParticleShader.ParticleType",
+                 GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
   zxv_export("EmissionMode",
-             contract_enum(u_array((zx_value[]){zxv_string("Enabled"),
-                                                zxv_string("EnabledUntilCycleEnd"),
-                                                zxv_string("Disabled")},
-                                   3)));
+             gdx_register(
+                 contract_enum(u_array((zx_value[]){zxv_string("Enabled"),
+                                                    zxv_string("EnabledUntilCycleEnd"),
+                                                    zxv_string("Disabled")},
+                                       3)),
+                 "com.badlogic.gdx.graphics.g3d.particles.emitters.RegularEmitter."
+                 "EmissionMode",
+                 GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
   zx_value spawn_side = contract_enum(
       zxv_list(zxv_string("both"), zxv_string("top"), zxv_string("bottom")));
-  zxv_export("SpawnSide", spawn_side);
+  zxv_export("SpawnSide", gdx_register(spawn_side,
+                                       "com.badlogic.gdx.graphics.g3d.particles.values."
+                                       "PrimitiveSpawnShapeValue.SpawnSide",
+                                       GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
   zx_value gradient = zxv_list(zxv_number(0), zxv_number(0), zxv_number(0));
   zxv_export("ParticleValue", u_bind(spatial_value_new, gradient, PV_BASE, 0));
   zxv_export("NumericValue", u_bind(spatial_value_new, gradient, PV_NUMERIC, 0));
@@ -2111,56 +2209,83 @@ static void zx_module_init(void) {
   zx_value triangle = zxv_bind(spawn_triangle, zxv_null());
   u_set(triangle, "pick", zxv_bind(spawn_triangle_pick, zxv_null()));
   zxv_export("Triangle", triangle);
-  zxv_export("HdpiMode",
-             contract_enum(u_array(
-                 (zx_value[]){zxv_string("Logical"), zxv_string("Pixels")}, 2)));
+  zxv_export(
+      "HdpiMode",
+      gdx_register(contract_enum(u_array(
+                       (zx_value[]){zxv_string("Logical"), zxv_string("Pixels")}, 2)),
+                   "com.badlogic.gdx.graphics.glutils.HdpiMode", GDX_ENUM, NULL));
   zxv_export("ShapeType",
-             graphics_enum(GDX_PRIMITIVE,
-                           u_array((zx_value[]){zxv_string("Point"), zxv_string("Line"),
-                                                zxv_string("Filled")},
-                                   3)));
+             gdx_register(graphics_enum(GDX_PRIMITIVE,
+                                        u_array((zx_value[]){zxv_string("Point"),
+                                                             zxv_string("Line"),
+                                                             zxv_string("Filled")},
+                                                3)),
+                          "com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType",
+                          GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
   zx_value blend =
       contract_enum(u_array((zx_value[]){zxv_string("NONE"), zxv_string("ALPHA")}, 2));
-  zxv_export("BlendMode", blend);
+  zxv_export("BlendMode",
+             gdx_register(blend, "com.badlogic.gdx.maps.tiled.TiledMapTile.BlendMode",
+                          GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
   zxv_export("Sprite", zxv_bind(sprite_new, zxv_null()));
   zxv_export("TextureRegion", zxv_bind(region_new, zxv_undefined()));
   zxv_export("StaticTiledMapTile", zxv_bind(tile_new, u_get(blend, "ALPHA")));
-  zxv_export("PlaneSide", contract_enum(u_array((zx_value[]){zxv_string("OnPlane"),
+  zxv_export("PlaneSide",
+             gdx_register(contract_enum(u_array((zx_value[]){zxv_string("OnPlane"),
                                                              zxv_string("Back"),
                                                              zxv_string("Front")},
-                                                3)));
+                                                3)),
+                          "com.badlogic.gdx.math.Plane.PlaneSide",
+                          GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
   zxv_export(
       "Touchable",
-      contract_enum(u_array((zx_value[]){zxv_string("enabled"), zxv_string("disabled"),
-                                         zxv_string("childrenOnly")},
-                            3)));
+      gdx_register(contract_enum(u_array((zx_value[]){zxv_string("enabled"),
+                                                      zxv_string("disabled"),
+                                                      zxv_string("childrenOnly")},
+                                         3)),
+                   "com.badlogic.gdx.scenes.scene2d.Touchable", GDX_ENUM, NULL));
   zxv_export("Debug",
-             contract_enum(u_array((zx_value[]){zxv_string("none"), zxv_string("all"),
-                                                zxv_string("table"), zxv_string("cell"),
-                                                zxv_string("actor")},
-                                   5)));
-  zxv_export("TokenType",
-             contract_enum(
-                 u_array((zx_value[]){zxv_string("nullValue"), zxv_string("trueValue"),
-                                      zxv_string("falseValue"), zxv_string("other")},
-                         4)));
+             gdx_register(contract_enum(u_array(
+                              (zx_value[]){zxv_string("none"), zxv_string("all"),
+                                           zxv_string("table"), zxv_string("cell"),
+                                           zxv_string("actor")},
+                              5)),
+                          "com.badlogic.gdx.scenes.scene2d.ui.Table.Debug",
+                          GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
+  zxv_export(
+      "TokenType",
+      gdx_register(contract_enum(u_array(
+                       (zx_value[]){zxv_string("nullValue"), zxv_string("trueValue"),
+                                    zxv_string("falseValue"), zxv_string("other")},
+                       4)),
+                   "com.badlogic.gdx.utils.JsonSkimmer.JsonToken.TokenType",
+                   GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
   zxv_export("ValueType",
-             contract_enum(u_array(
-                 (zx_value[]){zxv_string("object"), zxv_string("array"),
-                              zxv_string("stringValue"), zxv_string("doubleValue"),
-                              zxv_string("longValue"), zxv_string("booleanValue"),
-                              zxv_string("nullValue")},
-                 7)));
-  zxv_export("OutputType", output_enum(u_array((zx_value[]){zxv_string("json"),
-                                                            zxv_string("javascript"),
-                                                            zxv_string("minimal")},
-                                               3)));
-  zxv_export("Justify",
-             justify_enum(u_array(
-                 (zx_value[]){
-                     zxv_string("None"), zxv_string("ParagraphBySpace"),
-                     zxv_string("ParagraphByGlyph"), zxv_string("WrappedLinesBySpace"),
-                     zxv_string("WrappedLinesByGlyph"), zxv_string("AllLinesBySpace"),
-                     zxv_string("AllLinesByGlyph")},
-                 7)));
+             gdx_register(
+                 contract_enum(u_array(
+                     (zx_value[]){zxv_string("object"), zxv_string("array"),
+                                  zxv_string("stringValue"), zxv_string("doubleValue"),
+                                  zxv_string("longValue"), zxv_string("booleanValue"),
+                                  zxv_string("nullValue")},
+                     7)),
+                 "com.badlogic.gdx.utils.JsonValue.ValueType",
+                 GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
+  zxv_export("OutputType",
+             gdx_register(output_enum(u_array((zx_value[]){zxv_string("json"),
+                                                           zxv_string("javascript"),
+                                                           zxv_string("minimal")},
+                                              3)),
+                          "com.badlogic.gdx.utils.JsonWriter.OutputType",
+                          GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
+  zxv_export(
+      "Justify",
+      gdx_register(justify_enum(u_array((zx_value[]){zxv_string("None"),
+                                                     zxv_string("ParagraphBySpace"),
+                                                     zxv_string("ParagraphByGlyph"),
+                                                     zxv_string("WrappedLinesBySpace"),
+                                                     zxv_string("WrappedLinesByGlyph"),
+                                                     zxv_string("AllLinesBySpace"),
+                                                     zxv_string("AllLinesByGlyph")},
+                                        7)),
+                   "com.badlogic.gdx.utils.Justify", GDX_ENUM, NULL));
 }

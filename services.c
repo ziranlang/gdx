@@ -4,4 +4,5 @@
  * identity here avoids a game -> camera -> game initialization cycle. */
 static void zx_module_init(void) {
   zxv_export("services", zxv_object());
+  zxv_export("classes", zxv_object());
 }

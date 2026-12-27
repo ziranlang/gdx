@@ -2086,6 +2086,16 @@ export declare const OnscreenKeyboardType: OnscreenKeyboardTypeEnum;
 export declare const GraphicsType: GraphicsTypeEnum;
 export declare const FileType: FileTypeEnum;
 export declare const ApplicationType: ApplicationTypeEnum;
+export declare const ClassReflection: {
+  getSimpleName: (arg0: unknown) => string;
+  isEnum: (arg0: unknown) => boolean;
+  isMemberClass: (arg0: unknown) => boolean;
+  isStaticClass: (arg0: unknown) => boolean;
+  getEnumConstants: (arg0: unknown) => unknown[] | null;
+  isInstance: (arg0: unknown, arg1: unknown) => boolean;
+  isAssignableFrom: (arg0: unknown, arg1: unknown) => boolean;
+  newInstance: (arg0: unknown) => unknown;
+};
 export declare const Base: Base;
 export declare const StreamUtils: StreamUtils;
 export declare const QuadTreeFloat: QuadTreeFloatConstructor;

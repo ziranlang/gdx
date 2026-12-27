@@ -308,6 +308,12 @@ in JSON, JavaScript and minimal syntax. At the object boundary, characters and
 integer-valued doubles have no separate Java boxing information. Numeric GL
 constants continue to be provided separately by `gl.c`.
 
+`ClassReflection` supports the enum classes exported by `contracts.c` and
+its typed map objects and layers. It accepts Java class literals or their ZX
+exports for identity, assignability, simple names, member and static checks,
+enum constant copies and public no-argument construction. An unregistered
+class or unavailable no-argument constructor raises a reflection error.
+
 `contracts.c` also provides map properties, layers, geometric objects, cells,
 static tiles and tile sets. `getByType` accepts a Java class literal or the
 corresponding constructor in TypeScript. An output array is cleared and reused.

@@ -67,7 +67,17 @@ static zx_value map_object_method(zx_value binding, zx_value args) {
  * exported constructor, which shares a type name with its instances. */
 static zx_value map_type(zx_value value, const char *name) {
   u_set(value, "__mapType", zxv_string(name));
-  return value;
+  if (!u_is_function(value)) {
+    return gdx_identify(value, name);
+  }
+  const char *base = "com.badlogic.gdx.maps.MapObject";
+  const char *layer = "com.badlogic.gdx.maps.MapLayer";
+  int tiled = !strcmp(name, "com.badlogic.gdx.maps.tiled.TiledMapTileLayer");
+  const char *parent = !strcmp(name, base) || !strcmp(name, layer) ? NULL
+                       : tiled || !strcmp(name, "com.badlogic.gdx.maps.MapGroupLayer")
+                           ? layer
+                           : base;
+  return gdx_register(value, name, tiled ? 0 : GDX_DEFAULT_CTOR, parent);
 }
 
 static zx_value map_object_new(zx_value binding, zx_value args) {

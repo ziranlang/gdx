@@ -389,3 +389,4 @@ com.badlogic.gdx.graphics.g3d.particles.values.RectangleSpawnShapeValue contract
 com.badlogic.gdx.graphics.g3d.particles.values.CylinderSpawnShapeValue contracts.c
 com.badlogic.gdx.graphics.g3d.particles.values.EllipseSpawnShapeValue contracts.c
 com.badlogic.gdx.graphics.g3d.particles.values.MeshSpawnShapeValue.Triangle contracts.c
+com.badlogic.gdx.utils.reflect.ClassReflection contracts.c
