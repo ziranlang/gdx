@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Add Scene2D actor transforms, group ordering, hit testing and reusable input events.
+- Add Scene2D actor transforms, group ordering, hit testing, input events and timed actions.
 - Add cubemap orientations, pixmap formats, graphics metadata, HTTP status codes, Justify and JSON quoting.
 - Add weighted sampling with raw, uniform and normalized cumulative distributions.
 - Add object and primitive sets, ordered maps and sets, ArrayMap, long collections and Java array formatting.

@@ -272,6 +272,7 @@ static zx_value scene_actor_new(zx_value binding, zx_value args) {
   zx_value self = zxv_object(), modes = u_at(binding, 0);
   u_set(self, "__sceneActor", zxv_bind(scene_identity, self));
   scene_geometry_init(self);
+  scene_ticks_init(self);
   u_set(self, "parent", zxv_null());
   u_set(self, "children", zxv_null());
   u_set(self, "name", zxv_null());

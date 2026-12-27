@@ -303,3 +303,9 @@ Hit testing visits visible children from front to back in their own coordinates.
 Groups use `SnapshotArray` from `collections.c`, colors use `color.c` and
 `Touchable` comes from `contracts.c`. The entry does not draw a Stage or
 provide window focus, rendering or input dispatch.
+
+Actors advance numeric, move, size, scale, rotation, color, visibility,
+touchability and removal actions through `act(delta)`. A group advances its
+own actions before visiting a snapshot of its children. Absolute transforms
+sample their starting state on the first tick. Relative transforms apply the
+change since the previous tick so intervening edits are preserved.

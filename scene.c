@@ -48,6 +48,8 @@ static void scene_property(zx_value self, const char *key, const char *getter,
 
 #include "scene_event.h"
 #include "scene_transform.h"
+#include "scene_actions.h"
+#include "scene_ticks.h"
 #include "scene_group.h"
 
 static void zx_module_init(void) {
@@ -87,39 +89,42 @@ static void zx_module_init(void) {
       "export declare const InputEvent: { new(): InputEvent; };\n"
       "export interface SceneColor { r: number; g: number; b: number; a: number; "
       "}\n"
-      "export interface Actor { getX(align?: number): number; getY(align?: "
-      "number): number; setX(x: number, align?: number): void; setY(y: number, "
-      "align?: number): void; getTop(): number; getRight(): number; "
-      "setPosition(x: number, y: number, align?: number): void; moveBy(x: number, "
-      "y: number): void; setSize(width: number, height: number): void; sizeBy(x: "
-      "number, y?: number): void; setBounds(x: number, y: number, width: number, "
-      "height: number): void; setScale(x: number, y?: number): void; scaleBy(x: "
-      "number, y?: number): void; rotateBy(degrees: number): void; "
-      "setOrigin(xOrAlign: number, y?: number): void; setColor(color: "
-      "SceneColor): void; setColor(r: number, g: number, b: number, a: number): "
-      "void; getColor(): SceneColor; getWidth(): number; getHeight(): number; "
-      "getOriginX(): number; getOriginY(): number; getScaleX(): number; "
-      "getScaleY(): number; getRotation(): number; setWidth(value: number): void; "
-      "setHeight(value: number): void; setOriginX(value: number): void; "
-      "setOriginY(value: number): void; setScaleX(value: number): void; "
-      "setScaleY(value: number): void; setRotation(value: number): void; "
-      "parentToLocalCoordinates<T extends SceneVector>(point: T): T; "
-      "localToParentCoordinates<T extends SceneVector>(point: T): T; "
-      "stageToLocalCoordinates<T extends SceneVector>(point: T): T; "
-      "localToStageCoordinates<T extends SceneVector>(point: T): T; "
-      "localToAscendantCoordinates<T extends SceneVector>(actor: Actor | null, "
-      "point: T): T; localToActorCoordinates<T extends SceneVector>(actor: Actor, "
-      "point: T): T; hasParent(): boolean; remove(): boolean; "
-      "isDescendantOf(actor: Actor): boolean; isAscendantOf(actor: Actor): "
-      "boolean; isVisible(): boolean; setVisible(visible: boolean): void; "
-      "ancestorsVisible(): boolean; ascendantsVisible(): boolean; getTouchable(): "
-      "SceneEnum; setTouchable(mode: SceneEnum): void; isTouchable(): boolean; "
-      "hit(x: number, y: number, touchable: boolean): Actor | null; getName(): "
-      "string | null; setName(name: string | null): void; getUserObject(): "
-      "unknown; setUserObject(value: unknown): void; getDebug(): boolean; "
-      "setDebug(value: boolean): void; debug(): Actor; getZIndex(): number; "
-      "setZIndex(index: number): boolean; toFront(): void; toBack(): void; "
-      "toString(): string; getParent(): Group | null; }\n"
+      "export interface Actor { addAction(action: SceneAction): void; "
+      "removeAction(action: SceneAction | null): void; getActions(): "
+      "SceneActionList; clearActions(): void; hasActions(): boolean; act(delta: "
+      "number): void; getX(align?: number): number; getY(align?: number): number; "
+      "setX(x: number, align?: number): void; setY(y: number, align?: number): "
+      "void; getTop(): number; getRight(): number; setPosition(x: number, y: "
+      "number, align?: number): void; moveBy(x: number, y: number): void; "
+      "setSize(width: number, height: number): void; sizeBy(x: number, y?: "
+      "number): void; setBounds(x: number, y: number, width: number, height: "
+      "number): void; setScale(x: number, y?: number): void; scaleBy(x: number, "
+      "y?: number): void; rotateBy(degrees: number): void; setOrigin(xOrAlign: "
+      "number, y?: number): void; setColor(color: SceneColor): void; setColor(r: "
+      "number, g: number, b: number, a: number): void; getColor(): SceneColor; "
+      "getWidth(): number; getHeight(): number; getOriginX(): number; "
+      "getOriginY(): number; getScaleX(): number; getScaleY(): number; "
+      "getRotation(): number; setWidth(value: number): void; setHeight(value: "
+      "number): void; setOriginX(value: number): void; setOriginY(value: number): "
+      "void; setScaleX(value: number): void; setScaleY(value: number): void; "
+      "setRotation(value: number): void; parentToLocalCoordinates<T extends "
+      "SceneVector>(point: T): T; localToParentCoordinates<T extends "
+      "SceneVector>(point: T): T; stageToLocalCoordinates<T extends "
+      "SceneVector>(point: T): T; localToStageCoordinates<T extends "
+      "SceneVector>(point: T): T; localToAscendantCoordinates<T extends "
+      "SceneVector>(actor: Actor | null, point: T): T; localToActorCoordinates<T "
+      "extends SceneVector>(actor: Actor, point: T): T; hasParent(): boolean; "
+      "remove(): boolean; isDescendantOf(actor: Actor): boolean; "
+      "isAscendantOf(actor: Actor): boolean; isVisible(): boolean; "
+      "setVisible(visible: boolean): void; ancestorsVisible(): boolean; "
+      "ascendantsVisible(): boolean; getTouchable(): SceneEnum; "
+      "setTouchable(mode: SceneEnum): void; isTouchable(): boolean; hit(x: "
+      "number, y: number, touchable: boolean): Actor | null; getName(): string | "
+      "null; setName(name: string | null): void; getUserObject(): unknown; "
+      "setUserObject(value: unknown): void; getDebug(): boolean; setDebug(value: "
+      "boolean): void; debug(): Actor; getZIndex(): number; setZIndex(index: "
+      "number): boolean; toFront(): void; toBack(): void; toString(): string; "
+      "getParent(): Group | null; }\n"
       "export interface SceneChildren { readonly size: number; get(index: "
       "number): Actor; indexOf(actor: Actor, identity: boolean): number; begin(): "
       "Actor[]; end(): void; }\n"
@@ -140,11 +145,115 @@ static void zx_module_init(void) {
       "T): T; setDebug(value: boolean, recursive?: boolean): void; debugAll(): "
       "Group; }\n"
       "export declare const Actor: { new(): Actor; };\n"
-      "export declare const Group: { new(): Group; };\n");
+      "export declare const Group: { new(): Group; };\n"
+      "export interface SceneAction { act(delta: number): boolean; restart(): "
+      "void; reset(): void; setActor(actor: Actor | null): void; getActor(): "
+      "Actor | null; setTarget(actor: Actor | null): void; getTarget(): Actor | "
+      "null; toString(): string; }\n"
+      "export interface SceneActionList { readonly size: number; get(index: "
+      "number): SceneAction; }\n"
+      "export interface SceneCurve { apply(alpha: number): number; }\n"
+      "export interface SceneTemporal extends SceneAction { finish(): void; "
+      "getDuration(): number; setDuration(value: number): void; getTime(): "
+      "number; setTime(value: number): void; getInterpolation(): SceneCurve | "
+      "null; setInterpolation(value: SceneCurve | null): void; isReverse(): "
+      "boolean; setReverse(value: boolean): void; isComplete(): boolean; }\n"
+      "export interface FloatAction extends SceneTemporal { getStart(): number; "
+      "setStart(value: number): void; getEnd(): number; setEnd(value: number): "
+      "void; getValue(): number; setValue(value: number): void; }\n"
+      "export declare const FloatAction: { new(): FloatAction; new(start: number, "
+      "end: number, duration?: number, interpolation?: SceneCurve | null): "
+      "FloatAction; };\n"
+      "export interface IntAction extends SceneTemporal { getStart(): number; "
+      "setStart(value: number): void; getEnd(): number; setEnd(value: number): "
+      "void; getValue(): number; setValue(value: number): void; }\n"
+      "export declare const IntAction: { new(): IntAction; new(start: number, "
+      "end: number, duration?: number, interpolation?: SceneCurve | null): "
+      "IntAction; };\n"
+      "export interface MoveToAction extends SceneTemporal { getX(): number; "
+      "setX(value: number): void; getY(): number; setY(value: number): void; "
+      "getAlignment(): number; setAlignment(value: number): void; getStartX(): "
+      "number; getStartY(): number; setStartPosition(x: number, y: number): void; "
+      "setPosition(x: number, y: number, align?: number): void; }\n"
+      "export declare const MoveToAction: { new(): MoveToAction; };\n"
+      "export interface SizeToAction extends SceneTemporal { getWidth(): number; "
+      "setWidth(value: number): void; getHeight(): number; setHeight(value: "
+      "number): void; setSize(width: number, height: number): void; }\n"
+      "export declare const SizeToAction: { new(): SizeToAction; };\n"
+      "export interface ScaleToAction extends SceneTemporal { getX(): number; "
+      "setX(value: number): void; getY(): number; setY(value: number): void; "
+      "setScale(x: number, y?: number): void; }\n"
+      "export declare const ScaleToAction: { new(): ScaleToAction; };\n"
+      "export interface RotateToAction extends SceneTemporal { getRotation(): "
+      "number; setRotation(value: number): void; isUseShortestDirection(): "
+      "boolean; setUseShortestDirection(value: boolean): void; }\n"
+      "export declare const RotateToAction: { new(): RotateToAction; "
+      "new(shortest: boolean): RotateToAction; };\n"
+      "export interface AlphaAction extends SceneTemporal { getAlpha(): number; "
+      "setAlpha(value: number): void;  getColor(): SceneColor | null; "
+      "setColor(color: SceneColor | null): void; }\n"
+      "export declare const AlphaAction: { new(): AlphaAction; };\n"
+      "export interface ColorAction extends SceneTemporal { getEndColor(): "
+      "SceneColor; setEndColor(color: SceneColor): void; getColor(): SceneColor | "
+      "null; setColor(color: SceneColor | null): void; }\n"
+      "export declare const ColorAction: { new(): ColorAction; };\n"
+      "export interface MoveByAction extends SceneTemporal { getAmountX(): "
+      "number; setAmountX(value: number): void; getAmountY(): number; "
+      "setAmountY(value: number): void; setAmount(x: number, y: number): void; }\n"
+      "export declare const MoveByAction: { new(): MoveByAction; };\n"
+      "export interface SizeByAction extends SceneTemporal { getAmountWidth(): "
+      "number; setAmountWidth(value: number): void; getAmountHeight(): number; "
+      "setAmountHeight(value: number): void; setAmount(width: number, height: "
+      "number): void; }\n"
+      "export declare const SizeByAction: { new(): SizeByAction; };\n"
+      "export interface ScaleByAction extends SceneTemporal { getAmountX(): "
+      "number; setAmountX(value: number): void; getAmountY(): number; "
+      "setAmountY(value: number): void; setAmount(x: number, y?: number): void; }\n"
+      "export declare const ScaleByAction: { new(): ScaleByAction; };\n"
+      "export interface RotateByAction extends SceneTemporal { getAmount(): "
+      "number; setAmount(value: number): void; }\n"
+      "export declare const RotateByAction: { new(): RotateByAction; };\n"
+      "export interface VisibleAction extends SceneAction { isVisible(): boolean; "
+      "setVisible(visible: boolean): void; }\n"
+      "export declare const VisibleAction: { new(): VisibleAction; };\n"
+      "export interface TouchableAction extends SceneAction { getTouchable(): "
+      "SceneEnum | null; setTouchable(value: SceneEnum | null): void; }\n"
+      "export declare const TouchableAction: { new(): TouchableAction; };\n"
+      "export interface RemoveActorAction extends SceneAction {  }\n"
+      "export declare const RemoveActorAction: { new(): RemoveActorAction; };\n");
   zxv_export("Event", zxv_bind(scene_event_new, zxv_boolean(0)));
   zxv_export("InputEvent", zxv_bind(scene_event_new, zxv_boolean(1)));
   zxv_export("Type", scene_input_types());
   zx_value modes = zxv_import("./contracts.c", "Touchable");
   zxv_export("Actor", u_bind(scene_actor_new, modes, 0, 0));
   zxv_export("Group", u_bind(scene_actor_new, modes, 1, 0));
+  zxv_export("FloatAction",
+             u_bind(scene_action_new, zxv_string("Float"), ACT_FLOAT, 0));
+  zxv_export("IntAction", u_bind(scene_action_new, zxv_string("Int"), ACT_INT, 0));
+  zxv_export("MoveToAction",
+             u_bind(scene_action_new, zxv_string("MoveTo"), ACT_MOVE, 0));
+  zxv_export("SizeToAction",
+             u_bind(scene_action_new, zxv_string("SizeTo"), ACT_SIZE, 0));
+  zxv_export("ScaleToAction",
+             u_bind(scene_action_new, zxv_string("ScaleTo"), ACT_SCALE, 0));
+  zxv_export("RotateToAction",
+             u_bind(scene_action_new, zxv_string("RotateTo"), ACT_ROTATE, 0));
+  zxv_export("AlphaAction",
+             u_bind(scene_action_new, zxv_string("Alpha"), ACT_ALPHA, 0));
+  zxv_export("ColorAction",
+             u_bind(scene_action_new, zxv_string("Color"), ACT_COLOR, 0));
+  zxv_export("MoveByAction",
+             u_bind(scene_action_new, zxv_string("MoveBy"), ACT_MOVE_BY, 0));
+  zxv_export("SizeByAction",
+             u_bind(scene_action_new, zxv_string("SizeBy"), ACT_SIZE_BY, 0));
+  zxv_export("ScaleByAction",
+             u_bind(scene_action_new, zxv_string("ScaleBy"), ACT_SCALE_BY, 0));
+  zxv_export("RotateByAction",
+             u_bind(scene_action_new, zxv_string("RotateBy"), ACT_ROTATE_BY, 0));
+  zxv_export("VisibleAction",
+             u_bind(scene_action_new, zxv_string("Visible"), ACT_VISIBLE, 0));
+  zxv_export("TouchableAction",
+             u_bind(scene_action_new, zxv_string("Touchable"), ACT_TOUCH, 0));
+  zxv_export("RemoveActorAction",
+             u_bind(scene_action_new, zxv_string("RemoveActor"), ACT_REMOVE, 0));
 }
