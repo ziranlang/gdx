@@ -60,6 +60,7 @@ static void scene_property(zx_value self, const char *key, const char *getter,
 #include "scene_container.h"
 #include "scene_flow.h"
 #include "scene_controls.h"
+#include "scene_table.h"
 #include "scene_panels.h"
 #include "scene_selection.h"
 
@@ -459,7 +460,48 @@ static void zx_module_init(void) {
       "maxHeight: Value; percentWidth(percent: number): Value; "
       "percentWidth(percent: number, actor: Actor): Value; percentHeight(percent: "
       "number): Value; percentHeight(percent: number, actor: Actor): Value; };\n"
-      "export interface Cell { minWidth(value: number | Value): Cell; "
+      "export interface TableCells { readonly size: number; get(index: number): Cell; "
+      "peek(): Cell; }\n"
+      "export interface TableSkin { getDrawable(name: string): SceneDrawable; }\n"
+      "export interface Table extends WidgetGroup { add(actor?: Actor | null): Cell; "
+      "add(actors:Actor[]):Table; add(first:Actor, "
+      "second:Actor,...actors:Actor[]):Table; stack(...actors:Actor[]):Cell; "
+      "stack(actors:Actor[]):Cell; "
+      "getCell(actor:Actor): Cell|null; getCells():TableCells; row():Cell; "
+      "defaults():Cell; columnDefaults(column:number):Cell; reset():void; "
+      "getRows():number; getColumns():number; getRow(y:number):number; "
+      "getColumnWidth(column:number):number; getColumnMinWidth(column:number):number; "
+      "getColumnPrefWidth(column:number):number; getRowHeight(row:number):number; "
+      "getRowMinHeight(row:number):number; getRowPrefHeight(row:number):number; "
+      "getSkin():TableSkin|null; setSkin(skin:TableSkin|null):void; "
+      "getBackground():SceneDrawable|null; setBackground(drawable: "
+      "SceneDrawable|string|null):void; background(drawable: "
+      "SceneDrawable|string|null):Table; "
+      "pad(value: number|Value):Table; "
+      "pad(top:number|Value,left:number|Value,bottom:number|Value,right:number|Value):"
+      "Table; "
+      "padTop(value:number|Value):Table; padLeft(value:number|Value):Table; "
+      "padBottom(value:number|Value):Table; padRight(value:number|Value):Table; "
+      "getPadTopValue():Value; getPadLeftValue():Value; getPadBottomValue():Value; "
+      "getPadRightValue():Value; getPadTop():number; getPadLeft():number; "
+      "getPadBottom():number; getPadRight():number; getPadX():number; "
+      "getPadY():number; "
+      "align(value:number):Table; getAlign():number; center():Table; left():Table; "
+      "top():Table; right():Table; bottom():Table; setRound(value:boolean):void; "
+      "setClip(enabled:boolean):void; clip(enabled?:boolean):Table; getClip():boolean; "
+      "debug(mode?:SceneEnum):Table; debugTable():Table; debugCell():Table; "
+      "debugActor():Table; debugAll():Table; getTableDebug():SceneEnum; }\n"
+      "export declare const Table: { new(skin?:TableSkin|null):Table; "
+      "backgroundTop:Value; backgroundLeft:Value; backgroundBottom:Value; "
+      "backgroundRight:Value; debugTableColor:SceneColor; debugCellColor:SceneColor; "
+      "debugActorColor:SceneColor; };\n"
+      "export interface Cell { getTable():Table|null; setTable(table:Table|null):void; "
+      "getActor():Actor|null; setActor(actor:Actor|null):Cell; clearActor():Cell; "
+      "hasActor():boolean; row():void; getRow():number; getColumn():number; "
+      "isEndRow():boolean; "
+      "getComputedPadTop():number; getComputedPadLeft():number; "
+      "getComputedPadBottom():number; getComputedPadRight():number; toString():string; "
+      "minWidth(value: number | Value): Cell; "
       "getMinWidth(): number; getMinWidthValue(): Value; minHeight(value: number "
       "| Value): Cell; getMinHeight(): number; getMinHeightValue(): Value; "
       "prefWidth(value: number | Value): Cell; getPrefWidth(): number; "
@@ -663,7 +705,9 @@ static void zx_module_init(void) {
   u_set(fixed, "valueOf", zxv_bind(layout_fixed_new, cache));
   zxv_export("Value", values);
   zxv_export("Fixed", fixed);
-  zxv_export("Cell", layout_cell_constructor(cache, values));
+  zx_value cells = layout_cell_constructor(cache, values);
+  zxv_export("Cell", cells);
+  zxv_export("Table", table_constructor(modes, cache, cells));
   zxv_export("Widget", u_bind(widget_new, modes, 0, 0));
   zxv_export("WidgetGroup", u_bind(widget_new, modes, 1, 0));
   zxv_export("Container", zxv_bind(container_new, zxv_list(modes, values, cache)));

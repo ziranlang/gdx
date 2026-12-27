@@ -178,6 +178,7 @@ com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType contracts.c
 com.badlogic.gdx.maps.tiled.TiledMapTile.BlendMode contracts.c
 com.badlogic.gdx.math.Plane.PlaneSide contracts.c
 com.badlogic.gdx.scenes.scene2d.Touchable contracts.c
+com.badlogic.gdx.scenes.scene2d.ui.Table scene.c
 com.badlogic.gdx.scenes.scene2d.ui.Table.Debug contracts.c
 com.badlogic.gdx.utils.JsonSkimmer.JsonToken.TokenType contracts.c
 com.badlogic.gdx.utils.JsonValue.ValueType contracts.c

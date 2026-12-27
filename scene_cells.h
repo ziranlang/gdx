@@ -43,6 +43,9 @@ static zx_value layout_constrain(zx_value binding, zx_value args) {
   for (int i = 0; i < span; i++) {
     zxv_set(constraints, zxv_number(offset + i * stride), u_at(values, i % n));
   }
+  if (zxv_truth(u_get(self, "_tablePadding"))) {
+    u_set(self, "sizeInvalid", zxv_boolean(1));
+  }
   return self;
 }
 
@@ -126,16 +129,53 @@ static zx_value layout_flags(zx_value binding, zx_value args) {
   return self;
 }
 
+static const char *cell_flags[] = {"_fillX",    "_fillY",    "_expandX", "_expandY",
+                                   "_uniformX", "_uniformY", "_colspan", "_align"};
+static const char *cell_edges[] = {"computedTop", "computedLeft", "computedBottom",
+                                   "computedRight"};
+
+static zx_value layout_actor(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), table = u_get(self, "table"),
+           old = u_get(self, "actor");
+  int op = u_int(binding, 1);
+  if (op == 1) {
+    return zxv_boolean(!u_is_null(old));
+  }
+  if (op == 2) {
+    if (u_is_null(table)) {
+      contract_error("NullPointerException");
+    }
+    zxv_method0(table, "row");
+    return zxv_undefined();
+  }
+  if (op == 3) {
+    return u_is_null(old) ? zxv_string("com.badlogic.gdx.scenes.scene2d.ui.Cell")
+                          : zxv_method0(old, "toString");
+  }
+  zx_value actor = scene_actor_ref(u_at(args, 0));
+  if (!zxv_equal(old, actor)) {
+    if (!u_is_null(old) && zxv_equal(u_get(old, "parent"), table)) {
+      zxv_method0(old, "remove");
+    }
+    u_set(self, "actor", actor);
+    if (!u_is_null(actor)) {
+      if (u_is_null(table)) {
+        contract_error("NullPointerException");
+      }
+      zxv_method1(table, "addActor", actor);
+    }
+  }
+  return self;
+}
+
 static zx_value layout_reset(zx_value self, zx_value args) {
   zx_value defaults = u_get(self, "defaults");
   u_set(self, "actor", zxv_null());
   u_set(self, "table", zxv_null());
   u_set(self, "endRow", zxv_boolean(0));
   u_set(self, "constraints", zxv_method0(u_get(defaults, "constraints"), "slice"));
-  const char *keys[] = {"_fillX",    "_fillY",    "_expandX", "_expandY",
-                        "_uniformX", "_uniformY", "_colspan", "_align"};
   for (int i = 0; i < 8; i++) {
-    u_set(self, keys[i], u_get(defaults, keys[i]));
+    u_set(self, cell_flags[i], u_get(defaults, cell_flags[i]));
   }
   return zxv_undefined();
 }
@@ -194,15 +234,13 @@ static void layout_methods(zx_value self, int container) {
               u_bind(layout_flags, self, i, 2));
     }
   }
-  const char *keys[] = {"_fillX",    "_fillY",    "_expandX", "_expandY",
-                        "_uniformX", "_uniformY", "_colspan", "_align"};
   const char *reads[] = {"getFillX",    "getFillY",    "getExpandX", "getExpandY",
                          "getUniformX", "getUniformY", "getColspan", "getAlign"};
   for (int i = 0; i < 8; i++) {
     if (container && i > 1 && i != 7) {
       continue;
     }
-    scene_read(self, keys[i], reads[i]);
+    scene_read(self, cell_flags[i], reads[i]);
   }
 }
 
@@ -213,10 +251,26 @@ static zx_value layout_cell_new(zx_value state, zx_value args) {
   layout_reset(self, args);
   u_set(self, "reset", zxv_bind(layout_reset, self));
   layout_methods(self, 0);
+  scene_property(self, "table", "getTable", "setTable", 7);
+  scene_read(self, "actor", "getActor");
+  scene_read(self, "endRow", "isEndRow");
+  u_number(self, "_row", 0);
+  u_number(self, "column", 0);
+  scene_read(self, "_row", "getRow");
+  scene_read(self, "column", "getColumn");
+  u_set(self, "setActor", u_bind(layout_actor, self, 0, 0));
+  u_set(self, "clearActor", u_get(self, "setActor"));
+  u_set(self, "hasActor", u_bind(layout_actor, self, 1, 0));
+  u_set(self, "row", u_bind(layout_actor, self, 2, 0));
+  u_set(self, "toString", u_bind(layout_actor, self, 3, 0));
+  const char *padding[] = {"getComputedPadTop", "getComputedPadLeft",
+                           "getComputedPadBottom", "getComputedPadRight"};
   const char *bounds[] = {"actorX", "actorY", "actorWidth", "actorHeight"};
   const char *setters[] = {"setActorX", "setActorY", "setActorWidth", "setActorHeight"};
   const char *measure[] = {"getActorX", "getActorY", "getActorWidth", "getActorHeight"};
   for (int i = 0; i < 4; i++) {
+    u_number(self, cell_edges[i], 0);
+    scene_read(self, cell_edges[i], padding[i]);
     u_number(self, bounds[i], 0);
     scene_property(self, bounds[i], measure[i], setters[i], 0);
   }

@@ -469,7 +469,13 @@ stay with their caller and can be restarted after removal.
 A numeric constraint uses `Fixed.valueOf`, which shares integral values from
 −10 through 100. A percentage bound to an actor reads its current size each
 time the constraint is evaluated. `Cell.defaults()` supplies the initial
-constraints for new and reset cells. The entry does not lay out a `Table`.
+constraints for new and reset cells.
+
+`Table` lays out actors, empty cells and stacks. Table, column and row defaults
+combine in that order. Spacing collapses at shared edges. Uniform sizing,
+column spans, expansion and alignment determine the final actor bounds.
+Background drawables supply padding unless the table sets its own padding. Clipping affects hit testing. Skin-based labels and drawing are outside
+this layout implementation.
 
 `Stack` measures its children and lays them out at the full stack size.
 `ProgressBar` applies range limits and step rounding, fires cancellable changes,
