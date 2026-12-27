@@ -1,5 +1,6 @@
 #include <string.h>
 #include "value.h"
+#include "type_registry.h"
 
 /* Headless libGDX model/style records. Public values and copy ownership are
  * represented by core portable objects/arrays; rendering stays in host providers. */
@@ -16,6 +17,9 @@ typedef struct {
   int count;
   const char *const *positional;
   int arguments;
+  const char *class_name;
+  int parent;
+  int modifiers;
 } GdxRecordType;
 
 static zx_value record_value(int kind, zx_value args);
@@ -380,37 +384,87 @@ static const GdxRecordField fields_WindowStyle[] = {
 static const char *const positional_WindowStyle[] = {"titleFont", "titleFontColor",
                                                      "background"};
 static const GdxRecordType record_types[] = {
-    {"Glyph", fields_Glyph, 15, NULL, 0},
-    {"ModelAnimation", fields_ModelAnimation, 2, NULL, 0},
-    {"ModelData", fields_ModelData, 6, NULL, 0},
-    {"ModelMaterial", fields_ModelMaterial, 10, NULL, 0},
-    {"ModelMesh", fields_ModelMesh, 4, NULL, 0},
-    {"ModelMeshPart", fields_ModelMeshPart, 3, NULL, 0},
-    {"ModelNode", fields_ModelNode, 7, NULL, 0},
-    {"ModelNodeAnimation", fields_ModelNodeAnimation, 4, NULL, 0},
-    {"ModelNodeKeyframe", fields_ModelNodeKeyframe, 2, NULL, 0},
-    {"ModelNodePart", fields_ModelNodePart, 4, NULL, 0},
-    {"ModelTexture", fields_ModelTexture, 5, NULL, 0},
-    {"ServerSocketHints", fields_ServerSocketHints, 7, NULL, 0},
-    {"SocketHints", fields_SocketHints, 12, NULL, 0},
-    {"ButtonStyle", fields_ButtonStyle, 15, positional_ButtonStyle, 3},
-    {"CheckBoxStyle", fields_CheckBoxStyle, 31, positional_CheckBoxStyle, 4},
-    {"ImageButtonStyle", fields_ImageButtonStyle, 22, positional_ImageButtonStyle, 6},
+    {"Glyph", fields_Glyph, 15, NULL, 0,
+     "com.badlogic.gdx.graphics.g2d.BitmapFont.Glyph", -1,
+     GDX_DEFAULT_CTOR | GDX_MEMBER | GDX_STATIC},
+    {"ModelAnimation", fields_ModelAnimation, 2, NULL, 0,
+     "com.badlogic.gdx.graphics.g3d.model.data.ModelAnimation", -1, GDX_DEFAULT_CTOR},
+    {"ModelData", fields_ModelData, 6, NULL, 0,
+     "com.badlogic.gdx.graphics.g3d.model.data.ModelData", -1, GDX_DEFAULT_CTOR},
+    {"ModelMaterial", fields_ModelMaterial, 10, NULL, 0,
+     "com.badlogic.gdx.graphics.g3d.model.data.ModelMaterial", -1, GDX_DEFAULT_CTOR},
+    {"ModelMesh", fields_ModelMesh, 4, NULL, 0,
+     "com.badlogic.gdx.graphics.g3d.model.data.ModelMesh", -1, GDX_DEFAULT_CTOR},
+    {"ModelMeshPart", fields_ModelMeshPart, 3, NULL, 0,
+     "com.badlogic.gdx.graphics.g3d.model.data.ModelMeshPart", -1, GDX_DEFAULT_CTOR},
+    {"ModelNode", fields_ModelNode, 7, NULL, 0,
+     "com.badlogic.gdx.graphics.g3d.model.data.ModelNode", -1, GDX_DEFAULT_CTOR},
+    {"ModelNodeAnimation", fields_ModelNodeAnimation, 4, NULL, 0,
+     "com.badlogic.gdx.graphics.g3d.model.data.ModelNodeAnimation", -1,
+     GDX_DEFAULT_CTOR},
+    {"ModelNodeKeyframe", fields_ModelNodeKeyframe, 2, NULL, 0,
+     "com.badlogic.gdx.graphics.g3d.model.data.ModelNodeKeyframe", -1,
+     GDX_DEFAULT_CTOR},
+    {"ModelNodePart", fields_ModelNodePart, 4, NULL, 0,
+     "com.badlogic.gdx.graphics.g3d.model.data.ModelNodePart", -1, GDX_DEFAULT_CTOR},
+    {"ModelTexture", fields_ModelTexture, 5, NULL, 0,
+     "com.badlogic.gdx.graphics.g3d.model.data.ModelTexture", -1, GDX_DEFAULT_CTOR},
+    {"ServerSocketHints", fields_ServerSocketHints, 7, NULL, 0,
+     "com.badlogic.gdx.net.ServerSocketHints", -1, GDX_DEFAULT_CTOR},
+    {"SocketHints", fields_SocketHints, 12, NULL, 0, "com.badlogic.gdx.net.SocketHints",
+     -1, GDX_DEFAULT_CTOR},
+    {"ButtonStyle", fields_ButtonStyle, 15, positional_ButtonStyle, 3,
+     "com.badlogic.gdx.scenes.scene2d.ui.Button.ButtonStyle", -1,
+     GDX_DEFAULT_CTOR | GDX_MEMBER | GDX_STATIC},
+    {"CheckBoxStyle", fields_CheckBoxStyle, 31, positional_CheckBoxStyle, 4,
+     "com.badlogic.gdx.scenes.scene2d.ui.CheckBox.CheckBoxStyle", 24,
+     GDX_DEFAULT_CTOR | GDX_MEMBER | GDX_STATIC},
+    {"ImageButtonStyle", fields_ImageButtonStyle, 22, positional_ImageButtonStyle, 6,
+     "com.badlogic.gdx.scenes.scene2d.ui.ImageButton.ImageButtonStyle", 13,
+     GDX_DEFAULT_CTOR | GDX_MEMBER | GDX_STATIC},
     {"ImageTextButtonStyle", fields_ImageTextButtonStyle, 32,
-     positional_ImageTextButtonStyle, 4},
-    {"LabelStyle", fields_LabelStyle, 3, positional_LabelStyle, 2},
-    {"ListStyle", fields_ListStyle, 7, positional_ListStyle, 4},
-    {"ProgressBarStyle", fields_ProgressBarStyle, 8, positional_ProgressBarStyle, 2},
-    {"ScrollPaneStyle", fields_ScrollPaneStyle, 6, positional_ScrollPaneStyle, 5},
-    {"SelectBoxStyle", fields_SelectBoxStyle, 10, positional_SelectBoxStyle, 5},
-    {"SliderStyle", fields_SliderStyle, 16, positional_SliderStyle, 2},
-    {"SplitPaneStyle", fields_SplitPaneStyle, 1, positional_SplitPaneStyle, 1},
-    {"TextButtonStyle", fields_TextButtonStyle, 25, positional_TextButtonStyle, 4},
-    {"TextFieldStyle", fields_TextFieldStyle, 11, positional_TextFieldStyle, 5},
-    {"TextTooltipStyle", fields_TextTooltipStyle, 3, positional_TextTooltipStyle, 2},
-    {"TouchpadStyle", fields_TouchpadStyle, 2, positional_TouchpadStyle, 2},
-    {"TreeStyle", fields_TreeStyle, 7, positional_TreeStyle, 3},
-    {"WindowStyle", fields_WindowStyle, 4, positional_WindowStyle, 3},
+     positional_ImageTextButtonStyle, 4,
+     "com.badlogic.gdx.scenes.scene2d.ui.ImageTextButton.ImageTextButtonStyle", 24,
+     GDX_DEFAULT_CTOR | GDX_MEMBER | GDX_STATIC},
+    {"LabelStyle", fields_LabelStyle, 3, positional_LabelStyle, 2,
+     "com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle", -1,
+     GDX_DEFAULT_CTOR | GDX_MEMBER | GDX_STATIC},
+    {"ListStyle", fields_ListStyle, 7, positional_ListStyle, 4,
+     "com.badlogic.gdx.scenes.scene2d.ui.List.ListStyle", -1,
+     GDX_DEFAULT_CTOR | GDX_MEMBER | GDX_STATIC},
+    {"ProgressBarStyle", fields_ProgressBarStyle, 8, positional_ProgressBarStyle, 2,
+     "com.badlogic.gdx.scenes.scene2d.ui.ProgressBar.ProgressBarStyle", -1,
+     GDX_DEFAULT_CTOR | GDX_MEMBER | GDX_STATIC},
+    {"ScrollPaneStyle", fields_ScrollPaneStyle, 6, positional_ScrollPaneStyle, 5,
+     "com.badlogic.gdx.scenes.scene2d.ui.ScrollPane.ScrollPaneStyle", -1,
+     GDX_DEFAULT_CTOR | GDX_MEMBER | GDX_STATIC},
+    {"SelectBoxStyle", fields_SelectBoxStyle, 10, positional_SelectBoxStyle, 5,
+     "com.badlogic.gdx.scenes.scene2d.ui.SelectBox.SelectBoxStyle", -1,
+     GDX_DEFAULT_CTOR | GDX_MEMBER | GDX_STATIC},
+    {"SliderStyle", fields_SliderStyle, 16, positional_SliderStyle, 2,
+     "com.badlogic.gdx.scenes.scene2d.ui.Slider.SliderStyle", 19,
+     GDX_DEFAULT_CTOR | GDX_MEMBER | GDX_STATIC},
+    {"SplitPaneStyle", fields_SplitPaneStyle, 1, positional_SplitPaneStyle, 1,
+     "com.badlogic.gdx.scenes.scene2d.ui.SplitPane.SplitPaneStyle", -1,
+     GDX_DEFAULT_CTOR | GDX_MEMBER | GDX_STATIC},
+    {"TextButtonStyle", fields_TextButtonStyle, 25, positional_TextButtonStyle, 4,
+     "com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle", 13,
+     GDX_DEFAULT_CTOR | GDX_MEMBER | GDX_STATIC},
+    {"TextFieldStyle", fields_TextFieldStyle, 11, positional_TextFieldStyle, 5,
+     "com.badlogic.gdx.scenes.scene2d.ui.TextField.TextFieldStyle", -1,
+     GDX_DEFAULT_CTOR | GDX_MEMBER | GDX_STATIC},
+    {"TextTooltipStyle", fields_TextTooltipStyle, 3, positional_TextTooltipStyle, 2,
+     "com.badlogic.gdx.scenes.scene2d.ui.TextTooltip.TextTooltipStyle", -1,
+     GDX_DEFAULT_CTOR | GDX_MEMBER | GDX_STATIC},
+    {"TouchpadStyle", fields_TouchpadStyle, 2, positional_TouchpadStyle, 2,
+     "com.badlogic.gdx.scenes.scene2d.ui.Touchpad.TouchpadStyle", -1,
+     GDX_DEFAULT_CTOR | GDX_MEMBER | GDX_STATIC},
+    {"TreeStyle", fields_TreeStyle, 7, positional_TreeStyle, 3,
+     "com.badlogic.gdx.scenes.scene2d.ui.Tree.TreeStyle", -1,
+     GDX_DEFAULT_CTOR | GDX_MEMBER | GDX_STATIC},
+    {"WindowStyle", fields_WindowStyle, 4, positional_WindowStyle, 3,
+     "com.badlogic.gdx.scenes.scene2d.ui.Window.WindowStyle", -1,
+     GDX_DEFAULT_CTOR | GDX_MEMBER | GDX_STATIC},
 };
 
 enum { GLYPH_PAGE_SIZE = 512, GLYPH_PAGES = 65536 / GLYPH_PAGE_SIZE };
@@ -495,6 +549,9 @@ static zx_value record_value(int kind, zx_value args) {
   const GdxRecordType *type = &record_types[kind];
   zx_value self = zxv_object(), storage = zxv_object();
   u_number(self, "__gdxRecord", kind);
+  for (int id = kind; id >= 0; id = record_types[id].parent) {
+    gdx_identify(self, record_types[id].class_name);
+  }
   if (strcmp(type->name, "Glyph") == 0) {
     u_set(self, "getKerning", u_bind(glyph_kerning, self, 0, 0));
     u_set(self, "setKerning", u_bind(glyph_kerning, self, 1, 0));
@@ -578,6 +635,13 @@ static zx_value record_value(int kind, zx_value args) {
 
 static zx_value record_constructor(zx_value binding, zx_value args) {
   return record_value((int)zxv_as_number(binding), args);
+}
+
+static zx_value record_class(int kind) {
+  const GdxRecordType *type = &record_types[kind];
+  const char *parent = type->parent < 0 ? NULL : record_types[type->parent].class_name;
+  return gdx_register(zxv_bind(record_constructor, zxv_number(kind)), type->class_name,
+                      type->modifiers, parent);
 }
 
 static const char *drawable_fields[] = {"leftWidth",    "rightWidth", "topHeight",
@@ -1655,27 +1719,27 @@ static void zx_module_init(void) {
   zxv_export("Config", zxv_bind(asset_constructor, zxv_number(ASSET_CONFIG)));
   zxv_export("VertexAttribute", vertex_class());
 
-  zx_value ctor_Glyph = zxv_bind(record_constructor, zxv_number(0));
+  zx_value ctor_Glyph = record_class(0);
   zxv_export("Glyph", ctor_Glyph);
-  zx_value ctor_ModelAnimation = zxv_bind(record_constructor, zxv_number(1));
+  zx_value ctor_ModelAnimation = record_class(1);
   zxv_export("ModelAnimation", ctor_ModelAnimation);
-  zx_value ctor_ModelData = zxv_bind(record_constructor, zxv_number(2));
+  zx_value ctor_ModelData = record_class(2);
   zxv_export("ModelData", ctor_ModelData);
-  zx_value ctor_ModelMaterial = zxv_bind(record_constructor, zxv_number(3));
+  zx_value ctor_ModelMaterial = record_class(3);
   zxv_export("ModelMaterial", ctor_ModelMaterial);
-  zx_value ctor_ModelMesh = zxv_bind(record_constructor, zxv_number(4));
+  zx_value ctor_ModelMesh = record_class(4);
   zxv_export("ModelMesh", ctor_ModelMesh);
-  zx_value ctor_ModelMeshPart = zxv_bind(record_constructor, zxv_number(5));
+  zx_value ctor_ModelMeshPart = record_class(5);
   zxv_export("ModelMeshPart", ctor_ModelMeshPart);
-  zx_value ctor_ModelNode = zxv_bind(record_constructor, zxv_number(6));
+  zx_value ctor_ModelNode = record_class(6);
   zxv_export("ModelNode", ctor_ModelNode);
-  zx_value ctor_ModelNodeAnimation = zxv_bind(record_constructor, zxv_number(7));
+  zx_value ctor_ModelNodeAnimation = record_class(7);
   zxv_export("ModelNodeAnimation", ctor_ModelNodeAnimation);
-  zx_value ctor_ModelNodeKeyframe = zxv_bind(record_constructor, zxv_number(8));
+  zx_value ctor_ModelNodeKeyframe = record_class(8);
   zxv_export("ModelNodeKeyframe", ctor_ModelNodeKeyframe);
-  zx_value ctor_ModelNodePart = zxv_bind(record_constructor, zxv_number(9));
+  zx_value ctor_ModelNodePart = record_class(9);
   zxv_export("ModelNodePart", ctor_ModelNodePart);
-  zx_value ctor_ModelTexture = zxv_bind(record_constructor, zxv_number(10));
+  zx_value ctor_ModelTexture = record_class(10);
   zx_value texture = constants_ModelTexture();
   u_set(ctor_ModelTexture, "USAGE_UNKNOWN", u_get(texture, "USAGE_UNKNOWN"));
   u_set(ctor_ModelTexture, "USAGE_NONE", u_get(texture, "USAGE_NONE"));
@@ -1689,43 +1753,43 @@ static void zx_module_init(void) {
   u_set(ctor_ModelTexture, "USAGE_TRANSPARENCY", u_get(texture, "USAGE_TRANSPARENCY"));
   u_set(ctor_ModelTexture, "USAGE_REFLECTION", u_get(texture, "USAGE_REFLECTION"));
   zxv_export("ModelTexture", ctor_ModelTexture);
-  zx_value ctor_ServerSocketHints = zxv_bind(record_constructor, zxv_number(11));
+  zx_value ctor_ServerSocketHints = record_class(11);
   zxv_export("ServerSocketHints", ctor_ServerSocketHints);
-  zx_value ctor_SocketHints = zxv_bind(record_constructor, zxv_number(12));
+  zx_value ctor_SocketHints = record_class(12);
   zxv_export("SocketHints", ctor_SocketHints);
-  zx_value ctor_ButtonStyle = zxv_bind(record_constructor, zxv_number(13));
+  zx_value ctor_ButtonStyle = record_class(13);
   zxv_export("ButtonStyle", ctor_ButtonStyle);
-  zx_value ctor_CheckBoxStyle = zxv_bind(record_constructor, zxv_number(14));
+  zx_value ctor_CheckBoxStyle = record_class(14);
   zxv_export("CheckBoxStyle", ctor_CheckBoxStyle);
-  zx_value ctor_ImageButtonStyle = zxv_bind(record_constructor, zxv_number(15));
+  zx_value ctor_ImageButtonStyle = record_class(15);
   zxv_export("ImageButtonStyle", ctor_ImageButtonStyle);
-  zx_value ctor_ImageTextButtonStyle = zxv_bind(record_constructor, zxv_number(16));
+  zx_value ctor_ImageTextButtonStyle = record_class(16);
   zxv_export("ImageTextButtonStyle", ctor_ImageTextButtonStyle);
-  zx_value ctor_LabelStyle = zxv_bind(record_constructor, zxv_number(17));
+  zx_value ctor_LabelStyle = record_class(17);
   zxv_export("LabelStyle", ctor_LabelStyle);
-  zx_value ctor_ListStyle = zxv_bind(record_constructor, zxv_number(18));
+  zx_value ctor_ListStyle = record_class(18);
   zxv_export("ListStyle", ctor_ListStyle);
-  zx_value ctor_ProgressBarStyle = zxv_bind(record_constructor, zxv_number(19));
+  zx_value ctor_ProgressBarStyle = record_class(19);
   zxv_export("ProgressBarStyle", ctor_ProgressBarStyle);
-  zx_value ctor_ScrollPaneStyle = zxv_bind(record_constructor, zxv_number(20));
+  zx_value ctor_ScrollPaneStyle = record_class(20);
   zxv_export("ScrollPaneStyle", ctor_ScrollPaneStyle);
-  zx_value ctor_SelectBoxStyle = zxv_bind(record_constructor, zxv_number(21));
+  zx_value ctor_SelectBoxStyle = record_class(21);
   zxv_export("SelectBoxStyle", ctor_SelectBoxStyle);
-  zx_value ctor_SliderStyle = zxv_bind(record_constructor, zxv_number(22));
+  zx_value ctor_SliderStyle = record_class(22);
   zxv_export("SliderStyle", ctor_SliderStyle);
-  zx_value ctor_SplitPaneStyle = zxv_bind(record_constructor, zxv_number(23));
+  zx_value ctor_SplitPaneStyle = record_class(23);
   zxv_export("SplitPaneStyle", ctor_SplitPaneStyle);
-  zx_value ctor_TextButtonStyle = zxv_bind(record_constructor, zxv_number(24));
+  zx_value ctor_TextButtonStyle = record_class(24);
   zxv_export("TextButtonStyle", ctor_TextButtonStyle);
-  zx_value ctor_TextFieldStyle = zxv_bind(record_constructor, zxv_number(25));
+  zx_value ctor_TextFieldStyle = record_class(25);
   zxv_export("TextFieldStyle", ctor_TextFieldStyle);
-  zx_value ctor_TextTooltipStyle = zxv_bind(record_constructor, zxv_number(26));
+  zx_value ctor_TextTooltipStyle = record_class(26);
   zxv_export("TextTooltipStyle", ctor_TextTooltipStyle);
-  zx_value ctor_TouchpadStyle = zxv_bind(record_constructor, zxv_number(27));
+  zx_value ctor_TouchpadStyle = record_class(27);
   zxv_export("TouchpadStyle", ctor_TouchpadStyle);
-  zx_value ctor_TreeStyle = zxv_bind(record_constructor, zxv_number(28));
+  zx_value ctor_TreeStyle = record_class(28);
   zxv_export("TreeStyle", ctor_TreeStyle);
-  zx_value ctor_WindowStyle = zxv_bind(record_constructor, zxv_number(29));
+  zx_value ctor_WindowStyle = record_class(29);
   zxv_export("WindowStyle", ctor_WindowStyle);
   zxv_export("BaseDrawable", zxv_bind(drawable_constructor, zxv_undefined()));
 }

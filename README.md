@@ -309,7 +309,8 @@ integer-valued doubles have no separate Java boxing information. Numeric GL
 constants continue to be provided separately by `gl.c`.
 
 `ClassReflection` supports the enum classes exported by `contracts.c` and
-its typed map objects and layers. It accepts Java class literals or their ZX
+its typed map objects and layers, plus model records, font glyphs, socket hints
+and Scene2D styles in `records.c`. It accepts Java class literals or their ZX
 exports for identity, assignability, simple names, member and static checks,
 enum constant copies and public no-argument construction. An unregistered
 class or unavailable no-argument constructor raises a reflection error.
