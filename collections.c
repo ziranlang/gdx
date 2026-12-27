@@ -1,11 +1,21 @@
 #include "value.h"
 #include "array_random.h"
 #include "array_strings.h"
+#include "long_value.h"
 
 /* libGDX semantics over the shared portable Map/Set storage. No adapter hash
  * table or host backend. Capacity APIs and unspecified hash iteration order
  * are deliberately absent from the declarations. */
-enum { M_OBJECT, M_OBJECT_INT, M_OBJECT_FLOAT, M_INT_OBJECT, M_INT_INT, M_INT_FLOAT };
+enum {
+  M_OBJECT,
+  M_OBJECT_INT,
+  M_OBJECT_FLOAT,
+  M_OBJECT_LONG,
+  M_INT_OBJECT,
+  M_INT_INT,
+  M_INT_FLOAT,
+  M_LONG_OBJECT
+};
 
 enum {
   M_PUT,
@@ -57,8 +67,18 @@ static zx_value map_pairs(zx_value map) {
   return out;
 }
 
+static zx_value map_long(zx_value value) {
+  if (!zxv_is_number(value)) {
+    map_error("IllegalArgumentException");
+  }
+  return zxv_number((double)gdx_long(zxv_as_number(value)));
+}
+
 static zx_value map_key(zx_value self, zx_value key) {
   int kind = u_num(self, "__gdxMapKind");
+  if (kind == M_LONG_OBJECT) {
+    return map_long(key);
+  }
   if (kind >= M_INT_OBJECT) {
     return zxv_number(gdx_i32(u_value_number(key)));
   }
@@ -78,6 +98,9 @@ static zx_value map_key(zx_value self, zx_value key) {
 }
 
 static zx_value map_value(int kind, zx_value value) {
+  if (kind == M_OBJECT_LONG) {
+    return map_long(value);
+  }
   if (kind == M_OBJECT_INT || kind == M_INT_INT) {
     return zxv_number(gdx_i32(u_value_number(value)));
   }
@@ -126,8 +149,7 @@ static zx_value map_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), first = u_at(args, 0),
            storage = u_get(self, "__storage");
   int op = u_int(binding, 1), kind = u_num(self, "__gdxMapKind");
-  int primitive = kind == M_OBJECT_INT || kind == M_OBJECT_FLOAT || kind == M_INT_INT ||
-                  kind == M_INT_FLOAT;
+  int primitive = kind != M_OBJECT && kind != M_INT_OBJECT && kind != M_LONG_OBJECT;
   if (op == M_EMPTY || op == M_NOT_EMPTY) {
     return zxv_boolean((u_num(self, "size") == 0) == (op == M_EMPTY));
   }
@@ -204,6 +226,12 @@ static zx_value map_method(zx_value binding, zx_value args) {
                ? (kind >= M_INT_OBJECT ? u_at(args, primitive ? (epsilon ? 2 : 1) : 2)
                                        : zxv_null())
                : zxv_boolean(0);
+  }
+  if (kind == M_OBJECT_LONG && op != M_CONTAINS_KEY) {
+    map_long(u_at(args, 1));
+    if (!u_is_undefined(u_at(args, 2))) {
+      map_long(u_at(args, 2));
+    }
   }
   zx_value key = map_key(self, first);
   int present = zxv_truth(zxv_method1(storage, "has", key));
@@ -282,16 +310,19 @@ static zx_value map_iterator_method(zx_value binding, zx_value args) {
     if (u_is_undefined(target)) {
       int kind = u_num(map, "__gdxMapKind");
       const char *name =
-          mode == 1 && kind >= M_INT_OBJECT                              ? "IntArray"
+          (mode == 1 && kind == M_LONG_OBJECT) || (mode == 2 && kind == M_OBJECT_LONG)
+              ? "LongArray"
+          : mode == 1 && kind >= M_INT_OBJECT                            ? "IntArray"
           : mode == 2 && (kind == M_OBJECT_INT || kind == M_INT_INT)     ? "IntArray"
           : mode == 2 && (kind == M_OBJECT_FLOAT || kind == M_INT_FLOAT) ? "FloatArray"
                                                                          : "Array";
       /* Literal imports keep the provider boundary visible to the linker. */
-      zx_value ctor = u_is(zxv_string(name), "IntArray")
-                          ? zxv_import("./arrays.c", "IntArray")
-                      : u_is(zxv_string(name), "FloatArray")
-                          ? zxv_import("./arrays.c", "FloatArray")
-                          : zxv_undefined();
+      zx_value ctor =
+          u_is(zxv_string(name), "IntArray")    ? zxv_import("./arrays.c", "IntArray")
+          : u_is(zxv_string(name), "LongArray") ? zxv_import("./arrays.c", "LongArray")
+          : u_is(zxv_string(name), "FloatArray")
+              ? zxv_import("./arrays.c", "FloatArray")
+              : zxv_undefined();
       target = u_is_undefined(ctor) ? object_array_new(zxv_array()) : zxv_call0(ctor);
     }
     while (u_num(self, "__index") < zxv_length(pairs)) {
@@ -367,10 +398,12 @@ static zx_value new_map_value(int kind, zx_value source) {
                          "equals",      "equalsIdentity", "hashCode", "entries",
                          "keys",        "values",         "iterator"};
   for (int i = 0; i < 19; i++) {
-    if (i == M_INCREMENT && (kind == M_OBJECT || kind == M_INT_OBJECT)) {
+    if (i == M_INCREMENT &&
+        (kind == M_OBJECT || kind == M_INT_OBJECT || kind == M_LONG_OBJECT)) {
       continue;
     }
-    if (i == M_IDENTICAL && kind != M_OBJECT && kind != M_INT_OBJECT) {
+    if (i == M_IDENTICAL && kind != M_OBJECT && kind != M_INT_OBJECT &&
+        kind != M_LONG_OBJECT) {
       continue;
     }
     u_set(self, names[i], u_bind(map_method, self, i, 0));
@@ -395,7 +428,8 @@ static void zx_module_init(void) {
       "removeFirst(): number; removeLast(): number; indexOf(value: number): number; "
       "removeValue(value: number): boolean; removeIndex(index: number): number; "
       "notEmpty(): boolean; isEmpty(): boolean; first(): number; last(): number; "
-      "get(index: number): number; clear(): void; toString(separator?: string): string; "
+      "get(index: number): number; clear(): void; toString(separator?: string): "
+      "string; "
       "hashCode(): number; equals(other: unknown): boolean; }\n"
       "export declare const LongQueue: { new (initialSize?: number): LongQueue };\n"
       "export interface Queue<T = unknown> { size: number; addFirst(value: T | null): "
@@ -439,7 +473,7 @@ static void zx_module_init(void) {
       "GdxArray<T>; toArray(target: GdxArray<T>): GdxArray<T>; }\n"
       "export interface PrimitiveMapValues<T = number> { next(): T; hasNext(): "
       "boolean; iterator(): PrimitiveMapValues<T>; remove(): void; reset(): void; "
-      "toArray(): { items: T[]; size: number; get(index: number): T }; "
+      "toArray(): { items: T[]; size: number; sort(): void; get(index: number): T }; "
       "toArray(target: { add(value: T): void }): unknown; }\n"
       "export interface ObjectMap<K = unknown, V = unknown> { size: number; "
       "put(key: K, value: V | null): V | null; putMissing(key: K, value: V | null): "
@@ -467,6 +501,20 @@ static void zx_module_init(void) {
       "PrimitiveMapValues<number>; }\n"
       "export interface ObjectIntMapConstructor { new <K>(): ObjectIntMap<K>; new "
       "<K>(source: ObjectIntMap<K>): ObjectIntMap<K>; }\n"
+      "export interface ObjectLongMap<K = unknown> { size: number; put(key: K, "
+      "value: number): void; put(key: K, value: number, defaultValue: number): "
+      "number; putMissing(key: K, value: number): void; putMissing(key: K, value: "
+      "number, defaultValue: number): number; get(key: K, defaultValue: number): "
+      "number; getAndIncrement(key: K, defaultValue: number, increment: number): "
+      "number; remove(key: K, defaultValue: number): number; containsValue(value: "
+      "number): boolean; putAll(other: ObjectLongMap<K>): void; "
+      "containsKey(key: K): boolean; findKey(value: number): K | "
+      "null; isEmpty(): boolean; notEmpty(): boolean; clear(): void; equals(other: "
+      "unknown): boolean; hashCode(): number; entries(): MapEntries<K, number>; "
+      "iterator(): MapEntries<K, number>; keys(): MapValues<K>; values(): "
+      "PrimitiveMapValues<number>; }\n"
+      "export interface ObjectLongMapConstructor { new <K>(): ObjectLongMap<K>; new "
+      "<K>(source: ObjectLongMap<K>): ObjectLongMap<K>; }\n"
       "export interface ObjectFloatMap<K = unknown> { size: number; put(key: K, "
       "value: number): void; put(key: K, value: number, defaultValue: number): "
       "number; putMissing(key: K, value: number): void; putMissing(key: K, value: "
@@ -493,6 +541,19 @@ static void zx_module_init(void) {
       "PrimitiveMapKeys; values(): MapValues<V>; }\n"
       "export interface IntMapConstructor { new <V>(): IntMap<V>; new <V>(source: "
       "IntMap<V>): IntMap<V>; }\n"
+      "export interface LongMap<V = unknown> { size: number; put(key: number, value: "
+      "V | null): V | null; putMissing(key: number, value: V | null): V | null; "
+      "get(key: number, defaultValue?: V | null): V | null; remove(key: number): V "
+      "| null; containsValue(value: V | null, identity: boolean): boolean; "
+      "equalsIdentity(other: unknown): boolean; putAll(other: LongMap<V>): void; "
+      "containsKey(key: number): boolean; findKey(value: V | null, identity: "
+      "boolean, notFound: number): number; isEmpty(): boolean; notEmpty(): boolean; "
+      "clear(): void; equals(other: unknown): boolean; hashCode(): number; "
+      "entries(): MapEntries<number, V | null>; iterator(): MapEntries<number, V | "
+      "null>; keys(): "
+      "PrimitiveMapKeys; values(): MapValues<V | null>; }\n"
+      "export interface LongMapConstructor { new <V>(): LongMap<V>; new <V>(source: "
+      "LongMap<V>): LongMap<V>; }\n"
       "export interface IntIntMap { size: number; put(key: number, value: number): "
       "void; put(key: number, value: number, defaultValue: number): number; "
       "putMissing(key: number, value: number): void; putMissing(key: number, value: "
@@ -524,11 +585,13 @@ static void zx_module_init(void) {
       "export interface IntFloatMapConstructor { new (): IntFloatMap; new (source: "
       "IntFloatMap): IntFloatMap; }\n"
       "export interface Node<T = unknown> { index: number; value: T | null; }\n"
-      "export interface SortedIntListIterator<T> { hasNext(): boolean; next(): Node<T>; "
+      "export interface SortedIntListIterator<T> { hasNext(): boolean; next(): "
+      "Node<T>; "
       "remove(): void; reset(): SortedIntListIterator<T>; }\n"
       "export interface SortedIntList<T = unknown> { insert(index: number, value: T | "
       "null): T | null; get(index: number): T | null; clear(): void; size(): number; "
-      "isEmpty(): boolean; notEmpty(): boolean; iterator(): SortedIntListIterator<T>; }\n"
+      "isEmpty(): boolean; notEmpty(): boolean; iterator(): SortedIntListIterator<T>; "
+      "}\n"
       "export declare const Node: { new <T>(): Node<T> };\n"
       "export declare const SortedIntList: { new <T>(): SortedIntList<T> };\n"
       "export type GdxComparator<T> = ((left: T, right: T) => number) | { "
@@ -589,10 +652,13 @@ static void zx_module_init(void) {
       "GdxArray<T>; with<T>(source: T[]): GdxArray<T>; }\n"
       "export interface PrimitiveMapKeys { hasNext: boolean; next(): number; "
       "remove(): void; reset(): void; toArray(): { items: number[]; size: number; "
-      "get(index: number): number }; toArray(target: { add(value: number): void }): "
+      "sort(): void; get(index: number): number }; toArray(target: { add(value: "
+      "number): void }): "
       "unknown; }\n"
       "export type Array<T = unknown> = GdxArray<T>;\n"
       "export declare const Array: GdxArrayConstructor;\n"
+      "export declare const LongMap: LongMapConstructor;\n"
+      "export declare const ObjectLongMap: ObjectLongMapConstructor;\n"
       "export declare const ObjectMap: ObjectMapConstructor;\n"
       "export declare const ObjectIntMap: ObjectIntMapConstructor;\n"
       "export declare const ObjectFloatMap: ObjectFloatMapConstructor;\n"
@@ -617,6 +683,8 @@ static void zx_module_init(void) {
   zxv_export("QueueIterable", zxv_bind(indexed_iterable_new, zxv_undefined()));
   zxv_export("Bits", zxv_bind(bits_new, zxv_undefined()));
   zxv_export("Array", array);
+  zxv_export("LongMap", zxv_bind(map_constructor, zxv_number(M_LONG_OBJECT)));
+  zxv_export("ObjectLongMap", zxv_bind(map_constructor, zxv_number(M_OBJECT_LONG)));
   zxv_export("ObjectMap", zxv_bind(map_constructor, zxv_number(M_OBJECT)));
   zxv_export("ObjectIntMap", zxv_bind(map_constructor, zxv_number(M_OBJECT_INT)));
   zxv_export("ObjectFloatMap", zxv_bind(map_constructor, zxv_number(M_OBJECT_FLOAT)));

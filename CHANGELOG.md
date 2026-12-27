@@ -2,8 +2,9 @@
 
 ## Unreleased
 
+- Add Justify text matching and JsonWriter.OutputType quoting rules.
 - Add weighted sampling with raw, uniform and normalized cumulative distributions.
-- Add LongArray and Java text formatting for primitive and generic arrays.
+- Add LongMap, ObjectLongMap, LongArray and Java text formatting for primitive and generic arrays.
 - Add Vector4 arithmetic, quaternion rotations, vector text conversion and seeded random directions.
 - Add affine, Matrix3 and Matrix4 transforms, camera views, inverses and strided vector operations.
 - Add polygons, polylines, triangle geometry, camera frustum tests, oriented boxes, spheres, planes, segments and rays.
@@ -13,7 +14,6 @@
 - Add array and queue iterators, nested collection traversal and map entry formatting.
 - Add double-ended queues and LongQueue with indexed removal.
 - Support vector constants, static geometry, float field writes, equality, hashing and Java Vector2 array stores.
-
 - Add `Bits` for mutable bit sets, searches, set operations and copying.
 
 - Support rolling sample statistics and explicitly typed Java `Array<T>` variables.

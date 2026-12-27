@@ -188,9 +188,12 @@ highest set index plus one, or zero when empty. `numBits()` reports allocated
 capacity in multiples of 64. Clearing bits retains capacity. `new Bits(other)`
 copies the contents and capacity so each instance can change independently.
 
-`collections.c` adapts six libGDX maps and the generic `Array`. Core portable
+`collections.c` adapts eight libGDX maps and the generic `Array`. Core portable
 maps and arrays own storage, copying, iteration and sorting. The adapter owns
 libGDX equality, primitive conversion, iterator invalidation and return values.
+`LongMap` and `ObjectLongMap` preserve keys and values through ±(2⁵³ − 1).
+Long keys and values project into `LongArray`. An increment outside that exact
+range raises an error before the value changes.
 Generic and primitive arrays use the shared `MathUtils.random` stream for
 `random()` and `shuffle()`. Shuffling preserves the backing array and unused
 capacity. Empty arrays return the element type's default value without drawing.
@@ -210,7 +213,10 @@ append overloads remain unsupported.
 `color.c` provides mutable float RGBA colors, copying, interpolation, arithmetic,
 hex strings and packed pixel conversion through shared math and IEEE-754 bytes.
 HSV conversion remains unsupported. `contracts.c` exposes public tokens, enum
-identity/lookup, key names, alignment flags and version comparison. Numeric GL
+identity/lookup, key names, alignment flags and version comparison. `Justify`
+classifies lines and matches code points. `OutputType` quotes names and values
+in JSON, JavaScript and minimal syntax. At the object boundary, characters and
+integer-valued doubles have no separate Java boxing information. Numeric GL
 constants continue to be provided separately by `gl.c`.
 
 `records.c` supplies headless model data, glyph fields, network configuration

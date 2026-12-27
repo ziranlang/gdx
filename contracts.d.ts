@@ -1,14 +1,29 @@
 // Generated from the ZX01 image descriptor table.
 export interface JustifyEnum {
-  readonly None: EnumValue;
-  readonly ParagraphBySpace: EnumValue;
-  readonly ParagraphByGlyph: EnumValue;
-  readonly WrappedLinesBySpace: EnumValue;
-  readonly WrappedLinesByGlyph: EnumValue;
-  readonly AllLinesBySpace: EnumValue;
-  readonly AllLinesByGlyph: EnumValue;
-  values: () => EnumValue[];
-  valueOf: (arg0: string | null) => EnumValue;
+  readonly None: Justify;
+  readonly ParagraphBySpace: Justify;
+  readonly ParagraphByGlyph: Justify;
+  readonly WrappedLinesBySpace: Justify;
+  readonly WrappedLinesByGlyph: Justify;
+  readonly AllLinesBySpace: Justify;
+  readonly AllLinesByGlyph: Justify;
+  values: () => Justify[];
+  valueOf: (arg0: string | null) => Justify;
+}
+
+export interface Justify {
+  name: () => string;
+  ordinal: () => number;
+  equals: (arg0: unknown) => boolean;
+  compareTo: (arg0: EnumValue) => number;
+  toString: () => string;
+  matchChar: (arg0: number) => boolean;
+  isNone: () => boolean;
+  isParagraph: () => boolean;
+  isWrappedLines: () => boolean;
+  isAllLines: () => boolean;
+  isBySpace: () => boolean;
+  isByGlyph: () => boolean;
 }
 
 export interface EnumValue {
@@ -20,11 +35,21 @@ export interface EnumValue {
 }
 
 export interface OutputTypeEnum {
-  readonly json: EnumValue;
-  readonly javascript: EnumValue;
-  readonly minimal: EnumValue;
-  values: () => EnumValue[];
-  valueOf: (arg0: string | null) => EnumValue;
+  readonly json: OutputType;
+  readonly javascript: OutputType;
+  readonly minimal: OutputType;
+  values: () => OutputType[];
+  valueOf: (arg0: string | null) => OutputType;
+}
+
+export interface OutputType {
+  name: () => string;
+  ordinal: () => number;
+  equals: (arg0: unknown) => boolean;
+  compareTo: (arg0: EnumValue) => number;
+  toString: () => string;
+  quoteName: (arg0: string) => string;
+  quoteValue: (arg0: unknown) => string;
 }
 
 export interface ValueTypeEnum {
@@ -978,8 +1003,6 @@ export type Touchable = EnumValue;
 export type Debug = EnumValue;
 export type TokenType = EnumValue;
 export type ValueType = EnumValue;
-export type OutputType = EnumValue;
-export type Justify = EnumValue;
 export declare const Justify: JustifyEnum;
 export declare const OutputType: OutputTypeEnum;
 export declare const ValueType: ValueTypeEnum;

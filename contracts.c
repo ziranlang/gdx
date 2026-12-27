@@ -69,6 +69,8 @@ static zx_value contract_enum(zx_value names) {
   return result;
 }
 
+#include "text_modes.h"
+
 static const char *key_names[256] = {"Unknown",
                                      "Soft Left",
                                      "Soft Right",
@@ -1417,16 +1419,23 @@ static void zx_module_init(void) {
       "readonly longValue: EnumValue; readonly booleanValue: EnumValue; readonly "
       "nullValue: EnumValue; values(): EnumValue[]; valueOf(name: string | null): "
       "EnumValue; }\n"
-      "export type OutputType = EnumValue;\n"
-      "export interface OutputTypeEnum { readonly json: EnumValue; readonly "
-      "javascript: EnumValue; readonly minimal: EnumValue; values(): EnumValue[]; "
-      "valueOf(name: string | null): EnumValue; }\n"
-      "export type Justify = EnumValue;\n"
-      "export interface JustifyEnum { readonly None: EnumValue; readonly "
-      "ParagraphBySpace: EnumValue; readonly ParagraphByGlyph: EnumValue; readonly "
-      "WrappedLinesBySpace: EnumValue; readonly WrappedLinesByGlyph: EnumValue; "
-      "readonly AllLinesBySpace: EnumValue; readonly AllLinesByGlyph: EnumValue; "
-      "values(): EnumValue[]; valueOf(name: string | null): EnumValue; }\n"
+      "export interface OutputType { name(): string; ordinal(): number; "
+      "equals(other: unknown): boolean; compareTo(other: EnumValue): number; "
+      "toString(): string; quoteName(name: string): string; quoteValue(value: "
+      "unknown): string; }\n"
+      "export interface OutputTypeEnum { readonly json: OutputType; readonly "
+      "javascript: OutputType; readonly minimal: OutputType; values(): OutputType[]; "
+      "valueOf(name: string | null): OutputType; }\n"
+      "export interface Justify { name(): string; ordinal(): number; "
+      "equals(other: unknown): boolean; compareTo(other: EnumValue): number; "
+      "toString(): string; matchChar(ch: number): boolean; isNone(): boolean; "
+      "isParagraph(): boolean; isWrappedLines(): boolean; isAllLines(): "
+      "boolean; isBySpace(): boolean; isByGlyph(): boolean; }\n"
+      "export interface JustifyEnum { readonly None: Justify; readonly "
+      "ParagraphBySpace: Justify; readonly ParagraphByGlyph: Justify; readonly "
+      "WrappedLinesBySpace: Justify; readonly WrappedLinesByGlyph: Justify; "
+      "readonly AllLinesBySpace: Justify; readonly AllLinesByGlyph: Justify; "
+      "values(): Justify[]; valueOf(name: string | null): Justify; }\n"
       "export declare const Application: Application;\n"
       "export declare const Buttons: Buttons;\n"
       "export declare const Keys: Keys;\n"
@@ -1531,13 +1540,12 @@ static void zx_module_init(void) {
                                          zxv_string("Internal"), zxv_string("External"),
                                          zxv_string("Absolute"), zxv_string("Local")},
                             5)));
-  zxv_export(
-      "GraphicsType",
-      contract_enum(u_array((zx_value[]){zxv_string("AndroidGL"), zxv_string("LWJGL"),
-                                         zxv_string("WebGL"), zxv_string("iOSGL"),
-                                         zxv_string("JGLFW"), zxv_string("Mock"),
-                                         zxv_string("LWJGL3")},
-                            7)));
+  zxv_export("GraphicsType", contract_enum(u_array(
+                                 (zx_value[]){zxv_string("AndroidGL"),
+                                              zxv_string("LWJGL"), zxv_string("WebGL"),
+                                              zxv_string("iOSGL"), zxv_string("JGLFW"),
+                                              zxv_string("Mock"), zxv_string("LWJGL3")},
+                                 7)));
   zxv_export(
       "OnscreenKeyboardType",
       contract_enum(u_array((zx_value[]){zxv_string("Default"), zxv_string("NumberPad"),
@@ -1556,11 +1564,10 @@ static void zx_module_init(void) {
                        zxv_string("HapticFeedback"), zxv_string("Gyroscope"),
                        zxv_string("RotationVector"), zxv_string("Pressure")},
           10)));
-  zxv_export(
-      "VibrationType",
-      contract_enum(u_array(
-          (zx_value[]){zxv_string("LIGHT"), zxv_string("MEDIUM"), zxv_string("HEAVY")},
-          3)));
+  zxv_export("VibrationType", contract_enum(u_array((zx_value[]){zxv_string("LIGHT"),
+                                                                 zxv_string("MEDIUM"),
+                                                                 zxv_string("HEAVY")},
+                                                    3)));
   zxv_export("Protocol", contract_enum(u_array((zx_value[]){zxv_string("TCP")}, 1)));
   zxv_export("CubemapSide",
              contract_enum(
@@ -1591,13 +1598,12 @@ static void zx_module_init(void) {
       "Filter",
       contract_enum(u_array(
           (zx_value[]){zxv_string("NearestNeighbour"), zxv_string("BiLinear")}, 2)));
-  zxv_export(
-      "Format",
-      contract_enum(u_array((zx_value[]){zxv_string("Alpha"), zxv_string("Intensity"),
-                                         zxv_string("LuminanceAlpha"),
-                                         zxv_string("RGB565"), zxv_string("RGBA4444"),
-                                         zxv_string("RGB888"), zxv_string("RGBA8888")},
-                            7)));
+  zxv_export("Format", contract_enum(u_array(
+                           (zx_value[]){zxv_string("Alpha"), zxv_string("Intensity"),
+                                        zxv_string("LuminanceAlpha"),
+                                        zxv_string("RGB565"), zxv_string("RGBA4444"),
+                                        zxv_string("RGB888"), zxv_string("RGBA8888")},
+                           7)));
   zxv_export("TextureFilter",
              contract_enum(u_array(
                  (zx_value[]){zxv_string("Nearest"), zxv_string("Linear"),
@@ -1620,11 +1626,10 @@ static void zx_module_init(void) {
                               zxv_string("LOOP"), zxv_string("LOOP_REVERSED"),
                               zxv_string("LOOP_PINGPONG"), zxv_string("LOOP_RANDOM")},
                  6)));
-  zxv_export("WrapState",
-             contract_enum(
-                 u_array((zx_value[]){zxv_string("notWrapped"), zxv_string("wrapped"),
-                                      zxv_string("lastWrapped")},
-                         3)));
+  zxv_export("WrapState", contract_enum(u_array((zx_value[]){zxv_string("notWrapped"),
+                                                             zxv_string("wrapped"),
+                                                             zxv_string("lastWrapped")},
+                                                3)));
   zxv_export("SpawnEllipseSide",
              contract_enum(u_array((zx_value[]){zxv_string("both"), zxv_string("top"),
                                                 zxv_string("bottom")},
@@ -1634,11 +1639,10 @@ static void zx_module_init(void) {
       contract_enum(u_array((zx_value[]){zxv_string("point"), zxv_string("line"),
                                          zxv_string("square"), zxv_string("ellipse")},
                             4)));
-  zxv_export(
-      "SpriteMode",
-      contract_enum(u_array((zx_value[]){zxv_string("single"), zxv_string("random"),
-                                         zxv_string("animated")},
-                            3)));
+  zxv_export("SpriteMode", contract_enum(u_array((zx_value[]){zxv_string("single"),
+                                                              zxv_string("random"),
+                                                              zxv_string("animated")},
+                                                 3)));
   zxv_export(
       "ImageFormat",
       contract_enum(u_array((zx_value[]){zxv_string("CIM"), zxv_string("PNG")}, 2)));
@@ -1661,8 +1665,8 @@ static void zx_module_init(void) {
                                                 zxv_string("bottom")},
                                    3)));
   zxv_export("HdpiMode",
-             contract_enum(
-                 u_array((zx_value[]){zxv_string("Logical"), zxv_string("Pixels")}, 2)));
+             contract_enum(u_array(
+                 (zx_value[]){zxv_string("Logical"), zxv_string("Pixels")}, 2)));
   zxv_export("ShapeType",
              contract_enum(u_array((zx_value[]){zxv_string("Point"), zxv_string("Line"),
                                                 zxv_string("Filled")},
@@ -1670,11 +1674,10 @@ static void zx_module_init(void) {
   zxv_export(
       "BlendMode",
       contract_enum(u_array((zx_value[]){zxv_string("NONE"), zxv_string("ALPHA")}, 2)));
-  zxv_export(
-      "PlaneSide",
-      contract_enum(u_array(
-          (zx_value[]){zxv_string("OnPlane"), zxv_string("Back"), zxv_string("Front")},
-          3)));
+  zxv_export("PlaneSide", contract_enum(u_array((zx_value[]){zxv_string("OnPlane"),
+                                                             zxv_string("Back"),
+                                                             zxv_string("Front")},
+                                                3)));
   zxv_export(
       "Touchable",
       contract_enum(u_array((zx_value[]){zxv_string("enabled"), zxv_string("disabled"),
@@ -1697,13 +1700,12 @@ static void zx_module_init(void) {
                               zxv_string("longValue"), zxv_string("booleanValue"),
                               zxv_string("nullValue")},
                  7)));
-  zxv_export(
-      "OutputType",
-      contract_enum(u_array((zx_value[]){zxv_string("json"), zxv_string("javascript"),
-                                         zxv_string("minimal")},
-                            3)));
+  zxv_export("OutputType", output_enum(u_array((zx_value[]){zxv_string("json"),
+                                                            zxv_string("javascript"),
+                                                            zxv_string("minimal")},
+                                               3)));
   zxv_export("Justify",
-             contract_enum(u_array(
+             justify_enum(u_array(
                  (zx_value[]){
                      zxv_string("None"), zxv_string("ParagraphBySpace"),
                      zxv_string("ParagraphByGlyph"), zxv_string("WrappedLinesBySpace"),

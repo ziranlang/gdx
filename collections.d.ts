@@ -35,7 +35,12 @@ export type PrimitiveMapValues<T = number> = {
   iterator: () => PrimitiveMapValues<T>;
   remove: () => void;
   reset: () => void;
-  toArray: (() => { items: T[]; size: number; get: (arg0: number) => T }) &
+  toArray: (() => {
+    items: T[];
+    size: number;
+    sort: () => void;
+    get: (arg0: number) => T;
+  }) &
     ((arg0: { add: (arg0: T) => void }) => unknown);
 };
 
@@ -44,7 +49,12 @@ export interface PrimitiveMapKeys {
   next: () => number;
   remove: () => void;
   reset: () => void;
-  toArray: (() => { items: number[]; size: number; get: (arg0: number) => number }) &
+  toArray: (() => {
+    items: number[];
+    size: number;
+    sort: () => void;
+    get: (arg0: number) => number;
+  }) &
     ((arg0: { add: (arg0: number) => void }) => unknown);
 }
 
@@ -265,6 +275,62 @@ export type ObjectMap<K = unknown, V = unknown> = {
   values: () => MapValues<V>;
 };
 
+export interface ObjectLongMapConstructor {
+  new <K>(): ObjectLongMap<K>;
+  new <K>(arg0: ObjectLongMap<K>): ObjectLongMap<K>;
+}
+
+export type ObjectLongMap<K = unknown> = {
+  size: number;
+  put: ((arg0: K, arg1: number) => void) &
+    ((arg0: K, arg1: number, arg2: number) => number);
+  putMissing: ((arg0: K, arg1: number) => void) &
+    ((arg0: K, arg1: number, arg2: number) => number);
+  get: (arg0: K, arg1: number) => number;
+  getAndIncrement: (arg0: K, arg1: number, arg2: number) => number;
+  remove: (arg0: K, arg1: number) => number;
+  containsValue: (arg0: number) => boolean;
+  putAll: (arg0: ObjectLongMap<K>) => void;
+  containsKey: (arg0: K) => boolean;
+  findKey: (arg0: number) => K | null;
+  isEmpty: () => boolean;
+  notEmpty: () => boolean;
+  clear: () => void;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  entries: () => MapEntries<K, number>;
+  iterator: () => MapEntries<K, number>;
+  keys: () => MapValues<K>;
+  values: () => PrimitiveMapValues<number>;
+};
+
+export interface LongMapConstructor {
+  new <V>(): LongMap<V>;
+  new <V>(arg0: LongMap<V>): LongMap<V>;
+}
+
+export type LongMap<V = unknown> = {
+  size: number;
+  put: (arg0: number, arg1: V | null) => V | null;
+  putMissing: (arg0: number, arg1: V | null) => V | null;
+  get: (arg0: number, arg1?: V | null) => V | null;
+  remove: (arg0: number) => V | null;
+  containsValue: (arg0: V | null, arg1: boolean) => boolean;
+  equalsIdentity: (arg0: unknown) => boolean;
+  putAll: (arg0: LongMap<V>) => void;
+  containsKey: (arg0: number) => boolean;
+  findKey: (arg0: V | null, arg1: boolean, arg2: number) => number;
+  isEmpty: () => boolean;
+  notEmpty: () => boolean;
+  clear: () => void;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  entries: () => MapEntries<number, V | null>;
+  iterator: () => MapEntries<number, V | null>;
+  keys: () => PrimitiveMapKeys;
+  values: () => MapValues<V | null>;
+};
+
 export interface GdxArrayConstructor {
   new <T>(): GdxArray<T>;
   new <T>(arg0: number): GdxArray<T>;
@@ -394,6 +460,8 @@ export declare const IntMap: IntMapConstructor;
 export declare const ObjectFloatMap: ObjectFloatMapConstructor;
 export declare const ObjectIntMap: ObjectIntMapConstructor;
 export declare const ObjectMap: ObjectMapConstructor;
+export declare const ObjectLongMap: ObjectLongMapConstructor;
+export declare const LongMap: LongMapConstructor;
 export declare const Array: GdxArrayConstructor;
 export declare const Bits: { new (arg0?: number | Bits | null): Bits };
 export declare const QueueIterable: {

@@ -129,6 +129,8 @@ com.badlogic.gdx.utils.BooleanArray arrays.c
 com.badlogic.gdx.utils.ObjectMap collections.c
 com.badlogic.gdx.utils.ObjectIntMap collections.c
 com.badlogic.gdx.utils.ObjectFloatMap collections.c
+com.badlogic.gdx.utils.LongMap collections.c
+com.badlogic.gdx.utils.ObjectLongMap collections.c
 com.badlogic.gdx.utils.IntMap collections.c
 com.badlogic.gdx.utils.IntIntMap collections.c
 com.badlogic.gdx.utils.IntFloatMap collections.c
