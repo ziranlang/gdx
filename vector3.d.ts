@@ -85,7 +85,8 @@ export interface Vector3 {
   isPerpendicular: (arg0: Vector3, arg1?: number) => boolean;
   hasSameDirection: (arg0: Vector3) => boolean;
   hasOppositeDirection: (arg0: Vector3) => boolean;
-  mul: (arg0: { val: number[] }) => Vector3;
+  mul: ((arg0: { x: number; y: number; z: number; w: number }) => Vector3) &
+    ((arg0: { val: number[] }) => Vector3);
   traMul: (arg0: { val: number[] }) => Vector3;
   rot: (arg0: { val: number[] }) => Vector3;
   unrotate: (arg0: { val: number[] }) => Vector3;

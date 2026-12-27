@@ -35,7 +35,30 @@ export interface WindowedMean {
 export interface Matrix4 {
   readonly val: number[];
   getValues: () => number[];
-  set: ((arg0: Matrix4 | Matrix3 | Affine2 | number[]) => Matrix4) &
+  set: ((arg0: Matrix4 | Matrix3 | Affine2 | Quaternion | number[]) => Matrix4) &
+    ((arg0: MatrixPoint3, arg1: Quaternion, arg2?: MatrixPoint3) => Matrix4) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Matrix4) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number
+    ) => Matrix4) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number
+    ) => Matrix4) &
     ((
       arg0: MatrixPoint3,
       arg1: MatrixPoint3,
@@ -63,9 +86,106 @@ export interface Matrix4 {
       arg4: number,
       arg5: number
     ) => Matrix4);
+  getRotation: (arg0: Quaternion, arg1?: boolean) => Quaternion;
   getTranslation: <T extends MatrixPoint3>(arg0: T) => T;
   hasRotationOrScaling: () => boolean;
   extract4x3Matrix: (arg0: number[]) => void;
+}
+
+export interface Quaternion {
+  x: number;
+  y: number;
+  z: number;
+  w: number;
+  toString: () => string;
+  set: ((arg0: Quaternion) => Quaternion) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Quaternion) &
+    ((arg0: MatrixPoint3, arg1: number) => Quaternion);
+  mul: ((arg0: Quaternion | number) => Quaternion) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Quaternion);
+  mulLeft: ((arg0: Quaternion) => Quaternion) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Quaternion);
+  add: ((arg0: Quaternion) => Quaternion) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Quaternion);
+  setFromAxis: ((arg0: MatrixPoint3, arg1: number) => Quaternion) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Quaternion);
+  setFromAxisRad: ((arg0: MatrixPoint3, arg1: number) => Quaternion) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Quaternion);
+  setFromCross: ((arg0: MatrixPoint3, arg1: MatrixPoint3) => Quaternion) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => Quaternion);
+  exp: (arg0: number) => Quaternion;
+  slerp: ((arg0: Quaternion, arg1: number) => Quaternion) &
+    ((arg0: Quaternion[], arg1?: number[]) => Quaternion);
+  getSwingTwist: ((arg0: MatrixPoint3, arg1: Quaternion, arg2: Quaternion) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: Quaternion,
+      arg4: Quaternion
+    ) => void);
+  getAngleAround: ((arg0: MatrixPoint3) => number) &
+    ((arg0: number, arg1: number, arg2: number) => number);
+  getAngleAroundRad: ((arg0: MatrixPoint3) => number) &
+    ((arg0: number, arg1: number, arg2: number) => number);
+  setFromMatrix: ((arg0: Matrix3 | Matrix4) => Quaternion) &
+    ((arg0: boolean, arg1: Matrix3 | Matrix4) => Quaternion);
+  setFromAxes: ((
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number,
+    arg7: number,
+    arg8: number
+  ) => Quaternion) &
+    ((
+      arg0: boolean,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number
+    ) => Quaternion);
+  setEulerAngles: (arg0: number, arg1: number, arg2: number) => Quaternion;
+  setEulerAnglesRad: (arg0: number, arg1: number, arg2: number) => Quaternion;
+  cpy: () => Quaternion;
+  idt: () => Quaternion;
+  nor: () => Quaternion;
+  conjugate: () => Quaternion;
+  isIdentity: (arg0?: number) => boolean;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  toMatrix: (arg0: number[]) => void;
+  transform: <T extends MatrixPoint3>(arg0: T) => T;
+  len: () => number;
+  len2: () => number;
+  dot: ((arg0: Quaternion) => number) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => number);
+  getGimbalPole: () => number;
+  getAngle: () => number;
+  getAngleRad: () => number;
+  getYaw: () => number;
+  getYawRad: () => number;
+  getPitch: () => number;
+  getPitchRad: () => number;
+  getRoll: () => number;
+  getRollRad: () => number;
+  getAxisAngle: (arg0: MatrixPoint3) => number;
+  getAxisAngleRad: (arg0: MatrixPoint3) => number;
 }
 
 export interface MatrixPoint3 {
@@ -305,7 +425,8 @@ export declare const Interpolation: {
 export declare const FloatCounter: { new (arg0: number): FloatCounter };
 export declare const WindowedMean: { new (arg0: number): WindowedMean };
 export declare const Matrix4: {
-  new (arg0?: Matrix4 | number[]): Matrix4;
+  new (arg0?: Matrix4 | Quaternion | number[]): Matrix4;
+  new (arg0: MatrixPoint3, arg1: Quaternion, arg2: MatrixPoint3): Matrix4;
   readonly M00: number;
   readonly M01: number;
   readonly M02: number;
@@ -322,6 +443,23 @@ export declare const Matrix4: {
   readonly M31: number;
   readonly M32: number;
   readonly M33: number;
+};
+export declare const Quaternion: {
+  new (arg0?: Quaternion): Quaternion;
+  new (arg0: number, arg1: number, arg2: number, arg3: number): Quaternion;
+  new (arg0: MatrixPoint3, arg1: number): Quaternion;
+  len: (arg0: number, arg1: number, arg2: number, arg3: number) => number;
+  len2: (arg0: number, arg1: number, arg2: number, arg3: number) => number;
+  dot: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number,
+    arg7: number
+  ) => number;
 };
 export declare const Matrix3: {
   new (arg0?: Matrix3 | number[]): Matrix3;

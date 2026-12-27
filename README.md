@@ -47,6 +47,12 @@ only the six 2D coefficients. `Vector3.mul` includes translation and `rot` uses
 only the linear part. A transformed ray normalizes its new direction. A box
 transforms all eight corners before reporting its new axis-aligned bounds.
 
+`Quaternion` uses `(x, y, z, w)` order and angles in degrees unless the method
+ends in `Rad`. `mul` multiplies on the right and `mulLeft` on the left.
+`transform` updates the supplied vector. `Matrix4` accepts a quaternion or a
+position, orientation and scale. `getRotation` writes into an existing
+quaternion, with optional normalization of the input matrix rows.
+
 `Affine2` in `math.c` composes 2D transforms. `mul` postmultiplies, `preMul`
 premultiplies, and `applyTo` changes the supplied point in place. Inverting
 a singular matrix throws before changing any of its coefficients.

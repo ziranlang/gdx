@@ -73,8 +73,34 @@ enum {
   M4_TO_BOTH,
   M4_GET_TRANSLATION,
   M4_HAS_TRANSFORM,
-  M4_TRA
+  M4_TRA,
+  M4_GET_ROTATION
 };
+
+static zx_value mat4_pose(zx_value self, zx_value args) {
+  int scalar = zxv_is_number(u_at(args, 0));
+  int translated = !u_is_undefined(u_at(args, scalar ? 4 : 1));
+  int scaled = !u_is_undefined(u_at(args, scalar ? 7 : 2));
+  ZxQuatf q = quat_args(args, translated ? (scalar ? 3 : 1) : 0);
+  zx_value values = u_get(self, "val");
+  quat_matrix(values, q);
+  const char *axes[] = {"x", "y", "z"};
+  for (int col = 0; col < 3; ++col) {
+    if (translated) {
+      mat4_store(self, col + 12,
+                 scalar ? u_at_number(args, col) : u_num(u_at(args, 0), axes[col]));
+    }
+    if (scaled) {
+      float scale =
+          scalar ? u_at_number(args, 7 + col) : u_num(u_at(args, 2), axes[col]);
+      for (int row = 0; row < 3; ++row) {
+        int i = col * 4 + row;
+        mat4_store(self, i, scale * (float)u_at_number(values, i));
+      }
+    }
+  }
+  return self;
+}
 
 static zx_value mat4_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), first = u_at(args, 0), values = u_get(self, "val");
@@ -88,6 +114,10 @@ static zx_value mat4_method(zx_value binding, zx_value args) {
   case M4_VALUES:
     return values;
   case M4_SET:
+    if (zxv_is_number(first) || gdx_is_quaternion(first) ||
+        gdx_is_quaternion(u_at(args, 1))) {
+      return mat4_pose(self, args);
+    }
     if (!u_is_undefined(u_at(args, 3))) {
       mat4_identity(self);
       for (int row = 0; row < 3; ++row) {
@@ -101,6 +131,9 @@ static zx_value mat4_method(zx_value binding, zx_value args) {
     return mat4_set(self, first, 0);
   case M4_SET_AFFINE:
     return mat4_set(self, first, 1);
+  case M4_GET_ROTATION:
+    return quat_store(first,
+                      quat_basis(gdx_mat4_basis(values), zxv_truth(u_at(args, 1))));
   case M4_GET_TRANSLATION:
     for (int i = 0; i < 3; ++i) {
       u_number(first, axes[i], (float)u_at_number(values, 12 + i));
@@ -179,11 +212,15 @@ static zx_value mat4_new(zx_value context, zx_value args) {
                            "setToTranslationAndScaling",
                            "getTranslation",
                            "hasRotationOrScaling",
-                           "tra"};
-  for (int i = 0; i <= M4_TRA; ++i) {
+                           "tra",
+                           "getRotation"};
+  for (int i = 0; i <= M4_GET_ROTATION; ++i) {
     u_set(self, methods[i], u_bind(mat4_method, self, i, 0));
   }
   zx_value source = u_at(args, 0);
+  if (gdx_is_quaternion(source) || gdx_is_quaternion(u_at(args, 1))) {
+    return mat4_pose(self, args);
+  }
   return u_is_undefined(source) ? self : mat4_set(self, source, 0);
 }
 

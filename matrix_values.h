@@ -2,6 +2,11 @@
 #define GDX_MATRIX_VALUES_H
 #include "../math/ziran_matrix3.h"
 
+static int gdx_is_quaternion(zx_value object) {
+  return u_is_object(object) &&
+         zxv_truth(u_get(object, "[[java:com.badlogic.gdx.math.Quaternion]]"));
+}
+
 static int gdx_is_matrix4(zx_value object) {
   return u_is_object(object) &&
          zxv_truth(u_get(object, "[[java:com.badlogic.gdx.math.Matrix4]]"));
@@ -88,6 +93,9 @@ static zx_value gdx_matrix_vector(zx_value binding, zx_value args) {
   zx_value v = u_at(binding, 0);
   int dimensions = u_int(binding, 1), op = u_int(binding, 2);
   zx_value first = u_at(args, 0);
+  if (dimensions == 3 && op == GDX_MUL && gdx_is_quaternion(first)) {
+    return zxv_method1(first, "transform", v);
+  }
   if (dimensions == 3 && (op >= GDX_ROT || gdx_is_matrix4(first))) {
     return gdx_transform3(v, op == GDX_MUL43 ? first : u_get(first, "val"), op);
   }

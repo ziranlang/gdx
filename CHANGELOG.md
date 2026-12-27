@@ -2,9 +2,9 @@
 
 ## Unreleased
 
+- Add quaternion rotations, interpolation, vector transforms and matrix conversions.
 - Add affine transforms, Matrix3 composition and Matrix4 transforms for vectors, rays and boxes.
 - Add 3D sphere and box collision tests, planes, segment lengths and normalized rays.
-
 - Match rectangle bounds for circles and point arrays, float fields, shared temporaries, equality and hashes.
 
 - Add Unicode traversal, code point reversal, insertion, replacement, draining and padding to `CharArray`.
