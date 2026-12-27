@@ -193,6 +193,11 @@ same exact integer range as `LongArray`. Use `hasNext()` on object cursors
 and `hasNext` on primitive cursors. Object cursors expose only the method.
 Table resizing and capacity-limited clearing are outside this binding.
 
+`OrderedMap.orderedKeys()` and `OrderedSet.orderedItems()` expose their live
+order. Reversing or sorting that array changes traversal and formatting.
+Use `alter` or `alterIndex` to change a key while keeping its position.
+Map entries expose the current value when `next()` runs.
+
 `SortedIntList` exposes mutable nodes in signed index order. Replacing a value
 keeps its node and returns null. Clearing the list recycles nodes. Its single
 cached cursor resets on each acquisition unless independent iteration is enabled.

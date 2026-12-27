@@ -4,7 +4,7 @@
 
 - Add Justify text matching and JsonWriter.OutputType quoting rules.
 - Add weighted sampling with raw, uniform and normalized cumulative distributions.
-- Add ObjectSet, IntSet, LongSet, LongMap, ObjectLongMap, LongArray and Java array formatting.
+- Add object and primitive sets, ordered maps and sets, long collections and Java array formatting.
 - Add Vector4 arithmetic, quaternion rotations, vector text conversion and seeded random directions.
 - Add affine, Matrix3 and Matrix4 transforms, camera views, inverses and strided vector operations.
 - Add polygons, polylines, triangle geometry, camera frustum tests, oriented boxes, spheres, planes, segments and rays.

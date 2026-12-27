@@ -1,0 +1,216 @@
+#ifndef GDX_ORDERED_H
+#define GDX_ORDERED_H
+
+/* Iteration reads the exposed order at each step. A caller may sort that
+ * array or overwrite a map value after obtaining the cursor. */
+static zx_value ordered_cursor_method(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), owner = u_get(self, "__owner"),
+           order = u_get(owner, "__order");
+  int op = u_int(binding, 1), mode = u_num(self, "__mode"),
+      index = u_num(self, "__index"), size = u_num(order, "size");
+  int set = !u_is_undefined(u_get(owner, "__gdxSetKind"));
+  if (op == I_SELF) {
+    return self;
+  }
+  if (op == I_RESET) {
+    u_number(self, "__index", 0);
+    u_number(self, "__last", -1);
+    u_set(self, "__more", zxv_boolean(size > 0));
+    return zxv_undefined();
+  }
+  if ((op == I_NEXT || op == I_HAS) && !zxv_truth(u_get(self, "__valid"))) {
+    map_error("GdxRuntimeException");
+  }
+  if (op == I_HAS) {
+    return u_get(self, "__more");
+  }
+  if (op == I_REMOVE) {
+    int last = set ? index - 1 : u_num(self, "__last");
+    if (last < 0) {
+      map_error("IllegalStateException");
+    }
+    if (!mode) {
+      zxv_method1(owner, "remove", u_get(u_get(self, "__entry"), "key"));
+      last = index - 1;
+    } else {
+      zxv_method1(owner, "removeIndex", zxv_number(last));
+    }
+    u_number(self, "__index", last);
+    u_number(self, "__last", -1);
+    return zxv_undefined();
+  }
+  if (op == I_ARRAY) {
+    zx_value target = u_at(args, 0);
+    if (u_is_undefined(target)) {
+      target = object_array_new(zxv_list(zxv_number(size - index)));
+    }
+    if (mode == 1) {
+      zxv_method3(target, "addAll", order, zxv_number(index), zxv_number(size - index));
+    } else {
+      zxv_method1(target, "ensureCapacity", zxv_number(size - index));
+      for (int i = index; i < size; i++) {
+        zx_value key = u_at(u_get(order, "items"), i);
+        zxv_method1(target, "add", zxv_method1(owner, "get", key));
+      }
+      u_number(self, "__last", size - 1);
+    }
+    u_number(self, "__index", size);
+    u_set(self, "__more", zxv_boolean(0));
+    return target;
+  }
+  if (!zxv_truth(u_get(self, "__more"))) {
+    map_error("NoSuchElementException");
+  }
+  zx_value key = zxv_method1(order, "get", zxv_number(index));
+  u_number(self, "__last", index);
+  u_number(self, "__index", index + 1);
+  u_set(self, "__more", zxv_boolean(index + 1 < size));
+  if (mode == 1) {
+    return key;
+  }
+  zx_value value = zxv_method1(owner, "get", key);
+  if (mode == 2) {
+    return value;
+  }
+  zx_value entry = u_get(self, "__entry");
+  u_set(entry, "key", key);
+  u_set(entry, "value", value);
+  return entry;
+}
+
+static zx_value ordered_cursor(zx_value owner, int mode, zx_value cursor) {
+  if (u_is_undefined(u_get(cursor, "__owner"))) {
+    u_set(cursor, "__owner", owner);
+    u_number(cursor, "__mode", mode);
+    if (!mode) {
+      zx_value entry = zxv_object();
+      u_set(entry, "toString", u_bind(map_entry_text, entry, M_OBJECT, 0));
+      u_set(cursor, "__entry", entry);
+    }
+    const char *methods[] = {"next",   "hasNext", "iterator",
+                             "remove", "reset",   "toArray"};
+    for (int i = 0; i <= (mode ? I_ARRAY : I_RESET); i++) {
+      u_set(cursor, methods[i], u_bind(ordered_cursor_method, cursor, i, 0));
+    }
+  }
+  zxv_method0(cursor, "reset");
+  return cursor;
+}
+
+static zx_value ordered_cursor_new(zx_value mode, zx_value args) {
+  return ordered_cursor(u_at(args, 0), u_value_number(mode),
+                        zxv_record("__valid", zxv_boolean(1)));
+}
+
+static zx_value ordered_view(zx_value self, zx_value args) {
+  return u_get(self, "__order");
+}
+
+static zx_value ordered_remove_index(zx_value self, zx_value args) {
+  zx_value key = object_array_remove(u_get(self, "__order"), u_int(args, 0));
+  zx_value storage = u_get(self, "__storage");
+  int set = !u_is_undefined(u_get(self, "__gdxSetKind"));
+  zx_value result = set ? key : zxv_method1(self, "get", key);
+  if (zxv_truth(zxv_method1(storage, "delete", map_key(self, key)))) {
+    u_number(self, "size", u_num(self, "size") - 1);
+  }
+  return result;
+}
+
+static zx_value ordered_alter(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), order = u_get(self, "__order"),
+           storage = u_get(self, "__storage");
+  int index = u_int(binding, 1) ? u_int(args, 0)
+                                : object_array_index(order, u_at(args, 0), 0, 0);
+  if (index < 0 || index >= u_num(self, "size")) {
+    return zxv_boolean(0);
+  }
+  zx_value after = map_key(self, u_at(args, 1));
+  if (zxv_truth(zxv_method1(storage, "has", after))) {
+    return zxv_boolean(0);
+  }
+  zx_value before = map_key(self, u_at(u_get(order, "items"), index));
+  if (u_is_undefined(u_get(self, "__gdxSetKind"))) {
+    zx_value value = zxv_method1(storage, "get", before);
+    zxv_method1(storage, "delete", before);
+    zxv_method2(storage, "set", after, value);
+  } else {
+    zxv_method1(storage, "delete", before);
+    zxv_method1(storage, "add", after);
+  }
+  zxv_method2(order, "set", zxv_number(index), after);
+  return zxv_boolean(1);
+}
+
+static zx_value ordered_add(zx_value self, zx_value args) {
+  zx_value value = u_at(args, 0), order = u_get(self, "__order");
+  int added = set_insert(self, value);
+  if (u_is_undefined(u_at(args, 1))) {
+    if (added) {
+      zxv_method1(order, "add", value);
+    }
+  } else {
+    int index = u_int(args, 1);
+    if (!added) {
+      int from = object_array_index(order, value, 1, 0);
+      if (from == index) {
+        return zxv_boolean(0);
+      }
+      value = object_array_remove(order, from);
+    }
+    zxv_method2(order, "insert", zxv_number(index), value);
+  }
+  return zxv_boolean(added);
+}
+
+static zx_value ordered_mutation(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), order = u_get(self, "__order");
+  int before = u_num(self, "size");
+  zx_value result = zxv_call(u_at(binding, 2), args);
+  if (u_int(binding, 1)) {
+    zxv_method0(order, "clear");
+  } else if (before > u_num(self, "size")) {
+    zxv_method2(order, "removeValue", u_at(args, 0), zxv_boolean(0));
+  } else if (before < u_num(self, "size")) {
+    zxv_method1(order, "add", u_at(args, 0));
+  }
+  return result;
+}
+
+static zx_value ordered_new(zx_value binding, zx_value args) {
+  int set = zxv_truth(binding);
+  zx_value first = u_at(args, 0);
+  int copy = u_is_object(first);
+  zx_value config = copy ? zxv_array() : args;
+  if (!set) {
+    validate_set_capacity(config);
+  }
+  zx_value self = set ? set_new(zxv_number(M_OBJECT), config)
+                      : new_map_value(M_OBJECT, zxv_undefined());
+  zx_value order = object_array_new(copy ? zxv_list(zxv_number(u_num(first, "size")))
+                                         : zxv_list(first));
+  u_set(self, "__order", order);
+  u_set(self, set ? "orderedItems" : "orderedKeys", zxv_bind(ordered_view, self));
+  u_set(self, "removeIndex", zxv_bind(ordered_remove_index, self));
+  u_set(self, "alter", u_bind(ordered_alter, self, 0, 0));
+  u_set(self, "alterIndex", u_bind(ordered_alter, self, 1, 0));
+  const char *names[] = {"clear", "remove", "put", "putMissing"};
+  for (int i = 0; i < (set ? 2 : 4); i++) {
+    zx_value bound = zxv_list(self, zxv_number(i == 0), u_get(self, names[i]));
+    u_set(self, names[i], zxv_bind(ordered_mutation, bound));
+  }
+  if (set) {
+    u_set(self, "add", zxv_bind(ordered_add, self));
+  }
+  if (copy) {
+    zxv_call1(u_get(self, set ? "addAll" : "putAll"), first);
+  }
+  return self;
+}
+
+static zx_value ordered_with(zx_value binding, zx_value args) {
+  zx_value self = ordered_new(zxv_boolean(1), zxv_array());
+  set_bulk(self, args);
+  return self;
+}
+#endif

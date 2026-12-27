@@ -148,6 +148,8 @@ static uint32_t map_hash(zx_value value) {
 #include "collections_array.h"
 #include "array_iteration.h"
 
+static zx_value collection_pairs(zx_value owner);
+static zx_value ordered_cursor(zx_value owner, int mode, zx_value cursor);
 static zx_value new_map_value(int kind, zx_value source);
 static zx_value map_iteration(zx_value self, int projection);
 
@@ -165,7 +167,7 @@ static zx_value map_method(zx_value binding, zx_value args) {
     return zxv_undefined();
   }
   if (op == M_PUT_ALL) {
-    zx_value pairs = map_pairs(u_get(first, "__storage"));
+    zx_value pairs = collection_pairs(first);
     for (int i = 0; i < zxv_length(pairs); i++) {
       zxv_call2(u_get(self, "put"), u_at(u_at(pairs, i), 0), u_at(u_at(pairs, i), 1));
     }
@@ -275,6 +277,16 @@ static zx_value map_method(zx_value binding, zx_value args) {
 }
 
 static zx_value collection_pairs(zx_value owner) {
+  zx_value order = u_get(owner, "__order");
+  if (!u_is_undefined(order)) {
+    zx_value pairs = zxv_array(), keys = u_get(order, "items");
+    int set = !u_is_undefined(u_get(owner, "__gdxSetKind"));
+    for (int i = 0; i < u_num(order, "size"); i++) {
+      zx_value key = u_at(keys, i);
+      u_push(pairs, zxv_list(key, set ? key : zxv_method1(owner, "get", key)));
+    }
+    return pairs;
+  }
   zx_value pairs = map_pairs(u_get(owner, "__storage"));
   /* Primitive sets keep zero outside the hash table and visit it first. */
   if (u_num(owner, "__gdxSetKind") >= M_INT_OBJECT) {
@@ -412,7 +424,26 @@ static zx_value map_iteration(zx_value self, int mode) {
                      : mode == 1 ? "__keysIterator"
                                  : "__valuesIterator";
   zx_value iterator = iterator_acquire(self, slot);
-  return collection_cursor(self, mode, iterator);
+  return u_is_undefined(u_get(self, "__order"))
+             ? collection_cursor(self, mode, iterator)
+             : ordered_cursor(self, mode, iterator);
+}
+
+static zx_value object_map_text(zx_value self, zx_value args) {
+  zx_value pairs = collection_pairs(self), parts = zxv_array(),
+           separator = u_at(args, 0);
+  for (int i = 0; i < zxv_length(pairs); i++) {
+    zx_value key = u_at(u_at(pairs, i), 0), value = u_at(u_at(pairs, i), 1);
+    zx_value left = zxv_equal(self, key) ? zxv_string("(this)") : gdx_element_text(key);
+    zx_value right =
+        zxv_equal(self, value) ? zxv_string("(this)") : gdx_element_text(value);
+    u_push(parts, zxv_concat(zxv_concat(left, zxv_string("=")), right));
+  }
+  if (!u_is_undefined(separator)) {
+    return gdx_join_elements(parts, separator);
+  }
+  zx_value body = gdx_join_elements(parts, zxv_string(", "));
+  return zxv_concat(zxv_concat(zxv_string("{"), body), zxv_string("}"));
 }
 
 static zx_value new_map_value(int kind, zx_value source) {
@@ -436,6 +467,9 @@ static zx_value new_map_value(int kind, zx_value source) {
     }
     u_set(self, names[i], u_bind(map_method, self, i, 0));
   }
+  if (kind == M_OBJECT) {
+    u_set(self, "toString", zxv_bind(object_map_text, self));
+  }
   if (u_is_object(source)) {
     zxv_call1(u_get(self, "putAll"), source);
   }
@@ -447,11 +481,33 @@ static zx_value map_constructor(zx_value binding, zx_value args) {
 }
 
 #include "sets.h"
+#include "ordered.h"
 #include "bits.h"
 #include "queue.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface OrderedSet<T = unknown> extends ObjectSet<T> { add(key: T, "
+      "index?: number): boolean; orderedItems(): GdxArray<T>; removeIndex(index: "
+      "number): T; alter(before: T, after: T): boolean; alterIndex(index: number, "
+      "after: T): boolean; }\n"
+      "export interface OrderedMap<K = unknown, V = unknown> extends ObjectMap<K, V> { "
+      "orderedKeys(): GdxArray<K>; removeIndex(index: number): V | null; alter(before: "
+      "K, after: K): boolean; alterIndex(index: number, after: K): boolean; }\n"
+      "export declare const OrderedSet: { new <T>(): OrderedSet<T>; new <T>(capacity: "
+      "number, loadFactor?: number): OrderedSet<T>; new <T>(source: OrderedSet<T>): "
+      "OrderedSet<T>; with<T>(source: T[]): OrderedSet<T> };\n"
+      "export declare const OrderedMap: { new <K, V>(): OrderedMap<K, V>; new <K, "
+      "V>(capacity: number, loadFactor?: number): OrderedMap<K, V>; new <K, V>(source: "
+      "OrderedMap<K, V>): OrderedMap<K, V> };\n"
+      "export declare const OrderedSetIterator: { new <T>(set: OrderedSet<T>): "
+      "ObjectSetIterator<T> };\n"
+      "export declare const OrderedMapKeys: { new <K>(map: OrderedMap<K, any>): "
+      "MapValues<K> };\n"
+      "export declare const OrderedMapValues: { new <V>(map: OrderedMap<any, V>): "
+      "MapValues<V> };\n"
+      "export declare const OrderedMapEntries: { new <K, V>(map: OrderedMap<K, V>): "
+      "MapEntries<K, V> };\n"
       "export interface ObjectSet<T = unknown> { size: number; add(value: T): boolean; "
       "contains(value: T): boolean; remove(value: T): boolean; first(): T; clear(): "
       "void; isEmpty(): boolean; notEmpty(): boolean; equals(other: unknown): boolean; "
@@ -546,6 +602,7 @@ static void zx_module_init(void) {
       "toArray(): { items: T[]; size: number; sort(): void; get(index: number): T }; "
       "toArray(target: { add(value: T): void }): unknown; }\n"
       "export interface ObjectMap<K = unknown, V = unknown> { size: number; "
+      "toString(separator?: string): string; "
       "put(key: K, value: V | null): V | null; putMissing(key: K, value: V | null): "
       "V | null; get(key: K, defaultValue?: V | null): V | null; remove(key: K): V "
       "| null; containsValue(value: V | null, identity: boolean): boolean; "
@@ -761,6 +818,14 @@ static void zx_module_init(void) {
   u_set(collections_settings, "allocateIterators", zxv_boolean(0));
   zxv_export("SnapshotArray", iteration_array_constructor(0));
   zxv_export("DelayedRemovalArray", iteration_array_constructor(1));
+  zx_value ordered_set = zxv_bind(ordered_new, zxv_boolean(1));
+  u_set(ordered_set, "with", zxv_bind(ordered_with, zxv_undefined()));
+  zxv_export("OrderedSet", ordered_set);
+  zxv_export("OrderedMap", zxv_bind(ordered_new, zxv_boolean(0)));
+  zxv_export("OrderedSetIterator", zxv_bind(ordered_cursor_new, zxv_number(1)));
+  zxv_export("OrderedMapEntries", zxv_bind(ordered_cursor_new, zxv_number(0)));
+  zxv_export("OrderedMapKeys", zxv_bind(ordered_cursor_new, zxv_number(1)));
+  zxv_export("OrderedMapValues", zxv_bind(ordered_cursor_new, zxv_number(2)));
   zxv_export("ObjectSet", set_constructor(M_OBJECT));
   zxv_export("ObjectSetIterator", zxv_bind(set_cursor_new, zxv_undefined()));
   zxv_export("IntSet", set_constructor(M_INT_OBJECT));

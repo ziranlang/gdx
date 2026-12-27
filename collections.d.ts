@@ -255,6 +255,7 @@ export interface ObjectMapConstructor {
 
 export type ObjectMap<K = unknown, V = unknown> = {
   size: number;
+  toString: (arg0?: string) => string;
   put: (arg0: K, arg1: V | null) => V | null;
   putMissing: (arg0: K, arg1: V | null) => V | null;
   get: (arg0: K, arg1?: V | null) => V | null;
@@ -550,6 +551,19 @@ export type ObjectSet<T = unknown> = {
     ((arg0: GdxArray<T>, arg1?: number, arg2?: number) => void) &
     ((arg0: ObjectSet<T>) => void);
 };
+export type OrderedMap<K = unknown, V = unknown> = ObjectMap<K, V> & {
+  orderedKeys: () => GdxArray<K>;
+  removeIndex: (arg0: number) => V | null;
+  alter: (arg0: K, arg1: K) => boolean;
+  alterIndex: (arg0: number, arg1: K) => boolean;
+};
+export type OrderedSet<T = unknown> = ObjectSet<T> & {
+  add: (arg0: T, arg1?: number) => boolean;
+  orderedItems: () => GdxArray<T>;
+  removeIndex: (arg0: number) => T;
+  alter: (arg0: T, arg1: T) => boolean;
+  alterIndex: (arg0: number, arg1: T) => boolean;
+};
 
 export interface DelayedRemovalArrayConstructor {
   new <T>(): DelayedRemovalArray<T>;
@@ -631,6 +645,29 @@ export declare const ObjectSet: {
   new <T>(arg0: number, arg1?: number): ObjectSet<T>;
   new <T>(arg0: ObjectSet<T>): ObjectSet<T>;
   with: <T>(arg0: T[]) => ObjectSet<T>;
+};
+export declare const OrderedMapValues: {
+  new <V>(arg0: OrderedMap<any, V>): MapValues<V>;
+};
+export declare const OrderedMapKeys: {
+  new <K>(arg0: OrderedMap<K, any>): MapValues<K>;
+};
+export declare const OrderedMapEntries: {
+  new <K, V>(arg0: OrderedMap<K, V>): MapEntries<K, V>;
+};
+export declare const OrderedSetIterator: {
+  new <T>(arg0: OrderedSet<T>): ObjectSetIterator<T>;
+};
+export declare const OrderedMap: {
+  new <K, V>(): OrderedMap<K, V>;
+  new <K, V>(arg0: number, arg1?: number): OrderedMap<K, V>;
+  new <K, V>(arg0: OrderedMap<K, V>): OrderedMap<K, V>;
+};
+export declare const OrderedSet: {
+  new <T>(): OrderedSet<T>;
+  new <T>(arg0: number, arg1?: number): OrderedSet<T>;
+  new <T>(arg0: OrderedSet<T>): OrderedSet<T>;
+  with: <T>(arg0: T[]) => OrderedSet<T>;
 };
 export declare const DelayedRemovalArray: DelayedRemovalArrayConstructor;
 export declare const SnapshotArray: SnapshotArrayConstructor;

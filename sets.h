@@ -34,7 +34,7 @@ static zx_value set_bulk(zx_value self, zx_value args) {
   if (!raw && !u_is_undefined(u_get(source, "__gdxSetKind"))) {
     zx_value pairs = collection_pairs(source);
     for (int i = 0; i < zxv_length(pairs); i++) {
-      set_insert(self, u_at(u_at(pairs, i), 0));
+      zxv_method1(self, "add", u_at(u_at(pairs, i), 0));
     }
   } else {
     zx_value items = raw ? source : u_get(source, "items");
@@ -48,7 +48,7 @@ static zx_value set_bulk(zx_value self, zx_value args) {
       if (start < 0 || start >= size - i) {
         map_error("ArrayIndexOutOfBoundsException");
       }
-      set_insert(self, u_at(items, start + i));
+      zxv_method1(self, "add", u_at(items, start + i));
     }
   }
   return kind == M_LONG_OBJECT || (kind == M_OBJECT && raw)
@@ -143,8 +143,8 @@ static zx_value set_method(zx_value binding, zx_value args) {
   return op == SET_GET ? (present ? key : zxv_null()) : zxv_boolean(present);
 }
 
-static zx_value set_new(zx_value kind, zx_value args) {
-  zx_value first = u_at(args, 0), self = zxv_object();
+static void validate_set_capacity(zx_value args) {
+  zx_value first = u_at(args, 0);
   int copy = u_is_object(first);
   int capacity = copy                    ? u_num(first, "size")
                  : u_is_undefined(first) ? 51
@@ -153,6 +153,12 @@ static zx_value set_new(zx_value kind, zx_value args) {
   if (capacity < 0 || load <= 0 || load >= 1 || capacity / load > 1073741824.0f) {
     map_error("IllegalArgumentException");
   }
+}
+
+static zx_value set_new(zx_value kind, zx_value args) {
+  zx_value first = u_at(args, 0), self = zxv_object();
+  int copy = u_is_object(first);
+  validate_set_capacity(args);
   u_set(self, "__gdxSetKind", kind);
   u_set(self, "__storage", zxv_new_set(zxv_array()));
   u_number(self, "size", 0);
