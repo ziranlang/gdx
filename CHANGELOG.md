@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add LongArray and Java text formatting for primitive and generic arrays.
 - Add Vector4 arithmetic, quaternion rotations, vector text conversion and seeded random directions.
 - Add affine, Matrix3 and Matrix4 transforms, camera views, inverses and strided vector operations.
 - Add camera frustum tests, oriented boxes, sphere collisions, planes, segment lengths and normalized rays.

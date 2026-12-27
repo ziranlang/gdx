@@ -212,18 +212,11 @@ static zx_value queue_method(zx_value binding, zx_value args) {
     }
     return zxv_number((int32_t)hash);
   } else if (op == Q_STRING) {
-    int brackets = u_is_undefined(first);
     zx_value parts = zxv_array();
     for (int i = 0; i < size; i++) {
-      zx_value value = queue_item(self, i);
-      u_push(parts, u_is_object(value) && u_is_function(u_get(value, "toString"))
-                        ? zxv_method0(value, "toString")
-                        : zxv_to_string(value));
+      u_push(parts, gdx_element_text(queue_item(self, i)));
     }
-    zx_value text =
-        zxv_method1(parts, "join", brackets ? zxv_string(", ") : zxv_to_string(first));
-    return brackets ? zxv_concat(zxv_concat(zxv_string("["), text), zxv_string("]"))
-                    : text;
+    return gdx_join_elements(parts, first);
   } else {
     int indexed = op == Q_GET || op == Q_REMOVE_INDEX;
     if (!indexed && !size) {

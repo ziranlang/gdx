@@ -139,7 +139,7 @@ for the supported subset and host requirements.
 
 
 Additional portable entries expose `Vector3` (`vector3.c`), `IntArray`,
-`FloatArray`, `ByteArray` and `ShortArray` (`arrays.c`), circle/ellipse/grid
+`LongArray`, `FloatArray`, `ByteArray` and `ShortArray` (`arrays.c`), circle/ellipse/grid
 geometry (`geometry.c`) and deterministic libGDX `MathUtils` (`math.c`).
 Generated declarations list the supported operations. Array adapters preserve
 backing storage, capacity, mutating state, primitive narrowing and ordering;
@@ -176,8 +176,10 @@ Map capacity and hash table internals and class-token constructors are outside
 the declared subset.
 
 `arrays.c` also supplies `BooleanArray` and UTF-16 `CharArray`, including text
-ranges, appending, searching and backing-storage ownership. Exact long and
-numeric-to-text append overloads remain unsupported.
+ranges, appending, searching and backing-storage ownership. `LongArray` supports
+exact integers through ±(2⁵³ − 1), matching the Java frontend. Array operations
+reject an inexact result instead of storing a rounded number. `CharArray` numeric
+append overloads remain unsupported.
 
 `color.c` provides mutable float RGBA colors, copying, interpolation, arithmetic,
 hex strings and packed pixel conversion through shared math and IEEE-754 bytes.

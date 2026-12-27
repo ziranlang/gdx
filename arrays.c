@@ -1,9 +1,10 @@
 #include "value.h"
 #include "array_random.h"
+#include "array_strings.h"
 
 /* libGDX primitive-array state and coercions. Storage, slicing, searches,
  * overlap-safe movement and sorting are owned by the portable ZX array core. */
-enum { A_INT, A_FLOAT, A_BYTE, A_SHORT, A_BOOL, A_CHAR };
+enum { A_INT, A_FLOAT, A_BYTE, A_SHORT, A_BOOL, A_CHAR, A_LONG };
 
 enum {
   A_ADD,
@@ -56,7 +57,19 @@ static int array_arg_count(zx_value args) {
   return count;
 }
 
+/* Match the Java frontend's exact numeric range for long values. Reject a
+ * lossy conversion before turning it into a different array element. */
+static int64_t array_long(double value) {
+  if (!(fabs(value) <= 9007199254740991.0) || trunc(value) != value) {
+    array_error("ArithmeticException", "long outside exact numeric range");
+  }
+  return (int64_t)value;
+}
+
 static zx_value array_number(int kind, double value) {
+  if (kind == A_LONG) {
+    return zxv_number((double)array_long(value));
+  }
   if (kind == A_BOOL) {
     return zxv_boolean(value != 0);
   }
@@ -166,7 +179,7 @@ static zx_value char_substitute(zx_value self, zx_value find, zx_value replaceme
 static zx_value primitive_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), items = u_get(self, "items");
   int op = u_int(binding, 1), kind = u_int(binding, 2);
-  int size = u_num(self, "size"), index = u_at_number(args, 0);
+  int size = u_num(self, "size"), index;
   zx_value first = u_at(args, 0), second = u_at(args, 1);
   if (kind == A_CHAR) {
     if (op == A_SET && array_arg_count(args) == 1) {
@@ -187,6 +200,11 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
     }
     uint32_t hash = kind == A_CHAR ? 31 + size : 1;
     for (int i = 0; i < size; i++) {
+      if (kind == A_LONG) {
+        uint64_t word = (uint64_t)array_long(u_at_number(items, i));
+        hash = hash * 31 + (uint32_t)(word ^ (word >> 32));
+        continue;
+      }
       hash = hash * 31 + (kind == A_FLOAT  ? gdx_float_bits(u_at_number(items, i))
                           : kind == A_BOOL ? (zxv_truth(u_at(items, i)) ? 1231 : 1237)
                                            : (uint32_t)gdx_i32(u_at_number(items, i)));
@@ -248,9 +266,11 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
     break;
   }
   case A_GET:
+    index = u_int(args, 0);
     array_index(index, size, 0);
     return u_at(items, index);
   case A_SET:
+    index = u_int(args, 0);
     array_index(index, size, 0);
     zxv_set(items, zxv_number(index), array_number(kind, u_at_number(args, 1)));
     break;
@@ -259,6 +279,7 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
     int begin = 0, end = size;
     double value = u_at_number(args, 0);
     if (array_arg_count(args) > 1) {
+      index = u_int(args, 0);
       array_index(index, size, 0);
       begin = index;
       end = index + 1;
@@ -270,7 +291,10 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
     for (int i = begin; i < end; i++) {
       double old = u_at_number(items, i);
       double result;
-      if (kind == A_FLOAT) {
+      if (kind == A_LONG) {
+        uint64_t left = (uint64_t)array_long(old), right = (uint64_t)array_long(value);
+        result = (double)(int64_t)(op == A_INCR ? left + right : left * right);
+      } else if (kind == A_FLOAT) {
         result = op == A_INCR ? old + value : old * value;
       } else {
         uint32_t left = (uint32_t)(int32_t)old, right = (uint32_t)(int32_t)value;
@@ -281,6 +305,7 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
     break;
   }
   case A_INSERT:
+    index = u_int(args, 0);
     array_index(index, size, 1);
     items = array_reserve(self, size + 1, 1.75f);
     if (zxv_truth(u_get(self, "ordered"))) {
@@ -293,6 +318,7 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
     u_number(self, "size", size + 1);
     break;
   case A_SWAP: {
+    index = u_int(args, 0);
     int other = u_at_number(args, 1);
     array_index(index, size, 0);
     array_index(other, size, 0);
@@ -337,15 +363,17 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
     return op == A_REPLACE_FIRST ? zxv_boolean(count > 0) : zxv_number(count);
   }
   case A_REMOVE_INDEX:
-    return array_remove(self, index);
+    return array_remove(self, u_int(args, 0));
   case A_POP:
-    u_number(self, "size", size - 1);
-    if (size <= 0) {
-      array_error("ArrayIndexOutOfBoundsException", "empty array");
-    }
-    u_number(self, "size", size - 1);
-    return u_at(items, size - 1);
   case A_PEEK:
+    /* LongArray checks before decrementing. Other primitive arrays use
+     * items[--size] and retain the decrement even on an empty pop. */
+    if (kind == A_LONG && size <= 0) {
+      array_error("IllegalStateException", "Array is empty.");
+    }
+    if (op == A_POP) {
+      u_number(self, "size", size - 1);
+    }
     if (size <= 0) {
       array_error("ArrayIndexOutOfBoundsException", "empty array");
     }
@@ -365,11 +393,13 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
   case A_SHRINK:
     return size == zxv_length(items) ? items : array_resize(self, size);
   case A_ENSURE:
+    index = u_int(args, 0);
     if (index < 0) {
       array_error("IllegalArgumentException", "negative additional capacity");
     }
     return array_reserve(self, size + index, 1.75f);
   case A_SIZE:
+    index = u_int(args, 0);
     if (index < 0) {
       array_error("IllegalArgumentException", "negative size");
     }
@@ -387,6 +417,7 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
     break;
   }
   case A_TRUNCATE:
+    index = u_int(args, 0);
     if (index < 0) {
       array_error("IllegalArgumentException", "negative size");
     }
@@ -413,6 +444,7 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
     break;
   }
   case A_REMOVE_RANGE: {
+    index = u_int(args, 0);
     int end = u_at_number(args, 1);
     array_index(index, size, 0);
     array_index(end, size, 0);
@@ -429,6 +461,7 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
     break;
   }
   case A_INSERT_RANGE: {
+    index = u_int(args, 0);
     int count = u_at_number(args, 1);
     array_index(index, size, 1);
     if (count < 0) {
@@ -502,6 +535,9 @@ static zx_value new_primitive_array(zx_value context, zx_value args) {
   static int next_hash = 0;
   zx_value self = zxv_object();
   gdx_array_random_bind(self, array_number(kind, 0));
+  if (kind != A_CHAR) {
+    u_set(self, "toString", u_bind(gdx_array_string, self, kind == A_FLOAT, 0));
+  }
   u_number(self, "__gdxArrayKind", kind);
   u_number(self, "__gdxHash", ++next_hash);
   u_set(self, "items", zxv_array());
@@ -560,7 +596,8 @@ static void zx_module_init(void) {
   zxv_type_source(
       "export interface CharSequence { length(): number; charAt(index: number): "
       "number; }\n"
-      "export interface PrimitiveArray { shuffle(): void; random(): number; "
+      "export interface PrimitiveArray { toString(separator?: string | null): string; "
+      "shuffle(): void; random(): number; "
       "removeAll(source: PrimitiveArray): "
       "boolean; sort(): void; equals(other: unknown, epsilon?: number): boolean; "
       "hashCode(): number; items: number[]; size: number; ordered: boolean; add(a: "
@@ -585,6 +622,7 @@ static void zx_module_init(void) {
       "new (source: PrimitiveArray | number[]): PrimitiveArray; new ( ordered: "
       "boolean, source: number[], offset: number, count: number ): PrimitiveArray; "
       "}\n"
+      "export type LongArray = PrimitiveArray;\n"
       "export type IntArray = PrimitiveArray;\n"
       "export type FloatArray = PrimitiveArray;\n"
       "export type ByteArray = PrimitiveArray;\n"
@@ -654,7 +692,8 @@ static void zx_module_init(void) {
       "CharArray; new (ordered: boolean, capacity: number): CharArray; new (source: "
       "CharArray | number[]): CharArray; new (ordered: boolean, source: number[], "
       "offset: number, count: number): CharArray; }\n"
-      "export interface BooleanArray { shuffle(): void; random(): boolean; items: "
+      "export interface BooleanArray { toString(separator?: string | null): string; "
+      "shuffle(): void; random(): boolean; items: "
       "boolean[]; size: number; ordered: "
       "boolean; add(a: boolean, b?: boolean, c?: boolean, d?: boolean): void; "
       "addAll(source: BooleanArray | boolean[], offset?: number, length?: number): "
@@ -677,6 +716,7 @@ static void zx_module_init(void) {
       "boolean[], offset: number, count: number ): BooleanArray; }\n"
       "export declare const BooleanArray: BooleanArrayConstructor;\n"
       "export declare const CharArray: CharArrayConstructor;\n"
+      "export declare const LongArray: PrimitiveArrayConstructor;\n"
       "export declare const IntArray: PrimitiveArrayConstructor;\n"
       "export declare const FloatArray: PrimitiveArrayConstructor;\n"
       "export declare const ByteArray: PrimitiveArrayConstructor;\n"
@@ -685,6 +725,7 @@ static void zx_module_init(void) {
   zx_value char_constructor = array_constructor(A_CHAR);
   u_set(char_constructor, "wrap", zxv_bind(char_array_wrap, zxv_undefined()));
   zxv_export("CharArray", char_constructor);
+  zxv_export("LongArray", array_constructor(A_LONG));
   zxv_export("IntArray", array_constructor(A_INT));
   zxv_export("FloatArray", array_constructor(A_FLOAT));
   zxv_export("ByteArray", array_constructor(A_BYTE));

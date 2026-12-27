@@ -9,6 +9,7 @@ export interface PrimitiveArrayConstructor {
 }
 
 export interface PrimitiveArray {
+  toString: (arg0?: string | null) => string;
   shuffle: () => void;
   random: () => number;
   removeAll: (arg0: PrimitiveArray) => boolean;
@@ -175,6 +176,7 @@ export interface BooleanArrayConstructor {
 }
 
 export interface BooleanArray {
+  toString: (arg0?: string | null) => string;
   shuffle: () => void;
   random: () => boolean;
   items: boolean[];
@@ -208,6 +210,7 @@ export interface BooleanArray {
   equals: (arg0: unknown) => boolean;
 }
 
+export type LongArray = PrimitiveArray;
 export type IntArray = PrimitiveArray;
 export type FloatArray = PrimitiveArray;
 export type ByteArray = PrimitiveArray;
@@ -216,5 +219,6 @@ export declare const ShortArray: PrimitiveArrayConstructor;
 export declare const ByteArray: PrimitiveArrayConstructor;
 export declare const FloatArray: PrimitiveArrayConstructor;
 export declare const IntArray: PrimitiveArrayConstructor;
+export declare const LongArray: PrimitiveArrayConstructor;
 export declare const CharArray: CharArrayConstructor;
 export declare const BooleanArray: BooleanArrayConstructor;
