@@ -434,13 +434,31 @@ export interface PerspectiveCamera {
   transform: (arg0: CameraMatrix) => void;
   translate: ((arg0: Vector3) => void) &
     ((arg0: number, arg1: number, arg2: number) => void);
-  project: (
+  project: ((
     arg0: Vector3,
     arg1: number,
     arg2: number,
     arg3: number,
     arg4: number
-  ) => Vector3;
+  ) => Vector3) &
+    ((arg0: Vector3) => Vector3);
+  unproject: ((arg0: Vector3) => Vector3) &
+    ((
+      arg0: Vector3,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number
+    ) => Vector3);
+  getPickRay: ((arg0: number, arg1: number) => Ray) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => Ray);
   fieldOfView: number;
 }
 
@@ -474,15 +492,34 @@ export interface OrthographicCamera {
   normalizeUp: () => void;
   rotateAround: (arg0: Vector3, arg1: Vector3, arg2: number) => void;
   transform: (arg0: CameraMatrix) => void;
-  project: (
+  project: ((
     arg0: Vector3,
     arg1: number,
     arg2: number,
     arg3: number,
     arg4: number
-  ) => Vector3;
+  ) => Vector3) &
+    ((arg0: Vector3) => Vector3);
+  unproject: ((arg0: Vector3) => Vector3) &
+    ((
+      arg0: Vector3,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number
+    ) => Vector3);
+  getPickRay: ((arg0: number, arg1: number) => Ray) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => Ray);
   zoom: number;
-  setToOrtho: (arg0: boolean, arg1: number, arg2: number) => void;
+  setToOrtho: ((arg0: boolean) => void) &
+    ((arg0: boolean, arg1: number, arg2: number) => void);
   rotate: ((arg0: number) => void) &
     ((arg0: CameraMatrix) => void) &
     ((arg0: CameraRotation) => void) &
@@ -579,13 +616,31 @@ export interface Camera {
   transform: (arg0: CameraMatrix) => void;
   translate: ((arg0: Vector3) => void) &
     ((arg0: number, arg1: number, arg2: number) => void);
-  project: (
+  project: ((
     arg0: Vector3,
     arg1: number,
     arg2: number,
     arg3: number,
     arg4: number
-  ) => Vector3;
+  ) => Vector3) &
+    ((arg0: Vector3) => Vector3);
+  unproject: ((arg0: Vector3) => Vector3) &
+    ((
+      arg0: Vector3,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number
+    ) => Vector3);
+  getPickRay: ((arg0: number, arg1: number) => Ray) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => Ray);
 }
 
 export declare const SphericalHarmonics: {

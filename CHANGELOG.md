@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Support camera picking, viewport scaling and gutters, logical and physical display sizes, and nested GL clipping.
 - Subdivide point data and search by rectangle, radius or nearest neighbor with `QuadTreeFloat`.
 - Transform sprites, update packed colors and rotate or flip texture coordinates on the live vertex array.
 - Install `GLProfiler` on GL20 through GL32 drivers, track calls and vertices, and log or throw GL errors.

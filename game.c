@@ -2,7 +2,7 @@
 #include "../math/ziran_batch.h"
 #include "gl_slots.h"
 
-static zx_value state;
+static zx_value state, services;
 
 static zx_value property(zx_value key, zx_value args) {
   return zxv_get(u_at(key, 0), u_at(key, 1));
@@ -24,6 +24,18 @@ static zx_value graphics_slot(zx_value binding, zx_value args) {
 
 static int flag(zx_value obj, const char *key) {
   return zxv_truth(u_get(obj, key));
+}
+
+static zx_value graphics_scale(zx_value data, zx_value args) {
+  float width = u_num(data, "width");
+  return zxv_number(width ? (float)u_num(data, "bufferWidth") / width : NAN);
+}
+
+static void graphics_size(int width, int height, int buffer_width, int buffer_height) {
+  u_number(state, "width", width);
+  u_number(state, "height", height);
+  u_number(state, "bufferWidth", buffer_width);
+  u_number(state, "bufferHeight", buffer_height);
 }
 
 enum { FRAME, POINTER, PAUSE, RESUME, DISPOSE };
@@ -66,13 +78,14 @@ static zx_value host_event(zx_value binding, zx_value args) {
   } else if (action == FRAME && !paused) {
     double now = u_at_number(args, 0);
     int width = u_int(args, 1), height = u_int(args, 2);
-    if (width <= 0 || height <= 0) {
+    int bw = zxv_length(args) == 3 ? width : u_int(args, 3),
+        bh = zxv_length(args) == 3 ? height : u_int(args, 4);
+    if (width <= 0 || height <= 0 || bw <= 0 || bh <= 0) {
       return zxv_boolean(0);
     }
     int resize =
         !running || width != u_num(state, "width") || height != u_num(state, "height");
-    u_number(state, "width", width);
-    u_number(state, "height", height);
+    graphics_size(width, height, bw, bh);
     u_number(state, "delta",
              u_is_undefined(u_get(host, "last"))
                  ? 0
@@ -152,56 +165,8 @@ static zx_value game_new(void) {
   return game;
 }
 
-static zx_value viewport_event(zx_value binding, zx_value args) {
-  zx_value view = u_at(binding, 0), p = u_at(args, 0);
-  double w = u_num(view, "worldWidth"), h = u_num(view, "worldHeight");
-  int op = u_int(binding, 1);
-  if (op == 0) {
-    int sw = u_int(args, 0), sh = u_int(args, 1);
-    if (sw <= 0 || sh <= 0) {
-      zxv_throw(zxv_string("FitViewport requires positive screen dimensions"));
-    }
-    double scale = u_min(sw / w, sh / h);
-    int width = (int)floor(w * scale + 0.5), height = (int)floor(h * scale + 0.5);
-    u_number(view, "x", (sw - width) / 2);
-    u_number(view, "y", (sh - height) / 2);
-    u_number(view, "width", width);
-    u_number(view, "height", height);
-    u_number(view, "screenHeight", sh);
-    return zxv_undefined();
-  }
-  double sx = u_num(view, "width") / w, sy = u_num(view, "height") / h;
-  if (sx <= 0 || sy <= 0) {
-    zxv_throw(zxv_string("Update FitViewport before projecting"));
-  }
-  double x = u_num(p, "x"), y = u_num(p, "y");
-  if (op == 1) {
-    u_number(p, "x", u_num(view, "x") + x * sx);
-    u_number(p, "y", u_num(view, "y") + y * sy);
-  } else {
-    u_number(p, "x", (x - u_num(view, "x")) / sx);
-    u_number(p, "y", (u_num(view, "screenHeight") - y - u_num(view, "y")) / sy);
-  }
-  return p;
-}
-
-static zx_value viewport_new(double width, double height) {
-  if (width <= 0 || height <= 0) {
-    zxv_throw(zxv_string("FitViewport requires positive world dimensions"));
-  }
-  zx_value view =
-      zxv_record("worldWidth", zxv_number(width), "worldHeight", zxv_number(height));
-  const char *getters[] = {"getWorldWidth", "getWorldHeight", "getScreenX",
-                           "getScreenY",    "getScreenWidth", "getScreenHeight"};
-  const char *keys[] = {"worldWidth", "worldHeight", "x", "y", "width", "height"};
-  for (int i = 0; i < 6; i++) {
-    u_set(view, getters[i], getter(view, keys[i]));
-  }
-  u_set(view, "update", u_bind(viewport_event, view, 0, 0));
-  u_set(view, "project", u_bind(viewport_event, view, 1, 0));
-  u_set(view, "unproject", u_bind(viewport_event, view, 2, 0));
-  return view;
-}
+#include "game_scissors.h"
+#include "game_viewport.h"
 
 static zx_value texture_dispose(zx_value texture, zx_value args) {
   u_set(texture, "resource", zxv_undefined());
@@ -238,7 +203,7 @@ static zx_value sprite(zx_value view, zx_value args) {
     zxv_throw(zxv_string("Update FitViewport before drawing"));
   }
   ZmAffine frame = {
-      sx, 0, 0, -sy, u_num(view, "x"), u_num(view, "screenHeight") - u_num(view, "y")};
+      sx, 0, 0, -sy, u_num(view, "x"), surface_size(1) - u_num(view, "y")};
   ZmAffine rect = zm_concat(frame, (ZmAffine){w, 0, 0, -h, x, y + h});
   zx_value style =
       u_pixels("position:absolute;pointer-events:none;left:", rect.e, "px;top:");
@@ -350,6 +315,8 @@ static void zx_module_init(void) {
       "ApplicationListener { setScreen(screen: Screen | null): void; "
       "getScreen(): Screen | null; } export interface Graphics { "
       "getWidth(): number; getHeight(): number; getDeltaTime(): number; "
+      "getBackBufferWidth():number; getBackBufferHeight():number; "
+      "getBackBufferScale():number; getRawDeltaTime():number; "
       "getGL20():GL20Calls|null;getGL30():GL30Calls|null;getGL31():GL31Calls|null;"
       "getGL32():GL32Calls|null;"
       "setGL20(value:GL20Calls|null):void;setGL30(value:GL30Calls|null):void;setGL31("
@@ -362,36 +329,42 @@ static void zx_module_init(void) {
       "string,message:string,exception?:unknown):void}|null; "
       "input: { getX(): number; getY(): number; isTouched(): boolean; "
       "justTouched(): boolean; }; } export interface Host { frame(timeMillis: "
-      "number, width: number, height: number): boolean; pointer(x: number, y: "
+      "number, width: number, height: number): boolean; "
+      "frame(timeMillis:number,width:number,height:number,backBufferWidth:number,"
+      "backBufferHeight:number):boolean; pointer(x: number, y: "
       "number, pressed: boolean): void; pause(): void; resume(): void; "
-      "dispose(): void; } export interface FitViewport { update(width: "
-      "number, height: number, centerCamera?: boolean): void; "
-      "getWorldWidth(): number; getWorldHeight(): number; getScreenX(): "
-      "number; getScreenY(): number; getScreenWidth(): number; "
-      "getScreenHeight(): number; project(point: Vector2): Vector2; "
-      "unproject(point: Vector2): Vector2; } export interface Texture { "
+      "dispose(): void; } "
+#include "game_viewport_types.h"
+      "export interface Texture { "
       "getWidth(): number; getHeight(): number; dispose(): void; } export "
       "interface SpriteBatch { begin(): void; draw(texture: Texture, x: "
       "number, y: number, width?: number, height?: number): void; flush(): "
       "void; end(): void; isDrawing(): boolean; dispose(): void; view(): "
       "Element; } export declare const Gdx: Services; export declare const "
       "createApplication: (listener: ApplicationListener) => Host; export "
-      "declare const Game: { new (): Game }; export declare const "
-      "FitViewport: { new (width: number, height: number): FitViewport }; "
+      "declare const Game: { new (): Game }; "
       "export declare const Texture: { new (image: Resource, width: number, "
       "height: number): Texture; }; export declare const SpriteBatch: { new "
-      "(viewport: FitViewport): SpriteBatch };");
+      "(viewport: Viewport): SpriteBatch };");
   state = zxv_record("width", zxv_number(0), "height", zxv_number(0), "delta",
                      zxv_number(0), "x", zxv_number(0), "y", zxv_number(0), "down",
                      zxv_boolean(0), "just", zxv_boolean(0));
   zx_value graphics =
       zxv_record("getWidth", getter(state, "width"), "getHeight",
                  getter(state, "height"), "getDeltaTime", getter(state, "delta"));
+  graphics_size(0, 0, 0, 0);
+  u_set(graphics, "getBackBufferWidth", getter(state, "bufferWidth"));
+  u_set(graphics, "getBackBufferHeight", getter(state, "bufferHeight"));
+  u_set(graphics, "getBackBufferScale", zxv_bind(graphics_scale, state));
+  u_set(graphics, "getRawDeltaTime", getter(state, "delta"));
   zx_value input =
       zxv_record("getX", getter(state, "x"), "getY", getter(state, "y"), "isTouched",
                  getter(state, "down"), "justTouched", getter(state, "just"));
-  zx_value services = zxv_record("graphics", graphics, "input", input, "app",
-                                 zxv_null(), "gl", zxv_null());
+  services = zxv_import("./services.c", "services");
+  u_set(services, "graphics", graphics);
+  u_set(services, "input", input);
+  u_set(services, "app", zxv_null());
+  u_set(services, "gl", zxv_null());
   const char *available[] = {"isGL30Available", "isGL31Available", "isGL32Available"};
   for (int i = 0; i < 4; i++) {
     u_set(services, gl_slots[i], zxv_null());
@@ -405,7 +378,17 @@ static void zx_module_init(void) {
   zxv_export("Gdx", services);
   zxv_export("createApplication", zxv_callback(application));
   zxv_export("Game", zxv_callback(game_new));
-  zxv_export("FitViewport", zxv_callback(viewport_new));
+  zxv_export("Viewport", zxv_bind(viewport_new, zxv_number(VIEW_BASE)));
+  zxv_export("FitViewport", zxv_bind(viewport_new, zxv_number(VIEW_FIT)));
+  zxv_export("FillViewport", zxv_bind(viewport_new, zxv_number(VIEW_FILL)));
+  zxv_export("StretchViewport", zxv_bind(viewport_new, zxv_number(VIEW_STRETCH)));
+  zxv_export("ScalingViewport", zxv_bind(viewport_new, zxv_number(VIEW_SCALE)));
+  zxv_export("ExtendViewport", zxv_bind(viewport_new, zxv_number(VIEW_EXTEND)));
+  zxv_export("ScreenViewport", zxv_bind(viewport_new, zxv_number(VIEW_SCREEN)));
+  zx_value stack = zxv_object(), hdpi = zxv_object();
+  scissors_init(stack, hdpi);
+  zxv_export("ScissorStack", stack);
+  zxv_export("HdpiUtils", hdpi);
   zxv_export("Texture", zxv_callback(texture_new));
   zxv_export("SpriteBatch", zxv_callback(batch_new));
 }

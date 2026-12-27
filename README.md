@@ -46,7 +46,8 @@ six-number overload takes half extents. `OrientedBoundingBox.setTransform()`
 refreshes the cached inverse, axes and vertices after a transform change.
 
 `OrthographicCamera` and `PerspectiveCamera` implement `Camera` transforms
-and projection into an explicit viewport. Call `update()` after moving a
+including projection, unprojection and picking with explicit bounds or the
+current graphics dimensions. The picking ray is reused. Call `update()` after moving a
 camera. `update(false)` refreshes the view, projection and combined matrices
 while preserving the previous inverse matrix and frustum.
 
@@ -152,8 +153,15 @@ class to a module source relative to this directory. Entries ending in `.d.ts`
 provide interfaces such as `ApplicationListener` for type checking only.
 
 `game.c` connects an application listener to the host frame and pointer events.
-Its `Game` delegates to a `Screen`. `FitViewport` handles letterboxing and
-pointer conversion. `Texture` wraps an imported image and its dimensions, and
+Its `Game` delegates to a `Screen`. `Host.frame` accepts logical dimensions
+and an optional pair of physical back-buffer dimensions. `FitViewport`,
+`FillViewport`, `StretchViewport`, `ScalingViewport`, `ScreenViewport` and
+`ExtendViewport` update camera matrices and screen bounds. Pass `true` to
+`update` to center the camera. `HdpiUtils` and `ScissorStack` issue scaled
+viewport and clipping commands through the installed GL driver. An unbound
+ZX batch uses the viewport's screen bounds directly.
+
+`Texture` wraps an imported image and its dimensions, and
 `SpriteBatch` uses the shared math module's affine transforms to produce ordered
 ZX image elements. See `game.d.ts` for the API and the
 [Petal Catch launcher](https://git.waozi.xyz/ziran/ziran/src/branch/master/examples/gdx/main.tsx)

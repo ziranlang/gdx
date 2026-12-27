@@ -60,6 +60,49 @@ static void camera_rotate(zx_value direction, zx_value up, zx_value args) {
   }
 }
 
+static float camera_dimension(const char *method) {
+  zx_value graphics = u_get(zxv_import("./services.c", "services"), "graphics");
+  return zxv_as_number(
+      zxv_call_receiver(u_get(graphics, method), graphics, zxv_array()));
+}
+
+/* The graphics service uses a top-left input origin, the projection a bottom-left one.
+ */
+static zx_value camera_screen(zx_value camera, zx_value args, int project, int pick) {
+  int i = pick ? 2 : 1, full = zxv_length(args) == i;
+  float vx = full ? 0 : u_at_number(args, i), vy = full ? 0 : u_at_number(args, i + 1);
+  float w = full ? camera_dimension("getWidth") : u_at_number(args, i + 2);
+  float h = full ? camera_dimension("getHeight") : u_at_number(args, i + 3);
+  zx_value point = u_at(args, 0);
+  if (project) {
+    zxv_method1(point, "prj", u_get(camera, "combined"));
+    float x = u_num(point, "x"), y = u_num(point, "y"), z = u_num(point, "z");
+    return v3_store(point,
+                    zx_vec3(w * (x + 1) / 2 + vx, h * (y + 1) / 2 + vy, (z + 1) / 2));
+  }
+  float x = (pick ? (float)u_at_number(args, 0) : (float)u_num(point, "x")) - vx;
+  float y = camera_dimension("getHeight") -
+            (pick ? (float)u_at_number(args, 1) : (float)u_num(point, "y")) - vy;
+  x = 2 * x / w - 1;
+  y = 2 * y / h - 1;
+  zx_value inverse = u_get(camera, "invProjectionView");
+  if (!pick) {
+    v3_store(point, zx_vec3(x, y, 2 * (float)u_num(point, "z") - 1));
+    return zxv_method1(point, "prj", inverse);
+  }
+  zx_value ray = u_get(camera, "_ray");
+  if (u_is_undefined(ray)) {
+    ray = collision_new(zxv_number(GDX_RAY), zxv_array());
+    u_set(camera, "_ray", ray);
+  }
+  zx_value origin = u_get(ray, "origin"), direction = u_get(ray, "direction");
+  zxv_method1(v3_store(origin, zx_vec3(x, y, -1)), "prj", inverse);
+  zxv_method1(v3_store(direction, zx_vec3(x, y, 1)), "prj", inverse);
+  zxv_method1(direction, "sub", origin);
+  zxv_method0(direction, "nor");
+  return ray;
+}
+
 static zx_value camera_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), a = u_at(args, 0), b = u_at(args, 1),
            c = u_at(args, 2);
@@ -115,20 +158,20 @@ static zx_value camera_method(zx_value binding, zx_value args) {
     }
     break;
   }
-  case 7: {
-    zxv_method1(a, "prj", u_get(self, "combined"));
-    float x = u_num(a, "x"), y = u_num(a, "y"), z = u_num(a, "z");
-    float w = u_at_number(args, 3), h = u_at_number(args, 4);
-    return v3_store(a, zx_vec3(w * (x + 1) / 2 + (float)u_at_number(args, 1),
-                               h * (y + 1) / 2 + (float)u_at_number(args, 2),
-                               (z + 1) / 2));
-  }
-  case 8: {
+  case 7:
+    return camera_screen(self, args, 1, 0);
+  case 8:
+    return camera_screen(self, args, 0, 0);
+  case 9:
+    return camera_screen(self, args, 0, 1);
+  case 10: {
     int down = zxv_truth(a);
     v3_store(up, zx_vec3(0, down ? -1 : 1, 0));
     v3_store(direction, zx_vec3(0, 0, down ? 1 : -1));
-    float zoom = u_num(self, "zoom"), w = u_at_number(args, 1),
-          h = u_at_number(args, 2);
+    int full = zxv_length(args) == 1;
+    float zoom = u_num(self, "zoom"),
+          w = full ? camera_dimension("getWidth") : u_at_number(args, 1),
+          h = full ? camera_dimension("getHeight") : u_at_number(args, 2);
     v3_store(position, zx_vec3(zoom * w / 2, zoom * h / 2, 0));
     u_number(self, "viewportWidth", w);
     u_number(self, "viewportHeight", h);
@@ -159,9 +202,9 @@ static zx_value camera_new(zx_value context, zx_value args) {
   } else {
     u_number(self, "fieldOfView", n ? (float)u_at_number(args, 0) : 67);
   }
-  const char *methods[] = {"update",    "lookAt",       "normalizeUp",
-                           "rotate",    "rotateAround", "transform",
-                           "translate", "project",      "setToOrtho"};
+  const char *methods[] = {"update",       "lookAt",     "normalizeUp", "rotate",
+                           "rotateAround", "transform",  "translate",   "project",
+                           "unproject",    "getPickRay", "setToOrtho"};
   for (int i = 0; i < u_count(methods) - !ortho; i++) {
     u_set(self, methods[i], u_bind(camera_method, self, i, ortho));
   }
