@@ -178,15 +178,44 @@ export type Bezier<T> = Path<T> & {
     ((arg0: T[] | CurvePoints<T>, arg1: number, arg2: number) => any);
 };
 
+export interface SplitTriangle {
+  front: number[];
+  back: number[];
+  numFront: number;
+  numBack: number;
+  total: number;
+  toString: () => string;
+}
+
+export interface MinimumTranslationVector {
+  normal: Vector2;
+  depth: number;
+}
+
+export interface HitPlane {
+  normal: HitPoint;
+  d: number;
+}
+
 export interface HitPoint {
   x: number;
   y: number;
   z: number;
 }
 
-export interface HitPlane {
-  normal: HitPoint;
-  d: number;
+export interface IntersectionPolygon {
+  getTransformedVertices: () => number[];
+}
+
+export interface ClipResult {
+  getVertices: () => number[];
+  setVertices: (arg0: number[]) => void;
+  resetTransformations: () => void;
+}
+
+export interface FloatPolygon {
+  items: number[];
+  size: number;
 }
 
 export interface HitRay {
@@ -212,10 +241,6 @@ export interface IntersectionPoints {
   size: number;
   get: (arg0: number) => Vector2;
   peek: () => Vector2;
-}
-
-export interface IntersectionPolygon {
-  getTransformedVertices: () => number[];
 }
 
 export interface Rectangle {
@@ -363,7 +388,43 @@ export declare const Bezier: {
     arg6: T
   ) => T;
 };
+export declare const SplitTriangle: { new (arg0: number): SplitTriangle };
+export declare const MinimumTranslationVector: { new (): MinimumTranslationVector };
 export declare const Intersector: {
+  splitTriangle: (arg0: number[], arg1: HitPlane, arg2: SplitTriangle) => void;
+  intersectPolygons: ((
+    arg0: IntersectionPolygon,
+    arg1: IntersectionPolygon,
+    arg2: ClipResult | null
+  ) => boolean) &
+    ((arg0: FloatPolygon, arg1: FloatPolygon) => boolean);
+  intersectPolygonEdges: (arg0: FloatPolygon, arg1: FloatPolygon) => boolean;
+  overlapConvexPolygons: ((
+    arg0: IntersectionPolygon,
+    arg1: IntersectionPolygon,
+    arg2?: MinimumTranslationVector | null
+  ) => boolean) &
+    ((
+      arg0: number[],
+      arg1: number[],
+      arg2: MinimumTranslationVector | null
+    ) => boolean) &
+    ((
+      arg0: number[],
+      arg1: number,
+      arg2: number,
+      arg3: number[],
+      arg4: number,
+      arg5: number,
+      arg6: MinimumTranslationVector | null
+    ) => boolean);
+  intersectSegmentCircle: ((
+    arg0: Vector2,
+    arg1: Vector2,
+    arg2: Circle,
+    arg3: MinimumTranslationVector | null
+  ) => boolean) &
+    ((arg0: Vector2, arg1: Vector2, arg2: Vector2, arg3: number) => boolean);
   isPointInTriangle: ((
     arg0: HitPoint,
     arg1: HitPoint,
@@ -415,7 +476,7 @@ export declare const Intersector: {
   ) => boolean;
   intersectRayTriangles: ((
     arg0: HitRay,
-    arg1: number[],
+    arg1: number[] | HitPoint[],
     arg2: HitPoint | null
   ) => boolean) &
     ((
@@ -498,12 +559,6 @@ export declare const Intersector: {
       arg5: number,
       arg6: Vector2
     ) => Vector2);
-  intersectSegmentCircle: (
-    arg0: Vector2,
-    arg1: Vector2,
-    arg2: Vector2,
-    arg3: number
-  ) => boolean;
   intersectLines: ((
     arg0: Vector2,
     arg1: Vector2,

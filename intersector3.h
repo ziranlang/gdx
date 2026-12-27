@@ -156,10 +156,15 @@ static int ix3_triangle(ZxMathVec3 origin, ZxMathVec3 dir, ZxMathVec3 a, ZxMathV
 static zx_value ix3_triangles(zx_value args, ZxMathVec3 origin, ZxMathVec3 dir) {
   zx_value vertices = u_at(args, 1), indices = u_at(args, 2);
   int indexed = zxv_is_array(indices);
+  int list = !indexed && !zxv_is_array(vertices);
+  int vectors =
+      list || (!indexed && zxv_length(vertices) && u_is_object(u_at(vertices, 0)));
   int stride = indexed ? u_int(args, 3) : 3;
-  int length = zxv_length(indexed ? indices : vertices), step = indexed ? 3 : 9;
+  int length = list ? zxv_as_number(zxv_method0(vertices, "size"))
+                    : zxv_length(indexed ? indices : vertices);
+  int step = indexed || vectors ? 3 : 9;
   if (length % step) {
-    ix3_error("RuntimeException", indexed
+    ix3_error("RuntimeException", indexed || vectors
                                       ? "triangle list size is not a multiple of 3"
                                       : "triangles array size is not a multiple of 9");
   }
@@ -168,6 +173,15 @@ static zx_value ix3_triangles(zx_value args, ZxMathVec3 origin, ZxMathVec3 dir) 
   for (int i = 0; i < length; i += step) {
     ZxMathVec3 points[3], hit;
     for (int j = 0; j < 3; j++) {
+      if (vectors) {
+        zx_value v = list ? zxv_method1(vertices, "get", zxv_number(i + j))
+                          : u_at(vertices, i + j);
+        if (u_is_null(v)) {
+          ix3_error("NullPointerException", "triangle vertex");
+        }
+        points[j] = v3_coords(v);
+        continue;
+      }
       int offset =
           indexed ? gdx_i32((double)u_int(indices, i + j) * stride) : i + 3 * j;
       if (offset < 0 || offset > (int)zxv_length(vertices) - 3) {

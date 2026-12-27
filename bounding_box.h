@@ -100,11 +100,15 @@ static zx_value bounds_method(zx_value binding, zx_value args) {
     return zxv_concat(out, zxv_string("]"));
   }
   case BB_SET:
-    if (zxv_is_array(first)) {
+    if (zxv_is_array(first) ||
+        (u_is_object(first) && u_is_function(u_get(first, "size")) &&
+         u_is_function(u_get(first, "get")))) {
       bounds_clear(box, 1);
-      int n = zxv_length(first);
+      int array = zxv_is_array(first);
+      int n = array ? zxv_length(first) : zxv_as_number(zxv_method0(first, "size"));
       for (int i = 0; i < n; ++i) {
-        zx_value point = u_at(first, i);
+        zx_value point =
+            array ? u_at(first, i) : zxv_method1(first, "get", zxv_number(i));
         if (u_is_null(point)) {
           zxv_throw(zxv_record("name", zxv_string("NullPointerException")));
         }
@@ -147,6 +151,16 @@ static zx_value bounds_method(zx_value binding, zx_value args) {
   case BB_VALID:
     return zxv_boolean(bounds_valid(box));
   case BB_CONTAINS: {
+    if (zxv_truth(u_get(
+            first, "[[java:com.badlogic.gdx.math.collision.OrientedBoundingBox]]"))) {
+      zx_value corners = zxv_method0(first, "getVertices");
+      for (int i = 0; i < 8; i++) {
+        if (!zxv_truth(zxv_method1(box, "contains", u_at(corners, i)))) {
+          return zxv_boolean(0);
+        }
+      }
+      return zxv_boolean(1);
+    }
     if (is_box && !bounds_valid(box)) {
       return zxv_boolean(1);
     }

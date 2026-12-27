@@ -44,6 +44,8 @@ an inverse projection-view matrix and updates the existing planes and corners.
 For `boundsInFrustum` the vector overload takes full dimensions, while the
 six-number overload takes half extents. `OrientedBoundingBox.setTransform()`
 refreshes the cached inverse, axes and vertices after a transform change.
+`BoundingBox.set` accepts a Java list or an array of points. Containment of
+an oriented box checks each of its eight transformed corners.
 
 `OrthographicCamera` and `PerspectiveCamera` implement `Camera` transforms
 including projection, unprojection and picking with explicit bounds or the
@@ -193,9 +195,18 @@ unchanged. `intersectSegmentCircle` takes the squared radius.
 For 3D picking, pass a `Ray` and a `Vector3` output to the plane, sphere,
 triangle or box query. A `null` output requests only the hit flag. For a
 triangle buffer, pass packed XYZ triples or a vertex array, short indices and
-a stride in floats. Each query selects the nearest hit. `intersectLinePlane`
+a stride in floats. You can also supply a list of `Vector3` points. Each
+query selects the nearest hit. `intersectLinePlane`
 returns the line parameter, including hits beyond the segment endpoints.
 `intersectSegmentPlane` and `intersectPlanes` require a writable output.
+`splitTriangle` clips interleaved vertices against a plane and interpolates
+all extra attributes. Reuse a `SplitTriangle` with the same stride and read
+`numFront` and `numBack` before using the output buffers.
+
+`intersectPolygons` can write the clipped area to a polygon. The `FloatArray`
+overload checks containment and edge crossings. For the displacement needed
+to separate convex shapes, supply a `MinimumTranslationVector` to
+`overlapConvexPolygons` or `intersectSegmentCircle`.
 
 Additional portable entries expose `Vector3` (`vector3.c`), `IntArray`,
 `LongArray`, `FloatArray`, `ByteArray` and `ShortArray` (`arrays.c`), circle/ellipse/grid

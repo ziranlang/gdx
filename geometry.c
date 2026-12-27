@@ -264,7 +264,31 @@ static void zx_module_init(void) {
       "interface HitBox {min:HitPoint;max:HitPoint;} "
       "interface HitOrientedBox {getBounds():HitBox;getTransform():{val:number[]};} "
       "interface HitFrustum {planePoints:HitPoint[];} "
+      "export interface MinimumTranslationVector {normal:Vector2;depth:number;} "
+      "export declare const "
+      "MinimumTranslationVector:{new():MinimumTranslationVector;}; "
+      "export interface SplitTriangle "
+      "{front:number[];back:number[];numFront:number;numBack:number;total:number;"
+      "toString():string;} "
+      "export declare const SplitTriangle:{new(numAttributes:number):SplitTriangle;}; "
+      "interface FloatPolygon {items:number[];size:number;} "
+      "interface ClipResult "
+      "{getVertices():number[];setVertices(vertices:number[]):void;"
+      "resetTransformations():void;} "
       "export declare const Intersector: { "
+      "splitTriangle(triangle:number[],plane:HitPlane,split:SplitTriangle):void; "
+      "intersectPolygons(a:IntersectionPolygon,b:IntersectionPolygon,out:ClipResult|"
+      "null):boolean; "
+      "intersectPolygons(a:FloatPolygon,b:FloatPolygon):boolean; "
+      "intersectPolygonEdges(a:FloatPolygon,b:FloatPolygon):boolean; "
+      "overlapConvexPolygons(a:IntersectionPolygon,b:IntersectionPolygon,mtv?:"
+      "MinimumTranslationVector|null):boolean; "
+      "overlapConvexPolygons(a:number[],b:number[],mtv:MinimumTranslationVector|null):"
+      "boolean; "
+      "overlapConvexPolygons(a:number[],offsetA:number,countA:number,b:number[],"
+      "offsetB:number,countB:number,mtv:MinimumTranslationVector|null):boolean; "
+      "intersectSegmentCircle(a:Vector2,b:Vector2,circle:Circle,mtv:"
+      "MinimumTranslationVector|null):boolean; "
       "isPointInTriangle(p:HitPoint,a:HitPoint,b:HitPoint,c:HitPoint):boolean; "
       "intersectSegmentPlane(start:HitPoint,end:HitPoint,plane:HitPlane,out:HitPoint):"
       "boolean; "
@@ -277,7 +301,8 @@ static void zx_module_init(void) {
       "HitPoint,distance:number):boolean; "
       "intersectRayTriangle(ray:HitRay,a:HitPoint,b:HitPoint,c:HitPoint,out:HitPoint|"
       "null):boolean; "
-      "intersectRayTriangles(ray:HitRay,triangles:number[],out:HitPoint|null):boolean; "
+      "intersectRayTriangles(ray:HitRay,triangles:number[]|HitPoint[],out:HitPoint|"
+      "null):boolean; "
       "intersectRayTriangles(ray:HitRay,vertices:number[],indices:number[],stride:"
       "number,out:HitPoint|null):boolean; "
       "intersectRaySphere(ray:HitRay,center:HitPoint,radius:number,out:HitPoint|null):"
@@ -427,7 +452,16 @@ static void zx_module_init(void) {
       "(x?: number | GridPoint2, y?: number): GridPoint2; }; export declare "
       "const GridPoint3: { new (x?: number | GridPoint3, y?: number, z?: "
       "number): GridPoint3; };");
-  zxv_export("Intersector", intersector_type());
+  zxv_export("Intersector", gdx_register(intersector_type(),
+                                         "com.badlogic.gdx.math.Intersector", 0, NULL));
+  zxv_export("MinimumTranslationVector",
+             gdx_register(zxv_bind(ix_translation_new, zxv_undefined()),
+                          "com.badlogic.gdx.math.Intersector.MinimumTranslationVector",
+                          GDX_MEMBER | GDX_STATIC | GDX_DEFAULT_CTOR, NULL));
+  zxv_export("SplitTriangle",
+             gdx_register(zxv_bind(ix_split_new, zxv_undefined()),
+                          "com.badlogic.gdx.math.Intersector.SplitTriangle",
+                          GDX_MEMBER | GDX_STATIC, NULL));
   zxv_export("Bezier",
              gdx_register(path_type(PATH_BEZIER), "com.badlogic.gdx.math.Bezier",
                           GDX_DEFAULT_CTOR, NULL));

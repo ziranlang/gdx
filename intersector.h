@@ -138,6 +138,9 @@ static zx_value ix_shapes(zx_value args, int op) {
   return overlap;
 }
 
+#include "intersector_polygons.h"
+#include "intersector_split.h"
+
 static zx_value ix_method(zx_value binding, zx_value args) {
   int op = zxv_as_number(binding);
   if (op == IX_TRIANGLE && u_is_object(u_at(args, 0)) &&
@@ -161,6 +164,9 @@ static zx_value ix_method(zx_value binding, zx_value args) {
         ix_polygon_edges(a, b, u_at(args, 2), op == IX_LINE_POLY ? 1 : 2));
   }
   ZxPoint2f c = ix_point(args, step, 2);
+  if (op == IX_CIRCLE && !u_is_undefined(u_get(u_at(args, 2), "radius"))) {
+    return ix_circle_translation(args, a, b, c);
+  }
   if (op == IX_SIDE) {
     float turn = zx_line_side(a, b, c);
     return zxv_number((turn > 0) - (turn < 0));
@@ -211,6 +217,10 @@ static zx_value intersector_type(void) {
   for (int i = 0; i < u_count(names); i++) {
     u_set(type, names[i], zxv_bind(ix_method, zxv_number(i)));
   }
+  u_set(type, "intersectPolygons", zxv_bind(ix_polygons, zxv_boolean(0)));
+  u_set(type, "intersectPolygonEdges", zxv_bind(ix_polygons, zxv_boolean(1)));
+  u_set(type, "overlapConvexPolygons", zxv_bind(ix_convex, zxv_undefined()));
+  u_set(type, "splitTriangle", zxv_bind(ix_split, zxv_undefined()));
   ix3_register(type);
   return type;
 }

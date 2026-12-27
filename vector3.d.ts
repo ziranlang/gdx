@@ -273,7 +273,7 @@ export interface BoundingBox {
   clr: () => BoundingBox;
   update: () => void;
   isValid: () => boolean;
-  contains: (arg0: Vector3 | BoundingBox) => boolean;
+  contains: (arg0: Vector3 | BoundingBox | OrientedBoundingBox) => boolean;
   intersects: (arg0: BoundingBox) => boolean;
   getCenterX: () => number;
   getCenterY: () => number;
@@ -285,6 +285,27 @@ export interface BoundingBox {
   getMax: (arg0: Vector3) => Vector3;
   getCenter: (arg0: Vector3) => Vector3;
   getDimensions: (arg0: Vector3) => Vector3;
+  getCorner000: (arg0: Vector3) => Vector3;
+  getCorner001: (arg0: Vector3) => Vector3;
+  getCorner010: (arg0: Vector3) => Vector3;
+  getCorner011: (arg0: Vector3) => Vector3;
+  getCorner100: (arg0: Vector3) => Vector3;
+  getCorner101: (arg0: Vector3) => Vector3;
+  getCorner110: (arg0: Vector3) => Vector3;
+  getCorner111: (arg0: Vector3) => Vector3;
+}
+
+export interface OrientedBoundingBox {
+  readonly transform: { val: number[] };
+  getVertices: () => Vector3[];
+  getBounds: () => BoundingBox;
+  getTransform: () => { val: number[] };
+  setBounds: (arg0: BoundingBox) => void;
+  setTransform: (arg0: { val: number[] }) => void;
+  set: (arg0: BoundingBox, arg1: { val: number[] }) => OrientedBoundingBox;
+  mul: (arg0: { val: number[] }) => void;
+  contains: (arg0: Vector3 | BoundingBox | OrientedBoundingBox) => boolean;
+  intersects: (arg0: BoundingBox | OrientedBoundingBox) => boolean;
   getCorner000: (arg0: Vector3) => Vector3;
   getCorner001: (arg0: Vector3) => Vector3;
   getCorner010: (arg0: Vector3) => Vector3;
@@ -386,27 +407,6 @@ export interface Frustum {
       arg4: number,
       arg5: number
     ) => boolean);
-}
-
-export interface OrientedBoundingBox {
-  readonly transform: { val: number[] };
-  getVertices: () => Vector3[];
-  getBounds: () => BoundingBox;
-  getTransform: () => { val: number[] };
-  setBounds: (arg0: BoundingBox) => void;
-  setTransform: (arg0: { val: number[] }) => void;
-  set: (arg0: BoundingBox, arg1: { val: number[] }) => OrientedBoundingBox;
-  mul: (arg0: { val: number[] }) => void;
-  contains: (arg0: Vector3 | BoundingBox | OrientedBoundingBox) => boolean;
-  intersects: (arg0: BoundingBox | OrientedBoundingBox) => boolean;
-  getCorner000: (arg0: Vector3) => Vector3;
-  getCorner001: (arg0: Vector3) => Vector3;
-  getCorner010: (arg0: Vector3) => Vector3;
-  getCorner011: (arg0: Vector3) => Vector3;
-  getCorner100: (arg0: Vector3) => Vector3;
-  getCorner101: (arg0: Vector3) => Vector3;
-  getCorner110: (arg0: Vector3) => Vector3;
-  getCorner111: (arg0: Vector3) => Vector3;
 }
 
 export interface PerspectiveCamera {

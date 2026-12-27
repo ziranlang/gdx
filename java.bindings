@@ -406,6 +406,8 @@ com.badlogic.gdx.utils.BinaryHeap arrays.c
 com.badlogic.gdx.utils.BinaryHeap.Node arrays.c
 com.badlogic.gdx.graphics.VertexAttributes records.c
 com.badlogic.gdx.math.Intersector geometry.c
+com.badlogic.gdx.math.Intersector.MinimumTranslationVector geometry.c
+com.badlogic.gdx.math.Intersector.SplitTriangle geometry.c
 com.badlogic.gdx.graphics.profiling.GLProfiler gl.c
 com.badlogic.gdx.graphics.profiling.GLErrorListener gl.c
 com.badlogic.gdx.graphics.g3d.particles.values.ParticleValue contracts.c
