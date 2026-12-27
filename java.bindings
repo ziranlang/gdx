@@ -76,6 +76,8 @@ com.badlogic.gdx.graphics.g3d.utils.DefaultTextureBinder contracts.c
 com.badlogic.gdx.graphics.g3d.utils.MeshBuilder contracts.c
 com.badlogic.gdx.graphics.glutils.ShaderProgram contracts.c
 com.badlogic.gdx.input.RemoteSender contracts.c
+com.badlogic.gdx.maps.MapLayer contracts.c
+com.badlogic.gdx.maps.tiled.TiledMapTileLayer contracts.c
 com.badlogic.gdx.maps.tiled.TiledMapTileLayer.Cell contracts.c
 com.badlogic.gdx.net.HttpRequestHeader contracts.c
 com.badlogic.gdx.net.HttpResponseHeader contracts.c

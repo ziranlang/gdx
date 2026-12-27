@@ -706,11 +706,96 @@ export interface HttpRequestHeader {
   readonly Warning: string;
 }
 
-export interface Cell {
+export interface CellConstructor {
+  new (): Cell;
   readonly ROTATE_0: number;
   readonly ROTATE_90: number;
   readonly ROTATE_180: number;
   readonly ROTATE_270: number;
+}
+
+export interface Cell {
+  getTile: () => unknown;
+  setTile: (arg0: unknown) => Cell;
+  getFlipHorizontally: () => boolean;
+  setFlipHorizontally: (arg0: boolean) => Cell;
+  getFlipVertically: () => boolean;
+  setFlipVertically: (arg0: boolean) => Cell;
+  getRotation: () => number;
+  setRotation: (arg0: number) => Cell;
+}
+
+export interface TiledMapTileLayerConstructor {
+  new (arg0: number, arg1: number, arg2: number, arg3: number): TiledMapTileLayer;
+}
+
+export interface TiledMapTileLayer {
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  getOpacity: () => number;
+  setOpacity: (arg0: number) => void;
+  getParent: () => MapLayer | null;
+  setParent: (arg0: MapLayer | null) => void;
+  getTintColor: () => MapTint;
+  setTintColor: (arg0: MapTint) => void;
+  getCombinedTintColor: () => MapTint;
+  getOffsetX: () => number;
+  setOffsetX: (arg0: number) => void;
+  getOffsetY: () => number;
+  setOffsetY: (arg0: number) => void;
+  getRenderOffsetX: () => number;
+  getRenderOffsetY: () => number;
+  invalidateRenderOffset: () => void;
+  getParallaxX: () => number;
+  setParallaxX: (arg0: number) => void;
+  getParallaxY: () => number;
+  setParallaxY: (arg0: number) => void;
+  getWidth: () => number;
+  getHeight: () => number;
+  getTileWidth: () => number;
+  getTileHeight: () => number;
+  getCell: (arg0: number, arg1: number) => Cell | null;
+  setCell: (arg0: number, arg1: number, arg2: Cell | null) => void;
+}
+
+export interface MapTint {
+  r: number;
+  g: number;
+  b: number;
+  a: number;
+  set: (arg0: number, arg1: number, arg2: number, arg3: number) => MapTint;
+  cpy: () => MapTint;
+}
+
+export interface MapLayer {
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  getOpacity: () => number;
+  setOpacity: (arg0: number) => void;
+  getParent: () => MapLayer | null;
+  setParent: (arg0: MapLayer | null) => void;
+  getTintColor: () => MapTint;
+  setTintColor: (arg0: MapTint) => void;
+  getCombinedTintColor: () => MapTint;
+  getOffsetX: () => number;
+  setOffsetX: (arg0: number) => void;
+  getOffsetY: () => number;
+  setOffsetY: (arg0: number) => void;
+  getRenderOffsetX: () => number;
+  getRenderOffsetY: () => number;
+  invalidateRenderOffset: () => void;
+  getParallaxX: () => number;
+  setParallaxX: (arg0: number) => void;
+  getParallaxY: () => number;
+  setParallaxY: (arg0: number) => void;
+}
+
+export interface MapLayerConstructor {
+  new (): MapLayer;
 }
 
 export interface RemoteSender {
@@ -1178,7 +1263,9 @@ export declare const RepeatAction: RepeatAction;
 export declare const HttpStatus: HttpStatusConstructor;
 export declare const HttpResponseHeader: HttpResponseHeader;
 export declare const HttpRequestHeader: HttpRequestHeader;
-export declare const Cell: Cell;
+export declare const Cell: CellConstructor;
+export declare const TiledMapTileLayer: TiledMapTileLayerConstructor;
+export declare const MapLayer: MapLayerConstructor;
 export declare const RemoteSender: RemoteSender;
 export declare const ShaderProgram: ShaderProgram;
 export declare const MeshBuilder: MeshBuilder;

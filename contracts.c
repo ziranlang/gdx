@@ -914,8 +914,10 @@ static zx_value constants_RemoteSender(void) {
   return result;
 }
 
+#include "map_layers.h"
+
 static zx_value constants_Cell(void) {
-  zx_value result = zxv_object();
+  zx_value result = zxv_bind(cell_new, zxv_undefined());
   u_set(result, "ROTATE_0", zxv_number(0));
   u_set(result, "ROTATE_90", zxv_number(1));
   u_set(result, "ROTATE_180", zxv_number(2));
@@ -1287,7 +1289,35 @@ static void zx_module_init(void) {
       "number; readonly KEY_TYPED: number; readonly TOUCH_DOWN: number; readonly "
       "TOUCH_UP: number; readonly TOUCH_DRAGGED: number; readonly ACCEL: number; "
       "readonly COMPASS: number; readonly SIZE: number; readonly GYRO: number; }\n"
-      "export interface Cell { readonly ROTATE_0: number; readonly ROTATE_90: "
+      "interface MapTint { r: number; g: number; b: number; a: number; "
+      "set(r: number, g: number, b: number, a: number): MapTint; cpy(): MapTint; }\n"
+      "export interface MapLayer { getName(): string | null; setName(name: string | "
+      "null): void; "
+      "isVisible(): boolean; setVisible(visible: boolean): void; getOpacity(): number; "
+      "setOpacity(opacity: number): void; getParent(): MapLayer | null; "
+      "setParent(parent: MapLayer | null): void; "
+      "getTintColor(): MapTint; setTintColor(tint: MapTint): void; "
+      "getCombinedTintColor(): MapTint; "
+      "getOffsetX(): number; setOffsetX(x: number): void; getOffsetY(): number; "
+      "setOffsetY(y: number): void; "
+      "getRenderOffsetX(): number; getRenderOffsetY(): number; "
+      "invalidateRenderOffset(): void; "
+      "getParallaxX(): number; setParallaxX(x: number): void; getParallaxY(): number; "
+      "setParallaxY(y: number): void; }\n"
+      "export interface MapLayerConstructor { new (): MapLayer; }\n"
+      "export interface TiledMapTileLayer extends MapLayer { getWidth(): number; "
+      "getHeight(): number; "
+      "getTileWidth(): number; getTileHeight(): number; getCell(x: number, y: number): "
+      "Cell | null; "
+      "setCell(x: number, y: number, cell: Cell | null): void; }\n"
+      "export interface TiledMapTileLayerConstructor { new (width: number, height: "
+      "number, tileWidth: number, tileHeight: number): TiledMapTileLayer; }\n"
+      "export interface Cell { getTile(): unknown; setTile(tile: unknown): Cell; "
+      "getFlipHorizontally(): boolean; setFlipHorizontally(value: boolean): Cell; "
+      "getFlipVertically(): boolean; setFlipVertically(value: boolean): Cell; "
+      "getRotation(): number; setRotation(rotation: number): Cell; }\n"
+      "export interface CellConstructor { new (): Cell; readonly ROTATE_0: number; "
+      "readonly ROTATE_90: "
       "number; readonly ROTATE_180: number; readonly ROTATE_270: number; }\n"
       "export interface HttpRequestHeader { readonly Accept: string; readonly "
       "AcceptCharset: string; readonly AcceptEncoding: string; readonly "
@@ -1581,7 +1611,9 @@ static void zx_module_init(void) {
       "export declare const MeshBuilder: MeshBuilder;\n"
       "export declare const ShaderProgram: ShaderProgram;\n"
       "export declare const RemoteSender: RemoteSender;\n"
-      "export declare const Cell: Cell;\n"
+      "export declare const MapLayer: MapLayerConstructor;\n"
+      "export declare const TiledMapTileLayer: TiledMapTileLayerConstructor;\n"
+      "export declare const Cell: CellConstructor;\n"
       "export declare const HttpRequestHeader: HttpRequestHeader;\n"
       "export declare const HttpResponseHeader: HttpResponseHeader;\n"
       "export declare const HttpStatus: HttpStatusConstructor;\n"
@@ -1646,6 +1678,8 @@ static void zx_module_init(void) {
   zxv_export("MeshBuilder", constants_MeshBuilder());
   zxv_export("ShaderProgram", constants_ShaderProgram());
   zxv_export("RemoteSender", constants_RemoteSender());
+  zxv_export("MapLayer", zxv_bind(map_layer_new, zxv_undefined()));
+  zxv_export("TiledMapTileLayer", zxv_bind(tiled_layer_new, zxv_undefined()));
   zxv_export("Cell", constants_Cell());
   zxv_export("HttpRequestHeader", constants_HttpRequestHeader());
   zxv_export("HttpResponseHeader", constants_HttpResponseHeader());
