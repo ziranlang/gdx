@@ -82,6 +82,18 @@ export interface Vector2 {
   isPerpendicular: (arg0: Vector2, arg1?: number) => boolean;
   hasSameDirection: (arg0: Vector2) => boolean;
   hasOppositeDirection: (arg0: Vector2) => boolean;
+  setToRandomDirection: () => Vector2;
+  toString: () => string;
+  fromString: (arg0: string) => Vector2;
+  idt: (arg0: Vector2 | null) => boolean;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  interpolate: (
+    arg0: Vector2,
+    arg1: number,
+    arg2: { apply: (arg0: number) => number }
+  ) => Vector2;
+  mul: (arg0: { val: number[] }) => Vector2;
 }
 
 export interface Vector3 {
