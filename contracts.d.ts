@@ -99,46 +99,7 @@ export interface PlaneSideEnum {
   valueOf: (arg0: string | null) => EnumValue;
 }
 
-export interface StaticTiledMapTileConstructor {
-  new (arg0: TextureRegion | StaticTiledMapTile | null): StaticTiledMapTile;
-}
-
-export interface TextureRegion {
-  getRegionX: () => number;
-  getRegionY: () => number;
-  setRegionX: (arg0: number) => void;
-  setRegionY: (arg0: number) => void;
-  setRegionWidth: (arg0: number) => void;
-  setRegionHeight: (arg0: number) => void;
-  setRegion: ((arg0: RegionTexture | TextureRegion) => void) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => void) &
-    ((
-      arg0: TextureRegion,
-      arg1: number,
-      arg2: number,
-      arg3: number,
-      arg4: number
-    ) => void);
-  scroll: (arg0: number, arg1: number) => void;
-  split: (arg0: number, arg1: number) => TextureRegion[][];
-  getTexture: () => RegionTexture | null;
-  setTexture: (arg0: RegionTexture | null) => void;
-  getU: () => number;
-  getV: () => number;
-  getU2: () => number;
-  getV2: () => number;
-  setU: (arg0: number) => void;
-  setV: (arg0: number) => void;
-  setU2: (arg0: number) => void;
-  setV2: (arg0: number) => void;
-  getRegionWidth: () => number;
-  getRegionHeight: () => number;
-  flip: (arg0: boolean, arg1: boolean) => void;
-  isFlipX: () => boolean;
-  isFlipY: () => boolean;
-}
-
-export interface StaticTiledMapTile {
+export interface TiledMapTile {
   getProperties: () => MapProperties;
   getObjects: () => MapObjects;
   getId: () => number;
@@ -209,6 +170,81 @@ export interface JavaMapClass {
   getName: () => string;
 }
 
+export interface TextureRegion {
+  getRegionX: () => number;
+  getRegionY: () => number;
+  setRegionX: (arg0: number) => void;
+  setRegionY: (arg0: number) => void;
+  setRegionWidth: (arg0: number) => void;
+  setRegionHeight: (arg0: number) => void;
+  setRegion: ((arg0: RegionTexture | TextureRegion) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void) &
+    ((
+      arg0: TextureRegion,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number
+    ) => void);
+  scroll: (arg0: number, arg1: number) => void;
+  split: (arg0: number, arg1: number) => TextureRegion[][];
+  getTexture: () => RegionTexture | null;
+  setTexture: (arg0: RegionTexture | null) => void;
+  getU: () => number;
+  getV: () => number;
+  getU2: () => number;
+  getV2: () => number;
+  setU: (arg0: number) => void;
+  setV: (arg0: number) => void;
+  setU2: (arg0: number) => void;
+  setV2: (arg0: number) => void;
+  getRegionWidth: () => number;
+  getRegionHeight: () => number;
+  flip: (arg0: boolean, arg1: boolean) => void;
+  isFlipX: () => boolean;
+  isFlipY: () => boolean;
+}
+
+export interface TiledMapTileMapObject {
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  getOpacity: () => number;
+  setOpacity: (arg0: number) => void;
+  getColor: () => MapTint | null;
+  setColor: (arg0: MapTint | null) => void;
+  getProperties: () => MapProperties;
+  getX: () => number;
+  setX: (arg0: number) => void;
+  getY: () => number;
+  setY: (arg0: number) => void;
+  getOriginX: () => number;
+  setOriginX: (arg0: number) => void;
+  getOriginY: () => number;
+  setOriginY: (arg0: number) => void;
+  getScaleX: () => number;
+  setScaleX: (arg0: number) => void;
+  getScaleY: () => number;
+  setScaleY: (arg0: number) => void;
+  getRotation: () => number;
+  setRotation: (arg0: number) => void;
+  getTextureRegion: () => TextureRegion | null;
+  setTextureRegion: (arg0: TextureRegion | null) => void;
+  getTile: () => TiledMapTile | null;
+  setTile: (arg0: TiledMapTile | null) => void;
+  isFlipHorizontally: () => boolean;
+  setFlipHorizontally: (arg0: boolean) => void;
+  isFlipVertically: () => boolean;
+  setFlipVertically: (arg0: boolean) => void;
+}
+
+export interface RegionTexture {
+  getWidth: () => number;
+  getHeight: () => number;
+  dispose: () => void;
+}
+
 export type BlendMode = EnumValue;
 export type MapCursor<T> = {
   hasNext: () => boolean;
@@ -225,10 +261,88 @@ export type MapSelection<T> = {
 };
 export type MapClass<T> = { new (...arg0: any[]): T };
 
-export interface RegionTexture {
-  getWidth: () => number;
-  getHeight: () => number;
-  dispose: () => void;
+export interface TiledMapImageLayer {
+  getProperties: () => MapProperties;
+  getObjects: () => MapObjects;
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  getOpacity: () => number;
+  setOpacity: (arg0: number) => void;
+  getParent: () => MapLayer | null;
+  setParent: (arg0: MapLayer | null) => void;
+  getTintColor: () => MapTint;
+  setTintColor: (arg0: MapTint) => void;
+  getCombinedTintColor: () => MapTint;
+  getOffsetX: () => number;
+  setOffsetX: (arg0: number) => void;
+  getOffsetY: () => number;
+  setOffsetY: (arg0: number) => void;
+  getRenderOffsetX: () => number;
+  getRenderOffsetY: () => number;
+  invalidateRenderOffset: () => void;
+  getParallaxX: () => number;
+  setParallaxX: (arg0: number) => void;
+  getParallaxY: () => number;
+  setParallaxY: (arg0: number) => void;
+  getX: () => number;
+  setX: (arg0: number) => void;
+  getY: () => number;
+  setY: (arg0: number) => void;
+  isRepeatX: () => boolean;
+  setRepeatX: (arg0: boolean) => void;
+  isRepeatY: () => boolean;
+  setRepeatY: (arg0: boolean) => void;
+  getTextureRegion: () => TextureRegion | null;
+  setTextureRegion: (arg0: TextureRegion | null) => void;
+  supportsTransparency: () => boolean;
+}
+
+export interface MapLayer {
+  getProperties: () => MapProperties;
+  getObjects: () => MapObjects;
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  getOpacity: () => number;
+  setOpacity: (arg0: number) => void;
+  getParent: () => MapLayer | null;
+  setParent: (arg0: MapLayer | null) => void;
+  getTintColor: () => MapTint;
+  setTintColor: (arg0: MapTint) => void;
+  getCombinedTintColor: () => MapTint;
+  getOffsetX: () => number;
+  setOffsetX: (arg0: number) => void;
+  getOffsetY: () => number;
+  setOffsetY: (arg0: number) => void;
+  getRenderOffsetX: () => number;
+  getRenderOffsetY: () => number;
+  invalidateRenderOffset: () => void;
+  getParallaxX: () => number;
+  setParallaxX: (arg0: number) => void;
+  getParallaxY: () => number;
+  setParallaxY: (arg0: number) => void;
+}
+
+export interface StaticTiledMapTileConstructor {
+  new (arg0: TextureRegion | StaticTiledMapTile | null): StaticTiledMapTile;
+}
+
+export interface StaticTiledMapTile {
+  getProperties: () => MapProperties;
+  getObjects: () => MapObjects;
+  getId: () => number;
+  setId: (arg0: number) => void;
+  getOffsetX: () => number;
+  getOffsetY: () => number;
+  setOffsetX: (arg0: number) => void;
+  setOffsetY: (arg0: number) => void;
+  getBlendMode: () => BlendMode | null;
+  setBlendMode: (arg0: BlendMode | null) => void;
+  getTextureRegion: () => TextureRegion | null;
+  setTextureRegion: (arg0: TextureRegion | null) => void;
 }
 
 export interface Sprite {
@@ -1570,33 +1684,6 @@ export interface TiledMapTileLayer {
   setCell: (arg0: number, arg1: number, arg2: Cell | null) => void;
 }
 
-export interface MapLayer {
-  getProperties: () => MapProperties;
-  getObjects: () => MapObjects;
-  getName: () => string | null;
-  setName: (arg0: string | null) => void;
-  isVisible: () => boolean;
-  setVisible: (arg0: boolean) => void;
-  getOpacity: () => number;
-  setOpacity: (arg0: number) => void;
-  getParent: () => MapLayer | null;
-  setParent: (arg0: MapLayer | null) => void;
-  getTintColor: () => MapTint;
-  setTintColor: (arg0: MapTint) => void;
-  getCombinedTintColor: () => MapTint;
-  getOffsetX: () => number;
-  setOffsetX: (arg0: number) => void;
-  getOffsetY: () => number;
-  setOffsetY: (arg0: number) => void;
-  getRenderOffsetX: () => number;
-  getRenderOffsetY: () => number;
-  invalidateRenderOffset: () => void;
-  getParallaxX: () => number;
-  setParallaxX: (arg0: number) => void;
-  getParallaxY: () => number;
-  setParallaxY: (arg0: number) => void;
-}
-
 export interface MapLayerConstructor {
   new (): MapLayer;
 }
@@ -2574,7 +2661,20 @@ export declare const TokenType: TokenTypeEnum;
 export declare const Debug: DebugEnum;
 export declare const Touchable: TouchableEnum;
 export declare const PlaneSide: PlaneSideEnum;
+export declare const TiledMapTileMapObject: {
+  new (arg0: TiledMapTile, arg1: boolean, arg2: boolean): TiledMapTileMapObject;
+};
+export declare const TiledMapImageLayer: {
+  new (
+    arg0: TextureRegion | null,
+    arg1: number,
+    arg2: number,
+    arg3: boolean,
+    arg4: boolean
+  ): TiledMapImageLayer;
+};
 export declare const StaticTiledMapTile: StaticTiledMapTileConstructor;
+export declare const TiledMapTile: object;
 export declare const Sprite: {
   new (): Sprite;
   new (arg0: Sprite | TextureRegion | RegionTexture): Sprite;

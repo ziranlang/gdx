@@ -96,6 +96,9 @@ com.badlogic.gdx.graphics.g2d.TextureAtlas contracts.c
 com.badlogic.gdx.graphics.g2d.TextureAtlas.TextureAtlasData contracts.c
 com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion contracts.c
 com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasSprite contracts.c
+com.badlogic.gdx.maps.tiled.TiledMapTile contracts.c
+com.badlogic.gdx.maps.tiled.TiledMapImageLayer contracts.c
+com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject contracts.c
 com.badlogic.gdx.maps.tiled.tiles.StaticTiledMapTile contracts.c
 com.badlogic.gdx.maps.Map contracts.c
 com.badlogic.gdx.maps.tiled.TiledMap contracts.c

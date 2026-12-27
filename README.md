@@ -358,7 +358,11 @@ enum constant copies and public no-argument construction. An unregistered
 class or unavailable no-argument constructor raises a reflection error.
 
 `contracts.c` also provides map properties, layers, geometric objects, cells,
-static tiles and tile sets. `getByType` accepts a Java class literal or the
+static tiles, tile sets and image layers. `TiledMapTileMapObject` copies and
+flips its tile's texture region at construction. Changing a flag or replacing
+the tile leaves that copy intact. `TiledMapImageLayer` stores the initial
+texture's transparency support separately from its current region.
+`getByType` accepts a Java class literal or the
 corresponding constructor in TypeScript. An output array is cleared and reused.
 When tile sets overlap, name lookup starts at the first set and tile lookup
 starts at the last. `TiledMap.dispose()` visits the current owned resource

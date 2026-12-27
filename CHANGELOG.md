@@ -14,7 +14,7 @@
 - Support typed Vector, Layout and Drawable calls, including padding and minimum-size setters.
 - Add Scene2D actor transforms, group ordering, hit testing, event propagation, click and drag listeners, timed actions, sequences, action pools, scroll panes, table layout, cell constraints, containers, wrapping groups, stacks, progress bars, image layout, draggable split panes and ordered selections.
 - Add input multiplexing, timed event queues, HTTP request builders, Base64 coding and JSON writers.
-- Add native input settings and validation, 2D emitter settings, 3D particle curves and seeded spawn shapes, asset settings, atlas metadata, 3D materials, texture descriptors, environment lights, ambient cubemaps and spherical harmonics.
+- Add native input settings and validation, 2D emitter settings, 3D particle curves and seeded spawn shapes, asset settings, atlas metadata, repeating tiled image layers, flipped tile objects, 3D materials, texture descriptors, environment lights, ambient cubemaps and spherical harmonics.
 - Add cubemap orientations, pixmap formats, graphics metadata, HTTP status codes, Justify, JSON tree editing and pretty printing, and XML element editing.
 - Add binary heaps, object and primitive sets, ordered maps and sets, ArrayMap, long collections and Java array formatting.
 - Add Vector4 arithmetic, quaternion rotations, vector and rectangle parsing, shape and counter formatting and seeded random directions. Preserve one-argument `RandomXS128` seeds in typed clients.

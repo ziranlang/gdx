@@ -139,6 +139,7 @@ static zx_value tile_new(zx_value alpha, zx_value args) {
   for (int i = 0; i < 10; i++) {
     u_set(self, methods[i], u_bind(tile_method, self, i / 2, i % 2));
   }
-  return self;
+  gdx_identify(self, TILE_NAME);
+  return gdx_identify(self, STATIC_TILE_NAME);
 }
 #endif

@@ -63,6 +63,11 @@ static zx_value map_object_method(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
+#define IMAGE_LAYER_NAME "com.badlogic.gdx.maps.tiled.TiledMapImageLayer"
+#define TILE_OBJECT_NAME "com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject"
+#define TILE_NAME "com.badlogic.gdx.maps.tiled.TiledMapTile"
+#define STATIC_TILE_NAME "com.badlogic.gdx.maps.tiled.tiles.StaticTiledMapTile"
+
 /* Class literals carry their Java binary name. Other frontends pass the
  * exported constructor, which shares a type name with its instances. */
 static zx_value map_type(zx_value value, const char *name) {
@@ -72,7 +77,12 @@ static zx_value map_type(zx_value value, const char *name) {
   }
   const char *base = "com.badlogic.gdx.maps.MapObject";
   const char *layer = "com.badlogic.gdx.maps.MapLayer";
-  int tiled = !strcmp(name, "com.badlogic.gdx.maps.tiled.TiledMapTileLayer");
+  if (!strcmp(name, TILE_OBJECT_NAME)) {
+    return gdx_register(value, name, 0,
+                        "com.badlogic.gdx.maps.objects.TextureMapObject");
+  }
+  int tiled = !strcmp(name, "com.badlogic.gdx.maps.tiled.TiledMapTileLayer") ||
+              !strcmp(name, IMAGE_LAYER_NAME);
   const char *parent = !strcmp(name, base) || !strcmp(name, layer) ? NULL
                        : tiled || !strcmp(name, "com.badlogic.gdx.maps.MapGroupLayer")
                            ? layer
@@ -163,7 +173,7 @@ static zx_value map_list_filter(zx_value binding, zx_value args) {
                                             : "com.badlogic.gdx.maps.MapObject"));
   for (int i = 0; i < count; i++) {
     zx_value value = u_at(u_get(list, "items"), i);
-    if (!u_is_null(value) && (base || zxv_equal(name, u_get(value, "__mapType")))) {
+    if (!u_is_null(value) && (base || zxv_truth(zxv_get(value, gdx_marker(name))))) {
       zxv_method1(fill, "add", value);
     }
   }

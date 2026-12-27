@@ -806,6 +806,7 @@ static zx_value constants_RemoteSender(void) {
 #include "map_objects.h"
 #include "map_layers.h"
 #include "tile_region.h"
+#include "tiled_images.h"
 #include "quad_tree.h"
 #include "sprite.h"
 #include "polygon_sprite.h"
@@ -1707,13 +1708,31 @@ static void zx_module_init(void) {
       "RegionTexture,w:number,h:number):TextureRegion;new(source:RegionTexture|"
       "TextureRegion,x:number,y:number,w:number,h:number):TextureRegion;split(texture:"
       "RegionTexture,tileWidth:number,tileHeight:number):TextureRegion[][]; }\n"
-      "export interface StaticTiledMapTile { getProperties(): MapProperties; "
+      "export interface TiledMapTile { getProperties(): MapProperties; "
       "getObjects(): MapObjects; getId(): number; setId(id: number): void; "
       "getOffsetX(): number; getOffsetY(): number; setOffsetX(x: number): void; "
       "setOffsetY(y: number): void; "
       "getBlendMode(): BlendMode | null; setBlendMode(mode: BlendMode | null): void; "
       "getTextureRegion(): TextureRegion | null; setTextureRegion(region: "
       "TextureRegion | null): void; }\n"
+      "export declare const TiledMapTile:object; "
+      "export interface StaticTiledMapTile extends TiledMapTile {} "
+      "export interface TiledMapImageLayer extends MapLayer { "
+      "getX():number;setX(x:number):void;getY():number;setY(y:number):void;"
+      "isRepeatX():boolean;setRepeatX(value:boolean):void;"
+      "isRepeatY():boolean;setRepeatY(value:boolean):void;"
+      "getTextureRegion():TextureRegion|null;setTextureRegion(region:TextureRegion|"
+      "null):void;"
+      "supportsTransparency():boolean;} "
+      "export declare const "
+      "TiledMapImageLayer:{new(region:TextureRegion|null,x:number,y:number,"
+      "repeatX:boolean,repeatY:boolean):TiledMapImageLayer;}; "
+      "export interface TiledMapTileMapObject extends TextureMapObject { "
+      "getTile():TiledMapTile|null;setTile(tile:TiledMapTile|null):void;"
+      "isFlipHorizontally():boolean;setFlipHorizontally(value:boolean):void;"
+      "isFlipVertically():boolean;setFlipVertically(value:boolean):void;} "
+      "export declare const TiledMapTileMapObject:{new(tile:TiledMapTile,"
+      "flipHorizontally:boolean,flipVertically:boolean):TiledMapTileMapObject;}; "
       "export interface StaticTiledMapTileConstructor { new (source: TextureRegion | "
       "StaticTiledMapTile | null): StaticTiledMapTile; }\n"
       "export interface GdxMap { getLayers(): MapLayers; getProperties(): "
@@ -2461,7 +2480,14 @@ static void zx_module_init(void) {
              gdx_register(region_type, REGION_CLASS, GDX_DEFAULT_CTOR, NULL));
   zxv_export("Sprite", gdx_register(zxv_bind(sprite_new, zxv_null()), SPRITE_CLASS,
                                     GDX_DEFAULT_CTOR, REGION_CLASS));
-  zxv_export("StaticTiledMapTile", zxv_bind(tile_new, u_get(blend, "ALPHA")));
+  zxv_export("TiledMapTile", gdx_register(zxv_object(), TILE_NAME, 0, NULL));
+  zxv_export("StaticTiledMapTile",
+             gdx_register(zxv_bind(tile_new, u_get(blend, "ALPHA")), STATIC_TILE_NAME,
+                          0, TILE_NAME));
+  zxv_export("TiledMapImageLayer",
+             map_type(zxv_bind(tiled_image_new, zxv_null()), IMAGE_LAYER_NAME));
+  zxv_export("TiledMapTileMapObject",
+             map_type(zxv_bind(tiled_object_new, zxv_null()), TILE_OBJECT_NAME));
   zxv_export("PlaneSide",
              gdx_register(contract_enum(u_array((zx_value[]){zxv_string("OnPlane"),
                                                              zxv_string("Back"),
