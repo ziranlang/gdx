@@ -409,6 +409,89 @@ export interface OrientedBoundingBox {
   getCorner111: (arg0: Vector3) => Vector3;
 }
 
+export interface PerspectiveCamera {
+  readonly position: Vector3;
+  readonly direction: Vector3;
+  readonly up: Vector3;
+  readonly projection: CameraMatrix;
+  readonly view: CameraMatrix;
+  readonly combined: CameraMatrix;
+  readonly invProjectionView: CameraMatrix;
+  readonly frustum: Frustum;
+  near: number;
+  far: number;
+  viewportWidth: number;
+  viewportHeight: number;
+  update: (arg0?: boolean) => void;
+  lookAt: ((arg0: Vector3) => void) &
+    ((arg0: number, arg1: number, arg2: number) => void);
+  normalizeUp: () => void;
+  rotate: ((arg0: CameraMatrix) => void) &
+    ((arg0: CameraRotation) => void) &
+    ((arg0: Vector3, arg1: number) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  rotateAround: (arg0: Vector3, arg1: Vector3, arg2: number) => void;
+  transform: (arg0: CameraMatrix) => void;
+  translate: ((arg0: Vector3) => void) &
+    ((arg0: number, arg1: number, arg2: number) => void);
+  project: (
+    arg0: Vector3,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => Vector3;
+  fieldOfView: number;
+}
+
+export interface CameraMatrix {
+  readonly val: number[];
+}
+
+export interface CameraRotation {
+  x: number;
+  y: number;
+  z: number;
+  w: number;
+}
+
+export interface OrthographicCamera {
+  readonly position: Vector3;
+  readonly direction: Vector3;
+  readonly up: Vector3;
+  readonly projection: CameraMatrix;
+  readonly view: CameraMatrix;
+  readonly combined: CameraMatrix;
+  readonly invProjectionView: CameraMatrix;
+  readonly frustum: Frustum;
+  near: number;
+  far: number;
+  viewportWidth: number;
+  viewportHeight: number;
+  update: (arg0?: boolean) => void;
+  lookAt: ((arg0: Vector3) => void) &
+    ((arg0: number, arg1: number, arg2: number) => void);
+  normalizeUp: () => void;
+  rotateAround: (arg0: Vector3, arg1: Vector3, arg2: number) => void;
+  transform: (arg0: CameraMatrix) => void;
+  project: (
+    arg0: Vector3,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => Vector3;
+  zoom: number;
+  setToOrtho: (arg0: boolean, arg1: number, arg2: number) => void;
+  rotate: ((arg0: number) => void) &
+    ((arg0: CameraMatrix) => void) &
+    ((arg0: CameraRotation) => void) &
+    ((arg0: Vector3, arg1: number) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  translate: ((arg0: { x: number; y: number }) => void) &
+    ((arg0: number, arg1: number, arg2?: number) => void);
+}
+
 export interface Vector4 {
   setToRandomDirection: () => Vector4;
   x: number;
@@ -471,6 +554,40 @@ export interface Vector4 {
   isPerpendicular: (arg0: Vector4, arg1?: number) => boolean;
 }
 
+export interface Camera {
+  readonly position: Vector3;
+  readonly direction: Vector3;
+  readonly up: Vector3;
+  readonly projection: CameraMatrix;
+  readonly view: CameraMatrix;
+  readonly combined: CameraMatrix;
+  readonly invProjectionView: CameraMatrix;
+  readonly frustum: Frustum;
+  near: number;
+  far: number;
+  viewportWidth: number;
+  viewportHeight: number;
+  update: (arg0?: boolean) => void;
+  lookAt: ((arg0: Vector3) => void) &
+    ((arg0: number, arg1: number, arg2: number) => void);
+  normalizeUp: () => void;
+  rotate: ((arg0: CameraMatrix) => void) &
+    ((arg0: CameraRotation) => void) &
+    ((arg0: Vector3, arg1: number) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  rotateAround: (arg0: Vector3, arg1: Vector3, arg2: number) => void;
+  transform: (arg0: CameraMatrix) => void;
+  translate: ((arg0: Vector3) => void) &
+    ((arg0: number, arg1: number, arg2: number) => void);
+  project: (
+    arg0: Vector3,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => Vector3;
+}
+
 export declare const SphericalHarmonics: {
   new (): SphericalHarmonics;
   new (arg0: number[]): SphericalHarmonics;
@@ -506,6 +623,14 @@ export declare const Plane: {
   new (arg0: Vector3, arg1: Vector3, arg2: Vector3): Plane;
 };
 export declare const Frustum: { new (): Frustum };
+export declare const PerspectiveCamera: {
+  new (): PerspectiveCamera;
+  new (arg0: number, arg1: number, arg2: number): PerspectiveCamera;
+};
+export declare const OrthographicCamera: {
+  new (): OrthographicCamera;
+  new (arg0: number, arg1: number): OrthographicCamera;
+};
 export declare const OrientedBoundingBox: {
   new (): OrientedBoundingBox;
   new (arg0: BoundingBox, arg1?: { val: number[] }): OrientedBoundingBox;

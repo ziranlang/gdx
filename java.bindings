@@ -330,3 +330,6 @@ com.badlogic.gdx.graphics.g3d.model.Node records.c
 com.badlogic.gdx.graphics.g3d.Model records.c
 com.badlogic.gdx.utils.Disposable records.c
 com.badlogic.gdx.graphics.g3d.ModelInstance records.c
+com.badlogic.gdx.graphics.Camera vector3.c
+com.badlogic.gdx.graphics.OrthographicCamera vector3.c
+com.badlogic.gdx.graphics.PerspectiveCamera vector3.c

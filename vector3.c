@@ -12,9 +12,41 @@ static zx_value new_vector3(zx_value context, zx_value args) {
 #include "frustum.h"
 #include "lighting.h"
 #include "ambient.h"
+#include "camera.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "interface CameraMatrix { readonly val:number[]; } interface "
+      "CameraRotation {x:number; y:number; z:number; w:number;} export "
+      "interface Camera { readonly position:Vector3; readonly "
+      "direction:Vector3; readonly up:Vector3; readonly "
+      "projection:CameraMatrix; readonly view:CameraMatrix; readonly "
+      "combined:CameraMatrix; readonly invProjectionView:CameraMatrix; "
+      "readonly frustum:Frustum; near:number; far:number; "
+      "viewportWidth:number; viewportHeight:number; "
+      "update(updateFrustum?:boolean):void; lookAt(target:Vector3):void; "
+      "lookAt(x:number,y:number,z:number):void; normalizeUp():void; "
+      "rotate(transform:CameraMatrix):void; "
+      "rotate(quaternion:CameraRotation):void; "
+      "rotate(axis:Vector3,angle:number):void; "
+      "rotate(angle:number,x:number,y:number,z:number):void; "
+      "rotateAround(point:Vector3,axis:Vector3,angle:number):void; "
+      "transform(transform:CameraMatrix):void; translate(v:Vector3):void; "
+      "translate(x:number,y:number,z:number):void; "
+      "project(point:Vector3,x:number,y:number,width:number,height:number):Vector3; "
+      "} export interface OrthographicCamera extends Camera { zoom:number; "
+      "setToOrtho(yDown:boolean,width:number,height:number):void; "
+      "rotate(angle:number):void; rotate(transform:CameraMatrix):void; "
+      "rotate(quaternion:CameraRotation):void; "
+      "rotate(axis:Vector3,angle:number):void; "
+      "rotate(angle:number,x:number,y:number,z:number):void; "
+      "translate(point:{x:number;y:number}):void; "
+      "translate(x:number,y:number,z?:number):void; } export declare const "
+      "OrthographicCamera: {new():OrthographicCamera; "
+      "new(width:number,height:number):OrthographicCamera;}; export interface "
+      "PerspectiveCamera extends Camera { fieldOfView:number; } export declare "
+      "const PerspectiveCamera: {new():PerspectiveCamera; "
+      "new(fieldOfView:number,width:number,height:number):PerspectiveCamera;}; "
       "interface Color { r: number; g: number; b: number; a: number; set(color: "
       "Color, alpha?: number): Color; set(r: number, g?: number, b?: number, a?: "
       "number): Color; mul(color: Color | number, g?: number, b?: number, a?: "
@@ -250,6 +282,8 @@ static void zx_module_init(void) {
   zxv_export("Vector3", constructor);
   zxv_export("Vector4", v4_constructor());
   zxv_export("OrientedBoundingBox", zxv_bind(oriented_new, zxv_undefined()));
+  zxv_export("OrthographicCamera", zxv_bind(camera_new, zxv_boolean(1)));
+  zxv_export("PerspectiveCamera", zxv_bind(camera_new, zxv_boolean(0)));
   zxv_export("Frustum", zxv_bind(frustum_new, zxv_undefined()));
   zxv_export("Plane", zxv_bind(plane_new, zxv_undefined()));
   zxv_export("Sphere", zxv_bind(collision_new, zxv_number(GDX_SPHERE)));

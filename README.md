@@ -45,6 +45,11 @@ For `boundsInFrustum` the vector overload takes full dimensions, while the
 six-number overload takes half extents. `OrientedBoundingBox.setTransform()`
 refreshes the cached inverse, axes and vertices after a transform change.
 
+`OrthographicCamera` and `PerspectiveCamera` implement `Camera` transforms
+and projection into an explicit viewport. Call `update()` after moving a
+camera. `update(false)` refreshes the view, projection and combined matrices
+while preserving the previous inverse matrix and frustum.
+
 `DirectionalLight`, `PointLight` and `SpotLight` retain their color and vector
 objects when updated. The combined `set` methods normalize directions, while
 `setDirection` stores the supplied components. `AmbientCubemap.add` accumulates
