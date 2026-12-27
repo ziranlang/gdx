@@ -309,3 +309,9 @@ com.badlogic.gdx.graphics.g3d.attributes.FloatAttribute records.c
 com.badlogic.gdx.graphics.g3d.attributes.IntAttribute records.c
 com.badlogic.gdx.graphics.g3d.attributes.BlendingAttribute records.c
 com.badlogic.gdx.graphics.g3d.attributes.DepthTestAttribute records.c
+com.badlogic.gdx.graphics.g3d.utils.TextureDescriptor records.c
+com.badlogic.gdx.graphics.g3d.attributes.DirectionalLightsAttribute records.c
+com.badlogic.gdx.graphics.g3d.attributes.PointLightsAttribute records.c
+com.badlogic.gdx.graphics.g3d.attributes.SpotLightsAttribute records.c
+com.badlogic.gdx.graphics.g3d.attributes.TextureAttribute records.c
+com.badlogic.gdx.graphics.g3d.attributes.CubemapAttribute records.c

@@ -303,7 +303,10 @@ work without a renderer.
 Material attributes register type bits on first use of each class. Reading an
 alias string leaves the registry unchanged. Use `Attribute.getAttributeType`
 and `Attribute.getAttributeAlias` to look up registered color, float, integer,
-blending and depth attributes. Color copies own their channels.
+blending, depth, light, texture and cubemap attributes. Color copies own their
+channels. Light lists copy the array and share the lights. Texture copies own
+their sampler settings and share the texture. Descriptor hashes and ordering
+for bound textures require a GL target and object handle.
 
 `NativeInputConfiguration` stores the keyboard type, text wrapper, input
 validator, completion options and close callback. Its fluent setters retain

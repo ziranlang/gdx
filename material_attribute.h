@@ -4,7 +4,20 @@
 
 /* libGDX assigns attribute bits in class initialization order. Reading a
  * constant alias does not initialize its declaring Java class. */
-enum { MA_COLOR, MA_FLOAT, MA_INT, MA_BLEND, MA_DEPTH };
+enum {
+  MA_COLOR,
+  MA_FLOAT,
+  MA_INT,
+  MA_BLEND,
+  MA_DEPTH,
+  MA_DIRECTIONAL,
+  MA_POINT,
+  MA_SPOT,
+  MA_TEXTURE,
+  MA_CUBEMAP
+};
+
+#include "material_texture.h"
 
 typedef struct {
   const char *name, *alias, *factory;
@@ -22,8 +35,19 @@ static const MaterialAlias material_aliases[] = {
     {"AlphaTest", "alphaTest", "createAlphaTest"},
     {"CullFace", "cullface", "createCullFace"},
     {"Type", "blended", NULL},
-    {"Type", "depthStencil", NULL}};
-static const int material_offsets[] = {0, 7, 9, 10, 11, 12};
+    {"Type", "depthStencil", NULL},
+    {"Type", "directionalLights", NULL},
+    {"Type", "pointLights", NULL},
+    {"Type", "spotLights", NULL},
+    {"Diffuse", "diffuseTexture", "createDiffuse"},
+    {"Specular", "specularTexture", "createSpecular"},
+    {"Bump", "bumpTexture", "createBump"},
+    {"Normal", "normalTexture", "createNormal"},
+    {"Ambient", "ambientTexture", "createAmbient"},
+    {"Emissive", "emissiveTexture", "createEmissive"},
+    {"Reflection", "reflectionTexture", "createReflection"},
+    {"EnvironmentMap", "environmentCubemap", NULL}};
+static const int material_offsets[] = {0, 7, 9, 10, 11, 12, 13, 14, 15, 22, 23};
 
 static int material_bit(uint64_t type) {
   if (!type) {
@@ -79,7 +103,7 @@ static unsigned material_init(zx_value cls) {
 static int material_is(zx_value cls, uint64_t mask) {
   unsigned first = material_init(cls);
   int kind = u_num(cls, "kind");
-  if (kind == MA_BLEND) {
+  if (kind == MA_BLEND || (kind >= MA_DIRECTIONAL && kind <= MA_SPOT)) {
     return (mask & first) == mask;
   }
   unsigned count = material_offsets[kind + 1] - material_offsets[kind];
@@ -98,6 +122,20 @@ static zx_value material_type(zx_value binding, zx_value args) {
 static uint32_t material_hash(zx_value self) {
   uint32_t h = 7489u * material_bit((uint64_t)gdx_long(u_num(self, "type")));
   int kind = u_num(u_get(self, "__attribute"), "kind");
+  if (kind >= MA_TEXTURE) {
+    uint32_t sampler = descriptor_hash(u_get(self, "textureDescription"));
+    if (kind == MA_CUBEMAP) {
+      return 967u * h + sampler;
+    }
+    h = 991u * h + sampler;
+    for (int i = 0; i < 4; i++) {
+      h = 991u * h + gdx_float_bits(u_num(self, uv_fields[i]));
+    }
+    return 991u * h + (uint32_t)gdx_i32(u_num(self, "uvIndex"));
+  }
+  if (kind >= MA_DIRECTIONAL) {
+    return material_light_hash(u_get(self, "lights"), h, kind);
+  }
   if (kind == MA_COLOR) {
     return 953u * h + (uint32_t)gdx_i32(zxv_as_number(
                           zxv_method0(u_get(self, "color"), "toIntBits")));
@@ -130,10 +168,29 @@ static int material_compare(zx_value self, zx_value other, int kind) {
   }
   double delta = u_num(self, "type") - u_num(other, "type");
   if (delta != 0) {
+    if (kind >= MA_DIRECTIONAL && kind <= MA_TEXTURE) {
+      return delta < 0 ? -1 : 1;
+    }
     return gdx_i32(delta);
   }
   if (!zxv_equal(u_get(self, "__attribute"), u_get(other, "__attribute"))) {
     json_error("ClassCastException");
+  }
+  if (kind >= MA_TEXTURE) {
+    int cmp = descriptor_compare(u_get(self, "textureDescription"),
+                                 u_get(other, "textureDescription"));
+    if (cmp || kind == MA_CUBEMAP) {
+      return cmp;
+    }
+    cmp = gdx_i32(u_num(self, "uvIndex") - u_num(other, "uvIndex"));
+    for (int i = 0; i < 4 && !cmp; i++) {
+      const char *key = uv_fields[(i + 2) % 4];
+      cmp = material_float_compare(u_num(self, key), u_num(other, key));
+    }
+    return cmp;
+  }
+  if (kind >= MA_DIRECTIONAL) {
+    return 0;
   }
   if (kind == MA_COLOR) {
     return gdx_i32(zxv_as_number(zxv_method0(u_get(other, "color"), "toIntBits")) -
@@ -271,10 +328,11 @@ static zx_value material_new(zx_value cls, zx_value args) {
   if (n == 1 && u_is_null(first) && kind != MA_BLEND) {
     record_null();
   }
-  zx_value type = copy                         ? u_get(first, "type")
-                  : (kind <= MA_INT || n == 5) ? first
-                                               : zxv_number(start);
-  if ((kind == MA_COLOR || kind == MA_DEPTH) &&
+  zx_value type = copy ? u_get(first, "type")
+                  : (kind <= MA_INT || n == 5 || kind >= MA_TEXTURE)
+                      ? first
+                      : zxv_number(start);
+  if ((kind == MA_COLOR || kind == MA_DEPTH || kind >= MA_TEXTURE) &&
       !material_is(cls, (uint64_t)gdx_long(u_value_number(type)))) {
     json_error("GdxRuntimeException");
   }
@@ -298,8 +356,16 @@ static zx_value material_new(zx_value cls, zx_value args) {
                               : zxv_number(0));
   } else if (kind == MA_BLEND) {
     material_blend(self, storage, args, copy);
-  } else {
+  } else if (kind == MA_DEPTH) {
     material_depth(self, storage, args, copy);
+  } else if (kind >= MA_TEXTURE) {
+    material_texture(self, storage, args, copy, kind == MA_CUBEMAP);
+  } else {
+    zx_value lights = zxv_call1(zxv_import("./collections.c", "Array"), zxv_number(1));
+    if (copy) {
+      zxv_method1(lights, "addAll", u_get(first, "lights"));
+    }
+    u_set(self, "lights", lights);
   }
   const char *methods[] = {"copy", "hashCode", "compareTo", "toString", "equals"};
   for (int i = 0; i < u_count(methods); i++) {
@@ -325,8 +391,9 @@ static zx_value material_class(zx_value registry, int kind) {
     const MaterialAlias *a = &material_aliases[i];
     int index = i - material_offsets[kind];
     zx_value key = zxv_string(a->name);
-    zx_value alias =
-        kind >= MA_BLEND ? zxv_string("Alias") : zxv_concat(key, zxv_string("Alias"));
+    zx_value alias = kind >= MA_BLEND && kind <= MA_SPOT
+                         ? zxv_string("Alias")
+                         : zxv_concat(key, zxv_string("Alias"));
     zxv_set(ctor, alias, zxv_string(a->alias));
     zxv_define_property(ctor, key,
                         zxv_record("get", u_bind(material_type, cls, index, 0),

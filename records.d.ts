@@ -1056,6 +1056,133 @@ export interface JsonIterator {
   iterator: () => JsonIterator;
 }
 
+export interface CubemapAttribute {
+  readonly type: number;
+  hashCode: () => number;
+  compareTo: (arg0: Attribute) => number;
+  toString: () => string;
+  equals: (arg0: unknown) => boolean;
+  readonly textureDescription: TextureDescriptor;
+  copy: () => CubemapAttribute;
+}
+
+export interface TextureDescriptor {
+  texture: MaterialTexture | null;
+  minFilter: TextureSetting | null;
+  magFilter: TextureSetting | null;
+  uWrap: TextureSetting | null;
+  vWrap: TextureSetting | null;
+  set: ((arg0: TextureDescriptor) => void) &
+    ((
+      arg0: MaterialTexture | null,
+      arg1: TextureSetting | null,
+      arg2: TextureSetting | null,
+      arg3: TextureSetting | null,
+      arg4: TextureSetting | null
+    ) => void);
+  hashCode: () => number;
+  compareTo: (arg0: TextureDescriptor) => number;
+  equals: (arg0: unknown) => boolean;
+}
+
+export interface MaterialTexture {
+  getWidth: () => number;
+  getHeight: () => number;
+}
+
+export interface TextureSetting {
+  getGLEnum: () => number;
+}
+
+export interface Attribute {
+  readonly type: number;
+  copy: () => Attribute;
+  hashCode: () => number;
+  compareTo: (arg0: Attribute) => number;
+  toString: () => string;
+  equals: (arg0: unknown) => boolean;
+}
+
+export interface TextureAttribute {
+  readonly type: number;
+  hashCode: () => number;
+  compareTo: (arg0: Attribute) => number;
+  toString: () => string;
+  equals: (arg0: unknown) => boolean;
+  readonly textureDescription: TextureDescriptor;
+  offsetU: number;
+  offsetV: number;
+  scaleU: number;
+  scaleV: number;
+  uvIndex: number;
+  set: (arg0: MaterialRegion) => void;
+  copy: () => TextureAttribute;
+}
+
+export interface MaterialRegion {
+  getTexture: () => unknown;
+  getU: () => number;
+  getV: () => number;
+  getU2: () => number;
+  getV2: () => number;
+}
+
+export interface SpotLightsAttribute {
+  readonly type: number;
+  hashCode: () => number;
+  compareTo: (arg0: Attribute) => number;
+  toString: () => string;
+  equals: (arg0: unknown) => boolean;
+  readonly lights: GdxArray<SpotSource | null>;
+  copy: () => SpotLightsAttribute;
+}
+
+export interface SpotSource {
+  readonly color: Color;
+  readonly position: LightVector;
+  intensity: number;
+  readonly direction: LightVector;
+  cutoffAngle: number;
+  exponent: number;
+}
+
+export interface LightVector {
+  x: number;
+  y: number;
+  z: number;
+}
+
+export interface PointLightsAttribute {
+  readonly type: number;
+  hashCode: () => number;
+  compareTo: (arg0: Attribute) => number;
+  toString: () => string;
+  equals: (arg0: unknown) => boolean;
+  readonly lights: GdxArray<PointSource | null>;
+  copy: () => PointLightsAttribute;
+}
+
+export interface PointSource {
+  readonly color: Color;
+  readonly position: LightVector;
+  intensity: number;
+}
+
+export interface DirectionalLightsAttribute {
+  readonly type: number;
+  hashCode: () => number;
+  compareTo: (arg0: Attribute) => number;
+  toString: () => string;
+  equals: (arg0: unknown) => boolean;
+  readonly lights: GdxArray<DirectionalSource | null>;
+  copy: () => DirectionalLightsAttribute;
+}
+
+export interface DirectionalSource {
+  readonly color: Color;
+  readonly direction: LightVector;
+}
+
 export interface DepthTestAttribute {
   readonly type: number;
   hashCode: () => number;
@@ -1067,15 +1194,6 @@ export interface DepthTestAttribute {
   depthRangeFar: number;
   depthMask: boolean;
   copy: () => DepthTestAttribute;
-}
-
-export interface Attribute {
-  readonly type: number;
-  copy: () => Attribute;
-  hashCode: () => number;
-  compareTo: (arg0: Attribute) => number;
-  toString: () => string;
-  equals: (arg0: unknown) => boolean;
 }
 
 export interface BlendingAttribute {
@@ -1385,6 +1503,85 @@ export declare const Element: { new (arg0: string, arg1: Element | null): Elemen
 export declare const JsonValue: {
   new (arg0: JsonValue | AssetEnum | string | null | boolean | number): JsonValue;
   new (arg0: number, arg1: string | null): JsonValue;
+};
+export declare const CubemapAttribute: {
+  new (arg0: CubemapAttribute): CubemapAttribute;
+  new (
+    arg0: number,
+    arg1?: TextureDescriptor | MaterialTexture | null
+  ): CubemapAttribute;
+  is: (arg0: number) => boolean;
+  readonly EnvironmentMap: number;
+  readonly EnvironmentMapAlias: string;
+};
+export declare const TextureAttribute: {
+  new (arg0: TextureAttribute): TextureAttribute;
+  new (
+    arg0: number,
+    arg1?: TextureDescriptor | MaterialTexture | MaterialRegion | null
+  ): TextureAttribute;
+  new (
+    arg0: number,
+    arg1: TextureDescriptor,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6?: number
+  ): TextureAttribute;
+  is: (arg0: number) => boolean;
+  readonly Diffuse: number;
+  readonly DiffuseAlias: string;
+  createDiffuse: (arg0: MaterialTexture | MaterialRegion | null) => TextureAttribute;
+  readonly Specular: number;
+  readonly SpecularAlias: string;
+  createSpecular: (arg0: MaterialTexture | MaterialRegion | null) => TextureAttribute;
+  readonly Bump: number;
+  readonly BumpAlias: string;
+  createBump: (arg0: MaterialTexture | MaterialRegion | null) => TextureAttribute;
+  readonly Normal: number;
+  readonly NormalAlias: string;
+  createNormal: (arg0: MaterialTexture | MaterialRegion | null) => TextureAttribute;
+  readonly Ambient: number;
+  readonly AmbientAlias: string;
+  createAmbient: (arg0: MaterialTexture | MaterialRegion | null) => TextureAttribute;
+  readonly Emissive: number;
+  readonly EmissiveAlias: string;
+  createEmissive: (arg0: MaterialTexture | MaterialRegion | null) => TextureAttribute;
+  readonly Reflection: number;
+  readonly ReflectionAlias: string;
+  createReflection: (arg0: MaterialTexture | MaterialRegion | null) => TextureAttribute;
+};
+export declare const SpotLightsAttribute: {
+  new (arg0: SpotLightsAttribute): SpotLightsAttribute;
+  new (): SpotLightsAttribute;
+  is: (arg0: number) => boolean;
+  readonly Type: number;
+  readonly Alias: string;
+};
+export declare const PointLightsAttribute: {
+  new (arg0: PointLightsAttribute): PointLightsAttribute;
+  new (): PointLightsAttribute;
+  is: (arg0: number) => boolean;
+  readonly Type: number;
+  readonly Alias: string;
+};
+export declare const DirectionalLightsAttribute: {
+  new (arg0: DirectionalLightsAttribute): DirectionalLightsAttribute;
+  new (): DirectionalLightsAttribute;
+  is: (arg0: number) => boolean;
+  readonly Type: number;
+  readonly Alias: string;
+};
+export declare const TextureDescriptor: {
+  new (arg0?: MaterialTexture | null): TextureDescriptor;
+  new (
+    arg0: MaterialTexture | null,
+    arg1: TextureSetting | null,
+    arg2: TextureSetting | null,
+    arg3: TextureSetting | null,
+    arg4: TextureSetting | null
+  ): TextureDescriptor;
 };
 export declare const DepthTestAttribute: {
   new (): DepthTestAttribute;
