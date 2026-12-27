@@ -198,6 +198,11 @@ order. Reversing or sorting that array changes traversal and formatting.
 Use `alter` or `alterIndex` to change a key while keeping its position.
 Map entries expose the current value when `next()` runs.
 
+`PooledLinkedList<T>` accepts a maximum number of reusable nodes. Call `iter()`
+then `next()` to move forward, or `iterReverse()` then `previous()` to move
+backward. `remove()` unlinks the last item visited. Like libGDX, `clear()`
+stops when traversal returns null, including a null payload.
+
 `SortedIntList` exposes mutable nodes in signed index order. Replacing a value
 keeps its node and returns null. Clearing the list recycles nodes. Its single
 cached cursor resets on each acquisition unless independent iteration is enabled.

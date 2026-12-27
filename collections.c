@@ -145,6 +145,7 @@ static uint32_t map_hash(zx_value value) {
 
 #include "indexed_iterator.h"
 #include "sorted_list.h"
+#include "pooled_list.h"
 #include "collections_array.h"
 #include "array_iteration.h"
 
@@ -487,6 +488,13 @@ static zx_value map_constructor(zx_value binding, zx_value args) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface PooledLinkedList<T = unknown> { add(value: T | null): void; "
+      "addFirst(value: T | null): void; size(): number; iter(): void; iterReverse(): "
+      "void; "
+      "next(): T | null; previous(): T | null; remove(): void; removeLast(): T | null; "
+      "clear(): void; }\n"
+      "export declare const PooledLinkedList: { new <T>(maxPoolSize: number): "
+      "PooledLinkedList<T> };\n"
       "export interface OrderedSet<T = unknown> extends ObjectSet<T> { add(key: T, "
       "index?: number): boolean; orderedItems(): GdxArray<T>; removeIndex(index: "
       "number): T; alter(before: T, after: T): boolean; alterIndex(index: number, "
@@ -820,6 +828,7 @@ static void zx_module_init(void) {
   zxv_export("DelayedRemovalArray", iteration_array_constructor(1));
   zx_value ordered_set = zxv_bind(ordered_new, zxv_boolean(1));
   u_set(ordered_set, "with", zxv_bind(ordered_with, zxv_undefined()));
+  zxv_export("PooledLinkedList", zxv_bind(pooled_list_new, zxv_undefined()));
   zxv_export("OrderedSet", ordered_set);
   zxv_export("OrderedMap", zxv_bind(ordered_new, zxv_boolean(0)));
   zxv_export("OrderedSetIterator", zxv_bind(ordered_cursor_new, zxv_number(1)));

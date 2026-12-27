@@ -10,7 +10,7 @@
 - Add polygons, polylines, triangle geometry, camera frustum tests, oriented boxes, spheres, planes, segments and rays.
 - Match rectangle bounds for circles and point arrays, float fields, shared temporaries, equality and hashes.
 - Add Unicode traversal, code point reversal, insertion, replacement, draining and padding to `CharArray`.
-- Add sorted integer lists with mutable nodes, range sorting and ranked array selection with custom comparators.
+- Add pooled linked lists, sorted integer lists, range sorting and ranked array selection.
 - Add array and queue iterators, SnapshotArray, DelayedRemovalArray and map entry formatting.
 - Add double-ended queues and LongQueue with indexed removal.
 - Support vector constants, static geometry, float field writes, equality, hashing and Java Vector2 array stores.

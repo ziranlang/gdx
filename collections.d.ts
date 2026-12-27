@@ -564,6 +564,18 @@ export type OrderedSet<T = unknown> = ObjectSet<T> & {
   alter: (arg0: T, arg1: T) => boolean;
   alterIndex: (arg0: number, arg1: T) => boolean;
 };
+export type PooledLinkedList<T = unknown> = {
+  add: (arg0: T | null) => void;
+  addFirst: (arg0: T | null) => void;
+  size: () => number;
+  iter: () => void;
+  iterReverse: () => void;
+  next: () => T | null;
+  previous: () => T | null;
+  remove: () => void;
+  removeLast: () => T | null;
+  clear: () => void;
+};
 
 export interface DelayedRemovalArrayConstructor {
   new <T>(): DelayedRemovalArray<T>;
@@ -669,5 +681,6 @@ export declare const OrderedSet: {
   new <T>(arg0: OrderedSet<T>): OrderedSet<T>;
   with: <T>(arg0: T[]) => OrderedSet<T>;
 };
+export declare const PooledLinkedList: { new <T>(arg0: number): PooledLinkedList<T> };
 export declare const DelayedRemovalArray: DelayedRemovalArrayConstructor;
 export declare const SnapshotArray: SnapshotArrayConstructor;
