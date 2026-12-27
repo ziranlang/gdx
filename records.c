@@ -28,6 +28,7 @@ static void record_null(void) {
 #include "records_assets.h"
 #include "particle_emitter.h"
 #include "json_tree.h"
+#include "input_config.h"
 #include "xml_element.h"
 
 static zx_value constants_ModelTexture(void) {
@@ -646,6 +647,34 @@ static zx_value drawable_constructor(zx_value binding, zx_value args) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface TextInputWrapper { getText(): string; "
+      "getSelectionStart(): number; getSelectionEnd():number; "
+      "writeResults(text:string,start:number,end:number):void; } export "
+      "interface InputStringValidator { validate(value:string):boolean; } "
+      "export interface NativeInputCloseCallback { "
+      "onClose(confirmativeAction:boolean):boolean; } export interface "
+      "NativeInputConfiguration { getType(): AssetEnum|null; setType(type: "
+      "AssetEnum|null):NativeInputConfiguration; "
+      "isPreventCorrection():boolean; "
+      "setPreventCorrection(prevent:boolean):NativeInputConfiguration; "
+      "getTextInputWrapper():TextInputWrapper|null;setTextInputWrapper(wrapper:"
+      "TextInputWrapper|null):NativeInputConfiguration; "
+      "isMultiLine():boolean;setMultiLine(multiLine:boolean):NativeInputConfiguration; "
+      "getMaxLength():number;setMaxLength(maxLength:number):NativeInputConfiguration; "
+      "getValidator():InputStringValidator|null;setValidator(validator:"
+      "InputStringValidator|null):NativeInputConfiguration; "
+      "getPlaceholder():string|null;setPlaceholder(placeholder:string|null):"
+      "NativeInputConfiguration; "
+      "isMaskInput():boolean;setMaskInput(mask:boolean):NativeInputConfiguration; "
+      "isShowUnmaskButton():boolean;setShowUnmaskButton(show:boolean):"
+      "NativeInputConfiguration; "
+      "getAutoComplete():string[]|null; "
+      "setAutoComplete(values:string[]|null):NativeInputConfiguration; "
+      "getCloseCallback():NativeInputCloseCallback|null; "
+      "setCloseCallback(callback:NativeInputCloseCallback|null):"
+      "NativeInputConfiguration; "
+      "validate():void; } export declare const "
+      "NativeInputConfiguration:{new():NativeInputConfiguration;}; "
       "export interface ElementAttributes {size: number; get(key: string): "
       "string | null; put(key: string, value: string): string | null; "
       "containsKey(key: string): boolean; remove(key: string): string | null; "
@@ -1154,6 +1183,7 @@ static void zx_module_init(void) {
              u_bind(particle_value_new, particle_scratch, PV_SHAPE, 0));
   zxv_export("JsonValue", zxv_bind(json_new, zxv_null()));
   zxv_export("Element", zxv_bind(xml_new, zxv_null()));
+  zxv_export("NativeInputConfiguration", zxv_bind(input_config_new, zxv_null()));
   zxv_export("TextureParameter",
              zxv_bind(asset_constructor, zxv_number(ASSET_TEXTURE)));
   zxv_export("CubemapParameter",

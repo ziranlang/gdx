@@ -884,6 +884,47 @@ export interface CubemapParameter {
   loadedCallback: unknown;
 }
 
+export interface NativeInputConfiguration {
+  getType: () => AssetEnum | null;
+  setType: (arg0: AssetEnum | null) => NativeInputConfiguration;
+  isPreventCorrection: () => boolean;
+  setPreventCorrection: (arg0: boolean) => NativeInputConfiguration;
+  getTextInputWrapper: () => TextInputWrapper | null;
+  setTextInputWrapper: (arg0: TextInputWrapper | null) => NativeInputConfiguration;
+  isMultiLine: () => boolean;
+  setMultiLine: (arg0: boolean) => NativeInputConfiguration;
+  getMaxLength: () => number;
+  setMaxLength: (arg0: number) => NativeInputConfiguration;
+  getValidator: () => InputStringValidator | null;
+  setValidator: (arg0: InputStringValidator | null) => NativeInputConfiguration;
+  getPlaceholder: () => string | null;
+  setPlaceholder: (arg0: string | null) => NativeInputConfiguration;
+  isMaskInput: () => boolean;
+  setMaskInput: (arg0: boolean) => NativeInputConfiguration;
+  isShowUnmaskButton: () => boolean;
+  setShowUnmaskButton: (arg0: boolean) => NativeInputConfiguration;
+  getAutoComplete: () => string[] | null;
+  setAutoComplete: (arg0: string[] | null) => NativeInputConfiguration;
+  getCloseCallback: () => NativeInputCloseCallback | null;
+  setCloseCallback: (arg0: NativeInputCloseCallback | null) => NativeInputConfiguration;
+  validate: () => void;
+}
+
+export interface TextInputWrapper {
+  getText: () => string;
+  getSelectionStart: () => number;
+  getSelectionEnd: () => number;
+  writeResults: (arg0: string, arg1: number, arg2: number) => void;
+}
+
+export interface InputStringValidator {
+  validate: (arg0: string) => boolean;
+}
+
+export interface NativeInputCloseCallback {
+  onClose: (arg0: boolean) => boolean;
+}
+
 export interface Element {
   getName: () => string;
   getParent: () => Element | null;
@@ -1274,6 +1315,7 @@ export declare const TextureAtlasParameter: {
 export declare const BitmapFontParameter: { new (): BitmapFontParameter };
 export declare const CubemapParameter: { new (): CubemapParameter };
 export declare const TextureParameter: { new (): TextureParameter };
+export declare const NativeInputConfiguration: { new (): NativeInputConfiguration };
 export declare const Element: { new (arg0: string, arg1: Element | null): Element };
 export declare const JsonValue: {
   new (arg0: JsonValue | AssetEnum | string | null | boolean | number): JsonValue;

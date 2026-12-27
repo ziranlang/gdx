@@ -300,6 +300,11 @@ and padding. `setPadding(top, left, bottom, right)` also accepts one uniform
 value or another drawable whose padding is copied. These metric operations
 work without a renderer.
 
+`NativeInputConfiguration` stores the keyboard type, text wrapper, input
+validator, completion options and close callback. Its fluent setters retain
+the supplied objects. `validate()` checks the combination before use. Opening
+a keyboard is a host operation and is outside this record.
+
 `XmlReader.Element` (exported as `Element` in `records.c`) edits in-memory
 XML trees. `getAttributes` and `getChildren` expose live collections after
 first use. Typed getters try an attribute before the first matching child.
