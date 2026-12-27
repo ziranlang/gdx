@@ -454,6 +454,103 @@ export type SortedIntListIterator<T> = {
   reset: () => SortedIntListIterator<T>;
 };
 
+export interface LongSet {
+  size: number;
+  add: (arg0: number) => boolean;
+  contains: (arg0: number) => boolean;
+  remove: (arg0: number) => boolean;
+  first: () => number;
+  clear: () => void;
+  isEmpty: () => boolean;
+  notEmpty: () => boolean;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  iterator: () => LongSetIterator;
+  toString: () => string;
+  addAll: ((
+    arg0: number[] | { items: number[]; size: number },
+    arg1?: number,
+    arg2?: number
+  ) => boolean) &
+    ((arg0: LongSet) => boolean);
+}
+
+export interface LongSetIterator {
+  next: () => number;
+  remove: () => void;
+  reset: () => void;
+  hasNext: boolean;
+  toArray: () => {
+    items: number[];
+    size: number;
+    get: (arg0: number) => number;
+    sort: () => void;
+    contains: (arg0: number) => boolean;
+  };
+}
+
+export interface IntSet {
+  size: number;
+  add: (arg0: number) => boolean;
+  contains: (arg0: number) => boolean;
+  remove: (arg0: number) => boolean;
+  first: () => number;
+  clear: () => void;
+  isEmpty: () => boolean;
+  notEmpty: () => boolean;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  iterator: () => IntSetIterator;
+  toString: () => string;
+  addAll: ((
+    arg0: number[] | { items: number[]; size: number },
+    arg1?: number,
+    arg2?: number
+  ) => void) &
+    ((arg0: IntSet) => void);
+}
+
+export interface IntSetIterator {
+  next: () => number;
+  remove: () => void;
+  reset: () => void;
+  hasNext: boolean;
+  toArray: () => {
+    items: number[];
+    size: number;
+    get: (arg0: number) => number;
+    sort: () => void;
+    contains: (arg0: number) => boolean;
+  };
+}
+
+export type ObjectSetIterator<T> = {
+  next: () => T;
+  remove: () => void;
+  reset: () => void;
+  hasNext: () => boolean;
+  iterator: () => ObjectSetIterator<T>;
+  toArray: (arg0?: GdxArray<T>) => GdxArray<T>;
+};
+export type ObjectSet<T = unknown> = {
+  size: number;
+  add: (arg0: T) => boolean;
+  contains: (arg0: T) => boolean;
+  remove: (arg0: T) => boolean;
+  first: () => T;
+  clear: () => void;
+  isEmpty: () => boolean;
+  notEmpty: () => boolean;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  iterator: () => ObjectSetIterator<T>;
+  get: (arg0: T) => T | null;
+  toString: (arg0?: string) => string;
+  addAll: ((arg0: T[], arg1?: number, arg2?: number) => boolean) &
+    ((arg0: GdxArray<T>, arg1?: number, arg2?: number) => void) &
+    ((arg0: ObjectSet<T>) => void);
+};
+
 export interface DelayedRemovalArrayConstructor {
   new <T>(): DelayedRemovalArray<T>;
   new <T>(arg0: number): DelayedRemovalArray<T>;
@@ -512,5 +609,28 @@ export declare const QuickSelect: { new <T>(): QuickSelect<T> };
 export declare const Sort: { new (): Sort; instance: () => Sort };
 export declare const Node: { new <T>(): Node<T> };
 export declare const SortedIntList: { new <T>(): SortedIntList<T> };
+export declare const LongSetIterator: { new (arg0: LongSet): LongSetIterator };
+export declare const LongSet: {
+  new (): LongSet;
+  new (arg0: number, arg1?: number): LongSet;
+  new (arg0: LongSet): LongSet;
+  with: (arg0: number[]) => LongSet;
+};
+export declare const IntSetIterator: { new (arg0: IntSet): IntSetIterator };
+export declare const IntSet: {
+  new (): IntSet;
+  new (arg0: number, arg1?: number): IntSet;
+  new (arg0: IntSet): IntSet;
+  with: (arg0: number[]) => IntSet;
+};
+export declare const ObjectSetIterator: {
+  new <T>(arg0: ObjectSet<T>): ObjectSetIterator<T>;
+};
+export declare const ObjectSet: {
+  new <T>(): ObjectSet<T>;
+  new <T>(arg0: number, arg1?: number): ObjectSet<T>;
+  new <T>(arg0: ObjectSet<T>): ObjectSet<T>;
+  with: <T>(arg0: T[]) => ObjectSet<T>;
+};
 export declare const DelayedRemovalArray: DelayedRemovalArrayConstructor;
 export declare const SnapshotArray: SnapshotArrayConstructor;

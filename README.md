@@ -186,6 +186,13 @@ which can then be cleared and reused. `DelayedRemovalArray` defers removals
 until the outermost `end()`. During iteration, `clear()` marks only the
 current elements, additions remain visible and other edits throw.
 
+`ObjectSet`, `IntSet` and `LongSet` share portable Set storage and support
+bulk insertion, copying, removal and iterator projections. Hash iteration
+order is unspecified. Primitive sets visit zero first. `LongSet` uses the
+same exact integer range as `LongArray`. Use `hasNext()` on object cursors
+and `hasNext` on primitive cursors. Object cursors expose only the method.
+Table resizing and capacity-limited clearing are outside this binding.
+
 `SortedIntList` exposes mutable nodes in signed index order. Replacing a value
 keeps its node and returns null. Clearing the list recycles nodes. Its single
 cached cursor resets on each acquisition unless independent iteration is enabled.

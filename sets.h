@@ -1,0 +1,188 @@
+#ifndef GDX_SETS_H
+#define GDX_SETS_H
+
+enum {
+  SET_ADD,
+  SET_BULK,
+  SET_REMOVE,
+  SET_CONTAINS,
+  SET_GET,
+  SET_FIRST,
+  SET_EMPTY,
+  SET_NOT_EMPTY,
+  SET_CLEAR,
+  SET_EQUAL,
+  SET_HASH,
+  SET_TEXT,
+  SET_ITERATOR
+};
+
+static int set_insert(zx_value self, zx_value value) {
+  zx_value storage = u_get(self, "__storage"), key = map_key(self, value);
+  if (zxv_truth(zxv_method1(storage, "has", key))) {
+    return 0;
+  }
+  zxv_method1(storage, "add", key);
+  u_number(self, "size", u_num(self, "size") + 1);
+  return 1;
+}
+
+static zx_value set_bulk(zx_value self, zx_value args) {
+  zx_value source = u_at(args, 0);
+  int old = u_num(self, "size"), kind = collection_key_kind(self);
+  int raw = zxv_is_array(source);
+  if (!raw && !u_is_undefined(u_get(source, "__gdxSetKind"))) {
+    zx_value pairs = collection_pairs(source);
+    for (int i = 0; i < zxv_length(pairs); i++) {
+      set_insert(self, u_at(u_at(pairs, i), 0));
+    }
+  } else {
+    zx_value items = raw ? source : u_get(source, "items");
+    int size = raw ? zxv_length(items) : u_num(source, "size");
+    int start = u_int(args, 1),
+        count = u_is_undefined(u_at(args, 2)) ? size : u_int(args, 2);
+    if (!raw && (double)start + count > size) {
+      map_error("IllegalArgumentException");
+    }
+    for (int i = 0; i < count; i++) {
+      if (start < 0 || start >= size - i) {
+        map_error("ArrayIndexOutOfBoundsException");
+      }
+      set_insert(self, u_at(items, start + i));
+    }
+  }
+  return kind == M_LONG_OBJECT || (kind == M_OBJECT && raw)
+             ? zxv_boolean(old != u_num(self, "size"))
+             : zxv_undefined();
+}
+
+static zx_value set_hash(zx_value self) {
+  zx_value pairs = collection_pairs(self);
+  int wide = collection_key_kind(self) == M_LONG_OBJECT;
+  uint64_t sum = zxv_length(pairs);
+  for (int i = 0; i < zxv_length(pairs); i++) {
+    zx_value key = u_at(u_at(pairs, i), 0);
+    sum += wide ? (uint64_t)gdx_long(u_value_number(key)) : map_hash(key);
+  }
+  if (wide) {
+    sum ^= sum >> 32;
+  }
+  return zxv_number(gdx_i32((uint32_t)sum));
+}
+
+static zx_value set_text(zx_value self, zx_value separator) {
+  zx_value pairs = collection_pairs(self), parts = zxv_array();
+  for (int i = 0; i < zxv_length(pairs); i++) {
+    zx_value key = u_at(u_at(pairs, i), 0);
+    u_push(parts, zxv_equal(key, self) ? zxv_string("(this)") : gdx_element_text(key));
+  }
+  if (collection_key_kind(self) != M_OBJECT || !u_is_undefined(separator)) {
+    return gdx_join_elements(parts, separator);
+  }
+  zx_value body = gdx_join_elements(parts, zxv_string(", "));
+  return zxv_concat(zxv_concat(zxv_string("{"), body), zxv_string("}"));
+}
+
+static zx_value set_method(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), first = u_at(args, 0),
+           storage = u_get(self, "__storage");
+  int op = u_int(binding, 1), size = u_num(self, "size");
+  if (op == SET_ADD) {
+    return zxv_boolean(set_insert(self, first));
+  }
+  if (op == SET_BULK) {
+    return set_bulk(self, args);
+  }
+  if (op == SET_EMPTY || op == SET_NOT_EMPTY) {
+    return zxv_boolean((size == 0) == (op == SET_EMPTY));
+  }
+  if (op == SET_CLEAR) {
+    zxv_method0(storage, "clear");
+    u_number(self, "size", 0);
+    return zxv_undefined();
+  }
+  if (op == SET_FIRST) {
+    if (!size) {
+      map_error("IllegalStateException");
+    }
+    return u_at(u_at(collection_pairs(self), 0), 0);
+  }
+  if (op == SET_ITERATOR) {
+    return map_iteration(self, 1);
+  }
+  if (op == SET_HASH) {
+    return set_hash(self);
+  }
+  if (op == SET_TEXT) {
+    return set_text(self, first);
+  }
+  if (op == SET_EQUAL) {
+    if (zxv_equal(self, first)) {
+      return zxv_boolean(1);
+    }
+    if (!u_is_object(first) ||
+        !zxv_equal(u_get(first, "__gdxSetKind"), u_get(self, "__gdxSetKind")) ||
+        u_num(first, "size") != size) {
+      return zxv_boolean(0);
+    }
+    zx_value pairs = collection_pairs(self);
+    for (int i = 0; i < size; i++) {
+      if (!zxv_truth(zxv_method1(first, "contains", u_at(u_at(pairs, i), 0)))) {
+        return zxv_boolean(0);
+      }
+    }
+    return zxv_boolean(1);
+  }
+  zx_value key = map_key(self, first);
+  if (op == SET_REMOVE) {
+    int removed = zxv_truth(zxv_method1(storage, "delete", key));
+    u_number(self, "size", size - removed);
+    return zxv_boolean(removed);
+  }
+  int present = zxv_truth(zxv_method1(storage, "has", key));
+  return op == SET_GET ? (present ? key : zxv_null()) : zxv_boolean(present);
+}
+
+static zx_value set_new(zx_value kind, zx_value args) {
+  zx_value first = u_at(args, 0), self = zxv_object();
+  int copy = u_is_object(first);
+  int capacity = copy                    ? u_num(first, "size")
+                 : u_is_undefined(first) ? 51
+                                         : u_int(args, 0);
+  float load = u_is_undefined(u_at(args, 1)) ? 0.8f : (float)u_at_number(args, 1);
+  if (capacity < 0 || load <= 0 || load >= 1 || capacity / load > 1073741824.0f) {
+    map_error("IllegalArgumentException");
+  }
+  u_set(self, "__gdxSetKind", kind);
+  u_set(self, "__storage", zxv_new_set(zxv_array()));
+  u_number(self, "size", 0);
+  const char *names[] = {"add",      "addAll",   "remove",   "contains", "get",
+                         "first",    "isEmpty",  "notEmpty", "clear",    "equals",
+                         "hashCode", "toString", "iterator"};
+  for (int i = 0; i <= SET_ITERATOR; i++) {
+    if (i != SET_GET || u_value_number(kind) == M_OBJECT) {
+      u_set(self, names[i], u_bind(set_method, self, i, 0));
+    }
+  }
+  if (copy) {
+    set_bulk(self, args);
+  }
+  return self;
+}
+
+static zx_value set_with(zx_value kind, zx_value args) {
+  zx_value self = set_new(kind, zxv_list(zxv_number(zxv_length(u_at(args, 0)))));
+  set_bulk(self, args);
+  return self;
+}
+
+static zx_value set_constructor(int kind) {
+  zx_value ctor = zxv_bind(set_new, zxv_number(kind));
+  u_set(ctor, "with", zxv_bind(set_with, zxv_number(kind)));
+  return ctor;
+}
+
+static zx_value set_cursor_new(zx_value binding, zx_value args) {
+  return collection_cursor(u_at(args, 0), 1, zxv_record("__valid", zxv_boolean(1)));
+}
+#endif

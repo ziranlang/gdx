@@ -74,8 +74,13 @@ static zx_value map_long(zx_value value) {
   return zxv_number((double)gdx_long(zxv_as_number(value)));
 }
 
+static int collection_key_kind(zx_value self) {
+  zx_value kind = u_get(self, "__gdxSetKind");
+  return u_is_undefined(kind) ? u_num(self, "__gdxMapKind") : u_value_number(kind);
+}
+
 static zx_value map_key(zx_value self, zx_value key) {
-  int kind = u_num(self, "__gdxMapKind");
+  int kind = collection_key_kind(self);
   if (kind == M_LONG_OBJECT) {
     return map_long(key);
   }
@@ -269,6 +274,22 @@ static zx_value map_method(zx_value binding, zx_value args) {
   return primitive ? (present ? old : u_at(args, 2)) : old;
 }
 
+static zx_value collection_pairs(zx_value owner) {
+  zx_value pairs = map_pairs(u_get(owner, "__storage"));
+  /* Primitive sets keep zero outside the hash table and visit it first. */
+  if (u_num(owner, "__gdxSetKind") >= M_INT_OBJECT) {
+    for (int i = 1; i < zxv_length(pairs); i++) {
+      zx_value pair = u_at(pairs, i);
+      if (u_at_number(pair, 0) == 0) {
+        zxv_set(pairs, zxv_number(i), u_at(pairs, 0));
+        zxv_set(pairs, zxv_number(0), pair);
+        break;
+      }
+    }
+  }
+  return pairs;
+}
+
 enum { I_NEXT, I_HAS, I_SELF, I_REMOVE, I_RESET, I_ARRAY };
 
 static zx_value map_iterator_method(zx_value binding, zx_value args) {
@@ -286,7 +307,9 @@ static zx_value map_iterator_method(zx_value binding, zx_value args) {
     return zxv_boolean(index < zxv_length(pairs));
   }
   if (op == I_RESET) {
-    if (mode == 1 && u_num(map, "__gdxMapKind") >= M_INT_OBJECT) {
+    pairs = collection_pairs(map);
+    u_set(self, "__pairs", pairs);
+    if (mode == 1 && collection_key_kind(map) >= M_INT_OBJECT) {
       u_set(self, "hasNext", zxv_boolean(zxv_length(pairs) > 0));
     }
     u_number(self, "__index", 0);
@@ -309,7 +332,7 @@ static zx_value map_iterator_method(zx_value binding, zx_value args) {
   if (op == I_ARRAY) {
     zx_value target = u_at(args, 0);
     if (u_is_undefined(target)) {
-      int kind = u_num(map, "__gdxMapKind");
+      int kind = collection_key_kind(map);
       const char *name =
           (mode == 1 && kind == M_LONG_OBJECT) || (mode == 2 && kind == M_OBJECT_LONG)
               ? "LongArray"
@@ -337,7 +360,7 @@ static zx_value map_iterator_method(zx_value binding, zx_value args) {
   zx_value pair = u_at(pairs, index);
   u_number(self, "__last", index);
   u_number(self, "__index", index + 1);
-  if (mode == 1 && u_num(map, "__gdxMapKind") >= M_INT_OBJECT) {
+  if (mode == 1 && collection_key_kind(map) >= M_INT_OBJECT) {
     u_set(self, "hasNext", zxv_boolean(index + 1 < zxv_length(pairs)));
   }
   if (mode) {
@@ -359,11 +382,7 @@ static zx_value map_entry_text(zx_value binding, zx_value args) {
   return zxv_concat(zxv_concat(key, zxv_string("=")), text);
 }
 
-static zx_value map_iteration(zx_value self, int mode) {
-  const char *slot = mode == 0   ? "__entriesIterator"
-                     : mode == 1 ? "__keysIterator"
-                                 : "__valuesIterator";
-  zx_value iterator = iterator_acquire(self, slot);
+static zx_value collection_cursor(zx_value self, int mode, zx_value iterator) {
   if (u_is_undefined(u_get(iterator, "__map"))) {
     u_set(iterator, "__map", self);
     u_number(iterator, "__mode", mode);
@@ -379,13 +398,21 @@ static zx_value map_iteration(zx_value self, int mode) {
       u_set(iterator, methods[i], u_bind(map_iterator_method, iterator, i, 0));
     }
   }
-  u_set(iterator, "__pairs", map_pairs(u_get(self, "__storage")));
+  u_set(iterator, "__pairs", collection_pairs(self));
   u_number(iterator, "__index", 0);
   u_number(iterator, "__last", -1);
-  if (mode == 1 && u_num(self, "__gdxMapKind") >= M_INT_OBJECT) {
+  if (mode == 1 && collection_key_kind(self) >= M_INT_OBJECT) {
     u_set(iterator, "hasNext", zxv_boolean(zxv_length(u_get(iterator, "__pairs")) > 0));
   }
   return iterator;
+}
+
+static zx_value map_iteration(zx_value self, int mode) {
+  const char *slot = mode == 0   ? "__entriesIterator"
+                     : mode == 1 ? "__keysIterator"
+                                 : "__valuesIterator";
+  zx_value iterator = iterator_acquire(self, slot);
+  return collection_cursor(self, mode, iterator);
 }
 
 static zx_value new_map_value(int kind, zx_value source) {
@@ -419,11 +446,53 @@ static zx_value map_constructor(zx_value binding, zx_value args) {
   return new_map_value(zxv_as_number(binding), u_at(args, 0));
 }
 
+#include "sets.h"
 #include "bits.h"
 #include "queue.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface ObjectSet<T = unknown> { size: number; add(value: T): boolean; "
+      "contains(value: T): boolean; remove(value: T): boolean; first(): T; clear(): "
+      "void; isEmpty(): boolean; notEmpty(): boolean; equals(other: unknown): boolean; "
+      "hashCode(): number; iterator(): ObjectSetIterator<T>; get(value: T): T | null; "
+      "toString(separator?: string): string; addAll(source: T[], offset?: number, "
+      "count?: number): boolean; addAll(source: GdxArray<T>, offset?: number, count?: "
+      "number): void; addAll(source: ObjectSet<T>): void; }\n"
+      "export interface ObjectSetIterator<T> { next(): T; remove(): void; reset(): "
+      "void; hasNext(): boolean; iterator(): ObjectSetIterator<T>; toArray(target?: "
+      "GdxArray<T>): GdxArray<T>; }\n"
+      "export declare const ObjectSet: { new <T>(): ObjectSet<T>; new <T>(capacity: "
+      "number, loadFactor?: number): ObjectSet<T>; new <T>(source: ObjectSet<T>): "
+      "ObjectSet<T>; with<T>(source: T[]): ObjectSet<T> };\n"
+      "export declare const ObjectSetIterator: { new <T>(set: ObjectSet<T>): "
+      "ObjectSetIterator<T> };\n"
+      "export interface IntSet { size: number; add(value: number): boolean; "
+      "contains(value: number): boolean; remove(value: number): boolean; first(): "
+      "number; clear(): void; isEmpty(): boolean; notEmpty(): boolean; equals(other: "
+      "unknown): boolean; hashCode(): number; iterator(): IntSetIterator; toString(): "
+      "string; addAll(source: number[] | { items: number[]; size: number }, offset?: "
+      "number, count?: number): void; addAll(source: IntSet): void; }\n"
+      "export interface IntSetIterator { next(): number; remove(): void; reset(): "
+      "void; hasNext: boolean; toArray(): { items: number[]; size: number; get(index: "
+      "number): number; sort(): void; contains(value: number): boolean }; }\n"
+      "export declare const IntSet: { new (): IntSet; new (capacity: number, "
+      "loadFactor?: number): IntSet; new (source: IntSet): IntSet; with(source: "
+      "number[]): IntSet };\n"
+      "export declare const IntSetIterator: { new (set: IntSet): IntSetIterator };\n"
+      "export interface LongSet { size: number; add(value: number): boolean; "
+      "contains(value: number): boolean; remove(value: number): boolean; first(): "
+      "number; clear(): void; isEmpty(): boolean; notEmpty(): boolean; equals(other: "
+      "unknown): boolean; hashCode(): number; iterator(): LongSetIterator; toString(): "
+      "string; addAll(source: number[] | { items: number[]; size: number }, offset?: "
+      "number, count?: number): boolean; addAll(source: LongSet): boolean; }\n"
+      "export interface LongSetIterator { next(): number; remove(): void; reset(): "
+      "void; hasNext: boolean; toArray(): { items: number[]; size: number; get(index: "
+      "number): number; sort(): void; contains(value: number): boolean }; }\n"
+      "export declare const LongSet: { new (): LongSet; new (capacity: number, "
+      "loadFactor?: number): LongSet; new (source: LongSet): LongSet; with(source: "
+      "number[]): LongSet };\n"
+      "export declare const LongSetIterator: { new (set: LongSet): LongSetIterator };\n"
       "export interface LongQueue { size: number; addFirst(value: number): void; "
       "addLast(value: number): void; ensureCapacity(additional: number): void; "
       "removeFirst(): number; removeLast(): number; indexOf(value: number): number; "
@@ -692,6 +761,12 @@ static void zx_module_init(void) {
   u_set(collections_settings, "allocateIterators", zxv_boolean(0));
   zxv_export("SnapshotArray", iteration_array_constructor(0));
   zxv_export("DelayedRemovalArray", iteration_array_constructor(1));
+  zxv_export("ObjectSet", set_constructor(M_OBJECT));
+  zxv_export("ObjectSetIterator", zxv_bind(set_cursor_new, zxv_undefined()));
+  zxv_export("IntSet", set_constructor(M_INT_OBJECT));
+  zxv_export("IntSetIterator", zxv_bind(set_cursor_new, zxv_undefined()));
+  zxv_export("LongSet", set_constructor(M_LONG_OBJECT));
+  zxv_export("LongSetIterator", zxv_bind(set_cursor_new, zxv_undefined()));
   zxv_export("SortedIntList", zxv_bind(sorted_list_new, zxv_undefined()));
   zxv_export("Node", zxv_bind(sorted_node_new, zxv_undefined()));
   zxv_export("Sort", ranking_constructor(RANK_SORT));
