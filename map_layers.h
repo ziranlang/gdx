@@ -37,19 +37,20 @@ static zx_value cell_new(zx_value binding, zx_value args) {
 
 /* A child refresh forces a new calculation all the way up the parent chain.
  * An ancestor edit alone leaves an already cached child untouched. */
-static void map_render_offsets(zx_value self) {
+static zx_value map_render_offsets(zx_value self, zx_value args) {
   zx_value parent = u_get(self, "parent");
   float x = u_num(self, "offsetX"), y = u_num(self, "offsetY");
   if (!u_is_null(parent)) {
     /* Use the parent's bound methods. A frontend may marshal a snapshot of
      * public fields, but the methods retain the original layer state. */
-    zxv_call0(u_get(parent, "invalidateRenderOffset"));
+    zxv_call0(u_get(parent, "__calculateRenderOffsets"));
     x += (float)zxv_as_number(zxv_call0(u_get(parent, "getRenderOffsetX")));
     y += (float)zxv_as_number(zxv_call0(u_get(parent, "getRenderOffsetY")));
   }
   u_number(self, "renderX", x);
   u_number(self, "renderY", y);
   u_set(self, "dirty", zxv_boolean(0));
+  return zxv_undefined();
 }
 
 enum {
@@ -75,11 +76,19 @@ static zx_value map_layer_method(zx_value binding, zx_value args) {
                         "offsetX", "offsetY", "parallaxX", "parallaxY"};
   if (op == MAP_INVALIDATE) {
     u_set(self, "dirty", zxv_boolean(1));
+    zx_value layers = u_get(self, "children");
+    if (!u_is_undefined(layers)) {
+      int count = zxv_as_number(zxv_call0(u_get(layers, "getCount")));
+      for (int i = 0; i < count; i++) {
+        zx_value child = zxv_call1(u_get(layers, "get"), zxv_number(i));
+        zxv_call0(u_get(child, "invalidateRenderOffset"));
+      }
+    }
     return zxv_undefined();
   }
   if (op == MAP_RENDER_X || op == MAP_RENDER_Y) {
     if (zxv_truth(u_get(self, "dirty"))) {
-      map_render_offsets(self);
+      map_render_offsets(self, args);
     }
     return op == MAP_RENDER_X ? u_get(self, "renderX") : u_get(self, "renderY");
   }
@@ -117,7 +126,7 @@ static zx_value map_layer_method(zx_value binding, zx_value args) {
     value = gdx_field_number(value, 0);
   }
   if (op == MAP_OFFSET_X || op == MAP_OFFSET_Y) {
-    u_set(self, "dirty", zxv_boolean(1));
+    zxv_call0(u_get(self, "invalidateRenderOffset"));
   }
   u_set(self, keys[op], value);
   return zxv_undefined();
@@ -125,6 +134,11 @@ static zx_value map_layer_method(zx_value binding, zx_value args) {
 
 static zx_value map_layer_new(zx_value binding, zx_value args) {
   zx_value self = zxv_object(), color = zxv_import("./color.c", "Color");
+  u_set(self, "__calculateRenderOffsets", zxv_bind(map_render_offsets, self));
+  u_set(self, "getProperties",
+        zxv_bind(contract_constant, properties_new(binding, args)));
+  u_set(self, "getObjects",
+        zxv_bind(contract_constant, map_list_new(zxv_boolean(0), args)));
   u_set(self, "name", zxv_string(""));
   u_set(self, "visible", zxv_boolean(1));
   u_set(self, "parent", zxv_null());
@@ -149,6 +163,14 @@ static zx_value map_layer_new(zx_value binding, zx_value args) {
   u_set(self, "getRenderOffsetY", u_bind(map_layer_method, self, MAP_RENDER_Y, 0));
   u_set(self, "invalidateRenderOffset",
         u_bind(map_layer_method, self, MAP_INVALIDATE, 0));
+  return self;
+}
+
+static zx_value map_group_new(zx_value binding, zx_value args) {
+  zx_value self = map_layer_new(binding, args),
+           layers = map_list_new(zxv_boolean(1), args);
+  u_set(self, "children", layers);
+  u_set(self, "getLayers", zxv_bind(contract_constant, layers));
   return self;
 }
 

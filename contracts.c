@@ -914,6 +914,7 @@ static zx_value constants_RemoteSender(void) {
   return result;
 }
 
+#include "map_metadata.h"
 #include "map_layers.h"
 #include "tile_region.h"
 
@@ -1292,7 +1293,37 @@ static void zx_module_init(void) {
       "readonly COMPASS: number; readonly SIZE: number; readonly GYRO: number; }\n"
       "interface MapTint { r: number; g: number; b: number; a: number; "
       "set(r: number, g: number, b: number, a: number): MapTint; cpy(): MapTint; }\n"
-      "export interface MapLayer { getName(): string | null; setName(name: string | "
+      "interface MapCursor<T> { hasNext(): boolean; next(): T; remove(): void; }\n"
+      "export interface MapProperties { containsKey(key: string): boolean; get(key: "
+      "string): any; get(key: string, type: unknown): any; get(key: string, "
+      "defaultValue: any, type: unknown): any; "
+      "put(key: string, value: any): void; putAll(other: MapProperties): void; "
+      "remove(key: string): void; "
+      "clear(): void; equals(other: unknown): boolean; hashCode(): number; toString(): "
+      "string; "
+      "getKeys(): MapCursor<string>; getValues(): MapCursor<any>; }\n"
+      "export interface MapPropertiesConstructor { new (): MapProperties; }\n"
+      "export interface MapObject { getName(): string | null; setName(name: string | "
+      "null): void; "
+      "isVisible(): boolean; setVisible(visible: boolean): void; getOpacity(): number; "
+      "setOpacity(value: number): void; getColor(): MapTint | null; setColor(color: "
+      "MapTint | null): void; "
+      "getProperties(): MapProperties; }\n"
+      "export interface MapObjectConstructor { new (): MapObject; }\n"
+      "export interface MapObjects { get(key: number | string): MapObject | null; "
+      "getIndex(key: MapObject | string): number; "
+      "add(item: MapObject): void; remove(item: MapObject | number): void; getCount(): "
+      "number; iterator(): MapCursor<MapObject>; }\n"
+      "export interface MapObjectsConstructor { new (): MapObjects; }\n"
+      "export interface MapLayers { get(key: number | string): MapLayer | null; "
+      "getIndex(key: MapLayer | string): number; "
+      "add(item: MapLayer): void; remove(item: MapLayer | number): void; getCount(): "
+      "number; size(): number; iterator(): MapCursor<MapLayer>; }\n"
+      "export interface MapLayersConstructor { new (): MapLayers; }\n"
+      "export interface MapGroupLayer extends MapLayer { getLayers(): MapLayers; }\n"
+      "export interface MapGroupLayerConstructor { new (): MapGroupLayer; }\n"
+      "export interface MapLayer { getProperties(): MapProperties; getObjects(): "
+      "MapObjects; getName(): string | null; setName(name: string | "
       "null): void; "
       "isVisible(): boolean; setVisible(visible: boolean): void; getOpacity(): number; "
       "setOpacity(opacity: number): void; getParent(): MapLayer | null; "
@@ -1323,7 +1354,8 @@ static void zx_module_init(void) {
       "getRegionHeight(): number; "
       "flip(x: boolean, y: boolean): void; isFlipX(): boolean; isFlipY(): boolean; }\n"
       "export interface TextureRegionConstructor { new (): TextureRegion; }\n"
-      "export interface StaticTiledMapTile { getId(): number; setId(id: number): void; "
+      "export interface StaticTiledMapTile { getProperties(): MapProperties; "
+      "getObjects(): MapObjects; getId(): number; setId(id: number): void; "
       "getOffsetX(): number; getOffsetY(): number; setOffsetX(x: number): void; "
       "setOffsetY(y: number): void; "
       "getBlendMode(): BlendMode | null; setBlendMode(mode: BlendMode | null): void; "
@@ -1631,6 +1663,11 @@ static void zx_module_init(void) {
       "export declare const MeshBuilder: MeshBuilder;\n"
       "export declare const ShaderProgram: ShaderProgram;\n"
       "export declare const RemoteSender: RemoteSender;\n"
+      "export declare const MapProperties: MapPropertiesConstructor;\n"
+      "export declare const MapObject: MapObjectConstructor;\n"
+      "export declare const MapObjects: MapObjectsConstructor;\n"
+      "export declare const MapLayers: MapLayersConstructor;\n"
+      "export declare const MapGroupLayer: MapGroupLayerConstructor;\n"
       "export declare const MapLayer: MapLayerConstructor;\n"
       "export declare const TiledMapTileLayer: TiledMapTileLayerConstructor;\n"
       "export declare const TextureRegion: TextureRegionConstructor;\n"
@@ -1700,6 +1737,11 @@ static void zx_module_init(void) {
   zxv_export("MeshBuilder", constants_MeshBuilder());
   zxv_export("ShaderProgram", constants_ShaderProgram());
   zxv_export("RemoteSender", constants_RemoteSender());
+  zxv_export("MapProperties", zxv_bind(properties_new, zxv_undefined()));
+  zxv_export("MapObject", zxv_bind(map_object_new, zxv_undefined()));
+  zxv_export("MapObjects", zxv_bind(map_list_new, zxv_boolean(0)));
+  zxv_export("MapLayers", zxv_bind(map_list_new, zxv_boolean(1)));
+  zxv_export("MapGroupLayer", zxv_bind(map_group_new, zxv_undefined()));
   zxv_export("MapLayer", zxv_bind(map_layer_new, zxv_undefined()));
   zxv_export("TiledMapTileLayer", zxv_bind(tiled_layer_new, zxv_undefined()));
   zxv_export("Cell", constants_Cell());

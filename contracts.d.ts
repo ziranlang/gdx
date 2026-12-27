@@ -128,6 +128,8 @@ export interface RegionTexture {
 }
 
 export interface StaticTiledMapTile {
+  getProperties: () => MapProperties;
+  getObjects: () => MapObjects;
   getId: () => number;
   setId: (arg0: number) => void;
   getOffsetX: () => number;
@@ -140,7 +142,58 @@ export interface StaticTiledMapTile {
   setTextureRegion: (arg0: TextureRegion | null) => void;
 }
 
+export interface MapProperties {
+  containsKey: (arg0: string) => boolean;
+  get: ((arg0: string) => any) &
+    ((arg0: string, arg1: unknown) => any) &
+    ((arg0: string, arg1: any, arg2: unknown) => any);
+  put: (arg0: string, arg1: any) => void;
+  putAll: (arg0: MapProperties) => void;
+  remove: (arg0: string) => void;
+  clear: () => void;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  toString: () => string;
+  getKeys: () => MapCursor<string>;
+  getValues: () => MapCursor<any>;
+}
+
+export interface MapObjects {
+  get: (arg0: number | string) => MapObject | null;
+  getIndex: (arg0: MapObject | string) => number;
+  add: (arg0: MapObject) => void;
+  remove: (arg0: MapObject | number) => void;
+  getCount: () => number;
+  iterator: () => MapCursor<MapObject>;
+}
+
+export interface MapObject {
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  getOpacity: () => number;
+  setOpacity: (arg0: number) => void;
+  getColor: () => MapTint | null;
+  setColor: (arg0: MapTint | null) => void;
+  getProperties: () => MapProperties;
+}
+
+export interface MapTint {
+  r: number;
+  g: number;
+  b: number;
+  a: number;
+  set: (arg0: number, arg1: number, arg2: number, arg3: number) => MapTint;
+  cpy: () => MapTint;
+}
+
 export type BlendMode = EnumValue;
+export type MapCursor<T> = {
+  hasNext: () => boolean;
+  next: () => T;
+  remove: () => void;
+};
 
 export interface TextureRegionConstructor {
   new (): TextureRegion;
@@ -777,6 +830,8 @@ export interface TiledMapTileLayerConstructor {
 }
 
 export interface TiledMapTileLayer {
+  getProperties: () => MapProperties;
+  getObjects: () => MapObjects;
   getName: () => string | null;
   setName: (arg0: string | null) => void;
   isVisible: () => boolean;
@@ -807,16 +862,9 @@ export interface TiledMapTileLayer {
   setCell: (arg0: number, arg1: number, arg2: Cell | null) => void;
 }
 
-export interface MapTint {
-  r: number;
-  g: number;
-  b: number;
-  a: number;
-  set: (arg0: number, arg1: number, arg2: number, arg3: number) => MapTint;
-  cpy: () => MapTint;
-}
-
 export interface MapLayer {
+  getProperties: () => MapProperties;
+  getObjects: () => MapObjects;
   getName: () => string | null;
   setName: (arg0: string | null) => void;
   isVisible: () => boolean;
@@ -843,6 +891,64 @@ export interface MapLayer {
 
 export interface MapLayerConstructor {
   new (): MapLayer;
+}
+
+export interface MapGroupLayerConstructor {
+  new (): MapGroupLayer;
+}
+
+export interface MapGroupLayer {
+  getProperties: () => MapProperties;
+  getObjects: () => MapObjects;
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  getOpacity: () => number;
+  setOpacity: (arg0: number) => void;
+  getParent: () => MapLayer | null;
+  setParent: (arg0: MapLayer | null) => void;
+  getTintColor: () => MapTint;
+  setTintColor: (arg0: MapTint) => void;
+  getCombinedTintColor: () => MapTint;
+  getOffsetX: () => number;
+  setOffsetX: (arg0: number) => void;
+  getOffsetY: () => number;
+  setOffsetY: (arg0: number) => void;
+  getRenderOffsetX: () => number;
+  getRenderOffsetY: () => number;
+  invalidateRenderOffset: () => void;
+  getParallaxX: () => number;
+  setParallaxX: (arg0: number) => void;
+  getParallaxY: () => number;
+  setParallaxY: (arg0: number) => void;
+  getLayers: () => MapLayers;
+}
+
+export interface MapLayers {
+  get: (arg0: number | string) => MapLayer | null;
+  getIndex: (arg0: MapLayer | string) => number;
+  add: (arg0: MapLayer) => void;
+  remove: (arg0: MapLayer | number) => void;
+  getCount: () => number;
+  size: () => number;
+  iterator: () => MapCursor<MapLayer>;
+}
+
+export interface MapLayersConstructor {
+  new (): MapLayers;
+}
+
+export interface MapObjectsConstructor {
+  new (): MapObjects;
+}
+
+export interface MapObjectConstructor {
+  new (): MapObject;
+}
+
+export interface MapPropertiesConstructor {
+  new (): MapProperties;
 }
 
 export interface RemoteSender {
@@ -1314,6 +1420,11 @@ export declare const HttpRequestHeader: HttpRequestHeader;
 export declare const Cell: CellConstructor;
 export declare const TiledMapTileLayer: TiledMapTileLayerConstructor;
 export declare const MapLayer: MapLayerConstructor;
+export declare const MapGroupLayer: MapGroupLayerConstructor;
+export declare const MapLayers: MapLayersConstructor;
+export declare const MapObjects: MapObjectsConstructor;
+export declare const MapObject: MapObjectConstructor;
+export declare const MapProperties: MapPropertiesConstructor;
 export declare const RemoteSender: RemoteSender;
 export declare const ShaderProgram: ShaderProgram;
 export declare const MeshBuilder: MeshBuilder;
