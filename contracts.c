@@ -1216,7 +1216,10 @@ static void zx_module_init(void) {
       "number):void;rotate90(clockwise:boolean):void;setFlip(x:boolean,y:boolean):void;"
       "setColor(color:SpriteColor):void;setColor(r:number,g:number,b:number,a:number):"
       "void;setAlpha(a:number):void;setPackedColor(value:number):void;} "
-      "export declare const Sprite:{new():Sprite;new(source:Sprite):Sprite}; "
+      "export declare const "
+      "Sprite:{new():Sprite;new(source:Sprite|TextureRegion|RegionTexture):Sprite;new("
+      "texture:RegionTexture,w:number,h:number):Sprite;new(source:TextureRegion|"
+      "RegionTexture,x:number,y:number,w:number,h:number):Sprite}; "
       "export interface EnumValue { name(): string; ordinal(): number; "
       "equals(other: unknown): boolean; compareTo(other: EnumValue): number; "
       "toString(): string; }\n"
@@ -1526,14 +1529,26 @@ static void zx_module_init(void) {
       "number, tileWidth: number, tileHeight: number): TiledMapTileLayer; }\n"
       "interface RegionTexture { getWidth(): number; getHeight(): number; dispose(): "
       "void; }\n"
-      "export interface TextureRegion { getTexture(): RegionTexture | null; "
+      "export interface TextureRegion { "
+      "getRegionX():number;getRegionY():number;setRegionX(x:number):void;setRegionY(y:"
+      "number):void;"
+      "setRegionWidth(width:number):void;setRegionHeight(height:number):void;setRegion("
+      "source:RegionTexture|TextureRegion):void;"
+      "setRegion(x:number,y:number,width:number,height:number):void;setRegion(source:"
+      "TextureRegion,x:number,y:number,width:number,height:number):void;"
+      "scroll(x:number,y:number):void;split(tileWidth:number,tileHeight:number):"
+      "TextureRegion[][];getTexture(): RegionTexture | null; "
       "setTexture(texture: RegionTexture | null): void; "
       "getU(): number; getV(): number; getU2(): number; getV2(): number; setU(u: "
       "number): void; setV(v: number): void; "
       "setU2(u2: number): void; setV2(v2: number): void; getRegionWidth(): number; "
       "getRegionHeight(): number; "
       "flip(x: boolean, y: boolean): void; isFlipX(): boolean; isFlipY(): boolean; }\n"
-      "export interface TextureRegionConstructor { new (): TextureRegion; }\n"
+      "export interface TextureRegionConstructor { new (): "
+      "TextureRegion;new(source:RegionTexture|TextureRegion):TextureRegion;new(texture:"
+      "RegionTexture,w:number,h:number):TextureRegion;new(source:RegionTexture|"
+      "TextureRegion,x:number,y:number,w:number,h:number):TextureRegion;split(texture:"
+      "RegionTexture,tileWidth:number,tileHeight:number):TextureRegion[][]; }\n"
       "export interface StaticTiledMapTile { getProperties(): MapProperties; "
       "getObjects(): MapObjects; getId(): number; setId(id: number): void; "
       "getOffsetX(): number; getOffsetY(): number; setOffsetX(x: number): void; "
@@ -2267,8 +2282,12 @@ static void zx_module_init(void) {
   zxv_export("BlendMode",
              gdx_register(blend, "com.badlogic.gdx.maps.tiled.TiledMapTile.BlendMode",
                           GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
-  zxv_export("Sprite", zxv_bind(sprite_new, zxv_null()));
-  zxv_export("TextureRegion", zxv_bind(region_new, zxv_undefined()));
+  zx_value region_type = zxv_bind(region_new, zxv_undefined());
+  u_set(region_type, "split", zxv_bind(region_split, zxv_null()));
+  zxv_export("TextureRegion",
+             gdx_register(region_type, REGION_CLASS, GDX_DEFAULT_CTOR, NULL));
+  zxv_export("Sprite", gdx_register(zxv_bind(sprite_new, zxv_null()), SPRITE_CLASS,
+                                    GDX_DEFAULT_CTOR, REGION_CLASS));
   zxv_export("StaticTiledMapTile", zxv_bind(tile_new, u_get(blend, "ALPHA")));
   zxv_export("PlaneSide",
              gdx_register(contract_enum(u_array((zx_value[]){zxv_string("OnPlane"),

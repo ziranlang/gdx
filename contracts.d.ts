@@ -104,6 +104,23 @@ export interface StaticTiledMapTileConstructor {
 }
 
 export interface TextureRegion {
+  getRegionX: () => number;
+  getRegionY: () => number;
+  setRegionX: (arg0: number) => void;
+  setRegionY: (arg0: number) => void;
+  setRegionWidth: (arg0: number) => void;
+  setRegionHeight: (arg0: number) => void;
+  setRegion: ((arg0: RegionTexture | TextureRegion) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void) &
+    ((
+      arg0: TextureRegion,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number
+    ) => void);
+  scroll: (arg0: number, arg1: number) => void;
+  split: (arg0: number, arg1: number) => TextureRegion[][];
   getTexture: () => RegionTexture | null;
   setTexture: (arg0: RegionTexture | null) => void;
   getU: () => number;
@@ -213,11 +230,24 @@ export interface RegionTexture {
   dispose: () => void;
 }
 
-export interface TextureRegionConstructor {
-  new (): TextureRegion;
-}
-
 export interface Sprite {
+  getRegionX: () => number;
+  getRegionY: () => number;
+  setRegionX: (arg0: number) => void;
+  setRegionY: (arg0: number) => void;
+  setRegionWidth: (arg0: number) => void;
+  setRegionHeight: (arg0: number) => void;
+  setRegion: ((arg0: RegionTexture | TextureRegion) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void) &
+    ((
+      arg0: TextureRegion,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number
+    ) => void);
+  scroll: (arg0: number, arg1: number) => void;
+  split: (arg0: number, arg1: number) => TextureRegion[][];
   getTexture: () => RegionTexture | null;
   setTexture: (arg0: RegionTexture | null) => void;
   getU: () => number;
@@ -289,6 +319,20 @@ export interface MapBounds {
   y: number;
   width: number;
   height: number;
+}
+
+export interface TextureRegionConstructor {
+  new (): TextureRegion;
+  new (arg0: RegionTexture | TextureRegion): TextureRegion;
+  new (arg0: RegionTexture, arg1: number, arg2: number): TextureRegion;
+  new (
+    arg0: RegionTexture | TextureRegion,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ): TextureRegion;
+  split: (arg0: RegionTexture, arg1: number, arg2: number) => TextureRegion[][];
 }
 
 export interface BlendModeEnum {
@@ -2087,8 +2131,19 @@ export declare const Debug: DebugEnum;
 export declare const Touchable: TouchableEnum;
 export declare const PlaneSide: PlaneSideEnum;
 export declare const StaticTiledMapTile: StaticTiledMapTileConstructor;
+export declare const Sprite: {
+  new (): Sprite;
+  new (arg0: Sprite | TextureRegion | RegionTexture): Sprite;
+  new (arg0: RegionTexture, arg1: number, arg2: number): Sprite;
+  new (
+    arg0: TextureRegion | RegionTexture,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ): Sprite;
+};
 export declare const TextureRegion: TextureRegionConstructor;
-export declare const Sprite: { new (): Sprite; new (arg0: Sprite): Sprite };
 export declare const BlendMode: BlendModeEnum;
 export declare const ShapeType: ShapeTypeEnum;
 export declare const HdpiMode: HdpiModeEnum;

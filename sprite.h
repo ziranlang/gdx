@@ -319,9 +319,18 @@ static zx_value sprite_new(zx_value binding, zx_value args) {
   u_set(self, "setAlpha", u_bind(sprite_tint, self, 1, 0));
   u_set(self, "setPackedColor", u_bind(sprite_tint, self, 2, 0));
   zxv_call(u_get(self, "setColor"), white);
-  if (zxv_length(args)) {
-    zxv_method1(self, "set", u_at(args, 0));
+  zx_value source = u_at(args, 0);
+  if (!u_is_undefined(source)) {
+    if (u_is_null(source) ||
+        (zxv_length(args) == 1 && u_is_function(u_get(source, "getVertices")))) {
+      zxv_method1(self, "set", source);
+    } else {
+      region_set(self, args);
+      zxv_method2(self, "setSize", u_get(self, "regionWidth"),
+                  u_get(self, "regionHeight"));
+      zxv_method0(self, "setOriginCenter");
+    }
   }
-  return self;
+  return gdx_identify(self, SPRITE_CLASS);
 }
 #endif

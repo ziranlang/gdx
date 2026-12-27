@@ -1,6 +1,8 @@
 #ifndef GDX_TILE_REGION_H
 #define GDX_TILE_REGION_H
 
+#include "region_geometry.h"
+
 /* TextureRegion stores both normalized UVs and the last calculated pixel
  * extents. Merely replacing the texture does not recalculate the extents. */
 enum {
@@ -52,10 +54,7 @@ static zx_value region_method(zx_value binding, zx_value args) {
       zxv_call0(axis ? u_get(texture, "getHeight") : u_get(texture, "getWidth")));
   float delta = (float)u_num(self, keys[axis + 2]) - (float)u_num(self, keys[axis]);
   float span = fabsf(delta) * size;
-  double pixels = isnan(span)            ? 0
-                  : span >= 2147483647.0 ? 2147483647.0
-                                         : floor((double)span + 0.5);
-  u_number(self, keys[REGION_WIDTH + axis], pixels);
+  u_number(self, keys[REGION_WIDTH + axis], region_round(span));
   return zxv_undefined();
 }
 
@@ -78,7 +77,8 @@ static zx_value region_new(zx_value binding, zx_value args) {
   u_set(self, "isFlipX", u_bind(region_method, self, REGION_FLIP_X, 0));
   u_set(self, "isFlipY", u_bind(region_method, self, REGION_FLIP_Y, 0));
   u_set(self, "flip", u_bind(region_method, self, REGION_FLIP, 0));
-  return self;
+  region_geometry(self, args);
+  return gdx_identify(self, REGION_CLASS);
 }
 
 enum { TILE_ID, TILE_OFFSET_X, TILE_OFFSET_Y, TILE_BLEND, TILE_REGION };

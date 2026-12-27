@@ -461,11 +461,15 @@ Device rendering and decal batches remain unverified.
 
 ### Sprites
 
-`Sprite` in `contracts.c` builds an untextured quad and supports copying,
+`TextureRegion` supports pixel rectangles, subregions, flipped spans, scrolling
+and row-major tile splitting. Numeric rectangles take integer pixels. The
+float-only UV overloads need distinct dispatch and remain unsupported.
+`Sprite` in `contracts.c` builds a quad from a texture or region, or without a
+texture, and supports copying,
 position, origin, scale, rotation, packed color and bounds. `getVertices()`
 returns the live array of four corners. Each holds x, y, ABGR color, u and v.
-The coordinate operations work without a graphics context. Drawing and
-texture-backed constructors are outside this entry.
+The coordinate operations can use texture dimensions without drawing.
+Sprite drawing is outside this entry.
 
 ### Scene2D
 
