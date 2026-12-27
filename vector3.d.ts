@@ -176,6 +176,49 @@ export interface PlaneSideValue {
   toString: () => string;
 }
 
+export interface Frustum {
+  readonly planes: Plane[];
+  readonly planePoints: Vector3[];
+  update: (arg0: { val: number[] }) => void;
+  pointInFrustum: ((arg0: Vector3) => boolean) &
+    ((arg0: number, arg1: number, arg2: number) => boolean);
+  sphereInFrustum: ((arg0: Vector3, arg1: number) => boolean) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
+  sphereInFrustumWithoutNearFar: ((arg0: Vector3, arg1: number) => boolean) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
+  boundsInFrustum: ((arg0: BoundingBox | OrientedBoundingBox) => boolean) &
+    ((arg0: Vector3, arg1: Vector3) => boolean) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => boolean);
+}
+
+export interface OrientedBoundingBox {
+  readonly transform: { val: number[] };
+  getVertices: () => Vector3[];
+  getBounds: () => BoundingBox;
+  getTransform: () => { val: number[] };
+  setBounds: (arg0: BoundingBox) => void;
+  setTransform: (arg0: { val: number[] }) => void;
+  set: (arg0: BoundingBox, arg1: { val: number[] }) => OrientedBoundingBox;
+  mul: (arg0: { val: number[] }) => void;
+  contains: (arg0: Vector3 | BoundingBox | OrientedBoundingBox) => boolean;
+  intersects: (arg0: BoundingBox | OrientedBoundingBox) => boolean;
+  getCorner000: (arg0: Vector3) => Vector3;
+  getCorner001: (arg0: Vector3) => Vector3;
+  getCorner010: (arg0: Vector3) => Vector3;
+  getCorner011: (arg0: Vector3) => Vector3;
+  getCorner100: (arg0: Vector3) => Vector3;
+  getCorner101: (arg0: Vector3) => Vector3;
+  getCorner110: (arg0: Vector3) => Vector3;
+  getCorner111: (arg0: Vector3) => Vector3;
+}
+
 export interface Vector4 {
   setToRandomDirection: () => Vector4;
   x: number;
@@ -260,6 +303,11 @@ export declare const Plane: {
   new (): Plane;
   new (arg0: Vector3, arg1: Vector3 | number): Plane;
   new (arg0: Vector3, arg1: Vector3, arg2: Vector3): Plane;
+};
+export declare const Frustum: { new (): Frustum };
+export declare const OrientedBoundingBox: {
+  new (): OrientedBoundingBox;
+  new (arg0: BoundingBox, arg1?: { val: number[] }): OrientedBoundingBox;
 };
 export declare const Vector4: {
   new (): Vector4;

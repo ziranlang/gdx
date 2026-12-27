@@ -2,10 +2,12 @@ com.badlogic.gdx.math.Vector2 gdx.c
 com.badlogic.gdx.math.Vector3 vector3.c
 com.badlogic.gdx.math.Vector4 vector3.c
 com.badlogic.gdx.math.Plane vector3.c
+com.badlogic.gdx.math.Frustum vector3.c
 com.badlogic.gdx.math.collision.Sphere vector3.c
 com.badlogic.gdx.math.collision.Segment vector3.c
 com.badlogic.gdx.math.collision.Ray vector3.c
 com.badlogic.gdx.math.collision.BoundingBox vector3.c
+com.badlogic.gdx.math.collision.OrientedBoundingBox vector3.c
 com.badlogic.gdx.math.Rectangle gdx.c
 com.badlogic.gdx.utils.IntArray arrays.c
 com.badlogic.gdx.utils.FloatArray arrays.c

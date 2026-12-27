@@ -33,8 +33,14 @@ exact integers in the ZX number range (up to 2⁵³ − 1 in magnitude). The str
 retains all 128 state bits between draws. Unbounded `nextLong()`, `getState()`
 and the primitive range overloads of `MathUtils.random` remain unsupported.
 
-`vector3.c` also exports `Vector4`, `Plane`, `Sphere`, `Segment`, `Ray` and `BoundingBox`. Constructors
-copy input vectors. Ray directions are normalized on construction and `set()`.
+`vector3.c` also exports `Vector4`, `Plane`, `Sphere`, `Segment`, `Ray`,
+`BoundingBox`, `OrientedBoundingBox` and `Frustum`. `Frustum.update()` accepts
+an inverse projection-view matrix and updates the existing planes and corners.
+For `boundsInFrustum` the vector overload takes full dimensions, while the
+six-number overload takes half extents. `OrientedBoundingBox.setTransform()`
+refreshes the cached inverse, axes and vertices after a transform change.
+
+Constructors copy input vectors. Ray directions are normalized on construction and `set()`.
 After editing `box.min` or `box.max` directly, call `box.update()` to refresh the
 cached center and dimensions. Tangent spheres do not overlap. Boxes can intersect
 at a shared boundary.

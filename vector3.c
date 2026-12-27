@@ -299,6 +299,8 @@ static zx_value new_vector3(zx_value context, zx_value args) {
 #include "collision.h"
 #include "bounding_box.h"
 #include "plane.h"
+#include "oriented_box.h"
+#include "frustum.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
@@ -359,6 +361,39 @@ static void zx_module_init(void) {
       "dst2(x1: number, y1: number, z1: number, w1: number, x2: number, y2: number, "
       "z2: number, w2: number): number; "
       "};\n",
+      "export interface OrientedBoundingBox { readonly transform: "
+      "{val:number[]}; "
+      "getVertices():Vector3[]; getBounds():BoundingBox; "
+      "getTransform():{val:number[]}; "
+      "setBounds(bounds:BoundingBox):void; "
+      "setTransform(transform:{val:number[]}):void; "
+      "set(bounds:BoundingBox, "
+      "transform:{val:number[]}):OrientedBoundingBox; "
+      "mul(transform:{val:number[]}):void; contains(value:Vector3 | "
+      "BoundingBox | OrientedBoundingBox):boolean; "
+      "intersects(box: BoundingBox | OrientedBoundingBox):boolean; "
+      "getCorner000(out:Vector3):Vector3; getCorner001(out:Vector3):Vector3; "
+      "getCorner010(out:Vector3):Vector3; getCorner011(out:Vector3):Vector3; "
+      "getCorner100(out:Vector3):Vector3; getCorner101(out:Vector3):Vector3; "
+      "getCorner110(out:Vector3):Vector3; getCorner111(out:Vector3):Vector3; }\n"
+      "export declare const OrientedBoundingBox: {new (): OrientedBoundingBox; new "
+      "(bounds:BoundingBox, "
+      "transform?:{val:number[]}):OrientedBoundingBox};\n"
+      "export interface Frustum { readonly planes: Plane[]; readonly planePoints: "
+      "Vector3[]; "
+      "update(inverseProjectionView: {val:number[]}): void; "
+      "pointInFrustum(point: Vector3): boolean; "
+      "pointInFrustum(x:number,y:number,z:number): boolean; "
+      "sphereInFrustum(center: Vector3,radius:number): boolean; "
+      "sphereInFrustum(x:number,y:number,z:number,radius:number): boolean; "
+      "sphereInFrustumWithoutNearFar(center:Vector3,radius:number):boolean; "
+      "sphereInFrustumWithoutNearFar(x:number,y:number,z:number,radius:number):boolean;"
+      " "
+      "boundsInFrustum(box:BoundingBox | OrientedBoundingBox):boolean; "
+      "boundsInFrustum(center:Vector3,dimensions:Vector3):boolean; "
+      "boundsInFrustum(x:number,y:number,z:number,halfWidth:number,halfHeight:number,"
+      "halfDepth:number):boolean; }\n"
+      "export declare const Frustum: {new ():Frustum};\n"
       "export interface PlaneSideValue { name(): string; ordinal(): number; "
       "equals(other: unknown): boolean; toString(): string; }\n"
       "export interface Plane { toString(): string; readonly normal: Vector3; d: "
@@ -470,6 +505,8 @@ static void zx_module_init(void) {
   u_set(constructor, "One", v3_new_value(zx_vec3(1, 1, 1)));
   zxv_export("Vector3", constructor);
   zxv_export("Vector4", v4_constructor());
+  zxv_export("OrientedBoundingBox", zxv_bind(oriented_new, zxv_undefined()));
+  zxv_export("Frustum", zxv_bind(frustum_new, zxv_undefined()));
   zxv_export("Plane", zxv_bind(plane_new, zxv_undefined()));
   zxv_export("Sphere", zxv_bind(collision_new, zxv_number(GDX_SPHERE)));
   zxv_export("Segment", zxv_bind(collision_new, zxv_number(GDX_SEGMENT)));

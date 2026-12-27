@@ -4,7 +4,7 @@
 
 - Add Vector4 arithmetic, quaternion rotations, vector text conversion and seeded random directions.
 - Add affine, Matrix3 and Matrix4 transforms, camera views, inverses and strided vector operations.
-- Add 3D sphere and box collision tests, planes, segment lengths and normalized rays.
+- Add camera frustum tests, oriented boxes, sphere collisions, planes, segment lengths and normalized rays.
 - Match rectangle bounds for circles and point arrays, float fields, shared temporaries, equality and hashes.
 
 - Add Unicode traversal, code point reversal, insertion, replacement, draining and padding to `CharArray`.
