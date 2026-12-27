@@ -28,6 +28,7 @@ static void record_null(void) {
 #include "records_assets.h"
 #include "particle_emitter.h"
 #include "json_tree.h"
+#include "xml_element.h"
 
 static zx_value constants_ModelTexture(void) {
   zx_value result = zxv_object();
@@ -619,6 +620,34 @@ static zx_value drawable_constructor(zx_value binding, zx_value args) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface ElementAttributes {size: number; get(key: string): "
+      "string | null; put(key: string, value: string): string | null; "
+      "containsKey(key: string): boolean; remove(key: string): string | null; "
+      "clear(): void; } export interface Element { getName():string; "
+      "getParent(): Element | null; getChildren(): GdxArray<Element> | null; "
+      "getChild(index:number):Element; getChildCount():number; "
+      "addChild(child:Element):void; removeChild(child:number|Element):void; "
+      "replaceChild(child:Element, replacement:Element):void; remove():void; "
+      "getChildByName(name:string):Element|null; "
+      "getChildByNameRecursive(name:string):Element|null; "
+      "hasChild(name:string):boolean; hasChildRecursive(name:string):boolean; "
+      "getChildrenByName(name:string):GdxArray<Element>; "
+      "getChildrenByNameRecursively(name:string):GdxArray<Element>; "
+      "getText():string|null;setText(text:string|null):void; "
+      "getAttributes():ElementAttributes|null;hasAttribute(name:string):boolean;"
+      "setAttribute(name:string,value:string):void; "
+      "getAttribute(name:string,defaultValue?:string):string; "
+      "getAttribute(name:string,defaultValue:string|null):string|null; "
+      "get(name:string,defaultValue?:string):string;get(name:string,defaultValue:"
+      "string|null):string|null; "
+      "getBoolean(name:string,defaultValue?:boolean):boolean; "
+      "getBooleanAttribute(name:string,defaultValue?:boolean):boolean; "
+      "getFloat(name:string,defaultValue?:number):number; "
+      "getFloatAttribute(name:string,defaultValue?:number):number; "
+      "getInt(name:string,defaultValue?:number):number; "
+      "getIntAttribute(name:string,defaultValue?:number):number; "
+      "toString(indent?:string):string; } export declare const Element: { "
+      "new(name:string, parent: Element|null):Element; }; "
       "export interface JsonIterator { hasNext(): boolean; next(): JsonValue; "
       "remove(): void; iterator(): JsonIterator; } export interface JsonValue "
       "{ name: string | null; parent: JsonValue | null; child: JsonValue | "
@@ -1093,6 +1122,7 @@ static void zx_module_init(void) {
   zxv_export("SpawnShapeValue",
              u_bind(particle_value_new, particle_scratch, PV_SHAPE, 0));
   zxv_export("JsonValue", zxv_bind(json_new, zxv_null()));
+  zxv_export("Element", zxv_bind(xml_new, zxv_null()));
   zxv_export("TextureParameter",
              zxv_bind(asset_constructor, zxv_number(ASSET_TEXTURE)));
   zxv_export("CubemapParameter",

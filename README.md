@@ -294,6 +294,12 @@ model rendering and live sockets require their respective host capabilities.
 The SDK reference suite compares observable field mutation and deep-copy versus
 shared-reference ownership against libGDX, rather than crediting export presence.
 
+`XmlReader.Element` (exported as `Element` in `records.c`) edits in-memory
+XML trees. `getAttributes` and `getChildren` expose live collections after
+first use. Typed getters try an attribute before the first matching child.
+The recursive searches visit children in depth-first order. `toString` uses
+libGDX indentation and emits text verbatim, without XML escaping.
+
 `JsonValue` in `records.c` builds and edits JSON trees. Use `ValueType` from
 `contracts.c` for the node kind and `OutputType` for serialization. `get` and
 `remove` return null for a missing key. `require` throws. The copy constructor

@@ -863,6 +863,49 @@ export interface CubemapParameter {
   loadedCallback: unknown;
 }
 
+export interface Element {
+  getName: () => string;
+  getParent: () => Element | null;
+  getChildren: () => GdxArray<Element> | null;
+  getChild: (arg0: number) => Element;
+  getChildCount: () => number;
+  addChild: (arg0: Element) => void;
+  removeChild: (arg0: number | Element) => void;
+  replaceChild: (arg0: Element, arg1: Element) => void;
+  remove: () => void;
+  getChildByName: (arg0: string) => Element | null;
+  getChildByNameRecursive: (arg0: string) => Element | null;
+  hasChild: (arg0: string) => boolean;
+  hasChildRecursive: (arg0: string) => boolean;
+  getChildrenByName: (arg0: string) => GdxArray<Element>;
+  getChildrenByNameRecursively: (arg0: string) => GdxArray<Element>;
+  getText: () => string | null;
+  setText: (arg0: string | null) => void;
+  getAttributes: () => ElementAttributes | null;
+  hasAttribute: (arg0: string) => boolean;
+  setAttribute: (arg0: string, arg1: string) => void;
+  getAttribute: ((arg0: string, arg1?: string) => string) &
+    ((arg0: string, arg1: string | null) => string | null);
+  get: ((arg0: string, arg1?: string) => string) &
+    ((arg0: string, arg1: string | null) => string | null);
+  getBoolean: (arg0: string, arg1?: boolean) => boolean;
+  getBooleanAttribute: (arg0: string, arg1?: boolean) => boolean;
+  getFloat: (arg0: string, arg1?: number) => number;
+  getFloatAttribute: (arg0: string, arg1?: number) => number;
+  getInt: (arg0: string, arg1?: number) => number;
+  getIntAttribute: (arg0: string, arg1?: number) => number;
+  toString: (arg0?: string) => string;
+}
+
+export interface ElementAttributes {
+  size: number;
+  get: (arg0: string) => string | null;
+  put: (arg0: string, arg1: string) => string | null;
+  containsKey: (arg0: string) => boolean;
+  remove: (arg0: string) => string | null;
+  clear: () => void;
+}
+
 export interface JsonValue {
   name: string | null;
   parent: JsonValue | null;
@@ -1210,6 +1253,7 @@ export declare const TextureAtlasParameter: {
 export declare const BitmapFontParameter: { new (): BitmapFontParameter };
 export declare const CubemapParameter: { new (): CubemapParameter };
 export declare const TextureParameter: { new (): TextureParameter };
+export declare const Element: { new (arg0: string, arg1: Element | null): Element };
 export declare const JsonValue: {
   new (arg0: JsonValue | AssetEnum | string | null | boolean | number): JsonValue;
   new (arg0: number, arg1: string | null): JsonValue;
