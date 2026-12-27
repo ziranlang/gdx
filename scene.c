@@ -47,6 +47,8 @@ static void scene_property(zx_value self, const char *key, const char *getter,
 }
 
 #include "scene_event.h"
+#include "scene_dispatch.h"
+#include "scene_click.h"
 #include "scene_transform.h"
 #include "scene_actions.h"
 #include "scene_factories.h"
@@ -60,6 +62,54 @@ static void scene_property(zx_value self, const char *key, const char *getter,
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface ListenerList { readonly size: number; get(index: "
+      "number): EventListener; add(value: EventListener): void; "
+      "removeValue(value: EventListener, identity: boolean): boolean; "
+      "clear(): void; } export interface EventListener { handle(event: "
+      "Event): boolean; } export interface InputListener extends "
+      "EventListener { touchDown(event: InputEvent, x: number, y: number, "
+      "pointer: number, button: number): boolean; touchUp(event: InputEvent, "
+      "x: number, y: number, pointer: number, button: number): void; "
+      "touchDragged(event: InputEvent, x: number, y: number, pointer: "
+      "number): void; mouseMoved(event: InputEvent, x: number, y: number): "
+      "boolean; enter(event: InputEvent, x: number, y: number, pointer: "
+      "number, from: Actor | null): void; exit(event: InputEvent, x: number, "
+      "y: number, pointer: number, to: Actor | null): void; scrolled(event: "
+      "InputEvent, x: number, y: number, amountX: number, amountY: number): "
+      "boolean; keyDown(event: InputEvent, keycode: number): boolean; "
+      "keyUp(event: InputEvent, keycode: number): boolean; keyTyped(event: "
+      "InputEvent, character: number | string): boolean; } export declare "
+      "const InputListener: { new(): InputListener; }; interface "
+      "PointerListener extends InputListener { cancel(): void; getButton(): "
+      "number; setButton(button: number): void; getTapSquareSize(): number; "
+      "setTapSquareSize(size: number): void; getTouchDownX(): number; "
+      "getTouchDownY(): number; } export interface DragListener extends "
+      "PointerListener { getDragDistance(): number; isDragging(): boolean; "
+      "drag(event: InputEvent,x: number,y: number,pointer: number): void; "
+      "dragStart(event: InputEvent,x: number,y: number,pointer: number): "
+      "void; dragStop(event: InputEvent,x: number,y: number,pointer: number): "
+      "void; getDeltaX(): number; getDragStartX(): number; "
+      "getStageTouchDownX(): number; getDragX(): number; setDragStartX(value: "
+      "number): void; getDeltaY(): number; getDragStartY(): number; "
+      "getStageTouchDownY(): number; getDragY(): number; setDragStartY(value: "
+      "number): void; } export declare const DragListener: { new(): "
+      "DragListener; }; export interface ClickListener extends "
+      "PointerListener { clicked(event: InputEvent, x: number, y: number): "
+      "void; isPressed(): boolean; isOver(): boolean; isOver(actor: Actor, x: "
+      "number, y: number): boolean; inTapSquare(): boolean; inTapSquare(x: "
+      "number, y: number): boolean; invalidateTapSquare(): void; "
+      "getPressedButton(): number; getPressedPointer(): number; "
+      "getTapCount(): number; setTapCount(value: number): void; "
+      "setTapCountInterval(seconds: number): void; isVisualPressed(): "
+      "boolean; setVisualPressed(value: boolean): void; } export declare "
+      "const ClickListener: { new(button?: number): ClickListener; "
+      "visualPressedDuration: number; }; export interface Payload { "
+      "getObject(): unknown; setObject(value: unknown): void; getDragActor(): "
+      "Actor | null; setDragActor(actor: Actor | null): void; "
+      "getValidDragActor(): Actor | null; setValidDragActor(actor: Actor | "
+      "null): void; getInvalidDragActor(): Actor | null; "
+      "setInvalidDragActor(actor: Actor | null): void; } export declare const "
+      "Payload: { new(): Payload; }; "
       "export interface SceneVector { x: number; y: number; set(x: number, y: "
       "number): SceneVector; }\n"
       "export interface SceneEnum { name(): string; ordinal(): number; "
@@ -95,7 +145,14 @@ static void zx_module_init(void) {
       "export declare const InputEvent: { new(): InputEvent; };\n"
       "export interface SceneColor { r: number; g: number; b: number; a: number; "
       "}\n"
-      "export interface Actor { addAction(action: SceneAction): void; "
+      "export interface Actor { addListener(listener: EventListener | null): "
+      "boolean; removeListener(listener: EventListener | null): boolean; "
+      "addCaptureListener(listener: EventListener | null): boolean; "
+      "removeCaptureListener(listener: EventListener | null): boolean; "
+      "getListeners(): ListenerList; getCaptureListeners(): ListenerList; "
+      "clearListeners(): void; clear(): void; fire(event: Event): boolean; "
+      "notify(event: Event, capture: boolean): boolean; "
+      "addAction(action: SceneAction): void; "
       "removeAction(action: SceneAction | null): void; getActions(): "
       "SceneActionList; clearActions(): void; hasActions(): boolean; act(delta: "
       "number): void; getX(align?: number): number; getY(align?: number): number; "
@@ -136,7 +193,8 @@ static void zx_module_init(void) {
       "Actor[]; end(): void; }\n"
       "export interface SceneBounds { x: number; y: number; width: number; "
       "height: number; }\n"
-      "export interface Group extends Actor { getParent(): Group | null; "
+      "export interface Group extends Actor { clear(unfocus?: boolean): void; "
+      "getParent(): Group | null; "
       "getChildren(): SceneChildren; hasChildren(): boolean; getChild(index: "
       "number): Actor; addActor(actor: Actor): void; addActorAt(index: number, "
       "actor: Actor): void; addActorBefore(before: Actor, actor: Actor): void; "
@@ -479,6 +537,14 @@ static void zx_module_init(void) {
   zxv_export("Event", zxv_bind(scene_event_new, zxv_boolean(0)));
   zxv_export("InputEvent", zxv_bind(scene_event_new, zxv_boolean(1)));
   zxv_export("Type", scene_input_types());
+  zxv_export("InputListener", u_bind(listener_new, zxv_null(), INPUT_BASE, 0));
+  zxv_export("DragListener", u_bind(listener_new, zxv_null(), INPUT_DRAG, 0));
+  zx_value listener_config = zxv_object();
+  zx_value click = u_bind(listener_new, listener_config, INPUT_CLICK, 0);
+  u_set(listener_config, "click", click);
+  u_number(click, "visualPressedDuration", 0.1f);
+  zxv_export("ClickListener", click);
+  zxv_export("Payload", zxv_bind(payload_new, zxv_null()));
   zx_value modes = zxv_import("./contracts.c", "Touchable");
   zxv_export("Actor", u_bind(scene_actor_new, modes, 0, 0));
   zxv_export("Group", u_bind(scene_actor_new, modes, 1, 0));

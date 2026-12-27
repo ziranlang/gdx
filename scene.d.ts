@@ -1,5 +1,14 @@
 // Generated from the ZX01 image descriptor table.
 export interface VerticalGroup {
+  addListener: (arg0: EventListener | null) => boolean;
+  removeListener: (arg0: EventListener | null) => boolean;
+  addCaptureListener: (arg0: EventListener | null) => boolean;
+  removeCaptureListener: (arg0: EventListener | null) => boolean;
+  getListeners: () => ListenerList;
+  getCaptureListeners: () => ListenerList;
+  clearListeners: () => void;
+  fire: (arg0: Event) => boolean;
+  notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
   getActions: () => SceneActionList;
@@ -70,6 +79,7 @@ export interface VerticalGroup {
   toFront: () => void;
   toBack: () => void;
   toString: () => string;
+  clear: (arg0?: boolean) => void;
   getParent: () => Group | null;
   getChildren: () => SceneChildren;
   hasChildren: () => boolean;
@@ -145,6 +155,36 @@ export interface VerticalGroup {
   columnRight: () => VerticalGroup;
 }
 
+export interface EventListener {
+  handle: (arg0: Event) => boolean;
+}
+
+export interface ListenerList {
+  readonly size: number;
+  get: (arg0: number) => EventListener;
+  add: (arg0: EventListener) => void;
+  removeValue: (arg0: EventListener, arg1: boolean) => boolean;
+  clear: () => void;
+}
+
+export interface Event {
+  handle: () => void;
+  stop: () => void;
+  cancel: () => void;
+  reset: () => void;
+  getTarget: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getListenerActor: () => Actor | null;
+  setListenerActor: (arg0: Actor | null) => void;
+  getBubbles: () => boolean;
+  setBubbles: (arg0: boolean) => void;
+  isHandled: () => boolean;
+  isStopped: () => boolean;
+  isCancelled: () => boolean;
+  isCapture: () => boolean;
+  setCapture: (arg0: boolean) => void;
+}
+
 export interface SceneColor {
   r: number;
   g: number;
@@ -175,6 +215,16 @@ export interface SceneChildren {
 }
 
 export interface Actor {
+  addListener: (arg0: EventListener | null) => boolean;
+  removeListener: (arg0: EventListener | null) => boolean;
+  addCaptureListener: (arg0: EventListener | null) => boolean;
+  removeCaptureListener: (arg0: EventListener | null) => boolean;
+  getListeners: () => ListenerList;
+  getCaptureListeners: () => ListenerList;
+  clearListeners: () => void;
+  clear: () => void;
+  fire: (arg0: Event) => boolean;
+  notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
   getActions: () => SceneActionList;
@@ -257,6 +307,15 @@ export interface SceneBounds {
 }
 
 export interface Group {
+  addListener: (arg0: EventListener | null) => boolean;
+  removeListener: (arg0: EventListener | null) => boolean;
+  addCaptureListener: (arg0: EventListener | null) => boolean;
+  removeCaptureListener: (arg0: EventListener | null) => boolean;
+  getListeners: () => ListenerList;
+  getCaptureListeners: () => ListenerList;
+  clearListeners: () => void;
+  fire: (arg0: Event) => boolean;
+  notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
   getActions: () => SceneActionList;
@@ -327,6 +386,7 @@ export interface Group {
   toFront: () => void;
   toBack: () => void;
   toString: () => string;
+  clear: (arg0?: boolean) => void;
   getParent: () => Group | null;
   getChildren: () => SceneChildren;
   hasChildren: () => boolean;
@@ -367,6 +427,15 @@ export interface SceneAction {
 }
 
 export interface HorizontalGroup {
+  addListener: (arg0: EventListener | null) => boolean;
+  removeListener: (arg0: EventListener | null) => boolean;
+  addCaptureListener: (arg0: EventListener | null) => boolean;
+  removeCaptureListener: (arg0: EventListener | null) => boolean;
+  getListeners: () => ListenerList;
+  getCaptureListeners: () => ListenerList;
+  clearListeners: () => void;
+  fire: (arg0: Event) => boolean;
+  notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
   getActions: () => SceneActionList;
@@ -437,6 +506,7 @@ export interface HorizontalGroup {
   toFront: () => void;
   toBack: () => void;
   toString: () => string;
+  clear: (arg0?: boolean) => void;
   getParent: () => Group | null;
   getChildren: () => SceneChildren;
   hasChildren: () => boolean;
@@ -515,6 +585,15 @@ export interface HorizontalGroup {
 }
 
 export interface Container {
+  addListener: (arg0: EventListener | null) => boolean;
+  removeListener: (arg0: EventListener | null) => boolean;
+  addCaptureListener: (arg0: EventListener | null) => boolean;
+  removeCaptureListener: (arg0: EventListener | null) => boolean;
+  getListeners: () => ListenerList;
+  getCaptureListeners: () => ListenerList;
+  clearListeners: () => void;
+  fire: (arg0: Event) => boolean;
+  notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
   getActions: () => SceneActionList;
@@ -585,6 +664,7 @@ export interface Container {
   toFront: () => void;
   toBack: () => void;
   toString: () => string;
+  clear: (arg0?: boolean) => void;
   getParent: () => Group | null;
   getChildren: () => SceneChildren;
   hasChildren: () => boolean;
@@ -703,6 +783,15 @@ export interface Value {
 }
 
 export interface WidgetGroup {
+  addListener: (arg0: EventListener | null) => boolean;
+  removeListener: (arg0: EventListener | null) => boolean;
+  addCaptureListener: (arg0: EventListener | null) => boolean;
+  removeCaptureListener: (arg0: EventListener | null) => boolean;
+  getListeners: () => ListenerList;
+  getCaptureListeners: () => ListenerList;
+  clearListeners: () => void;
+  fire: (arg0: Event) => boolean;
+  notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
   getActions: () => SceneActionList;
@@ -773,6 +862,7 @@ export interface WidgetGroup {
   toFront: () => void;
   toBack: () => void;
   toString: () => string;
+  clear: (arg0?: boolean) => void;
   getParent: () => Group | null;
   getChildren: () => SceneChildren;
   hasChildren: () => boolean;
@@ -811,6 +901,16 @@ export interface WidgetGroup {
 }
 
 export interface Widget {
+  addListener: (arg0: EventListener | null) => boolean;
+  removeListener: (arg0: EventListener | null) => boolean;
+  addCaptureListener: (arg0: EventListener | null) => boolean;
+  removeCaptureListener: (arg0: EventListener | null) => boolean;
+  getListeners: () => ListenerList;
+  getCaptureListeners: () => ListenerList;
+  clearListeners: () => void;
+  clear: () => void;
+  fire: (arg0: Event) => boolean;
+  notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
   getActions: () => SceneActionList;
@@ -1593,19 +1693,78 @@ export interface FloatAction {
   setValue: (arg0: number) => void;
 }
 
-export interface TypeEnum {
-  readonly touchDown: SceneEnum;
-  readonly touchUp: SceneEnum;
-  readonly touchDragged: SceneEnum;
-  readonly mouseMoved: SceneEnum;
-  readonly enter: SceneEnum;
-  readonly exit: SceneEnum;
-  readonly scrolled: SceneEnum;
-  readonly keyDown: SceneEnum;
-  readonly keyUp: SceneEnum;
-  readonly keyTyped: SceneEnum;
-  values: () => SceneEnum[];
-  valueOf: (arg0: string) => SceneEnum;
+export interface Payload {
+  getObject: () => unknown;
+  setObject: (arg0: unknown) => void;
+  getDragActor: () => Actor | null;
+  setDragActor: (arg0: Actor | null) => void;
+  getValidDragActor: () => Actor | null;
+  setValidDragActor: (arg0: Actor | null) => void;
+  getInvalidDragActor: () => Actor | null;
+  setInvalidDragActor: (arg0: Actor | null) => void;
+}
+
+export interface ClickListener {
+  handle: (arg0: Event) => boolean;
+  touchDown: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => boolean;
+  touchUp: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void;
+  touchDragged: (arg0: InputEvent, arg1: number, arg2: number, arg3: number) => void;
+  mouseMoved: (arg0: InputEvent, arg1: number, arg2: number) => boolean;
+  enter: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: Actor | null
+  ) => void;
+  exit: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: Actor | null
+  ) => void;
+  scrolled: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => boolean;
+  keyDown: (arg0: InputEvent, arg1: number) => boolean;
+  keyUp: (arg0: InputEvent, arg1: number) => boolean;
+  keyTyped: (arg0: InputEvent, arg1: number | string) => boolean;
+  cancel: () => void;
+  getButton: () => number;
+  setButton: (arg0: number) => void;
+  getTapSquareSize: () => number;
+  setTapSquareSize: (arg0: number) => void;
+  getTouchDownX: () => number;
+  getTouchDownY: () => number;
+  clicked: (arg0: InputEvent, arg1: number, arg2: number) => void;
+  isPressed: () => boolean;
+  isOver: (() => boolean) & ((arg0: Actor, arg1: number, arg2: number) => boolean);
+  inTapSquare: (() => boolean) & ((arg0: number, arg1: number) => boolean);
+  invalidateTapSquare: () => void;
+  getPressedButton: () => number;
+  getPressedPointer: () => number;
+  getTapCount: () => number;
+  setTapCount: (arg0: number) => void;
+  setTapCountInterval: (arg0: number) => void;
+  isVisualPressed: () => boolean;
+  setVisualPressed: (arg0: boolean) => void;
 }
 
 export interface InputEvent {
@@ -1651,22 +1810,180 @@ export interface InputEvent {
   toString: () => string;
 }
 
-export interface Event {
-  handle: () => void;
-  stop: () => void;
+export interface DragListener {
+  handle: (arg0: Event) => boolean;
+  touchDown: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => boolean;
+  touchUp: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void;
+  touchDragged: (arg0: InputEvent, arg1: number, arg2: number, arg3: number) => void;
+  mouseMoved: (arg0: InputEvent, arg1: number, arg2: number) => boolean;
+  enter: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: Actor | null
+  ) => void;
+  exit: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: Actor | null
+  ) => void;
+  scrolled: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => boolean;
+  keyDown: (arg0: InputEvent, arg1: number) => boolean;
+  keyUp: (arg0: InputEvent, arg1: number) => boolean;
+  keyTyped: (arg0: InputEvent, arg1: number | string) => boolean;
   cancel: () => void;
-  reset: () => void;
-  getTarget: () => Actor | null;
-  setTarget: (arg0: Actor | null) => void;
-  getListenerActor: () => Actor | null;
-  setListenerActor: (arg0: Actor | null) => void;
-  getBubbles: () => boolean;
-  setBubbles: (arg0: boolean) => void;
-  isHandled: () => boolean;
-  isStopped: () => boolean;
-  isCancelled: () => boolean;
-  isCapture: () => boolean;
-  setCapture: (arg0: boolean) => void;
+  getButton: () => number;
+  setButton: (arg0: number) => void;
+  getTapSquareSize: () => number;
+  setTapSquareSize: (arg0: number) => void;
+  getTouchDownX: () => number;
+  getTouchDownY: () => number;
+  getDragDistance: () => number;
+  isDragging: () => boolean;
+  drag: (arg0: InputEvent, arg1: number, arg2: number, arg3: number) => void;
+  dragStart: (arg0: InputEvent, arg1: number, arg2: number, arg3: number) => void;
+  dragStop: (arg0: InputEvent, arg1: number, arg2: number, arg3: number) => void;
+  getDeltaX: () => number;
+  getDragStartX: () => number;
+  getStageTouchDownX: () => number;
+  getDragX: () => number;
+  setDragStartX: (arg0: number) => void;
+  getDeltaY: () => number;
+  getDragStartY: () => number;
+  getStageTouchDownY: () => number;
+  getDragY: () => number;
+  setDragStartY: (arg0: number) => void;
+}
+
+export interface InputListener {
+  handle: (arg0: Event) => boolean;
+  touchDown: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => boolean;
+  touchUp: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void;
+  touchDragged: (arg0: InputEvent, arg1: number, arg2: number, arg3: number) => void;
+  mouseMoved: (arg0: InputEvent, arg1: number, arg2: number) => boolean;
+  enter: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: Actor | null
+  ) => void;
+  exit: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: Actor | null
+  ) => void;
+  scrolled: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => boolean;
+  keyDown: (arg0: InputEvent, arg1: number) => boolean;
+  keyUp: (arg0: InputEvent, arg1: number) => boolean;
+  keyTyped: (arg0: InputEvent, arg1: number | string) => boolean;
+}
+
+export interface TypeEnum {
+  readonly touchDown: SceneEnum;
+  readonly touchUp: SceneEnum;
+  readonly touchDragged: SceneEnum;
+  readonly mouseMoved: SceneEnum;
+  readonly enter: SceneEnum;
+  readonly exit: SceneEnum;
+  readonly scrolled: SceneEnum;
+  readonly keyDown: SceneEnum;
+  readonly keyUp: SceneEnum;
+  readonly keyTyped: SceneEnum;
+  values: () => SceneEnum[];
+  valueOf: (arg0: string) => SceneEnum;
+}
+
+export interface PointerListener {
+  handle: (arg0: Event) => boolean;
+  touchDown: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => boolean;
+  touchUp: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void;
+  touchDragged: (arg0: InputEvent, arg1: number, arg2: number, arg3: number) => void;
+  mouseMoved: (arg0: InputEvent, arg1: number, arg2: number) => boolean;
+  enter: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: Actor | null
+  ) => void;
+  exit: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: Actor | null
+  ) => void;
+  scrolled: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => boolean;
+  keyDown: (arg0: InputEvent, arg1: number) => boolean;
+  keyUp: (arg0: InputEvent, arg1: number) => boolean;
+  keyTyped: (arg0: InputEvent, arg1: number | string) => boolean;
+  cancel: () => void;
+  getButton: () => number;
+  setButton: (arg0: number) => void;
+  getTapSquareSize: () => number;
+  setTapSquareSize: (arg0: number) => void;
+  getTouchDownX: () => number;
+  getTouchDownY: () => number;
 }
 
 export interface SceneTemporal {
@@ -1793,6 +2110,13 @@ export declare const FloatAction: {
 };
 export declare const Group: { new (): Group };
 export declare const Actor: { new (): Actor };
+export declare const Payload: { new (): Payload };
+export declare const ClickListener: {
+  new (arg0?: number): ClickListener;
+  visualPressedDuration: number;
+};
+export declare const DragListener: { new (): DragListener };
+export declare const InputListener: { new (): InputListener };
 export declare const Type: TypeEnum;
 export declare const InputEvent: { new (): InputEvent };
 export declare const Event: { new (): Event };

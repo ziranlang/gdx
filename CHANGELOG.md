@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Add Scene2D actor transforms, group ordering, hit testing, input events, timed actions, sequences, action pools, cell constraints, containers and wrapping widget groups.
+- Add Scene2D actor transforms, group ordering, hit testing, event propagation, click and drag listeners, timed actions, sequences, action pools, cell constraints, containers and wrapping widget groups.
 - Add particle curves and emitter settings, asset settings, atlas metadata, 3D lights, ambient cubemaps and spherical harmonics.
 - Add cubemap orientations, pixmap formats, graphics metadata, HTTP status codes, Justify and JSON quoting.
 - Add weighted sampling with raw, uniform and normalized cumulative distributions.

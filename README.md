@@ -315,8 +315,11 @@ The second numeric argument of `appendSeparator` is a loop index. The Java
 and the input `Type` enum. Coordinate conversions mutate the supplied vector.
 Hit testing visits visible children from front to back in their own coordinates.
 Groups use `SnapshotArray` from `collections.c`, colors use `color.c` and
-`Touchable` comes from `contracts.c`. The entry does not draw a Stage or
-provide window focus, rendering or input dispatch.
+`Touchable` comes from `contracts.c`. `Actor.fire` captures an event from the
+root, delivers it to the actor and bubbles it back along the original path.
+`InputListener`, `ClickListener` and `DragListener` use local coordinates for
+pointer dispatch. Disable touch focus on manually supplied press events when
+there is no Stage. The entry provides no window focus or Stage rendering.
 
 Actors advance numeric, move, size, scale, rotation, color, visibility,
 touchability and removal actions through `act(delta)`. A group advances its
