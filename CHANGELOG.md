@@ -4,7 +4,7 @@
 
 - Add Scene2D actor transforms, group ordering, hit testing, event propagation, click and drag listeners, timed actions, sequences, action pools, cell constraints, containers and wrapping widget groups.
 - Add particle curves and emitter settings, asset settings, atlas metadata, 3D lights, ambient cubemaps and spherical harmonics.
-- Add cubemap orientations, pixmap formats, graphics metadata, HTTP status codes, Justify and JSON quoting.
+- Add cubemap orientations, pixmap formats, graphics metadata, HTTP status codes, Justify, JSON tree editing, scalar conversions and serialization.
 - Add weighted sampling with raw, uniform and normalized cumulative distributions.
 - Add object and primitive sets, ordered maps and sets, ArrayMap, long collections and Java array formatting.
 - Add Vector4 arithmetic, quaternion rotations, vector and rectangle parsing, shape and counter formatting and seeded random directions.

@@ -27,6 +27,7 @@ static void record_null(void) {
 #include "records_vertex.h"
 #include "records_assets.h"
 #include "particle_emitter.h"
+#include "json_tree.h"
 
 static zx_value constants_ModelTexture(void) {
   zx_value result = zxv_object();
@@ -618,6 +619,51 @@ static zx_value drawable_constructor(zx_value binding, zx_value args) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface JsonIterator { hasNext(): boolean; next(): JsonValue; "
+      "remove(): void; iterator(): JsonIterator; } export interface JsonValue "
+      "{ name: string | null; parent: JsonValue | null; child: JsonValue | "
+      "null; last: JsonValue | null; prev: JsonValue | null; next: JsonValue | "
+      "null; size: number; get(key: string | number): JsonValue | null; "
+      "getIgnoreCase(name: string): JsonValue | null; require(key: string | "
+      "number): JsonValue; has(name: string): boolean; getChild(name: string): "
+      "JsonValue | null; hasChild(name: string): boolean; iterator(name?: "
+      "string): JsonIterator; remove(): void; remove(key: string | number): "
+      "JsonValue | null; replace(other: JsonValue): void; setChild(value: "
+      "JsonValue): void; setChild(name: string, value: JsonValue): void; "
+      "addChild(value: JsonValue): void; addChild(name: string, value: "
+      "JsonValue): void; addChildFirst(value: JsonValue): void; setName(name: "
+      "string | null): void; setNext(value: JsonValue | null): void; "
+      "setPrev(value: JsonValue | null): void; set(value: string | null | "
+      "boolean | JsonValue): void; set(value: number, spelling: string | "
+      "null): void; setNull(): void; type(): AssetEnum; setType(type: "
+      "AssetEnum | null): void; nameEquals(value: string | null): boolean; "
+      "equalsString(value: string | null): boolean; isEmpty(): boolean; "
+      "notEmpty(): boolean; trace(): string; toJson(output: AssetEnum): string "
+      "| null; isObject(): boolean; isArray(): boolean; isString(): boolean; "
+      "isDouble(): boolean; isLong(): boolean; isBoolean(): boolean; isNull(): "
+      "boolean; isNumber(): boolean; isValue(): boolean; asString(): string | "
+      "null; asStringArray(): (string | null)[]; getString(key: string | "
+      "number): string | null; getString(name: string, defaultValue: string | "
+      "null): string | null; asFloat(): number; asFloatArray(): number[]; "
+      "getFloat(key: string | number): number; getFloat(name: string, "
+      "defaultValue: number): number; asDouble(): number; asDoubleArray(): "
+      "number[]; getDouble(key: string | number): number; getDouble(name: "
+      "string, defaultValue: number): number; asLong(): number; asLongArray(): "
+      "number[]; getLong(key: string | number): number; getLong(name: string, "
+      "defaultValue: number): number; asInt(): number; asIntArray(): number[]; "
+      "getInt(key: string | number): number; getInt(name: string, "
+      "defaultValue: number): number; asBoolean(): boolean; asBooleanArray(): "
+      "boolean[]; getBoolean(key: string | number): boolean; getBoolean(name: "
+      "string, defaultValue: boolean): boolean; asByte(): number; "
+      "asByteArray(): number[]; getByte(key: string | number): number; "
+      "getByte(name: string, defaultValue: number): number; asShort(): number; "
+      "asShortArray(): number[]; getShort(key: string | number): number; "
+      "getShort(name: string, defaultValue: number): number; asChar(): number; "
+      "asCharArray(): number[]; getChar(key: string | number): number; "
+      "getChar(name: string, defaultValue: number): number; } export declare "
+      "const JsonValue: { new(value: JsonValue | AssetEnum | string | null | "
+      "boolean | number): JsonValue; new(value: number, spelling: string | "
+      "null): JsonValue; }; "
       "export interface ParticleEmitter { duration: number; durationTimer: "
       "number; getX(): number; getY(): number; setPosition(x: number, y: "
       "number): void; isComplete(): boolean; getPercentComplete(): number; "
@@ -1046,6 +1092,7 @@ static void zx_module_init(void) {
              u_bind(particle_value_new, particle_scratch, PV_GRADIENT, 0));
   zxv_export("SpawnShapeValue",
              u_bind(particle_value_new, particle_scratch, PV_SHAPE, 0));
+  zxv_export("JsonValue", zxv_bind(json_new, zxv_null()));
   zxv_export("TextureParameter",
              zxv_bind(asset_constructor, zxv_number(ASSET_TEXTURE)));
   zxv_export("CubemapParameter",

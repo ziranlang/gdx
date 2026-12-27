@@ -863,6 +863,94 @@ export interface CubemapParameter {
   loadedCallback: unknown;
 }
 
+export interface JsonValue {
+  name: string | null;
+  parent: JsonValue | null;
+  child: JsonValue | null;
+  last: JsonValue | null;
+  prev: JsonValue | null;
+  next: JsonValue | null;
+  size: number;
+  get: (arg0: string | number) => JsonValue | null;
+  getIgnoreCase: (arg0: string) => JsonValue | null;
+  require: (arg0: string | number) => JsonValue;
+  has: (arg0: string) => boolean;
+  getChild: (arg0: string) => JsonValue | null;
+  hasChild: (arg0: string) => boolean;
+  iterator: (arg0?: string) => JsonIterator;
+  remove: (() => void) & ((arg0: string | number) => JsonValue | null);
+  replace: (arg0: JsonValue) => void;
+  setChild: ((arg0: JsonValue) => void) & ((arg0: string, arg1: JsonValue) => void);
+  addChild: ((arg0: JsonValue) => void) & ((arg0: string, arg1: JsonValue) => void);
+  addChildFirst: (arg0: JsonValue) => void;
+  setName: (arg0: string | null) => void;
+  setNext: (arg0: JsonValue | null) => void;
+  setPrev: (arg0: JsonValue | null) => void;
+  set: ((arg0: string | null | boolean | JsonValue) => void) &
+    ((arg0: number, arg1: string | null) => void);
+  setNull: () => void;
+  type: () => AssetEnum;
+  setType: (arg0: AssetEnum | null) => void;
+  nameEquals: (arg0: string | null) => boolean;
+  equalsString: (arg0: string | null) => boolean;
+  isEmpty: () => boolean;
+  notEmpty: () => boolean;
+  trace: () => string;
+  toJson: (arg0: AssetEnum) => string | null;
+  isObject: () => boolean;
+  isArray: () => boolean;
+  isString: () => boolean;
+  isDouble: () => boolean;
+  isLong: () => boolean;
+  isBoolean: () => boolean;
+  isNull: () => boolean;
+  isNumber: () => boolean;
+  isValue: () => boolean;
+  asString: () => string | null;
+  asStringArray: () => (string | null)[];
+  getString: ((arg0: string | number) => string | null) &
+    ((arg0: string, arg1: string | null) => string | null);
+  asFloat: () => number;
+  asFloatArray: () => number[];
+  getFloat: ((arg0: string | number) => number) &
+    ((arg0: string, arg1: number) => number);
+  asDouble: () => number;
+  asDoubleArray: () => number[];
+  getDouble: ((arg0: string | number) => number) &
+    ((arg0: string, arg1: number) => number);
+  asLong: () => number;
+  asLongArray: () => number[];
+  getLong: ((arg0: string | number) => number) &
+    ((arg0: string, arg1: number) => number);
+  asInt: () => number;
+  asIntArray: () => number[];
+  getInt: ((arg0: string | number) => number) &
+    ((arg0: string, arg1: number) => number);
+  asBoolean: () => boolean;
+  asBooleanArray: () => boolean[];
+  getBoolean: ((arg0: string | number) => boolean) &
+    ((arg0: string, arg1: boolean) => boolean);
+  asByte: () => number;
+  asByteArray: () => number[];
+  getByte: ((arg0: string | number) => number) &
+    ((arg0: string, arg1: number) => number);
+  asShort: () => number;
+  asShortArray: () => number[];
+  getShort: ((arg0: string | number) => number) &
+    ((arg0: string, arg1: number) => number);
+  asChar: () => number;
+  asCharArray: () => number[];
+  getChar: ((arg0: string | number) => number) &
+    ((arg0: string, arg1: number) => number);
+}
+
+export interface JsonIterator {
+  hasNext: () => boolean;
+  next: () => JsonValue;
+  remove: () => void;
+  iterator: () => JsonIterator;
+}
+
 export interface SpawnShapeValue {
   isActive: () => boolean;
   isAlwaysActive: () => boolean;
@@ -1122,6 +1210,10 @@ export declare const TextureAtlasParameter: {
 export declare const BitmapFontParameter: { new (): BitmapFontParameter };
 export declare const CubemapParameter: { new (): CubemapParameter };
 export declare const TextureParameter: { new (): TextureParameter };
+export declare const JsonValue: {
+  new (arg0: JsonValue | AssetEnum | string | null | boolean | number): JsonValue;
+  new (arg0: number, arg1: string | null): JsonValue;
+};
 export declare const SpawnShapeValue: { new (): SpawnShapeValue };
 export declare const GradientColorValue: { new (): GradientColorValue };
 export declare const IndependentScaledNumericValue: {

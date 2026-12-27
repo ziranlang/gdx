@@ -294,6 +294,14 @@ model rendering and live sockets require their respective host capabilities.
 The SDK reference suite compares observable field mutation and deep-copy versus
 shared-reference ownership against libGDX, rather than crediting export presence.
 
+`JsonValue` in `records.c` builds and edits JSON trees. Use `ValueType` from
+`contracts.c` for the node kind and `OutputType` for serialization. `get` and
+`remove` return null for a missing key. `require` throws. The copy constructor
+copies descendants, while `set` copies just the scalar state. Numeric arguments
+that are exact safe integers use the long overload. Other numbers use double.
+Use `setType(ValueType.doubleValue)` to retain a whole number as a double.
+Long conversions are limited to the exact portable integer range.
+
 `ParticleEmitter` in `records.c` exposes the editor settings for 2D particle
 systems. Edit ranges, interpolate tint and scale along a timeline, copy emitter
 settings or match another emitter’s size and motion. `getColor` reuses a shared
