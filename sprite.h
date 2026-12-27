@@ -39,15 +39,18 @@ static zx_value sprite_vertices(zx_value self) {
   return v;
 }
 
-static zx_value sprite_bounds(zx_value self) {
-  zx_value v = sprite_vertices(self), bounds = u_get(self, "_bounds");
+static zx_value sprite_bounds(zx_value self, zx_value v) {
+  if (!zxv_length(v)) {
+    contract_error("ArrayIndexOutOfBoundsException");
+  }
+  zx_value bounds = u_get(self, "_bounds");
   if (u_is_null(bounds)) {
     bounds = zxv_call0(zxv_import("./gdx.c", "Rectangle"));
     u_set(self, "_bounds", bounds);
   }
   float left = u_at_number(v, 0), right = left, bottom = u_at_number(v, 1),
         top = bottom;
-  for (int i = 5; i < 20; i += 5) {
+  for (int i = 5; i < zxv_length(v); i += 5) {
     float x = u_at_number(v, i), y = u_at_number(v, i + 1);
     if (x < left) {
       left = x;
@@ -160,6 +163,13 @@ static zx_value sprite_edit(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
+static void sprite_unpack(zx_value color, float value) {
+  uint32_t bits = gdx_float_bits(value);
+  bits |= (uint32_t)((bits >> 24) * (255.0f / 254.0f)) << 24;
+  zxv_method2(zxv_import("./color.c", "Color"), "abgr8888ToColor", color,
+              zxv_number(gdx_i32(bits)));
+}
+
 static zx_value sprite_tint(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), v = u_get(self, "_vertices"),
            color = u_get(self, "_color"), packed;
@@ -170,9 +180,7 @@ static zx_value sprite_tint(zx_value binding, zx_value args) {
     if (value == old && bits == gdx_float_bits(old)) {
       return zxv_undefined();
     }
-    bits |= (uint32_t)((bits >> 24) * (255.0f / 254.0f)) << 24;
-    zxv_method2(zxv_import("./color.c", "Color"), "abgr8888ToColor", color,
-                zxv_number(gdx_i32(bits)));
+    sprite_unpack(color, value);
     packed = zxv_number(value);
   } else {
     if (op == 1) {
@@ -188,7 +196,7 @@ static zx_value sprite_tint(zx_value binding, zx_value args) {
                          "toFloatBits");
   }
   u_set(self, "_packed", packed);
-  for (int i = 2; i < 20; i += 5) {
+  for (int i = 2; i < zxv_length(v); i += 5) {
     zxv_set(v, zxv_number(i), packed);
   }
   return zxv_undefined();
@@ -244,7 +252,7 @@ static zx_value sprite_query(zx_value binding, zx_value args) {
     return sprite_vertices(self);
   }
   if (op == 12) {
-    return sprite_bounds(self);
+    return sprite_bounds(self, sprite_vertices(self));
   }
   zx_value source = u_at(args, 0);
   if (u_is_null(source)) {

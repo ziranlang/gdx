@@ -469,6 +469,9 @@ texture, and supports copying,
 position, origin, scale, rotation, packed color and bounds. `getVertices()`
 returns the live array of four corners. Each holds x, y, ABGR color, u and v.
 The coordinate operations can use texture dimensions without drawing.
+`PolygonRegion` retains the points and triangle indices and computes texture
+coordinates when constructed. `PolygonSprite` caches transformed vertices,
+updates packed color and recomputes bounds from the polygon's actual points.
 Sprite drawing is outside this entry.
 
 ### Scene2D

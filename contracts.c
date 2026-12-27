@@ -820,6 +820,7 @@ static zx_value constants_RemoteSender(void) {
 #include "tile_region.h"
 #include "quad_tree.h"
 #include "sprite.h"
+#include "polygon_sprite.h"
 #include "decal.h"
 
 static zx_value constants_Decal(void) {
@@ -1200,6 +1201,31 @@ static void zx_module_init(void) {
       "void;add(value:number,x:number,y:number):void;query(rect:MapBounds,results:"
       "QuadResults):void;query(x:number,y:number,r:number,results:QuadResults):void;"
       "nearest(x:number,y:number,result:QuadResults):boolean;} "
+      "export interface PolygonRegion "
+      "{getRegion():TextureRegion;getVertices():number[];getTriangles():number[];"
+      "getTextureCoords():number[];} "
+      "export declare const "
+      "PolygonRegion:{new(region:TextureRegion,vertices:number[],triangles:number[]):"
+      "PolygonRegion;}; "
+      "export interface PolygonSprite "
+      "{getRegion():PolygonRegion;setRegion(region:PolygonRegion):void;set(sprite:"
+      "PolygonSprite):void;"
+      "getVertices():number[];getBoundingRectangle():MapBounds;getColor():SpriteColor;"
+      "getPackedColor():SpriteColor;"
+      "setColor(color:SpriteColor):void;setColor(r:number,g:number,b:number,a:number):"
+      "void;"
+      "getX():number;getY():number;getOriginX():number;getOriginY():number;getWidth():"
+      "number;getHeight():number;getRotation():number;getScaleX():number;getScaleY():"
+      "number;"
+      "setBounds(x:number,y:number,w:number,h:number):void;setSize(w:number,h:number):"
+      "void;setPosition(x:number,y:number):void;setX(x:number):void;setY(y:number):"
+      "void;"
+      "translate(x:number,y:number):void;translateX(x:number):void;translateY(y:number)"
+      ":void;setOrigin(x:number,y:number):void;"
+      "setRotation(degrees:number):void;rotate(degrees:number):void;setScale(x:number,"
+      "y?:number):void;scale(amount:number):void;} "
+      "export declare const "
+      "PolygonSprite:{new(source:PolygonRegion|PolygonSprite):PolygonSprite;}; "
       "export interface SpriteColor extends MapTint { toFloatBits():number; "
       "toString():string; } export interface Sprite extends TextureRegion "
       "{getX():number;getY():number;getWidth():number;getHeight():number;getOriginX():"
@@ -2282,6 +2308,10 @@ static void zx_module_init(void) {
   zxv_export("BlendMode",
              gdx_register(blend, "com.badlogic.gdx.maps.tiled.TiledMapTile.BlendMode",
                           GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
+  zxv_export("PolygonRegion", gdx_register(zxv_bind(polygon_region_new, zxv_null()),
+                                           POLYGON_REGION_NAME, 0, NULL));
+  zxv_export("PolygonSprite", gdx_register(zxv_bind(polygon_sprite_new, zxv_null()),
+                                           POLYGON_SPRITE_NAME, 0, NULL));
   zx_value region_type = zxv_bind(region_new, zxv_undefined());
   u_set(region_type, "split", zxv_bind(region_split, zxv_null()));
   zxv_export("TextureRegion",

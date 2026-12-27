@@ -335,6 +335,47 @@ export interface TextureRegionConstructor {
   split: (arg0: RegionTexture, arg1: number, arg2: number) => TextureRegion[][];
 }
 
+export interface PolygonRegion {
+  getRegion: () => TextureRegion;
+  getVertices: () => number[];
+  getTriangles: () => number[];
+  getTextureCoords: () => number[];
+}
+
+export interface PolygonSprite {
+  getRegion: () => PolygonRegion;
+  setRegion: (arg0: PolygonRegion) => void;
+  set: (arg0: PolygonSprite) => void;
+  getVertices: () => number[];
+  getBoundingRectangle: () => MapBounds;
+  getColor: () => SpriteColor;
+  getPackedColor: () => SpriteColor;
+  setColor: ((arg0: SpriteColor) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  getX: () => number;
+  getY: () => number;
+  getOriginX: () => number;
+  getOriginY: () => number;
+  getWidth: () => number;
+  getHeight: () => number;
+  getRotation: () => number;
+  getScaleX: () => number;
+  getScaleY: () => number;
+  setBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  setSize: (arg0: number, arg1: number) => void;
+  setPosition: (arg0: number, arg1: number) => void;
+  setX: (arg0: number) => void;
+  setY: (arg0: number) => void;
+  translate: (arg0: number, arg1: number) => void;
+  translateX: (arg0: number) => void;
+  translateY: (arg0: number) => void;
+  setOrigin: (arg0: number, arg1: number) => void;
+  setRotation: (arg0: number) => void;
+  rotate: (arg0: number) => void;
+  setScale: (arg0: number, arg1?: number) => void;
+  scale: (arg0: number) => void;
+}
+
 export interface BlendModeEnum {
   readonly NONE: EnumValue;
   readonly ALPHA: EnumValue;
@@ -2144,6 +2185,12 @@ export declare const Sprite: {
   ): Sprite;
 };
 export declare const TextureRegion: TextureRegionConstructor;
+export declare const PolygonSprite: {
+  new (arg0: PolygonRegion | PolygonSprite): PolygonSprite;
+};
+export declare const PolygonRegion: {
+  new (arg0: TextureRegion, arg1: number[], arg2: number[]): PolygonRegion;
+};
 export declare const BlendMode: BlendModeEnum;
 export declare const ShapeType: ShapeTypeEnum;
 export declare const HdpiMode: HdpiModeEnum;

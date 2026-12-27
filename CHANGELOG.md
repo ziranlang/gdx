@@ -5,7 +5,7 @@
 - Recognize enum, map, model, socket, glyph and Scene2D style instances by type and expose their class relationships through `ClassReflection`.
 - Support camera picking, viewport scaling and gutters, logical and physical display sizes, and nested GL clipping.
 - Subdivide point data and search by rectangle, radius or nearest neighbor with `QuadTreeFloat`.
-- Split and scroll texture regions, transform sprites and 3D decals, edit live vertex colors and configure decal blending.
+- Split and scroll texture regions, transform quad and polygon sprites and 3D decals, edit live vertex colors and configure decal blending.
 - Allocate GL-only textures, change filters and wrapping, bind texture units, reload custom data and dispose handles.
 - Install `GLProfiler` on GL20 through GL32 drivers, track calls and vertices, and log or throw GL errors.
 - Add packed vertex layouts, 3D vertex interpolation, mesh parts, renderable inputs, model hierarchies, bone transforms, model instances and animation keyframes.
