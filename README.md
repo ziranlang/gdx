@@ -167,6 +167,11 @@ ZX image elements. See `game.d.ts` for the API and the
 [Petal Catch launcher](https://git.waozi.xyz/ziran/ziran/src/branch/master/examples/gdx/main.tsx)
 for the frame loop and lifecycle.
 
+For an installed GL driver, `new Texture(new GLOnlyTextureData(...))`
+allocates uninitialized texture storage. `GLTexture` exposes binding, wrap,
+filter and upload operations. This path handles unmanaged custom data.
+It does not supply CPU pixels, a drawable ZX image or a managed reload queue.
+
 `audio.c` provides `audio.newSound(resource)` and `audio.newMusic(resource)`
 through the existing audio provider. Set looping on music before playback.
 Use `dispose()` to stop all voices owned by either resource. See `audio.d.ts`
@@ -451,8 +456,8 @@ returns the children to the shared pool and preserves the root bounds.
 rotation, facing and the transformation offset affect its four corners.
 Changing tint or the texture region updates the packed colors or UVs without
 rebuilding cached positions. `DecalMaterial` tracks texture identity and blend
-factors. The CPU tests cover untextured regions and leave actual texture
-binding, blending on a device and batch rendering unverified.
+factors. The GL recorder tests also check texture binding and blend commands.
+Device rendering and decal batches remain unverified.
 
 ### Sprites
 

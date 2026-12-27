@@ -143,7 +143,7 @@ export interface Camera {
 export interface SpriteBatch {
   begin: () => void;
   draw: (
-    arg0: Texture,
+    arg0: ImageTexture,
     arg1: number,
     arg2: number,
     arg3?: number,
@@ -156,10 +156,81 @@ export interface SpriteBatch {
   view: () => import("ziran").Element;
 }
 
+export interface ImageTexture {
+  getWidth: () => number;
+  getHeight: () => number;
+  dispose: () => void;
+}
+
+export interface TextureData {
+  isPrepared: () => boolean;
+  prepare: () => void;
+  consumeCustomData: (arg0: number) => void;
+  consumePixmap: () => unknown;
+  disposePixmap: () => boolean;
+  getWidth: () => number;
+  getHeight: () => number;
+  getFormat: () => TextureToken;
+  getType: () => TextureToken;
+  useMipMaps: () => boolean;
+  isManaged: () => boolean;
+}
+
+export interface TextureToken {
+  name: () => string;
+  ordinal: () => number;
+}
+
 export interface Texture {
   getWidth: () => number;
   getHeight: () => number;
   dispose: () => void;
+  readonly glTarget: number;
+  bind: (arg0?: number) => void;
+  getDepth: () => number;
+  isManaged: () => boolean;
+  getTextureObjectHandle: () => number;
+  getMinFilter: () => TextureParameter;
+  getMagFilter: () => TextureParameter;
+  getUWrap: () => TextureParameter;
+  getVWrap: () => TextureParameter;
+  setFilter: (arg0: TextureParameter, arg1: TextureParameter) => void;
+  unsafeSetFilter: (
+    arg0: TextureParameter | null,
+    arg1: TextureParameter | null,
+    arg2?: boolean
+  ) => void;
+  setWrap: (arg0: TextureParameter, arg1: TextureParameter) => void;
+  unsafeSetWrap: (
+    arg0: TextureParameter | null,
+    arg1: TextureParameter | null,
+    arg2?: boolean
+  ) => void;
+  getAnisotropicFilter: () => number;
+  setAnisotropicFilter: (arg0: number) => number;
+  unsafeSetAnisotropicFilter: (arg0: number, arg1?: boolean) => number;
+  load: (arg0: TextureData) => void;
+  getTextureData: () => TextureData;
+}
+
+export interface TextureParameter {
+  name: () => string;
+  ordinal: () => number;
+  getGLEnum: () => number;
+}
+
+export interface GLOnlyTextureData {
+  isPrepared: () => boolean;
+  prepare: () => void;
+  consumeCustomData: (arg0: number) => void;
+  consumePixmap: () => unknown;
+  disposePixmap: () => boolean;
+  getWidth: () => number;
+  getHeight: () => number;
+  getFormat: () => TextureToken;
+  getType: () => TextureToken;
+  useMipMaps: () => boolean;
+  isManaged: () => boolean;
 }
 
 export interface HdpiMode {
@@ -450,6 +521,7 @@ export interface Services {
 }
 
 export interface Graphics {
+  supportsExtension: (arg0: string) => boolean;
   getWidth: () => number;
   getHeight: () => number;
   getDeltaTime: () => number;
@@ -3238,10 +3310,56 @@ export interface GL32Calls {
   ) => void;
 }
 
+export interface GLTexture {
+  getWidth: () => number;
+  getHeight: () => number;
+  dispose: () => void;
+  readonly glTarget: number;
+  bind: (arg0?: number) => void;
+  getDepth: () => number;
+  isManaged: () => boolean;
+  getTextureObjectHandle: () => number;
+  getMinFilter: () => TextureParameter;
+  getMagFilter: () => TextureParameter;
+  getUWrap: () => TextureParameter;
+  getVWrap: () => TextureParameter;
+  setFilter: (arg0: TextureParameter, arg1: TextureParameter) => void;
+  unsafeSetFilter: (
+    arg0: TextureParameter | null,
+    arg1: TextureParameter | null,
+    arg2?: boolean
+  ) => void;
+  setWrap: (arg0: TextureParameter, arg1: TextureParameter) => void;
+  unsafeSetWrap: (
+    arg0: TextureParameter | null,
+    arg1: TextureParameter | null,
+    arg2?: boolean
+  ) => void;
+  getAnisotropicFilter: () => number;
+  setAnisotropicFilter: (arg0: number) => number;
+  unsafeSetAnisotropicFilter: (arg0: number, arg1?: boolean) => number;
+}
+
 export declare const SpriteBatch: { new (arg0: Viewport): SpriteBatch };
 export declare const Texture: {
-  new (arg0: import("ziran").Resource, arg1: number, arg2: number): Texture;
+  new (arg0: TextureData): Texture;
+  new (arg0: import("ziran").Resource, arg1: number, arg2: number): ImageTexture;
 };
+export declare const GLTexture: {
+  getMaxAnisotropicFilterLevel: () => number;
+  uploadImageData: (arg0: number, arg1: TextureData | null, arg2: number) => void;
+};
+export declare const GLOnlyTextureData: {
+  new (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number
+  ): GLOnlyTextureData;
+};
+export declare const TextureData: object;
 export declare const HdpiUtils: {
   setMode: (arg0: HdpiMode) => void;
   toLogicalX: (arg0: number) => number;

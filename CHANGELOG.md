@@ -6,6 +6,7 @@
 - Support camera picking, viewport scaling and gutters, logical and physical display sizes, and nested GL clipping.
 - Subdivide point data and search by rectangle, radius or nearest neighbor with `QuadTreeFloat`.
 - Transform sprites and 3D decals, update live vertex colors and texture coordinates, and configure decal blending.
+- Allocate GL-only textures, change filters and wrapping, bind texture units, reload custom data and dispose handles.
 - Install `GLProfiler` on GL20 through GL32 drivers, track calls and vertices, and log or throw GL errors.
 - Add packed vertex layouts, 3D vertex interpolation, mesh parts, renderable inputs, model hierarchies, bone transforms, model instances and animation keyframes.
 - Support typed Vector, Layout and Drawable calls, including padding and minimum-size setters.

@@ -185,6 +185,8 @@ static zx_value texture_new(zx_value resource, double width, double height) {
   return texture;
 }
 
+#include "game_texture.h"
+
 /* A batch records ordered ZX image nodes. Both native UI and the browser use
  * the same world-to-screen transform, including letterboxing and the Y flip. */
 static zx_value sprite(zx_value view, zx_value args) {
@@ -314,6 +316,7 @@ static void zx_module_init(void) {
       "void; dispose(): void; } export interface Game extends "
       "ApplicationListener { setScreen(screen: Screen | null): void; "
       "getScreen(): Screen | null; } export interface Graphics { "
+      "supportsExtension(extension:string):boolean; "
       "getWidth(): number; getHeight(): number; getDeltaTime(): number; "
       "getBackBufferWidth():number; getBackBufferHeight():number; "
       "getBackBufferScale():number; getRawDeltaTime():number; "
@@ -335,16 +338,14 @@ static void zx_module_init(void) {
       "number, pressed: boolean): void; pause(): void; resume(): void; "
       "dispose(): void; } "
 #include "game_viewport_types.h"
-      "export interface Texture { "
-      "getWidth(): number; getHeight(): number; dispose(): void; } export "
-      "interface SpriteBatch { begin(): void; draw(texture: Texture, x: "
+#include "game_texture_types.h"
+      "export interface SpriteBatch { begin(): void; draw(texture: ImageTexture, x: "
       "number, y: number, width?: number, height?: number): void; flush(): "
       "void; end(): void; isDrawing(): boolean; dispose(): void; view(): "
       "Element; } export declare const Gdx: Services; export declare const "
       "createApplication: (listener: ApplicationListener) => Host; export "
       "declare const Game: { new (): Game }; "
-      "export declare const Texture: { new (image: Resource, width: number, "
-      "height: number): Texture; }; export declare const SpriteBatch: { new "
+      "export declare const SpriteBatch: { new "
       "(viewport: Viewport): SpriteBatch };");
   state = zxv_record("width", zxv_number(0), "height", zxv_number(0), "delta",
                      zxv_number(0), "x", zxv_number(0), "y", zxv_number(0), "down",
@@ -356,6 +357,7 @@ static void zx_module_init(void) {
   u_set(graphics, "getBackBufferWidth", getter(state, "bufferWidth"));
   u_set(graphics, "getBackBufferHeight", getter(state, "bufferHeight"));
   u_set(graphics, "getBackBufferScale", zxv_bind(graphics_scale, state));
+  u_set(graphics, "supportsExtension", zxv_bind(graphics_extension, zxv_null()));
   u_set(graphics, "getRawDeltaTime", getter(state, "delta"));
   zx_value input =
       zxv_record("getX", getter(state, "x"), "getY", getter(state, "y"), "isTouched",
@@ -389,6 +391,15 @@ static void zx_module_init(void) {
   scissors_init(stack, hdpi);
   zxv_export("ScissorStack", stack);
   zxv_export("HdpiUtils", hdpi);
-  zxv_export("Texture", zxv_callback(texture_new));
+  zx_value gl_texture = zxv_object();
+  u_set(gl_texture, "uploadImageData", zxv_bind(texture_upload, zxv_null()));
+  u_set(gl_texture, "getMaxAnisotropicFilterLevel",
+        zxv_bind(texture_max_filter, zxv_null()));
+  zxv_export("TextureData", gdx_register(zxv_object(), TEXTURE_DATA_NAME, 0, NULL));
+  zxv_export("GLOnlyTextureData", gdx_register(zxv_bind(only_texture_data, zxv_null()),
+                                               ONLY_DATA_NAME, 0, TEXTURE_DATA_NAME));
+  zxv_export("GLTexture", gdx_register(gl_texture, GL_TEXTURE_NAME, 0, NULL));
+  zxv_export("Texture", gdx_register(zxv_bind(texture_construct, zxv_null()),
+                                     TEXTURE_NAME, 0, GL_TEXTURE_NAME));
   zxv_export("SpriteBatch", zxv_callback(batch_new));
 }

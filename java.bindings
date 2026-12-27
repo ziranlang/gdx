@@ -31,6 +31,9 @@ com.badlogic.gdx.utils.viewport.ScreenViewport game.c
 com.badlogic.gdx.graphics.glutils.HdpiUtils game.c
 com.badlogic.gdx.scenes.scene2d.utils.ScissorStack game.c
 com.badlogic.gdx.graphics.Texture game.c
+com.badlogic.gdx.graphics.GLTexture game.c
+com.badlogic.gdx.graphics.TextureData game.c
+com.badlogic.gdx.graphics.glutils.GLOnlyTextureData game.c
 com.badlogic.gdx.graphics.g2d.SpriteBatch game.c
 com.badlogic.gdx.ApplicationListener game.c
 com.badlogic.gdx.Screen game.c
