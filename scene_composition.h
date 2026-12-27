@@ -126,6 +126,9 @@ static zx_value composition_method(zx_value binding, zx_value args) {
     if (u_is_null(u_get(self, "target"))) {
       composition_target(self, actor);
     }
+    if (u_is_null(actor)) {
+      action_release(self);
+    }
   } else if (op == COMP_RESTART || op == COMP_RESET) {
     u_number(self, "time", 0);
     u_number(self, "index", 0);
@@ -140,6 +143,7 @@ static zx_value composition_method(zx_value binding, zx_value args) {
       zxv_method0(u_get(self, "waiting"), "clear");
     }
     if (op == COMP_RESET) {
+      u_set(self, "pool", zxv_null());
       u_set(self, "actor", zxv_null());
       u_set(self, "target", zxv_null());
       u_set(self, "child", zxv_null());

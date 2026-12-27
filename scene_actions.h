@@ -30,6 +30,15 @@ enum {
   ACT_AFTER
 };
 
+static void action_release(zx_value self) {
+  zx_value pool = u_get(self, "pool");
+  if (u_is_null(pool)) {
+    return;
+  }
+  u_push(u_get(pool, "available"), self);
+  zxv_method0(self, "reset");
+}
+
 #include "scene_composition.h"
 
 static float scene_mix(float start, float end, float percent) {
@@ -196,8 +205,12 @@ static zx_value action_method(zx_value binding, zx_value args) {
     if (u_is_null(u_get(self, "target"))) {
       u_set(self, "target", actor);
     }
+    if (u_is_null(actor)) {
+      action_release(self);
+    }
   } else if (op == ACTION_RESET || op == ACTION_RESTART) {
     if (op == ACTION_RESET) {
+      u_set(self, "pool", zxv_null());
       u_set(self, "actor", zxv_null());
       u_set(self, "target", zxv_null());
       u_set(self, "reverse", zxv_boolean(0));

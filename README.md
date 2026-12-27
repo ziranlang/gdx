@@ -314,3 +314,7 @@ Parallel actions tick their children together. Sequences advance one child
 per call. Delay actions pass the excess time from the first tick crossing the
 delay to their child. `AfterAction` tracks the actions already attached to
 its target, while `TimeScaleAction` scales its child's delta.
+
+`Actions` creates reusable actions. Once a factory action is detached, the
+pool can issue the same object to another caller. Directly constructed actions
+stay with their caller and can be restarted after removal.

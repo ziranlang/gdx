@@ -1,5 +1,131 @@
 // Generated from the ZX01 image descriptor table.
-export interface AfterAction {
+export interface Actions {
+  moveTo: ((arg0: number, arg1: number) => MoveToAction) &
+    ((arg0: number, arg1: number, arg2: number) => MoveToAction) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: SceneCurve | null
+    ) => MoveToAction);
+  moveToAligned: ((arg0: number, arg1: number, arg2: number) => MoveToAction) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => MoveToAction) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: SceneCurve | null
+    ) => MoveToAction);
+  moveBy: ((arg0: number, arg1: number) => MoveByAction) &
+    ((arg0: number, arg1: number, arg2: number) => MoveByAction) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: SceneCurve | null
+    ) => MoveByAction);
+  sizeTo: ((arg0: number, arg1: number) => SizeToAction) &
+    ((arg0: number, arg1: number, arg2: number) => SizeToAction) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: SceneCurve | null
+    ) => SizeToAction);
+  sizeBy: ((arg0: number, arg1: number) => SizeByAction) &
+    ((arg0: number, arg1: number, arg2: number) => SizeByAction) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: SceneCurve | null
+    ) => SizeByAction);
+  scaleTo: ((arg0: number, arg1: number) => ScaleToAction) &
+    ((arg0: number, arg1: number, arg2: number) => ScaleToAction) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: SceneCurve | null
+    ) => ScaleToAction);
+  scaleBy: ((arg0: number, arg1: number) => ScaleByAction) &
+    ((arg0: number, arg1: number, arg2: number) => ScaleByAction) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: SceneCurve | null
+    ) => ScaleByAction);
+  rotateTo: ((arg0: number) => RotateToAction) &
+    ((arg0: number, arg1: number) => RotateToAction) &
+    ((arg0: number, arg1: number, arg2: SceneCurve | null) => RotateToAction);
+  rotateBy: ((arg0: number) => RotateByAction) &
+    ((arg0: number, arg1: number) => RotateByAction) &
+    ((arg0: number, arg1: number, arg2: SceneCurve | null) => RotateByAction);
+  color: ((arg0: SceneColor) => ColorAction) &
+    ((arg0: SceneColor, arg1: number) => ColorAction) &
+    ((arg0: SceneColor, arg1: number, arg2: SceneCurve | null) => ColorAction);
+  alpha: ((arg0: number) => AlphaAction) &
+    ((arg0: number, arg1: number) => AlphaAction) &
+    ((arg0: number, arg1: number, arg2: SceneCurve | null) => AlphaAction);
+  fadeIn: ((arg0: number) => AlphaAction) &
+    ((arg0: number, arg1: SceneCurve | null) => AlphaAction);
+  fadeOut: ((arg0: number) => AlphaAction) &
+    ((arg0: number, arg1: SceneCurve | null) => AlphaAction);
+  parallel: (() => ParallelAction) &
+    ((arg0: SceneAction) => ParallelAction) &
+    ((arg0: SceneAction, arg1: SceneAction) => ParallelAction) &
+    ((arg0: SceneAction, arg1: SceneAction, arg2: SceneAction) => ParallelAction) &
+    ((
+      arg0: SceneAction,
+      arg1: SceneAction,
+      arg2: SceneAction,
+      arg3: SceneAction
+    ) => ParallelAction) &
+    ((
+      arg0: SceneAction,
+      arg1: SceneAction,
+      arg2: SceneAction,
+      arg3: SceneAction,
+      arg4: SceneAction
+    ) => ParallelAction) &
+    ((arg0: SceneAction[]) => ParallelAction);
+  sequence: (() => SequenceAction) &
+    ((arg0: SceneAction) => SequenceAction) &
+    ((arg0: SceneAction, arg1: SceneAction) => SequenceAction) &
+    ((arg0: SceneAction, arg1: SceneAction, arg2: SceneAction) => SequenceAction) &
+    ((
+      arg0: SceneAction,
+      arg1: SceneAction,
+      arg2: SceneAction,
+      arg3: SceneAction
+    ) => SequenceAction) &
+    ((
+      arg0: SceneAction,
+      arg1: SceneAction,
+      arg2: SceneAction,
+      arg3: SceneAction,
+      arg4: SceneAction
+    ) => SequenceAction) &
+    ((arg0: SceneAction[]) => SequenceAction);
+  show: () => VisibleAction;
+  hide: () => VisibleAction;
+  visible: (arg0: boolean) => VisibleAction;
+  touchable: (arg0: SceneEnum) => TouchableAction;
+  removeActor: (() => RemoveActorAction) & ((arg0: Actor) => RemoveActorAction);
+  delay: ((arg0: number) => DelayAction) &
+    ((arg0: number, arg1: SceneAction) => DelayAction);
+  timeScale: (arg0: number, arg1: SceneAction) => TimeScaleAction;
+  after: (arg0: SceneAction) => AfterAction;
+  addAction: ((arg0: SceneAction) => AddAction) &
+    ((arg0: SceneAction, arg1: Actor) => AddAction);
+  removeAction: ((arg0: SceneAction) => RemoveAction) &
+    ((arg0: SceneAction, arg1: Actor) => RemoveAction);
+  targeting: (arg0: Actor, arg1: SceneAction) => SceneAction;
+}
+
+export interface MoveToAction {
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -8,8 +134,26 @@ export interface AfterAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
-  getAction: () => SceneAction | null;
-  setAction: (arg0: SceneAction | null) => void;
+  finish: () => void;
+  getDuration: () => number;
+  setDuration: (arg0: number) => void;
+  getTime: () => number;
+  setTime: (arg0: number) => void;
+  getInterpolation: () => SceneCurve | null;
+  setInterpolation: (arg0: SceneCurve | null) => void;
+  isReverse: () => boolean;
+  setReverse: (arg0: boolean) => void;
+  isComplete: () => boolean;
+  getX: () => number;
+  setX: (arg0: number) => void;
+  getY: () => number;
+  setY: (arg0: number) => void;
+  getAlignment: () => number;
+  setAlignment: (arg0: number) => void;
+  getStartX: () => number;
+  getStartY: () => number;
+  setStartPosition: (arg0: number, arg1: number) => void;
+  setPosition: (arg0: number, arg1: number, arg2?: number) => void;
 }
 
 export interface Actor {
@@ -108,6 +252,256 @@ export interface SceneEnum {
   compareTo: (arg0: SceneEnum) => number;
 }
 
+export interface SceneCurve {
+  apply: (arg0: number) => number;
+}
+
+export interface MoveByAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  finish: () => void;
+  getDuration: () => number;
+  setDuration: (arg0: number) => void;
+  getTime: () => number;
+  setTime: (arg0: number) => void;
+  getInterpolation: () => SceneCurve | null;
+  setInterpolation: (arg0: SceneCurve | null) => void;
+  isReverse: () => boolean;
+  setReverse: (arg0: boolean) => void;
+  isComplete: () => boolean;
+  getAmountX: () => number;
+  setAmountX: (arg0: number) => void;
+  getAmountY: () => number;
+  setAmountY: (arg0: number) => void;
+  setAmount: (arg0: number, arg1: number) => void;
+}
+
+export interface SizeToAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  finish: () => void;
+  getDuration: () => number;
+  setDuration: (arg0: number) => void;
+  getTime: () => number;
+  setTime: (arg0: number) => void;
+  getInterpolation: () => SceneCurve | null;
+  setInterpolation: (arg0: SceneCurve | null) => void;
+  isReverse: () => boolean;
+  setReverse: (arg0: boolean) => void;
+  isComplete: () => boolean;
+  getWidth: () => number;
+  setWidth: (arg0: number) => void;
+  getHeight: () => number;
+  setHeight: (arg0: number) => void;
+  setSize: (arg0: number, arg1: number) => void;
+}
+
+export interface SizeByAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  finish: () => void;
+  getDuration: () => number;
+  setDuration: (arg0: number) => void;
+  getTime: () => number;
+  setTime: (arg0: number) => void;
+  getInterpolation: () => SceneCurve | null;
+  setInterpolation: (arg0: SceneCurve | null) => void;
+  isReverse: () => boolean;
+  setReverse: (arg0: boolean) => void;
+  isComplete: () => boolean;
+  getAmountWidth: () => number;
+  setAmountWidth: (arg0: number) => void;
+  getAmountHeight: () => number;
+  setAmountHeight: (arg0: number) => void;
+  setAmount: (arg0: number, arg1: number) => void;
+}
+
+export interface ScaleToAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  finish: () => void;
+  getDuration: () => number;
+  setDuration: (arg0: number) => void;
+  getTime: () => number;
+  setTime: (arg0: number) => void;
+  getInterpolation: () => SceneCurve | null;
+  setInterpolation: (arg0: SceneCurve | null) => void;
+  isReverse: () => boolean;
+  setReverse: (arg0: boolean) => void;
+  isComplete: () => boolean;
+  getX: () => number;
+  setX: (arg0: number) => void;
+  getY: () => number;
+  setY: (arg0: number) => void;
+  setScale: (arg0: number, arg1?: number) => void;
+}
+
+export interface ScaleByAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  finish: () => void;
+  getDuration: () => number;
+  setDuration: (arg0: number) => void;
+  getTime: () => number;
+  setTime: (arg0: number) => void;
+  getInterpolation: () => SceneCurve | null;
+  setInterpolation: (arg0: SceneCurve | null) => void;
+  isReverse: () => boolean;
+  setReverse: (arg0: boolean) => void;
+  isComplete: () => boolean;
+  getAmountX: () => number;
+  setAmountX: (arg0: number) => void;
+  getAmountY: () => number;
+  setAmountY: (arg0: number) => void;
+  setAmount: (arg0: number, arg1?: number) => void;
+}
+
+export interface RotateToAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  finish: () => void;
+  getDuration: () => number;
+  setDuration: (arg0: number) => void;
+  getTime: () => number;
+  setTime: (arg0: number) => void;
+  getInterpolation: () => SceneCurve | null;
+  setInterpolation: (arg0: SceneCurve | null) => void;
+  isReverse: () => boolean;
+  setReverse: (arg0: boolean) => void;
+  isComplete: () => boolean;
+  getRotation: () => number;
+  setRotation: (arg0: number) => void;
+  isUseShortestDirection: () => boolean;
+  setUseShortestDirection: (arg0: boolean) => void;
+}
+
+export interface RotateByAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  finish: () => void;
+  getDuration: () => number;
+  setDuration: (arg0: number) => void;
+  getTime: () => number;
+  setTime: (arg0: number) => void;
+  getInterpolation: () => SceneCurve | null;
+  setInterpolation: (arg0: SceneCurve | null) => void;
+  isReverse: () => boolean;
+  setReverse: (arg0: boolean) => void;
+  isComplete: () => boolean;
+  getAmount: () => number;
+  setAmount: (arg0: number) => void;
+}
+
+export interface ColorAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  finish: () => void;
+  getDuration: () => number;
+  setDuration: (arg0: number) => void;
+  getTime: () => number;
+  setTime: (arg0: number) => void;
+  getInterpolation: () => SceneCurve | null;
+  setInterpolation: (arg0: SceneCurve | null) => void;
+  isReverse: () => boolean;
+  setReverse: (arg0: boolean) => void;
+  isComplete: () => boolean;
+  getEndColor: () => SceneColor;
+  setEndColor: (arg0: SceneColor) => void;
+  getColor: () => SceneColor | null;
+  setColor: (arg0: SceneColor | null) => void;
+}
+
+export interface AlphaAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  finish: () => void;
+  getDuration: () => number;
+  setDuration: (arg0: number) => void;
+  getTime: () => number;
+  setTime: (arg0: number) => void;
+  getInterpolation: () => SceneCurve | null;
+  setInterpolation: (arg0: SceneCurve | null) => void;
+  isReverse: () => boolean;
+  setReverse: (arg0: boolean) => void;
+  isComplete: () => boolean;
+  getAlpha: () => number;
+  setAlpha: (arg0: number) => void;
+  getColor: () => SceneColor | null;
+  setColor: (arg0: SceneColor | null) => void;
+}
+
+export interface ParallelAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  getActions: () => SceneActionList;
+  addAction: (arg0: SceneAction) => void;
+}
+
+export interface SceneActionList {
+  readonly size: number;
+  get: (arg0: number) => SceneAction;
+}
+
 export interface SceneAction {
   act: (arg0: number) => boolean;
   restart: () => void;
@@ -117,6 +511,128 @@ export interface SceneAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+}
+
+export interface SequenceAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  getActions: () => SceneActionList;
+  addAction: (arg0: SceneAction) => void;
+}
+
+export interface VisibleAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+}
+
+export interface TouchableAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  getTouchable: () => SceneEnum | null;
+  setTouchable: (arg0: SceneEnum | null) => void;
+}
+
+export interface RemoveActorAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+}
+
+export interface DelayAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  getAction: () => SceneAction | null;
+  setAction: (arg0: SceneAction | null) => void;
+  finish: () => void;
+  getTime: () => number;
+  setTime: (arg0: number) => void;
+  getDuration: () => number;
+  setDuration: (arg0: number) => void;
+}
+
+export interface TimeScaleAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  getAction: () => SceneAction | null;
+  setAction: (arg0: SceneAction | null) => void;
+  getScale: () => number;
+  setScale: (arg0: number) => void;
+}
+
+export interface AfterAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  getAction: () => SceneAction | null;
+  setAction: (arg0: SceneAction | null) => void;
+}
+
+export interface AddAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  getAction: () => SceneAction | null;
+  setAction: (arg0: SceneAction | null) => void;
+}
+
+export interface RemoveAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  getAction: () => SceneAction | null;
+  setAction: (arg0: SceneAction | null) => void;
 }
 
 export interface Group {
@@ -226,396 +742,6 @@ export interface SceneBounds {
   y: number;
   width: number;
   height: number;
-}
-
-export interface SceneActionList {
-  readonly size: number;
-  get: (arg0: number) => SceneAction;
-}
-
-export interface TimeScaleAction {
-  act: (arg0: number) => boolean;
-  restart: () => void;
-  reset: () => void;
-  setActor: (arg0: Actor | null) => void;
-  getActor: () => Actor | null;
-  setTarget: (arg0: Actor | null) => void;
-  getTarget: () => Actor | null;
-  toString: () => string;
-  getAction: () => SceneAction | null;
-  setAction: (arg0: SceneAction | null) => void;
-  getScale: () => number;
-  setScale: (arg0: number) => void;
-}
-
-export interface DelayAction {
-  act: (arg0: number) => boolean;
-  restart: () => void;
-  reset: () => void;
-  setActor: (arg0: Actor | null) => void;
-  getActor: () => Actor | null;
-  setTarget: (arg0: Actor | null) => void;
-  getTarget: () => Actor | null;
-  toString: () => string;
-  getAction: () => SceneAction | null;
-  setAction: (arg0: SceneAction | null) => void;
-  finish: () => void;
-  getTime: () => number;
-  setTime: (arg0: number) => void;
-  getDuration: () => number;
-  setDuration: (arg0: number) => void;
-}
-
-export interface RemoveAction {
-  act: (arg0: number) => boolean;
-  restart: () => void;
-  reset: () => void;
-  setActor: (arg0: Actor | null) => void;
-  getActor: () => Actor | null;
-  setTarget: (arg0: Actor | null) => void;
-  getTarget: () => Actor | null;
-  toString: () => string;
-  getAction: () => SceneAction | null;
-  setAction: (arg0: SceneAction | null) => void;
-}
-
-export interface AddAction {
-  act: (arg0: number) => boolean;
-  restart: () => void;
-  reset: () => void;
-  setActor: (arg0: Actor | null) => void;
-  getActor: () => Actor | null;
-  setTarget: (arg0: Actor | null) => void;
-  getTarget: () => Actor | null;
-  toString: () => string;
-  getAction: () => SceneAction | null;
-  setAction: (arg0: SceneAction | null) => void;
-}
-
-export interface SequenceAction {
-  act: (arg0: number) => boolean;
-  restart: () => void;
-  reset: () => void;
-  setActor: (arg0: Actor | null) => void;
-  getActor: () => Actor | null;
-  setTarget: (arg0: Actor | null) => void;
-  getTarget: () => Actor | null;
-  toString: () => string;
-  getActions: () => SceneActionList;
-  addAction: (arg0: SceneAction) => void;
-}
-
-export interface ParallelAction {
-  act: (arg0: number) => boolean;
-  restart: () => void;
-  reset: () => void;
-  setActor: (arg0: Actor | null) => void;
-  getActor: () => Actor | null;
-  setTarget: (arg0: Actor | null) => void;
-  getTarget: () => Actor | null;
-  toString: () => string;
-  getActions: () => SceneActionList;
-  addAction: (arg0: SceneAction) => void;
-}
-
-export interface RemoveActorAction {
-  act: (arg0: number) => boolean;
-  restart: () => void;
-  reset: () => void;
-  setActor: (arg0: Actor | null) => void;
-  getActor: () => Actor | null;
-  setTarget: (arg0: Actor | null) => void;
-  getTarget: () => Actor | null;
-  toString: () => string;
-}
-
-export interface TouchableAction {
-  act: (arg0: number) => boolean;
-  restart: () => void;
-  reset: () => void;
-  setActor: (arg0: Actor | null) => void;
-  getActor: () => Actor | null;
-  setTarget: (arg0: Actor | null) => void;
-  getTarget: () => Actor | null;
-  toString: () => string;
-  getTouchable: () => SceneEnum | null;
-  setTouchable: (arg0: SceneEnum | null) => void;
-}
-
-export interface VisibleAction {
-  act: (arg0: number) => boolean;
-  restart: () => void;
-  reset: () => void;
-  setActor: (arg0: Actor | null) => void;
-  getActor: () => Actor | null;
-  setTarget: (arg0: Actor | null) => void;
-  getTarget: () => Actor | null;
-  toString: () => string;
-  isVisible: () => boolean;
-  setVisible: (arg0: boolean) => void;
-}
-
-export interface RotateByAction {
-  act: (arg0: number) => boolean;
-  restart: () => void;
-  reset: () => void;
-  setActor: (arg0: Actor | null) => void;
-  getActor: () => Actor | null;
-  setTarget: (arg0: Actor | null) => void;
-  getTarget: () => Actor | null;
-  toString: () => string;
-  finish: () => void;
-  getDuration: () => number;
-  setDuration: (arg0: number) => void;
-  getTime: () => number;
-  setTime: (arg0: number) => void;
-  getInterpolation: () => SceneCurve | null;
-  setInterpolation: (arg0: SceneCurve | null) => void;
-  isReverse: () => boolean;
-  setReverse: (arg0: boolean) => void;
-  isComplete: () => boolean;
-  getAmount: () => number;
-  setAmount: (arg0: number) => void;
-}
-
-export interface SceneCurve {
-  apply: (arg0: number) => number;
-}
-
-export interface ScaleByAction {
-  act: (arg0: number) => boolean;
-  restart: () => void;
-  reset: () => void;
-  setActor: (arg0: Actor | null) => void;
-  getActor: () => Actor | null;
-  setTarget: (arg0: Actor | null) => void;
-  getTarget: () => Actor | null;
-  toString: () => string;
-  finish: () => void;
-  getDuration: () => number;
-  setDuration: (arg0: number) => void;
-  getTime: () => number;
-  setTime: (arg0: number) => void;
-  getInterpolation: () => SceneCurve | null;
-  setInterpolation: (arg0: SceneCurve | null) => void;
-  isReverse: () => boolean;
-  setReverse: (arg0: boolean) => void;
-  isComplete: () => boolean;
-  getAmountX: () => number;
-  setAmountX: (arg0: number) => void;
-  getAmountY: () => number;
-  setAmountY: (arg0: number) => void;
-  setAmount: (arg0: number, arg1?: number) => void;
-}
-
-export interface SizeByAction {
-  act: (arg0: number) => boolean;
-  restart: () => void;
-  reset: () => void;
-  setActor: (arg0: Actor | null) => void;
-  getActor: () => Actor | null;
-  setTarget: (arg0: Actor | null) => void;
-  getTarget: () => Actor | null;
-  toString: () => string;
-  finish: () => void;
-  getDuration: () => number;
-  setDuration: (arg0: number) => void;
-  getTime: () => number;
-  setTime: (arg0: number) => void;
-  getInterpolation: () => SceneCurve | null;
-  setInterpolation: (arg0: SceneCurve | null) => void;
-  isReverse: () => boolean;
-  setReverse: (arg0: boolean) => void;
-  isComplete: () => boolean;
-  getAmountWidth: () => number;
-  setAmountWidth: (arg0: number) => void;
-  getAmountHeight: () => number;
-  setAmountHeight: (arg0: number) => void;
-  setAmount: (arg0: number, arg1: number) => void;
-}
-
-export interface MoveByAction {
-  act: (arg0: number) => boolean;
-  restart: () => void;
-  reset: () => void;
-  setActor: (arg0: Actor | null) => void;
-  getActor: () => Actor | null;
-  setTarget: (arg0: Actor | null) => void;
-  getTarget: () => Actor | null;
-  toString: () => string;
-  finish: () => void;
-  getDuration: () => number;
-  setDuration: (arg0: number) => void;
-  getTime: () => number;
-  setTime: (arg0: number) => void;
-  getInterpolation: () => SceneCurve | null;
-  setInterpolation: (arg0: SceneCurve | null) => void;
-  isReverse: () => boolean;
-  setReverse: (arg0: boolean) => void;
-  isComplete: () => boolean;
-  getAmountX: () => number;
-  setAmountX: (arg0: number) => void;
-  getAmountY: () => number;
-  setAmountY: (arg0: number) => void;
-  setAmount: (arg0: number, arg1: number) => void;
-}
-
-export interface ColorAction {
-  act: (arg0: number) => boolean;
-  restart: () => void;
-  reset: () => void;
-  setActor: (arg0: Actor | null) => void;
-  getActor: () => Actor | null;
-  setTarget: (arg0: Actor | null) => void;
-  getTarget: () => Actor | null;
-  toString: () => string;
-  finish: () => void;
-  getDuration: () => number;
-  setDuration: (arg0: number) => void;
-  getTime: () => number;
-  setTime: (arg0: number) => void;
-  getInterpolation: () => SceneCurve | null;
-  setInterpolation: (arg0: SceneCurve | null) => void;
-  isReverse: () => boolean;
-  setReverse: (arg0: boolean) => void;
-  isComplete: () => boolean;
-  getEndColor: () => SceneColor;
-  setEndColor: (arg0: SceneColor) => void;
-  getColor: () => SceneColor | null;
-  setColor: (arg0: SceneColor | null) => void;
-}
-
-export interface AlphaAction {
-  act: (arg0: number) => boolean;
-  restart: () => void;
-  reset: () => void;
-  setActor: (arg0: Actor | null) => void;
-  getActor: () => Actor | null;
-  setTarget: (arg0: Actor | null) => void;
-  getTarget: () => Actor | null;
-  toString: () => string;
-  finish: () => void;
-  getDuration: () => number;
-  setDuration: (arg0: number) => void;
-  getTime: () => number;
-  setTime: (arg0: number) => void;
-  getInterpolation: () => SceneCurve | null;
-  setInterpolation: (arg0: SceneCurve | null) => void;
-  isReverse: () => boolean;
-  setReverse: (arg0: boolean) => void;
-  isComplete: () => boolean;
-  getAlpha: () => number;
-  setAlpha: (arg0: number) => void;
-  getColor: () => SceneColor | null;
-  setColor: (arg0: SceneColor | null) => void;
-}
-
-export interface RotateToAction {
-  act: (arg0: number) => boolean;
-  restart: () => void;
-  reset: () => void;
-  setActor: (arg0: Actor | null) => void;
-  getActor: () => Actor | null;
-  setTarget: (arg0: Actor | null) => void;
-  getTarget: () => Actor | null;
-  toString: () => string;
-  finish: () => void;
-  getDuration: () => number;
-  setDuration: (arg0: number) => void;
-  getTime: () => number;
-  setTime: (arg0: number) => void;
-  getInterpolation: () => SceneCurve | null;
-  setInterpolation: (arg0: SceneCurve | null) => void;
-  isReverse: () => boolean;
-  setReverse: (arg0: boolean) => void;
-  isComplete: () => boolean;
-  getRotation: () => number;
-  setRotation: (arg0: number) => void;
-  isUseShortestDirection: () => boolean;
-  setUseShortestDirection: (arg0: boolean) => void;
-}
-
-export interface ScaleToAction {
-  act: (arg0: number) => boolean;
-  restart: () => void;
-  reset: () => void;
-  setActor: (arg0: Actor | null) => void;
-  getActor: () => Actor | null;
-  setTarget: (arg0: Actor | null) => void;
-  getTarget: () => Actor | null;
-  toString: () => string;
-  finish: () => void;
-  getDuration: () => number;
-  setDuration: (arg0: number) => void;
-  getTime: () => number;
-  setTime: (arg0: number) => void;
-  getInterpolation: () => SceneCurve | null;
-  setInterpolation: (arg0: SceneCurve | null) => void;
-  isReverse: () => boolean;
-  setReverse: (arg0: boolean) => void;
-  isComplete: () => boolean;
-  getX: () => number;
-  setX: (arg0: number) => void;
-  getY: () => number;
-  setY: (arg0: number) => void;
-  setScale: (arg0: number, arg1?: number) => void;
-}
-
-export interface SizeToAction {
-  act: (arg0: number) => boolean;
-  restart: () => void;
-  reset: () => void;
-  setActor: (arg0: Actor | null) => void;
-  getActor: () => Actor | null;
-  setTarget: (arg0: Actor | null) => void;
-  getTarget: () => Actor | null;
-  toString: () => string;
-  finish: () => void;
-  getDuration: () => number;
-  setDuration: (arg0: number) => void;
-  getTime: () => number;
-  setTime: (arg0: number) => void;
-  getInterpolation: () => SceneCurve | null;
-  setInterpolation: (arg0: SceneCurve | null) => void;
-  isReverse: () => boolean;
-  setReverse: (arg0: boolean) => void;
-  isComplete: () => boolean;
-  getWidth: () => number;
-  setWidth: (arg0: number) => void;
-  getHeight: () => number;
-  setHeight: (arg0: number) => void;
-  setSize: (arg0: number, arg1: number) => void;
-}
-
-export interface MoveToAction {
-  act: (arg0: number) => boolean;
-  restart: () => void;
-  reset: () => void;
-  setActor: (arg0: Actor | null) => void;
-  getActor: () => Actor | null;
-  setTarget: (arg0: Actor | null) => void;
-  getTarget: () => Actor | null;
-  toString: () => string;
-  finish: () => void;
-  getDuration: () => number;
-  setDuration: (arg0: number) => void;
-  getTime: () => number;
-  setTime: (arg0: number) => void;
-  getInterpolation: () => SceneCurve | null;
-  setInterpolation: (arg0: SceneCurve | null) => void;
-  isReverse: () => boolean;
-  setReverse: (arg0: boolean) => void;
-  isComplete: () => boolean;
-  getX: () => number;
-  setX: (arg0: number) => void;
-  getY: () => number;
-  setY: (arg0: number) => void;
-  getAlignment: () => number;
-  setAlignment: (arg0: number) => void;
-  getStartX: () => number;
-  getStartY: () => number;
-  setStartPosition: (arg0: number, arg1: number) => void;
-  setPosition: (arg0: number, arg1: number, arg2?: number) => void;
 }
 
 export interface IntAction {
@@ -769,6 +895,7 @@ export interface SceneTemporal {
   isComplete: () => boolean;
 }
 
+export declare const Actions: Actions;
 export declare const AfterAction: { new (): AfterAction };
 export declare const TimeScaleAction: { new (): TimeScaleAction };
 export declare const DelayAction: { new (arg0?: number): DelayAction };
