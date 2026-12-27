@@ -56,6 +56,10 @@ range of triples in a flat array. The stride and offset count floats.
 current translation. `avg` blends translation, rotation and scale separately.
 For two matrices the weight applies to the receiver. For an array each weight
 applies to the corresponding element.
+`mul` and `mulLeft` compose on opposite sides and allow either input to alias
+the result. `inv()` throws on a singular matrix. `Matrix4.inv(values)` returns
+false and keeps the array intact. `toNormalMatrix()` clears the translation
+before computing the inverse transpose.
 
 `Quaternion` uses `(x, y, z, w)` order and angles in degrees unless the method
 ends in `Rad`. `mul` multiplies on the right and `mulLeft` on the left.

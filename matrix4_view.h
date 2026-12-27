@@ -114,15 +114,8 @@ static zx_value mat4_view_method(zx_value binding, zx_value args) {
     return mat4_average(self, args);
   }
   if (op == M4_TEXT) {
-    zx_value values = u_get(self, "val"), text = zxv_string("");
-    for (int row = 0; row < 4; ++row) {
-      for (int col = 0; col < 4; ++col) {
-        text = zxv_concat(text, zxv_string(col ? "|" : "["));
-        text = zxv_concat(text, gdx_float_text(u_at_number(values, row + col * 4)));
-      }
-      text = zxv_concat(text, zxv_string("]\n"));
-    }
-    return text;
+    ZxMat4f matrix = mat4_read(u_get(self, "val"));
+    return gdx_matrix_text(matrix.v, 4, 1);
   }
   return mat4_view(self, args, op);
 }

@@ -1,6 +1,7 @@
 #ifndef GDX_MATRIX3_H
 #define GDX_MATRIX3_H
 #include "matrix_values.h"
+#include "matrix_text.h"
 
 enum {
   M3_IDT,
@@ -24,7 +25,8 @@ enum {
   M3_SET_ROT,
   M3_SET_RAD,
   M3_ROT,
-  M3_RAD
+  M3_RAD,
+  M3_TEXT
 };
 
 static zx_value mat3_write(zx_value self, ZxMat3f m) {
@@ -75,6 +77,8 @@ static zx_value mat3_method(zx_value binding, zx_value args) {
   float x = vector ? u_num(first, "x") : u_at_number(args, 0);
   float y = vector ? u_num(first, "y") : u_at_number(args, 1);
   switch (op) {
+  case M3_TEXT:
+    return gdx_matrix_text(m.v, 3, 0);
   case M3_IDT:
     return mat3_write(self, t);
   case M3_MUL:
@@ -178,8 +182,9 @@ static zx_value mat3_new(zx_value context, zx_value args) {
                            "setToRotation",
                            "setToRotationRad",
                            "rotate",
-                           "rotateRad"};
-  for (int i = 0; i <= M3_RAD; ++i) {
+                           "rotateRad",
+                           "toString"};
+  for (int i = 0; i <= M3_TEXT; ++i) {
     u_set(self, methods[i], u_bind(mat3_method, self, i, 0));
   }
   zx_value source = u_at(args, 0);

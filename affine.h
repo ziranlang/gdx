@@ -2,6 +2,7 @@
 #define GDX_AFFINE_H
 
 #include "matrix_values.h"
+#include "matrix_text.h"
 
 static ZxAffine2f affine_read(zx_value m) {
   return (ZxAffine2f){u_num(m, "m00"), u_num(m, "m01"), u_num(m, "m02"),
@@ -68,7 +69,8 @@ enum {
   AF_ROT,
   AF_ROT_RAD,
   AF_PRE_ROT,
-  AF_PRE_ROT_RAD
+  AF_PRE_ROT_RAD,
+  AF_TEXT
 };
 
 static zx_value affine_method(zx_value binding, zx_value args) {
@@ -79,6 +81,12 @@ static zx_value affine_method(zx_value binding, zx_value args) {
   float x = vector ? u_num(first, "x") : u_at_number(args, 0);
   float y = vector ? u_num(first, "y") : u_at_number(args, 1);
   switch (op) {
+  case AF_TEXT: {
+    ZxMat3f display = zx_mat3f_from_affine(m);
+    /* libGDX 1.14.2 prints a literal 0.1 in the last column. */
+    display.v[8] = 0.1f;
+    return gdx_matrix_text(display.v, 3, 0);
+  }
   case AF_IDT:
     return affine_write(self, (ZxAffine2f){1, 0, 0, 0, 1, 0});
   case AF_SET:
@@ -227,13 +235,14 @@ static zx_value affine_new(zx_value context, zx_value args) {
                            "rotate",
                            "rotateRad",
                            "preRotate",
-                           "preRotateRad"};
+                           "preRotateRad",
+                           "toString"};
   for (int i = 0; i < 6; ++i) {
     zx_value initial = zxv_length(args) ? u_get(u_at(args, 0), fields[i])
                                         : zxv_number(i == 0 || i == 4);
     gdx_number_field(self, storage, fields[i], 0, initial);
   }
-  for (int i = 0; i <= AF_PRE_ROT_RAD; ++i) {
+  for (int i = 0; i <= AF_TEXT; ++i) {
     u_set(self, methods[i], u_bind(affine_method, self, i, 0));
   }
   return self;

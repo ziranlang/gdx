@@ -100,6 +100,11 @@ export interface Matrix4 {
   avg: ((arg0: Matrix4, arg1: number) => Matrix4) &
     ((arg0: Matrix4[], arg1?: number[]) => Matrix4);
   toString: () => string;
+  det: () => number;
+  inv: () => Matrix4;
+  mul: (arg0: Matrix4) => Matrix4;
+  mulLeft: (arg0: Matrix4) => Matrix4;
+  toNormalMatrix: () => Matrix4;
   det3x3: () => number;
   getScale: <T extends MatrixPoint3>(arg0: T) => T;
   getScaleX: () => number;
@@ -262,6 +267,7 @@ export interface MatrixPoint3 {
 }
 
 export interface Affine2 {
+  toString: () => string;
   m00: number;
   m01: number;
   m02: number;
@@ -311,6 +317,7 @@ export interface Affine2 {
 }
 
 export interface Matrix3 {
+  toString: () => string;
   val: number[];
   getValues: () => number[];
   set: (arg0: Matrix3 | Matrix4 | Affine2 | number[]) => Matrix3;
@@ -494,6 +501,9 @@ export declare const WindowedMean: { new (arg0: number): WindowedMean };
 export declare const Matrix4: {
   new (arg0?: Matrix4 | Quaternion | number[]): Matrix4;
   new (arg0: MatrixPoint3, arg1: Quaternion, arg2: MatrixPoint3): Matrix4;
+  det: (arg0: number[]) => number;
+  inv: (arg0: number[]) => boolean;
+  mul: (arg0: number[], arg1: number[]) => void;
   mulVec: ((arg0: number[], arg1: number[]) => void) &
     ((
       arg0: number[],

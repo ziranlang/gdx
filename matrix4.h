@@ -17,6 +17,7 @@ static zx_value mat4_identity(zx_value self) {
 }
 
 #include "matrix4_transform.h"
+#include "matrix4_algebra.h"
 #include "matrix4_view.h"
 
 static zx_value mat4_affine(zx_value self, ZxAffine2f m) {
@@ -222,6 +223,7 @@ static zx_value mat4_new(zx_value context, zx_value args) {
   }
   mat4_bind_transforms(self);
   mat4_bind_views(self);
+  mat4_bind_algebra(self, 0);
   zx_value source = u_at(args, 0);
   if (gdx_is_quaternion(source) || gdx_is_quaternion(u_at(args, 1))) {
     return mat4_pose(self, args);
@@ -261,6 +263,7 @@ static zx_value mat4_array_transform(zx_value binding, zx_value args) {
 
 static zx_value mat4_constructor(void) {
   zx_value ctor = zxv_bind(mat4_new, zxv_undefined());
+  mat4_bind_algebra(ctor, 1);
   u_set(ctor, "mulVec", zxv_bind(mat4_array_transform, zxv_number(GDX_MUL)));
   u_set(ctor, "prj", zxv_bind(mat4_array_transform, zxv_number(GDX_PRJ)));
   u_set(ctor, "rot", zxv_bind(mat4_array_transform, zxv_number(GDX_ROT)));
