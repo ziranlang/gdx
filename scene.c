@@ -55,6 +55,7 @@ static void scene_property(zx_value self, const char *key, const char *getter,
 #include "scene_values.h"
 #include "scene_cells.h"
 #include "scene_widgets.h"
+#include "scene_container.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
@@ -393,7 +394,48 @@ static void zx_module_init(void) {
       "pack(): void; needsLayout(): boolean; }\n"
       "export declare const Widget: { new(): Widget; };\n"
       "export declare const WidgetGroup: { new(): WidgetGroup; new(actors: "
-      "Actor[]): WidgetGroup; new(...actors: Actor[]): WidgetGroup; };\n");
+      "Actor[]): WidgetGroup; new(...actors: Actor[]): WidgetGroup; };\n"
+      "export interface SceneDrawable { getMinWidth(): number; getMinHeight(): "
+      "number; getTopHeight(): number; getBottomHeight(): number; getLeftWidth(): "
+      "number; getRightWidth(): number; }\n"
+      "export interface Container extends WidgetGroup { getActor(): Actor | null; "
+      "setActor(actor: Actor | null): void; getBackground(): SceneDrawable | "
+      "null; setBackground(background: SceneDrawable | null): void; "
+      "setBackground(background: SceneDrawable | null, adjustPadding: boolean): "
+      "void; background(background: SceneDrawable | null): Container; clip(): "
+      "Container; clip(enabled: boolean): Container; getClip(): boolean; "
+      "setClip(enabled: boolean): void; setRound(round: boolean): void; "
+      "minWidth(value: number | Value): Container; minHeight(value: number | "
+      "Value): Container; getMinHeightValue(): Value; prefWidth(value: number | "
+      "Value): Container; getPrefWidthValue(): Value; prefHeight(value: number | "
+      "Value): Container; getPrefHeightValue(): Value; maxWidth(value: number | "
+      "Value): Container; getMaxWidthValue(): Value; maxHeight(value: number | "
+      "Value): Container; getMaxHeightValue(): Value; padTop(value: number | "
+      "Value): Container; getPadTop(): number; getPadTopValue(): Value; "
+      "padLeft(value: number | Value): Container; getPadLeft(): number; "
+      "getPadLeftValue(): Value; padBottom(value: number | Value): Container; "
+      "getPadBottom(): number; getPadBottomValue(): Value; padRight(value: number "
+      "| Value): Container; getPadRight(): number; getPadRightValue(): Value; "
+      "width(value: number | Value): Container; height(value: number | Value): "
+      "Container; size(value: number | Value): Container; size(width: number, "
+      "height: number): Container; size(width: Value, height: Value): Container; "
+      "minSize(value: number | Value): Container; minSize(width: number, height: "
+      "number): Container; minSize(width: Value, height: Value): Container; "
+      "prefSize(value: number | Value): Container; prefSize(width: number, "
+      "height: number): Container; prefSize(width: Value, height: Value): "
+      "Container; maxSize(value: number | Value): Container; maxSize(width: "
+      "number, height: number): Container; maxSize(width: Value, height: Value): "
+      "Container; pad(value: number | Value): Container; pad(top: number, left: "
+      "number, bottom: number, right: number): Container; pad(top: Value, left: "
+      "Value, bottom: Value, right: Value): Container; fill(): Container; "
+      "fillX(): Container; fillY(): Container; fill(both: boolean): Container; "
+      "fill(x: number, y: number): Container; fill(x: boolean, y: boolean): "
+      "Container; getPadX(): number; getFillX(): number; getPadY(): number; "
+      "getFillY(): number; center(): Container; left(): Container; top(): "
+      "Container; right(): Container; bottom(): Container; align(align: number): "
+      "Container; getAlign(): number; }\n"
+      "export declare const Container: { new(): Container; new(actor: Actor | "
+      "null): Container; };\n");
   zxv_export("Event", zxv_bind(scene_event_new, zxv_boolean(0)));
   zxv_export("InputEvent", zxv_bind(scene_event_new, zxv_boolean(1)));
   zxv_export("Type", scene_input_types());
@@ -452,4 +494,5 @@ static void zx_module_init(void) {
   zxv_export("Cell", layout_cell_constructor(cache, values));
   zxv_export("Widget", u_bind(widget_new, modes, 0, 0));
   zxv_export("WidgetGroup", u_bind(widget_new, modes, 1, 0));
+  zxv_export("Container", zxv_bind(container_new, zxv_list(modes, values, cache)));
 }

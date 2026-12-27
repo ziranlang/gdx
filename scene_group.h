@@ -41,6 +41,11 @@ static zx_value scene_find(zx_value children, zx_value name) {
 }
 
 static zx_value scene_hit(zx_value self, float x, float y, int touch) {
+  if (zxv_truth(u_get(self, "_clip")) &&
+      ((touch && zxv_equal(u_get(self, "touchable"), u_get(self, "disabled"))) ||
+       x < 0 || x >= u_num(self, "_width") || y < 0 || y >= u_num(self, "_height"))) {
+    return zxv_null();
+  }
   if (!u_is_null(u_get(self, "children")) && u_is_function(u_get(self, "validate"))) {
     zxv_method0(self, "validate");
   }
@@ -65,7 +70,7 @@ static zx_value scene_hit(zx_value self, float x, float y, int touch) {
   if (touch && !zxv_equal(mode, u_get(self, "enabled"))) {
     return zxv_null();
   }
-  return x >= 0 && x < u_num(self, "width") && y >= 0 && y < u_num(self, "height")
+  return x >= 0 && x < u_num(self, "_width") && y >= 0 && y < u_num(self, "_height")
              ? self
              : zxv_null();
 }

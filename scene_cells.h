@@ -139,12 +139,9 @@ static zx_value layout_reset(zx_value self, zx_value args) {
   return zxv_undefined();
 }
 
-static zx_value layout_cell_new(zx_value state, zx_value args) {
-  zx_value defaults = u_get(state, "defaults"), self = zxv_object();
-  u_set(self, "cache", u_get(state, "cache"));
-  u_set(self, "defaults", defaults);
-  layout_reset(self, args);
-  u_set(self, "reset", zxv_bind(layout_reset, self));
+static zx_value container_measure(zx_value binding, zx_value args);
+
+static void layout_methods(zx_value self, int container) {
   const char *names[] = {"minWidth",    "minHeight",  "prefWidth", "prefHeight",
                          "maxWidth",    "maxHeight",  "spaceTop",  "spaceLeft",
                          "spaceBottom", "spaceRight", "padTop",    "padLeft",
@@ -155,10 +152,19 @@ static zx_value layout_cell_new(zx_value state, zx_value args) {
       "getSpaceBottom", "getSpaceRight", "getPadTop",    "getPadLeft",
       "getPadBottom",   "getPadRight",   "getPadX",      "getPadY"};
   for (int i = 0; i < 16; i++) {
-    u_set(self, getters[i], u_bind(layout_read, self, i, 0));
+    if (container && i >= 6 && i < 10) {
+      continue;
+    }
+    if (container) {
+      u_set(self, getters[i], u_bind(container_measure, self, i, 0));
+    } else {
+      u_set(self, getters[i], u_bind(layout_read, self, i, 0));
+    }
     if (i < 14) {
-      zxv_set(self, zxv_concat(zxv_string(getters[i]), zxv_string("Value")),
-              u_bind(layout_read, self, i, 1));
+      if (!container || i != 0) {
+        zxv_set(self, zxv_concat(zxv_string(getters[i]), zxv_string("Value")),
+                u_bind(layout_read, self, i, 1));
+      }
       u_set(self, names[i], u_bind(layout_constrain, self, i, 1));
     }
   }
@@ -167,12 +173,18 @@ static zx_value layout_cell_new(zx_value state, zx_value args) {
   int offsets[] = {0, 0, 1, 0, 2, 4, 6, 10};
   int spans[] = {6, 3, 3, 2, 2, 2, 4, 4};
   for (int i = 0; i < 8; i++) {
+    if (container && i == 6) {
+      continue;
+    }
     u_set(self, groups[i], u_bind(layout_constrain, self, offsets[i], spans[i]));
   }
   const char *flags[] = {"fill",  "grow",   "expand",  "uniform",
                          "align", "center", "top",     "bottom",
                          "left",  "right",  "colspan", "setActorBounds"};
   for (int i = 0; i < 12; i++) {
+    if (container && i != LC_FILL && (i < LC_ALIGN || i > LC_RIGHT)) {
+      continue;
+    }
     u_set(self, flags[i], u_bind(layout_flags, self, i, 0));
     if (i < 4) {
       zxv_set(self, zxv_concat(zxv_string(flags[i]), zxv_string("X")),
@@ -186,8 +198,20 @@ static zx_value layout_cell_new(zx_value state, zx_value args) {
   const char *reads[] = {"getFillX",    "getFillY",    "getExpandX", "getExpandY",
                          "getUniformX", "getUniformY", "getColspan", "getAlign"};
   for (int i = 0; i < 8; i++) {
+    if (container && i > 1 && i != 7) {
+      continue;
+    }
     scene_read(self, keys[i], reads[i]);
   }
+}
+
+static zx_value layout_cell_new(zx_value state, zx_value args) {
+  zx_value defaults = u_get(state, "defaults"), self = zxv_object();
+  u_set(self, "cache", u_get(state, "cache"));
+  u_set(self, "defaults", defaults);
+  layout_reset(self, args);
+  u_set(self, "reset", zxv_bind(layout_reset, self));
+  layout_methods(self, 0);
   const char *bounds[] = {"actorX", "actorY", "actorWidth", "actorHeight"};
   const char *setters[] = {"setActorX", "setActorY", "setActorWidth", "setActorHeight"};
   const char *measure[] = {"getActorX", "getActorY", "getActorWidth", "getActorHeight"};

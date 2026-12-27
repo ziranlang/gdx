@@ -4,7 +4,7 @@
 /* Positions favor top/right on contradictory flags. Origins favor bottom/left. */
 static float scene_offset(zx_value self, int align, int vertical, int origin) {
   int near = align & (vertical ? 4 : 8), far = align & (vertical ? 2 : 16);
-  float size = vertical ? u_num(self, "height") : u_num(self, "width");
+  float size = vertical ? u_num(self, "_height") : u_num(self, "_width");
   if (near && (origin || !far)) {
     return 0;
   }
@@ -61,18 +61,18 @@ static zx_value scene_geometry(zx_value binding, zx_value args) {
       a += (float)u_num(self, "x");
       b += (float)u_num(self, "y");
     } else if (op == SC_BOUNDS) {
-      u_number(self, "width", (float)u_at_number(args, 2));
-      u_number(self, "height", (float)u_at_number(args, 3));
+      u_number(self, "_width", (float)u_at_number(args, 2));
+      u_number(self, "_height", (float)u_at_number(args, 3));
     }
     u_number(self, "x", a);
     u_number(self, "y", b);
   } else if (op == SC_SIZE || op == SC_GROW) {
     if (op == SC_GROW) {
-      a += (float)u_num(self, "width");
-      b += (float)u_num(self, "height");
+      a += (float)u_num(self, "_width");
+      b += (float)u_num(self, "_height");
     }
-    u_number(self, "width", a);
-    u_number(self, "height", b);
+    u_number(self, "_width", a);
+    u_number(self, "_height", b);
   } else if (op == SC_ORIGIN) {
     if (n == 1) {
       a = scene_offset(self, u_int(args, 0), 0, 1);
@@ -183,8 +183,8 @@ static zx_value scene_coordinates(zx_value binding, zx_value args) {
 }
 
 static void scene_geometry_init(zx_value self) {
-  const char *keys[] = {"width",    "height", "originX", "originY",
-                        "rotation", "scaleX", "scaleY"};
+  const char *keys[] = {"_width",   "_height", "originX", "originY",
+                        "rotation", "scaleX",  "scaleY"};
   const char *getters[] = {"getWidth",    "getHeight", "getOriginX", "getOriginY",
                            "getRotation", "getScaleX", "getScaleY"};
   const char *setters[] = {"setWidth",    "setHeight", "setOriginX", "setOriginY",

@@ -105,9 +105,9 @@ static zx_value widget_method(zx_value binding, zx_value args) {
 
 static zx_value widget_dimension(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0);
-  float width = u_num(self, "width"), height = u_num(self, "height");
+  float width = u_num(self, "_width"), height = u_num(self, "_height");
   zxv_call(u_at(binding, 1), args);
-  if (width != u_num(self, "width") || height != u_num(self, "height")) {
+  if (width != u_num(self, "_width") || height != u_num(self, "_height")) {
     zxv_method0(self, "invalidate");
   }
   return zxv_undefined();

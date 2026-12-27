@@ -329,3 +329,9 @@ constraints for new and reset cells. The entry does not lay out a `Table`.
 Resizing a widget invalidates it. Changing a group's children invalidates its
 layout and its layout-aware parents. `setFillParent(true)` adopts the parent's
 size during validation. `pack()` uses the preferred dimensions.
+
+`Container` owns one child. Replace or detach it with `setActor`. Padding,
+size constraints, fill and alignment determine its bounds. Rounding floors
+the position and rounds the dimensions up. A background can supply padding
+and minimum preferred dimensions. Clipping limits hit tests to the container,
+and a child group receives its culling rectangle in local coordinates.
