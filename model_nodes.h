@@ -350,7 +350,8 @@ static zx_value model_method(zx_value binding, zx_value args) {
     return first;
   } else if (op == 6 || op == 7) {
     return model_find(u_get(self, op == 6 ? "animations" : "materials"), first, 0,
-                      n == 1 || zxv_truth(u_at(args, 1)));
+                      n == 1 ? op == 7 || u_is_undefined(u_get(self, "__instance"))
+                             : zxv_truth(u_at(args, 1)));
   } else {
     return model_find(nodes, first, n == 1 || zxv_truth(u_at(args, 1)),
                       zxv_truth(u_at(args, 2)));

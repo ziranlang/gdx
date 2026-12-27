@@ -1056,15 +1056,18 @@ export interface JsonIterator {
   iterator: () => JsonIterator;
 }
 
-export interface Model {
-  readonly materials: GdxArray<Material>;
+export interface ModelInstance {
+  readonly model: Model;
+  transform: WorldMatrix | null;
+  userData: unknown;
   readonly nodes: GdxArray<Node>;
+  readonly materials: GdxArray<Material>;
   readonly animations: GdxArray<Animation>;
-  readonly meshes: GdxArray<unknown>;
-  readonly meshParts: GdxArray<MeshPart>;
-  manageDisposable: (arg0: Disposable) => void;
-  getManagedDisposables: () => ManagedObjects;
-  dispose: () => void;
+  copy: () => ModelInstance;
+  copyAnimation: (arg0: Animation, arg1?: boolean) => void;
+  copyAnimations: (arg0: GdxArray<Animation>, arg1?: boolean) => void;
+  getRenderable: (arg0: Renderable, arg1?: Node, arg2?: NodePart) => Renderable;
+  getRenderables: (arg0: GdxArray<Renderable>, arg1: RenderablePool) => void;
   calculateTransforms: () => void;
   calculateBoundingBox: (arg0: ModelBounds) => ModelBounds;
   extendBoundingBox: (arg0: ModelBounds) => ModelBounds;
@@ -1073,45 +1076,14 @@ export interface Model {
   getNode: (arg0: string, arg1?: boolean, arg2?: boolean) => Node | null;
 }
 
-export interface Node {
-  id: string | null;
-  inheritTransform: boolean;
-  isAnimated: boolean;
-  readonly translation: VertexPoint;
-  readonly scale: VertexPoint;
-  readonly rotation: NodeRotation;
-  readonly localTransform: WorldMatrix;
-  readonly globalTransform: WorldMatrix;
-  parts: GdxArray<NodePart>;
-  calculateLocalTransform: () => WorldMatrix;
-  calculateWorldTransform: () => WorldMatrix;
-  calculateTransforms: (arg0: boolean) => void;
-  calculateBoneTransforms: (arg0: boolean) => void;
-  calculateBoundingBox: (arg0: ModelBounds, arg1?: boolean) => ModelBounds;
-  extendBoundingBox: (arg0: ModelBounds, arg1?: boolean) => ModelBounds;
-  attachTo: (arg0: Node) => void;
-  detach: () => void;
-  hasChildren: () => boolean;
-  getChildCount: () => number;
-  getChild: ((arg0: number) => Node) &
-    ((arg0: string, arg1: boolean, arg2: boolean) => Node | null);
-  addChild: (arg0: Node) => number;
-  insertChild: (arg0: number, arg1: Node) => number;
-  addChildren: (arg0: GdxArray<Node> | NodeChildren) => number;
-  insertChildren: (arg0: number, arg1: GdxArray<Node> | NodeChildren) => number;
-  removeChild: (arg0: Node) => boolean;
-  getChildren: () => NodeChildren;
-  getParent: () => Node | null;
-  hasParent: () => boolean;
-  copy: () => Node;
+export interface RenderablePool {
+  obtain: () => Renderable;
 }
 
-export interface NodeRotation {
+export interface LightVector {
   x: number;
   y: number;
   z: number;
-  w: number;
-  set: (arg0: number, arg1: number, arg2: number, arg3: number) => NodeRotation;
 }
 
 export interface ModelBounds {
@@ -1119,21 +1091,14 @@ export interface ModelBounds {
   isValid: () => boolean;
 }
 
-export interface NodeChildren {
-  iterator: () => NodeCursor;
-}
-
-export interface Disposable {
-  dispose: () => void;
-}
-
-export interface ManagedObjects {
-  iterator: () => ManagedCursor;
-}
-
-export interface ManagedCursor {
-  hasNext: () => boolean;
-  next: () => Disposable;
+export interface NodePart {
+  meshPart: MeshPart | null;
+  material: Material | null;
+  enabled: boolean;
+  bones: WorldMatrix[] | null;
+  invBoneBindTransforms: any;
+  copy: () => NodePart;
+  setRenderable: (arg0: Renderable) => Renderable;
 }
 
 export interface MeshPart {
@@ -1162,42 +1127,6 @@ export interface VertexPoint {
   z: number;
   set: ((arg0: number, arg1: number, arg2: number) => VertexPoint) &
     ((arg0: LightVector) => VertexPoint);
-}
-
-export interface LightVector {
-  x: number;
-  y: number;
-  z: number;
-}
-
-export interface Animation {
-  id: string | null;
-  duration: number;
-  nodeAnimations: GdxArray<NodeAnimation>;
-}
-
-export interface NodeAnimation {
-  node: Node | null;
-  translation: GdxArray<NodeKeyframe<any>> | null;
-  scaling: GdxArray<NodeKeyframe<any>> | null;
-  rotation: GdxArray<NodeKeyframe<any>> | null;
-}
-
-export type NodeKeyframe<T> = { keytime: number; readonly value: T };
-
-export interface NodeCursor {
-  hasNext: () => boolean;
-  next: () => Node;
-}
-
-export interface NodePart {
-  meshPart: MeshPart | null;
-  material: Material | null;
-  enabled: boolean;
-  bones: WorldMatrix[] | null;
-  invBoneBindTransforms: any;
-  copy: () => NodePart;
-  setRenderable: (arg0: Renderable) => Renderable;
 }
 
 export interface WorldMatrix {
@@ -1290,6 +1219,71 @@ export interface Attribute {
   equals: (arg0: unknown) => boolean;
 }
 
+export interface Animation {
+  id: string | null;
+  duration: number;
+  nodeAnimations: GdxArray<NodeAnimation>;
+}
+
+export interface NodeAnimation {
+  node: Node | null;
+  translation: GdxArray<NodeKeyframe<any>> | null;
+  scaling: GdxArray<NodeKeyframe<any>> | null;
+  rotation: GdxArray<NodeKeyframe<any>> | null;
+}
+
+export interface Node {
+  id: string | null;
+  inheritTransform: boolean;
+  isAnimated: boolean;
+  readonly translation: VertexPoint;
+  readonly scale: VertexPoint;
+  readonly rotation: NodeRotation;
+  readonly localTransform: WorldMatrix;
+  readonly globalTransform: WorldMatrix;
+  parts: GdxArray<NodePart>;
+  calculateLocalTransform: () => WorldMatrix;
+  calculateWorldTransform: () => WorldMatrix;
+  calculateTransforms: (arg0: boolean) => void;
+  calculateBoneTransforms: (arg0: boolean) => void;
+  calculateBoundingBox: (arg0: ModelBounds, arg1?: boolean) => ModelBounds;
+  extendBoundingBox: (arg0: ModelBounds, arg1?: boolean) => ModelBounds;
+  attachTo: (arg0: Node) => void;
+  detach: () => void;
+  hasChildren: () => boolean;
+  getChildCount: () => number;
+  getChild: ((arg0: number) => Node) &
+    ((arg0: string, arg1: boolean, arg2: boolean) => Node | null);
+  addChild: (arg0: Node) => number;
+  insertChild: (arg0: number, arg1: Node) => number;
+  addChildren: (arg0: GdxArray<Node> | NodeChildren) => number;
+  insertChildren: (arg0: number, arg1: GdxArray<Node> | NodeChildren) => number;
+  removeChild: (arg0: Node) => boolean;
+  getChildren: () => NodeChildren;
+  getParent: () => Node | null;
+  hasParent: () => boolean;
+  copy: () => Node;
+}
+
+export interface NodeRotation {
+  x: number;
+  y: number;
+  z: number;
+  w: number;
+  set: (arg0: number, arg1: number, arg2: number, arg3: number) => NodeRotation;
+}
+
+export interface NodeChildren {
+  iterator: () => NodeCursor;
+}
+
+export type NodeKeyframe<T> = { keytime: number; readonly value: T };
+
+export interface NodeCursor {
+  hasNext: () => boolean;
+  next: () => Node;
+}
+
 export interface Material {
   getMask: () => number;
   get: ((arg0: number) => Attribute | null) &
@@ -1316,6 +1310,36 @@ export interface Material {
   compareTo: (arg0: Attributes) => number;
   id: string;
   copy: () => Material;
+}
+
+export interface Model {
+  readonly materials: GdxArray<Material>;
+  readonly nodes: GdxArray<Node>;
+  readonly animations: GdxArray<Animation>;
+  readonly meshes: GdxArray<unknown>;
+  readonly meshParts: GdxArray<MeshPart>;
+  manageDisposable: (arg0: Disposable) => void;
+  getManagedDisposables: () => ManagedObjects;
+  dispose: () => void;
+  calculateTransforms: () => void;
+  calculateBoundingBox: (arg0: ModelBounds) => ModelBounds;
+  extendBoundingBox: (arg0: ModelBounds) => ModelBounds;
+  getAnimation: (arg0: string, arg1?: boolean) => Animation | null;
+  getMaterial: (arg0: string, arg1?: boolean) => Material | null;
+  getNode: (arg0: string, arg1?: boolean, arg2?: boolean) => Node | null;
+}
+
+export interface Disposable {
+  dispose: () => void;
+}
+
+export interface ManagedObjects {
+  iterator: () => ManagedCursor;
+}
+
+export interface ManagedCursor {
+  hasNext: () => boolean;
+  next: () => Disposable;
 }
 
 export interface VertexInfo {
@@ -1783,6 +1807,54 @@ export declare const Element: { new (arg0: string, arg1: Element | null): Elemen
 export declare const JsonValue: {
   new (arg0: JsonValue | AssetEnum | string | null | boolean | number): JsonValue;
   new (arg0: number, arg1: string | null): JsonValue;
+};
+export declare const ModelInstance: {
+  new (arg0: Model): ModelInstance;
+  new (arg0: Model, arg1: WorldMatrix | null): ModelInstance;
+  new (arg0: Model, arg1: LightVector): ModelInstance;
+  new (arg0: Model, arg1: number, arg2: number, arg3: number): ModelInstance;
+  new (arg0: Model, arg1: string[]): ModelInstance;
+  new (arg0: Model, arg1: GdxArray<string>): ModelInstance;
+  new (arg0: Model, arg1: WorldMatrix | null, arg2: string[]): ModelInstance;
+  new (
+    arg0: Model,
+    arg1: WorldMatrix | null,
+    arg2: GdxArray<string>,
+    arg3?: boolean
+  ): ModelInstance;
+  new (arg0: ModelInstance, arg1?: WorldMatrix | null, arg2?: boolean): ModelInstance;
+  new (arg0: Model, arg1: string, arg2: boolean): ModelInstance;
+  new (arg0: Model, arg1: string, arg2: boolean, arg3: boolean): ModelInstance;
+  new (
+    arg0: Model,
+    arg1: string,
+    arg2: boolean,
+    arg3: boolean,
+    arg4: boolean
+  ): ModelInstance;
+  new (
+    arg0: Model,
+    arg1: WorldMatrix | null,
+    arg2: string,
+    arg3: boolean
+  ): ModelInstance;
+  new (
+    arg0: Model,
+    arg1: WorldMatrix | null,
+    arg2: string,
+    arg3: boolean,
+    arg4: boolean
+  ): ModelInstance;
+  new (
+    arg0: Model,
+    arg1: WorldMatrix | null,
+    arg2: string,
+    arg3: boolean,
+    arg4: boolean,
+    arg5: boolean,
+    arg6?: boolean
+  ): ModelInstance;
+  defaultShareKeyframes: boolean;
 };
 export declare const Model: { new (): Model };
 export declare const Node: {

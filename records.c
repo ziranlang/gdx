@@ -33,6 +33,7 @@ static void record_null(void) {
 #include "attribute_set.h"
 #include "model_parts.h"
 #include "model_nodes.h"
+#include "model_instance.h"
 #include "xml_element.h"
 
 static zx_value constants_ModelTexture(void) {
@@ -651,6 +652,43 @@ static zx_value drawable_constructor(zx_value binding, zx_value args) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "interface RenderablePool { obtain():Renderable; } export interface "
+      "ModelInstance { readonly model:Model; transform:WorldMatrix|null; "
+      "userData:unknown; readonly nodes:GdxArray<Node>; readonly "
+      "materials:GdxArray<Material>; readonly animations:GdxArray<Animation>; "
+      "copy():ModelInstance; "
+      "copyAnimation(source:Animation,shareKeyframes?:boolean):void; "
+      "copyAnimations(source:GdxArray<Animation>,shareKeyframes?:boolean):void; "
+      "getRenderable(out:Renderable,node?:Node,part?:NodePart):Renderable; "
+      "getRenderables(out:GdxArray<Renderable>,pool:RenderablePool):void; "
+      "calculateTransforms():void; "
+      "calculateBoundingBox(out:ModelBounds):ModelBounds; "
+      "extendBoundingBox(out:ModelBounds):ModelBounds; "
+      "getAnimation(id:string,ignoreCase?:boolean):Animation|null; "
+      "getMaterial(id:string,ignoreCase?:boolean):Material|null; "
+      "getNode(id:string,recursive?:boolean,ignoreCase?:boolean):Node|null; } "
+      "export declare const ModelInstance:{ defaultShareKeyframes:boolean; "
+      "new(model:Model):ModelInstance; new(model:Model, "
+      "transform:WorldMatrix|null):ModelInstance; "
+      "new(model:Model,position:LightVector):ModelInstance; "
+      "new(model:Model,x:number,y:number,z:number):ModelInstance; "
+      "new(model:Model,ids:string[]):ModelInstance; "
+      "new(model:Model,ids:GdxArray<string>):ModelInstance; "
+      "new(model:Model,transform:WorldMatrix|null,ids:string[]):ModelInstance; "
+      "new(model:Model,transform:WorldMatrix|null,ids:GdxArray<string>,"
+      "shareKeyframes?:boolean):ModelInstance; "
+      "new(source:ModelInstance,transform?:WorldMatrix|null,shareKeyframes?:boolean):"
+      "ModelInstance;new(model:Model,id:string,merge:boolean):ModelInstance; "
+      "new(model:Model,id:string,parent:boolean,merge:boolean):ModelInstance; "
+      "new(model:Model,id:string,recursive:boolean,parent:boolean,merge:boolean):"
+      "ModelInstance; "
+      "new(model:Model,transform:WorldMatrix|null,id:string,merge:boolean):"
+      "ModelInstance; "
+      "new(model:Model,transform:WorldMatrix|null,id:string,parent:boolean,merge:"
+      "boolean):ModelInstance; "
+      "new(model:Model,transform:WorldMatrix|null,id:string,recursive:boolean,parent:"
+      "boolean,merge:boolean,share?:boolean):ModelInstance; "
+      "}; "
       "interface NodeRotation { x:number; y:number; z:number; w:number; "
       "set(x:number,y:number,z:number,w:number):NodeRotation; } interface "
       "ModelBounds { inf():ModelBounds; isValid():boolean; } interface "
@@ -1466,6 +1504,7 @@ static void zx_module_init(void) {
   zxv_export("VertexInfo", zxv_bind(vertex_info_new, zxv_null()));
   zxv_export("Node", model_node_class());
   zxv_export("Model", zxv_bind(model_new, zxv_null()));
+  zxv_export("ModelInstance", instance_class());
   zxv_export("JsonValue", zxv_bind(json_new, zxv_null()));
   zxv_export("Element", zxv_bind(xml_new, zxv_null()));
   zxv_export("NativeInputConfiguration", zxv_bind(input_config_new, zxv_null()));

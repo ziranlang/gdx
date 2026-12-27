@@ -329,3 +329,4 @@ com.badlogic.gdx.graphics.g3d.utils.MeshPartBuilder.VertexInfo records.c
 com.badlogic.gdx.graphics.g3d.model.Node records.c
 com.badlogic.gdx.graphics.g3d.Model records.c
 com.badlogic.gdx.utils.Disposable records.c
+com.badlogic.gdx.graphics.g3d.ModelInstance records.c

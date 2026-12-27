@@ -322,6 +322,10 @@ material and environment references and copy transform and mesh metadata.
 `Model` owns root nodes, animations, materials and managed disposables. Model
 lookups search nodes recursively by default and ignore case by default for
 materials and animations.
+`ModelInstance` copies selected roots and their materials, redirects animation
+tracks to the copied nodes and shares keyframes by default. Instance animation
+lookups are case sensitive by default. `getRenderable` combines instance and
+node transforms for unskinned parts.
 
 `NativeInputConfiguration` stores the keyboard type, text wrapper, input
 validator, completion options and close callback. Its fluent setters retain
