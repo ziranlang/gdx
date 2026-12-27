@@ -17,6 +17,7 @@ static zx_value mat4_identity(zx_value self) {
 }
 
 #include "matrix4_transform.h"
+#include "matrix4_view.h"
 
 static zx_value mat4_affine(zx_value self, ZxAffine2f m) {
   mat4_store(self, 0, m.a);
@@ -220,6 +221,7 @@ static zx_value mat4_new(zx_value context, zx_value args) {
     u_set(self, methods[i], u_bind(mat4_method, self, i, 0));
   }
   mat4_bind_transforms(self);
+  mat4_bind_views(self);
   zx_value source = u_at(args, 0);
   if (gdx_is_quaternion(source) || gdx_is_quaternion(u_at(args, 1))) {
     return mat4_pose(self, args);

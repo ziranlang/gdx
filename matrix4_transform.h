@@ -74,6 +74,22 @@ static zx_value mat4_projection(zx_value self, zx_value args, int op) {
   return mat4_store(self, 14, -(far + near) / (far - near));
 }
 
+static zx_value mat4_post_basis(zx_value self, ZxMat3f r) {
+  zx_value values = u_get(self, "val");
+  /* Postmultiply the basis and projective row. Translation stays untouched. */
+  ZxMat3f basis = zx_mat3f_product(gdx_mat4_basis(values), r);
+  float x = u_at_number(values, 3), y = u_at_number(values, 7),
+        z = u_at_number(values, 11);
+  ZxMat3f transposed = zx_mat3f_transpose(r);
+  for (int i = 0; i < 9; ++i) {
+    mat4_store(self, i + i / 3, basis.v[i]);
+  }
+  for (int i = 0; i < 3; ++i) {
+    mat4_store(self, 3 + 4 * i, zx_mat3f_component(transposed, i, x, y, z));
+  }
+  return self;
+}
+
 static zx_value mat4_rotate(zx_value self, zx_value args, int op) {
   zx_value first = u_at(args, 0), values = u_get(self, "val");
   int replace = op == M4_TO_ROTATION || op == M4_TO_ROTATION_RAD;
@@ -93,19 +109,7 @@ static zx_value mat4_rotate(zx_value self, zx_value args, int op) {
     quat_matrix(values, q);
     return self;
   }
-  /* Postmultiply the basis and projective row. Translation stays untouched. */
-  ZxMat3f r = zx_quatf_matrix(q);
-  ZxMat3f basis = zx_mat3f_product(gdx_mat4_basis(values), r);
-  float x = u_at_number(values, 3), y = u_at_number(values, 7),
-        z = u_at_number(values, 11);
-  ZxMat3f transposed = zx_mat3f_transpose(r);
-  for (int i = 0; i < 9; ++i) {
-    mat4_store(self, i + i / 3, basis.v[i]);
-  }
-  for (int i = 0; i < 3; ++i) {
-    mat4_store(self, 3 + 4 * i, zx_mat3f_component(transposed, i, x, y, z));
-  }
-  return self;
+  return mat4_post_basis(self, zx_quatf_matrix(q));
 }
 
 static zx_value mat4_transform_method(zx_value binding, zx_value args) {

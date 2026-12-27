@@ -92,6 +92,14 @@ export interface Matrix4 {
     ((arg0: number, arg1: number, arg2: number) => Matrix4);
   scale: (arg0: number, arg1: number, arg2: number) => Matrix4;
   lerp: (arg0: Matrix4, arg1: number) => Matrix4;
+  setToLookAt: ((arg0: MatrixPoint3, arg1: MatrixPoint3) => Matrix4) &
+    ((arg0: MatrixPoint3, arg1: MatrixPoint3, arg2: MatrixPoint3) => Matrix4);
+  setToWorld: (arg0: MatrixPoint3, arg1: MatrixPoint3, arg2: MatrixPoint3) => Matrix4;
+  rotateTowardDirection: (arg0: MatrixPoint3, arg1: MatrixPoint3) => Matrix4;
+  rotateTowardTarget: (arg0: MatrixPoint3, arg1: MatrixPoint3) => Matrix4;
+  avg: ((arg0: Matrix4, arg1: number) => Matrix4) &
+    ((arg0: Matrix4[], arg1?: number[]) => Matrix4);
+  toString: () => string;
   det3x3: () => number;
   getScale: <T extends MatrixPoint3>(arg0: T) => T;
   getScaleX: () => number;

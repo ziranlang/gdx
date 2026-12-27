@@ -51,6 +51,11 @@ entries. `translate` uses the current basis. Orthographic and perspective
 projections overwrite the matrix, including its fourth row. The static
 `mulVec`, `prj` and `rot` methods transform a single triple or a strided
 range of triples in a flat array. The stride and offset count floats.
+`setToLookAt` builds a view from a direction or from an eye and a target.
+`setToWorld` stores the supplied position. `rotateTowardTarget` keeps the
+current translation. `avg` blends translation, rotation and scale separately.
+For two matrices the weight applies to the receiver. For an array each weight
+applies to the corresponding element.
 
 `Quaternion` uses `(x, y, z, w)` order and angles in degrees unless the method
 ends in `Rad`. `mul` multiplies on the right and `mulLeft` on the left.

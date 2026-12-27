@@ -184,6 +184,21 @@ static ZxQuatf quat_power(ZxQuatf q, float alpha) {
                              magnitude * cos(alpha * theta)});
 }
 
+static ZxQuatf quat_slerp(ZxQuatf q, ZxQuatf end, float b) {
+  float dot = zx_quatf_dot(q, end), magnitude = fabs(dot);
+  float a = 1 - b;
+  if (1 - magnitude > 0.1) {
+    float angle = acos(magnitude), inv = 1.0f / (float)sin(angle);
+    a = (float)sin(a * angle) * inv;
+    b = (float)sin(b * angle) * inv;
+  }
+  if (dot < 0) {
+    b = -b;
+  }
+  return (ZxQuatf){a * q.x + b * end.x, a * q.y + b * end.y, a * q.z + b * end.z,
+                   a * q.w + b * end.w};
+}
+
 static zx_value quat_blend(zx_value self, ZxQuatf q, zx_value other, zx_value weight) {
   if (zxv_is_array(other)) {
     int size = zxv_length(other), weighted = !u_is_undefined(weight);
@@ -209,19 +224,7 @@ static zx_value quat_blend(zx_value self, ZxQuatf q, zx_value other, zx_value we
     }
     return quat_store(self, quat_unit(q));
   }
-  ZxQuatf end = quat_read(other);
-  float dot = zx_quatf_dot(q, end), magnitude = fabs(dot);
-  float b = u_value_number(weight), a = 1 - b;
-  if (1 - magnitude > 0.1) {
-    float angle = acos(magnitude), inv = 1.0f / (float)sin(angle);
-    a = (float)sin(a * angle) * inv;
-    b = (float)sin(b * angle) * inv;
-  }
-  if (dot < 0) {
-    b = -b;
-  }
-  return quat_store(self, (ZxQuatf){a * q.x + b * end.x, a * q.y + b * end.y,
-                                    a * q.z + b * end.z, a * q.w + b * end.w});
+  return quat_store(self, quat_slerp(q, quat_read(other), u_value_number(weight)));
 }
 
 static zx_value quat_project(zx_value self, ZxQuatf q, zx_value args, int op) {
