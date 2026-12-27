@@ -38,6 +38,12 @@ Rectangle merging and fitting mutate the receiver; `getPosition`, `getSize`
 and `getCenter` write into the supplied vector. The adapter preserves libGDX's
 float boundary and defaults while calling the shared vector core for arithmetic.
 
+`Vector2` and `Vector3` parse parenthesized, comma-separated coordinates with
+`fromString`. Parsing validates every coordinate before changing the receiver.
+`Vector3.rotate` accepts an axis and an angle in degrees or an angle followed
+by the three axis components. `rotateRad` and `setFromSpherical` take radians.
+`Vector3.slerp` uses linear interpolation for nearly parallel or opposite inputs.
+
 `Matrix3` in `math.c` stores its nine values in column-major order. `getValues()`
 returns the live `val` array. `trn` adds a translation directly and `translate`
 postmultiplies the matrix. Both vector classes accept `mul(matrix)`.

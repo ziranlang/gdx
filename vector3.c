@@ -1,5 +1,6 @@
 #include "vector_values.h"
 #include "matrix_values.h"
+#include "axis_rotation.h"
 
 static ZxMathVec3 v3_coords(zx_value value) {
   return zx_vec3((float)u_num(value, "x"), (float)u_num(value, "y"),
@@ -33,6 +34,29 @@ static zx_value v3_store(zx_value self, ZxMathVec3 value) {
   return self;
 }
 
+static zx_value v3_text(zx_value v) {
+  return vector_text(v, 3);
+}
+
+static zx_value v3_slerp(zx_value self, ZxMathVec3 a, ZxMathVec3 b, float alpha) {
+  float dot = vector_float_dot(a, b);
+  if (fabs(dot) > 0.9995) {
+    return v3_store(self, zx_vec3((float)a.x + ((float)b.x - (float)a.x) * alpha,
+                                  (float)a.y + ((float)b.y - (float)a.y) * alpha,
+                                  (float)a.z + ((float)b.z - (float)a.z) * alpha));
+  }
+  float theta = (float)acos(dot) * alpha;
+  float tx = (float)b.x - (float)a.x * dot, ty = (float)b.y - (float)a.y * dot,
+        tz = (float)b.z - (float)a.z * dot;
+  float squared = tx * tx + ty * ty + tz * tz;
+  float factor =
+      (float)sin(theta) * (squared < 0.0001f ? 1.0f : 1.0f / (float)sqrt(squared));
+  float c = cos(theta);
+  v3_store(self, zx_vec3((float)a.x * c + tx * factor, (float)a.y * c + ty * factor,
+                         (float)a.z * c + tz * factor));
+  return zxv_method0(self, "nor");
+}
+
 enum {
   V3_SET,
   V3_COPY,
@@ -63,7 +87,11 @@ enum {
   V3_OPPOSITE_COLLINEAR,
   V3_PERPENDICULAR,
   V3_SAME,
-  V3_OPPOSITE
+  V3_OPPOSITE,
+  V3_ROTATE,
+  V3_ROTATE_RAD,
+  V3_SPHERICAL,
+  V3_SLERP
 };
 
 static zx_value v3_new_value(ZxMathVec3 value);
@@ -74,6 +102,28 @@ static zx_value v3_method(zx_value binding, zx_value args) {
   ZxMathVec3 a = v3_coords(self), b = v3_args(args);
   float length2 = vector_float_dot(a, a);
   switch (op) {
+  case V3_SLERP:
+    return v3_slerp(self, a, b, u_at_number(args, 1));
+  case V3_SPHERICAL: {
+    float polar = gdx_sin(b.y, 0, 0);
+    return v3_store(self, zx_vec3(gdx_sin(b.x, 0, 1) * polar,
+                                  gdx_sin(b.x, 0, 0) * polar, gdx_sin(b.y, 0, 1)));
+  }
+  case V3_ROTATE:
+  case V3_ROTATE_RAD: {
+    int scalar = zxv_is_number(first);
+    float angle = u_at_number(args, scalar ? 0 : 1);
+    if (angle == 0) {
+      return self;
+    }
+    ZxMathVec3 axis = scalar ? vector_static_args(args, 3, 1) : b;
+    ZxQuatf q = quat_rotation((ZxQuatf){axis.x, axis.y, axis.z, 0},
+                              op == V3_ROTATE ? angle * (GDX_PI / 180) : angle);
+    ZxMat3f m = zx_quatf_matrix(q);
+    return v3_store(self, zx_vec3(zx_mat3f_component(m, 0, a.x, a.y, a.z),
+                                  zx_mat3f_component(m, 1, a.x, a.y, a.z),
+                                  zx_mat3f_component(m, 2, a.x, a.y, a.z)));
+  }
   case V3_SET:
     return v3_store(self, b);
   case V3_COPY:
@@ -223,7 +273,11 @@ static zx_value v3_new_value(ZxMathVec3 value) {
                          "isCollinearOpposite",
                          "isPerpendicular",
                          "hasSameDirection",
-                         "hasOppositeDirection"};
+                         "hasOppositeDirection",
+                         "rotate",
+                         "rotateRad",
+                         "setFromSpherical",
+                         "slerp"};
   zx_value self = v3_store(vector_fields(3), value);
   u_set(self, "[[java:com.badlogic.gdx.math.Vector3]]", zxv_boolean(1));
   const char *transforms[] = {"mul",         "traMul", "rot",   "unrotate",
@@ -231,7 +285,7 @@ static zx_value v3_new_value(ZxMathVec3 value) {
   for (int i = 0; i <= GDX_MUL43; ++i) {
     u_set(self, transforms[i], u_bind(gdx_matrix_vector, self, 3, i));
   }
-  for (int i = 0; i <= V3_OPPOSITE; i++) {
+  for (int i = 0; i <= V3_SLERP; i++) {
     u_set(self, names[i], u_bind(v3_method, self, i, 0));
   }
   return self;
@@ -249,7 +303,8 @@ static void zx_module_init(void) {
   zxv_type_source(
       "export interface PlaneSideValue { name(): string; ordinal(): number; "
       "equals(other: unknown): boolean; toString(): string; }\n"
-      "export interface Plane { readonly normal: Vector3; d: number; getNormal(): "
+      "export interface Plane { toString(): string; readonly normal: Vector3; d: "
+      "number; getNormal(): "
       "Vector3; getD(): number; distance(point: Vector3): number; "
       "isFrontFacing(direction: Vector3): boolean; testPoint(point: Vector3): "
       "PlaneSideValue; testPoint(x: number,y: number,z: number): PlaneSideValue; "
@@ -269,7 +324,8 @@ static void zx_module_init(void) {
       "export declare const Segment: { new (a: Vector3, b: Vector3): Segment; new (ax: "
       "number, ay: number, az: number, bx: number, by: number, bz: number): Segment "
       "};\n"
-      "export interface Ray { mul(matrix: {val: number[]}): Ray; readonly origin: "
+      "export interface Ray { toString(): string; mul(matrix: {val: number[]}): Ray; "
+      "readonly origin: "
       "Vector3; readonly direction: Vector3; "
       "cpy(): Ray; getEndPoint(out: Vector3, distance: number): Vector3; set(ray: "
       "Ray): Ray; set(origin: Vector3, direction: Vector3): Ray; set(x: number, y: "
@@ -277,7 +333,8 @@ static void zx_module_init(void) {
       "unknown): boolean; hashCode(): number; }\n"
       "export declare const Ray: { new (): Ray; new (origin: Vector3, direction: "
       "Vector3): Ray };\n",
-      "export interface BoundingBox { readonly min: Vector3; readonly max: Vector3; "
+      "export interface BoundingBox { toString(): string; readonly min: Vector3; "
+      "readonly max: Vector3; "
       "set(box: BoundingBox): BoundingBox; set(min: Vector3,max: Vector3): "
       "BoundingBox; set(points: Vector3[]): BoundingBox; "
       "mul(matrix: {val: number[]}): BoundingBox; ext(box: BoundingBox, matrix?: {val: "
@@ -296,7 +353,15 @@ static void zx_module_init(void) {
       "getCorner110(out: Vector3): Vector3; getCorner111(out: Vector3): Vector3; }\n"
       "export declare const BoundingBox: { new (): BoundingBox; new (box: "
       "BoundingBox): BoundingBox; new (min: Vector3,max: Vector3): BoundingBox };\n",
-      "export interface Vector3 { idt(other: Vector3 | null): boolean; equals(other: "
+      "export interface Vector3 { toString(): string; fromString(text: string): "
+      "Vector3; "
+      "rotate(axis: Vector3, degrees: number): Vector3; rotate(degrees: number, x: "
+      "number, y: number, z: number): Vector3; "
+      "rotateRad(axis: Vector3, radians: number): Vector3; rotateRad(radians: number, "
+      "x: number, y: number, z: number): Vector3; "
+      "setFromSpherical(azimuthalAngle: number, polarAngle: number): Vector3; "
+      "slerp(target: Vector3, alpha: number): Vector3; "
+      "idt(other: Vector3 | null): boolean; equals(other: "
       "unknown): boolean; hashCode(): number; x: number; y: number; z: number; "
       "set(value: "
       "Vector3 | {x: number; y: number} | number[] | number, y?: number, z?: number): "

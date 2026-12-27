@@ -1,5 +1,6 @@
 // Generated from the ZX01 image descriptor table.
 export interface BoundingBox {
+  toString: () => string;
   readonly min: Vector3;
   readonly max: Vector3;
   set: ((arg0: BoundingBox) => BoundingBox) &
@@ -36,6 +37,14 @@ export interface BoundingBox {
 }
 
 export interface Vector3 {
+  toString: () => string;
+  fromString: (arg0: string) => Vector3;
+  rotate: ((arg0: Vector3, arg1: number) => Vector3) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Vector3);
+  rotateRad: ((arg0: Vector3, arg1: number) => Vector3) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Vector3);
+  setFromSpherical: (arg0: number, arg1: number) => Vector3;
+  slerp: (arg0: Vector3, arg1: number) => Vector3;
   idt: (arg0: Vector3 | null) => boolean;
   equals: (arg0: unknown) => boolean;
   hashCode: () => number;
@@ -96,6 +105,7 @@ export interface Vector3 {
 }
 
 export interface Ray {
+  toString: () => string;
   mul: (arg0: { val: number[] }) => Ray;
   readonly origin: Vector3;
   readonly direction: Vector3;
@@ -135,6 +145,7 @@ export interface Sphere {
 }
 
 export interface Plane {
+  toString: () => string;
   readonly normal: Vector3;
   d: number;
   getNormal: () => Vector3;

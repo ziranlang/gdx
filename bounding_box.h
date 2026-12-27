@@ -83,7 +83,8 @@ enum {
   BB_VALID,
   BB_CONTAINS,
   BB_INTERSECTS,
-  BB_MUL
+  BB_MUL,
+  BB_TEXT
 };
 
 static zx_value bounds_method(zx_value binding, zx_value args) {
@@ -93,6 +94,11 @@ static zx_value bounds_method(zx_value binding, zx_value args) {
       u_is_object(first) &&
       zxv_truth(u_get(first, "[[java:com.badlogic.gdx.math.collision.BoundingBox]]"));
   switch (op) {
+  case BB_TEXT: {
+    zx_value out = zxv_concat(zxv_string("["), v3_text(u_get(box, "min")));
+    out = zxv_concat(out, zxv_concat(zxv_string("|"), v3_text(u_get(box, "max"))));
+    return zxv_concat(out, zxv_string("]"));
+  }
   case BB_SET:
     if (zxv_is_array(first)) {
       bounds_clear(box, 1);
@@ -195,14 +201,14 @@ static zx_value bounds_new(zx_value context, zx_value args) {
   u_set(box, "__center", zxv_object());
   u_set(box, "__dimensions", zxv_object());
   const char *methods[] = {"set",     "ext",      "inf",        "clr", "update",
-                           "isValid", "contains", "intersects", "mul"};
+                           "isValid", "contains", "intersects", "mul", "toString"};
   const char *scalars[] = {"getCenterX", "getCenterY", "getCenterZ",
                            "getWidth",   "getHeight",  "getDepth"};
   const char *vectors[] = {"getMin", "getMax", "getCenter", "getDimensions"};
   const char *corners[] = {"getCorner000", "getCorner001", "getCorner010",
                            "getCorner011", "getCorner100", "getCorner101",
                            "getCorner110", "getCorner111"};
-  for (int i = 0; i <= BB_MUL; ++i) {
+  for (int i = 0; i <= BB_TEXT; ++i) {
     u_set(box, methods[i], u_bind(bounds_method, box, i, 0));
   }
   for (int i = 0; i < 6; ++i) {

@@ -1,7 +1,7 @@
 #ifndef GDX_PLANE_H
 #define GDX_PLANE_H
 
-enum { PL_SET, PL_DISTANCE, PL_TEST, PL_FRONT, PL_NORMAL, PL_D };
+enum { PL_SET, PL_DISTANCE, PL_TEST, PL_FRONT, PL_NORMAL, PL_D, PL_TEXT };
 
 static zx_value plane_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), first = u_at(args, 0),
@@ -9,6 +9,10 @@ static zx_value plane_method(zx_value binding, zx_value args) {
   int op = u_int(binding, 1);
   if (op == PL_NORMAL) {
     return normal;
+  }
+  if (op == PL_TEXT) {
+    return zxv_concat(v3_text(normal),
+                      zxv_concat(zxv_string(", "), gdx_float_text(u_num(self, "d"))));
   }
   if (op == PL_D) {
     return u_get(self, "d");
@@ -59,9 +63,9 @@ static zx_value plane_new(zx_value context, zx_value args) {
   u_set(self, "[[java:com.badlogic.gdx.math.Plane]]", zxv_boolean(1));
   u_set(self, "normal", normal);
   gdx_number_field(self, zxv_object(), "d", 0, zxv_number(0));
-  const char *names[] = {"set",           "distance",  "testPoint",
-                         "isFrontFacing", "getNormal", "getD"};
-  for (int i = 0; i <= PL_D; ++i) {
+  const char *names[] = {"set",       "distance", "testPoint", "isFrontFacing",
+                         "getNormal", "getD",     "toString"};
+  for (int i = 0; i <= PL_TEXT; ++i) {
     u_set(self, names[i], u_bind(plane_method, self, i, 0));
   }
   if (zxv_length(args) == 2) {

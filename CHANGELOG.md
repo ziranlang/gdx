@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Add quaternion rotations, interpolation, vector transforms and matrix conversions.
+- Add quaternion rotations, spherical vector interpolation, vector text conversion and matrix conversions.
 - Add affine, Matrix3 and Matrix4 transforms, camera views, inverses and strided vector operations.
 - Add 3D sphere and box collision tests, planes, segment lengths and normalized rays.
 - Match rectangle bounds for circles and point arrays, float fields, shared temporaries, equality and hashes.

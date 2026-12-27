@@ -40,6 +40,8 @@ export interface Rectangle {
 }
 
 export interface Vector2 {
+  toString: () => string;
+  fromString: (arg0: string) => Vector2;
   idt: (arg0: Vector2 | null) => boolean;
   equals: (arg0: unknown) => boolean;
   hashCode: () => number;
