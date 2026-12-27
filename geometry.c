@@ -1,4 +1,5 @@
 #include "value.h"
+#include "float_text.h"
 #include "../math/ziran_vector.h"
 #include "../math/ziran_vector3.h"
 
@@ -23,6 +24,26 @@ enum {
   SH_DISTANCE,
   SH_DISTANCE2
 };
+
+static zx_value shape_string(zx_value self, zx_value args) {
+  int kind = u_num(self, "__gdxShape");
+  if (kind == SH_ELLIPSE) {
+    return gdx_float_fields(self, gdx_bounds_fields, 4, "[", "]");
+  }
+  if (kind == SH_CIRCLE) {
+    const char *fields[] = {"x", "y", "radius"};
+    return gdx_float_fields(self, fields, 3, "", "");
+  }
+  const char *fields[] = {"x", "y", "z"};
+  zx_value text = zxv_string("(");
+  for (int i = 0; i < (kind == SH_GRID3 ? 3 : 2); ++i) {
+    if (i) {
+      text = zxv_concat(text, zxv_string(", "));
+    }
+    text = zxv_concat(text, zxv_to_string(zxv_number(gdx_i32(u_num(self, fields[i])))));
+  }
+  return zxv_concat(text, zxv_string(")"));
+}
 
 static zx_value shape_new(zx_value context, zx_value args);
 
@@ -159,8 +180,15 @@ static zx_value shape_new(zx_value context, zx_value args) {
   zx_value self = zxv_object(), first = u_at(args, 0), second = u_at(args, 1);
   ZxMathVec3 point = shape_point(args);
   u_number(self, "__gdxShape", kind);
-  u_number(self, "x", kind >= SH_GRID2 ? gdx_i32(point.x) : (float)point.x);
-  u_number(self, "y", kind >= SH_GRID2 ? gdx_i32(point.y) : (float)point.y);
+  u_set(self, "toString", zxv_bind(shape_string, self));
+  /* A conditional mixing int32_t and float rounds large grid coordinates. */
+  if (kind >= SH_GRID2) {
+    u_number(self, "x", gdx_i32(point.x));
+    u_number(self, "y", gdx_i32(point.y));
+  } else {
+    u_number(self, "x", (float)point.x);
+    u_number(self, "y", (float)point.y);
+  }
   if (kind == SH_GRID3) {
     u_number(self, "z", gdx_i32(point.z));
   }
@@ -246,27 +274,31 @@ static void zx_module_init(void) {
       "boolean; isCollinearOpposite(other: Vector2, epsilon?: number): "
       "boolean; isPerpendicular(other: Vector2, epsilon?: number): boolean; "
       "hasSameDirection(other: Vector2): boolean; hasOppositeDirection(other: "
-      "Vector2): boolean; } export interface Circle { x: number; y: number; "
+      "Vector2): boolean; } export interface Circle { toString(): string; x: number; "
+      "y: number; "
       "radius: number; set(x: number | Vector2 | Circle, y?: number | "
       "Vector2, radius?: number): void; setPosition(x: number | Vector2, y?: "
       "number): void; setX(x: number): void; setY(y: number): void; "
       "setRadius(radius: number): void; contains(x: number | Vector2 | "
       "Circle, y?: number): boolean; overlaps(circle: Circle): boolean; "
       "area(): number; circumference(): number; equals(other: unknown): "
-      "boolean; hashCode(): number; } export interface Ellipse { x: number; "
+      "boolean; hashCode(): number; } export interface Ellipse { toString(): string; "
+      "x: number; "
       "y: number; width: number; height: number; set( x: number | Vector2 | "
       "Circle | Ellipse, y?: number | Vector2, width?: number, height?: "
       "number ): void; setPosition(x: number | Vector2, y?: number): Ellipse; "
       "setSize(width: number, height: number): Ellipse; contains(x: number | "
       "Vector2, y?: number): boolean; area(): number; circumference(): "
       "number; equals(other: unknown): boolean; hashCode(): number; } export "
-      "interface GridPoint2 { x: number; y: number; set(x: number | "
+      "interface GridPoint2 { toString(): string; x: number; y: number; set(x: number "
+      "| "
       "GridPoint2, y?: number): GridPoint2; add(x: number | GridPoint2, y?: "
       "number): GridPoint2; sub(x: number | GridPoint2, y?: number): "
       "GridPoint2; cpy(): GridPoint2; dst(x: number | GridPoint2, y?: "
       "number): number; dst2(x: number | GridPoint2, y?: number): number; "
       "equals(other: unknown): boolean; hashCode(): number; } export "
-      "interface GridPoint3 { x: number; y: number; z: number; set(x: number "
+      "interface GridPoint3 { toString(): string; x: number; y: number; z: number; "
+      "set(x: number "
       "| GridPoint3, y?: number, z?: number): GridPoint3; add(x: number | "
       "GridPoint3, y?: number, z?: number): GridPoint3; sub(x: number | "
       "GridPoint3, y?: number, z?: number): GridPoint3; cpy(): GridPoint3; "

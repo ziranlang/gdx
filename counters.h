@@ -163,11 +163,31 @@ static zx_value counter_put(zx_value self, zx_value args) {
   return zxv_undefined();
 }
 
+#include "float_text.h"
+
+static const char *counter_fields[] = {"count",   "total",  "min",  "max",
+                                       "average", "latest", "value"};
+
+static zx_value counter_string(zx_value self, zx_value args) {
+  zx_value text = zxv_string("FloatCounter{");
+  for (int i = 0; i < u_count(counter_fields); ++i) {
+    if (i) {
+      text = zxv_concat(text, zxv_string(", "));
+    }
+    text = zxv_concat(text, zxv_string(counter_fields[i]));
+    text = zxv_concat(text, zxv_string("="));
+    zx_value value = u_get(self, counter_fields[i]);
+    text = zxv_concat(text,
+                      i ? gdx_float_text(zxv_as_number(value)) : zxv_to_string(value));
+  }
+  return zxv_concat(text, zxv_string("}"));
+}
+
 static zx_value counter_new(zx_value context, zx_value args) {
   zx_value counter = zxv_object(), storage = zxv_object();
-  const char *fields[] = {"count", "total", "min", "max", "average", "latest", "value"};
-  for (int i = 0; i < u_count(fields); i++) {
-    gdx_number_field(counter, storage, fields[i], i == 0, zxv_number(0));
+  u_set(counter, "toString", zxv_bind(counter_string, counter));
+  for (int i = 0; i < u_count(counter_fields); i++) {
+    gdx_number_field(counter, storage, counter_fields[i], i == 0, zxv_number(0));
   }
   u_set(counter, "mean", u_int(args, 0) > 1 ? window_new(context, args) : zxv_null());
   u_set(counter, "put", zxv_bind(counter_put, counter));

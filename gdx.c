@@ -449,6 +449,8 @@ static zx_value new_rectangle(zx_value context, zx_value args) {
   for (int i = 0; i <= SET_H; ++i) {
     u_set(self, names[i], u_bind(rect_method, self, i, 0));
   }
+  u_set(self, "toString", u_bind(vector_string_method, self, 0, 4));
+  u_set(self, "fromString", u_bind(vector_string_method, self, 1, 4));
   return zxv_call(u_get(self, "set"), args);
 }
 
@@ -532,7 +534,8 @@ static void zx_module_init(void) {
       "hasSameDirection(other: Vector2): boolean; hasOppositeDirection(other: "
       "Vector2): boolean; mul(matrix: {val: number[]}): Vector2; }\n"
       "export interface Rectangle { x: number; y: number; width: number; height: "
-      "number; set(x: Rectangle | number, y?: number, width?: number, height?: "
+      "number; toString(): string; fromString(value: string): Rectangle; set(x: "
+      "Rectangle | number, y?: number, width?: number, height?: "
       "number): Rectangle; setPosition(x: Vector2 | number, y?: number): Rectangle; "
       "setSize(width: number, height?: number): Rectangle; setCenter(x: Vector2 | "
       "number, y?: number): Rectangle; getCenter(out: Vector2): Vector2; "

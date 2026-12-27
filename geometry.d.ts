@@ -1,5 +1,6 @@
 // Generated from the ZX01 image descriptor table.
 export interface GridPoint3 {
+  toString: () => string;
   x: number;
   y: number;
   z: number;
@@ -14,6 +15,7 @@ export interface GridPoint3 {
 }
 
 export interface GridPoint2 {
+  toString: () => string;
   x: number;
   y: number;
   set: (arg0: number | GridPoint2, arg1?: number) => GridPoint2;
@@ -78,6 +80,7 @@ export interface Vector2 {
 }
 
 export interface Circle {
+  toString: () => string;
   x: number;
   y: number;
   radius: number;
@@ -99,6 +102,7 @@ export interface Circle {
 }
 
 export interface Ellipse {
+  toString: () => string;
   x: number;
   y: number;
   width: number;

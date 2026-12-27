@@ -78,4 +78,18 @@ static zx_value gdx_float_text(float value) {
   }
   return out;
 }
+
+static zx_value gdx_float_fields(zx_value v, const char *const fields[], int dim,
+                                 const char *open, const char *close) {
+  zx_value text = zxv_string(open);
+  for (int i = 0; i < dim; ++i) {
+    if (i) {
+      text = zxv_concat(text, zxv_string(","));
+    }
+    text = zxv_concat(text, gdx_float_text(u_num(v, fields[i])));
+  }
+  return zxv_concat(text, zxv_string(close));
+}
+
+static const char *const gdx_bounds_fields[] = {"x", "y", "width", "height"};
 #endif

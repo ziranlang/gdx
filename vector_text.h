@@ -3,16 +3,10 @@
 #include "float_text.h"
 #include <stdlib.h>
 
+static const char *const vector_text_fields[] = {"x", "y", "z", "w"};
+
 static zx_value vector_text(zx_value v, int dim) {
-  const char *fields[] = {"x", "y", "z", "w"};
-  zx_value text = zxv_string("(");
-  for (int i = 0; i < dim; ++i) {
-    if (i) {
-      text = zxv_concat(text, zxv_string(","));
-    }
-    text = zxv_concat(text, gdx_float_text(u_num(v, fields[i])));
-  }
-  return zxv_concat(text, zxv_string(")"));
+  return gdx_float_fields(v, vector_text_fields, dim, "(", ")");
 }
 
 /* Java accepts ASCII control-space padding and a numeric type suffix.
@@ -81,22 +75,26 @@ static int vector_component(zx_value text, int start, int end, float *out) {
 static zx_value vector_string_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), text = u_at(args, 0);
   int dim = u_int(binding, 2);
+  int bounds = dim == 4 && !u_is_undefined(u_get(self, "__gdxRectangle"));
   if (!u_int(binding, 1)) {
-    return vector_text(self, dim);
+    return bounds ? gdx_float_fields(self, gdx_bounds_fields, 4, "[", "]")
+                  : vector_text(self, dim);
   }
   if (u_is_null(text)) {
     zxv_throw(zxv_record("name", zxv_string("NullPointerException")));
   }
   int n = zxv_length(text), start = 1;
   float components[4];
-  int ok = n >= 2 && zxv_char_code(text, 0) == '(' && zxv_char_code(text, n - 1) == ')';
+  int ok = n >= 2 && zxv_char_code(text, 0) == (bounds ? '[' : '(') &&
+           zxv_char_code(text, n - 1) == (bounds ? ']' : ')');
   for (int i = 0; ok && i < dim; ++i) {
     int end = i + 1 == dim ? n - 1 : (int)zxv_find(text, zxv_string(","), start);
     ok = end > start && vector_component(text, start, end, &components[i]);
     start = end + 1;
   }
   if (!ok) {
-    zx_value message = zxv_concat(zxv_string(dim == 2   ? "Malformed Vector2: "
+    zx_value message = zxv_concat(zxv_string(bounds     ? "Malformed Rectangle: "
+                                             : dim == 2 ? "Malformed Vector2: "
                                              : dim == 3 ? "Malformed Vector3: "
                                                         : "Malformed Vector4: "),
                                   text);
@@ -104,7 +102,7 @@ static zx_value vector_string_method(zx_value binding, zx_value args) {
         zxv_record("name", zxv_string("GdxRuntimeException"), "message", message));
   }
   /* Do not mutate the receiver until every component is valid. */
-  const char *fields[] = {"x", "y", "z", "w"};
+  const char *const *fields = bounds ? gdx_bounds_fields : vector_text_fields;
   for (int i = 0; i < dim; ++i) {
     u_number(self, fields[i], components[i]);
   }

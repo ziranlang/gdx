@@ -94,6 +94,8 @@ export interface Rectangle {
   y: number;
   width: number;
   height: number;
+  toString: () => string;
+  fromString: (arg0: string) => Rectangle;
   set: (
     arg0: Rectangle | number,
     arg1?: number,

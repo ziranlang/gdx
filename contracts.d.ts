@@ -107,11 +107,20 @@ export interface BlendModeEnum {
 }
 
 export interface ShapeTypeEnum {
-  readonly Point: EnumValue;
-  readonly Line: EnumValue;
-  readonly Filled: EnumValue;
-  values: () => EnumValue[];
-  valueOf: (arg0: string | null) => EnumValue;
+  readonly Point: ShapeType;
+  readonly Line: ShapeType;
+  readonly Filled: ShapeType;
+  values: () => ShapeType[];
+  valueOf: (arg0: string | null) => ShapeType;
+}
+
+export interface ShapeType {
+  name: () => string;
+  ordinal: () => number;
+  equals: (arg0: unknown) => boolean;
+  compareTo: (arg0: EnumValue) => number;
+  toString: () => string;
+  getGlType: () => number;
 }
 
 export interface HdpiModeEnum {
@@ -159,10 +168,19 @@ export interface MaterialTypeEnum {
 }
 
 export interface ImageFormatEnum {
-  readonly CIM: EnumValue;
-  readonly PNG: EnumValue;
-  values: () => EnumValue[];
-  valueOf: (arg0: string | null) => EnumValue;
+  readonly CIM: ImageFormat;
+  readonly PNG: ImageFormat;
+  values: () => ImageFormat[];
+  valueOf: (arg0: string | null) => ImageFormat;
+}
+
+export interface ImageFormat {
+  name: () => string;
+  ordinal: () => number;
+  equals: (arg0: unknown) => boolean;
+  compareTo: (arg0: EnumValue) => number;
+  toString: () => string;
+  getExtension: () => string;
 }
 
 export interface SpriteModeEnum {
@@ -217,23 +235,42 @@ export interface TextureDataTypeEnum {
 }
 
 export interface TextureWrapEnum {
-  readonly MirroredRepeat: EnumValue;
-  readonly ClampToEdge: EnumValue;
-  readonly Repeat: EnumValue;
-  values: () => EnumValue[];
-  valueOf: (arg0: string | null) => EnumValue;
+  readonly MirroredRepeat: TextureWrap;
+  readonly ClampToEdge: TextureWrap;
+  readonly Repeat: TextureWrap;
+  values: () => TextureWrap[];
+  valueOf: (arg0: string | null) => TextureWrap;
+}
+
+export interface TextureWrap {
+  name: () => string;
+  ordinal: () => number;
+  equals: (arg0: unknown) => boolean;
+  compareTo: (arg0: EnumValue) => number;
+  toString: () => string;
+  getGLEnum: () => number;
 }
 
 export interface TextureFilterEnum {
-  readonly Nearest: EnumValue;
-  readonly Linear: EnumValue;
-  readonly MipMap: EnumValue;
-  readonly MipMapNearestNearest: EnumValue;
-  readonly MipMapLinearNearest: EnumValue;
-  readonly MipMapNearestLinear: EnumValue;
-  readonly MipMapLinearLinear: EnumValue;
-  values: () => EnumValue[];
-  valueOf: (arg0: string | null) => EnumValue;
+  readonly Nearest: TextureFilter;
+  readonly Linear: TextureFilter;
+  readonly MipMap: TextureFilter;
+  readonly MipMapNearestNearest: TextureFilter;
+  readonly MipMapLinearNearest: TextureFilter;
+  readonly MipMapNearestLinear: TextureFilter;
+  readonly MipMapLinearLinear: TextureFilter;
+  values: () => TextureFilter[];
+  valueOf: (arg0: string | null) => TextureFilter;
+}
+
+export interface TextureFilter {
+  name: () => string;
+  ordinal: () => number;
+  equals: (arg0: unknown) => boolean;
+  compareTo: (arg0: EnumValue) => number;
+  toString: () => string;
+  getGLEnum: () => number;
+  isMipMap: () => boolean;
 }
 
 export interface FormatEnum {
@@ -288,14 +325,25 @@ export interface SystemCursorEnum {
 }
 
 export interface CubemapSideEnum {
-  readonly PositiveX: EnumValue;
-  readonly NegativeX: EnumValue;
-  readonly PositiveY: EnumValue;
-  readonly NegativeY: EnumValue;
-  readonly PositiveZ: EnumValue;
-  readonly NegativeZ: EnumValue;
-  values: () => EnumValue[];
-  valueOf: (arg0: string | null) => EnumValue;
+  readonly PositiveX: CubemapSide;
+  readonly NegativeX: CubemapSide;
+  readonly PositiveY: CubemapSide;
+  readonly NegativeY: CubemapSide;
+  readonly PositiveZ: CubemapSide;
+  readonly NegativeZ: CubemapSide;
+  values: () => CubemapSide[];
+  valueOf: (arg0: string | null) => CubemapSide;
+}
+
+export interface CubemapSide {
+  name: () => string;
+  ordinal: () => number;
+  equals: (arg0: unknown) => boolean;
+  compareTo: (arg0: EnumValue) => number;
+  toString: () => string;
+  readonly index: number;
+  readonly glEnum: number;
+  getGLEnum: () => number;
 }
 
 export interface ProtocolEnum {
@@ -975,28 +1023,23 @@ export type Orientation = EnumValue;
 export type Peripheral = EnumValue;
 export type VibrationType = EnumValue;
 export type Protocol = EnumValue;
-export type CubemapSide = EnumValue;
 export type SystemCursor = EnumValue;
 export type VertexDataType = EnumValue;
 export type Blending = EnumValue;
 export type Filter = EnumValue;
 export type Format = EnumValue;
-export type TextureFilter = EnumValue;
-export type TextureWrap = EnumValue;
 export type TextureDataType = EnumValue;
 export type PlayMode = EnumValue;
 export type WrapState = EnumValue;
 export type SpawnEllipseSide = EnumValue;
 export type SpawnShape = EnumValue;
 export type SpriteMode = EnumValue;
-export type ImageFormat = EnumValue;
 export type MaterialType = EnumValue;
 export type AlignMode = EnumValue;
 export type ParticleType = EnumValue;
 export type EmissionMode = EnumValue;
 export type SpawnSide = EnumValue;
 export type HdpiMode = EnumValue;
-export type ShapeType = EnumValue;
 export type BlendMode = EnumValue;
 export type PlaneSide = EnumValue;
 export type Touchable = EnumValue;

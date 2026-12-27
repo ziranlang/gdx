@@ -5,6 +5,7 @@ export interface Interpolation {
 }
 
 export interface FloatCounter {
+  toString: () => string;
   count: number;
   total: number;
   min: number;

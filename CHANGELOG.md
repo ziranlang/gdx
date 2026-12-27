@@ -2,13 +2,13 @@
 
 ## Unreleased
 
-- Add Justify text matching and JsonWriter.OutputType quoting rules.
+- Add graphics enum metadata, Justify text matching and JsonWriter.OutputType quoting rules.
 - Add weighted sampling with raw, uniform and normalized cumulative distributions.
 - Add object and primitive sets, ordered maps and sets, ArrayMap, long collections and Java array formatting.
-- Add Vector4 arithmetic, quaternion rotations, vector text conversion and seeded random directions.
+- Add Vector4 arithmetic, quaternion rotations, vector and rectangle parsing, shape and counter formatting and seeded random directions.
 - Add affine, Matrix3 and Matrix4 transforms, camera views, inverses and strided vector operations.
 - Add polygons, polylines, triangle geometry, camera frustum tests, oriented boxes, spheres, planes, segments and rays.
-- Match rectangle bounds for circles and point arrays, float fields, shared temporaries, equality and hashes.
+- Preserve full grid coordinates and match rectangle bounds, float fields, shared temporaries, equality and hashes.
 - Add Unicode traversal, code point reversal, insertion, replacement, draining and padding to `CharArray`.
 - Add pooled linked lists, sorted integer lists, range sorting and ranked array selection.
 - Add array and queue iterators, SnapshotArray, DelayedRemovalArray and map entry formatting.

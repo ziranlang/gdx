@@ -47,6 +47,11 @@ at a shared boundary.
 
 Vector operations include length limiting and clamping, angles in degrees and
 radians, rotation around a point, and tolerance and direction comparisons.
+`Rectangle.fromString("[1.5,-3,4,5]")` parses four Java floats and returns the
+same rectangle. Invalid text leaves all four fields unchanged. Rectangle and
+ellipse `toString()` use square brackets. Circles print `x,y,radius` and grid
+points use parentheses with spaces after commas.
+
 Rectangle merging and fitting mutate the receiver; `getPosition`, `getSize`
 and `getCenter` write into the supplied vector. The adapter preserves libGDX's
 float boundary and defaults while calling the shared vector core for arithmetic.
@@ -119,6 +124,7 @@ or separate string objects with identical text.
 statistics. `getWindowValues()` returns an independent array ordered from oldest
 to newest. Windows report zero mean and deviation until full. A counter with a
 window size of one or less uses the latest raw sample directly.
+`FloatCounter.toString()` prints all seven numeric fields in libGDX order.
 
 These operations were checked against the Apache-2.0 libGDX 1.14.2
 `Vector2.java` and `Rectangle.java` sources. No Java implementation or external
@@ -244,7 +250,10 @@ append overloads remain unsupported.
 `color.c` provides mutable float RGBA colors, copying, interpolation, arithmetic,
 hex strings and packed pixel conversion through shared math and IEEE-754 bytes.
 HSV conversion remains unsupported. `contracts.c` exposes public tokens, enum
-identity/lookup, key names, alignment flags and version comparison. `Justify`
+identity/lookup, key names, alignment flags and version comparison. Texture
+filters and wraps, cubemap face indices and GL targets, shape primitives and
+atlas image extensions can be queried without a GL context. Cubemap direction
+and up vectors remain unsupported. `Justify`
 classifies lines and matches code points. `OutputType` quotes names and values
 in JSON, JavaScript and minimal syntax. At the object boundary, characters and
 integer-valued doubles have no separate Java boxing information. Numeric GL

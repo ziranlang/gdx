@@ -71,6 +71,42 @@ static zx_value contract_enum(zx_value names) {
 
 #include "text_modes.h"
 
+enum { GDX_FILTER, GDX_WRAP, GDX_FACE, GDX_PRIMITIVE, GDX_IMAGE };
+
+static zx_value graphics_constant(zx_value value, zx_value args) {
+  return value;
+}
+
+/* The GL values follow the declaration order of each libGDX 1.14.2 enum. */
+static zx_value graphics_enum(int kind, zx_value names) {
+  zx_value type = contract_enum(names), values = u_get(type, "__values");
+  const int filters[] = {9728, 9729, 9987, 9984, 9985, 9986, 9987};
+  const int wraps[] = {33648, 33071, 10497};
+  const int primitives[] = {0, 1, 4};
+  for (int i = 0; i < zxv_length(values); ++i) {
+    zx_value value = u_at(values, i);
+    if (kind == GDX_IMAGE) {
+      u_set(value, "getExtension",
+            zxv_bind(graphics_constant, zxv_string(i == 0 ? ".cim" : ".png")));
+      continue;
+    }
+    int gl = kind == GDX_FILTER      ? filters[i]
+             : kind == GDX_WRAP      ? wraps[i]
+             : kind == GDX_PRIMITIVE ? primitives[i]
+                                     : 34069 + i;
+    u_set(value, kind == GDX_PRIMITIVE ? "getGlType" : "getGLEnum",
+          zxv_bind(graphics_constant, zxv_number(gl)));
+    if (kind == GDX_FILTER) {
+      u_set(value, "isMipMap",
+            zxv_bind(graphics_constant, zxv_boolean(gl != 9728 && gl != 9729)));
+    } else if (kind == GDX_FACE) {
+      u_number(value, "index", i);
+      u_number(value, "glEnum", gl);
+    }
+  }
+  return type;
+}
+
 static const char *key_names[256] = {"Unknown",
                                      "Soft Left",
                                      "Soft Right",
@@ -1297,11 +1333,12 @@ static void zx_module_init(void) {
       "export type Protocol = EnumValue;\n"
       "export interface ProtocolEnum { readonly TCP: EnumValue; values(): "
       "EnumValue[]; valueOf(name: string | null): EnumValue; }\n"
-      "export type CubemapSide = EnumValue;\n"
-      "export interface CubemapSideEnum { readonly PositiveX: EnumValue; readonly "
-      "NegativeX: EnumValue; readonly PositiveY: EnumValue; readonly NegativeY: "
-      "EnumValue; readonly PositiveZ: EnumValue; readonly NegativeZ: EnumValue; "
-      "values(): EnumValue[]; valueOf(name: string | null): EnumValue; }\n"
+      "export interface CubemapSide extends EnumValue { readonly index: number; "
+      "readonly glEnum: number; getGLEnum(): number; }\n"
+      "export interface CubemapSideEnum { readonly PositiveX: CubemapSide; readonly "
+      "NegativeX: CubemapSide; readonly PositiveY: CubemapSide; readonly NegativeY: "
+      "CubemapSide; readonly PositiveZ: CubemapSide; readonly NegativeZ: CubemapSide; "
+      "values(): CubemapSide[]; valueOf(name: string | null): CubemapSide; }\n"
       "export type SystemCursor = EnumValue;\n"
       "export interface SystemCursorEnum { readonly Arrow: EnumValue; readonly "
       "Ibeam: EnumValue; readonly Crosshair: EnumValue; readonly Hand: EnumValue; "
@@ -1327,16 +1364,19 @@ static void zx_module_init(void) {
       "EnumValue; readonly LuminanceAlpha: EnumValue; readonly RGB565: EnumValue; "
       "readonly RGBA4444: EnumValue; readonly RGB888: EnumValue; readonly RGBA8888: "
       "EnumValue; values(): EnumValue[]; valueOf(name: string | null): EnumValue; }\n"
-      "export type TextureFilter = EnumValue;\n"
-      "export interface TextureFilterEnum { readonly Nearest: EnumValue; readonly "
-      "Linear: EnumValue; readonly MipMap: EnumValue; readonly "
-      "MipMapNearestNearest: EnumValue; readonly MipMapLinearNearest: EnumValue; "
-      "readonly MipMapNearestLinear: EnumValue; readonly MipMapLinearLinear: "
-      "EnumValue; values(): EnumValue[]; valueOf(name: string | null): EnumValue; }\n"
-      "export type TextureWrap = EnumValue;\n"
-      "export interface TextureWrapEnum { readonly MirroredRepeat: EnumValue; "
-      "readonly ClampToEdge: EnumValue; readonly Repeat: EnumValue; values(): "
-      "EnumValue[]; valueOf(name: string | null): EnumValue; }\n"
+      "export interface TextureFilter extends EnumValue { getGLEnum(): number; "
+      "isMipMap(): boolean; }\n"
+      "export interface TextureFilterEnum { readonly Nearest: TextureFilter; readonly "
+      "Linear: TextureFilter; readonly MipMap: TextureFilter; readonly "
+      "MipMapNearestNearest: TextureFilter; readonly MipMapLinearNearest: "
+      "TextureFilter; "
+      "readonly MipMapNearestLinear: TextureFilter; readonly MipMapLinearLinear: "
+      "TextureFilter; values(): TextureFilter[]; valueOf(name: string | null): "
+      "TextureFilter; }\n"
+      "export interface TextureWrap extends EnumValue { getGLEnum(): number; }\n"
+      "export interface TextureWrapEnum { readonly MirroredRepeat: TextureWrap; "
+      "readonly ClampToEdge: TextureWrap; readonly Repeat: TextureWrap; values(): "
+      "TextureWrap[]; valueOf(name: string | null): TextureWrap; }\n"
       "export type TextureDataType = EnumValue;\n"
       "export interface TextureDataTypeEnum { readonly Pixmap: EnumValue; readonly "
       "Custom: EnumValue; values(): EnumValue[]; valueOf(name: string | null): "
@@ -1362,9 +1402,10 @@ static void zx_module_init(void) {
       "export interface SpriteModeEnum { readonly single: EnumValue; readonly "
       "random: EnumValue; readonly animated: EnumValue; values(): EnumValue[]; "
       "valueOf(name: string | null): EnumValue; }\n"
-      "export type ImageFormat = EnumValue;\n"
-      "export interface ImageFormatEnum { readonly CIM: EnumValue; readonly PNG: "
-      "EnumValue; values(): EnumValue[]; valueOf(name: string | null): EnumValue; }\n"
+      "export interface ImageFormat extends EnumValue { getExtension(): string; }\n"
+      "export interface ImageFormatEnum { readonly CIM: ImageFormat; readonly PNG: "
+      "ImageFormat; values(): ImageFormat[]; valueOf(name: string | null): "
+      "ImageFormat; }\n"
       "export type MaterialType = EnumValue;\n"
       "export interface MaterialTypeEnum { readonly Lambert: EnumValue; readonly "
       "Phong: EnumValue; values(): EnumValue[]; valueOf(name: string | null): "
@@ -1389,10 +1430,10 @@ static void zx_module_init(void) {
       "export interface HdpiModeEnum { readonly Logical: EnumValue; readonly "
       "Pixels: EnumValue; values(): EnumValue[]; valueOf(name: string | null): "
       "EnumValue; }\n"
-      "export type ShapeType = EnumValue;\n"
-      "export interface ShapeTypeEnum { readonly Point: EnumValue; readonly Line: "
-      "EnumValue; readonly Filled: EnumValue; values(): EnumValue[]; valueOf(name: "
-      "string | null): EnumValue; }\n"
+      "export interface ShapeType extends EnumValue { getGlType(): number; }\n"
+      "export interface ShapeTypeEnum { readonly Point: ShapeType; readonly Line: "
+      "ShapeType; readonly Filled: ShapeType; values(): ShapeType[]; valueOf(name: "
+      "string | null): ShapeType; }\n"
       "export type BlendMode = EnumValue;\n"
       "export interface BlendModeEnum { readonly NONE: EnumValue; readonly ALPHA: "
       "EnumValue; values(): EnumValue[]; valueOf(name: string | null): EnumValue; }\n"
@@ -1570,7 +1611,8 @@ static void zx_module_init(void) {
                                                     3)));
   zxv_export("Protocol", contract_enum(u_array((zx_value[]){zxv_string("TCP")}, 1)));
   zxv_export("CubemapSide",
-             contract_enum(
+             graphics_enum(
+                 GDX_FACE,
                  u_array((zx_value[]){zxv_string("PositiveX"), zxv_string("NegativeX"),
                                       zxv_string("PositiveY"), zxv_string("NegativeY"),
                                       zxv_string("PositiveZ"), zxv_string("NegativeZ")},
@@ -1604,19 +1646,21 @@ static void zx_module_init(void) {
                                         zxv_string("RGB565"), zxv_string("RGBA4444"),
                                         zxv_string("RGB888"), zxv_string("RGBA8888")},
                            7)));
-  zxv_export("TextureFilter",
-             contract_enum(u_array(
-                 (zx_value[]){zxv_string("Nearest"), zxv_string("Linear"),
-                              zxv_string("MipMap"), zxv_string("MipMapNearestNearest"),
-                              zxv_string("MipMapLinearNearest"),
-                              zxv_string("MipMapNearestLinear"),
-                              zxv_string("MipMapLinearLinear")},
-                 7)));
+  zxv_export(
+      "TextureFilter",
+      graphics_enum(
+          GDX_FILTER,
+          u_array((zx_value[]){zxv_string("Nearest"), zxv_string("Linear"),
+                               zxv_string("MipMap"), zxv_string("MipMapNearestNearest"),
+                               zxv_string("MipMapLinearNearest"),
+                               zxv_string("MipMapNearestLinear"),
+                               zxv_string("MipMapLinearLinear")},
+                  7)));
   zxv_export("TextureWrap",
-             contract_enum(
-                 u_array((zx_value[]){zxv_string("MirroredRepeat"),
-                                      zxv_string("ClampToEdge"), zxv_string("Repeat")},
-                         3)));
+             graphics_enum(GDX_WRAP, u_array((zx_value[]){zxv_string("MirroredRepeat"),
+                                                          zxv_string("ClampToEdge"),
+                                                          zxv_string("Repeat")},
+                                             3)));
   zxv_export("TextureDataType",
              contract_enum(
                  u_array((zx_value[]){zxv_string("Pixmap"), zxv_string("Custom")}, 2)));
@@ -1645,7 +1689,8 @@ static void zx_module_init(void) {
                                                  3)));
   zxv_export(
       "ImageFormat",
-      contract_enum(u_array((zx_value[]){zxv_string("CIM"), zxv_string("PNG")}, 2)));
+      graphics_enum(GDX_IMAGE,
+                    u_array((zx_value[]){zxv_string("CIM"), zxv_string("PNG")}, 2)));
   zxv_export("MaterialType",
              contract_enum(
                  u_array((zx_value[]){zxv_string("Lambert"), zxv_string("Phong")}, 2)));
@@ -1668,7 +1713,8 @@ static void zx_module_init(void) {
              contract_enum(u_array(
                  (zx_value[]){zxv_string("Logical"), zxv_string("Pixels")}, 2)));
   zxv_export("ShapeType",
-             contract_enum(u_array((zx_value[]){zxv_string("Point"), zxv_string("Line"),
+             graphics_enum(GDX_PRIMITIVE,
+                           u_array((zx_value[]){zxv_string("Point"), zxv_string("Line"),
                                                 zxv_string("Filled")},
                                    3)));
   zxv_export(
