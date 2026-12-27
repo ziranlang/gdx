@@ -205,7 +205,7 @@ static zx_value ordered_new(zx_value binding, zx_value args) {
   if (copy) {
     zxv_call1(u_get(self, set ? "addAll" : "putAll"), first);
   }
-  return self;
+  return gdx_identify(self, set ? GDX_UTIL "OrderedSet" : GDX_UTIL "OrderedMap");
 }
 
 static zx_value ordered_with(zx_value binding, zx_value args) {

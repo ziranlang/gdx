@@ -227,5 +227,5 @@ static zx_value bits_new(zx_value binding, zx_value args) {
   for (int i = 0; i <= B_EQUALS; i++) {
     u_set(self, names[i], u_bind(bits_method, self, i, 0));
   }
-  return self;
+  return gdx_identify(self, GDX_UTIL "Bits");
 }

@@ -1743,6 +1743,7 @@ static void zx_module_init(void) {
       "setOwnedResources(resources: { iterator(): MapCursor<{ dispose(): void } | "
       "null> } | null): void; }\n"
       "export interface TiledMapConstructor { new (): TiledMap; }\n"
+      "export type Map = GdxMap;\n"
       "export declare const Map: MapConstructor;\n"
       "export declare const TiledMap: TiledMapConstructor;\n"
       "export interface TiledMapTileSet { getName(): string | null; setName(name: "
@@ -2143,13 +2144,19 @@ static void zx_module_init(void) {
   zxv_export("MeshBuilder", constants_MeshBuilder());
   zxv_export("ShaderProgram", constants_ShaderProgram());
   zxv_export("RemoteSender", constants_RemoteSender());
-  zxv_export("MapProperties", zxv_bind(properties_new, zxv_undefined()));
+  zxv_export("MapProperties",
+             gdx_register(zxv_bind(properties_new, zxv_undefined()),
+                          MAP_PROPERTIES_NAME, GDX_DEFAULT_CTOR, NULL));
   zxv_export("MapObject", map_type(zxv_bind(map_object_new, zxv_undefined()),
                                    "com.badlogic.gdx.maps.MapObject"));
-  zxv_export("MapObjects", zxv_bind(map_list_new, zxv_boolean(0)));
-  zxv_export("Map", zxv_bind(map_new, zxv_undefined()));
-  zxv_export("TiledMap", zxv_bind(tiled_map_new, zxv_undefined()));
-  zxv_export("MapLayers", zxv_bind(map_list_new, zxv_boolean(1)));
+  zxv_export("MapObjects", gdx_register(zxv_bind(map_list_new, zxv_boolean(0)),
+                                        MAP_OBJECTS_NAME, GDX_DEFAULT_CTOR, NULL));
+  zxv_export("Map", gdx_register(zxv_bind(map_new, zxv_undefined()), GDX_MAP_CLASS,
+                                 GDX_DEFAULT_CTOR, NULL));
+  zxv_export("TiledMap", gdx_register(zxv_bind(tiled_map_new, zxv_undefined()),
+                                      TILED_MAP_NAME, GDX_DEFAULT_CTOR, GDX_MAP_CLASS));
+  zxv_export("MapLayers", gdx_register(zxv_bind(map_list_new, zxv_boolean(1)),
+                                       MAP_LAYERS_NAME, GDX_DEFAULT_CTOR, NULL));
   zxv_export("RectangleMapObject",
              map_type(zxv_bind(map_shape_new, zxv_number(OBJ_RECT)),
                       map_shape_type(OBJ_RECT)));
@@ -2179,9 +2186,12 @@ static void zx_module_init(void) {
   zxv_export("TiledMapTileLayer",
              map_type(zxv_bind(tiled_layer_new, zxv_undefined()),
                       "com.badlogic.gdx.maps.tiled.TiledMapTileLayer"));
-  zxv_export("TiledMapTileSet", zxv_bind(tile_set_new, zxv_undefined()));
-  zxv_export("TiledMapTileSets", zxv_bind(tile_sets_new, zxv_undefined()));
-  zxv_export("Cell", constants_Cell());
+  zxv_export("TiledMapTileSet", gdx_register(zxv_bind(tile_set_new, zxv_undefined()),
+                                             TILE_SET_NAME, GDX_DEFAULT_CTOR, NULL));
+  zxv_export("TiledMapTileSets", gdx_register(zxv_bind(tile_sets_new, zxv_undefined()),
+                                              TILE_SETS_NAME, GDX_DEFAULT_CTOR, NULL));
+  zxv_export("Cell", gdx_register(constants_Cell(), CELL_NAME,
+                                  GDX_DEFAULT_CTOR | GDX_MEMBER | GDX_STATIC, NULL));
   zxv_export("HttpRequestHeader", constants_HttpRequestHeader());
   zxv_export("HttpResponseHeader", constants_HttpResponseHeader());
   zxv_export("HttpStatus", constants_HttpStatus());

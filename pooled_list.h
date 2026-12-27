@@ -119,6 +119,6 @@ static zx_value pooled_list_new(zx_value binding, zx_value args) {
   for (int i = 0; i <= PL_CLEAR; i++) {
     u_set(list, names[i], u_bind(pooled_list_method, list, i, 0));
   }
-  return list;
+  return gdx_identify(list, GDX_UTIL "PooledLinkedList");
 }
 #endif

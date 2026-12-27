@@ -155,6 +155,12 @@ static void validate_set_capacity(zx_value args) {
   }
 }
 
+static const char *set_type_name(int kind) {
+  return kind == M_OBJECT       ? GDX_UTIL "ObjectSet"
+         : kind == M_INT_OBJECT ? GDX_UTIL "IntSet"
+                                : GDX_UTIL "LongSet";
+}
+
 static zx_value set_new(zx_value kind, zx_value args) {
   zx_value first = u_at(args, 0), self = zxv_object();
   int copy = u_is_object(first);
@@ -173,7 +179,7 @@ static zx_value set_new(zx_value kind, zx_value args) {
   if (copy) {
     set_bulk(self, args);
   }
-  return self;
+  return gdx_identify(self, set_type_name(zxv_as_number(kind)));
 }
 
 static zx_value set_with(zx_value kind, zx_value args) {
@@ -185,7 +191,7 @@ static zx_value set_with(zx_value kind, zx_value args) {
 static zx_value set_constructor(int kind) {
   zx_value ctor = zxv_bind(set_new, zxv_number(kind));
   u_set(ctor, "with", zxv_bind(set_with, zxv_number(kind)));
-  return ctor;
+  return gdx_register(ctor, set_type_name(kind), GDX_DEFAULT_CTOR, NULL);
 }
 
 static zx_value set_cursor_new(zx_value binding, zx_value args) {

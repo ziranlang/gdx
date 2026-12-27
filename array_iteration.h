@@ -189,7 +189,8 @@ static zx_value iteration_array_new(zx_value delayed, zx_value args) {
   iteration_guard(self, "shuffle", -1);
   iteration_guard(self, "truncate", O_TRUNCATE);
   iteration_guard(self, "setSize", O_SET_SIZE);
-  return self;
+  return gdx_identify(self, zxv_truth(delayed) ? GDX_UTIL "DelayedRemovalArray"
+                                               : GDX_UTIL "SnapshotArray");
 }
 
 static zx_value iteration_array_with(zx_value delayed, zx_value args) {

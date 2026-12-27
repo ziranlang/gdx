@@ -1,6 +1,15 @@
 #ifndef GDX_MAP_METADATA_H
 #define GDX_MAP_METADATA_H
 
+#define MAP_PROPERTIES_NAME "com.badlogic.gdx.maps.MapProperties"
+#define MAP_OBJECTS_NAME "com.badlogic.gdx.maps.MapObjects"
+#define MAP_LAYERS_NAME "com.badlogic.gdx.maps.MapLayers"
+#define GDX_MAP_CLASS "com.badlogic.gdx.maps.Map"
+#define TILED_MAP_NAME "com.badlogic.gdx.maps.tiled.TiledMap"
+#define TILE_SET_NAME "com.badlogic.gdx.maps.tiled.TiledMapTileSet"
+#define TILE_SETS_NAME "com.badlogic.gdx.maps.tiled.TiledMapTileSets"
+#define CELL_NAME "com.badlogic.gdx.maps.tiled.TiledMapTileLayer.Cell"
+
 enum { PROP_GET, PROP_PUT, PROP_PUT_ALL, PROP_REMOVE, PROP_EQUALS, PROP_TEXT };
 
 static zx_value property_method(zx_value binding, zx_value args) {
@@ -48,7 +57,7 @@ static zx_value properties_new(zx_value binding, zx_value args) {
   for (int i = 0; i < 6; i++) {
     u_set(self, methods[i], u_bind(property_method, map, i, 0));
   }
-  return self;
+  return gdx_identify(self, MAP_PROPERTIES_NAME);
 }
 
 static zx_value map_object_method(zx_value binding, zx_value args) {
@@ -193,6 +202,6 @@ static zx_value map_list_new(zx_value layers, zx_value args) {
   u_set(self, "add", u_get(list, "add"));
   u_set(self, "remove", u_bind(map_list_method, list, MAP_LIST_REMOVE, 0));
   u_set(self, "iterator", u_get(list, "iterator"));
-  return self;
+  return gdx_identify(self, zxv_truth(layers) ? MAP_LAYERS_NAME : MAP_OBJECTS_NAME);
 }
 #endif

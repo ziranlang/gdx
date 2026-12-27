@@ -18,6 +18,16 @@ enum {
   M_LONG_OBJECT
 };
 
+#define GDX_UTIL "com.badlogic.gdx.utils."
+
+static const char *map_type_name(int kind) {
+  const char *names[] = {GDX_UTIL "ObjectMap",      GDX_UTIL "ObjectIntMap",
+                         GDX_UTIL "ObjectFloatMap", GDX_UTIL "ObjectLongMap",
+                         GDX_UTIL "IntMap",         GDX_UTIL "IntIntMap",
+                         GDX_UTIL "IntFloatMap",    GDX_UTIL "LongMap"};
+  return names[kind];
+}
+
 enum {
   M_PUT,
   M_MISSING,
@@ -475,11 +485,16 @@ static zx_value new_map_value(int kind, zx_value source) {
   if (u_is_object(source)) {
     zxv_call1(u_get(self, "putAll"), source);
   }
-  return self;
+  return gdx_identify(self, map_type_name(kind));
 }
 
 static zx_value map_constructor(zx_value binding, zx_value args) {
   return new_map_value(zxv_as_number(binding), u_at(args, 0));
+}
+
+static zx_value map_class(int kind) {
+  return gdx_register(zxv_bind(map_constructor, zxv_number(kind)), map_type_name(kind),
+                      GDX_DEFAULT_CTOR, NULL);
 }
 
 #include "sets.h"
@@ -890,17 +905,27 @@ static void zx_module_init(void) {
   u_set(array, "with", zxv_bind(object_array_with, zxv_undefined()));
   collections_settings = zxv_bind(collections_new, zxv_undefined());
   u_set(collections_settings, "allocateIterators", zxv_boolean(0));
-  zxv_export("SnapshotArray", iteration_array_constructor(0));
-  zxv_export("DelayedRemovalArray", iteration_array_constructor(1));
+  zxv_export("SnapshotArray",
+             gdx_register(iteration_array_constructor(0), GDX_UTIL "SnapshotArray",
+                          GDX_DEFAULT_CTOR, GDX_UTIL "Array"));
+  zxv_export("DelayedRemovalArray", gdx_register(iteration_array_constructor(1),
+                                                 GDX_UTIL "DelayedRemovalArray",
+                                                 GDX_DEFAULT_CTOR, GDX_UTIL "Array"));
   zx_value ordered_set = zxv_bind(ordered_new, zxv_boolean(1));
   u_set(ordered_set, "with", zxv_bind(ordered_with, zxv_undefined()));
-  zxv_export("ArrayMap", zxv_bind(array_map_new, zxv_undefined()));
+  zxv_export("ArrayMap", gdx_register(zxv_bind(array_map_new, zxv_undefined()),
+                                      GDX_UTIL "ArrayMap", GDX_DEFAULT_CTOR, NULL));
   zxv_export("Keys", zxv_bind(array_map_cursor_new, zxv_number(1)));
   zxv_export("Values", zxv_bind(array_map_cursor_new, zxv_number(2)));
   zxv_export("Entries", zxv_bind(array_map_cursor_new, zxv_number(0)));
-  zxv_export("PooledLinkedList", zxv_bind(pooled_list_new, zxv_undefined()));
-  zxv_export("OrderedSet", ordered_set);
-  zxv_export("OrderedMap", zxv_bind(ordered_new, zxv_boolean(0)));
+  zxv_export("PooledLinkedList",
+             gdx_register(zxv_bind(pooled_list_new, zxv_undefined()),
+                          GDX_UTIL "PooledLinkedList", 0, NULL));
+  zxv_export("OrderedSet", gdx_register(ordered_set, GDX_UTIL "OrderedSet",
+                                        GDX_DEFAULT_CTOR, GDX_UTIL "ObjectSet"));
+  zxv_export("OrderedMap",
+             gdx_register(zxv_bind(ordered_new, zxv_boolean(0)), GDX_UTIL "OrderedMap",
+                          GDX_DEFAULT_CTOR, GDX_UTIL "ObjectMap"));
   zxv_export("OrderedSetIterator", zxv_bind(ordered_cursor_new, zxv_number(1)));
   zxv_export("OrderedMapEntries", zxv_bind(ordered_cursor_new, zxv_number(0)));
   zxv_export("OrderedMapKeys", zxv_bind(ordered_cursor_new, zxv_number(1)));
@@ -911,7 +936,9 @@ static void zx_module_init(void) {
   zxv_export("IntSetIterator", zxv_bind(set_cursor_new, zxv_undefined()));
   zxv_export("LongSet", set_constructor(M_LONG_OBJECT));
   zxv_export("LongSetIterator", zxv_bind(set_cursor_new, zxv_undefined()));
-  zxv_export("SortedIntList", zxv_bind(sorted_list_new, zxv_undefined()));
+  zxv_export("SortedIntList",
+             gdx_register(zxv_bind(sorted_list_new, zxv_undefined()),
+                          GDX_UTIL "SortedIntList", GDX_DEFAULT_CTOR, NULL));
   zxv_export("Node", zxv_bind(sorted_node_new, zxv_undefined()));
   zxv_export("Sort", ranking_constructor(RANK_SORT));
   zxv_export("QuickSelect", ranking_constructor(RANK_QUICK));
@@ -919,11 +946,14 @@ static void zx_module_init(void) {
   zxv_export("Collections", collections_settings);
   zxv_export("ArrayIterator", zxv_bind(indexed_iterator_new, zxv_undefined()));
   zxv_export("ArrayIterable", zxv_bind(indexed_iterable_new, zxv_undefined()));
-  zxv_export("LongQueue", zxv_bind(queue_new, zxv_boolean(1)));
-  zxv_export("Queue", zxv_bind(queue_new, zxv_boolean(0)));
+  zxv_export("LongQueue", gdx_register(zxv_bind(queue_new, zxv_boolean(1)),
+                                       GDX_UTIL "LongQueue", GDX_DEFAULT_CTOR, NULL));
+  zxv_export("Queue", gdx_register(zxv_bind(queue_new, zxv_boolean(0)),
+                                   GDX_UTIL "Queue", GDX_DEFAULT_CTOR, NULL));
   zxv_export("QueueIterator", zxv_bind(indexed_iterator_new, zxv_undefined()));
   zxv_export("QueueIterable", zxv_bind(indexed_iterable_new, zxv_undefined()));
-  zxv_export("Bits", zxv_bind(bits_new, zxv_undefined()));
+  zxv_export("Bits", gdx_register(zxv_bind(bits_new, zxv_undefined()), GDX_UTIL "Bits",
+                                  GDX_DEFAULT_CTOR, NULL));
   zxv_export("Pool", gdx_register(zxv_object(), POOL_NAME, 0, NULL));
   zxv_export("Poolable",
              gdx_register(zxv_object(), GDX_POOLABLE, GDX_STATIC | GDX_MEMBER, NULL));
@@ -933,13 +963,13 @@ static void zx_module_init(void) {
                                             REFLECT_POOL, 0, POOL_NAME));
   zxv_export("PoolManager", gdx_register(zxv_bind(pool_manager_new, zxv_null()),
                                          MANAGER_NAME, GDX_DEFAULT_CTOR, NULL));
-  zxv_export("Array", array);
-  zxv_export("LongMap", zxv_bind(map_constructor, zxv_number(M_LONG_OBJECT)));
-  zxv_export("ObjectLongMap", zxv_bind(map_constructor, zxv_number(M_OBJECT_LONG)));
-  zxv_export("ObjectMap", zxv_bind(map_constructor, zxv_number(M_OBJECT)));
-  zxv_export("ObjectIntMap", zxv_bind(map_constructor, zxv_number(M_OBJECT_INT)));
-  zxv_export("ObjectFloatMap", zxv_bind(map_constructor, zxv_number(M_OBJECT_FLOAT)));
-  zxv_export("IntMap", zxv_bind(map_constructor, zxv_number(M_INT_OBJECT)));
-  zxv_export("IntIntMap", zxv_bind(map_constructor, zxv_number(M_INT_INT)));
-  zxv_export("IntFloatMap", zxv_bind(map_constructor, zxv_number(M_INT_FLOAT)));
+  zxv_export("Array", gdx_register(array, GDX_UTIL "Array", GDX_DEFAULT_CTOR, NULL));
+  zxv_export("LongMap", map_class(M_LONG_OBJECT));
+  zxv_export("ObjectLongMap", map_class(M_OBJECT_LONG));
+  zxv_export("ObjectMap", map_class(M_OBJECT));
+  zxv_export("ObjectIntMap", map_class(M_OBJECT_INT));
+  zxv_export("ObjectFloatMap", map_class(M_OBJECT_FLOAT));
+  zxv_export("IntMap", map_class(M_INT_OBJECT));
+  zxv_export("IntIntMap", map_class(M_INT_INT));
+  zxv_export("IntFloatMap", map_class(M_INT_FLOAT));
 }

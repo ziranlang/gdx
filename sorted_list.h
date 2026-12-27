@@ -135,6 +135,6 @@ static zx_value sorted_list_new(zx_value binding, zx_value args) {
   for (int i = 0; i <= SORTED_INSERT; ++i) {
     u_set(self, names[i], u_bind(sorted_list_method, self, i, 0));
   }
-  return self;
+  return gdx_identify(self, GDX_UTIL "SortedIntList");
 }
 #endif

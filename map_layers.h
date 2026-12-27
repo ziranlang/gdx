@@ -32,7 +32,7 @@ static zx_value cell_new(zx_value binding, zx_value args) {
   for (int i = 0; i < 8; i++) {
     u_set(self, methods[i], u_bind(cell_method, self, i / 2, i % 2));
   }
-  return self;
+  return gdx_identify(self, CELL_NAME);
 }
 
 /* A child refresh forces a new calculation all the way up the parent chain.

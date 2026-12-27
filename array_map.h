@@ -434,6 +434,6 @@ static zx_value array_map_new(zx_value binding, zx_value args) {
   for (int i = 0; i <= AM_ITERATOR; i++) {
     u_set(map, methods[i], u_bind(array_map_method, map, i, 0));
   }
-  return map;
+  return gdx_identify(map, GDX_UTIL "ArrayMap");
 }
 #endif

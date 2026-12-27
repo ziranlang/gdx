@@ -190,5 +190,5 @@ static zx_value queue_new(zx_value binding, zx_value args) {
       u_set(self, names[i], u_bind(queue_method, self, i, 0));
     }
   }
-  return self;
+  return gdx_identify(self, longs ? GDX_UTIL "LongQueue" : GDX_UTIL "Queue");
 }

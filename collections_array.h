@@ -421,7 +421,7 @@ static zx_value object_array_new(zx_value args) {
   for (int i = 0; i <= O_RANKED_INDEX; i++) {
     u_set(self, names[i], u_bind(object_array_method, self, i, 0));
   }
-  return self;
+  return gdx_identify(self, GDX_UTIL "Array");
 }
 
 static zx_value object_array_constructor(zx_value binding, zx_value args) {

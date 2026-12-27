@@ -2626,6 +2626,7 @@ export interface PrimitiveSpawnShapeValue {
   isEdges: () => boolean;
 }
 
+export type Map = GdxMap;
 export type ApplicationType = EnumValue;
 export type FileType = EnumValue;
 export type GraphicsType = EnumValue;

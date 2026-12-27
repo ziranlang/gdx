@@ -350,7 +350,11 @@ constants continue to be provided separately by `gl.c`.
 `ClassReflection` supports the enum classes exported by `contracts.c` and
 its typed map objects and layers, plus model records, font glyphs, socket hints
 and Scene2D styles in `records.c`. Math values, cameras and colors also
-retain their class identity. An interpolation supports membership checks
+retain their class identity. Collections, maps, tile sets and cells support
+reflection and typed aliases. Ordered maps and sets retain their base type,
+as do snapshot and delayed-removal arrays and tiled maps. `PooledLinkedList`
+requires a capacity and cannot be constructed through `newInstance`.
+An interpolation supports membership checks
 against its own class and each ancestor, including `BounceOut` for both
 `Bounce` and `BounceIn`. The API accepts Java class literals or their ZX
 exports for identity, assignability, simple names, member and static checks,

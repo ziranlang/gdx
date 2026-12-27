@@ -28,7 +28,7 @@ static zx_value tile_set_new(zx_value binding, zx_value args) {
   u_set(self, "putTile", u_bind(tile_set_method, tiles, SET_TILE_PUT, 0));
   u_set(self, "removeTile", u_bind(tile_set_method, tiles, SET_TILE_REMOVE, 0));
   u_set(self, "size", u_bind(tile_set_method, tiles, SET_TILE_SIZE, 0));
-  return self;
+  return gdx_identify(self, TILE_SET_NAME);
 }
 
 static zx_value tile_sets_lookup(zx_value list, zx_value args) {
@@ -76,7 +76,7 @@ static zx_value tile_sets_new(zx_value binding, zx_value args) {
   u_set(self, "removeTileSet", u_bind(map_list_method, list, MAP_LIST_REMOVE, 0));
   u_set(self, "getTile", zxv_bind(tile_sets_lookup, list));
   u_set(self, "iterator", u_get(list, "iterator"));
-  return self;
+  return gdx_identify(self, TILE_SETS_NAME);
 }
 
 static zx_value map_new(zx_value binding, zx_value args) {
@@ -87,7 +87,7 @@ static zx_value map_new(zx_value binding, zx_value args) {
         zxv_bind(contract_constant, properties_new(binding, args)));
   /* The base Map owns no disposable resources. */
   u_set(self, "dispose", zxv_bind(contract_constant, zxv_undefined()));
-  return self;
+  return gdx_identify(self, GDX_MAP_CLASS);
 }
 
 static zx_value tiled_map_own(zx_value state, zx_value args) {
@@ -118,6 +118,6 @@ static zx_value tiled_map_new(zx_value binding, zx_value args) {
   u_set(self, "getTileSets", zxv_bind(contract_constant, tile_sets_new(binding, args)));
   u_set(self, "setOwnedResources", zxv_bind(tiled_map_own, state));
   u_set(self, "dispose", zxv_bind(tiled_map_dispose, state));
-  return self;
+  return gdx_identify(self, TILED_MAP_NAME);
 }
 #endif
