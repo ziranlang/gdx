@@ -56,9 +56,13 @@ static const char *particle_setters[] = {
     "setHighMin",     "setHighMax",      "setRelative", "setScaling", "setTimeline",
     "setIndependent", "setColors",       "setEdges",    "setShape",   "setSide"};
 
+static void particle_null(void) {
+  zxv_throw(zxv_record("name", zxv_string("NullPointerException")));
+}
+
 static void particle_copy(zx_value dest, zx_value src, int load) {
   if (u_is_null(src)) {
-    record_null();
+    particle_null();
   }
   for (int i = load ? PV_ACTIVE : PV_MIN; i < u_count(particle_keys); i++) {
     const char *key = particle_keys[i];
@@ -68,7 +72,7 @@ static void particle_copy(zx_value dest, zx_value src, int load) {
     }
     if (i == PV_SCALING || i == PV_TIMELINE || i == PV_COLORS) {
       if (u_is_null(value) || (!load && u_is_null(old))) {
-        record_null();
+        particle_null();
       }
       int n = zxv_length(value);
       if (load || zxv_length(old) != n) {
@@ -89,7 +93,7 @@ static void particle_copy(zx_value dest, zx_value src, int load) {
 
 static float particle_at(zx_value values, int i) {
   if (u_is_null(values)) {
-    record_null();
+    particle_null();
   }
   if (i < 0 || i >= zxv_length(values)) {
     zxv_throw(zxv_record("name", zxv_string("ArrayIndexOutOfBoundsException")));
@@ -97,11 +101,12 @@ static float particle_at(zx_value values, int i) {
   return (float)u_at_number(values, i);
 }
 
-static zx_value particle_curve(zx_value data, float percent, int color) {
+static zx_value particle_curve(zx_value data, float percent, int color, zx_value out,
+                               int offset) {
   zx_value times = u_get(data, "timeline"),
            values = u_get(data, color ? "colors" : "scaling");
   if (u_is_null(times)) {
-    record_null();
+    particle_null();
   }
   int n = zxv_length(times), end = 1;
   while (end < n && !(particle_at(times, end) > percent)) {
@@ -113,7 +118,7 @@ static zx_value particle_curve(zx_value data, float percent, int color) {
   }
   float t = particle_at(times, start);
   float factor = end < n ? (percent - t) / (particle_at(times, end) - t) : 0;
-  zx_value out = u_get(data, "scratch");
+
   int stride = color ? 3 : 1;
   for (int i = 0; i < stride; i++) {
     float a = particle_at(values, stride * start + i);
@@ -123,7 +128,13 @@ static zx_value particle_curve(zx_value data, float percent, int color) {
     if (!color) {
       return zxv_number(a);
     }
-    zxv_set(out, zxv_number(i), zxv_number(a));
+    if (u_is_null(out)) {
+      particle_null();
+    }
+    if (offset + i < 0 || offset + i >= zxv_length(out)) {
+      zxv_throw(zxv_record("name", zxv_string("ArrayIndexOutOfBoundsException")));
+    }
+    zxv_set(out, zxv_number(offset + i), zxv_number(a));
   }
   return out;
 }
@@ -151,7 +162,7 @@ static zx_value particle_value_method(zx_value binding, zx_value args) {
     u_set(data, particle_keys[field], first);
   } else if (op == PV_LOAD || op == PV_SET) {
     if (u_is_null(first)) {
-      record_null();
+      particle_null();
     }
     particle_copy(data, u_get(first, "__particleValue"), op == PV_LOAD);
   } else if (op == PV_LOW || op == PV_HIGH) {
@@ -168,19 +179,23 @@ static zx_value particle_value_method(zx_value binding, zx_value args) {
     return zxv_number(min + (max - min) *
                                 (float)zxv_as_number(zxv_method0(stream, "nextFloat")));
   } else if (op == PV_CURVE) {
-    return particle_curve(data, u_at_number(args, 0), field);
+    if (field && zxv_length(args) > 1) {
+      particle_curve(data, u_at_number(args, 0), 1, u_at(args, 1), u_int(args, 2));
+      return zxv_undefined();
+    }
+    return particle_curve(data, u_at_number(args, 0), field, u_get(data, "scratch"), 0);
   }
   return zxv_undefined();
 }
 
-static zx_value particle_value(int kind, zx_value scratch) {
+static zx_value particle_curve_value(int kind, zx_value scratch, int spatial) {
   zx_value self = zxv_object(), data = zxv_object();
   u_set(self, "__particleValue", data);
   int range = kind >= PV_RANGE && kind <= PV_INDEPENDENT,
       scaled = range && kind != PV_RANGE;
   for (int i = 0; i < u_count(particle_keys); i++) {
     zx_value initial = zxv_boolean(0);
-    if (i == PV_ACTIVE || i == PV_ALWAYS) {
+    if (i == PV_ACTIVE || (i == PV_ALWAYS && !spatial)) {
       initial = zxv_boolean(i == PV_ALWAYS && kind == PV_GRADIENT);
     } else if ((kind == PV_NUMERIC && i == PV_VALUE) ||
                (range && (i == PV_MIN || i == PV_MAX)) ||
@@ -196,14 +211,16 @@ static zx_value particle_value(int kind, zx_value scratch) {
       initial = zxv_list(zxv_number(1));
     } else if (i == PV_COLORS && kind == PV_GRADIENT) {
       initial = zxv_list(zxv_number(1), zxv_number(1), zxv_number(1));
-    } else if (i == PV_FORM && kind == PV_SHAPE) {
-      initial = u_get(zxv_import("./contracts.c", "SpawnShape"), "point");
-    } else if (i == PV_SIDE && kind == PV_SHAPE) {
-      initial = u_get(zxv_import("./contracts.c", "SpawnEllipseSide"), "both");
+    } else if ((i == PV_FORM || i == PV_SIDE) && kind == PV_SHAPE) {
+      initial = zxv_null();
     } else {
       continue;
     }
-    u_set(data, particle_keys[i], initial);
+    if (spatial && (i == PV_ACTIVE || i == PV_TIMELINE)) {
+      gdx_number_field(self, data, particle_keys[i], i == PV_ACTIVE ? 4 : 5, initial);
+    } else {
+      u_set(data, particle_keys[i], initial);
+    }
     u_set(self, particle_getters[i], u_bind(particle_value_method, data, PV_GET, i));
     u_set(self, particle_setters[i], u_bind(particle_value_method, data, PV_PUT, i));
   }
@@ -211,8 +228,10 @@ static zx_value particle_value(int kind, zx_value scratch) {
   if (range) {
     u_set(self, "setLow", u_bind(particle_value_method, data, PV_LOW, 0));
     u_set(self, "newLowValue", u_bind(particle_value_method, data, PV_SAMPLE, PV_MIN));
-    u_set(self, "set", u_bind(particle_value_method, data, PV_SET, 0));
-    u_set(self, "scale", u_bind(particle_value_method, data, PV_SCALE, scaled));
+    if (!spatial) {
+      u_set(self, "set", u_bind(particle_value_method, data, PV_SET, 0));
+      u_set(self, "scale", u_bind(particle_value_method, data, PV_SCALE, scaled));
+    }
   }
   if (scaled) {
     u_set(self, "setHigh", u_bind(particle_value_method, data, PV_HIGH, 0));
@@ -227,7 +246,4 @@ static zx_value particle_value(int kind, zx_value scratch) {
   return self;
 }
 
-static zx_value particle_value_new(zx_value binding, zx_value args) {
-  return particle_value(u_int(binding, 1), u_at(binding, 0));
-}
 #endif

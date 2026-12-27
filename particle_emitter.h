@@ -2,6 +2,20 @@
 #define GDX_PARTICLE_EMITTER_H
 #include "particle_values.h"
 
+static zx_value particle_value(int kind, zx_value scratch) {
+  zx_value self = particle_curve_value(kind, scratch, 0);
+  if (kind == PV_SHAPE) {
+    zx_value data = u_get(self, "__particleValue");
+    u_set(data, "shape", u_get(zxv_import("./contracts.c", "SpawnShape"), "point"));
+    u_set(data, "side", u_get(zxv_import("./contracts.c", "SpawnEllipseSide"), "both"));
+  }
+  return self;
+}
+
+static zx_value particle_value_new(zx_value binding, zx_value args) {
+  return particle_value(u_int(binding, 1), u_at(binding, 0));
+}
+
 /* Headless configuration of a 2D emitter. The particle simulation and drawing
  * APIs are separate from these editor operations. */
 typedef struct {

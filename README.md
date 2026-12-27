@@ -311,6 +311,15 @@ These APIs operate on map data in memory. They do not load TMX or draw tiles.
 `Base` exposes the LZMA state transitions and length-to-position mapping.
 This API operates on individual integer states and does not process streams.
 
+`contracts.c` exposes the 3D particle values separately from the nested 2D
+emitter values in `records.c`. Configure offsets and dimensions before calling
+`start()` to sample the low and high ranges. `spawn(out, percent)` applies the
+curves and active offsets to the supplied vector. `spawnAux` skips the offsets.
+Point, line, rectangle, cylinder and ellipse shapes use the shared
+`MathUtils.random` stream. `Triangle.pick` samples from three supplied vertices.
+`GradientColorValue.getColor` accepts an output array and an offset. Its
+single-argument overload returns a shared three-component scratch array.
+
 `records.c` supplies headless model data, glyph fields, network configuration
 records, style copying, vertex attribute metadata and loader parameters.
 `VertexAttributes` copies the list of attributes and sets each supplied

@@ -854,6 +854,7 @@ static zx_value constants_RemoteSender(void) {
 #include "tile_region.h"
 #include "quad_tree.h"
 #include "sprite.h"
+#include "particle_spawn.h"
 #include "tile_sets.h"
 
 static zx_value constants_Cell(void) {
@@ -1120,6 +1121,64 @@ static zx_value constants_Base(void) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface ParticleValue { active:boolean; isActive():boolean; "
+      "setActive(value:boolean):void; load(other:ParticleValue):void; } export "
+      "interface NumericValue extends ParticleValue { getValue():number; "
+      "setValue(value:number):void; } export interface RangedNumericValue "
+      "extends ParticleValue { newLowValue():number; "
+      "setLow(min:number,max?:number):void; getLowMin():number; "
+      "getLowMax():number; setLowMin(min:number):void; "
+      "setLowMax(max:number):void; } export interface ScaledNumericValue extends "
+      "RangedNumericValue { newHighValue():number; "
+      "setHigh(min:number,max?:number):void; getHighMin():number; "
+      "getHighMax():number; setHighMin(min:number):void; "
+      "setHighMax(max:number):void; timeline:number[]; getTimeline():number[]; "
+      "setTimeline(values:number[]):void; getScaling():number[]; "
+      "setScaling(values:number[]):void; isRelative():boolean; "
+      "setRelative(relative:boolean):void; getScale(percent:number):number; } "
+      "export interface GradientColorValue extends ParticleValue { "
+      "timeline:number[]; getTimeline():number[]; "
+      "setTimeline(values:number[]):void; getColors():number[]; "
+      "setColors(values:number[]):void; getColor(percent:number):number[]; "
+      "getColor(percent:number,out:number[],offset:number):void; } export "
+      "interface SpawnShapeValue extends ParticleValue { "
+      "xOffsetValue:RangedNumericValue; yOffsetValue:RangedNumericValue; "
+      "zOffsetValue:RangedNumericValue; copy():SpawnShapeValue; start():void; "
+      "spawnAux(vector:Vector3,percent:number):void; "
+      "spawn(vector:Vector3,percent:number):Vector3; } export interface "
+      "PrimitiveSpawnShapeValue extends SpawnShapeValue { "
+      "spawnWidthValue:ScaledNumericValue; spawnHeightValue:ScaledNumericValue; "
+      "spawnDepthValue:ScaledNumericValue; getSpawnWidth():ScaledNumericValue; "
+      "getSpawnHeight():ScaledNumericValue; getSpawnDepth():ScaledNumericValue; "
+      "setDimensions(width:number,height:number,depth:number):void; "
+      "setEdges(edges:boolean):void; isEdges():boolean; } export interface "
+      "Triangle { pick(out:Vector3):Vector3; } export declare const Triangle: { "
+      "new(x1:number,y1:number,z1:number,x2:number,y2:number,z2:number,x3:number,y3:"
+      "number,z3:number):Triangle; "
+      "pick(x1:number,y1:number,z1:number,x2:number,y2:number,z2:number,x3:number,y3:"
+      "number,z3:number,out:Vector3):Vector3; "
+      "}; export declare const ParticleValue: "
+      "{new(source?:ParticleValue):ParticleValue;}; export declare const "
+      "NumericValue: {new():NumericValue;}; export declare const "
+      "RangedNumericValue: {new():RangedNumericValue;}; export declare const "
+      "ScaledNumericValue: {new():ScaledNumericValue;}; export declare const "
+      "GradientColorValue: {new():GradientColorValue;}; export interface "
+      "PointSpawnShapeValue extends PrimitiveSpawnShapeValue { } export declare "
+      "const PointSpawnShapeValue: "
+      "{new(source?:PointSpawnShapeValue):PointSpawnShapeValue;}; export "
+      "interface LineSpawnShapeValue extends PrimitiveSpawnShapeValue { } export "
+      "declare const LineSpawnShapeValue: "
+      "{new(source?:LineSpawnShapeValue):LineSpawnShapeValue;}; export interface "
+      "RectangleSpawnShapeValue extends PrimitiveSpawnShapeValue { } export "
+      "declare const RectangleSpawnShapeValue: "
+      "{new(source?:RectangleSpawnShapeValue):RectangleSpawnShapeValue;}; export "
+      "interface CylinderSpawnShapeValue extends PrimitiveSpawnShapeValue { } "
+      "export declare const CylinderSpawnShapeValue: "
+      "{new(source?:CylinderSpawnShapeValue):CylinderSpawnShapeValue;}; export "
+      "interface EllipseSpawnShapeValue extends PrimitiveSpawnShapeValue { "
+      "getSide():SpawnSide; setSide(side:SpawnSide):void; } export declare const "
+      "EllipseSpawnShapeValue: "
+      "{new(source?:EllipseSpawnShapeValue):EllipseSpawnShapeValue;}; "
       "export interface QuadResults {size:number; add(v:number):void; "
       "clear():void; get(i:number):number;} export interface QuadTreeFloat "
       "{readonly maxValues:number; readonly maxDepth:number; "
@@ -2030,10 +2089,28 @@ static void zx_module_init(void) {
                                                 zxv_string("EnabledUntilCycleEnd"),
                                                 zxv_string("Disabled")},
                                    3)));
-  zxv_export("SpawnSide",
-             contract_enum(u_array((zx_value[]){zxv_string("both"), zxv_string("top"),
-                                                zxv_string("bottom")},
-                                   3)));
+  zx_value spawn_side = contract_enum(
+      zxv_list(zxv_string("both"), zxv_string("top"), zxv_string("bottom")));
+  zxv_export("SpawnSide", spawn_side);
+  zx_value gradient = zxv_list(zxv_number(0), zxv_number(0), zxv_number(0));
+  zxv_export("ParticleValue", u_bind(spatial_value_new, gradient, PV_BASE, 0));
+  zxv_export("NumericValue", u_bind(spatial_value_new, gradient, PV_NUMERIC, 0));
+  zxv_export("RangedNumericValue", u_bind(spatial_value_new, gradient, PV_RANGE, 0));
+  zxv_export("ScaledNumericValue", u_bind(spatial_value_new, gradient, PV_SCALED, 0));
+  zxv_export("GradientColorValue", u_bind(spatial_value_new, gradient, PV_GRADIENT, 0));
+  zxv_export("PointSpawnShapeValue",
+             u_bind(spawn_new, u_get(spawn_side, "both"), SPAWN_POINT, 0));
+  zxv_export("LineSpawnShapeValue",
+             u_bind(spawn_new, u_get(spawn_side, "both"), SPAWN_LINE, 0));
+  zxv_export("RectangleSpawnShapeValue",
+             u_bind(spawn_new, u_get(spawn_side, "both"), SPAWN_RECT, 0));
+  zxv_export("CylinderSpawnShapeValue",
+             u_bind(spawn_new, u_get(spawn_side, "both"), SPAWN_CYLINDER, 0));
+  zxv_export("EllipseSpawnShapeValue",
+             u_bind(spawn_new, u_get(spawn_side, "both"), SPAWN_ELLIPSE, 0));
+  zx_value triangle = zxv_bind(spawn_triangle, zxv_null());
+  u_set(triangle, "pick", zxv_bind(spawn_triangle_pick, zxv_null()));
+  zxv_export("Triangle", triangle);
   zxv_export("HdpiMode",
              contract_enum(u_array(
                  (zx_value[]){zxv_string("Logical"), zxv_string("Pixels")}, 2)));

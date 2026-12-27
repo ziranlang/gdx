@@ -322,6 +322,282 @@ export interface HdpiModeEnum {
   valueOf: (arg0: string | null) => EnumValue;
 }
 
+export interface Triangle {
+  pick: (arg0: Vector3) => Vector3;
+}
+
+export interface Vector3 {
+  setToRandomDirection: () => Vector3;
+  toString: () => string;
+  fromString: (arg0: string) => Vector3;
+  rotate: ((arg0: Vector3, arg1: number) => Vector3) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Vector3);
+  rotateRad: ((arg0: Vector3, arg1: number) => Vector3) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Vector3);
+  setFromSpherical: (arg0: number, arg1: number) => Vector3;
+  slerp: (arg0: Vector3, arg1: number) => Vector3;
+  idt: (arg0: Vector3 | null) => boolean;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  x: number;
+  y: number;
+  z: number;
+  set: (
+    arg0: Vector3 | { x: number; y: number } | number[] | number,
+    arg1?: number,
+    arg2?: number
+  ) => Vector3;
+  cpy: () => Vector3;
+  add: (arg0: Vector3 | number, arg1?: number, arg2?: number) => Vector3;
+  sub: (arg0: Vector3 | number, arg1?: number, arg2?: number) => Vector3;
+  scl: (arg0: Vector3 | number, arg1?: number, arg2?: number) => Vector3;
+  nor: () => Vector3;
+  len: () => number;
+  len2: () => number;
+  dst: (arg0: Vector3 | number, arg1?: number, arg2?: number) => number;
+  dst2: (arg0: Vector3 | number, arg1?: number, arg2?: number) => number;
+  dot: (arg0: Vector3 | number, arg1?: number, arg2?: number) => number;
+  crs: (arg0: Vector3 | number, arg1?: number, arg2?: number) => Vector3;
+  setZero: () => Vector3;
+  lerp: (arg0: Vector3, arg1: number) => Vector3;
+  interpolate: (
+    arg0: Vector3,
+    arg1: number,
+    arg2: { apply: (arg0: number, arg1: number, arg2: number) => number }
+  ) => Vector3;
+  mulAdd: (arg0: Vector3, arg1: Vector3 | number) => Vector3;
+  limit: (arg0: number) => Vector3;
+  limit2: (arg0: number) => Vector3;
+  clamp: (arg0: number, arg1: number) => Vector3;
+  setLength: (arg0: number) => Vector3;
+  setLength2: (arg0: number) => Vector3;
+  isUnit: (arg0?: number) => boolean;
+  isZero: (arg0?: number) => boolean;
+  epsilonEquals: (
+    arg0: Vector3 | number | null,
+    arg1?: number,
+    arg2?: number,
+    arg3?: number
+  ) => boolean;
+  isOnLine: (arg0: Vector3, arg1?: number) => boolean;
+  isCollinear: (arg0: Vector3, arg1?: number) => boolean;
+  isCollinearOpposite: (arg0: Vector3, arg1?: number) => boolean;
+  isPerpendicular: (arg0: Vector3, arg1?: number) => boolean;
+  hasSameDirection: (arg0: Vector3) => boolean;
+  hasOppositeDirection: (arg0: Vector3) => boolean;
+  mul: ((arg0: { x: number; y: number; z: number; w: number }) => Vector3) &
+    ((arg0: { val: number[] }) => Vector3);
+  traMul: (arg0: { val: number[] }) => Vector3;
+  rot: (arg0: { val: number[] }) => Vector3;
+  unrotate: (arg0: { val: number[] }) => Vector3;
+  untransform: (arg0: { val: number[] }) => Vector3;
+  prj: (arg0: { val: number[] }) => Vector3;
+  mul4x3: (arg0: number[]) => Vector3;
+}
+
+export interface EllipseSpawnShapeValue {
+  active: boolean;
+  isActive: () => boolean;
+  setActive: (arg0: boolean) => void;
+  load: (arg0: ParticleValue) => void;
+  xOffsetValue: RangedNumericValue;
+  yOffsetValue: RangedNumericValue;
+  zOffsetValue: RangedNumericValue;
+  copy: () => SpawnShapeValue;
+  start: () => void;
+  spawnAux: (arg0: Vector3, arg1: number) => void;
+  spawn: (arg0: Vector3, arg1: number) => Vector3;
+  spawnWidthValue: ScaledNumericValue;
+  spawnHeightValue: ScaledNumericValue;
+  spawnDepthValue: ScaledNumericValue;
+  getSpawnWidth: () => ScaledNumericValue;
+  getSpawnHeight: () => ScaledNumericValue;
+  getSpawnDepth: () => ScaledNumericValue;
+  setDimensions: (arg0: number, arg1: number, arg2: number) => void;
+  setEdges: (arg0: boolean) => void;
+  isEdges: () => boolean;
+  getSide: () => SpawnSide;
+  setSide: (arg0: SpawnSide) => void;
+}
+
+export interface RangedNumericValue {
+  active: boolean;
+  isActive: () => boolean;
+  setActive: (arg0: boolean) => void;
+  load: (arg0: ParticleValue) => void;
+  newLowValue: () => number;
+  setLow: (arg0: number, arg1?: number) => void;
+  getLowMin: () => number;
+  getLowMax: () => number;
+  setLowMin: (arg0: number) => void;
+  setLowMax: (arg0: number) => void;
+}
+
+export interface ScaledNumericValue {
+  active: boolean;
+  isActive: () => boolean;
+  setActive: (arg0: boolean) => void;
+  load: (arg0: ParticleValue) => void;
+  newLowValue: () => number;
+  setLow: (arg0: number, arg1?: number) => void;
+  getLowMin: () => number;
+  getLowMax: () => number;
+  setLowMin: (arg0: number) => void;
+  setLowMax: (arg0: number) => void;
+  newHighValue: () => number;
+  setHigh: (arg0: number, arg1?: number) => void;
+  getHighMin: () => number;
+  getHighMax: () => number;
+  setHighMin: (arg0: number) => void;
+  setHighMax: (arg0: number) => void;
+  timeline: number[];
+  getTimeline: () => number[];
+  setTimeline: (arg0: number[]) => void;
+  getScaling: () => number[];
+  setScaling: (arg0: number[]) => void;
+  isRelative: () => boolean;
+  setRelative: (arg0: boolean) => void;
+  getScale: (arg0: number) => number;
+}
+
+export type SpawnSide = EnumValue;
+
+export interface SpawnShapeValue {
+  active: boolean;
+  isActive: () => boolean;
+  setActive: (arg0: boolean) => void;
+  load: (arg0: ParticleValue) => void;
+  xOffsetValue: RangedNumericValue;
+  yOffsetValue: RangedNumericValue;
+  zOffsetValue: RangedNumericValue;
+  copy: () => SpawnShapeValue;
+  start: () => void;
+  spawnAux: (arg0: Vector3, arg1: number) => void;
+  spawn: (arg0: Vector3, arg1: number) => Vector3;
+}
+
+export interface ParticleValue {
+  active: boolean;
+  isActive: () => boolean;
+  setActive: (arg0: boolean) => void;
+  load: (arg0: ParticleValue) => void;
+}
+
+export interface CylinderSpawnShapeValue {
+  active: boolean;
+  isActive: () => boolean;
+  setActive: (arg0: boolean) => void;
+  load: (arg0: ParticleValue) => void;
+  xOffsetValue: RangedNumericValue;
+  yOffsetValue: RangedNumericValue;
+  zOffsetValue: RangedNumericValue;
+  copy: () => SpawnShapeValue;
+  start: () => void;
+  spawnAux: (arg0: Vector3, arg1: number) => void;
+  spawn: (arg0: Vector3, arg1: number) => Vector3;
+  spawnWidthValue: ScaledNumericValue;
+  spawnHeightValue: ScaledNumericValue;
+  spawnDepthValue: ScaledNumericValue;
+  getSpawnWidth: () => ScaledNumericValue;
+  getSpawnHeight: () => ScaledNumericValue;
+  getSpawnDepth: () => ScaledNumericValue;
+  setDimensions: (arg0: number, arg1: number, arg2: number) => void;
+  setEdges: (arg0: boolean) => void;
+  isEdges: () => boolean;
+}
+
+export interface RectangleSpawnShapeValue {
+  active: boolean;
+  isActive: () => boolean;
+  setActive: (arg0: boolean) => void;
+  load: (arg0: ParticleValue) => void;
+  xOffsetValue: RangedNumericValue;
+  yOffsetValue: RangedNumericValue;
+  zOffsetValue: RangedNumericValue;
+  copy: () => SpawnShapeValue;
+  start: () => void;
+  spawnAux: (arg0: Vector3, arg1: number) => void;
+  spawn: (arg0: Vector3, arg1: number) => Vector3;
+  spawnWidthValue: ScaledNumericValue;
+  spawnHeightValue: ScaledNumericValue;
+  spawnDepthValue: ScaledNumericValue;
+  getSpawnWidth: () => ScaledNumericValue;
+  getSpawnHeight: () => ScaledNumericValue;
+  getSpawnDepth: () => ScaledNumericValue;
+  setDimensions: (arg0: number, arg1: number, arg2: number) => void;
+  setEdges: (arg0: boolean) => void;
+  isEdges: () => boolean;
+}
+
+export interface LineSpawnShapeValue {
+  active: boolean;
+  isActive: () => boolean;
+  setActive: (arg0: boolean) => void;
+  load: (arg0: ParticleValue) => void;
+  xOffsetValue: RangedNumericValue;
+  yOffsetValue: RangedNumericValue;
+  zOffsetValue: RangedNumericValue;
+  copy: () => SpawnShapeValue;
+  start: () => void;
+  spawnAux: (arg0: Vector3, arg1: number) => void;
+  spawn: (arg0: Vector3, arg1: number) => Vector3;
+  spawnWidthValue: ScaledNumericValue;
+  spawnHeightValue: ScaledNumericValue;
+  spawnDepthValue: ScaledNumericValue;
+  getSpawnWidth: () => ScaledNumericValue;
+  getSpawnHeight: () => ScaledNumericValue;
+  getSpawnDepth: () => ScaledNumericValue;
+  setDimensions: (arg0: number, arg1: number, arg2: number) => void;
+  setEdges: (arg0: boolean) => void;
+  isEdges: () => boolean;
+}
+
+export interface PointSpawnShapeValue {
+  active: boolean;
+  isActive: () => boolean;
+  setActive: (arg0: boolean) => void;
+  load: (arg0: ParticleValue) => void;
+  xOffsetValue: RangedNumericValue;
+  yOffsetValue: RangedNumericValue;
+  zOffsetValue: RangedNumericValue;
+  copy: () => SpawnShapeValue;
+  start: () => void;
+  spawnAux: (arg0: Vector3, arg1: number) => void;
+  spawn: (arg0: Vector3, arg1: number) => Vector3;
+  spawnWidthValue: ScaledNumericValue;
+  spawnHeightValue: ScaledNumericValue;
+  spawnDepthValue: ScaledNumericValue;
+  getSpawnWidth: () => ScaledNumericValue;
+  getSpawnHeight: () => ScaledNumericValue;
+  getSpawnDepth: () => ScaledNumericValue;
+  setDimensions: (arg0: number, arg1: number, arg2: number) => void;
+  setEdges: (arg0: boolean) => void;
+  isEdges: () => boolean;
+}
+
+export interface GradientColorValue {
+  active: boolean;
+  isActive: () => boolean;
+  setActive: (arg0: boolean) => void;
+  load: (arg0: ParticleValue) => void;
+  timeline: number[];
+  getTimeline: () => number[];
+  setTimeline: (arg0: number[]) => void;
+  getColors: () => number[];
+  setColors: (arg0: number[]) => void;
+  getColor: ((arg0: number) => number[]) &
+    ((arg0: number, arg1: number[], arg2: number) => void);
+}
+
+export interface NumericValue {
+  active: boolean;
+  isActive: () => boolean;
+  setActive: (arg0: boolean) => void;
+  load: (arg0: ParticleValue) => void;
+  getValue: () => number;
+  setValue: (arg0: number) => void;
+}
+
 export interface SpawnSideEnum {
   readonly both: EnumValue;
   readonly top: EnumValue;
@@ -546,75 +822,6 @@ export interface CubemapSide {
   readonly up: Vector3;
   getDirection: (arg0: Vector3) => Vector3;
   getUp: (arg0: Vector3) => Vector3;
-}
-
-export interface Vector3 {
-  setToRandomDirection: () => Vector3;
-  toString: () => string;
-  fromString: (arg0: string) => Vector3;
-  rotate: ((arg0: Vector3, arg1: number) => Vector3) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => Vector3);
-  rotateRad: ((arg0: Vector3, arg1: number) => Vector3) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => Vector3);
-  setFromSpherical: (arg0: number, arg1: number) => Vector3;
-  slerp: (arg0: Vector3, arg1: number) => Vector3;
-  idt: (arg0: Vector3 | null) => boolean;
-  equals: (arg0: unknown) => boolean;
-  hashCode: () => number;
-  x: number;
-  y: number;
-  z: number;
-  set: (
-    arg0: Vector3 | { x: number; y: number } | number[] | number,
-    arg1?: number,
-    arg2?: number
-  ) => Vector3;
-  cpy: () => Vector3;
-  add: (arg0: Vector3 | number, arg1?: number, arg2?: number) => Vector3;
-  sub: (arg0: Vector3 | number, arg1?: number, arg2?: number) => Vector3;
-  scl: (arg0: Vector3 | number, arg1?: number, arg2?: number) => Vector3;
-  nor: () => Vector3;
-  len: () => number;
-  len2: () => number;
-  dst: (arg0: Vector3 | number, arg1?: number, arg2?: number) => number;
-  dst2: (arg0: Vector3 | number, arg1?: number, arg2?: number) => number;
-  dot: (arg0: Vector3 | number, arg1?: number, arg2?: number) => number;
-  crs: (arg0: Vector3 | number, arg1?: number, arg2?: number) => Vector3;
-  setZero: () => Vector3;
-  lerp: (arg0: Vector3, arg1: number) => Vector3;
-  interpolate: (
-    arg0: Vector3,
-    arg1: number,
-    arg2: { apply: (arg0: number, arg1: number, arg2: number) => number }
-  ) => Vector3;
-  mulAdd: (arg0: Vector3, arg1: Vector3 | number) => Vector3;
-  limit: (arg0: number) => Vector3;
-  limit2: (arg0: number) => Vector3;
-  clamp: (arg0: number, arg1: number) => Vector3;
-  setLength: (arg0: number) => Vector3;
-  setLength2: (arg0: number) => Vector3;
-  isUnit: (arg0?: number) => boolean;
-  isZero: (arg0?: number) => boolean;
-  epsilonEquals: (
-    arg0: Vector3 | number | null,
-    arg1?: number,
-    arg2?: number,
-    arg3?: number
-  ) => boolean;
-  isOnLine: (arg0: Vector3, arg1?: number) => boolean;
-  isCollinear: (arg0: Vector3, arg1?: number) => boolean;
-  isCollinearOpposite: (arg0: Vector3, arg1?: number) => boolean;
-  isPerpendicular: (arg0: Vector3, arg1?: number) => boolean;
-  hasSameDirection: (arg0: Vector3) => boolean;
-  hasOppositeDirection: (arg0: Vector3) => boolean;
-  mul: ((arg0: { x: number; y: number; z: number; w: number }) => Vector3) &
-    ((arg0: { val: number[] }) => Vector3);
-  traMul: (arg0: { val: number[] }) => Vector3;
-  rot: (arg0: { val: number[] }) => Vector3;
-  unrotate: (arg0: { val: number[] }) => Vector3;
-  untransform: (arg0: { val: number[] }) => Vector3;
-  prj: (arg0: { val: number[] }) => Vector3;
-  mul4x3: (arg0: number[]) => Vector3;
 }
 
 export interface ProtocolEnum {
@@ -1742,6 +1949,29 @@ export interface Application {
   readonly LOG_ERROR: number;
 }
 
+export interface PrimitiveSpawnShapeValue {
+  active: boolean;
+  isActive: () => boolean;
+  setActive: (arg0: boolean) => void;
+  load: (arg0: ParticleValue) => void;
+  xOffsetValue: RangedNumericValue;
+  yOffsetValue: RangedNumericValue;
+  zOffsetValue: RangedNumericValue;
+  copy: () => SpawnShapeValue;
+  start: () => void;
+  spawnAux: (arg0: Vector3, arg1: number) => void;
+  spawn: (arg0: Vector3, arg1: number) => Vector3;
+  spawnWidthValue: ScaledNumericValue;
+  spawnHeightValue: ScaledNumericValue;
+  spawnDepthValue: ScaledNumericValue;
+  getSpawnWidth: () => ScaledNumericValue;
+  getSpawnHeight: () => ScaledNumericValue;
+  getSpawnDepth: () => ScaledNumericValue;
+  setDimensions: (arg0: number, arg1: number, arg2: number) => void;
+  setEdges: (arg0: boolean) => void;
+  isEdges: () => boolean;
+}
+
 export type ApplicationType = EnumValue;
 export type FileType = EnumValue;
 export type GraphicsType = EnumValue;
@@ -1764,7 +1994,6 @@ export type MaterialType = EnumValue;
 export type AlignMode = EnumValue;
 export type ParticleType = EnumValue;
 export type EmissionMode = EnumValue;
-export type SpawnSide = EnumValue;
 export type HdpiMode = EnumValue;
 export type PlaneSide = EnumValue;
 export type Touchable = EnumValue;
@@ -1784,6 +2013,51 @@ export declare const Sprite: { new (): Sprite; new (arg0: Sprite): Sprite };
 export declare const BlendMode: BlendModeEnum;
 export declare const ShapeType: ShapeTypeEnum;
 export declare const HdpiMode: HdpiModeEnum;
+export declare const Triangle: {
+  new (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number,
+    arg7: number,
+    arg8: number
+  ): Triangle;
+  pick: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number,
+    arg7: number,
+    arg8: number,
+    arg9: Vector3
+  ) => Vector3;
+};
+export declare const EllipseSpawnShapeValue: {
+  new (arg0?: EllipseSpawnShapeValue): EllipseSpawnShapeValue;
+};
+export declare const CylinderSpawnShapeValue: {
+  new (arg0?: CylinderSpawnShapeValue): CylinderSpawnShapeValue;
+};
+export declare const RectangleSpawnShapeValue: {
+  new (arg0?: RectangleSpawnShapeValue): RectangleSpawnShapeValue;
+};
+export declare const LineSpawnShapeValue: {
+  new (arg0?: LineSpawnShapeValue): LineSpawnShapeValue;
+};
+export declare const PointSpawnShapeValue: {
+  new (arg0?: PointSpawnShapeValue): PointSpawnShapeValue;
+};
+export declare const GradientColorValue: { new (): GradientColorValue };
+export declare const ScaledNumericValue: { new (): ScaledNumericValue };
+export declare const RangedNumericValue: { new (): RangedNumericValue };
+export declare const NumericValue: { new (): NumericValue };
+export declare const ParticleValue: { new (arg0?: ParticleValue): ParticleValue };
 export declare const SpawnSide: SpawnSideEnum;
 export declare const EmissionMode: EmissionModeEnum;
 export declare const ParticleType: ParticleTypeEnum;
