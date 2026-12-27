@@ -428,6 +428,15 @@ constraints for new and reset cells. The entry does not lay out a `Table`.
 and advances the displayed value through `act(delta)`. Supply an explicit
 `ProgressBarStyle`. These controls support headless layout and state changes.
 
+`Image` sizes and aligns an explicit drawable with `Scaling`. `SplitPane`
+places two children, clamps the divider to their minimum sizes, and handles
+hover and pointer drags. Both widgets support headless layout. Drawing and
+skin lookups are outside this entry.
+
+`Selection<T>` exposes its live ordered set and sends cancellable changes to
+an actor. The headless probes use toggle mode for `choose`, which works
+without a keyboard. Non-toggle choice needs a host with key state queries.
+
 `Widget` and `WidgetGroup` track layout changes until `validate()` runs.
 Resizing a widget invalidates it. Changing a group's children invalidates its
 layout and its layout-aware parents. `setFillParent(true)` adopts the parent's

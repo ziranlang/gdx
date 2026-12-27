@@ -355,3 +355,6 @@ com.badlogic.gdx.graphics.profiling.GL31Interceptor gl.c
 com.badlogic.gdx.graphics.profiling.GL32Interceptor gl.c
 com.badlogic.gdx.graphics.profiling.GLInterceptor gl.c
 com.badlogic.gdx.graphics.GL32.DebugProc gl.c
+com.badlogic.gdx.scenes.scene2d.ui.Image scene.c
+com.badlogic.gdx.scenes.scene2d.ui.SplitPane scene.c
+com.badlogic.gdx.scenes.scene2d.utils.Selection scene.c

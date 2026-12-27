@@ -1,0 +1,294 @@
+#ifndef GDX_SCENE_PANELS_H
+#define GDX_SCENE_PANELS_H
+
+static float panel_min(zx_value drawable, int vertical) {
+  if (u_is_null(drawable) || u_is_undefined(drawable)) {
+    return 0;
+  }
+  return zxv_as_number(
+      zxv_call0(u_get(drawable, vertical ? "getMinHeight" : "getMinWidth")));
+}
+
+static zx_value image_method(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), d = u_get(self, "_drawable"), a = u_at(args, 0);
+  int op = u_int(binding, 1);
+  if (op < 2) {
+    return zxv_number(panel_min(d, op));
+  }
+  if (op == 2) {
+    if (zxv_equal(a, d)) {
+      return zxv_undefined();
+    }
+    if (u_is_null(a) || panel_min(a, 0) != panel_min(d, 0) ||
+        panel_min(a, 1) != panel_min(d, 1)) {
+      zxv_method0(self, "invalidateHierarchy");
+    }
+    u_set(self, "_drawable", a);
+  } else if (op == 3 || op == 4) {
+    if (op == 3 && u_is_null(a)) {
+      bar_invalid(zxv_string("scaling cannot be null."));
+    }
+    u_set(self, op == 3 ? "_scaling" : "_align", a);
+    zxv_method0(self, "invalidate");
+  } else if (op == 5) {
+    zx_value name = u_get(self, "name");
+    if (!u_is_null(name)) {
+      return name;
+    }
+    return zxv_concat(zxv_string("Image: "),
+                      u_is_null(d) ? zxv_string("null") : zxv_method0(d, "toString"));
+  } else if (!u_is_null(d)) {
+    float width = u_num(self, "_width"), height = u_num(self, "_height");
+    zx_value size =
+        zxv_call(u_get(u_get(self, "_scaling"), "apply"),
+                 zxv_list(zxv_number(panel_min(d, 0)), zxv_number(panel_min(d, 1)),
+                          zxv_number(width), zxv_number(height)));
+    float w = u_num(size, "x"), h = u_num(size, "y");
+    int align = u_num(self, "_align");
+    u_number(self, "_imageW", w);
+    u_number(self, "_imageH", h);
+    u_number(self, "_imageX",
+             align & 8 ? 0 : gdx_i32(align & 16 ? width - w : (width - w) / 2));
+    u_number(self, "_imageY",
+             gdx_i32(align & 2   ? height - h
+                     : align & 4 ? 0
+                                 : (height - h) / 2));
+  }
+  return zxv_undefined();
+}
+
+static zx_value image_new(zx_value binding, zx_value args) {
+  zx_value self = widget_new(binding, zxv_array());
+  int n = zxv_length(args);
+  while (n > 0 && u_is_undefined(u_at(args, n - 1))) {
+    n--;
+  }
+  u_set(self, "_drawable", n ? u_at(args, 0) : zxv_null());
+  u_set(self, "_scaling",
+        n > 1 ? u_at(args, 1) : u_get(zxv_import("./gdx.c", "Scaling"), "stretch"));
+  u_number(self, "_align", n > 2 ? u_int(args, 2) : 1);
+  scene_read(self, "_drawable", "getDrawable");
+  scene_read(self, "_align", "getAlign");
+  const char *keys[] = {"_imageX", "_imageY", "_imageW", "_imageH"};
+  const char *read[] = {"getImageX", "getImageY", "getImageWidth", "getImageHeight"};
+  for (int i = 0; i < 4; i++) {
+    u_number(self, keys[i], 0);
+    scene_read(self, keys[i], read[i]);
+  }
+  u_set(self, "getMinWidth", u_get(self, "getMaxWidth"));
+  u_set(self, "getMinHeight", u_get(self, "getMaxHeight"));
+  const char *names[] = {"getPrefWidth", "getPrefHeight", "setDrawable", "setScaling",
+                         "setAlign",     "toString",      "layout"};
+  for (int i = 0; i < u_count(names); i++) {
+    u_set(self, names[i], u_bind(image_method, self, i, 0));
+  }
+  widget_resize(self, self, 1);
+  return self;
+}
+
+static float pane_handle(zx_value self, int vertical) {
+  return panel_min(u_get(u_get(self, "_style"), "handle"), vertical);
+}
+
+static float pane_size(zx_value actor, int axis, int pref) {
+  if (u_is_null(actor)) {
+    return 0;
+  }
+  if (!u_is_function(u_get(actor, "getPrefWidth"))) {
+    return pref ? u_num(actor, axis ? "_height" : "_width") : 0;
+  }
+  return zxv_as_number(zxv_call0(u_get(actor, stack_dimensions[2 * pref + axis])));
+}
+
+static void pane_layout(zx_value self) {
+  zx_value a = u_get(self, "_first"), b = u_get(self, "_second");
+  int v = zxv_truth(u_get(self, "_vertical"));
+  float width = u_num(self, "_width"), height = u_num(self, "_height"),
+        handle = pane_handle(self, v), room = (v ? height : width) - handle;
+  float lo = u_num(self, "_minSplit"), hi = u_num(self, "_maxSplit"),
+        amount = u_num(self, "_split");
+  if (!u_is_null(a) && u_is_function(u_get(a, "getMinWidth"))) {
+    lo = fmaxf(lo, fminf(pane_size(a, v, 0) / room, 1));
+  }
+  if (!u_is_null(b) && u_is_function(u_get(b, "getMinWidth"))) {
+    hi = fminf(hi, 1 - fminf(pane_size(b, v, 0) / room, 1));
+  }
+  amount = lo > hi ? (lo + hi) * .5f : fmaxf(lo, fminf(hi, amount));
+  u_number(self, "_split", amount);
+  float first = gdx_i32(room * amount), second = room - first;
+  u_number(self, "_hx", v ? 0 : first);
+  u_number(self, "_hy", v ? second : 0);
+  u_number(self, "_hw", v ? width : handle);
+  u_number(self, "_hh", v ? handle : height);
+  if (!u_is_null(a)) {
+    scene_place_child(a, 0, v ? height - first : 0, v ? width : first,
+                      v ? first : height, 0);
+  }
+  if (!u_is_null(b)) {
+    scene_place_child(b, v ? 0 : first + handle, 0, v ? width : second,
+                      v ? second : height, 0);
+  }
+}
+
+/* Retain the unclamped pointer displacement so a drag beyond the widget
+ * must traverse the overshoot before the divider moves again. */
+static zx_value pane_pointer(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0);
+  int op = u_int(binding, 1), v = zxv_truth(u_get(self, "_vertical"));
+  float x = u_value_number(u_at(args, 1)), y = u_value_number(u_at(args, 2)),
+        hx = u_num(self, "_hx"), hy = u_num(self, "_hy");
+  int hit = x >= hx && y >= hy && x <= hx + u_num(self, "_hw") &&
+            y <= hy + u_num(self, "_hh");
+  if (op == INPUT_MOUSE) {
+    u_set(self, "_over", zxv_boolean(hit));
+    return zxv_boolean(0);
+  }
+  int id = u_int(args, 3), active = u_num(self, "_pointer");
+  if (op == INPUT_DOWN) {
+    if (!hit || active != -1 || (id == 0 && u_int(args, 4) != 0)) {
+      return zxv_boolean(0);
+    }
+    u_number(self, "_pointer", id);
+    u_number(self, "_dragX", hx);
+    u_number(self, "_dragY", hy);
+  } else if (id != active) {
+    return zxv_undefined();
+  } else if (op == INPUT_UP) {
+    u_number(self, "_pointer", -1);
+    return zxv_undefined();
+  } else {
+    const char *key = v ? "_dragY" : "_dragX";
+    float delta = v ? y - u_num(self, "_lastY") : x - u_num(self, "_lastX"),
+          pos = u_num(self, key) + delta;
+    u_number(self, key, pos);
+    float room = u_num(self, v ? "_height" : "_width") - pane_handle(self, v),
+          ratio = fminf(room, fmaxf(0, pos)) / room;
+    zxv_method1(self, "setSplitAmount", zxv_number(v ? 1 - ratio : ratio));
+  }
+  u_number(self, "_lastX", x);
+  u_number(self, "_lastY", y);
+  return zxv_boolean(1);
+}
+
+static void pane_child(zx_value self, const char *key, zx_value value) {
+  zx_value old = u_get(self, key), child = scene_actor_ref(value);
+  if (!u_is_null(old)) {
+    zxv_call1(u_get(self, "_groupRemove"), old);
+  }
+  u_set(self, key, child);
+  if (!u_is_null(child)) {
+    zxv_call1(u_get(self, "_groupAdd"), child);
+  }
+  zxv_method0(self, "invalidate");
+}
+
+enum {
+  PANE_LAYOUT = 4,
+  PANE_STYLE,
+  PANE_VERTICAL,
+  PANE_SPLIT,
+  PANE_MIN,
+  PANE_MAX,
+  PANE_FIRST,
+  PANE_SECOND,
+  PANE_REMOVE,
+  PANE_AT,
+  PANE_FORBID
+};
+
+static zx_value pane_method(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), a = u_at(args, 0);
+  int op = u_int(binding, 1), v = zxv_truth(u_get(self, "_vertical"));
+  if (op < PANE_LAYOUT) {
+    int axis = op % 2;
+    float first = pane_size(u_get(self, "_first"), axis, op / 2),
+          second = pane_size(u_get(self, "_second"), axis, op / 2);
+    return zxv_number(axis == v ? first + pane_handle(self, v) + second
+                                : fmaxf(first, second));
+  }
+  if (op == PANE_LAYOUT) {
+    pane_layout(self);
+  } else if (op == PANE_STYLE || op == PANE_VERTICAL) {
+    if (op == PANE_VERTICAL && v == zxv_truth(a)) {
+      return zxv_undefined();
+    }
+    u_set(self, op == PANE_STYLE ? "_style" : "_vertical", a);
+    zxv_method0(self, "invalidateHierarchy");
+  } else if (op == PANE_SPLIT) {
+    u_number(self, "_split", (float)u_value_number(a));
+    zxv_method0(self, "invalidate");
+  } else if (op == PANE_MIN || op == PANE_MAX) {
+    float amount = u_value_number(a);
+    if (amount < 0 || amount > 1) {
+      zxv_throw(
+          zxv_record("name", zxv_string("GdxRuntimeException"), "message",
+                     zxv_string(op == PANE_MIN ? "minAmount has to be >= 0 and <= 1"
+                                               : "maxAmount has to be >= 0 and <= 1")));
+    }
+    u_number(self, op == PANE_MIN ? "_minSplit" : "_maxSplit", amount);
+  } else if (op == PANE_FIRST || op == PANE_SECOND) {
+    pane_child(self, op == PANE_FIRST ? "_first" : "_second", a);
+  } else if (op == PANE_REMOVE || op == PANE_AT) {
+    if (u_is_null(a)) {
+      bar_invalid(zxv_string("actor cannot be null."));
+    }
+    zx_value child =
+        op == PANE_AT ? zxv_call(u_get(self, "_groupAt"), args) : scene_actor_ref(a);
+    const char *key = zxv_equal(child, u_get(self, "_first"))    ? "_first"
+                      : zxv_equal(child, u_get(self, "_second")) ? "_second"
+                                                                 : NULL;
+    if (key) {
+      pane_child(self, key, zxv_null());
+    }
+    return op == PANE_AT ? child : zxv_boolean(key != NULL || zxv_length(args) == 1);
+  } else {
+    zxv_throw(zxv_record("name", zxv_string("UnsupportedOperationException"), "message",
+                         zxv_string("Use SplitPane#setWidget.")));
+  }
+  return zxv_undefined();
+}
+
+static zx_value pane_new(zx_value binding, zx_value args) {
+  zx_value self = widget_new(binding, zxv_array());
+  u_set(self, "_groupAdd", u_get(self, "addActor"));
+  u_set(self, "_groupRemove", u_get(self, "removeActor"));
+  u_set(self, "_groupAt", u_get(self, "removeActorAt"));
+  u_set(self, "_first", zxv_null());
+  u_set(self, "_second", zxv_null());
+  u_set(self, "_vertical", u_at(args, 2));
+  u_set(self, "_style", u_at(args, 3));
+  u_number(self, "_split", .5);
+  u_number(self, "_minSplit", 0);
+  u_number(self, "_maxSplit", 1);
+  u_number(self, "_pointer", -1);
+  u_set(self, "_over", zxv_boolean(0));
+  u_number(self, "_hx", 0);
+  u_number(self, "_hy", 0);
+  u_number(self, "_hw", 0);
+  u_number(self, "_hh", 0);
+  scene_read(self, "_split", "getSplitAmount");
+  scene_read(self, "_minSplit", "getMinSplitAmount");
+  scene_read(self, "_maxSplit", "getMaxSplitAmount");
+  scene_read(self, "_vertical", "isVertical");
+  scene_read(self, "_over", "isCursorOverHandle");
+  scene_read(self, "_style", "getStyle");
+  const char *names[] = {"getMinWidth",       "getMinHeight",   "getPrefWidth",
+                         "getPrefHeight",     "layout",         "setStyle",
+                         "setVertical",       "setSplitAmount", "setMinSplitAmount",
+                         "setMaxSplitAmount", "setFirstWidget", "setSecondWidget",
+                         "removeActor",       "removeActorAt",  "addActor",
+                         "addActorAt",        "addActorBefore"};
+  for (int i = 0; i < u_count(names); i++) {
+    u_set(self, names[i], u_bind(pane_method, self, i, 0));
+  }
+  pane_child(self, "_first", u_at(args, 0));
+  pane_child(self, "_second", u_at(args, 1));
+  widget_resize(self, self, 1);
+  zx_value listener = listener_new(zxv_list(self, zxv_number(INPUT_BASE)), zxv_array());
+  for (int i = 0; i <= INPUT_MOUSE; i++) {
+    u_set(listener, input_methods[i], u_bind(pane_pointer, self, i, 0));
+  }
+  zxv_method1(self, "addListener", listener);
+  return self;
+}
+#endif

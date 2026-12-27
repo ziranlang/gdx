@@ -60,9 +60,53 @@ static void scene_property(zx_value self, const char *key, const char *getter,
 #include "scene_container.h"
 #include "scene_flow.h"
 #include "scene_controls.h"
+#include "scene_panels.h"
+#include "scene_selection.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface "
+      "SelectionArray<T>{size:number;get(i:number):T;add(v:T):void;peek():T;toString():"
+      "string;} "
+      "export interface "
+      "SelectionIterator<T>{next():T;remove():void;hasNext():boolean;} export "
+      "interface "
+      "SelectionItems<T>{size:number;add(v:T):boolean;remove(v:T):boolean;contains(v:T)"
+      ":boolean;first():T;clear():void;orderedItems():SelectionArray<T>;iterator():"
+      "SelectionIterator<T>;} "
+      "export interface "
+      "Selection<T>{items():SelectionItems<T>;iterator():SelectionIterator<T>;toString("
+      "):string;toArray(array?:SelectionArray<T>):SelectionArray<T>;size():number;"
+      "isEmpty():boolean;notEmpty():boolean;hasItems():boolean;first():T|null;"
+      "getLastSelected():T|null;contains(item:T|null):boolean;add(item:T|null):void;"
+      "remove(item:T|null):void;choose(item:T|null):void;set(item:T|null):void;addAll("
+      "items:SelectionArray<T>):void;setAll(items:SelectionArray<T>):void;removeAll("
+      "items:SelectionArray<T>):void;clear():void;setActor(actor:Actor|null):void;"
+      "fireChangeEvent():boolean;isDisabled():boolean;setDisabled(value:boolean):void;"
+      "getToggle():boolean;setToggle(value:boolean):void;getMultiple():boolean;"
+      "setMultiple(value:boolean):void;getRequired():boolean;setRequired(value:boolean)"
+      ":void;getProgrammaticChangeEvents():boolean;setProgrammaticChangeEvents(value:"
+      "boolean):void;} "
+      "export declare const Selection:{new<T>():Selection<T>}; "
+      "export interface ImageScaling { "
+      "apply(w:number,h:number,tw:number,th:number):{x:number;y:number}; } "
+      "export interface Image extends Widget { "
+      "getDrawable():SceneDrawable|null; "
+      "setDrawable(d:SceneDrawable|null):void; getAlign():number; "
+      "setAlign(a:number):void; setScaling(s:ImageScaling|null):void; "
+      "getImageX():number; getImageY():number; getImageWidth():number; "
+      "getImageHeight():number; } export declare const "
+      "Image:{new(d?:SceneDrawable|null,s?:ImageScaling,align?:number):Image}; "
+      "export interface PaneStyle {handle:SceneDrawable|null;} export "
+      "interface SplitPane extends WidgetGroup { getStyle():PaneStyle; "
+      "setStyle(s:PaneStyle):void; setFirstWidget(a:Actor|null):void; "
+      "setSecondWidget(a:Actor|null):void; setSplitAmount(x:number):void; "
+      "getSplitAmount():number; setMinSplitAmount(x:number):void; "
+      "getMinSplitAmount():number; setMaxSplitAmount(x:number):void; "
+      "getMaxSplitAmount():number; setVertical(v:boolean):void; "
+      "isVertical():boolean; isCursorOverHandle():boolean; } export declare "
+      "const "
+      "SplitPane:{new(a:Actor|null,b:Actor|null,v:boolean,s:PaneStyle):SplitPane}; "
       "export interface Stack extends WidgetGroup { add(actor:Actor):void; } "
       "export declare const "
       "Stack:{new(...actors:Actor[]):Stack;new(actors:Actor[]):Stack}; export "
@@ -625,6 +669,9 @@ static void zx_module_init(void) {
   zxv_export("Container", zxv_bind(container_new, zxv_list(modes, values, cache)));
   zxv_export("ProgressBar", u_bind(bar_new, modes, 0, 0));
   zxv_export("Stack", u_bind(stack_new, modes, 1, 0));
+  zxv_export("Image", u_bind(image_new, modes, 0, 0));
+  zxv_export("SplitPane", u_bind(pane_new, modes, 1, 0));
+  zxv_export("Selection", zxv_bind(selection_new, zxv_null()));
   zxv_export("HorizontalGroup", u_bind(flow_new, modes, 0, 0));
   zxv_export("VerticalGroup", u_bind(flow_new, modes, 1, 0));
 }
