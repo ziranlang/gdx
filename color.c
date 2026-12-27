@@ -93,15 +93,6 @@ static void color_unpack(float *out, uint32_t value, int format) {
   out[3] = ((value >> 24) & 255) / 255.0f;
 }
 
-static zx_value color_float_bits(uint32_t bits) {
-  bits &= 0xfeffffffu;
-  uint8_t bytes[4];
-  for (int i = 0; i < 4; i++) {
-    bytes[i] = (uint8_t)(bits >> (i * 8));
-  }
-  return zxv_number(ziran_unpack_float(bytes, 4));
-}
-
 enum {
   C_SET,
   C_MUL,

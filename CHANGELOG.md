@@ -6,16 +6,16 @@
 - Recognize primitive array, enum, map, model, socket, glyph and Scene2D style instances by type and expose their class relationships through `ClassReflection`.
 - Support camera picking, viewport scaling and gutters, logical and physical display sizes, and nested GL clipping.
 - Subdivide point data and search by rectangle, radius or nearest neighbor with `QuadTreeFloat`.
-- Split and scroll texture regions, transform sprites and decals, edit vertex colors and blending, and submit sprites, nine-patches and transformed Scene2D images to a batch.
+- Transform sprites and decals, split and scroll texture regions, and submit atlas sprites, nine-patches and Scene2D images to a batch.
 - Allocate GL-only textures, change filters and wrapping, bind texture units, reload custom data and dispose handles.
 - Install `GLProfiler` on GL20 through GL32 drivers, track calls and vertices, and log or throw GL errors.
+- Measure bitmap font glyph advances with kerning, scale line metrics and draw cached glyph runs from texture pages.
 - Add packed vertex layouts, 3D vertex interpolation, client-side vertex arrays with indexed bounds and transforms, indexed mesh construction and 3D shape builders, mesh parts, renderable inputs, model hierarchies, bone transforms, model instances and animation keyframes.
 - Support typed Vector, Layout and Drawable calls, including padding and minimum-size setters.
 - Add Scene2D actor transforms, group ordering, hit testing, event propagation, click and drag listeners, timed actions, sequences, action pools, scroll panes, table layout, cell constraints, containers, wrapping groups, stacks, progress bars, image layout, draggable split panes and ordered selections.
 - Add input multiplexing, timed event queues, HTTP request builders, Base64 coding and JSON writers.
 - Add native input settings and validation, 2D emitter settings, 3D particle curves and seeded spawn shapes, asset settings, atlas metadata, 3D materials, texture descriptors, environment lights, ambient cubemaps and spherical harmonics.
 - Add cubemap orientations, pixmap formats, graphics metadata, HTTP status codes, Justify, JSON values and XML element editing.
-- Add weighted sampling with raw, uniform and normalized cumulative distributions.
 - Add binary heaps, object and primitive sets, ordered maps and sets, ArrayMap, long collections and Java array formatting.
 - Add Vector4 arithmetic, quaternion rotations, vector and rectangle parsing, shape and counter formatting and seeded random directions.
 - Add affine, Matrix3 and Matrix4 transforms, camera views, inverses and strided vector operations.
@@ -27,7 +27,7 @@
 - Add double-ended queues and LongQueue with indexed removal.
 - Support vector constants, static geometry, float field writes, equality, hashing and Java Vector2 array stores.
 - Add `Bits` for mutable bit sets, searches, set operations and copying.
-- Support rolling sample statistics and explicitly typed Java `Array<T>` variables.
+- Support weighted sampling with raw, uniform and normalized cumulative distributions, rolling sample statistics and explicitly typed Java `Array<T>` variables.
 - Add interpolation curves, custom easing parameters and vector interpolation.
 - Restore the TypeScript types of every entry: constructors, overloads and
   optional parameters. Java imports of the audio and listener types work again.

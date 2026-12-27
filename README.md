@@ -350,10 +350,31 @@ attribute’s byte offset. `vertexSize` is the byte stride. `getOffset` returns
 the first matching offset in four-byte units. The read-only iterator reuses
 two cursors unless `Collections.allocateIterators` is enabled.
 
+Set glyphs on a `BitmapFontData` to measure text without a texture. `getGlyphs`
+appends glyphs and horizontal advances to a `GlyphRun`. It applies kerning,
+handles escaped brackets in markup and uses the configured missing glyph.
+Use `getWrapIndex` with the populated glyph array to locate a line break.
+`GlyphRun.reset()` keeps its position and width. `GlyphLayout.reset()` clears
+all runs, colors and layout dimensions. Pass the data and existing texture
+regions to `BitmapFont` to bind glyph coordinates to each page. Its cache
+accepts text or a populated `GlyphLayout`, keeps vertex arrays per texture,
+and submits quads to the supplied `Batch`. Colors use the same packed float
+conversion as `Color`. The caller retains ownership of the textures unless
+`setOwnsTexture(true)` is used. `GlyphLayout.setText` handles line breaks,
+wrapping, justification, truncation and inline colors. `Colors.getColors()`
+returns the live map used for named tags. Clearing the cache resets layouts
+it created from text, leaving caller-supplied layouts intact.
+
 Texture, model, atlas and tiled map settings can be edited before loading.
-Atlas regions look up named integer arrays by reference with `findValue`.
+`TextureAtlas` accepts existing textures through `addRegion` or populated
+`TextureAtlasData` pages. It creates sprites and nine-patches using the same
+region, quad and patch operations as the standalone classes. Trimmed sprites
+retain their original image coordinates through resizing and flipping.
+`findRegion` returns the stored region. `findRegions` makes copies that retain
+the named integer arrays returned by `findValue`. Pack file parsing and image
+loading are outside this in-memory path.
 `BufferFormat` describes the requested framebuffer. These records allocate no
-GPU resources and implement no Scene2D widget or glyph drawing. Font loading,
+GPU resources. Font file loading, rasterization, Scene2D widget drawing,
 model rendering and live sockets require their respective host capabilities.
 The SDK reference suite compares observable field mutation and deep-copy versus
 shared-reference ownership against libGDX, rather than crediting export presence.

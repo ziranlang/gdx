@@ -805,8 +805,81 @@ export interface ModelAnimation {
   nodeAnimations: GdxArray<any> | null;
 }
 
-export interface GlyphConstructor {
-  new (): Glyph;
+export interface BitmapFontData {
+  name: string | null;
+  imagePaths: string[] | null;
+  fontFile: unknown;
+  flipped: boolean;
+  markupEnabled: boolean;
+  padTop: number;
+  padRight: number;
+  padBottom: number;
+  padLeft: number;
+  lineHeight: number;
+  capHeight: number;
+  ascent: number;
+  descent: number;
+  down: number;
+  blankLineScale: number;
+  scaleX: number;
+  scaleY: number;
+  cursorX: number;
+  spaceXadvance: number;
+  xHeight: number;
+  readonly glyphs: ((Glyph | null)[] | null)[];
+  missingGlyph: Glyph | null;
+  breakChars: number[] | null;
+  xChars: number[];
+  capChars: number[];
+  setGlyphRegion: (arg0: Glyph, arg1: FontRegion) => void;
+  getGlyph: (arg0: number) => Glyph | null;
+  setGlyph: (arg0: number, arg1: Glyph | null) => void;
+  getFirstGlyph: () => Glyph;
+  hasGlyph: (arg0: number) => boolean;
+  isWhitespace: (arg0: number) => boolean;
+  isBreakChar: (arg0: number) => boolean;
+  getWrapIndex: (arg0: GdxArray<Glyph>, arg1: number) => number;
+  getGlyphs: (
+    arg0: GlyphRun,
+    arg1: string,
+    arg2: number,
+    arg3: number,
+    arg4: Glyph | null
+  ) => void;
+  setScale: ((arg0: number) => void) & ((arg0: number, arg1: number) => void);
+  scale: (arg0: number) => void;
+  setLineHeight: (arg0: number) => void;
+  getImagePath: (arg0: number) => string;
+  getImagePaths: () => string[] | null;
+  getFontFile: () => unknown;
+  toString: () => string;
+}
+
+export interface FontRegion {
+  getRegionWidth: () => number;
+  getRegionHeight: () => number;
+  getTexture: () => unknown;
+  getU: () => number;
+  getV: () => number;
+}
+
+export interface GlyphRun {
+  glyphs: GdxArray<Glyph>;
+  xAdvances: GlyphNumbers;
+  x: number;
+  y: number;
+  width: number;
+  wrapState: { name: () => string; ordinal: () => number } | null;
+  reset: () => void;
+  toString: () => string;
+}
+
+export interface GlyphNumbers {
+  size: number;
+  items: number[];
+  add: (arg0: number) => void;
+  get: (arg0: number) => number;
+  clear: () => void;
 }
 
 export interface Glyph {
@@ -828,6 +901,194 @@ export interface Glyph {
   getKerning: (arg0: number) => number;
   setKerning: (arg0: number, arg1: number) => void;
   toString: () => string;
+}
+
+export interface GlyphLayout {
+  readonly runs: GdxArray<GlyphRun>;
+  readonly colors: GlyphNumbers;
+  glyphCount: number;
+  width: number;
+  height: number;
+  reset: () => void;
+  toString: () => string;
+  setText: ((arg0: BitmapFont, arg1: string) => void) &
+    ((
+      arg0: BitmapFont,
+      arg1: string,
+      arg2: Color,
+      arg3: number,
+      arg4: number,
+      arg5: boolean
+    ) => void) &
+    ((
+      arg0: BitmapFont,
+      arg1: string,
+      arg2: number,
+      arg3: number,
+      arg4: Color,
+      arg5: number,
+      arg6: number,
+      arg7: boolean,
+      arg8: string | null
+    ) => void) &
+    ((
+      arg0: BitmapFont,
+      arg1: string,
+      arg2: number,
+      arg3: number,
+      arg4: Color,
+      arg5: number,
+      arg6: number,
+      arg7: boolean,
+      arg8: { ordinal: () => number },
+      arg9: string | null
+    ) => void);
+}
+
+export interface BitmapFont {
+  getColor: () => Color;
+  setColor: ((arg0: Color) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  usesIntegerPositions: () => boolean;
+  setUseIntegerPositions: (arg0: boolean) => void;
+  getData: () => BitmapFontData;
+  getRegion: (arg0?: number) => FontRegion;
+  getRegions: () => FontPages;
+  getCache: () => BitmapFontCache;
+  newFontCache: () => BitmapFontCache;
+  isFlipped: () => boolean;
+  ownsTexture: () => boolean;
+  setOwnsTexture: (arg0: boolean) => void;
+  dispose: () => void;
+  setFixedWidthGlyphs: (arg0: string) => void;
+  toString: () => string;
+  getScaleX: () => number;
+  getScaleY: () => number;
+  getLineHeight: () => number;
+  getSpaceXadvance: () => number;
+  getXHeight: () => number;
+  getCapHeight: () => number;
+  getAscent: () => number;
+  getDescent: () => number;
+  draw: ((arg0: FontBatch, arg1: string, arg2: number, arg3: number) => GlyphLayout) &
+    ((
+      arg0: FontBatch,
+      arg1: string,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: boolean
+    ) => GlyphLayout) &
+    ((
+      arg0: FontBatch,
+      arg1: string,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: boolean,
+      arg9?: string | null
+    ) => GlyphLayout) &
+    ((arg0: FontBatch, arg1: GlyphLayout, arg2: number, arg3: number) => void);
+}
+
+export interface FontPages {
+  size: number;
+  get: (arg0: number) => FontRegion;
+  first: () => FontRegion;
+  add: (arg0: FontRegion) => void;
+}
+
+export interface FontBatch {
+  draw: (arg0: any, arg1: number[], arg2: number, arg3: number) => void;
+}
+
+export interface BitmapFontCache {
+  getColor: () => Color;
+  setColor: ((arg0: Color) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  usesIntegerPositions: () => boolean;
+  setUseIntegerPositions: (arg0: boolean) => void;
+  getFont: () => BitmapFont;
+  getLayouts: () => GdxArray<GlyphLayout>;
+  getPageCount: () => number;
+  getVertices: (arg0?: number) => number[] | null;
+  getVertexCount: (arg0: number) => number;
+  getX: () => number;
+  getY: () => number;
+  setPosition: (arg0: number, arg1: number) => void;
+  translate: (arg0: number, arg1: number) => void;
+  setColors: ((arg0: Color | number) => void) &
+    ((arg0: Color | number, arg1: number, arg2: number) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  setAlphas: (arg0: number) => void;
+  tint: (arg0: Color) => void;
+  setText: ((arg0: string, arg1: number, arg2: number) => GlyphLayout) &
+    ((
+      arg0: string,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: boolean
+    ) => GlyphLayout) &
+    ((
+      arg0: string,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: boolean,
+      arg8?: string | null
+    ) => GlyphLayout) &
+    ((arg0: GlyphLayout, arg1: number, arg2: number) => void);
+  addText: ((arg0: string, arg1: number, arg2: number) => GlyphLayout) &
+    ((
+      arg0: string,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: boolean
+    ) => GlyphLayout) &
+    ((
+      arg0: string,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: boolean,
+      arg8?: string | null
+    ) => GlyphLayout) &
+    ((arg0: GlyphLayout, arg1: number, arg2: number) => void);
+  clear: () => void;
+  draw: ((arg0: FontBatch, arg1?: number) => void) &
+    ((arg0: FontBatch, arg1: number, arg2: number) => void);
+}
+
+export interface ReadonlyFontPages {
+  size: number;
+  get: (arg0: number) => FontRegion;
+  first: () => FontRegion;
+}
+
+export interface FontColorMap {
+  size: number;
+  get: (arg0: string) => Color | null;
+  put: (arg0: string, arg1: Color | null) => Color | null;
+  remove: (arg0: string) => Color | null;
+  clear: () => void;
+}
+
+export interface GlyphConstructor {
+  new (): Glyph;
 }
 
 export interface VertexAttributeConstructor {
@@ -3102,6 +3363,14 @@ export interface ParticleEmitter {
   getSpawnShape: () => SpawnShapeValue;
 }
 
+export interface FontColor {
+  getColor: () => Color;
+  setColor: ((arg0: Color) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  usesIntegerPositions: () => boolean;
+  setUseIntegerPositions: (arg0: boolean) => void;
+}
+
 export interface Validator {
   validate: (arg0: unknown, arg1: number, arg2: Renderable | null) => boolean;
 }
@@ -3243,6 +3512,47 @@ export declare const ModelMesh: ModelMeshConstructor;
 export declare const ModelMaterial: ModelMaterialConstructor;
 export declare const ModelData: ModelDataConstructor;
 export declare const ModelAnimation: ModelAnimationConstructor;
+export declare const BitmapFontData: { new (): BitmapFontData };
+export declare const GlyphRun: { new (): GlyphRun };
+export declare const GlyphLayout: {
+  new (): GlyphLayout;
+  new (arg0: BitmapFont, arg1: string): GlyphLayout;
+  new (
+    arg0: BitmapFont,
+    arg1: string,
+    arg2: Color,
+    arg3: number,
+    arg4: number,
+    arg5: boolean
+  ): GlyphLayout;
+  new (
+    arg0: BitmapFont,
+    arg1: string,
+    arg2: number,
+    arg3: number,
+    arg4: Color,
+    arg5: number,
+    arg6: number,
+    arg7: boolean,
+    arg8: string | null
+  ): GlyphLayout;
+};
+export declare const BitmapFontCache: {
+  new (arg0: BitmapFont, arg1?: boolean): BitmapFontCache;
+};
+export declare const BitmapFont: {
+  new (
+    arg0: BitmapFontData,
+    arg1: FontRegion | ReadonlyFontPages,
+    arg2: boolean
+  ): BitmapFont;
+};
+export declare const Colors: {
+  getColors: () => FontColorMap;
+  get: (arg0: string) => Color | null;
+  put: (arg0: string, arg1: Color | null) => Color | null;
+  reset: () => void;
+};
 export declare const Glyph: GlyphConstructor;
 export declare const VertexAttribute: VertexAttributeConstructor;
 export declare const Config: {

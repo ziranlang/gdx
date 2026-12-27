@@ -810,6 +810,7 @@ static zx_value constants_RemoteSender(void) {
 #include "sprite.h"
 #include "polygon_sprite.h"
 #include "nine_patch.h"
+#include "texture_atlas.h"
 
 static zx_value constants_NinePatch(void) {
   zx_value result = zxv_bind(patch_new, zxv_null());
@@ -1643,6 +1644,49 @@ static void zx_module_init(void) {
       "number, tileWidth: number, tileHeight: number): TiledMapTileLayer; }\n"
       "interface RegionTexture { getWidth(): number; getHeight(): number; dispose(): "
       "void; }\n"
+      "interface AtlasList<T> "
+      "{size:number;items:T[];add(item:T):void;get(index:number):T;first():T;peek():T;"
+      "clear():void;}\n"
+      "interface AtlasTextures "
+      "{size:number;contains(texture:RegionTexture):boolean;add(texture:RegionTexture):"
+      "boolean;remove(texture:RegionTexture):boolean;first():RegionTexture;}\n"
+      "interface AtlasPageData "
+      "{texture:unknown;name:string|null;width:number;height:number;}\n"
+      "interface AtlasEntryData "
+      "{page:AtlasPageData|null;name:string|null;width:number;height:number;index:"
+      "number;}\n"
+      "export interface TextureAtlasData "
+      "{getPages():AtlasList<AtlasPageData>;getRegions():AtlasList<AtlasEntryData>;}\n"
+      "export declare const TextureAtlasData:{new():TextureAtlasData;};\n"
+      "export interface AtlasRegion extends TextureRegion {\n"
+      " index:number;name:string|null;offsetX:number;offsetY:number;packedWidth:number;"
+      "packedHeight:number;\n"
+      " originalWidth:number;originalHeight:number;rotate:boolean;degrees:number;names:"
+      "string[]|null;values:number[][]|null;\n"
+      " getRotatedPackedWidth():number;getRotatedPackedHeight():number;findValue(key:"
+      "string):number[]|null;toString():string;\n"
+      "}\n"
+      "export declare const "
+      "AtlasRegion:{new(region:TextureRegion):AtlasRegion;new(texture:RegionTexture,x:"
+      "number,y:number,w:number,h:number):AtlasRegion;};\n"
+      "export interface AtlasSprite extends Sprite "
+      "{getAtlasRegion():AtlasRegion;getWidthRatio():number;getHeightRatio():number;"
+      "toString():string;}\n"
+      "export declare const "
+      "AtlasSprite:{new(source:AtlasRegion|AtlasSprite):AtlasSprite;};\n"
+      "export interface TextureAtlas {\n"
+      " addRegion(name:string,texture:RegionTexture,x:number,y:number,width:number,"
+      "height:number):AtlasRegion;\n"
+      " addRegion(name:string,region:TextureRegion):AtlasRegion;getRegions():AtlasList<"
+      "AtlasRegion>;getTextures():AtlasTextures;\n"
+      " findRegion(name:string,index?:number):AtlasRegion|null;findRegions(name:string)"
+      ":AtlasList<AtlasRegion>;\n"
+      " createSprite(name:string,index?:number):Sprite|null;createSprites(name?:string)"
+      ":AtlasList<Sprite>;\n"
+      " createPatch(name:string):NinePatch|null;load(data:TextureAtlasData):void;"
+      "dispose():void;\n"
+      "}\n"
+      "export declare const TextureAtlas:{new(data?:TextureAtlasData):TextureAtlas;};\n"
       "export interface TextureRegion { "
       "getRegionX():number;getRegionY():number;setRegionX(x:number):void;setRegionY(y:"
       "number):void;"
@@ -2402,6 +2446,17 @@ static void zx_module_init(void) {
                                            POLYGON_SPRITE_NAME, 0, NULL));
   zx_value region_type = zxv_bind(region_new, zxv_undefined());
   u_set(region_type, "split", zxv_bind(region_split, zxv_null()));
+  zxv_export("TextureAtlas", gdx_register(zxv_bind(atlas_new, zxv_null()), ATLAS_CLASS,
+                                          GDX_DEFAULT_CTOR, NULL));
+  zxv_export("TextureAtlasData",
+             gdx_register(zxv_bind(atlas_data_new, zxv_null()), ATLAS_DATA_CLASS,
+                          GDX_DEFAULT_CTOR | GDX_STATIC | GDX_MEMBER, NULL));
+  zxv_export("AtlasRegion",
+             gdx_register(zxv_bind(atlas_region_new, zxv_null()), ATLAS_REGION_CLASS,
+                          GDX_STATIC | GDX_MEMBER, REGION_CLASS));
+  zxv_export("AtlasSprite",
+             gdx_register(zxv_bind(atlas_sprite_new, zxv_null()), ATLAS_SPRITE_CLASS,
+                          GDX_STATIC | GDX_MEMBER, SPRITE_CLASS));
   zxv_export("TextureRegion",
              gdx_register(region_type, REGION_CLASS, GDX_DEFAULT_CTOR, NULL));
   zxv_export("Sprite", gdx_register(zxv_bind(sprite_new, zxv_null()), SPRITE_CLASS,

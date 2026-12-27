@@ -731,9 +731,126 @@ static zx_value drawable_constructor(zx_value binding, zx_value args) {
 #include "records_drawable.h"
 #include "mesh_builder.h"
 #include "mesh_data.h"
+#include "glyph_runs.h"
+#include "bitmap_font.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "interface FontColorMap "
+      "{size:number;get(key:string):Color|null;put(key:string,color:Color|null):Color|"
+      "null;remove(key:string):Color|null;clear():void;}\n"
+      "export declare const "
+      "Colors:{getColors():FontColorMap;get(key:string):Color|null;put(key:string,"
+      "color:Color|null):Color|null;reset():void;};\n"
+      "interface FontRegion extends RegionSource {getU():number;getV():number;}\n"
+      "interface ReadonlyFontPages "
+      "{size:number;get(i:number):FontRegion;first():FontRegion;} interface FontPages "
+      "extends ReadonlyFontPages {add(region:FontRegion):void;}\n"
+      "interface FontBatch "
+      "{draw(texture:any,vertices:number[],offset:number,count:number):void;}\n"
+      "interface FontColor {\n"
+      " getColor():Color;setColor(color:Color):void;setColor(r:number,g:number,b:"
+      "number,a:number):void;\n"
+      " usesIntegerPositions():boolean;setUseIntegerPositions(integer:boolean):void;\n"
+      "}\n"
+      "export interface BitmapFont extends FontColor {\n"
+      " getData():BitmapFontData;getRegion(index?:number):FontRegion;getRegions():"
+      "FontPages;\n"
+      " getCache():BitmapFontCache;newFontCache():BitmapFontCache;isFlipped():boolean;"
+      "ownsTexture():boolean;\n"
+      " setOwnsTexture(owns:boolean):void;dispose():void;setFixedWidthGlyphs(text:"
+      "string):void;toString():string;\n"
+      " getScaleX():number;getScaleY():number;getLineHeight():number;getSpaceXadvance()"
+      ":number;\n"
+      " getXHeight():number;getCapHeight():number;getAscent():number;getDescent():"
+      "number;\n"
+      " draw(batch:FontBatch,text:string,x:number,y:number):GlyphLayout;\n"
+      " draw(batch:FontBatch,text:string,x:number,y:number,width:number,align:number,"
+      "wrap:boolean):GlyphLayout;\n"
+      " draw(batch:FontBatch,text:string,x:number,y:number,start:number,end:number,"
+      "width:number,align:number,wrap:boolean,truncate?:string|null):GlyphLayout;\n"
+      " draw(batch:FontBatch,layout:GlyphLayout,x:number,y:number):void;\n"
+      "}\n"
+      "export declare const "
+      "BitmapFont:{new(data:BitmapFontData,regions:FontRegion|ReadonlyFontPages,"
+      "integer:boolean):BitmapFont;};\n"
+      "export interface BitmapFontCache extends FontColor {\n"
+      " getFont():BitmapFont;getLayouts():GdxArray<GlyphLayout>;getPageCount():number;"
+      "\n"
+      " getVertices(page?:number):number[]|null;getVertexCount(page:number):number;\n"
+      " getX():number;getY():number;setPosition(x:number,y:number):void;translate(dx:"
+      "number,dy:number):void;\n"
+      " setColors(color:Color|number):void;setColors(color:Color|number,start:number,"
+      "end:number):void;\n"
+      " setColors(r:number,g:number,b:number,a:number):void;setAlphas(alpha:number):"
+      "void;tint(color:Color):void;\n"
+      " setText(text:string,x:number,y:number):GlyphLayout;\n"
+      " setText(text:string,x:number,y:number,width:number,align:number,wrap:boolean):"
+      "GlyphLayout;\n"
+      " setText(text:string,x:number,y:number,start:number,end:number,width:number,"
+      "align:number,wrap:boolean,truncate?:string|null):GlyphLayout;\n"
+      " addText(text:string,x:number,y:number):GlyphLayout;\n"
+      " addText(text:string,x:number,y:number,width:number,align:number,wrap:boolean):"
+      "GlyphLayout;\n"
+      " addText(text:string,x:number,y:number,start:number,end:number,width:number,"
+      "align:number,wrap:boolean,truncate?:string|null):GlyphLayout;\n"
+      " clear():void;setText(layout:GlyphLayout,x:number,y:number):void;addText(layout:"
+      "GlyphLayout,x:number,y:number):void;\n"
+      " draw(batch:FontBatch,alpha?:number):void;draw(batch:FontBatch,start:number,end:"
+      "number):void;\n"
+      "}\n"
+      "export declare const "
+      "BitmapFontCache:{new(font:BitmapFont,integer?:boolean):BitmapFontCache;};\n"
+      "interface GlyphNumbers "
+      "{size:number;items:number[];add(n:number):void;get(index:number):number;clear():"
+      "void;}\n"
+      "export interface GlyphRun "
+      "{glyphs:GdxArray<Glyph>;xAdvances:GlyphNumbers;x:number;y:number;width:number;"
+      "wrapState:{name():string;ordinal():number}|null;reset():void;toString():string;}"
+      "\n"
+      "export declare const GlyphRun:{new():GlyphRun;};\n"
+      "export interface GlyphLayout {readonly runs:GdxArray<GlyphRun>;readonly "
+      "colors:GlyphNumbers;glyphCount:number;width:number;height:number;reset():void;"
+      "toString():string;\n"
+      " setText(font:BitmapFont,text:string):void;\n"
+      " setText(font:BitmapFont,text:string,color:Color,width:number,align:number,wrap:"
+      "boolean):void;\n"
+      " setText(font:BitmapFont,text:string,start:number,end:number,color:Color,width:"
+      "number,align:number,wrap:boolean,truncate:string|null):void;\n"
+      " setText(font:BitmapFont,text:string,start:number,end:number,color:Color,width:"
+      "number,align:number,wrap:boolean,justify:{ordinal():number},truncate:string|"
+      "null):void;\n"
+      "}\n"
+      "export declare const GlyphLayout:{new():GlyphLayout;\n"
+      " new(font:BitmapFont,text:string):GlyphLayout;\n"
+      " new(font:BitmapFont,text:string,color:Color,width:number,align:number,wrap:"
+      "boolean):GlyphLayout;\n"
+      " new(font:BitmapFont,text:string,start:number,end:number,color:Color,width:"
+      "number,align:number,wrap:boolean,truncate:string|null):GlyphLayout;\n"
+      "};\n"
+      "export interface BitmapFontData {\n"
+      " name:string|null;imagePaths:string[]|null;fontFile:unknown;flipped:boolean;"
+      "markupEnabled:boolean;\n"
+      " padTop:number;padRight:number;padBottom:number;padLeft:number;lineHeight:"
+      "number;capHeight:number;ascent:number;descent:number;down:number;\n"
+      " blankLineScale:number;scaleX:number;scaleY:number;cursorX:number;spaceXadvance:"
+      "number;xHeight:number;\n"
+      " readonly "
+      "glyphs:((Glyph|null)[]|null)[];missingGlyph:Glyph|null;breakChars:number[]|null;"
+      "xChars:number[];capChars:number[];\n"
+      " setGlyphRegion(glyph:Glyph,region:FontRegion):void;\n"
+      " getGlyph(ch:number):Glyph|null;setGlyph(ch:number,glyph:Glyph|null):void;"
+      "getFirstGlyph():Glyph;hasGlyph(ch:number):boolean;\n"
+      " isWhitespace(ch:number):boolean;isBreakChar(ch:number):boolean;getWrapIndex("
+      "glyphs:GdxArray<Glyph>,start:number):number;\n"
+      " getGlyphs(run:GlyphRun,text:string,start:number,end:number,last:Glyph|null):"
+      "void;\n"
+      " setScale(scale:number):void;setScale(x:number,y:number):void;scale(amount:"
+      "number):void;setLineHeight(height:number):void;\n"
+      " getImagePath(index:number):string;getImagePaths():string[]|null;getFontFile():"
+      "unknown;toString():string;\n"
+      "}\n"
+      "export declare const BitmapFontData:{new():BitmapFontData;};\n"
       "interface MeshBounds {min:LightVector; max:LightVector;}\n"
       "interface MeshMatrix {readonly val:number[];}\n"
       "export interface Mesh {\n"
@@ -2098,8 +2215,13 @@ static void zx_module_init(void) {
              zxv_bind(asset_constructor, zxv_number(ASSET_POLYGON)));
   zxv_export("Parameters", zxv_bind(asset_constructor, zxv_number(ASSET_TILED)));
   zxv_export("SaveParameters", zxv_bind(asset_constructor, zxv_number(ASSET_SAVE)));
-  zxv_export("Page", zxv_bind(asset_constructor, zxv_number(ASSET_PAGE)));
-  zxv_export("Region", zxv_bind(asset_constructor, zxv_number(ASSET_REGION)));
+  zxv_export("Page", gdx_register(zxv_bind(asset_constructor, zxv_number(ASSET_PAGE)),
+                                  GDX_ATLAS_ENTRY "Page",
+                                  GDX_DEFAULT_CTOR | GDX_STATIC | GDX_MEMBER, NULL));
+  zxv_export("Region",
+             gdx_register(zxv_bind(asset_constructor, zxv_number(ASSET_REGION)),
+                          GDX_ATLAS_ENTRY "Region",
+                          GDX_DEFAULT_CTOR | GDX_STATIC | GDX_MEMBER, NULL));
   zxv_export("Bounds", zxv_bind(asset_constructor, zxv_number(ASSET_BOUNDS)));
   zxv_export("Resolution", zxv_bind(asset_constructor, zxv_number(ASSET_RESOLUTION)));
   zxv_export("BufferFormat", zxv_bind(asset_constructor, zxv_number(ASSET_BUFFER)));
@@ -2110,6 +2232,20 @@ static void zx_module_init(void) {
 
   zx_value ctor_Glyph = record_class(0);
   zxv_export("Glyph", ctor_Glyph);
+  glyph_free_runs = zxv_array();
+  zxv_export("Colors", glyph_colors_type());
+  zxv_export("BitmapFont",
+             gdx_register(zxv_bind(bitmap_new, zxv_null()), BITMAP_NAME, 0, NULL));
+  zxv_export("BitmapFontCache", gdx_register(zxv_bind(font_cache_new, zxv_null()),
+                                             FONT_CACHE_NAME, 0, NULL));
+  zxv_export("GlyphLayout", gdx_register(zxv_bind(glyph_layout_new, zxv_null()),
+                                         GLYPH_LAYOUT_NAME, GDX_DEFAULT_CTOR, NULL));
+  zxv_export("GlyphRun",
+             gdx_register(zxv_bind(glyph_run_new, zxv_null()), GLYPH_RUN_NAME,
+                          GDX_DEFAULT_CTOR | GDX_STATIC | GDX_MEMBER, NULL));
+  zxv_export("BitmapFontData",
+             gdx_register(zxv_bind(font_new, zxv_null()), FONT_DATA_NAME,
+                          GDX_DEFAULT_CTOR | GDX_STATIC | GDX_MEMBER, NULL));
   zx_value ctor_ModelAnimation = record_class(1);
   zxv_export("ModelAnimation", ctor_ModelAnimation);
   zx_value ctor_ModelData = record_class(2);

@@ -19,6 +19,15 @@ static uint32_t gdx_float_bits(double value) {
          ((uint32_t)bytes[3] << 24);
 }
 
+static zx_value color_float_bits(uint32_t bits) {
+  bits &= 0xfeffffffu;
+  uint8_t bytes[4];
+  for (int i = 0; i < 4; i++) {
+    bytes[i] = (uint8_t)(bits >> (i * 8));
+  }
+  return zxv_number(ziran_unpack_float(bytes, 4));
+}
+
 /* Java's UTF-16 polynomial is an API hash contract, independent of the core
  * collection's storage hash. Both object maps and vertex aliases reuse it. */
 static uint32_t gdx_java_string_hash(zx_value text) {

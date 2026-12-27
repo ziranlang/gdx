@@ -347,6 +347,253 @@ export interface TextureRegionConstructor {
   split: (arg0: RegionTexture, arg1: number, arg2: number) => TextureRegion[][];
 }
 
+export interface AtlasRegion {
+  getRegionX: () => number;
+  getRegionY: () => number;
+  setRegionX: (arg0: number) => void;
+  setRegionY: (arg0: number) => void;
+  setRegionWidth: (arg0: number) => void;
+  setRegionHeight: (arg0: number) => void;
+  setRegion: ((arg0: RegionTexture | TextureRegion) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void) &
+    ((
+      arg0: TextureRegion,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number
+    ) => void);
+  scroll: (arg0: number, arg1: number) => void;
+  split: (arg0: number, arg1: number) => TextureRegion[][];
+  getTexture: () => RegionTexture | null;
+  setTexture: (arg0: RegionTexture | null) => void;
+  getU: () => number;
+  getV: () => number;
+  getU2: () => number;
+  getV2: () => number;
+  setU: (arg0: number) => void;
+  setV: (arg0: number) => void;
+  setU2: (arg0: number) => void;
+  setV2: (arg0: number) => void;
+  getRegionWidth: () => number;
+  getRegionHeight: () => number;
+  flip: (arg0: boolean, arg1: boolean) => void;
+  isFlipX: () => boolean;
+  isFlipY: () => boolean;
+  index: number;
+  name: string | null;
+  offsetX: number;
+  offsetY: number;
+  packedWidth: number;
+  packedHeight: number;
+  originalWidth: number;
+  originalHeight: number;
+  rotate: boolean;
+  degrees: number;
+  names: string[] | null;
+  values: number[][] | null;
+  getRotatedPackedWidth: () => number;
+  getRotatedPackedHeight: () => number;
+  findValue: (arg0: string) => number[] | null;
+  toString: () => string;
+}
+
+export interface AtlasSprite {
+  getRegionX: () => number;
+  getRegionY: () => number;
+  setRegionX: (arg0: number) => void;
+  setRegionY: (arg0: number) => void;
+  setRegionWidth: (arg0: number) => void;
+  setRegionHeight: (arg0: number) => void;
+  setRegion: ((arg0: RegionTexture | TextureRegion) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void) &
+    ((
+      arg0: TextureRegion,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number
+    ) => void);
+  scroll: (arg0: number, arg1: number) => void;
+  split: (arg0: number, arg1: number) => TextureRegion[][];
+  getTexture: () => RegionTexture | null;
+  setTexture: (arg0: RegionTexture | null) => void;
+  getU: () => number;
+  getV: () => number;
+  getU2: () => number;
+  getV2: () => number;
+  setU: (arg0: number) => void;
+  setV: (arg0: number) => void;
+  setU2: (arg0: number) => void;
+  setV2: (arg0: number) => void;
+  getRegionWidth: () => number;
+  getRegionHeight: () => number;
+  flip: (arg0: boolean, arg1: boolean) => void;
+  isFlipX: () => boolean;
+  isFlipY: () => boolean;
+  draw: (arg0: VertexBatch, arg1?: number) => void;
+  getX: () => number;
+  getY: () => number;
+  getWidth: () => number;
+  getHeight: () => number;
+  getOriginX: () => number;
+  getOriginY: () => number;
+  getRotation: () => number;
+  getScaleX: () => number;
+  getScaleY: () => number;
+  getColor: () => SpriteColor;
+  getPackedColor: () => number;
+  getVertices: () => number[];
+  getBoundingRectangle: () => MapBounds;
+  set: (arg0: Sprite | null) => void;
+  setBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  setSize: (arg0: number, arg1: number) => void;
+  setPosition: (arg0: number, arg1: number) => void;
+  setOriginBasedPosition: (arg0: number, arg1: number) => void;
+  setCenter: (arg0: number, arg1: number) => void;
+  setCenterX: (arg0: number) => void;
+  setCenterY: (arg0: number) => void;
+  setX: (arg0: number) => void;
+  setY: (arg0: number) => void;
+  translate: (arg0: number, arg1: number) => void;
+  translateX: (arg0: number) => void;
+  translateY: (arg0: number) => void;
+  setOrigin: (arg0: number, arg1: number) => void;
+  setOriginCenter: () => void;
+  setRotation: (arg0: number) => void;
+  rotate: (arg0: number) => void;
+  setScale: (arg0: number, arg1?: number) => void;
+  scale: (arg0: number) => void;
+  rotate90: (arg0: boolean) => void;
+  setFlip: (arg0: boolean, arg1: boolean) => void;
+  setColor: ((arg0: SpriteColor) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  setAlpha: (arg0: number) => void;
+  setPackedColor: (arg0: number) => void;
+  getAtlasRegion: () => AtlasRegion;
+  getWidthRatio: () => number;
+  getHeightRatio: () => number;
+  toString: () => string;
+}
+
+export interface TextureAtlasData {
+  getPages: () => AtlasList<AtlasPageData>;
+  getRegions: () => AtlasList<AtlasEntryData>;
+}
+
+export interface AtlasPageData {
+  texture: unknown;
+  name: string | null;
+  width: number;
+  height: number;
+}
+
+export interface AtlasEntryData {
+  page: AtlasPageData | null;
+  name: string | null;
+  width: number;
+  height: number;
+  index: number;
+}
+
+export type AtlasList<T> = {
+  size: number;
+  items: T[];
+  add: (arg0: T) => void;
+  get: (arg0: number) => T;
+  first: () => T;
+  peek: () => T;
+  clear: () => void;
+};
+
+export interface TextureAtlas {
+  addRegion: ((
+    arg0: string,
+    arg1: RegionTexture,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number
+  ) => AtlasRegion) &
+    ((arg0: string, arg1: TextureRegion) => AtlasRegion);
+  getRegions: () => AtlasList<AtlasRegion>;
+  getTextures: () => AtlasTextures;
+  findRegion: (arg0: string, arg1?: number) => AtlasRegion | null;
+  findRegions: (arg0: string) => AtlasList<AtlasRegion>;
+  createSprite: (arg0: string, arg1?: number) => Sprite | null;
+  createSprites: (arg0?: string) => AtlasList<Sprite>;
+  createPatch: (arg0: string) => NinePatch | null;
+  load: (arg0: TextureAtlasData) => void;
+  dispose: () => void;
+}
+
+export interface AtlasTextures {
+  size: number;
+  contains: (arg0: RegionTexture) => boolean;
+  add: (arg0: RegionTexture) => boolean;
+  remove: (arg0: RegionTexture) => boolean;
+  first: () => RegionTexture;
+}
+
+export interface NinePatch {
+  getColor: () => SpriteColor;
+  setColor: (arg0: SpriteColor) => void;
+  getTexture: () => RegionTexture | null;
+  getLeftWidth: () => number;
+  setLeftWidth: (arg0: number) => void;
+  getRightWidth: () => number;
+  setRightWidth: (arg0: number) => void;
+  getTopHeight: () => number;
+  setTopHeight: (arg0: number) => void;
+  getBottomHeight: () => number;
+  setBottomHeight: (arg0: number) => void;
+  getMiddleWidth: () => number;
+  setMiddleWidth: (arg0: number) => void;
+  getMiddleHeight: () => number;
+  setMiddleHeight: (arg0: number) => void;
+  getPadLeft: () => number;
+  setPadLeft: (arg0: number) => void;
+  getPadRight: () => number;
+  setPadRight: (arg0: number) => void;
+  getPadTop: () => number;
+  setPadTop: (arg0: number) => void;
+  getPadBottom: () => number;
+  setPadBottom: (arg0: number) => void;
+  getTotalWidth: () => number;
+  getTotalHeight: () => number;
+  setPadding: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  scale: (arg0: number, arg1: number) => void;
+  draw: ((
+    arg0: PatchBatch,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void) &
+    ((
+      arg0: PatchBatch,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number
+    ) => void);
+}
+
+export interface PatchBatch {
+  draw: (
+    arg0: RegionTexture | null,
+    arg1: number[],
+    arg2: number,
+    arg3: number
+  ) => void;
+  getColor: () => SpriteColor;
+}
+
 export interface PolygonRegion {
   getRegion: () => TextureRegion;
   getVertices: () => number[];
@@ -1994,65 +2241,6 @@ export interface NinePatchConstructor {
   readonly BOTTOM_RIGHT: number;
 }
 
-export interface NinePatch {
-  getColor: () => SpriteColor;
-  setColor: (arg0: SpriteColor) => void;
-  getTexture: () => RegionTexture | null;
-  getLeftWidth: () => number;
-  setLeftWidth: (arg0: number) => void;
-  getRightWidth: () => number;
-  setRightWidth: (arg0: number) => void;
-  getTopHeight: () => number;
-  setTopHeight: (arg0: number) => void;
-  getBottomHeight: () => number;
-  setBottomHeight: (arg0: number) => void;
-  getMiddleWidth: () => number;
-  setMiddleWidth: (arg0: number) => void;
-  getMiddleHeight: () => number;
-  setMiddleHeight: (arg0: number) => void;
-  getPadLeft: () => number;
-  setPadLeft: (arg0: number) => void;
-  getPadRight: () => number;
-  setPadRight: (arg0: number) => void;
-  getPadTop: () => number;
-  setPadTop: (arg0: number) => void;
-  getPadBottom: () => number;
-  setPadBottom: (arg0: number) => void;
-  getTotalWidth: () => number;
-  getTotalHeight: () => number;
-  setPadding: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
-  scale: (arg0: number, arg1: number) => void;
-  draw: ((
-    arg0: PatchBatch,
-    arg1: number,
-    arg2: number,
-    arg3: number,
-    arg4: number
-  ) => void) &
-    ((
-      arg0: PatchBatch,
-      arg1: number,
-      arg2: number,
-      arg3: number,
-      arg4: number,
-      arg5: number,
-      arg6: number,
-      arg7: number,
-      arg8: number,
-      arg9: number
-    ) => void);
-}
-
-export interface PatchBatch {
-  draw: (
-    arg0: RegionTexture | null,
-    arg1: number[],
-    arg2: number,
-    arg3: number
-  ) => void;
-  getColor: () => SpriteColor;
-}
-
 export interface Gdx2DPixmap {
   toGlFormat: (arg0: number) => number;
   toGlType: (arg0: number) => number;
@@ -2400,6 +2588,21 @@ export declare const Sprite: {
   ): Sprite;
 };
 export declare const TextureRegion: TextureRegionConstructor;
+export declare const AtlasSprite: {
+  new (arg0: AtlasRegion | AtlasSprite): AtlasSprite;
+};
+export declare const AtlasRegion: {
+  new (arg0: TextureRegion): AtlasRegion;
+  new (
+    arg0: RegionTexture,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ): AtlasRegion;
+};
+export declare const TextureAtlasData: { new (): TextureAtlasData };
+export declare const TextureAtlas: { new (arg0?: TextureAtlasData): TextureAtlas };
 export declare const PolygonSprite: {
   new (arg0: PolygonRegion | PolygonSprite): PolygonSprite;
 };

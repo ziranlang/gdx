@@ -1,6 +1,8 @@
 #ifndef GDX_RECORDS_ASSETS_H
 #define GDX_RECORDS_ASSETS_H
 
+#define GDX_ATLAS_ENTRY "com.badlogic.gdx.graphics.g2d.TextureAtlas.TextureAtlasData."
+
 /* libGDX asset parameters carry configuration only. No file or GPU is opened
  * when constructing one. Use the same enum objects as the contracts entry. */
 enum {
@@ -33,28 +35,7 @@ static zx_value asset_bounds(zx_value self, zx_value args) {
   return zxv_undefined();
 }
 
-static zx_value asset_find(zx_value self, zx_value args) {
-  zx_value names = u_get(self, "names"), name = u_at(args, 0);
-  if (u_is_null(names)) {
-    return zxv_null();
-  }
-  for (int i = 0; i < zxv_length(names); i++) {
-    if (u_is_null(name)) {
-      record_null();
-    }
-    if (zxv_equal(name, u_at(names, i))) {
-      zx_value values = u_get(self, "values");
-      if (u_is_null(values)) {
-        record_null();
-      }
-      if (i >= zxv_length(values)) {
-        zxv_throw(zxv_record("name", zxv_string("ArrayIndexOutOfBoundsException")));
-      }
-      return u_at(values, i);
-    }
-  }
-  return zxv_null();
-}
+#include "atlas_values.h"
 
 static const char *asset_buffer_keys[] = {
     "r", "g", "b", "a", "depth", "stencil", "samples", "coverageSampling"};
@@ -217,6 +198,10 @@ static zx_value asset_constructor(zx_value binding, zx_value args) {
       gdx_number_field(self, storage, keys[i], 1, zxv_number(defaults[i]));
     }
     gdx_number_field(self, storage, "ignoreUnimplemented", 4, zxv_boolean(1));
+  }
+  if (kind == ASSET_PAGE || kind == ASSET_REGION) {
+    return gdx_identify(self, kind == ASSET_PAGE ? GDX_ATLAS_ENTRY "Page"
+                                                 : GDX_ATLAS_ENTRY "Region");
   }
   return self;
 }
