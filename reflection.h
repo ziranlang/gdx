@@ -5,11 +5,7 @@ static zx_value reflected_class(zx_value token) {
   if (u_is_null(token)) {
     contract_error("NullPointerException");
   }
-  zx_value info = u_get(token, "__gdxClass");
-  if (u_is_undefined(info) && u_is_function(u_get(token, "getName"))) {
-    zx_value name = zxv_call_receiver(u_get(token, "getName"), token, zxv_array());
-    info = zxv_get(gdx_class_table(), name);
-  }
+  zx_value info = gdx_class_info(token);
   if (u_is_undefined(info)) {
     contract_error("ReflectionException");
   }

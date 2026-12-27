@@ -1,0 +1,191 @@
+#ifndef GDX_POOLS_H
+#define GDX_POOLS_H
+
+#define POOL_NAME "com.badlogic.gdx.utils.Pool"
+#define SUPPLIER_POOL "com.badlogic.gdx.utils.DefaultPool"
+#define REFLECT_POOL "com.badlogic.gdx.utils.ReflectionPool"
+#define MANAGER_NAME "com.badlogic.gdx.utils.PoolManager"
+
+static zx_value pool_create(zx_value self) {
+  zx_value factory = u_get(self, "__factory");
+  if (u_is_null(factory)) {
+    map_error("NullPointerException");
+  }
+  return u_is_function(factory) ? zxv_call0(factory) : zxv_method0(factory, "get");
+}
+
+static void pool_reset(zx_value item) {
+  if (u_is_object(item) &&
+      zxv_truth(zxv_get(item, gdx_marker(zxv_string(GDX_POOLABLE))))) {
+    zxv_method0(item, "reset");
+  }
+}
+
+static void pool_peak(zx_value self, zx_value stack) {
+  if (zxv_length(stack) > u_num(self, "peak")) {
+    u_number(self, "peak", zxv_length(stack));
+  }
+}
+
+static zx_value pool_obtain(zx_value self, zx_value args) {
+  zx_value stack = u_get(self, "__free");
+  return zxv_length(stack) ? zxv_method0(stack, "pop") : pool_create(self);
+}
+
+static zx_value pool_fill(zx_value self, zx_value args) {
+  zx_value stack = u_get(self, "__free");
+  int limit = u_num(self, "max"), count = u_int(args, 0);
+  for (int i = 0; i < count && (int)zxv_length(stack) < limit; i++) {
+    u_push(stack, pool_create(self));
+  }
+  pool_peak(self, stack);
+  return zxv_undefined();
+}
+
+static zx_value pool_free(zx_value self, zx_value args) {
+  zx_value stack = u_get(self, "__free"), item = u_at(args, 0);
+  if (u_is_null(item)) {
+    map_error("IllegalArgumentException");
+  }
+  if (zxv_length(stack) < u_num(self, "max")) {
+    u_push(stack, item);
+    pool_peak(self, stack);
+  }
+  pool_reset(item);
+  return zxv_undefined();
+}
+
+static zx_value pool_free_all(zx_value self, zx_value args) {
+  zx_value stack = u_get(self, "__free"), items = u_at(args, 0);
+  if (u_is_null(items)) {
+    map_error("IllegalArgumentException");
+  }
+  int count = u_num(items, "size");
+  for (int i = 0; i < count; i++) {
+    zx_value item = zxv_method1(items, "get", zxv_number(i));
+    if (u_is_null(item)) {
+      continue;
+    }
+    if (zxv_length(stack) < u_num(self, "max")) {
+      u_push(stack, item);
+    }
+    pool_reset(item);
+  }
+  pool_peak(self, stack);
+  return zxv_undefined();
+}
+
+static zx_value pool_clear(zx_value self, zx_value args) {
+  zx_value stack = u_get(self, "__free");
+  for (int i = 0, n = zxv_length(stack); i < n; i++) {
+    pool_reset(u_at(stack, i));
+  }
+  u_set(self, "__free", zxv_array());
+  return zxv_undefined();
+}
+
+static zx_value pool_count(zx_value self, zx_value args) {
+  return zxv_number(zxv_length(u_get(self, "__free")));
+}
+
+static zx_value pool_new(zx_value reflect, zx_value args) {
+  zx_value factory = u_at(args, 0);
+  if (u_int(args, 1) < 0) {
+    map_error("NegativeArraySizeException");
+  }
+  if (zxv_truth(reflect)) {
+    if (u_is_null(factory)) {
+      map_error("NullPointerException");
+    }
+    zx_value info = gdx_class_info(factory);
+    if (u_is_undefined(info) || !((int)u_num(info, "flags") & GDX_DEFAULT_CTOR)) {
+      map_error("RuntimeException");
+    }
+    factory = u_get(info, "class");
+  }
+  zx_value self =
+      zxv_record("__factory", factory, "__free", zxv_array(), "peak", zxv_number(0));
+  u_number(self, "max", u_is_undefined(u_at(args, 2)) ? 2147483647 : u_int(args, 2));
+  u_set(self, "obtain", zxv_bind(pool_obtain, self));
+  u_set(self, "fill", zxv_bind(pool_fill, self));
+  u_set(self, "free", zxv_bind(pool_free, self));
+  u_set(self, "freeAll", zxv_bind(pool_free_all, self));
+  u_set(self, "clear", zxv_bind(pool_clear, self));
+  u_set(self, "getFree", zxv_bind(pool_count, self));
+  gdx_identify(self, POOL_NAME);
+  return gdx_identify(self, zxv_truth(reflect) ? REFLECT_POOL : SUPPLIER_POOL);
+}
+
+enum {
+  PM_ADD,
+  PM_GET,
+  PM_MAYBE_GET,
+  PM_HAS,
+  PM_OBTAIN,
+  PM_MAYBE_OBTAIN,
+  PM_FREE,
+  PM_CLEAR
+};
+
+static zx_value pool_manager_call(zx_value context, zx_value args) {
+  zx_value pools = u_get(context, "pools"), value = u_at(args, 0);
+  int op = u_num(context, "op");
+  if (op == PM_CLEAR) {
+    zx_value pairs = map_pairs(pools);
+    for (int i = 0; i < zxv_length(pairs); i++) {
+      zxv_method0(u_at(u_at(pairs, i), 1), "clear");
+    }
+    return zxv_undefined();
+  }
+  if (u_is_null(value)) {
+    map_error(op == PM_FREE ? "NullPointerException" : "IllegalArgumentException");
+  }
+  zx_value key;
+  if (op == PM_FREE) {
+    key = u_get(value, "__gdxConcreteClass");
+  } else {
+    zx_value info = gdx_class_info(value);
+    key = u_is_undefined(info) ? value : u_get(info, "name");
+  }
+  zx_value pool = zxv_method1(pools, "get", key);
+  if (op == PM_ADD) {
+    zx_value supplied = u_at(args, 1);
+    if (u_is_function(supplied) ||
+        (u_is_object(supplied) && u_is_function(u_get(supplied, "get")))) {
+      zx_value create = zxv_array();
+      u_push(create, supplied);
+      supplied = pool_new(zxv_boolean(0), create);
+    }
+    /* Registration replaces the previous pool even when it reports a duplicate. */
+    zxv_method2(pools, "set", key, supplied);
+    if (!u_is_undefined(pool) && !u_is_null(pool)) {
+      map_error("GdxRuntimeException");
+    }
+    return zxv_undefined();
+  }
+  if (op == PM_HAS) {
+    return zxv_method1(pools, "has", key);
+  }
+  if (u_is_undefined(pool) || u_is_null(pool)) {
+    if (op == PM_MAYBE_GET || op == PM_MAYBE_OBTAIN) {
+      return zxv_null();
+    }
+    map_error("GdxRuntimeException");
+  }
+  if (op == PM_FREE) {
+    return zxv_method1(pool, "free", value);
+  }
+  return op == PM_OBTAIN || op == PM_MAYBE_OBTAIN ? zxv_method0(pool, "obtain") : pool;
+}
+
+static zx_value pool_manager_new(zx_value context, zx_value args) {
+  zx_value pools = zxv_new_map(zxv_array()), self = zxv_object();
+  const char *names[] = {"addPool", "getPool",      "getPoolOrNull", "hasPool",
+                         "obtain",  "obtainOrNull", "free",          "clear"};
+  for (int i = 0; i < u_count(names); i++) {
+    u_set(self, names[i],
+          zxv_bind(pool_manager_call, zxv_record("pools", pools, "op", zxv_number(i))));
+  }
+  return gdx_identify(self, MANAGER_NAME);
+}
+#endif

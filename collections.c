@@ -1,4 +1,5 @@
 #include "value.h"
+#include "type_registry.h"
 #include "array_random.h"
 #include "array_strings.h"
 #include "long_value.h"
@@ -486,9 +487,37 @@ static zx_value map_constructor(zx_value binding, zx_value args) {
 #include "array_map.h"
 #include "bits.h"
 #include "queue.h"
+#include "pools.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface Poolable {reset():void;}\n"
+      "export declare const Poolable:object;\n"
+      "export interface PoolSupplier<T> {get():T;}\n"
+      "export interface Pool<T> {readonly "
+      "max:number;peak:number;obtain():T;fill(count:number):void;free(item:T|null):"
+      "void;freeAll(items:GdxArray<T>|null):void;getFree():number;clear():void;}\n"
+      "export declare const Pool:object;\n"
+      "export interface DefaultPool<T> extends Pool<T> {}\n"
+      "export declare const "
+      "DefaultPool:{new<T>(supplier:PoolSupplier<T>|(()=>T),initialCapacity?:number,"
+      "max?:number):DefaultPool<T>;};\n"
+      "interface PoolClass<T>{new (...args:any[]):T;}\n"
+      "interface JavaPoolClass{getName():string;}\n"
+      "export interface ReflectionPool<T> extends Pool<T> {}\n"
+      "export declare const "
+      "ReflectionPool:{new<T>(type:PoolClass<T>|JavaPoolClass,initialCapacity?:number,"
+      "max?:number):ReflectionPool<T>;};\n"
+      "export interface PoolManager {\n"
+      "addPool<T>(type:PoolClass<T>|JavaPoolClass,pool:Pool<T>|PoolSupplier<T>|(()=>T))"
+      ":void;\n"
+      "getPool<T>(type:PoolClass<T>|JavaPoolClass):Pool<T>;\n"
+      "getPoolOrNull<T>(type:PoolClass<T>|JavaPoolClass):Pool<T>|null;\n"
+      "hasPool(type:PoolClass<unknown>|JavaPoolClass):boolean;\n"
+      "obtain<T>(type:PoolClass<T>|JavaPoolClass):T;\n"
+      "obtainOrNull<T>(type:PoolClass<T>|JavaPoolClass):T|null;\n"
+      "free<T>(object:T):void;clear():void;}\n"
+      "export declare const PoolManager:{new():PoolManager;};\n"
       "export interface ArrayMap<K = unknown, V = unknown> {\n"
       " keys: K[]; values: V[]; size: number; ordered: boolean;\n"
       " put(key: K, value: V, index?: number): number; putMissing(key: K, value: V): V "
@@ -895,6 +924,15 @@ static void zx_module_init(void) {
   zxv_export("QueueIterator", zxv_bind(indexed_iterator_new, zxv_undefined()));
   zxv_export("QueueIterable", zxv_bind(indexed_iterable_new, zxv_undefined()));
   zxv_export("Bits", zxv_bind(bits_new, zxv_undefined()));
+  zxv_export("Pool", gdx_register(zxv_object(), POOL_NAME, 0, NULL));
+  zxv_export("Poolable",
+             gdx_register(zxv_object(), GDX_POOLABLE, GDX_STATIC | GDX_MEMBER, NULL));
+  zxv_export("DefaultPool", gdx_register(zxv_bind(pool_new, zxv_boolean(0)),
+                                         SUPPLIER_POOL, 0, POOL_NAME));
+  zxv_export("ReflectionPool", gdx_register(zxv_bind(pool_new, zxv_boolean(1)),
+                                            REFLECT_POOL, 0, POOL_NAME));
+  zxv_export("PoolManager", gdx_register(zxv_bind(pool_manager_new, zxv_null()),
+                                         MANAGER_NAME, GDX_DEFAULT_CTOR, NULL));
   zxv_export("Array", array);
   zxv_export("LongMap", zxv_bind(map_constructor, zxv_number(M_LONG_OBJECT)));
   zxv_export("ObjectLongMap", zxv_bind(map_constructor, zxv_number(M_OBJECT_LONG)));

@@ -9,6 +9,17 @@ static zx_value gdx_class_table(void) {
   return zxv_import("./services.c", "classes");
 }
 
+#define GDX_POOLABLE "com.badlogic.gdx.utils.Pool.Poolable"
+
+static zx_value gdx_class_info(zx_value token) {
+  zx_value info = u_get(token, "__gdxClass");
+  if (u_is_undefined(info) && u_is_function(u_get(token, "getName"))) {
+    zx_value name = zxv_call_receiver(u_get(token, "getName"), token, zxv_array());
+    info = zxv_get(gdx_class_table(), name);
+  }
+  return info;
+}
+
 static zx_value gdx_marker(zx_value name) {
   return zxv_concat(zxv_concat(zxv_string("[[java:"), name), zxv_string("]]"));
 }
@@ -38,7 +49,11 @@ static zx_value gdx_register(zx_value type, const char *name, int flags,
 }
 
 static zx_value gdx_identify(zx_value value, const char *name) {
-  zxv_set(value, gdx_marker(zxv_string(name)), zxv_boolean(1));
+  /* Superclass and interface markers precede the concrete type. PoolManager
+   * dispatches by exact class, so a base-class pool must not accept a subtype. */
+  zx_value key = zxv_string(name);
+  zxv_set(value, gdx_marker(key), zxv_boolean(1));
+  u_set(value, "__gdxConcreteClass", key);
   return value;
 }
 #endif

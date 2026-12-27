@@ -279,6 +279,13 @@ and `ArrayMap.Values` in Java or `Keys` and `Values` in TypeScript to construct
 independent cursors. `toArray()` leaves the cursor position unchanged. The `keys` and `values`
 fields expose arrays, so the methods with the same names are unavailable.
 
+`DefaultPool<T>` obtains new objects from a supplier. `ReflectionPool<T>` uses
+registered no-argument constructors. Both return the most recently freed object
+first and reset poolable glyph layouts and runs even when the pool is full.
+`fill` adds objects up to `max`. `clear` releases the free objects and preserves
+`peak`. Register each exact class with `PoolManager` before using `obtain` or
+`free`. Clearing the manager leaves its registrations in place.
+
 `PooledLinkedList<T>` accepts a maximum number of reusable nodes. Call `iter()`
 then `next()` to move forward, or `iterReverse()` then `previous()` to move
 backward. `remove()` unlinks the last item visited. Like libGDX, `clear()`

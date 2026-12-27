@@ -2243,11 +2243,11 @@ static void zx_module_init(void) {
              gdx_register(zxv_bind(bitmap_new, zxv_null()), BITMAP_NAME, 0, NULL));
   zxv_export("BitmapFontCache", gdx_register(zxv_bind(font_cache_new, zxv_null()),
                                              FONT_CACHE_NAME, 0, NULL));
-  zxv_export("GlyphLayout", gdx_register(zxv_bind(glyph_layout_new, zxv_null()),
-                                         GLYPH_LAYOUT_NAME, GDX_DEFAULT_CTOR, NULL));
+  zxv_export("GlyphLayout", glyph_poolable_class(zxv_bind(glyph_layout_new, zxv_null()),
+                                                 GLYPH_LAYOUT_NAME, GDX_DEFAULT_CTOR));
   zxv_export("GlyphRun",
-             gdx_register(zxv_bind(glyph_run_new, zxv_null()), GLYPH_RUN_NAME,
-                          GDX_DEFAULT_CTOR | GDX_STATIC | GDX_MEMBER, NULL));
+             glyph_poolable_class(zxv_bind(glyph_run_new, zxv_null()), GLYPH_RUN_NAME,
+                                  GDX_DEFAULT_CTOR | GDX_STATIC | GDX_MEMBER));
   zxv_export("BitmapFontData",
              gdx_register(zxv_bind(font_new, zxv_null()), FONT_DATA_NAME,
                           GDX_DEFAULT_CTOR | GDX_STATIC | GDX_MEMBER, NULL));

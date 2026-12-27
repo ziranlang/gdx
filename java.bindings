@@ -224,6 +224,12 @@ com.badlogic.gdx.utils.ArrayMap collections.c
 com.badlogic.gdx.utils.ArrayMap.Keys collections.c
 com.badlogic.gdx.utils.ArrayMap.Entries collections.c
 com.badlogic.gdx.utils.ArrayMap.Values collections.c
+com.badlogic.gdx.utils.Pool collections.c
+com.badlogic.gdx.utils.Pool.Poolable collections.c
+com.badlogic.gdx.utils.DefaultPool collections.c
+com.badlogic.gdx.utils.DefaultPool.PoolSupplier collections.c
+com.badlogic.gdx.utils.ReflectionPool collections.c
+com.badlogic.gdx.utils.PoolManager collections.c
 com.badlogic.gdx.utils.PooledLinkedList collections.c
 com.badlogic.gdx.utils.OrderedSet collections.c
 com.badlogic.gdx.utils.OrderedSet.OrderedSetIterator collections.c

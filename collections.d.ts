@@ -341,6 +341,39 @@ export interface GdxArrayConstructor {
   with: <T>(arg0: T[]) => GdxArray<T>;
 }
 
+export interface PoolManager {
+  addPool: <T>(
+    arg0: PoolClass<T> | JavaPoolClass,
+    arg1: Pool<T> | PoolSupplier<T> | (() => T)
+  ) => void;
+  getPool: <T>(arg0: PoolClass<T> | JavaPoolClass) => Pool<T>;
+  getPoolOrNull: <T>(arg0: PoolClass<T> | JavaPoolClass) => Pool<T> | null;
+  hasPool: (arg0: PoolClass<unknown> | JavaPoolClass) => boolean;
+  obtain: <T>(arg0: PoolClass<T> | JavaPoolClass) => T;
+  obtainOrNull: <T>(arg0: PoolClass<T> | JavaPoolClass) => T | null;
+  free: <T>(arg0: T) => void;
+  clear: () => void;
+}
+
+export interface JavaPoolClass {
+  getName: () => string;
+}
+
+export type PoolClass<T> = { new (...arg0: any[]): T };
+export type PoolSupplier<T> = { get: () => T };
+export type Pool<T> = {
+  readonly max: number;
+  peak: number;
+  obtain: () => T;
+  fill: (arg0: number) => void;
+  free: (arg0: T | null) => void;
+  freeAll: (arg0: GdxArray<T> | null) => void;
+  getFree: () => number;
+  clear: () => void;
+};
+export type ReflectionPool<T> = Pool<T> & {};
+export type DefaultPool<T> = Pool<T> & {};
+
 export interface Bits {
   get: (arg0: number) => boolean;
   getAndClear: (arg0: number) => boolean;
@@ -649,6 +682,11 @@ export type SnapshotArray<T = unknown> = GdxArray<T> & {
   begin: () => (T | null)[];
   end: () => void;
 };
+
+export interface Poolable {
+  reset: () => void;
+}
+
 export type Array<T = unknown> = GdxArray<T>;
 export declare const IntFloatMap: IntFloatMapConstructor;
 export declare const IntIntMap: IntIntMapConstructor;
@@ -659,6 +697,23 @@ export declare const ObjectMap: ObjectMapConstructor;
 export declare const ObjectLongMap: ObjectLongMapConstructor;
 export declare const LongMap: LongMapConstructor;
 export declare const Array: GdxArrayConstructor;
+export declare const PoolManager: { new (): PoolManager };
+export declare const ReflectionPool: {
+  new <T>(
+    arg0: PoolClass<T> | JavaPoolClass,
+    arg1?: number,
+    arg2?: number
+  ): ReflectionPool<T>;
+};
+export declare const DefaultPool: {
+  new <T>(
+    arg0: PoolSupplier<T> | (() => T),
+    arg1?: number,
+    arg2?: number
+  ): DefaultPool<T>;
+};
+export declare const Poolable: object;
+export declare const Pool: object;
 export declare const Bits: { new (arg0?: number | Bits | null): Bits };
 export declare const QueueIterable: {
   new <T>(arg0: Queue<T>, arg1?: boolean): QueueIterable<T>;

@@ -348,6 +348,7 @@ static zx_value glyph_run_new(zx_value context, zx_value args) {
   u_set(self, "xAdvances", zxv_call0(zxv_import("./arrays.c", "FloatArray")));
   u_set(self, "reset", zxv_bind(glyph_run_reset, self));
   u_set(self, "toString", zxv_bind(glyph_run_text, self));
+  gdx_identify(self, GDX_POOLABLE);
   return gdx_identify(self, GLYPH_RUN_NAME);
 }
 
@@ -404,6 +405,13 @@ static zx_value glyph_layout_new(zx_value context, zx_value args) {
   if (zxv_length(args)) {
     glyph_set_text(self, args);
   }
+  gdx_identify(self, GDX_POOLABLE);
   return gdx_identify(self, GLYPH_LAYOUT_NAME);
+}
+
+static zx_value glyph_poolable_class(zx_value type, const char *name, int flags) {
+  gdx_register(type, name, flags, NULL);
+  u_set(u_get(type, "__gdxClass"), "interfaceName", zxv_string(GDX_POOLABLE));
+  return type;
 }
 #endif

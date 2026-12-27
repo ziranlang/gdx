@@ -22,7 +22,7 @@
 - Add Bezier curves, cubic B-splines, Catmull-Rom splines, polygons, polylines, 2D polygon clipping and separation, 3D ray picking, triangle splitting, plane and volume tests, triangle geometry, orthographic and perspective cameras, frustum tests, oriented boxes, spheres, planes, segments and rays.
 - Preserve full grid coordinates and match rectangle bounds, float fields, shared temporaries, equality and hashes.
 - Add Unicode traversal, code point reversal, editing, draining, joins, case-insensitive search and integer padding to `CharArray`.
-- Add pooled linked lists, sorted integer lists, range sorting and ranked array selection.
+- Add supplier and reflection pools, class-based pool management, pooled linked lists, sorted integer lists, range sorting and ranked array selection.
 - Add array and queue iterators, SnapshotArray, DelayedRemovalArray and map entry formatting.
 - Add double-ended queues and LongQueue with indexed removal.
 - Support vector constants, static geometry, float field writes, equality, hashing and Java Vector2 array stores.

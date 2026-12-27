@@ -27,7 +27,7 @@ enum {
 static zx_value queue_item(zx_value queue, int index) {
   zx_value items = u_get(queue, "__queueItems");
   int head = u_num(queue, "__head");
-  return u_at(items, (head + index) % zxv_length(items));
+  return u_at(items, (head + index) % (int)zxv_length(items));
 }
 
 static zx_value queue_resize(zx_value queue, int capacity) {
