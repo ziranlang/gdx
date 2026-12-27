@@ -2,6 +2,7 @@
 #include <float.h>
 
 #include "angles.h"
+#include "random_xs128.h"
 
 static double gdx_atan(double value, int degrees, int finite) {
   double n = fabs(value);
@@ -431,7 +432,17 @@ static void zx_module_init(void) {
       "number): Affine2; }\n"
       "export declare const Affine2: { new (): Affine2; new (other: Affine2): Affine2 "
       "};\n",
-      "export interface MathUtils { sin(value: number): number; cos(value: number): "
+      "export interface RandomXS128 { setSeed(seed: number): void; setState(a: number, "
+      "b: number): void; "
+      "nextFloat(): number; nextDouble(): number; nextBoolean(): boolean; "
+      "nextInt(bound?: number): number; nextLong(bound: number): number; "
+      "nextBytes(bytes: number[]): void; }\n"
+      "export declare const RandomXS128: {new (seed?: number, second?: number): "
+      "RandomXS128};\n"
+      "export interface MathUtils { random: RandomXS128 & (() => number); "
+      "randomBoolean(chance?: number): boolean; randomSign(): number; "
+      "randomTriangular(min?: number, max?: number, mode?: number): number; sin(value: "
+      "number): number; cos(value: number): "
       "number; sinDeg(value: number): number; cosDeg(value: number): number; "
       "tan(value: number): number; tanDeg(value: number): number; "
       "atanUnchecked(value: number): number; atanUncheckedDeg(value: number): "
@@ -585,6 +596,11 @@ static void zx_module_init(void) {
   u_number(value, "radDeg", 180 / GDX_PI);
   u_number(value, "degreesToRadians", GDX_PI / 180);
   u_number(value, "degRad", GDX_PI / 180);
+  u_set(value, "random", xs_new(value, zxv_array()));
+  u_set(value, "randomBoolean", u_bind(gdx_random_method, value, 0, 0));
+  u_set(value, "randomSign", u_bind(gdx_random_method, value, 1, 0));
+  u_set(value, "randomTriangular", u_bind(gdx_random_method, value, 2, 0));
+  zxv_export("RandomXS128", zxv_bind(xs_new, zxv_undefined()));
   zxv_export("MathUtils", value);
   zxv_export("Affine2", zxv_bind(affine_new, zxv_undefined()));
   zxv_export("Matrix3", mat3_constructor());

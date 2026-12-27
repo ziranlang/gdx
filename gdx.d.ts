@@ -40,6 +40,7 @@ export interface Rectangle {
 }
 
 export interface Vector2 {
+  setToRandomDirection: () => Vector2;
   toString: () => string;
   fromString: (arg0: string) => Vector2;
   idt: (arg0: Vector2 | null) => boolean;

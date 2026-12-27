@@ -26,6 +26,13 @@ and `dst2` accept individual coordinates. `Vector2` also provides static
 `angleDeg` and `angleRad`. Components round to Java float precision on assignment.
 `idt` compares numeric values while `equals` and `hashCode` use Java float bits.
 
+`MathUtils.random.setSeed(seed)` controls the stream shared by all three
+`setToRandomDirection()` methods and the boolean, sign and triangular draws.
+Construct `RandomXS128` for an independent stream. Seeds and bounds must be
+exact integers in the ZX number range (up to 2⁵³ − 1 in magnitude). The stream
+retains all 128 state bits between draws. Unbounded `nextLong()`, `getState()`
+and the primitive range overloads of `MathUtils.random` remain unsupported.
+
 `vector3.c` also exports `Vector4`, `Plane`, `Sphere`, `Segment`, `Ray` and `BoundingBox`. Constructors
 copy input vectors. Ray directions are normalized on construction and `set()`.
 After editing `box.min` or `box.max` directly, call `box.update()` to refresh the

@@ -358,6 +358,10 @@ export interface AffinePoint {
 }
 
 export interface MathUtils {
+  random: RandomXS128 & (() => number);
+  randomBoolean: (arg0?: number) => boolean;
+  randomSign: () => number;
+  randomTriangular: (arg0?: number, arg1?: number, arg2?: number) => number;
   sin: (arg0: number) => number;
   cos: (arg0: number) => number;
   sinDeg: (arg0: number) => number;
@@ -403,6 +407,17 @@ export interface MathUtils {
   readonly radDeg: number;
   readonly degreesToRadians: number;
   readonly degRad: number;
+}
+
+export interface RandomXS128 {
+  setSeed: (arg0: number) => void;
+  setState: (arg0: number, arg1: number) => void;
+  nextFloat: () => number;
+  nextDouble: () => number;
+  nextBoolean: () => boolean;
+  nextInt: (arg0?: number) => number;
+  nextLong: (arg0: number) => number;
+  nextBytes: (arg0: number[]) => void;
 }
 
 export type Pow = Interpolation;
@@ -576,3 +591,4 @@ export declare const Matrix3: {
 };
 export declare const Affine2: { new (): Affine2; new (arg0: Affine2): Affine2 };
 export declare const MathUtils: MathUtils;
+export declare const RandomXS128: { new (arg0?: number, arg1?: number): RandomXS128 };

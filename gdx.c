@@ -454,7 +454,8 @@ static zx_value new_rectangle(zx_value context, zx_value args) {
 
 static void zx_module_init(void) {
   zxv_type_source(
-      "export interface Vector2 { toString(): string; fromString(text: string): "
+      "export interface Vector2 { setToRandomDirection(): Vector2; toString(): string; "
+      "fromString(text: string): "
       "Vector2; idt(other: Vector2 | null): boolean; equals(other: "
       "unknown): boolean; hashCode(): number; x: number; y: number; set(value: Vector2 "
       "| "

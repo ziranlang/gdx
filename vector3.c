@@ -302,7 +302,8 @@ static zx_value new_vector3(zx_value context, zx_value args) {
 
 static void zx_module_init(void) {
   zxv_type_source(
-      "export interface Vector4 { x: number; y: number; z: number; w: number; "
+      "export interface Vector4 { setToRandomDirection(): Vector4; x: number; y: "
+      "number; z: number; w: number; "
       "toString(): string; fromString(text: string): Vector4; cpy(): Vector4; "
       "setZero(): Vector4; "
       "idt(other: Vector4): boolean; equals(other: unknown): boolean; hashCode(): "
@@ -410,7 +411,8 @@ static void zx_module_init(void) {
       "getCorner110(out: Vector3): Vector3; getCorner111(out: Vector3): Vector3; }\n"
       "export declare const BoundingBox: { new (): BoundingBox; new (box: "
       "BoundingBox): BoundingBox; new (min: Vector3,max: Vector3): BoundingBox };\n",
-      "export interface Vector3 { toString(): string; fromString(text: string): "
+      "export interface Vector3 { setToRandomDirection(): Vector3; toString(): string; "
+      "fromString(text: string): "
       "Vector3; "
       "rotate(axis: Vector3, degrees: number): Vector3; rotate(degrees: number, x: "
       "number, y: number, z: number): Vector3; "

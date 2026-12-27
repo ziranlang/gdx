@@ -2,6 +2,7 @@
 #define GDX_VECTOR_VALUES_H
 #include "value.h"
 #include "vector_text.h"
+#include "random_values.h"
 #include "../math/ziran_vector3.h"
 
 /* libGDX uses float arithmetic for idt, but compares canonical Java float
@@ -45,6 +46,7 @@ static zx_value vector_fields(int dim) {
   for (int i = 0; i < dim; i++) {
     gdx_number_field(self, storage, fields[i], 0, zxv_number(0));
   }
+  u_set(self, "setToRandomDirection", u_bind(gdx_random_direction, self, 0, dim));
   u_set(self, "toString", u_bind(vector_string_method, self, 0, dim));
   u_set(self, "fromString", u_bind(vector_string_method, self, 1, dim));
   u_set(self, "idt", u_bind(vector_compare, self, VECTOR_IDT, dim));

@@ -29,6 +29,7 @@ com.badlogic.gdx.math.Ellipse geometry.c
 com.badlogic.gdx.math.GridPoint2 geometry.c
 com.badlogic.gdx.math.GridPoint3 geometry.c
 com.badlogic.gdx.math.MathUtils math.c
+com.badlogic.gdx.math.RandomXS128 math.c
 com.badlogic.gdx.math.Affine2 math.c
 com.badlogic.gdx.math.Matrix3 math.c
 com.badlogic.gdx.math.Matrix4 math.c

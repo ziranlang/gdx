@@ -37,6 +37,7 @@ export interface BoundingBox {
 }
 
 export interface Vector3 {
+  setToRandomDirection: () => Vector3;
   toString: () => string;
   fromString: (arg0: string) => Vector3;
   rotate: ((arg0: Vector3, arg1: number) => Vector3) &
@@ -176,6 +177,7 @@ export interface PlaneSideValue {
 }
 
 export interface Vector4 {
+  setToRandomDirection: () => Vector4;
   x: number;
   y: number;
   z: number;
