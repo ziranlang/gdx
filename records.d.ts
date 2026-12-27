@@ -601,10 +601,11 @@ export interface ModelDataConstructor {
 export interface ModelData {
   id: string | null;
   version: number[];
-  meshes: GdxArray<any>;
+  meshes: GdxArray<ModelMesh | null>;
   materials: GdxArray<any>;
   nodes: GdxArray<any>;
   animations: GdxArray<any>;
+  addMesh: (arg0: ModelMesh | null) => void;
 }
 
 export interface ModelAnimationConstructor {
@@ -633,9 +634,12 @@ export interface Glyph {
   xoffset: number;
   yoffset: number;
   xadvance: number;
-  kerning: any[] | null;
+  kerning: (number[] | null)[] | null;
   fixedWidth: boolean;
   page: number;
+  getKerning: (arg0: number) => number;
+  setKerning: (arg0: number, arg1: number) => void;
+  toString: () => string;
 }
 
 export interface VertexAttributeConstructor {

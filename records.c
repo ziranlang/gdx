@@ -398,10 +398,95 @@ static const GdxRecordType record_types[] = {
     {"WindowStyle", fields_WindowStyle, 4, positional_WindowStyle, 3},
 };
 
+enum { GLYPH_PAGE_SIZE = 512, GLYPH_PAGES = 65536 / GLYPH_PAGE_SIZE };
+
+static zx_value glyph_array(int length, zx_value initial) {
+  zx_value values = zxv_array();
+  for (int i = 0; i < length; i++) {
+    zxv_set(values, zxv_number(i), initial);
+  }
+  return values;
+}
+
+static zx_value glyph_kerning(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), pages = u_get(self, "kerning");
+  int writing = u_int(binding, 1);
+  int ch = gdx_i32(u_at_number(args, 0));
+  if (!writing) {
+    ch = (uint16_t)ch;
+  }
+  if (u_is_null(pages)) {
+    if (!writing) {
+      return zxv_number(0);
+    }
+    pages = glyph_array(GLYPH_PAGES, zxv_null());
+    u_set(self, "kerning", pages);
+  }
+  /* Callers can replace either array with a shorter one. */
+  int index = ch / GLYPH_PAGE_SIZE, offset = ch % GLYPH_PAGE_SIZE;
+  if (ch < 0 || index >= zxv_length(pages)) {
+    zxv_throw(zxv_record("name", zxv_string("ArrayIndexOutOfBoundsException")));
+    return zxv_undefined();
+  }
+  zx_value page = u_at(pages, index);
+  if (u_is_null(page)) {
+    if (!writing) {
+      return zxv_number(0);
+    }
+    page = glyph_array(GLYPH_PAGE_SIZE, zxv_number(0));
+    zxv_set(pages, zxv_number(index), page);
+  }
+  if (offset >= zxv_length(page)) {
+    zxv_throw(zxv_record("name", zxv_string("ArrayIndexOutOfBoundsException")));
+    return zxv_undefined();
+  }
+  if (!writing) {
+    return u_at(page, offset);
+  }
+  zxv_set(page, zxv_number(offset), gdx_field_number(u_at(args, 1), 3));
+  return zxv_undefined();
+}
+
+static zx_value glyph_text(zx_value self, zx_value args) {
+  return zxv_char((uint16_t)gdx_i32(u_num(self, "id")));
+}
+
+static zx_value model_add_mesh(zx_value self, zx_value args) {
+  zx_value meshes = u_get(self, "meshes"), mesh = u_at(args, 0);
+  int size = u_num(meshes, "size");
+  for (int i = 0; i < size; i++) {
+    zx_value other = u_at(u_get(meshes, "items"), i);
+    if (u_is_null(other) || u_is_null(mesh)) {
+      record_null();
+      return zxv_undefined();
+    }
+    zx_value id = u_get(other, "id");
+    if (u_is_null(id)) {
+      record_null();
+      return zxv_undefined();
+    }
+    if (zxv_equal(id, u_get(mesh, "id"))) {
+      zx_value message = zxv_concat(zxv_string("Mesh with id '"), id);
+      message = zxv_concat(message, zxv_string("' already in model"));
+      zxv_throw(
+          zxv_record("name", zxv_string("GdxRuntimeException"), "message", message));
+      return zxv_undefined();
+    }
+  }
+  return zxv_call1(u_get(meshes, "add"), mesh);
+}
+
 static zx_value record_value(int kind, zx_value args) {
   const GdxRecordType *type = &record_types[kind];
   zx_value self = zxv_object(), storage = zxv_object();
   u_number(self, "__gdxRecord", kind);
+  if (strcmp(type->name, "Glyph") == 0) {
+    u_set(self, "getKerning", u_bind(glyph_kerning, self, 0, 0));
+    u_set(self, "setKerning", u_bind(glyph_kerning, self, 1, 0));
+    u_set(self, "toString", zxv_bind(glyph_text, self));
+  } else if (strcmp(type->name, "ModelData") == 0) {
+    u_set(self, "addMesh", zxv_bind(model_add_mesh, self));
+  }
   for (int i = 0; i < type->count; i++) {
     const GdxRecordField *field = &type->fields[i];
     zx_value initial = zxv_null();
@@ -565,13 +650,17 @@ static void zx_module_init(void) {
       "T): number; } export interface Glyph { id: number; srcX: number; srcY: "
       "number; width: number; height: number; u: number; v: number; u2: "
       "number; v2: number; xoffset: number; yoffset: number; xadvance: "
-      "number; kerning: any[] | null; fixedWidth: boolean; page: number; } "
+      "number; kerning: (number[] | null)[] | null; fixedWidth: boolean; page: number; "
+      "getKerning(ch: number): number; setKerning(ch: number, value: number): void; "
+      "toString(): string; } "
       "export interface GlyphConstructor { new (): Glyph; } export interface "
       "ModelAnimation { id: string | null; nodeAnimations: GdxArray<any> | "
       "null; } export interface ModelAnimationConstructor { new (): "
       "ModelAnimation; } export interface ModelData { id: string | null; "
-      "version: number[]; meshes: GdxArray<any>; materials: GdxArray<any>; "
-      "nodes: GdxArray<any>; animations: GdxArray<any>; } export interface "
+      "version: number[]; meshes: GdxArray<ModelMesh | null>; materials: "
+      "GdxArray<any>; "
+      "nodes: GdxArray<any>; animations: GdxArray<any>; addMesh(mesh: ModelMesh | "
+      "null): void; } export interface "
       "ModelDataConstructor { new (): ModelData; } export interface "
       "ModelMaterial { id: string | null; type: any; ambient: Color | null; "
       "diffuse: Color | null; specular: Color | null; emissive: Color | null; "
