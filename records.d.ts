@@ -1056,6 +1056,89 @@ export interface JsonIterator {
   iterator: () => JsonIterator;
 }
 
+export interface VertexInfo {
+  readonly position: VertexPoint;
+  readonly normal: VertexPoint;
+  readonly color: Color;
+  readonly uv: VertexUV;
+  hasPosition: boolean;
+  hasNormal: boolean;
+  hasColor: boolean;
+  hasUV: boolean;
+  reset: () => void;
+  set: ((arg0: VertexInfo | null) => VertexInfo) &
+    ((
+      arg0: LightVector | null,
+      arg1: LightVector | null,
+      arg2: Color | null,
+      arg3: VertexUV | null
+    ) => VertexInfo);
+  setPos: ((arg0: LightVector | null) => VertexInfo) &
+    ((arg0: number, arg1: number, arg2: number) => VertexInfo);
+  setNor: ((arg0: LightVector | null) => VertexInfo) &
+    ((arg0: number, arg1: number, arg2: number) => VertexInfo);
+  setCol: ((arg0: Color | null) => VertexInfo) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => VertexInfo);
+  setUV: ((arg0: VertexUV | null) => VertexInfo) &
+    ((arg0: number, arg1: number) => VertexInfo);
+  lerp: (arg0: VertexInfo, arg1: number) => VertexInfo;
+}
+
+export interface VertexPoint {
+  x: number;
+  y: number;
+  z: number;
+  set: ((arg0: number, arg1: number, arg2: number) => VertexPoint) &
+    ((arg0: LightVector) => VertexPoint);
+}
+
+export interface LightVector {
+  x: number;
+  y: number;
+  z: number;
+}
+
+export interface VertexUV {
+  x: number;
+  y: number;
+}
+
+export interface Renderable {
+  readonly meshPart: MeshPart;
+  readonly worldTransform: WorldMatrix;
+  material: Material | null;
+  environment: Environment | null;
+  bones: WorldMatrix[] | null;
+  shader: unknown;
+  userData: unknown;
+  set: (arg0: Renderable) => Renderable;
+}
+
+export interface MeshPart {
+  id: string | null;
+  mesh: unknown;
+  offset: number;
+  size: number;
+  primitiveType: number;
+  radius: number;
+  readonly center: VertexPoint;
+  readonly halfExtents: VertexPoint;
+  set: ((arg0: MeshPart) => MeshPart) &
+    ((
+      arg0: string | null,
+      arg1: unknown,
+      arg2: number,
+      arg3: number,
+      arg4: number
+    ) => MeshPart);
+  equals: (arg0: unknown) => boolean;
+}
+
+export interface WorldMatrix {
+  readonly val: number[];
+  setTranslation: (arg0: number, arg1: number, arg2: number) => WorldMatrix;
+}
+
 export interface Environment {
   getMask: () => number;
   get: ((arg0: number) => Attribute | null) &
@@ -1158,6 +1241,31 @@ export interface Material {
   copy: () => Material;
 }
 
+export interface NodePart {
+  meshPart: MeshPart | null;
+  material: Material | null;
+  enabled: boolean;
+  bones: WorldMatrix[] | null;
+  invBoneBindTransforms: any;
+  copy: () => NodePart;
+  setRenderable: (arg0: Renderable) => Renderable;
+}
+
+export interface Animation {
+  id: string | null;
+  duration: number;
+  nodeAnimations: GdxArray<NodeAnimation>;
+}
+
+export interface NodeAnimation {
+  node: unknown;
+  translation: GdxArray<NodeKeyframe<any>> | null;
+  scaling: GdxArray<NodeKeyframe<any>> | null;
+  rotation: GdxArray<NodeKeyframe<any>> | null;
+}
+
+export type NodeKeyframe<T> = { keytime: number; readonly value: T };
+
 export interface CubemapAttribute {
   readonly type: number;
   hashCode: () => number;
@@ -1237,12 +1345,6 @@ export interface SpotSource {
   readonly direction: LightVector;
   cutoffAngle: number;
   exponent: number;
-}
-
-export interface LightVector {
-  x: number;
-  y: number;
-  z: number;
 }
 
 export interface PointLightsAttribute {
@@ -1596,6 +1698,25 @@ export declare const Element: { new (arg0: string, arg1: Element | null): Elemen
 export declare const JsonValue: {
   new (arg0: JsonValue | AssetEnum | string | null | boolean | number): JsonValue;
   new (arg0: number, arg1: string | null): JsonValue;
+};
+export declare const VertexInfo: { new (): VertexInfo };
+export declare const Renderable: { new (): Renderable };
+export declare const NodePart: {
+  new (): NodePart;
+  new (arg0: MeshPart | null, arg1: Material | null): NodePart;
+};
+export declare const Animation: { new (): Animation };
+export declare const NodeKeyframe: { new <T>(arg0: number, arg1: T): NodeKeyframe<T> };
+export declare const NodeAnimation: { new (): NodeAnimation };
+export declare const MeshPart: {
+  new (arg0?: MeshPart): MeshPart;
+  new (
+    arg0: string | null,
+    arg1: unknown,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ): MeshPart;
 };
 export declare const Environment: { new (): Environment };
 export declare const Material: {

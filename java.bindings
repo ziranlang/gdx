@@ -319,3 +319,10 @@ com.badlogic.gdx.graphics.g3d.Attributes records.c
 com.badlogic.gdx.graphics.g3d.Material records.c
 com.badlogic.gdx.graphics.g3d.Environment records.c
 com.badlogic.gdx.graphics.g3d.environment.BaseLight records.c
+com.badlogic.gdx.graphics.g3d.model.MeshPart records.c
+com.badlogic.gdx.graphics.g3d.model.NodeAnimation records.c
+com.badlogic.gdx.graphics.g3d.model.NodeKeyframe records.c
+com.badlogic.gdx.graphics.g3d.model.Animation records.c
+com.badlogic.gdx.graphics.g3d.model.NodePart records.c
+com.badlogic.gdx.graphics.g3d.Renderable records.c
+com.badlogic.gdx.graphics.g3d.utils.MeshPartBuilder.VertexInfo records.c

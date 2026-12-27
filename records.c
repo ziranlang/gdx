@@ -31,6 +31,7 @@ static void record_null(void) {
 #include "input_config.h"
 #include "material_attribute.h"
 #include "attribute_set.h"
+#include "model_parts.h"
 #include "xml_element.h"
 
 static zx_value constants_ModelTexture(void) {
@@ -649,6 +650,54 @@ static zx_value drawable_constructor(zx_value binding, zx_value args) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "interface VertexPoint extends LightVector { "
+      "set(x:number,y:number,z:number):VertexPoint; "
+      "set(value:LightVector):VertexPoint; } interface VertexUV { x:number; "
+      "y:number; } interface WorldMatrix { readonly val:number[]; "
+      "setTranslation(x:number,y:number,z:number):WorldMatrix; } export interface "
+      "MeshPart { id:string|null; mesh:unknown; offset:number; size:number; "
+      "primitiveType:number; radius:number; readonly center:VertexPoint; readonly "
+      "halfExtents:VertexPoint; set(source:MeshPart):MeshPart; "
+      "set(id:string|null,mesh:unknown,offset:number,size:number,type:number):MeshPart;"
+      " "
+      "equals(other:unknown):boolean; } export declare const MeshPart:{ "
+      "new(source?:MeshPart):MeshPart; "
+      "new(id:string|null,mesh:unknown,offset:number,size:number,type:number):MeshPart;"
+      " "
+      "}; export interface Renderable { readonly meshPart:MeshPart; readonly "
+      "worldTransform:WorldMatrix; material:Material|null; "
+      "environment:Environment|null; bones:WorldMatrix[]|null; shader:unknown; "
+      "userData:unknown; set(source:Renderable):Renderable; } export interface "
+      "NodePart { meshPart:MeshPart|null; material:Material|null; "
+      "enabled:boolean; bones:WorldMatrix[]|null; invBoneBindTransforms:any; "
+      "copy():NodePart; setRenderable(out:Renderable):Renderable; } export "
+      "declare const NodePart:{ new():NodePart; "
+      "new(meshPart:MeshPart|null,material:Material|null):NodePart; }; export "
+      "interface NodeKeyframe<T> { keytime:number; readonly value:T; } export "
+      "declare const NodeKeyframe:{ new<T>(time:number,value:T):NodeKeyframe<T>; "
+      "}; export interface NodeAnimation { node:unknown; "
+      "translation:GdxArray<NodeKeyframe<any>>|null; "
+      "scaling:GdxArray<NodeKeyframe<any>>|null; "
+      "rotation:GdxArray<NodeKeyframe<any>>|null; } export interface Animation { "
+      "id:string|null; duration:number; nodeAnimations:GdxArray<NodeAnimation>; } "
+      "export interface VertexInfo { readonly position:VertexPoint; readonly "
+      "normal:VertexPoint; readonly color:Color; readonly uv:VertexUV; "
+      "hasPosition:boolean; hasNormal:boolean; hasColor:boolean; hasUV:boolean; "
+      "reset():void; set(other:VertexInfo|null):VertexInfo; "
+      "set(position:LightVector|null,normal:LightVector|null,color:Color|null,uv:"
+      "VertexUV|null):VertexInfo; "
+      "setPos(v:LightVector|null):VertexInfo; "
+      "setPos(x:number,y:number,z:number):VertexInfo; "
+      "setNor(v:LightVector|null):VertexInfo; "
+      "setNor(x:number,y:number,z:number):VertexInfo; "
+      "setCol(c:Color|null):VertexInfo; "
+      "setCol(r:number,g:number,b:number,a:number):VertexInfo; "
+      "setUV(v:VertexUV|null):VertexInfo; setUV(u:number,v:number):VertexInfo; "
+      "lerp(target:VertexInfo,alpha:number):VertexInfo; } export declare const "
+      "NodeAnimation:{new():NodeAnimation;}; export declare const "
+      "Animation:{new():Animation;}; export declare const "
+      "Renderable:{new():Renderable;}; export declare const "
+      "VertexInfo:{new():VertexInfo;}; "
       "interface AttributeIterator { hasNext():boolean; next():Attribute; "
       "remove():void; } export interface Attributes { getMask():number; "
       "get(type:number): Attribute|null; "
@@ -1366,6 +1415,13 @@ static void zx_module_init(void) {
   zxv_export("Attributes", u_bind(attributes_new, registry, AS_BASE, 0));
   zxv_export("Material", u_bind(attributes_new, registry, AS_MATERIAL, 0));
   zxv_export("Environment", u_bind(attributes_new, registry, AS_ENVIRONMENT, 0));
+  zxv_export("MeshPart", zxv_bind(mesh_part_new, zxv_null()));
+  zxv_export("NodeAnimation", zxv_bind(node_animation_new, zxv_null()));
+  zxv_export("NodeKeyframe", zxv_bind(node_keyframe_new, zxv_null()));
+  zxv_export("Animation", zxv_bind(model_animation_new, zxv_null()));
+  zxv_export("NodePart", zxv_bind(node_part_new, zxv_null()));
+  zxv_export("Renderable", zxv_bind(renderable_new, zxv_null()));
+  zxv_export("VertexInfo", zxv_bind(vertex_info_new, zxv_null()));
   zxv_export("JsonValue", zxv_bind(json_new, zxv_null()));
   zxv_export("Element", zxv_bind(xml_new, zxv_null()));
   zxv_export("NativeInputConfiguration", zxv_bind(input_config_new, zxv_null()));

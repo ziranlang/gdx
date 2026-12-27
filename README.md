@@ -313,6 +313,12 @@ iterates in type order. `Material.copy()` copies its attributes and keeps the
 material ID. `Environment` groups lights by kind and removes a group when its
 last light is removed.
 
+Use `VertexInfo` to interpolate position, normal, color and texture coordinates
+that are present on both vertices. `MeshPart`, `NodePart` and `Renderable`
+store geometry ranges, bounds and draw inputs. Renderable copies preserve
+material and environment references and copy transform and mesh metadata.
+`Animation`, `NodeAnimation` and `NodeKeyframe` describe model animation tracks.
+
 `NativeInputConfiguration` stores the keyboard type, text wrapper, input
 validator, completion options and close callback. Its fluent setters retain
 the supplied objects. `validate()` checks the combination before use. Opening
