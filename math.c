@@ -243,11 +243,42 @@ static zx_value math_method(zx_value context, zx_value args) {
 #include "counters.h"
 #include "affine.h"
 #include "matrix3.h"
+#include "matrix4.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface MatrixPoint3 { x: number; y: number; z: number; }\n"
+      "export interface Matrix4 { readonly val: number[]; getValues(): number[]; "
+      "set(other: Matrix4 | Matrix3 | Affine2 | number[]): Matrix4; "
+      "set(x: MatrixPoint3, y: MatrixPoint3, z: MatrixPoint3, position: MatrixPoint3): "
+      "Matrix4; "
+      "setAsAffine(other: Matrix4 | Affine2): Matrix4; cpy(): Matrix4; idt(): Matrix4; "
+      "tra(): Matrix4; "
+      "trn(v: MatrixPoint3): Matrix4; trn(x: number, y: number, z: number): Matrix4; "
+      "setTranslation(v: MatrixPoint3): Matrix4; setTranslation(x: number, y: number, "
+      "z: number): Matrix4; "
+      "setToTranslation(v: MatrixPoint3): Matrix4; setToTranslation(x: number, y: "
+      "number, z: number): Matrix4; "
+      "setToScaling(v: MatrixPoint3): Matrix4; setToScaling(x: number, y: number, z: "
+      "number): Matrix4; "
+      "setToTranslationAndScaling(t: MatrixPoint3, s: MatrixPoint3): Matrix4; "
+      "setToTranslationAndScaling(x: number, y: number, z: number, sx: number, sy: "
+      "number, sz: number): Matrix4; "
+      "getTranslation<T extends MatrixPoint3>(v: T): T; hasRotationOrScaling(): "
+      "boolean; "
+      "extract4x3Matrix(dst: number[]): void; }\n"
+      "export declare const Matrix4: { new (other?: Matrix4 | number[]): Matrix4; "
+      "readonly M00: number; readonly M01: number; readonly M02: number; readonly M03: "
+      "number; "
+      "readonly M10: number; readonly M11: number; readonly M12: number; readonly M13: "
+      "number; "
+      "readonly M20: number; readonly M21: number; readonly M22: number; readonly M23: "
+      "number; "
+      "readonly M30: number; readonly M31: number; readonly M32: number; readonly M33: "
+      "number; };\n"
       "export interface Matrix3 { val: number[]; getValues(): number[]; set(other: "
-      "Matrix3 | Affine2 | number[]): Matrix3; idt(): Matrix3; mul(other: Matrix3): "
+      "Matrix3 | Matrix4 | Affine2 | number[]): Matrix3; idt(): Matrix3; mul(other: "
+      "Matrix3): "
       "Matrix3; mulLeft(other: Matrix3): Matrix3; det(): number; inv(): Matrix3; "
       "transpose(): Matrix3; "
       "getRotation(): number; getRotationRad(): number; getTranslation<T extends "
@@ -271,7 +302,8 @@ static void zx_module_init(void) {
       "export interface AffinePoint { x: number; y: number; }\n"
       "export interface Affine2 { m00: number; m01: number; m02: number; m10: number; "
       "m11: number; m12: number; "
-      "idt(): Affine2; set(other: Affine2 | Matrix3): Affine2; setToProduct(left: "
+      "idt(): Affine2; set(other: Affine2 | Matrix3 | Matrix4): Affine2; "
+      "setToProduct(left: "
       "Affine2, right: Affine2): Affine2; mul(other: Affine2): Affine2; preMul(other: "
       "Affine2): Affine2; inv(): Affine2; det(): number; "
       "isIdt(): boolean; isTranslation(): boolean; getTranslation<T extends "
@@ -458,6 +490,7 @@ static void zx_module_init(void) {
   zxv_export("MathUtils", value);
   zxv_export("Affine2", zxv_bind(affine_new, zxv_undefined()));
   zxv_export("Matrix3", mat3_constructor());
+  zxv_export("Matrix4", mat4_constructor());
   zxv_export("WindowedMean", zxv_bind(window_new, zxv_undefined()));
   zxv_export("FloatCounter", zxv_bind(counter_new, zxv_undefined()));
   zxv_export("Interpolation", interpolation_curves());

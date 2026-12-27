@@ -226,8 +226,11 @@ static zx_value v3_new_value(ZxMathVec3 value) {
                          "hasOppositeDirection"};
   zx_value self = v3_store(vector_fields(3), value);
   u_set(self, "[[java:com.badlogic.gdx.math.Vector3]]", zxv_boolean(1));
-  u_set(self, "mul", u_bind(gdx_matrix_vector, self, 3, 0));
-  u_set(self, "traMul", u_bind(gdx_matrix_vector, self, 3, 1));
+  const char *transforms[] = {"mul",         "traMul", "rot",   "unrotate",
+                              "untransform", "prj",    "mul4x3"};
+  for (int i = 0; i <= GDX_MUL43; ++i) {
+    u_set(self, transforms[i], u_bind(gdx_matrix_vector, self, 3, i));
+  }
   for (int i = 0; i <= V3_OPPOSITE; i++) {
     u_set(self, names[i], u_bind(v3_method, self, i, 0));
   }
@@ -266,7 +269,8 @@ static void zx_module_init(void) {
       "export declare const Segment: { new (a: Vector3, b: Vector3): Segment; new (ax: "
       "number, ay: number, az: number, bx: number, by: number, bz: number): Segment "
       "};\n"
-      "export interface Ray { readonly origin: Vector3; readonly direction: Vector3; "
+      "export interface Ray { mul(matrix: {val: number[]}): Ray; readonly origin: "
+      "Vector3; readonly direction: Vector3; "
       "cpy(): Ray; getEndPoint(out: Vector3, distance: number): Vector3; set(ray: "
       "Ray): Ray; set(origin: Vector3, direction: Vector3): Ray; set(x: number, y: "
       "number, z: number, dx: number, dy: number, dz: number): Ray; equals(other: "
@@ -276,7 +280,8 @@ static void zx_module_init(void) {
       "export interface BoundingBox { readonly min: Vector3; readonly max: Vector3; "
       "set(box: BoundingBox): BoundingBox; set(min: Vector3,max: Vector3): "
       "BoundingBox; set(points: Vector3[]): BoundingBox; "
-      "ext(box: BoundingBox): BoundingBox; ext(point: Vector3, radius?: number): "
+      "mul(matrix: {val: number[]}): BoundingBox; ext(box: BoundingBox, matrix?: {val: "
+      "number[]}): BoundingBox; ext(point: Vector3, radius?: number): "
       "BoundingBox; ext(x: number,y: number,z: number): BoundingBox; "
       "inf(): BoundingBox; clr(): BoundingBox; update(): void; isValid(): boolean; "
       "contains(value: Vector3 | BoundingBox): boolean; intersects(box: BoundingBox): "
@@ -318,7 +323,11 @@ static void zx_module_init(void) {
       "epsilon?: number): boolean; isPerpendicular(other: Vector3, epsilon?: "
       "number): boolean; hasSameDirection(other: Vector3): boolean; "
       "hasOppositeDirection(other: Vector3): boolean; mul(matrix: {val: number[]}): "
-      "Vector3; traMul(matrix: {val: number[]}): Vector3; }\n"
+      "Vector3; traMul(matrix: {val: number[]}): Vector3; rot(matrix: {val: "
+      "number[]}): Vector3; "
+      "unrotate(matrix: {val: number[]}): Vector3; untransform(matrix: {val: "
+      "number[]}): Vector3; "
+      "prj(matrix: {val: number[]}): Vector3; mul4x3(matrix: number[]): Vector3; }\n"
       "export declare const Vector3: { new (x?: number | Vector3 | {x: number; y: "
       "number} | number[], y?: "
       "number, z?: number): Vector3; X: Vector3; Y: Vector3; Z: Vector3; Zero: "

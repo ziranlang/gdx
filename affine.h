@@ -82,6 +82,9 @@ static zx_value affine_method(zx_value binding, zx_value args) {
   case AF_IDT:
     return affine_write(self, (ZxAffine2f){1, 0, 0, 0, 1, 0});
   case AF_SET:
+    if (gdx_is_matrix4(first)) {
+      return affine_write(self, gdx_mat4_affine(u_get(first, "val")));
+    }
     if (zxv_is_array(u_get(first, "val"))) {
       return affine_write(self, zx_mat3f_to_affine(gdx_mat3_read(u_get(first, "val"))));
     }

@@ -53,6 +53,27 @@ static void bounds_extend(zx_value box, ZxMathVec3 a, ZxMathVec3 b) {
   bounds_set(box, lo, hi);
 }
 
+static void bounds_transform(zx_value box, zx_value source, zx_value matrix,
+                             int replace) {
+  ZxMathVec3 lo = v3_coords(u_get(source, "min")), hi = v3_coords(u_get(source, "max"));
+  if (replace) {
+    bounds_clear(box, 1);
+  }
+  zx_value point = v3_new_value(lo);
+  for (int i = 0; i < 8; ++i) {
+    /* ext(box, matrix) reads live corners, even when the box extends itself. */
+    if (!replace && zxv_equal(box, source)) {
+      lo = v3_coords(u_get(source, "min"));
+      hi = v3_coords(u_get(source, "max"));
+    }
+    v3_store(point,
+             zx_vec3(i & 4 ? hi.x : lo.x, i & 2 ? hi.y : lo.y, i & 1 ? hi.z : lo.z));
+    gdx_transform3(point, u_get(matrix, "val"), GDX_MUL);
+    ZxMathVec3 transformed = v3_coords(point);
+    bounds_extend(box, transformed, transformed);
+  }
+}
+
 enum {
   BB_SET,
   BB_EXT,
@@ -61,7 +82,8 @@ enum {
   BB_UPDATE,
   BB_VALID,
   BB_CONTAINS,
-  BB_INTERSECTS
+  BB_INTERSECTS,
+  BB_MUL
 };
 
 static zx_value bounds_method(zx_value binding, zx_value args) {
@@ -89,8 +111,13 @@ static zx_value bounds_method(zx_value binding, zx_value args) {
       bounds_set(box, first, u_at(args, 1));
     }
     break;
+  case BB_MUL:
+    bounds_transform(box, box, first, 1);
+    break;
   case BB_EXT:
-    if (is_box) {
+    if (is_box && gdx_is_matrix4(u_at(args, 1))) {
+      bounds_transform(box, first, u_at(args, 1), 0);
+    } else if (is_box) {
       bounds_extend(box, v3_coords(u_get(first, "min")),
                     v3_coords(u_get(first, "max")));
     } else {
@@ -167,15 +194,15 @@ static zx_value bounds_new(zx_value context, zx_value args) {
   u_set(box, "max", v3_new_value(zx_vec3(0, 0, 0)));
   u_set(box, "__center", zxv_object());
   u_set(box, "__dimensions", zxv_object());
-  const char *methods[] = {"set",    "ext",     "inf",      "clr",
-                           "update", "isValid", "contains", "intersects"};
+  const char *methods[] = {"set",     "ext",      "inf",        "clr", "update",
+                           "isValid", "contains", "intersects", "mul"};
   const char *scalars[] = {"getCenterX", "getCenterY", "getCenterZ",
                            "getWidth",   "getHeight",  "getDepth"};
   const char *vectors[] = {"getMin", "getMax", "getCenter", "getDimensions"};
   const char *corners[] = {"getCorner000", "getCorner001", "getCorner010",
                            "getCorner011", "getCorner100", "getCorner101",
                            "getCorner110", "getCorner111"};
-  for (int i = 0; i <= BB_INTERSECTS; ++i) {
+  for (int i = 0; i <= BB_MUL; ++i) {
     u_set(box, methods[i], u_bind(bounds_method, box, i, 0));
   }
   for (int i = 0; i < 6; ++i) {

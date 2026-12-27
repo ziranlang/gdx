@@ -39,6 +39,9 @@ static zx_value mat3_set(zx_value self, zx_value source) {
   if (u_is_null(source)) {
     zxv_throw(zxv_record("name", zxv_string("NullPointerException")));
   }
+  if (gdx_is_matrix4(source)) {
+    return mat3_write(self, gdx_mat4_basis(u_get(source, "val")));
+  }
   if (u_is_object(source) &&
       zxv_truth(u_get(source, "[[java:com.badlogic.gdx.math.Affine2]]"))) {
     return mat3_write(self, zx_mat3f_from_affine(affine_read(source)));

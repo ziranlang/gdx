@@ -1,0 +1,199 @@
+#ifndef GDX_MATRIX4_H
+#define GDX_MATRIX4_H
+
+/* The public backing array survives every mutation, including set and idt. */
+static zx_value mat4_new(zx_value context, zx_value args);
+
+static zx_value mat4_store(zx_value self, int index, float value) {
+  zxv_set(u_get(self, "val"), zxv_number(index), zxv_number(value));
+  return self;
+}
+
+static zx_value mat4_identity(zx_value self) {
+  for (int i = 0; i < 16; ++i) {
+    mat4_store(self, i, i % 5 == 0);
+  }
+  return self;
+}
+
+static zx_value mat4_affine(zx_value self, ZxAffine2f m) {
+  mat4_store(self, 0, m.a);
+  mat4_store(self, 1, m.c);
+  mat4_store(self, 4, m.b);
+  mat4_store(self, 5, m.d);
+  mat4_store(self, 12, m.x);
+  return mat4_store(self, 13, m.y);
+}
+
+static zx_value mat4_set(zx_value self, zx_value source, int affine_only) {
+  if (u_is_null(source)) {
+    zxv_throw(zxv_record("name", zxv_string("NullPointerException")));
+  }
+  if (u_is_object(source) &&
+      zxv_truth(u_get(source, "[[java:com.badlogic.gdx.math.Affine2]]"))) {
+    if (!affine_only) {
+      mat4_identity(self);
+    }
+    return mat4_affine(self, affine_read(source));
+  }
+  zx_value from = zxv_is_array(source) ? source : u_get(source, "val");
+  if (u_is_object(source) &&
+      zxv_truth(u_get(source, "[[java:com.badlogic.gdx.math.Matrix3]]"))) {
+    /* The third column is a 2D translation, not a 3D basis vector. */
+    ZxMat3f m = gdx_mat3_read(from);
+    mat4_identity(self);
+    mat4_affine(self, zx_mat3f_to_affine(m));
+    mat4_store(self, 2, m.v[2]);
+    mat4_store(self, 6, m.v[5]);
+    return mat4_store(self, 15, m.v[8]);
+  }
+  if (zxv_length(from) < 16) {
+    zxv_throw(zxv_record("name", zxv_string("ArrayIndexOutOfBoundsException")));
+  }
+  if (affine_only) {
+    return mat4_affine(self, gdx_mat4_affine(from));
+  }
+  for (int i = 0; i < 16; ++i) {
+    mat4_store(self, i, u_at_number(from, i));
+  }
+  return self;
+}
+
+enum {
+  M4_IDT,
+  M4_SET,
+  M4_SET_AFFINE,
+  M4_COPY,
+  M4_VALUES,
+  M4_EXTRACT,
+  M4_TRN,
+  M4_SET_TRANSLATION,
+  M4_TO_TRANSLATION,
+  M4_TO_SCALING,
+  M4_TO_BOTH,
+  M4_GET_TRANSLATION,
+  M4_HAS_TRANSFORM,
+  M4_TRA
+};
+
+static zx_value mat4_method(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), first = u_at(args, 0), values = u_get(self, "val");
+  int op = u_int(binding, 1);
+  const char *axes[] = {"x", "y", "z"};
+  switch (op) {
+  case M4_IDT:
+    return mat4_identity(self);
+  case M4_COPY:
+    return mat4_set(mat4_new(zxv_undefined(), zxv_array()), self, 0);
+  case M4_VALUES:
+    return values;
+  case M4_SET:
+    if (!u_is_undefined(u_at(args, 3))) {
+      mat4_identity(self);
+      for (int row = 0; row < 3; ++row) {
+        for (int col = 0; col < 3; ++col) {
+          mat4_store(self, row + col * 4, u_num(u_at(args, row), axes[col]));
+        }
+        mat4_store(self, 12 + row, u_num(u_at(args, 3), axes[row]));
+      }
+      return self;
+    }
+    return mat4_set(self, first, 0);
+  case M4_SET_AFFINE:
+    return mat4_set(self, first, 1);
+  case M4_GET_TRANSLATION:
+    for (int i = 0; i < 3; ++i) {
+      u_number(first, axes[i], (float)u_at_number(values, 12 + i));
+    }
+    return first;
+  case M4_EXTRACT:
+    if (u_is_null(first)) {
+      zxv_throw(zxv_record("name", zxv_string("NullPointerException")));
+    }
+    for (int i = 0; i < 12; ++i) {
+      if (i >= zxv_length(first)) {
+        zxv_throw(zxv_record("name", zxv_string("ArrayIndexOutOfBoundsException")));
+      }
+      zxv_set(first, zxv_number(i), zxv_number((float)u_at_number(values, i + i / 3)));
+    }
+    return zxv_undefined();
+  case M4_HAS_TRANSFORM:
+    for (int row = 0; row < 3; ++row) {
+      for (int col = 0; col < 3; ++col) {
+        float value = u_at_number(values, 4 * col + row);
+        if (!(fabs(value - (row == col)) <= 0.000001f)) {
+          return zxv_boolean(1);
+        }
+      }
+    }
+    return zxv_boolean(0);
+  case M4_TRA:
+    for (int row = 0; row < 3; ++row) {
+      for (int col = row + 1; col < 4; ++col) {
+        float a = u_at_number(values, 4 * col + row);
+        mat4_store(self, 4 * col + row, u_at_number(values, 4 * row + col));
+        mat4_store(self, 4 * row + col, a);
+      }
+    }
+    return self;
+  }
+  if (op == M4_TO_TRANSLATION || op == M4_TO_SCALING || op == M4_TO_BOTH) {
+    mat4_identity(self);
+  }
+  int vector = u_is_object(first);
+  for (int i = 0; i < 3; ++i) {
+    float x = vector ? u_num(first, axes[i]) : u_at_number(args, i);
+    if (op == M4_TO_SCALING) {
+      mat4_store(self, 5 * i, x);
+    } else {
+      if (op == M4_TRN) {
+        x += (float)u_at_number(values, 12 + i);
+      }
+      mat4_store(self, 12 + i, x);
+      if (op == M4_TO_BOTH) {
+        mat4_store(self, 5 * i,
+                   vector ? u_num(u_at(args, 1), axes[i]) : u_at_number(args, i + 3));
+      }
+    }
+  }
+  return self;
+}
+
+static zx_value mat4_new(zx_value context, zx_value args) {
+  zx_value self = zxv_object(), values = zxv_array();
+  u_set(self, "[[java:com.badlogic.gdx.math.Matrix4]]", zxv_boolean(1));
+  u_set(self, "val", values);
+  for (int i = 0; i < 16; ++i) {
+    zxv_method1(values, "push", zxv_number(i % 5 == 0));
+  }
+  const char *methods[] = {"idt",
+                           "set",
+                           "setAsAffine",
+                           "cpy",
+                           "getValues",
+                           "extract4x3Matrix",
+                           "trn",
+                           "setTranslation",
+                           "setToTranslation",
+                           "setToScaling",
+                           "setToTranslationAndScaling",
+                           "getTranslation",
+                           "hasRotationOrScaling",
+                           "tra"};
+  for (int i = 0; i <= M4_TRA; ++i) {
+    u_set(self, methods[i], u_bind(mat4_method, self, i, 0));
+  }
+  zx_value source = u_at(args, 0);
+  return u_is_undefined(source) ? self : mat4_set(self, source, 0);
+}
+
+static zx_value mat4_constructor(void) {
+  zx_value ctor = zxv_bind(mat4_new, zxv_undefined());
+  const char *names[] = {"M00", "M10", "M20", "M30", "M01", "M11", "M21", "M31",
+                         "M02", "M12", "M22", "M32", "M03", "M13", "M23", "M33"};
+  for (int i = 0; i < 16; ++i) {
+    u_number(ctor, names[i], i);
+  }
+  return ctor;
+}
+#endif

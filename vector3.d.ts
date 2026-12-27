@@ -5,7 +5,8 @@ export interface BoundingBox {
   set: ((arg0: BoundingBox) => BoundingBox) &
     ((arg0: Vector3, arg1: Vector3) => BoundingBox) &
     ((arg0: Vector3[]) => BoundingBox);
-  ext: ((arg0: BoundingBox) => BoundingBox) &
+  mul: (arg0: { val: number[] }) => BoundingBox;
+  ext: ((arg0: BoundingBox, arg1?: { val: number[] }) => BoundingBox) &
     ((arg0: Vector3, arg1?: number) => BoundingBox) &
     ((arg0: number, arg1: number, arg2: number) => BoundingBox);
   inf: () => BoundingBox;
@@ -86,9 +87,15 @@ export interface Vector3 {
   hasOppositeDirection: (arg0: Vector3) => boolean;
   mul: (arg0: { val: number[] }) => Vector3;
   traMul: (arg0: { val: number[] }) => Vector3;
+  rot: (arg0: { val: number[] }) => Vector3;
+  unrotate: (arg0: { val: number[] }) => Vector3;
+  untransform: (arg0: { val: number[] }) => Vector3;
+  prj: (arg0: { val: number[] }) => Vector3;
+  mul4x3: (arg0: number[]) => Vector3;
 }
 
 export interface Ray {
+  mul: (arg0: { val: number[] }) => Ray;
   readonly origin: Vector3;
   readonly direction: Vector3;
   cpy: () => Ray;

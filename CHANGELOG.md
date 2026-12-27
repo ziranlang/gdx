@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Add 2D affine transforms and 3×3 matrices with inversion, composition and vector multiplication.
+- Add affine transforms, Matrix3 composition and Matrix4 transforms for vectors, rays and boxes.
 - Add 3D sphere and box collision tests, planes, segment lengths and normalized rays.
 
 - Match rectangle bounds for circles and point arrays, float fields, shared temporaries, equality and hashes.

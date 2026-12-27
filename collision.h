@@ -66,12 +66,21 @@ static void collision_pair(zx_value a, zx_value b, zx_value args) {
   }
 }
 
-enum { RAY_SET, RAY_COPY, RAY_END };
+enum { RAY_SET, RAY_COPY, RAY_END, RAY_MUL };
 
 static zx_value ray_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), first = u_at(args, 0);
   zx_value origin = u_get(self, "origin"), direction = u_get(self, "direction");
   int op = u_int(binding, 1);
+  if (op == RAY_MUL) {
+    zx_value end = v3_new_value(zx_vec3_add(v3_coords(origin), v3_coords(direction)));
+    zx_value values = u_get(first, "val");
+    gdx_transform3(end, values, GDX_MUL);
+    gdx_transform3(origin, values, GDX_MUL);
+    v3_store(direction, zx_vec3_sub(v3_coords(end), v3_coords(origin)));
+    zxv_method0(direction, "nor");
+    return self;
+  }
   if (op == RAY_COPY) {
     return collision_new(zxv_number(GDX_RAY), zxv_list(origin, direction));
   }
@@ -118,6 +127,7 @@ static zx_value collision_new(zx_value context, zx_value args) {
     u_set(self, "direction", v3_new_value(zx_vec3(0, 0, 0)));
     u_set(self, "set", u_bind(ray_method, self, RAY_SET, 0));
     u_set(self, "cpy", u_bind(ray_method, self, RAY_COPY, 0));
+    u_set(self, "mul", u_bind(ray_method, self, RAY_MUL, 0));
     u_set(self, "getEndPoint", u_bind(ray_method, self, RAY_END, 0));
     if (zxv_length(args)) {
       zxv_call(u_get(self, "set"), args);
