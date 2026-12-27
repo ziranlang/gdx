@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Profile GL20 through GL32 calls, draw counts, vertex totals and errors on a supplied driver.
 - Add 3D vertex interpolation, mesh parts, renderable inputs, model hierarchies, bone transforms, model instances and animation keyframes.
 - Support typed Vector, Layout and Drawable calls, including padding and minimum-size setters.
 - Add Scene2D actor transforms, group ordering, hit testing, event propagation, click and drag listeners, timed actions, sequences, action pools, cell constraints, containers, wrapping groups, stacks and progress bars.

@@ -186,8 +186,12 @@ B-splines. The splines support open and continuous paths. `valueAt` and
 B-spline control points to recompute the knots used for nearest-point queries.
 
 `gl.c` exports numeric GL20, GL30, GL31 and GL32 tokens, including inheritance.
-It performs no graphics calls and does not implement GL rendering. Those
-function signatures remain untested in the fixed compatibility inventory.
+The matching profiling interceptors forward calls to a supplied GL driver,
+count texture binds, program changes, draw calls and vertices, and check
+for errors after forwarding. Provide a profiler with a listener to receive
+errors. `getVertexCount()` returns a live counter. `reset()` clears the
+statistics in place. The interceptors provide no GL implementation or GPU
+context. The GL interface methods remain outside the measured coverage.
 
 The SDK's `tests/coverage/libgdx/RESEARCH.md` records source versions and reuse.
 Token contracts and MathUtils approximation rules follow libGDX core 1.14.2,

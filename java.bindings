@@ -349,3 +349,9 @@ com.badlogic.gdx.utils.JsonString records.c
 com.badlogic.gdx.utils.JsonWriter records.c
 com.badlogic.gdx.scenes.scene2d.ui.Stack scene.c
 com.badlogic.gdx.scenes.scene2d.ui.ProgressBar scene.c
+com.badlogic.gdx.graphics.profiling.GL20Interceptor gl.c
+com.badlogic.gdx.graphics.profiling.GL30Interceptor gl.c
+com.badlogic.gdx.graphics.profiling.GL31Interceptor gl.c
+com.badlogic.gdx.graphics.profiling.GL32Interceptor gl.c
+com.badlogic.gdx.graphics.profiling.GLInterceptor gl.c
+com.badlogic.gdx.graphics.GL32.DebugProc gl.c
