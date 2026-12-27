@@ -45,6 +45,9 @@ com.badlogic.gdx.graphics.GL31 gl.c
 com.badlogic.gdx.graphics.GL32 gl.c
 com.badlogic.gdx.math.Circle geometry.c
 com.badlogic.gdx.math.Ellipse geometry.c
+com.badlogic.gdx.math.Bresenham2 geometry.c
+com.badlogic.gdx.math.ConvexHull geometry.c
+com.badlogic.gdx.math.EarClippingTriangulator geometry.c
 com.badlogic.gdx.math.GridPoint2 geometry.c
 com.badlogic.gdx.math.GridPoint3 geometry.c
 com.badlogic.gdx.math.MathUtils math.c

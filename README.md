@@ -187,6 +187,12 @@ to refresh the world vertices. On a polyline, call `calculateLength()` and
 `calculateScaledLength()` to invalidate the two independently cached lengths.
 `getBoundingRectangle()` returns the same mutable rectangle on successive calls.
 
+`Bresenham2` includes both endpoints and reuses the internal array and its
+points on the next call. Pass a pool and an output array to append a line
+without clearing the output. `ConvexHull` returns a closed boundary or its
+vertex indices. `EarClippingTriangulator` returns clockwise triples of vertex
+indices. Copy results that must survive another call on the same instance.
+
 `Intersector` in `geometry.c` handles 2D point tests, projections, distances,
 line and segment crossings, and overlaps. Supply a `Vector2` for the computed
 intersection or `null` to test for a crossing alone. A miss leaves the output

@@ -28,6 +28,67 @@ export interface GridPoint2 {
   hashCode: () => number;
 }
 
+export interface EarClippingTriangulator {
+  computeTriangles: ((arg0: number[] | FloatPolygon) => PointResult) &
+    ((arg0: number[], arg1: number, arg2: number) => PointResult);
+}
+
+export interface PointResult {
+  items: number[];
+  size: number;
+  get: (arg0: number) => number;
+  first: () => number;
+  peek: () => number;
+  clear: () => void;
+  toArray: () => number[];
+  toString: () => string;
+}
+
+export interface FloatPolygon {
+  items: number[];
+  size: number;
+}
+
+export interface ConvexHull {
+  computePolygon: ((arg0: number[] | FloatPolygon, arg1: boolean) => PointResult) &
+    ((arg0: number[], arg1: number, arg2: number, arg3: boolean) => PointResult);
+  computeIndices: ((
+    arg0: number[] | FloatPolygon,
+    arg1: boolean,
+    arg2: boolean
+  ) => PointResult) &
+    ((
+      arg0: number[],
+      arg1: number,
+      arg2: number,
+      arg3: boolean,
+      arg4: boolean
+    ) => PointResult);
+}
+
+export interface Bresenham2 {
+  line: ((arg0: GridPoint2, arg1: GridPoint2) => LinePoints) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => LinePoints) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: { obtain: () => GridPoint2 },
+      arg5: LinePoints
+    ) => LinePoints);
+}
+
+export interface LinePoints {
+  size: number;
+  items: GridPoint2[];
+  add: (arg0: GridPoint2) => void;
+  get: (arg0: number) => GridPoint2;
+  first: () => GridPoint2;
+  peek: () => GridPoint2;
+  clear: () => void;
+}
+
 export interface Vector2 {
   setToRandomDirection: () => Vector2;
   toString: () => string;
@@ -213,11 +274,6 @@ export interface ClipResult {
   resetTransformations: () => void;
 }
 
-export interface FloatPolygon {
-  items: number[];
-  size: number;
-}
-
 export interface HitRay {
   origin: HitPoint;
   direction: HitPoint;
@@ -291,6 +347,9 @@ export declare const GridPoint3: {
 export declare const GridPoint2: {
   new (arg0?: number | GridPoint2, arg1?: number): GridPoint2;
 };
+export declare const EarClippingTriangulator: { new (): EarClippingTriangulator };
+export declare const ConvexHull: { new (): ConvexHull };
+export declare const Bresenham2: { new (): Bresenham2 };
 export declare const Ellipse: {
   new (
     arg0?: number | Vector2 | Circle | Ellipse,

@@ -19,7 +19,7 @@
 - Add binary heaps, object and primitive sets, ordered maps and sets, ArrayMap, long collections and Java array formatting.
 - Add Vector4 arithmetic, quaternion rotations, vector and rectangle parsing, shape and counter formatting and seeded random directions. Preserve one-argument `RandomXS128` seeds in typed clients.
 - Add affine, Matrix3 and Matrix4 transforms, camera views, inverses and strided vector operations.
-- Add Bezier curves, cubic B-splines, Catmull-Rom splines, polygons, polylines, 2D polygon clipping and separation, 3D ray picking, triangle splitting, plane and volume tests, triangle geometry, orthographic and perspective cameras, frustum tests, oriented boxes, spheres, planes, segments and rays.
+- Add Bezier curves, cubic B-splines, Catmull-Rom splines, grid lines, convex hulls, ear clipping, polygons, polylines, 2D polygon clipping and separation, 3D ray picking, triangle splitting, plane and volume tests, triangle geometry, orthographic and perspective cameras, frustum tests, oriented boxes, spheres, planes, segments and rays.
 - Preserve full grid coordinates and match rectangle bounds, float fields, shared temporaries, equality and hashes.
 - Add Unicode traversal, code point reversal, editing, draining, joins, case-insensitive search and integer padding to `CharArray`.
 - Add supplier and reflection pools, class-based pool management, pooled linked lists, sorted integer lists, range sorting and ranked array selection.

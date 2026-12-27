@@ -252,6 +252,8 @@ static zx_value shape_new(zx_value context, zx_value args) {
   return gdx_identify(self, classes[kind]);
 }
 
+#include "point_sets.h"
+
 static void zx_module_init(void) {
   zxv_type_source(
       "export interface "
@@ -271,6 +273,30 @@ static void zx_module_init(void) {
       "{front:number[];back:number[];numFront:number;numBack:number;total:number;"
       "toString():string;} "
       "export declare const SplitTriangle:{new(numAttributes:number):SplitTriangle;}; "
+      "interface LinePoints "
+      "{size:number;items:GridPoint2[];add(p:GridPoint2):void;get(i:number):GridPoint2;"
+      "first():GridPoint2;peek():GridPoint2;clear():void;} "
+      "export interface Bresenham2 "
+      "{line(a:GridPoint2,b:GridPoint2):LinePoints;line(x0:number,y0:number,x1:number,"
+      "y1:number):LinePoints;line(x0:number,y0:number,x1:number,y1:number,pool:{obtain("
+      "):GridPoint2},out:LinePoints):LinePoints;} "
+      "export declare const Bresenham2:{new():Bresenham2;}; "
+      "interface PointResult "
+      "{items:number[];size:number;get(i:number):number;first():number;peek():number;"
+      "clear():void;toArray():number[];toString():string;} "
+      "export interface ConvexHull { "
+      "computePolygon(p:number[]|FloatPolygon,sorted:boolean):PointResult; "
+      "computePolygon(p:number[],offset:number,count:number,sorted:boolean):"
+      "PointResult; "
+      "computeIndices(p:number[]|FloatPolygon,sorted:boolean,yDown:boolean):"
+      "PointResult; "
+      "computeIndices(p:number[],offset:number,count:number,sorted:boolean,yDown:"
+      "boolean):PointResult;} "
+      "export declare const ConvexHull:{new():ConvexHull;}; "
+      "export interface EarClippingTriangulator "
+      "{computeTriangles(p:number[]|FloatPolygon):PointResult;computeTriangles(p:"
+      "number[],offset:number,count:number):PointResult;} "
+      "export declare const EarClippingTriangulator:{new():EarClippingTriangulator;}; "
       "interface FloatPolygon {items:number[];size:number;} "
       "interface ClipResult "
       "{getVertices():number[];setVertices(vertices:number[]):void;"
@@ -477,6 +503,12 @@ static void zx_module_init(void) {
   zxv_export("Ellipse",
              gdx_register(zxv_bind(shape_new, zxv_number(SH_ELLIPSE)),
                           "com.badlogic.gdx.math.Ellipse", GDX_DEFAULT_CTOR, NULL));
+  zxv_export("Bresenham2", gdx_register(zxv_bind(grid_line_new, zxv_null()),
+                                        GRID_LINE_NAME, GDX_DEFAULT_CTOR, NULL));
+  zxv_export("ConvexHull", gdx_register(zxv_bind(hull_new, zxv_null()), HULL_NAME,
+                                        GDX_DEFAULT_CTOR, NULL));
+  zxv_export("EarClippingTriangulator", gdx_register(zxv_bind(ear_new, zxv_null()),
+                                                     EAR_NAME, GDX_DEFAULT_CTOR, NULL));
   zxv_export("GridPoint2",
              gdx_register(zxv_bind(shape_new, zxv_number(SH_GRID2)),
                           "com.badlogic.gdx.math.GridPoint2", GDX_DEFAULT_CTOR, NULL));
