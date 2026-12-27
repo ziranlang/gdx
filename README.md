@@ -294,3 +294,12 @@ an unpaired surrogate as one unit. Fixed-width fields truncate on the padded
 side. `appendln` uses the same numeric character convention as `append`.
 The second numeric argument of `appendSeparator` is a loop index. The Java
 `(char, char)` overload and numeric formatting overloads remain unmeasured.
+
+### Scene2D
+
+`scene.c` provides headless `Actor` and `Group` trees, `Event`, `InputEvent`
+and the input `Type` enum. Coordinate conversions mutate the supplied vector.
+Hit testing visits visible children from front to back in their own coordinates.
+Groups use `SnapshotArray` from `collections.c`, colors use `color.c` and
+`Touchable` comes from `contracts.c`. The entry does not draw a Stage or
+provide window focus, rendering or input dispatch.

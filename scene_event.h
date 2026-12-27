@@ -1,0 +1,104 @@
+#ifndef GDX_SCENE_EVENT_H
+#define GDX_SCENE_EVENT_H
+
+/* The pooled input event retains its coordinates and key data across reset. */
+static void scene_reset(zx_value event) {
+  const char *references[] = {"stage", "target", "listenerActor"};
+  const char *flags[] = {"capture", "handled", "stopped", "cancelled"};
+  for (int i = 0; i < 3; i++) {
+    u_set(event, references[i], zxv_null());
+  }
+  for (int i = 0; i < 4; i++) {
+    u_set(event, flags[i], zxv_boolean(0));
+  }
+  u_set(event, "bubbles", zxv_boolean(1));
+}
+
+enum { EV_HANDLE, EV_STOP, EV_CANCEL, EV_RESET, EV_COORDS, EV_FOCUS_CANCEL, EV_TEXT };
+
+static zx_value scene_event_method(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0);
+  int op = u_int(binding, 1);
+  if (op == EV_CANCEL || op == EV_HANDLE) {
+    u_set(self, "handled", zxv_boolean(1));
+  }
+  if (op == EV_CANCEL || op == EV_STOP) {
+    u_set(self, "stopped", zxv_boolean(1));
+  }
+  if (op == EV_CANCEL) {
+    u_set(self, "cancelled", zxv_boolean(1));
+  }
+  if (op == EV_RESET) {
+    scene_reset(self);
+    if (u_int(binding, 2)) {
+      u_set(self, "relatedActor", zxv_null());
+      u_number(self, "button", -1);
+    }
+  }
+  if (op == EV_COORDS) {
+    zx_value vector = u_at(args, 1);
+    zxv_method2(vector, "set", u_get(self, "stageX"), u_get(self, "stageY"));
+    return zxv_method1(u_at(args, 0), "stageToLocalCoordinates", vector);
+  }
+  if (op == EV_FOCUS_CANCEL) {
+    return zxv_boolean(u_num(self, "stageX") == -2147483648.0 ||
+                       u_num(self, "stageY") == -2147483648.0);
+  }
+  if (op == EV_TEXT) {
+    zx_value type = u_get(self, "type");
+    if (u_is_null(type)) {
+      contract_error("NullPointerException");
+    }
+    return zxv_method0(type, "toString");
+  }
+  return zxv_undefined();
+}
+
+static zx_value scene_event_new(zx_value binding, zx_value args) {
+  int input = zxv_truth(binding);
+  zx_value self = zxv_object();
+  scene_reset(self);
+  const char *methods[] = {"handle",  "stop",          "cancel",
+                           "reset",   "toCoordinates", "isTouchFocusCancel",
+                           "toString"};
+  for (int i = 0; i < (input ? 7 : 4); i++) {
+    u_set(self, methods[i], u_bind(scene_event_method, self, i, input));
+  }
+  scene_property(self, "target", "getTarget", "setTarget", 5);
+  scene_property(self, "listenerActor", "getListenerActor", "setListenerActor", 5);
+  scene_property(self, "capture", "isCapture", "setCapture", 4);
+  scene_property(self, "bubbles", "getBubbles", "setBubbles", 4);
+  scene_read(self, "handled", "isHandled");
+  scene_read(self, "stopped", "isStopped");
+  scene_read(self, "cancelled", "isCancelled");
+  if (input) {
+    u_set(self, "type", zxv_null());
+    u_set(self, "relatedActor", zxv_null());
+    u_set(self, "touchFocus", zxv_boolean(1));
+    scene_property(self, "type", "getType", "setType", 5);
+    scene_property(self, "relatedActor", "getRelatedActor", "setRelatedActor", 5);
+    scene_property(self, "touchFocus", "getTouchFocus", "setTouchFocus", 4);
+    const char *keys[] = {"stageX",  "stageY",  "scrollAmountX", "scrollAmountY",
+                          "pointer", "keyCode", "button",        "character"};
+    const char *getters[] = {"getStageX",        "getStageY",   "getScrollAmountX",
+                             "getScrollAmountY", "getPointer",  "getKeyCode",
+                             "getButton",        "getCharacter"};
+    const char *setters[] = {"setStageX",        "setStageY",   "setScrollAmountX",
+                             "setScrollAmountY", "setPointer",  "setKeyCode",
+                             "setButton",        "setCharacter"};
+    for (int i = 0; i < 8; i++) {
+      u_number(self, keys[i], 0);
+      scene_property(self, keys[i], getters[i], setters[i], i < 4 ? 0 : i == 7 ? 6 : 1);
+    }
+  }
+  return self;
+}
+
+static zx_value scene_input_types(void) {
+  return contract_enum(zxv_list(zxv_string("touchDown"), zxv_string("touchUp"),
+                                zxv_string("touchDragged"), zxv_string("mouseMoved"),
+                                zxv_string("enter"), zxv_string("exit"),
+                                zxv_string("scrolled"), zxv_string("keyDown"),
+                                zxv_string("keyUp"), zxv_string("keyTyped")));
+}
+#endif

@@ -1,0 +1,135 @@
+#include "value.h"
+#include "contract_enum.h"
+
+/* libGDX 1.14.2 Scene2D actors and events (Apache-2.0). */
+static zx_value scene_get(zx_value binding, zx_value args) {
+  return zxv_get(u_at(binding, 0), u_at(binding, 1));
+}
+
+static zx_value scene_set(zx_value binding, zx_value args) {
+  int kind = u_int(binding, 2);
+  zx_value value = u_at(args, 0);
+  if (kind == 6) {
+    int code = zxv_value_type(value) == ZXV_STRING ? zxv_char_code(value, 0)
+                                                   : gdx_i32(u_value_number(value));
+    value = zxv_number((uint16_t)code);
+  } else {
+    value = gdx_field_number(value, kind);
+  }
+  zxv_set(u_at(binding, 0), u_at(binding, 1), value);
+  return zxv_undefined();
+}
+
+static void scene_read(zx_value self, const char *key, const char *getter) {
+  u_set(self, getter, zxv_bind(scene_get, zxv_list(self, zxv_string(key))));
+}
+
+static void scene_property(zx_value self, const char *key, const char *getter,
+                           const char *setter, int kind) {
+  scene_read(self, key, getter);
+  u_set(self, setter,
+        zxv_bind(scene_set, zxv_list(self, zxv_string(key), zxv_number(kind))));
+}
+
+#include "scene_event.h"
+#include "scene_transform.h"
+#include "scene_group.h"
+
+static void zx_module_init(void) {
+  zxv_type_source(
+      "export interface SceneVector { x: number; y: number; set(x: number, y: "
+      "number): SceneVector; }\n"
+      "export interface SceneEnum { name(): string; ordinal(): number; "
+      "toString(): string; equals(other: unknown): boolean; compareTo(other: "
+      "SceneEnum): number; }\n"
+      "export interface TypeEnum { readonly touchDown: SceneEnum; readonly "
+      "touchUp: SceneEnum; readonly touchDragged: SceneEnum; readonly mouseMoved: "
+      "SceneEnum; readonly enter: SceneEnum; readonly exit: SceneEnum; readonly "
+      "scrolled: SceneEnum; readonly keyDown: SceneEnum; readonly keyUp: "
+      "SceneEnum; readonly keyTyped: SceneEnum; values(): SceneEnum[]; "
+      "valueOf(name: string): SceneEnum; }\n"
+      "export declare const Type: TypeEnum;\n"
+      "export interface Event { handle(): void; stop(): void; cancel(): void; "
+      "reset(): void; getTarget(): Actor | null; setTarget(actor: Actor | null): "
+      "void; getListenerActor(): Actor | null; setListenerActor(actor: Actor | "
+      "null): void; getBubbles(): boolean; setBubbles(value: boolean): void; "
+      "isHandled(): boolean; isStopped(): boolean; isCancelled(): boolean; "
+      "isCapture(): boolean; setCapture(value: boolean): void; }\n"
+      "export interface InputEvent extends Event { getStageX(): number; "
+      "setStageX(x: number): void; getStageY(): number; setStageY(y: number): "
+      "void; getType(): SceneEnum | null; setType(type: SceneEnum | null): void; "
+      "getPointer(): number; setPointer(value: number): void; getButton(): "
+      "number; setButton(value: number): void; getKeyCode(): number; "
+      "setKeyCode(value: number): void; getCharacter(): number; "
+      "setCharacter(value: number | string): void; getScrollAmountX(): number; "
+      "setScrollAmountX(value: number): void; getScrollAmountY(): number; "
+      "setScrollAmountY(value: number): void; getRelatedActor(): Actor | null; "
+      "setRelatedActor(actor: Actor | null): void; toCoordinates<T extends "
+      "SceneVector>(actor: Actor, point: T): T; isTouchFocusCancel(): boolean; "
+      "getTouchFocus(): boolean; setTouchFocus(value: boolean): void; toString(): "
+      "string; }\n"
+      "export declare const Event: { new(): Event; };\n"
+      "export declare const InputEvent: { new(): InputEvent; };\n"
+      "export interface SceneColor { r: number; g: number; b: number; a: number; "
+      "}\n"
+      "export interface Actor { getX(align?: number): number; getY(align?: "
+      "number): number; setX(x: number, align?: number): void; setY(y: number, "
+      "align?: number): void; getTop(): number; getRight(): number; "
+      "setPosition(x: number, y: number, align?: number): void; moveBy(x: number, "
+      "y: number): void; setSize(width: number, height: number): void; sizeBy(x: "
+      "number, y?: number): void; setBounds(x: number, y: number, width: number, "
+      "height: number): void; setScale(x: number, y?: number): void; scaleBy(x: "
+      "number, y?: number): void; rotateBy(degrees: number): void; "
+      "setOrigin(xOrAlign: number, y?: number): void; setColor(color: "
+      "SceneColor): void; setColor(r: number, g: number, b: number, a: number): "
+      "void; getColor(): SceneColor; getWidth(): number; getHeight(): number; "
+      "getOriginX(): number; getOriginY(): number; getScaleX(): number; "
+      "getScaleY(): number; getRotation(): number; setWidth(value: number): void; "
+      "setHeight(value: number): void; setOriginX(value: number): void; "
+      "setOriginY(value: number): void; setScaleX(value: number): void; "
+      "setScaleY(value: number): void; setRotation(value: number): void; "
+      "parentToLocalCoordinates<T extends SceneVector>(point: T): T; "
+      "localToParentCoordinates<T extends SceneVector>(point: T): T; "
+      "stageToLocalCoordinates<T extends SceneVector>(point: T): T; "
+      "localToStageCoordinates<T extends SceneVector>(point: T): T; "
+      "localToAscendantCoordinates<T extends SceneVector>(actor: Actor | null, "
+      "point: T): T; localToActorCoordinates<T extends SceneVector>(actor: Actor, "
+      "point: T): T; hasParent(): boolean; remove(): boolean; "
+      "isDescendantOf(actor: Actor): boolean; isAscendantOf(actor: Actor): "
+      "boolean; isVisible(): boolean; setVisible(visible: boolean): void; "
+      "ancestorsVisible(): boolean; ascendantsVisible(): boolean; getTouchable(): "
+      "SceneEnum; setTouchable(mode: SceneEnum): void; isTouchable(): boolean; "
+      "hit(x: number, y: number, touchable: boolean): Actor | null; getName(): "
+      "string | null; setName(name: string | null): void; getUserObject(): "
+      "unknown; setUserObject(value: unknown): void; getDebug(): boolean; "
+      "setDebug(value: boolean): void; debug(): Actor; getZIndex(): number; "
+      "setZIndex(index: number): boolean; toFront(): void; toBack(): void; "
+      "toString(): string; getParent(): Group | null; }\n"
+      "export interface SceneChildren { readonly size: number; get(index: "
+      "number): Actor; indexOf(actor: Actor, identity: boolean): number; begin(): "
+      "Actor[]; end(): void; }\n"
+      "export interface SceneBounds { x: number; y: number; width: number; "
+      "height: number; }\n"
+      "export interface Group extends Actor { getParent(): Group | null; "
+      "getChildren(): SceneChildren; hasChildren(): boolean; getChild(index: "
+      "number): Actor; addActor(actor: Actor): void; addActorAt(index: number, "
+      "actor: Actor): void; addActorBefore(before: Actor, actor: Actor): void; "
+      "addActorAfter(after: Actor, actor: Actor): void; removeActor(actor: Actor, "
+      "unfocus?: boolean): boolean; removeActorAt(index: number, unfocus: "
+      "boolean): Actor; clearChildren(unfocus?: boolean): void; findActor(name: "
+      "string): Actor | null; swapActor(first: number, second: number): boolean; "
+      "swapActor(first: Actor, second: Actor): boolean; setTransform(value: "
+      "boolean): void; isTransform(): boolean; getCullingArea(): SceneBounds | "
+      "null; setCullingArea(area: SceneBounds | null): void; "
+      "localToDescendantCoordinates<T extends SceneVector>(actor: Actor, point: "
+      "T): T; setDebug(value: boolean, recursive?: boolean): void; debugAll(): "
+      "Group; }\n"
+      "export declare const Actor: { new(): Actor; };\n"
+      "export declare const Group: { new(): Group; };\n");
+  zxv_export("Event", zxv_bind(scene_event_new, zxv_boolean(0)));
+  zxv_export("InputEvent", zxv_bind(scene_event_new, zxv_boolean(1)));
+  zxv_export("Type", scene_input_types());
+  zx_value modes = zxv_import("./contracts.c", "Touchable");
+  zxv_export("Actor", u_bind(scene_actor_new, modes, 0, 0));
+  zxv_export("Group", u_bind(scene_actor_new, modes, 1, 0));
+}

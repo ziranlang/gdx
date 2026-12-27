@@ -48,6 +48,10 @@
       "source": "color.c",
       "kind": "library"
     },
+    "scene": {
+      "source": "scene.c",
+      "kind": "library"
+    },
     "records": {
       "source": "records.c",
       "kind": "library"
