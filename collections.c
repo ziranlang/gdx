@@ -483,11 +483,48 @@ static zx_value map_constructor(zx_value binding, zx_value args) {
 
 #include "sets.h"
 #include "ordered.h"
+#include "array_map.h"
 #include "bits.h"
 #include "queue.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface ArrayMap<K = unknown, V = unknown> {\n"
+      " keys: K[]; values: V[]; size: number; ordered: boolean;\n"
+      " put(key: K, value: V, index?: number): number; putMissing(key: K, value: V): V "
+      "| null;\n"
+      " insert(index: number, key: K, value: V): void;\n"
+      " putAll(map: ArrayMap<K, V>): void; putAll(map: ArrayMap<K, V>, offset: number, "
+      "count: number): void;\n"
+      " get(key: K, defaultValue?: V): V | null; getKey(value: V, identity: boolean): "
+      "K | null;\n"
+      " getKeyAt(index: number): K; getValueAt(index: number): V;\n"
+      " firstKey(): K; firstValue(): V; peekKey(): K; peekValue(): V;\n"
+      " setKey(index: number, key: K): void; setValue(index: number, value: V): void;\n"
+      " containsKey(key: K): boolean; containsValue(value: V, identity: boolean): "
+      "boolean;\n"
+      " indexOfKey(key: K): number; indexOfValue(value: V, identity: boolean): "
+      "number;\n"
+      " removeKey(key: K): V | null; removeValue(value: V, identity: boolean): "
+      "boolean;\n"
+      " removeIndex(index: number): void; isEmpty(): boolean; notEmpty(): boolean;\n"
+      " clear(maximumCapacity?: number): void; shrink(): void; "
+      "ensureCapacity(additional: number): void;\n"
+      " reverse(): void; shuffle(): void; truncate(size: number): void; hashCode(): "
+      "number;\n"
+      " equals(other: unknown): boolean; equalsIdentity(other: unknown): boolean; "
+      "toString(): string;\n"
+      " entries(): MapEntries<K,V>; iterator(): MapEntries<K,V>; }\n"
+      "export declare const ArrayMap: { new <K, V>(capacity?: number): ArrayMap<K, "
+      "V>;\n"
+      " new <K, V>(ordered: boolean, capacity: number): ArrayMap<K, V>;\n"
+      " new <K, V>(other: ArrayMap<K, V>): ArrayMap<K, V>; };\n"
+      "export interface Keys<K = unknown> extends MapValues<K> {}\n"
+      "export interface Values<V = unknown> extends MapValues<V> {}\n"
+      "export interface Entries<K = unknown, V = unknown> extends MapEntries<K,V> {}\n"
+      "export declare const Keys: { new <K>(map: ArrayMap<K, any>): Keys<K> };\n"
+      "export declare const Values: { new <V>(map: ArrayMap<any, V>): Values<V> };\n"
+      "export declare const Entries: { new <K,V>(map: ArrayMap<K,V>): Entries<K,V> };\n"
       "export interface PooledLinkedList<T = unknown> { add(value: T | null): void; "
       "addFirst(value: T | null): void; size(): number; iter(): void; iterReverse(): "
       "void; "
@@ -828,6 +865,10 @@ static void zx_module_init(void) {
   zxv_export("DelayedRemovalArray", iteration_array_constructor(1));
   zx_value ordered_set = zxv_bind(ordered_new, zxv_boolean(1));
   u_set(ordered_set, "with", zxv_bind(ordered_with, zxv_undefined()));
+  zxv_export("ArrayMap", zxv_bind(array_map_new, zxv_undefined()));
+  zxv_export("Keys", zxv_bind(array_map_cursor_new, zxv_number(1)));
+  zxv_export("Values", zxv_bind(array_map_cursor_new, zxv_number(2)));
+  zxv_export("Entries", zxv_bind(array_map_cursor_new, zxv_number(0)));
   zxv_export("PooledLinkedList", zxv_bind(pooled_list_new, zxv_undefined()));
   zxv_export("OrderedSet", ordered_set);
   zxv_export("OrderedMap", zxv_bind(ordered_new, zxv_boolean(0)));

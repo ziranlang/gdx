@@ -145,6 +145,10 @@ com.badlogic.gdx.utils.DelayedRemovalArray collections.c
 com.badlogic.gdx.utils.Array.ArrayIterator collections.c
 com.badlogic.gdx.utils.Array.ArrayIterable collections.c
 com.badlogic.gdx.utils.Collections collections.c
+com.badlogic.gdx.utils.ArrayMap collections.c
+com.badlogic.gdx.utils.ArrayMap.Keys collections.c
+com.badlogic.gdx.utils.ArrayMap.Entries collections.c
+com.badlogic.gdx.utils.ArrayMap.Values collections.c
 com.badlogic.gdx.utils.PooledLinkedList collections.c
 com.badlogic.gdx.utils.OrderedSet collections.c
 com.badlogic.gdx.utils.OrderedSet.OrderedSetIterator collections.c

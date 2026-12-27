@@ -576,6 +576,51 @@ export type PooledLinkedList<T = unknown> = {
   removeLast: () => T | null;
   clear: () => void;
 };
+export type Entries<K = unknown, V = unknown> = MapEntries<K, V> & {};
+export type ArrayMap<K = unknown, V = unknown> = {
+  keys: K[];
+  values: V[];
+  size: number;
+  ordered: boolean;
+  put: (arg0: K, arg1: V, arg2?: number) => number;
+  putMissing: (arg0: K, arg1: V) => V | null;
+  insert: (arg0: number, arg1: K, arg2: V) => void;
+  putAll: ((arg0: ArrayMap<K, V>) => void) &
+    ((arg0: ArrayMap<K, V>, arg1: number, arg2: number) => void);
+  get: (arg0: K, arg1?: V) => V | null;
+  getKey: (arg0: V, arg1: boolean) => K | null;
+  getKeyAt: (arg0: number) => K;
+  getValueAt: (arg0: number) => V;
+  firstKey: () => K;
+  firstValue: () => V;
+  peekKey: () => K;
+  peekValue: () => V;
+  setKey: (arg0: number, arg1: K) => void;
+  setValue: (arg0: number, arg1: V) => void;
+  containsKey: (arg0: K) => boolean;
+  containsValue: (arg0: V, arg1: boolean) => boolean;
+  indexOfKey: (arg0: K) => number;
+  indexOfValue: (arg0: V, arg1: boolean) => number;
+  removeKey: (arg0: K) => V | null;
+  removeValue: (arg0: V, arg1: boolean) => boolean;
+  removeIndex: (arg0: number) => void;
+  isEmpty: () => boolean;
+  notEmpty: () => boolean;
+  clear: (arg0?: number) => void;
+  shrink: () => void;
+  ensureCapacity: (arg0: number) => void;
+  reverse: () => void;
+  shuffle: () => void;
+  truncate: (arg0: number) => void;
+  hashCode: () => number;
+  equals: (arg0: unknown) => boolean;
+  equalsIdentity: (arg0: unknown) => boolean;
+  toString: () => string;
+  entries: () => MapEntries<K, V>;
+  iterator: () => MapEntries<K, V>;
+};
+export type Values<V = unknown> = MapValues<V> & {};
+export type Keys<K = unknown> = MapValues<K> & {};
 
 export interface DelayedRemovalArrayConstructor {
   new <T>(): DelayedRemovalArray<T>;
@@ -682,5 +727,13 @@ export declare const OrderedSet: {
   with: <T>(arg0: T[]) => OrderedSet<T>;
 };
 export declare const PooledLinkedList: { new <T>(arg0: number): PooledLinkedList<T> };
+export declare const Entries: { new <K, V>(arg0: ArrayMap<K, V>): Entries<K, V> };
+export declare const Values: { new <V>(arg0: ArrayMap<any, V>): Values<V> };
+export declare const Keys: { new <K>(arg0: ArrayMap<K, any>): Keys<K> };
+export declare const ArrayMap: {
+  new <K, V>(arg0?: number): ArrayMap<K, V>;
+  new <K, V>(arg0: boolean, arg1: number): ArrayMap<K, V>;
+  new <K, V>(arg0: ArrayMap<K, V>): ArrayMap<K, V>;
+};
 export declare const DelayedRemovalArray: DelayedRemovalArrayConstructor;
 export declare const SnapshotArray: SnapshotArrayConstructor;

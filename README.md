@@ -198,6 +198,13 @@ order. Reversing or sorting that array changes traversal and formatting.
 Use `alter` or `alterIndex` to change a key while keeping its position.
 Map entries expose the current value when `next()` runs.
 
+`ArrayMap<K, V>` stores keys and values in two public arrays. `insert` and
+`putAll` can create duplicate keys. `get` reads the last matching entry, while
+`put` replaces the first. Use `entries()` for pairs. Import `ArrayMap.Keys`
+and `ArrayMap.Values` in Java or `Keys` and `Values` in TypeScript to construct
+independent cursors. `toArray()` leaves the cursor position unchanged. The `keys` and `values`
+fields expose arrays, so the methods with the same names are unavailable.
+
 `PooledLinkedList<T>` accepts a maximum number of reusable nodes. Call `iter()`
 then `next()` to move forward, or `iterReverse()` then `previous()` to move
 backward. `remove()` unlinks the last item visited. Like libGDX, `clear()`

@@ -22,9 +22,8 @@ static zx_value object_array_reserve(zx_value self, int needed) {
   return result;
 }
 
-static int object_array_index(zx_value self, zx_value value, int identity, int last) {
-  zx_value items = u_get(self, "items");
-  int size = u_num(self, "size");
+static int object_items_index(zx_value items, int size, zx_value value, int identity,
+                              int last) {
   for (int n = 0; n < size; n++) {
     int i = last ? size - 1 - n : n;
     if (map_equal(value, u_at(items, i), identity)) {
@@ -32,6 +31,11 @@ static int object_array_index(zx_value self, zx_value value, int identity, int l
     }
   }
   return -1;
+}
+
+static int object_array_index(zx_value self, zx_value value, int identity, int last) {
+  return object_items_index(u_get(self, "items"), u_num(self, "size"), value, identity,
+                            last);
 }
 
 static void object_array_bounds(int index, int size, int insertion) {
