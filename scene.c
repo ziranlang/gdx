@@ -52,6 +52,8 @@ static void scene_property(zx_value self, const char *key, const char *getter,
 #include "scene_factories.h"
 #include "scene_ticks.h"
 #include "scene_group.h"
+#include "scene_values.h"
+#include "scene_cells.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
@@ -315,7 +317,67 @@ static void zx_module_init(void) {
       "AddAction; removeAction(child: SceneAction): RemoveAction; "
       "removeAction(child: SceneAction, target: Actor): RemoveAction; "
       "targeting(actor: Actor, child: SceneAction): SceneAction; }\n"
-      "export declare const Actions: Actions;\n");
+      "export declare const Actions: Actions;\n"
+      "export interface Value { get(): number; get(context: Actor | null): "
+      "number; }\n"
+      "export interface Fixed extends Value { toString(): string; }\n"
+      "export declare const Fixed: { new(value: number): Fixed; valueOf(value: "
+      "number): Fixed; };\n"
+      "export declare const Value: { readonly zero: Fixed; minWidth: Value; "
+      "minHeight: Value; prefWidth: Value; prefHeight: Value; maxWidth: Value; "
+      "maxHeight: Value; percentWidth(percent: number): Value; "
+      "percentWidth(percent: number, actor: Actor): Value; percentHeight(percent: "
+      "number): Value; percentHeight(percent: number, actor: Actor): Value; };\n"
+      "export interface Cell { minWidth(value: number | Value): Cell; "
+      "getMinWidth(): number; getMinWidthValue(): Value; minHeight(value: number "
+      "| Value): Cell; getMinHeight(): number; getMinHeightValue(): Value; "
+      "prefWidth(value: number | Value): Cell; getPrefWidth(): number; "
+      "getPrefWidthValue(): Value; prefHeight(value: number | Value): Cell; "
+      "getPrefHeight(): number; getPrefHeightValue(): Value; maxWidth(value: "
+      "number | Value): Cell; getMaxWidth(): number; getMaxWidthValue(): Value; "
+      "maxHeight(value: number | Value): Cell; getMaxHeight(): number; "
+      "getMaxHeightValue(): Value; spaceTop(value: number | Value): Cell; "
+      "getSpaceTop(): number; getSpaceTopValue(): Value; spaceLeft(value: number "
+      "| Value): Cell; getSpaceLeft(): number; getSpaceLeftValue(): Value; "
+      "spaceBottom(value: number | Value): Cell; getSpaceBottom(): number; "
+      "getSpaceBottomValue(): Value; spaceRight(value: number | Value): Cell; "
+      "getSpaceRight(): number; getSpaceRightValue(): Value; padTop(value: number "
+      "| Value): Cell; getPadTop(): number; getPadTopValue(): Value; "
+      "padLeft(value: number | Value): Cell; getPadLeft(): number; "
+      "getPadLeftValue(): Value; padBottom(value: number | Value): Cell; "
+      "getPadBottom(): number; getPadBottomValue(): Value; padRight(value: number "
+      "| Value): Cell; getPadRight(): number; getPadRightValue(): Value; "
+      "width(value: number | Value): Cell; height(value: number | Value): Cell; "
+      "size(value: number | Value): Cell; size(width: number, height: number): "
+      "Cell; size(width: Value, height: Value): Cell; minSize(value: number | "
+      "Value): Cell; minSize(width: number, height: number): Cell; minSize(width: "
+      "Value, height: Value): Cell; prefSize(value: number | Value): Cell; "
+      "prefSize(width: number, height: number): Cell; prefSize(width: Value, "
+      "height: Value): Cell; maxSize(value: number | Value): Cell; maxSize(width: "
+      "number, height: number): Cell; maxSize(width: Value, height: Value): Cell; "
+      "space(value: number | Value): Cell; space(top: number, left: number, "
+      "bottom: number, right: number): Cell; space(top: Value, left: Value, "
+      "bottom: Value, right: Value): Cell; pad(value: number | Value): Cell; "
+      "pad(top: number, left: number, bottom: number, right: number): Cell; "
+      "pad(top: Value, left: Value, bottom: Value, right: Value): Cell; fill(): "
+      "Cell; fillX(): Cell; fillY(): Cell; fill(both: boolean): Cell; fill(x: "
+      "number, y: number): Cell; fill(x: boolean, y: boolean): Cell; expand(): "
+      "Cell; expandX(): Cell; expandY(): Cell; expand(x: number, y: number): "
+      "Cell; expand(x: boolean, y: boolean): Cell; grow(): Cell; growX(): Cell; "
+      "growY(): Cell; uniform(): Cell; uniformX(): Cell; uniformY(): Cell; "
+      "uniform(both: boolean): Cell; uniform(x: boolean, y: boolean): Cell; "
+      "getPadX(): number; getFillX(): number; getExpandX(): number; "
+      "getUniformX(): boolean | null; getPadY(): number; getFillY(): number; "
+      "getExpandY(): number; getUniformY(): boolean | null; center(): Cell; "
+      "left(): Cell; top(): Cell; right(): Cell; bottom(): Cell; align(align: "
+      "number): Cell; getAlign(): number; colspan(columns: number): Cell; "
+      "getColspan(): number; setActorBounds(x: number, y: number, width: number, "
+      "height: number): void; setActorX(value: number): void; getActorX(): "
+      "number; setActorY(value: number): void; getActorY(): number; "
+      "setActorWidth(value: number): void; getActorWidth(): number; "
+      "setActorHeight(value: number): void; getActorHeight(): number; reset(): "
+      "void; }\n"
+      "export declare const Cell: { new(): Cell; defaults(): Cell; };\n");
   zxv_export("Event", zxv_bind(scene_event_new, zxv_boolean(0)));
   zxv_export("InputEvent", zxv_bind(scene_event_new, zxv_boolean(1)));
   zxv_export("Type", scene_input_types());
@@ -365,4 +427,11 @@ static void zx_module_init(void) {
   zxv_export("AfterAction",
              u_bind(scene_action_new, zxv_string("After"), ACT_AFTER, 0));
   zxv_export("Actions", scene_factories());
+  zx_value cache = zxv_array();
+  zx_value values = layout_values(cache);
+  zx_value fixed = zxv_bind(layout_fixed_new, zxv_null());
+  u_set(fixed, "valueOf", zxv_bind(layout_fixed_new, cache));
+  zxv_export("Value", values);
+  zxv_export("Fixed", fixed);
+  zxv_export("Cell", layout_cell_constructor(cache, values));
 }

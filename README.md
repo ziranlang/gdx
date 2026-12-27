@@ -318,3 +318,9 @@ its target, while `TimeScaleAction` scales its child's delta.
 `Actions` creates reusable actions. Once a factory action is detached, the
 pool can issue the same object to another caller. Directly constructed actions
 stay with their caller and can be restarted after removal.
+
+`Cell` stores size, spacing, padding, alignment and expansion constraints.
+A numeric constraint uses `Fixed.valueOf`, which shares integral values from
+−10 through 100. A percentage bound to an actor reads its current size each
+time the constraint is evaluated. `Cell.defaults()` supplies the initial
+constraints for new and reset cells. The entry does not lay out a `Table`.
