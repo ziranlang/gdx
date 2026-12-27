@@ -274,6 +274,10 @@ export interface TextureFilter {
 }
 
 export interface FormatEnum {
+  toGdx2DPixmapFormat: (arg0: Format | null) => number;
+  fromGdx2DPixmapFormat: (arg0: number) => Format;
+  toGlFormat: (arg0: Format | null) => number;
+  toGlType: (arg0: Format | null) => number;
   readonly Alpha: EnumValue;
   readonly Intensity: EnumValue;
   readonly LuminanceAlpha: EnumValue;
@@ -284,6 +288,8 @@ export interface FormatEnum {
   values: () => EnumValue[];
   valueOf: (arg0: string | null) => EnumValue;
 }
+
+export type Format = EnumValue;
 
 export interface FilterEnum {
   readonly NearestNeighbour: EnumValue;
@@ -570,7 +576,8 @@ export interface RepeatAction {
   readonly FOREVER: number;
 }
 
-export interface HttpStatus {
+export interface HttpStatusConstructor {
+  new (arg0: number): HttpStatus;
   readonly SC_CONTINUE: number;
   readonly SC_SWITCHING_PROTOCOLS: number;
   readonly SC_PROCESSING: number;
@@ -619,6 +626,10 @@ export interface HttpStatus {
   readonly SC_GATEWAY_TIMEOUT: number;
   readonly SC_HTTP_VERSION_NOT_SUPPORTED: number;
   readonly SC_INSUFFICIENT_STORAGE: number;
+}
+
+export interface HttpStatus {
+  getStatusCode: () => number;
 }
 
 export interface HttpResponseHeader {
@@ -816,6 +827,8 @@ export interface NinePatch {
 }
 
 export interface Gdx2DPixmap {
+  toGlFormat: (arg0: number) => number;
+  toGlType: (arg0: number) => number;
   readonly GDX2D_FORMAT_ALPHA: number;
   readonly GDX2D_FORMAT_LUMINANCE_ALPHA: number;
   readonly GDX2D_FORMAT_RGB888: number;
@@ -1100,7 +1113,6 @@ export type SystemCursor = EnumValue;
 export type VertexDataType = EnumValue;
 export type Blending = EnumValue;
 export type Filter = EnumValue;
-export type Format = EnumValue;
 export type TextureDataType = EnumValue;
 export type PlayMode = EnumValue;
 export type WrapState = EnumValue;
@@ -1163,7 +1175,7 @@ export declare const QuadTreeFloat: QuadTreeFloat;
 export declare const Logger: Logger;
 export declare const Align: Align;
 export declare const RepeatAction: RepeatAction;
-export declare const HttpStatus: HttpStatus;
+export declare const HttpStatus: HttpStatusConstructor;
 export declare const HttpResponseHeader: HttpResponseHeader;
 export declare const HttpRequestHeader: HttpRequestHeader;
 export declare const Cell: Cell;

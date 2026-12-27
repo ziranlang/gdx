@@ -73,7 +73,7 @@ static zx_value contract_enum(zx_value names) {
 
 enum { GDX_FILTER, GDX_WRAP, GDX_FACE, GDX_PRIMITIVE, GDX_IMAGE };
 
-static zx_value graphics_constant(zx_value value, zx_value args) {
+static zx_value contract_constant(zx_value value, zx_value args) {
   return value;
 }
 
@@ -106,7 +106,7 @@ static zx_value graphics_enum(int kind, zx_value names) {
     zx_value value = u_at(values, i);
     if (kind == GDX_IMAGE) {
       u_set(value, "getExtension",
-            zxv_bind(graphics_constant, zxv_string(i == 0 ? ".cim" : ".png")));
+            zxv_bind(contract_constant, zxv_string(i == 0 ? ".cim" : ".png")));
       continue;
     }
     int gl = kind == GDX_FILTER      ? filters[i]
@@ -114,10 +114,10 @@ static zx_value graphics_enum(int kind, zx_value names) {
              : kind == GDX_PRIMITIVE ? primitives[i]
                                      : 34069 + i;
     u_set(value, kind == GDX_PRIMITIVE ? "getGlType" : "getGLEnum",
-          zxv_bind(graphics_constant, zxv_number(gl)));
+          zxv_bind(contract_constant, zxv_number(gl)));
     if (kind == GDX_FILTER) {
       u_set(value, "isMipMap",
-            zxv_bind(graphics_constant, zxv_boolean(gl != 9728 && gl != 9729)));
+            zxv_bind(contract_constant, zxv_boolean(gl != 9728 && gl != 9729)));
     } else if (kind == GDX_FACE) {
       u_number(value, "index", i);
       u_number(value, "glEnum", gl);
@@ -716,6 +716,58 @@ static zx_value constants_Batch(void) {
   return result;
 }
 
+enum { PIXMAP_ENCODE, PIXMAP_DECODE, PIXMAP_LAYOUT, PIXMAP_TYPE };
+
+/* Pixmap.Format declaration order. Both Alpha and Intensity encode as 1. */
+static const int pixmap_codes[] = {1, 1, 2, 5, 6, 3, 4};
+
+static zx_value pixmap_convert(zx_value binding, zx_value args) {
+  zx_value type = u_at(binding, 0), first = u_at(args, 0);
+  int op = u_int(binding, 1), raw = u_int(binding, 2);
+  const int layouts[] = {6406, 6410, 6407, 6408, 6407, 6408};
+  const int elements[] = {5121, 5121, 5121, 5121, 33635, 32819};
+  int code = 0;
+  if (raw || op == PIXMAP_DECODE) {
+    code = gdx_i32(u_at_number(args, 0));
+  } else if (u_is_object(first) && !u_is_undefined(u_get(first, "__gdxPixmapCode"))) {
+    code = u_num(first, "__gdxPixmapCode");
+  }
+  if (code < 1 || code > u_count(layouts)) {
+    const char *prefix = raw                   ? "unknown format: "
+                         : op == PIXMAP_DECODE ? "Unknown Gdx2DPixmap Format: "
+                                               : "Unknown Format: ";
+    zxv_throw(zxv_record("name", zxv_string("GdxRuntimeException"), "message",
+                         zxv_concat(zxv_string(prefix), zxv_to_string(first))));
+  }
+  if (op == PIXMAP_DECODE) {
+    for (int i = 0; i < u_count(pixmap_codes); ++i) {
+      if (code == pixmap_codes[i]) {
+        return u_at(u_get(type, "__values"), i);
+      }
+    }
+  }
+  if (op == PIXMAP_ENCODE) {
+    return zxv_number(code);
+  }
+  return zxv_number(op == PIXMAP_LAYOUT ? layouts[code - 1] : elements[code - 1]);
+}
+
+static zx_value pixmap_methods(zx_value type, int raw) {
+  if (!raw) {
+    /* Frontends may marshal an enum value across an object boundary. */
+    zx_value values = u_get(type, "__values");
+    for (int i = 0; i < u_count(pixmap_codes); ++i) {
+      u_number(u_at(values, i), "__gdxPixmapCode", pixmap_codes[i]);
+    }
+  }
+  const char *names[] = {"toGdx2DPixmapFormat", "fromGdx2DPixmapFormat", "toGlFormat",
+                         "toGlType"};
+  for (int i = raw ? PIXMAP_LAYOUT : PIXMAP_ENCODE; i <= PIXMAP_TYPE; ++i) {
+    u_set(type, names[i], u_bind(pixmap_convert, type, i, raw));
+  }
+  return type;
+}
+
 static zx_value constants_Gdx2DPixmap(void) {
   zx_value result = zxv_object();
   u_set(result, "GDX2D_FORMAT_ALPHA", zxv_number(1));
@@ -949,8 +1001,13 @@ static zx_value constants_HttpResponseHeader(void) {
   return result;
 }
 
+static zx_value http_status_new(zx_value context, zx_value args) {
+  zx_value code = zxv_number(gdx_i32(u_at_number(args, 0)));
+  return zxv_record("getStatusCode", zxv_bind(contract_constant, code));
+}
+
 static zx_value constants_HttpStatus(void) {
-  zx_value result = zxv_object();
+  zx_value result = zxv_bind(http_status_new, zxv_undefined());
   u_set(result, "SC_CONTINUE", zxv_number(100));
   u_set(result, "SC_SWITCHING_PROTOCOLS", zxv_number(101));
   u_set(result, "SC_PROCESSING", zxv_number(102));
@@ -1181,7 +1238,8 @@ static void zx_module_init(void) {
       "number; readonly X3: number; readonly Y3: number; readonly C3: number; "
       "readonly U3: number; readonly V3: number; readonly X4: number; readonly Y4: "
       "number; readonly C4: number; readonly U4: number; readonly V4: number; }\n"
-      "export interface Gdx2DPixmap { readonly GDX2D_FORMAT_ALPHA: number; readonly "
+      "export interface Gdx2DPixmap { toGlFormat(format: number): number; "
+      "toGlType(format: number): number; readonly GDX2D_FORMAT_ALPHA: number; readonly "
       "GDX2D_FORMAT_LUMINANCE_ALPHA: number; readonly GDX2D_FORMAT_RGB888: number; "
       "readonly GDX2D_FORMAT_RGBA8888: number; readonly GDX2D_FORMAT_RGB565: "
       "number; readonly GDX2D_FORMAT_RGBA4444: number; readonly "
@@ -1260,7 +1318,9 @@ static void zx_module_init(void) {
       "TransferEncoding: string; readonly Upgrade: string; readonly Vary: string; "
       "readonly Via: string; readonly Warning: string; readonly WWWAuthenticate: "
       "string; }\n"
-      "export interface HttpStatus { readonly SC_CONTINUE: number; readonly "
+      "export interface HttpStatus { getStatusCode(): number; }\n"
+      "export interface HttpStatusConstructor { new (code: number): HttpStatus; "
+      "readonly SC_CONTINUE: number; readonly "
       "SC_SWITCHING_PROTOCOLS: number; readonly SC_PROCESSING: number; readonly "
       "SC_OK: number; readonly SC_CREATED: number; readonly SC_ACCEPTED: number; "
       "readonly SC_NON_AUTHORITATIVE_INFORMATION: number; readonly SC_NO_CONTENT: "
@@ -1382,7 +1442,12 @@ static void zx_module_init(void) {
       "BiLinear: EnumValue; values(): EnumValue[]; valueOf(name: string | null): "
       "EnumValue; }\n"
       "export type Format = EnumValue;\n"
-      "export interface FormatEnum { readonly Alpha: EnumValue; readonly Intensity: "
+      "export interface FormatEnum { toGdx2DPixmapFormat(format: Format | null): "
+      "number; "
+      "fromGdx2DPixmapFormat(code: number): Format; toGlFormat(format: Format | null): "
+      "number; "
+      "toGlType(format: Format | null): number; readonly Alpha: EnumValue; readonly "
+      "Intensity: "
       "EnumValue; readonly LuminanceAlpha: EnumValue; readonly RGB565: EnumValue; "
       "readonly RGBA4444: EnumValue; readonly RGB888: EnumValue; readonly RGBA8888: "
       "EnumValue; values(): EnumValue[]; valueOf(name: string | null): EnumValue; }\n"
@@ -1519,7 +1584,7 @@ static void zx_module_init(void) {
       "export declare const Cell: Cell;\n"
       "export declare const HttpRequestHeader: HttpRequestHeader;\n"
       "export declare const HttpResponseHeader: HttpResponseHeader;\n"
-      "export declare const HttpStatus: HttpStatus;\n"
+      "export declare const HttpStatus: HttpStatusConstructor;\n"
       "export declare const RepeatAction: RepeatAction;\n"
       "export declare const Align: Align;\n"
       "export declare const Logger: Logger;\n"
@@ -1571,7 +1636,7 @@ static void zx_module_init(void) {
   zxv_export("Version", constants_Version());
   zxv_export("Usage", constants_Usage());
   zxv_export("Batch", constants_Batch());
-  zxv_export("Gdx2DPixmap", constants_Gdx2DPixmap());
+  zxv_export("Gdx2DPixmap", pixmap_methods(constants_Gdx2DPixmap(), 1));
   zxv_export("NinePatch", constants_NinePatch());
   zxv_export("Decal", constants_Decal());
   zxv_export("DecalMaterial", constants_DecalMaterial());
@@ -1662,12 +1727,15 @@ static void zx_module_init(void) {
       "Filter",
       contract_enum(u_array(
           (zx_value[]){zxv_string("NearestNeighbour"), zxv_string("BiLinear")}, 2)));
-  zxv_export("Format", contract_enum(u_array(
-                           (zx_value[]){zxv_string("Alpha"), zxv_string("Intensity"),
-                                        zxv_string("LuminanceAlpha"),
-                                        zxv_string("RGB565"), zxv_string("RGBA4444"),
-                                        zxv_string("RGB888"), zxv_string("RGBA8888")},
-                           7)));
+  zxv_export(
+      "Format",
+      pixmap_methods(contract_enum(u_array(
+                         (zx_value[]){zxv_string("Alpha"), zxv_string("Intensity"),
+                                      zxv_string("LuminanceAlpha"),
+                                      zxv_string("RGB565"), zxv_string("RGBA4444"),
+                                      zxv_string("RGB888"), zxv_string("RGBA8888")},
+                         7)),
+                     0));
   zxv_export(
       "TextureFilter",
       graphics_enum(

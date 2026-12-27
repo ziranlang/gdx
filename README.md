@@ -250,8 +250,11 @@ append overloads remain unsupported.
 `color.c` provides mutable float RGBA colors, copying, interpolation, arithmetic,
 hex strings and packed pixel conversion through shared math and IEEE-754 bytes.
 HSV conversion remains unsupported. `contracts.c` exposes public tokens, enum
-identity/lookup, key names, alignment flags and version comparison. Texture
-filters and wraps, cubemap face indices and GL targets, shape primitives and
+identity/lookup, key names, alignment flags and version comparison. `HttpStatus` stores
+a signed status code without sending a request. `Format` converts pixmap formats
+to and from Gdx2D codes. Both `Intensity` and `Alpha` decode as `Alpha` after a
+round trip. `Format` and `Gdx2DPixmap` expose GL layout and element types.
+Texture filters and wraps, cubemap face indices and GL targets, shape primitives and
 atlas image extensions can be queried without a GL context. Each cubemap face
 owns mutable `direction` and `up` vectors. `getDirection(out)` and `getUp(out)`
 copy into the supplied `Vector3` and return it. `Justify`
