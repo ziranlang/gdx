@@ -309,3 +309,8 @@ touchability and removal actions through `act(delta)`. A group advances its
 own actions before visiting a snapshot of its children. Absolute transforms
 sample their starting state on the first tick. Relative transforms apply the
 change since the previous tick so intervening edits are preserved.
+
+Parallel actions tick their children together. Sequences advance one child
+per call. Delay actions pass the excess time from the first tick crossing the
+delay to their child. `AfterAction` tracks the actions already attached to
+its target, while `TimeScaleAction` scales its child's delta.

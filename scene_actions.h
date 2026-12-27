@@ -20,8 +20,17 @@ enum {
   ACT_ROTATE_BY,
   ACT_VISIBLE,
   ACT_TOUCH,
-  ACT_REMOVE
+  ACT_REMOVE,
+  ACT_PARALLEL,
+  ACT_SEQUENCE,
+  ACT_ADD,
+  ACT_REMOVE_ACTION,
+  ACT_DELAY,
+  ACT_TIME_SCALE,
+  ACT_AFTER
 };
+
+#include "scene_composition.h"
 
 static float scene_mix(float start, float end, float percent) {
   if (percent == 0) {
@@ -237,11 +246,15 @@ static zx_value scene_action_new(zx_value binding, zx_value args) {
   u_set(self, "act", zxv_bind(action_tick, self));
   const char *ops[] = {"setActor", "restart", "reset", "finish", "toString"};
   for (int i = 0; i < 5; i++) {
-    if (i != ACTION_FINISH || kind < ACT_VISIBLE) {
+    if (i != ACTION_FINISH || kind < ACT_VISIBLE || kind == ACT_DELAY) {
       u_set(self, ops[i], u_bind(action_method, self, i, 0));
     }
   }
   zxv_method0(self, "reset");
+  if (kind >= ACT_PARALLEL) {
+    composition_init(self, kind, args);
+    return self;
+  }
   if (kind == ACT_VISIBLE) {
     u_set(self, "visible", zxv_boolean(0));
     scene_property(self, "visible", "isVisible", "setVisible", 4);

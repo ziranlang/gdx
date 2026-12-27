@@ -220,7 +220,42 @@ static void zx_module_init(void) {
       "SceneEnum | null; setTouchable(value: SceneEnum | null): void; }\n"
       "export declare const TouchableAction: { new(): TouchableAction; };\n"
       "export interface RemoveActorAction extends SceneAction {  }\n"
-      "export declare const RemoveActorAction: { new(): RemoveActorAction; };\n");
+      "export declare const RemoveActorAction: { new(): RemoveActorAction; };\n"
+      "export interface ParallelAction extends SceneAction { getActions(): "
+      "SceneActionList; addAction(action: SceneAction): void; }\n"
+      "export declare const ParallelAction: { new(): ParallelAction; new(a0: "
+      "SceneAction): ParallelAction; new(a0: SceneAction, a1: SceneAction): "
+      "ParallelAction; new(a0: SceneAction, a1: SceneAction, a2: SceneAction): "
+      "ParallelAction; new(a0: SceneAction, a1: SceneAction, a2: SceneAction, a3: "
+      "SceneAction): ParallelAction; new(a0: SceneAction, a1: SceneAction, a2: "
+      "SceneAction, a3: SceneAction, a4: SceneAction): ParallelAction; };\n"
+      "export interface SequenceAction extends SceneAction { getActions(): "
+      "SceneActionList; addAction(action: SceneAction): void; }\n"
+      "export declare const SequenceAction: { new(): SequenceAction; new(a0: "
+      "SceneAction): SequenceAction; new(a0: SceneAction, a1: SceneAction): "
+      "SequenceAction; new(a0: SceneAction, a1: SceneAction, a2: SceneAction): "
+      "SequenceAction; new(a0: SceneAction, a1: SceneAction, a2: SceneAction, a3: "
+      "SceneAction): SequenceAction; new(a0: SceneAction, a1: SceneAction, a2: "
+      "SceneAction, a3: SceneAction, a4: SceneAction): SequenceAction; };\n"
+      "export interface AddAction extends SceneAction { getAction(): SceneAction "
+      "| null; setAction(value: SceneAction | null): void; }\n"
+      "export declare const AddAction: { new(): AddAction; };\n"
+      "export interface RemoveAction extends SceneAction { getAction(): "
+      "SceneAction | null; setAction(value: SceneAction | null): void; }\n"
+      "export declare const RemoveAction: { new(): RemoveAction; };\n"
+      "export interface DelayAction extends SceneAction { getAction(): "
+      "SceneAction | null; setAction(value: SceneAction | null): void; finish(): "
+      "void; getTime(): number; setTime(time: number): void; getDuration(): "
+      "number; setDuration(duration: number): void; }\n"
+      "export declare const DelayAction: { new(duration?: number): DelayAction; "
+      "};\n"
+      "export interface TimeScaleAction extends SceneAction { getAction(): "
+      "SceneAction | null; setAction(value: SceneAction | null): void; "
+      "getScale(): number; setScale(value: number): void; }\n"
+      "export declare const TimeScaleAction: { new(): TimeScaleAction; };\n"
+      "export interface AfterAction extends SceneAction { getAction(): "
+      "SceneAction | null; setAction(value: SceneAction | null): void; }\n"
+      "export declare const AfterAction: { new(): AfterAction; };\n");
   zxv_export("Event", zxv_bind(scene_event_new, zxv_boolean(0)));
   zxv_export("InputEvent", zxv_bind(scene_event_new, zxv_boolean(1)));
   zxv_export("Type", scene_input_types());
@@ -256,4 +291,17 @@ static void zx_module_init(void) {
              u_bind(scene_action_new, zxv_string("Touchable"), ACT_TOUCH, 0));
   zxv_export("RemoveActorAction",
              u_bind(scene_action_new, zxv_string("RemoveActor"), ACT_REMOVE, 0));
+  zxv_export("ParallelAction",
+             u_bind(scene_action_new, zxv_string("Parallel"), ACT_PARALLEL, 0));
+  zxv_export("SequenceAction",
+             u_bind(scene_action_new, zxv_string("Sequence"), ACT_SEQUENCE, 0));
+  zxv_export("AddAction", u_bind(scene_action_new, zxv_string("Add"), ACT_ADD, 0));
+  zxv_export("RemoveAction",
+             u_bind(scene_action_new, zxv_string("Remove"), ACT_REMOVE_ACTION, 0));
+  zxv_export("DelayAction",
+             u_bind(scene_action_new, zxv_string("Delay"), ACT_DELAY, 0));
+  zxv_export("TimeScaleAction",
+             u_bind(scene_action_new, zxv_string("TimeScale"), ACT_TIME_SCALE, 0));
+  zxv_export("AfterAction",
+             u_bind(scene_action_new, zxv_string("After"), ACT_AFTER, 0));
 }

@@ -1,5 +1,5 @@
 // Generated from the ZX01 image descriptor table.
-export interface RemoveActorAction {
+export interface AfterAction {
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -8,6 +8,8 @@ export interface RemoveActorAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getAction: () => SceneAction | null;
+  setAction: (arg0: SceneAction | null) => void;
 }
 
 export interface Actor {
@@ -104,6 +106,17 @@ export interface SceneEnum {
   toString: () => string;
   equals: (arg0: unknown) => boolean;
   compareTo: (arg0: SceneEnum) => number;
+}
+
+export interface SceneAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
 }
 
 export interface Group {
@@ -220,7 +233,92 @@ export interface SceneActionList {
   get: (arg0: number) => SceneAction;
 }
 
-export interface SceneAction {
+export interface TimeScaleAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  getAction: () => SceneAction | null;
+  setAction: (arg0: SceneAction | null) => void;
+  getScale: () => number;
+  setScale: (arg0: number) => void;
+}
+
+export interface DelayAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  getAction: () => SceneAction | null;
+  setAction: (arg0: SceneAction | null) => void;
+  finish: () => void;
+  getTime: () => number;
+  setTime: (arg0: number) => void;
+  getDuration: () => number;
+  setDuration: (arg0: number) => void;
+}
+
+export interface RemoveAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  getAction: () => SceneAction | null;
+  setAction: (arg0: SceneAction | null) => void;
+}
+
+export interface AddAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  getAction: () => SceneAction | null;
+  setAction: (arg0: SceneAction | null) => void;
+}
+
+export interface SequenceAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  getActions: () => SceneActionList;
+  addAction: (arg0: SceneAction) => void;
+}
+
+export interface ParallelAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  getActions: () => SceneActionList;
+  addAction: (arg0: SceneAction) => void;
+}
+
+export interface RemoveActorAction {
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -671,6 +769,49 @@ export interface SceneTemporal {
   isComplete: () => boolean;
 }
 
+export declare const AfterAction: { new (): AfterAction };
+export declare const TimeScaleAction: { new (): TimeScaleAction };
+export declare const DelayAction: { new (arg0?: number): DelayAction };
+export declare const RemoveAction: { new (): RemoveAction };
+export declare const AddAction: { new (): AddAction };
+export declare const SequenceAction: {
+  new (): SequenceAction;
+  new (arg0: SceneAction): SequenceAction;
+  new (arg0: SceneAction, arg1: SceneAction): SequenceAction;
+  new (arg0: SceneAction, arg1: SceneAction, arg2: SceneAction): SequenceAction;
+  new (
+    arg0: SceneAction,
+    arg1: SceneAction,
+    arg2: SceneAction,
+    arg3: SceneAction
+  ): SequenceAction;
+  new (
+    arg0: SceneAction,
+    arg1: SceneAction,
+    arg2: SceneAction,
+    arg3: SceneAction,
+    arg4: SceneAction
+  ): SequenceAction;
+};
+export declare const ParallelAction: {
+  new (): ParallelAction;
+  new (arg0: SceneAction): ParallelAction;
+  new (arg0: SceneAction, arg1: SceneAction): ParallelAction;
+  new (arg0: SceneAction, arg1: SceneAction, arg2: SceneAction): ParallelAction;
+  new (
+    arg0: SceneAction,
+    arg1: SceneAction,
+    arg2: SceneAction,
+    arg3: SceneAction
+  ): ParallelAction;
+  new (
+    arg0: SceneAction,
+    arg1: SceneAction,
+    arg2: SceneAction,
+    arg3: SceneAction,
+    arg4: SceneAction
+  ): ParallelAction;
+};
 export declare const RemoveActorAction: { new (): RemoveActorAction };
 export declare const TouchableAction: { new (): TouchableAction };
 export declare const VisibleAction: { new (): VisibleAction };
