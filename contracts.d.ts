@@ -199,7 +199,8 @@ export interface MapTint {
   g: number;
   b: number;
   a: number;
-  set: (arg0: number, arg1: number, arg2: number, arg3: number) => MapTint;
+  set: ((arg0: MapTint) => MapTint) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => MapTint);
   cpy: () => MapTint;
 }
 
@@ -263,6 +264,7 @@ export interface Sprite {
   flip: (arg0: boolean, arg1: boolean) => void;
   isFlipX: () => boolean;
   isFlipY: () => boolean;
+  draw: (arg0: VertexBatch, arg1?: number) => void;
   getX: () => number;
   getY: () => number;
   getWidth: () => number;
@@ -308,7 +310,8 @@ export interface SpriteColor {
   g: number;
   b: number;
   a: number;
-  set: (arg0: number, arg1: number, arg2: number, arg3: number) => MapTint;
+  set: ((arg0: MapTint) => MapTint) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => MapTint);
   cpy: () => MapTint;
   toFloatBits: () => number;
   toString: () => string;
@@ -319,6 +322,15 @@ export interface MapBounds {
   y: number;
   width: number;
   height: number;
+}
+
+export interface VertexBatch {
+  draw: (
+    arg0: RegionTexture | null,
+    arg1: number[],
+    arg2: number,
+    arg3: number
+  ) => void;
 }
 
 export interface TextureRegionConstructor {
@@ -1826,7 +1838,18 @@ export interface DecalRotation {
   idt: () => DecalRotation;
 }
 
-export interface NinePatch {
+export interface NinePatchConstructor {
+  new (arg0: RegionTexture | TextureRegion | NinePatch): NinePatch;
+  new (arg0: RegionTexture | TextureRegion | NinePatch, arg1: SpriteColor): NinePatch;
+  new (
+    arg0: RegionTexture | TextureRegion,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ): NinePatch;
+  new (arg0: (TextureRegion | null)[]): NinePatch;
+  new (...arg0: (TextureRegion | null)[]): NinePatch;
   readonly TOP_LEFT: number;
   readonly TOP_CENTER: number;
   readonly TOP_RIGHT: number;
@@ -1836,6 +1859,65 @@ export interface NinePatch {
   readonly BOTTOM_LEFT: number;
   readonly BOTTOM_CENTER: number;
   readonly BOTTOM_RIGHT: number;
+}
+
+export interface NinePatch {
+  getColor: () => SpriteColor;
+  setColor: (arg0: SpriteColor) => void;
+  getTexture: () => RegionTexture | null;
+  getLeftWidth: () => number;
+  setLeftWidth: (arg0: number) => void;
+  getRightWidth: () => number;
+  setRightWidth: (arg0: number) => void;
+  getTopHeight: () => number;
+  setTopHeight: (arg0: number) => void;
+  getBottomHeight: () => number;
+  setBottomHeight: (arg0: number) => void;
+  getMiddleWidth: () => number;
+  setMiddleWidth: (arg0: number) => void;
+  getMiddleHeight: () => number;
+  setMiddleHeight: (arg0: number) => void;
+  getPadLeft: () => number;
+  setPadLeft: (arg0: number) => void;
+  getPadRight: () => number;
+  setPadRight: (arg0: number) => void;
+  getPadTop: () => number;
+  setPadTop: (arg0: number) => void;
+  getPadBottom: () => number;
+  setPadBottom: (arg0: number) => void;
+  getTotalWidth: () => number;
+  getTotalHeight: () => number;
+  setPadding: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  scale: (arg0: number, arg1: number) => void;
+  draw: ((
+    arg0: PatchBatch,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void) &
+    ((
+      arg0: PatchBatch,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number
+    ) => void);
+}
+
+export interface PatchBatch {
+  draw: (
+    arg0: RegionTexture | null,
+    arg1: number[],
+    arg2: number,
+    arg3: number
+  ) => void;
+  getColor: () => SpriteColor;
 }
 
 export interface Gdx2DPixmap {
@@ -2314,7 +2396,7 @@ export declare const ParticleChannels: ParticleChannels;
 export declare const G3dModelLoader: G3dModelLoader;
 export declare const DecalMaterial: DecalMaterialConstructor;
 export declare const Decal: DecalConstructor;
-export declare const NinePatch: NinePatch;
+export declare const NinePatch: NinePatchConstructor;
 export declare const Gdx2DPixmap: Gdx2DPixmap;
 export declare const Batch: Batch;
 export declare const Usage: Usage;

@@ -277,6 +277,24 @@ static zx_value sprite_query(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
+static void sprite_submit(zx_value batch, zx_value texture, zx_value v) {
+  zxv_call_receiver(u_get(batch, "draw"), batch,
+                    zxv_list(texture, v, zxv_number(0), zxv_number(zxv_length(v))));
+}
+
+static zx_value sprite_draw(zx_value self, zx_value args) {
+  int modulate = zxv_length(args) == 2;
+  float a = u_num(u_get(self, "_color"), "a");
+  if (modulate) {
+    zxv_method1(self, "setAlpha", zxv_number((float)(a * (float)u_at_number(args, 1))));
+  }
+  sprite_submit(u_at(args, 0), u_get(self, "texture"), sprite_vertices(self));
+  if (modulate) {
+    zxv_method1(self, "setAlpha", zxv_number(a));
+  }
+  return zxv_undefined();
+}
+
 static zx_value sprite_new(zx_value binding, zx_value args) {
   zx_value self = region_new(binding, zxv_array()), v = zxv_array();
   for (int i = 0; i < 20; i++) {
@@ -324,6 +342,7 @@ static zx_value sprite_new(zx_value binding, zx_value args) {
     u_set(self, uv[i], u_bind(sprite_uv, self, i, 0));
   }
   u_set(self, "setColor", u_bind(sprite_tint, self, 0, 0));
+  u_set(self, "draw", zxv_bind(sprite_draw, self));
   u_set(self, "setAlpha", u_bind(sprite_tint, self, 1, 0));
   u_set(self, "setPackedColor", u_bind(sprite_tint, self, 2, 0));
   zxv_call(u_get(self, "setColor"), white);

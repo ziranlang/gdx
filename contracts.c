@@ -719,20 +719,6 @@ static zx_value constants_Gdx2DPixmap(void) {
   return result;
 }
 
-static zx_value constants_NinePatch(void) {
-  zx_value result = zxv_object();
-  u_set(result, "TOP_LEFT", zxv_number(0));
-  u_set(result, "TOP_CENTER", zxv_number(1));
-  u_set(result, "TOP_RIGHT", zxv_number(2));
-  u_set(result, "MIDDLE_LEFT", zxv_number(3));
-  u_set(result, "MIDDLE_CENTER", zxv_number(4));
-  u_set(result, "MIDDLE_RIGHT", zxv_number(5));
-  u_set(result, "BOTTOM_LEFT", zxv_number(6));
-  u_set(result, "BOTTOM_CENTER", zxv_number(7));
-  u_set(result, "BOTTOM_RIGHT", zxv_number(8));
-  return result;
-}
-
 static zx_value constants_G3dModelLoader(void) {
   zx_value result = zxv_object();
   u_set(result, "VERSION_HI", zxv_number(0));
@@ -821,6 +807,22 @@ static zx_value constants_RemoteSender(void) {
 #include "quad_tree.h"
 #include "sprite.h"
 #include "polygon_sprite.h"
+#include "nine_patch.h"
+
+static zx_value constants_NinePatch(void) {
+  zx_value result = zxv_bind(patch_new, zxv_null());
+  u_set(result, "TOP_LEFT", zxv_number(0));
+  u_set(result, "TOP_CENTER", zxv_number(1));
+  u_set(result, "TOP_RIGHT", zxv_number(2));
+  u_set(result, "MIDDLE_LEFT", zxv_number(3));
+  u_set(result, "MIDDLE_CENTER", zxv_number(4));
+  u_set(result, "MIDDLE_RIGHT", zxv_number(5));
+  u_set(result, "BOTTOM_LEFT", zxv_number(6));
+  u_set(result, "BOTTOM_CENTER", zxv_number(7));
+  u_set(result, "BOTTOM_RIGHT", zxv_number(8));
+  return gdx_register(result, PATCH_CLASS, 0, NULL);
+}
+
 #include "decal.h"
 
 static zx_value constants_Decal(void) {
@@ -1228,7 +1230,8 @@ static void zx_module_init(void) {
       "PolygonSprite:{new(source:PolygonRegion|PolygonSprite):PolygonSprite;}; "
       "export interface SpriteColor extends MapTint { toFloatBits():number; "
       "toString():string; } export interface Sprite extends TextureRegion "
-      "{getX():number;getY():number;getWidth():number;getHeight():number;getOriginX():"
+      "{draw(batch:VertexBatch,alphaModulation?:number):void;getX():number;getY():"
+      "number;getWidth():number;getHeight():number;getOriginX():"
       "number;getOriginY():number;getRotation():number;getScaleX():number;getScaleY():"
       "number;getColor():SpriteColor;getPackedColor():number;getVertices():number[];"
       "getBoundingRectangle():MapBounds;set(sprite:Sprite|null):void;setBounds(x:"
@@ -1347,7 +1350,34 @@ static void zx_module_init(void) {
       "number; readonly GDX2D_FORMAT_RGBA4444: number; readonly "
       "GDX2D_SCALE_NEAREST: number; readonly GDX2D_SCALE_LINEAR: number; readonly "
       "GDX2D_BLEND_NONE: number; readonly GDX2D_BLEND_SRC_OVER: number; }\n"
-      "export interface NinePatch { readonly TOP_LEFT: number; readonly TOP_CENTER: "
+      "export interface VertexBatch {draw(texture:RegionTexture|null, "
+      "vertices:number[],offset:number,count:number):void;} "
+      "export interface PatchBatch extends VertexBatch {getColor():SpriteColor;} "
+      "export interface NinePatch "
+      "{getColor():SpriteColor;setColor(tint:SpriteColor):void;getTexture():"
+      "RegionTexture|null;"
+      "getLeftWidth():number;setLeftWidth(value:number):void;"
+      "getRightWidth():number;setRightWidth(value:number):void;"
+      "getTopHeight():number;setTopHeight(value:number):void;"
+      "getBottomHeight():number;setBottomHeight(value:number):void;"
+      "getMiddleWidth():number;setMiddleWidth(value:number):void;"
+      "getMiddleHeight():number;setMiddleHeight(value:number):void;"
+      "getPadLeft():number;setPadLeft(value:number):void;"
+      "getPadRight():number;setPadRight(value:number):void;"
+      "getPadTop():number;setPadTop(value:number):void;"
+      "getPadBottom():number;setPadBottom(value:number):void;"
+      "getTotalWidth():number;getTotalHeight():number;setPadding(left:number,right:"
+      "number,top:number,bottom:number):void;scale(x:number,y:number):void;"
+      "draw(batch:PatchBatch,x:number,y:number,w:number,h:number):void;"
+      "draw(batch:PatchBatch,x:number,y:number,originX:number,originY:number,w:number,"
+      "h:number,sx:number,sy:number,rotation:number):void;} "
+      "export interface NinePatchConstructor "
+      "{new(source:RegionTexture|TextureRegion|NinePatch):NinePatch;new(source:"
+      "RegionTexture|TextureRegion|NinePatch,tint:SpriteColor):NinePatch;"
+      "new(source:RegionTexture|TextureRegion,left:number,right:number,top:number,"
+      "bottom:number):NinePatch;"
+      "new(patches:(TextureRegion|null)[]):NinePatch;new(...patches:(TextureRegion|"
+      "null)[]):NinePatch; readonly TOP_LEFT: number; readonly TOP_CENTER: "
       "number; readonly TOP_RIGHT: number; readonly MIDDLE_LEFT: number; readonly "
       "MIDDLE_CENTER: number; readonly MIDDLE_RIGHT: number; readonly BOTTOM_LEFT: "
       "number; readonly BOTTOM_CENTER: number; readonly BOTTOM_RIGHT: number; }\n"
@@ -1427,7 +1457,8 @@ static void zx_module_init(void) {
       "TOUCH_UP: number; readonly TOUCH_DRAGGED: number; readonly ACCEL: number; "
       "readonly COMPASS: number; readonly SIZE: number; readonly GYRO: number; }\n"
       "interface MapTint { r: number; g: number; b: number; a: number; "
-      "set(r: number, g: number, b: number, a: number): MapTint; cpy(): MapTint; }\n"
+      "set(color:MapTint):MapTint; set(r: number, g: number, b: number, a: number): "
+      "MapTint; cpy(): MapTint; }\n"
       "interface MapCursor<T> { hasNext(): boolean; next(): T; remove(): void; }\n"
       "export interface MapProperties { containsKey(key: string): boolean; get(key: "
       "string): any; get(key: string, type: unknown): any; get(key: string, "
@@ -1909,7 +1940,7 @@ static void zx_module_init(void) {
       "export declare const Usage: Usage;\n"
       "export declare const Batch: Batch;\n"
       "export declare const Gdx2DPixmap: Gdx2DPixmap;\n"
-      "export declare const NinePatch: NinePatch;\n"
+      "export declare const NinePatch: NinePatchConstructor;\n"
       "export declare const Decal: DecalConstructor;\n"
       "export declare const DecalMaterial: DecalMaterialConstructor;\n"
       "export declare const G3dModelLoader: G3dModelLoader;\n"

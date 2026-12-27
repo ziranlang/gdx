@@ -472,7 +472,13 @@ The coordinate operations can use texture dimensions without drawing.
 `PolygonRegion` retains the points and triangle indices and computes texture
 coordinates when constructed. `PolygonSprite` caches transformed vertices,
 updates packed color and recomputes bounds from the polygon's actual points.
-Sprite drawing is outside this entry.
+`Sprite.draw` submits quad vertices to a supplied batch and restores the alpha
+after a modulated draw. Polygon sprite drawing remains outside this entry.
+
+`NinePatch` accepts textures, regions, nine region slots or another patch.
+It retains the source texture, captures UVs and computes edge sizes and
+padding independently of the stretched middle. Drawing submits tinted,
+optionally transformed quads to the supplied batch. The caller owns rendering.
 
 ### Scene2D
 
