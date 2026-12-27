@@ -852,6 +852,7 @@ static zx_value constants_RemoteSender(void) {
 #include "map_objects.h"
 #include "map_layers.h"
 #include "tile_region.h"
+#include "sprite.h"
 #include "tile_sets.h"
 
 static zx_value constants_Cell(void) {
@@ -1118,6 +1119,23 @@ static zx_value constants_Base(void) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface SpriteColor extends MapTint { toFloatBits():number; "
+      "toString():string; } export interface Sprite extends TextureRegion "
+      "{getX():number;getY():number;getWidth():number;getHeight():number;getOriginX():"
+      "number;getOriginY():number;getRotation():number;getScaleX():number;getScaleY():"
+      "number;getColor():SpriteColor;getPackedColor():number;getVertices():number[];"
+      "getBoundingRectangle():MapBounds;set(sprite:Sprite|null):void;setBounds(x:"
+      "number,y:number,w:number,h:number):void;setSize(w:number,h:number):void;"
+      "setPosition(x:number,y:number):void;setOriginBasedPosition(x:number,y:number):"
+      "void;setCenter(x:number,y:number):void;setCenterX(x:number):void;setCenterY(y:"
+      "number):void;setX(x:number):void;setY(y:number):void;translate(x:number,y:"
+      "number):void;translateX(x:number):void;translateY(y:number):void;setOrigin(x:"
+      "number,y:number):void;setOriginCenter():void;setRotation(degrees:number):void;"
+      "rotate(degrees:number):void;setScale(x:number,y?:number):void;scale(amount:"
+      "number):void;rotate90(clockwise:boolean):void;setFlip(x:boolean,y:boolean):void;"
+      "setColor(color:SpriteColor):void;setColor(r:number,g:number,b:number,a:number):"
+      "void;setAlpha(a:number):void;setPackedColor(value:number):void;} "
+      "export declare const Sprite:{new():Sprite;new(source:Sprite):Sprite}; "
       "export interface EnumValue { name(): string; ordinal(): number; "
       "equals(other: unknown): boolean; compareTo(other: EnumValue): number; "
       "toString(): string; }\n"
@@ -2015,6 +2033,7 @@ static void zx_module_init(void) {
   zx_value blend =
       contract_enum(u_array((zx_value[]){zxv_string("NONE"), zxv_string("ALPHA")}, 2));
   zxv_export("BlendMode", blend);
+  zxv_export("Sprite", zxv_bind(sprite_new, zxv_null()));
   zxv_export("TextureRegion", zxv_bind(region_new, zxv_undefined()));
   zxv_export("StaticTiledMapTile", zxv_bind(tile_new, u_get(blend, "ALPHA")));
   zxv_export("PlaneSide", contract_enum(u_array((zx_value[]){zxv_string("OnPlane"),

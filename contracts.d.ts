@@ -121,12 +121,6 @@ export interface TextureRegion {
   isFlipY: () => boolean;
 }
 
-export interface RegionTexture {
-  getWidth: () => number;
-  getHeight: () => number;
-  dispose: () => void;
-}
-
 export interface StaticTiledMapTile {
   getProperties: () => MapProperties;
   getObjects: () => MapObjects;
@@ -213,8 +207,88 @@ export type MapSelection<T> = {
 };
 export type MapClass<T> = { new (...arg0: any[]): T };
 
+export interface RegionTexture {
+  getWidth: () => number;
+  getHeight: () => number;
+  dispose: () => void;
+}
+
 export interface TextureRegionConstructor {
   new (): TextureRegion;
+}
+
+export interface Sprite {
+  getTexture: () => RegionTexture | null;
+  setTexture: (arg0: RegionTexture | null) => void;
+  getU: () => number;
+  getV: () => number;
+  getU2: () => number;
+  getV2: () => number;
+  setU: (arg0: number) => void;
+  setV: (arg0: number) => void;
+  setU2: (arg0: number) => void;
+  setV2: (arg0: number) => void;
+  getRegionWidth: () => number;
+  getRegionHeight: () => number;
+  flip: (arg0: boolean, arg1: boolean) => void;
+  isFlipX: () => boolean;
+  isFlipY: () => boolean;
+  getX: () => number;
+  getY: () => number;
+  getWidth: () => number;
+  getHeight: () => number;
+  getOriginX: () => number;
+  getOriginY: () => number;
+  getRotation: () => number;
+  getScaleX: () => number;
+  getScaleY: () => number;
+  getColor: () => SpriteColor;
+  getPackedColor: () => number;
+  getVertices: () => number[];
+  getBoundingRectangle: () => MapBounds;
+  set: (arg0: Sprite | null) => void;
+  setBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  setSize: (arg0: number, arg1: number) => void;
+  setPosition: (arg0: number, arg1: number) => void;
+  setOriginBasedPosition: (arg0: number, arg1: number) => void;
+  setCenter: (arg0: number, arg1: number) => void;
+  setCenterX: (arg0: number) => void;
+  setCenterY: (arg0: number) => void;
+  setX: (arg0: number) => void;
+  setY: (arg0: number) => void;
+  translate: (arg0: number, arg1: number) => void;
+  translateX: (arg0: number) => void;
+  translateY: (arg0: number) => void;
+  setOrigin: (arg0: number, arg1: number) => void;
+  setOriginCenter: () => void;
+  setRotation: (arg0: number) => void;
+  rotate: (arg0: number) => void;
+  setScale: (arg0: number, arg1?: number) => void;
+  scale: (arg0: number) => void;
+  rotate90: (arg0: boolean) => void;
+  setFlip: (arg0: boolean, arg1: boolean) => void;
+  setColor: ((arg0: SpriteColor) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  setAlpha: (arg0: number) => void;
+  setPackedColor: (arg0: number) => void;
+}
+
+export interface SpriteColor {
+  r: number;
+  g: number;
+  b: number;
+  a: number;
+  set: (arg0: number, arg1: number, arg2: number, arg3: number) => MapTint;
+  cpy: () => MapTint;
+  toFloatBits: () => number;
+  toString: () => string;
+}
+
+export interface MapBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
 }
 
 export interface BlendModeEnum {
@@ -1076,13 +1150,6 @@ export interface TextMapObject {
   setWrap: (arg0: boolean) => void;
 }
 
-export interface MapBounds {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
 export interface PolylineMapObjectConstructor {
   new (): PolylineMapObject;
   new (arg0: number[]): PolylineMapObject;
@@ -1682,6 +1749,7 @@ export declare const Touchable: TouchableEnum;
 export declare const PlaneSide: PlaneSideEnum;
 export declare const StaticTiledMapTile: StaticTiledMapTileConstructor;
 export declare const TextureRegion: TextureRegionConstructor;
+export declare const Sprite: { new (): Sprite; new (arg0: Sprite): Sprite };
 export declare const BlendMode: BlendModeEnum;
 export declare const ShapeType: ShapeTypeEnum;
 export declare const HdpiMode: HdpiModeEnum;

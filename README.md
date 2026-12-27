@@ -390,6 +390,14 @@ side. `appendln` uses the same numeric character convention as `append`.
 The second numeric argument of `appendSeparator` is a loop index. The Java
 `(char, char)` overload and numeric formatting overloads remain unmeasured.
 
+### Sprites
+
+`Sprite` in `contracts.c` builds an untextured quad and supports copying,
+position, origin, scale, rotation, packed color and bounds. `getVertices()`
+returns the live array of four corners. Each holds x, y, ABGR color, u and v.
+The coordinate operations work without a graphics context. Drawing and
+texture-backed constructors are outside this entry.
+
 ### Scene2D
 
 `scene.c` provides headless `Actor` and `Group` trees, `Event`, `InputEvent`
