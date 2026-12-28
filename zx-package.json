@@ -60,7 +60,7 @@
   "dependencies": {
     "ziran/audio": "8c2bd33340f2cdd7de05f988e3e2e446a25e0c76",
     "ziran/math": "92635e06ff0870a07d7660f1e4e74aaa9297b2c5",
-    "ziran/ui": "0bffe06ddfa1dfce5b7036cd9a731ef9fdaca475",
+    "ziran/ui": "0f961c3a246eb0f034e4c870d5a12f2de9986ca9",
     "ziran/bytes": "c4f58ca2c8ae17dc8f2f0b802d8868a25685c79c",
     "ziran/text": "22cd27196261afe2d3bc5515da2979d1e23b197e"
   },
