@@ -4470,6 +4470,11 @@ export interface TextField {
   setDisabled: (arg0: boolean) => void;
   isPasswordMode: () => boolean;
   setPasswordMode: (arg0: boolean) => void;
+  getDefaultInputListener: () => InputListener;
+  setTextFieldListener: (
+    arg0: { keyTyped: (arg0: TextField, arg1: number) => void } | null
+  ) => void;
+  next: (arg0: boolean) => TextField | null;
   getTextFieldFilter: () => SceneFieldFilter | null;
   setTextFieldFilter: (arg0: SceneFieldFilter | null) => void;
   getOnscreenKeyboard: () => SceneKeyboard;

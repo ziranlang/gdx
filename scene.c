@@ -702,6 +702,8 @@ static void zx_module_init(void) {
       "void;getFocusTraversal():boolean;setFocusTraversal(v:boolean):void;getAlignment("
       "):number;setAlignment(v:number):void;isDisabled():boolean;setDisabled(v:boolean)"
       ":void;isPasswordMode():boolean;setPasswordMode(v:boolean):void;"
+      "getDefaultInputListener():InputListener;setTextFieldListener(listener:{keyTyped("
+      "field:TextField,ch:number):void;}|null):void;next(up:boolean):TextField|null;"
       "getTextFieldFilter():SceneFieldFilter|null;setTextFieldFilter(filter:"
       "SceneFieldFilter|null):void;getOnscreenKeyboard():SceneKeyboard;"
       "setOnscreenKeyboard(keyboard:SceneKeyboard):void;} export declare const "

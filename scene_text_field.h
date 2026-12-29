@@ -255,6 +255,8 @@ static zx_value field_default_keyboard(zx_value binding, zx_value args) {
   return gdx_identify(keyboard, SCENE_BASE "ui.TextField.DefaultOnscreenKeyboard");
 }
 
+#include "scene_field_input.h"
+
 static zx_value field_new(zx_value binding, zx_value args) {
   zx_value self = widget_new(zxv_list(u_at(binding, 0), zxv_number(0)), zxv_array()),
            style = skin_style(args, 1, FIELD_STYLE, "default"), ctor = u_at(binding, 2);
@@ -315,6 +317,7 @@ static zx_value field_new(zx_value binding, zx_value args) {
   }
   u_set(self, "_clipboard",
         zxv_call_receiver(u_get(app, "getClipboard"), app, zxv_array()));
+  field_input(self, u_at(binding, 1));
   zxv_method1(self, "setText", u_at(args, 0));
   zxv_method2(self, "setSize", zxv_method0(self, "getPrefWidth"),
               zxv_method0(self, "getPrefHeight"));
