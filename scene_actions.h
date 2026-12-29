@@ -30,6 +30,42 @@ enum {
   ACT_AFTER
 };
 
+#define SCENE_BASE "com.badlogic.gdx.scenes.scene2d."
+#define SCENE_ACTIONS SCENE_BASE "actions."
+
+static const char *action_class(int kind) {
+  const char *names[] = {
+      SCENE_ACTIONS "FloatAction",       SCENE_ACTIONS "IntAction",
+      SCENE_ACTIONS "MoveToAction",      SCENE_ACTIONS "SizeToAction",
+      SCENE_ACTIONS "ScaleToAction",     SCENE_ACTIONS "RotateToAction",
+      SCENE_ACTIONS "AlphaAction",       SCENE_ACTIONS "ColorAction",
+      SCENE_ACTIONS "MoveByAction",      SCENE_ACTIONS "SizeByAction",
+      SCENE_ACTIONS "ScaleByAction",     SCENE_ACTIONS "RotateByAction",
+      SCENE_ACTIONS "VisibleAction",     SCENE_ACTIONS "TouchableAction",
+      SCENE_ACTIONS "RemoveActorAction", SCENE_ACTIONS "ParallelAction",
+      SCENE_ACTIONS "SequenceAction",    SCENE_ACTIONS "AddAction",
+      SCENE_ACTIONS "RemoveAction",      SCENE_ACTIONS "DelayAction",
+      SCENE_ACTIONS "TimeScaleAction",   SCENE_ACTIONS "AfterAction",
+  };
+  return names[kind];
+}
+
+static const char *action_parent(int kind) {
+  if (kind < ACT_MOVE_BY) {
+    return SCENE_ACTIONS "TemporalAction";
+  }
+  if (kind < ACT_VISIBLE) {
+    return SCENE_ACTIONS "RelativeTemporalAction";
+  }
+  if (kind == ACT_SEQUENCE) {
+    return SCENE_ACTIONS "ParallelAction";
+  }
+  if (kind >= ACT_DELAY) {
+    return SCENE_ACTIONS "DelegateAction";
+  }
+  return SCENE_BASE "Action";
+}
+
 static void action_release(zx_value self) {
   zx_value pool = u_get(self, "pool");
   if (u_is_null(pool)) {
@@ -253,6 +289,13 @@ static zx_value scene_action_new(zx_value binding, zx_value args) {
   int kind = u_int(binding, 1), n = zxv_length(args);
   zx_value self = zxv_record("actor", zxv_null(), "target", zxv_null(), "kind",
                              zxv_number(kind), "actionName", u_at(binding, 0));
+  gdx_identify(self, GDX_POOLABLE);
+  gdx_identify(self, SCENE_BASE "Action");
+  if (kind < ACT_VISIBLE) {
+    gdx_identify(self, SCENE_ACTIONS "TemporalAction");
+  }
+  gdx_identify(self, action_parent(kind));
+  gdx_identify(self, action_class(kind));
   u_set(self, "__sceneAction", zxv_bind(scene_identity, self));
   scene_read(self, "actor", "getActor");
   scene_property(self, "target", "getTarget", "setTarget", 7);
@@ -349,4 +392,10 @@ static zx_value scene_action_new(zx_value binding, zx_value args) {
   }
   return self;
 }
+
+static zx_value action_constructor(const char *name, int kind) {
+  return gdx_register(u_bind(scene_action_new, zxv_string(name), kind, 0),
+                      action_class(kind), GDX_DEFAULT_CTOR, action_parent(kind));
+}
+
 #endif

@@ -1,4 +1,5 @@
 #include "value.h"
+#include "type_registry.h"
 #include "contract_enum.h"
 
 /* libGDX 1.14.2 Scene2D actors and events (Apache-2.0). */
@@ -705,48 +706,28 @@ static void zx_module_init(void) {
   zx_value modes = zxv_import("./contracts.c", "Touchable");
   zxv_export("Actor", u_bind(scene_actor_new, modes, 0, 0));
   zxv_export("Group", u_bind(scene_actor_new, modes, 1, 0));
-  zxv_export("FloatAction",
-             u_bind(scene_action_new, zxv_string("Float"), ACT_FLOAT, 0));
-  zxv_export("IntAction", u_bind(scene_action_new, zxv_string("Int"), ACT_INT, 0));
-  zxv_export("MoveToAction",
-             u_bind(scene_action_new, zxv_string("MoveTo"), ACT_MOVE, 0));
-  zxv_export("SizeToAction",
-             u_bind(scene_action_new, zxv_string("SizeTo"), ACT_SIZE, 0));
-  zxv_export("ScaleToAction",
-             u_bind(scene_action_new, zxv_string("ScaleTo"), ACT_SCALE, 0));
-  zxv_export("RotateToAction",
-             u_bind(scene_action_new, zxv_string("RotateTo"), ACT_ROTATE, 0));
-  zxv_export("AlphaAction",
-             u_bind(scene_action_new, zxv_string("Alpha"), ACT_ALPHA, 0));
-  zxv_export("ColorAction",
-             u_bind(scene_action_new, zxv_string("Color"), ACT_COLOR, 0));
-  zxv_export("MoveByAction",
-             u_bind(scene_action_new, zxv_string("MoveBy"), ACT_MOVE_BY, 0));
-  zxv_export("SizeByAction",
-             u_bind(scene_action_new, zxv_string("SizeBy"), ACT_SIZE_BY, 0));
-  zxv_export("ScaleByAction",
-             u_bind(scene_action_new, zxv_string("ScaleBy"), ACT_SCALE_BY, 0));
-  zxv_export("RotateByAction",
-             u_bind(scene_action_new, zxv_string("RotateBy"), ACT_ROTATE_BY, 0));
-  zxv_export("VisibleAction",
-             u_bind(scene_action_new, zxv_string("Visible"), ACT_VISIBLE, 0));
-  zxv_export("TouchableAction",
-             u_bind(scene_action_new, zxv_string("Touchable"), ACT_TOUCH, 0));
-  zxv_export("RemoveActorAction",
-             u_bind(scene_action_new, zxv_string("RemoveActor"), ACT_REMOVE, 0));
-  zxv_export("ParallelAction",
-             u_bind(scene_action_new, zxv_string("Parallel"), ACT_PARALLEL, 0));
-  zxv_export("SequenceAction",
-             u_bind(scene_action_new, zxv_string("Sequence"), ACT_SEQUENCE, 0));
-  zxv_export("AddAction", u_bind(scene_action_new, zxv_string("Add"), ACT_ADD, 0));
-  zxv_export("RemoveAction",
-             u_bind(scene_action_new, zxv_string("Remove"), ACT_REMOVE_ACTION, 0));
-  zxv_export("DelayAction",
-             u_bind(scene_action_new, zxv_string("Delay"), ACT_DELAY, 0));
-  zxv_export("TimeScaleAction",
-             u_bind(scene_action_new, zxv_string("TimeScale"), ACT_TIME_SCALE, 0));
-  zxv_export("AfterAction",
-             u_bind(scene_action_new, zxv_string("After"), ACT_AFTER, 0));
+  zxv_export("FloatAction", action_constructor("Float", ACT_FLOAT));
+  zxv_export("IntAction", action_constructor("Int", ACT_INT));
+  zxv_export("MoveToAction", action_constructor("MoveTo", ACT_MOVE));
+  zxv_export("SizeToAction", action_constructor("SizeTo", ACT_SIZE));
+  zxv_export("ScaleToAction", action_constructor("ScaleTo", ACT_SCALE));
+  zxv_export("RotateToAction", action_constructor("RotateTo", ACT_ROTATE));
+  zxv_export("AlphaAction", action_constructor("Alpha", ACT_ALPHA));
+  zxv_export("ColorAction", action_constructor("Color", ACT_COLOR));
+  zxv_export("MoveByAction", action_constructor("MoveBy", ACT_MOVE_BY));
+  zxv_export("SizeByAction", action_constructor("SizeBy", ACT_SIZE_BY));
+  zxv_export("ScaleByAction", action_constructor("ScaleBy", ACT_SCALE_BY));
+  zxv_export("RotateByAction", action_constructor("RotateBy", ACT_ROTATE_BY));
+  zxv_export("VisibleAction", action_constructor("Visible", ACT_VISIBLE));
+  zxv_export("TouchableAction", action_constructor("Touchable", ACT_TOUCH));
+  zxv_export("RemoveActorAction", action_constructor("RemoveActor", ACT_REMOVE));
+  zxv_export("ParallelAction", action_constructor("Parallel", ACT_PARALLEL));
+  zxv_export("SequenceAction", action_constructor("Sequence", ACT_SEQUENCE));
+  zxv_export("AddAction", action_constructor("Add", ACT_ADD));
+  zxv_export("RemoveAction", action_constructor("Remove", ACT_REMOVE_ACTION));
+  zxv_export("DelayAction", action_constructor("Delay", ACT_DELAY));
+  zxv_export("TimeScaleAction", action_constructor("TimeScale", ACT_TIME_SCALE));
+  zxv_export("AfterAction", action_constructor("After", ACT_AFTER));
   zxv_export("Actions", scene_factories());
   zx_value cache = zxv_array();
   zx_value values = layout_values(cache);
