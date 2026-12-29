@@ -180,6 +180,89 @@ static zx_value field_keys(zx_value binding, zx_value args) {
   return zxv_boolean(handled);
 }
 
+static int field_letter(zx_value self, float x) {
+  field_display(self);
+  zx_value pos = u_get(self, "_positions"), st = u_get(self, "_style"),
+           data = zxv_method0(u_get(st, "font"), "getData");
+  int n = zxv_length(pos), start = u_num(self, "_start");
+  x -= u_num(self, "_textOffset") + u_num(self, "_fontOffset") -
+       u_num(data, "cursorX") - u_at_number(pos, start < n ? start : n - 1);
+  if (!u_is_null(field_background(self))) {
+    x -= zxv_as_number(zxv_method0(u_get(st, "background"), "getLeftWidth"));
+  }
+  for (int i = 1; i < n; i++) {
+    float right = u_at_number(pos, i);
+    if (right > x) {
+      return right - x <= x - u_at_number(pos, i - 1) ? i : i - 1;
+    }
+  }
+  return n - 1;
+}
+
+static int field_word(int c) {
+  return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+         zxv_truth(field_digit(zxv_null(), zxv_list(zxv_null(), zxv_number(c))));
+}
+
+static zx_value field_clicked(zx_value self, zx_value args) {
+  int taps = (int)u_num(u_get(self, "_inputListener"), "tapCount") % 4;
+  if (!taps) {
+    return zxv_method0(self, "clearSelection");
+  }
+  if (taps == 3) {
+    return zxv_method0(self, "selectAll");
+  }
+  if (taps == 2) {
+    zx_value text = u_get(self, "_text");
+    int left = field_letter(self, u_at_number(args, 1)), right = left,
+        n = zxv_length(text);
+    if (left >= n) {
+      right = 0;
+    } else {
+      while (left > 0 && field_word(zxv_char_code(text, left - 1))) {
+        left--;
+      }
+      while (right < n && field_word(zxv_char_code(text, right))) {
+        right++;
+      }
+    }
+    return zxv_method2(self, "setSelection", zxv_number(left), zxv_number(right));
+  }
+  return zxv_undefined();
+}
+
+static zx_value field_pointer(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), listener = u_get(self, "_inputListener");
+  int op = u_int(binding, 1);
+  if (op == INPUT_UP && u_num(self, "_anchor") == u_num(self, "_cursor")) {
+    u_set(self, "_selected", zxv_boolean(0));
+  }
+  zx_value result = click_event(zxv_list(listener, u_at(binding, 1)), args);
+  if (op == INPUT_UP) {
+    return result;
+  }
+  if (op == INPUT_DOWN) {
+    if (!zxv_truth(result) || (!u_int(args, 3) && u_int(args, 4))) {
+      return zxv_boolean(0);
+    }
+    if (zxv_truth(u_get(self, "_disabled"))) {
+      return result;
+    }
+  }
+  u_number(self, "_cursor", field_letter(self, u_at_number(args, 1)));
+  u_number(self, "_blinkStart", zxv_now());
+  if (op == INPUT_DOWN) {
+    u_set(self, "_anchor", u_get(self, "_cursor"));
+    zx_value stage = u_get(self, "stage"), keyboard = u_get(self, "_keyboard");
+    if (!u_is_null(stage)) {
+      zxv_method1(stage, "setKeyboardFocus", self);
+    }
+    zxv_call_receiver(u_get(keyboard, "show"), keyboard, zxv_list(self));
+    u_set(self, "_selected", zxv_boolean(1));
+  }
+  return result;
+}
+
 static void field_input(zx_value self, zx_value click) {
   zx_value listener = zxv_call0(click);
   u_set(self, "_inputListener", listener);
@@ -190,6 +273,10 @@ static void field_input(zx_value self, zx_value click) {
       self, "setTextFieldListener",
       zxv_bind(scene_set, zxv_list(self, zxv_string("_fieldListener"), zxv_number(5))));
   u_set(self, "next", zxv_bind(field_next, self));
+  u_set(listener, "clicked", zxv_bind(field_clicked, self));
+  u_set(listener, "touchDown", u_bind(field_pointer, self, INPUT_DOWN, 0));
+  u_set(listener, "touchUp", u_bind(field_pointer, self, INPUT_UP, 0));
+  u_set(listener, "touchDragged", u_bind(field_pointer, self, INPUT_MOVE, 0));
   u_set(listener, "keyDown", u_bind(field_keys, self, INPUT_KEY_DOWN, 0));
   u_set(listener, "keyUp", u_bind(field_keys, self, INPUT_KEY_UP, 0));
   u_set(listener, "keyTyped", zxv_bind(field_typed, self));
