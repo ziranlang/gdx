@@ -1128,6 +1128,437 @@ export interface SkinTile {
   getName: () => string | null;
 }
 
+export interface SceneTooltipStyle {
+  label: any;
+  background: any;
+  wrapWidth: number;
+}
+
+export type TextTooltip = Tooltip<Label> & {
+  setStyle: (arg0: SceneTooltipStyle | null) => void;
+  getStyle: () => SceneTooltipStyle;
+};
+
+export interface Label {
+  clear: () => void;
+  isTouchFocusListener: () => boolean;
+  isTouchFocusTarget: () => boolean;
+  clipBegin: (() => boolean) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
+  clipEnd: () => void;
+  hasKeyboardFocus: () => boolean;
+  hasScrollFocus: () => boolean;
+  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  addListener: (arg0: EventListener | null) => boolean;
+  removeListener: (arg0: EventListener | null) => boolean;
+  addCaptureListener: (arg0: EventListener | null) => boolean;
+  removeCaptureListener: (arg0: EventListener | null) => boolean;
+  getListeners: () => ListenerList;
+  getCaptureListeners: () => ListenerList;
+  clearListeners: () => void;
+  fire: (arg0: Event) => boolean;
+  notify: (arg0: Event, arg1: boolean) => boolean;
+  addAction: (arg0: SceneAction) => void;
+  removeAction: (arg0: SceneAction | null) => void;
+  getActions: () => SceneActionList;
+  clearActions: () => void;
+  hasActions: () => boolean;
+  act: (arg0: number) => void;
+  getX: (arg0?: number) => number;
+  getY: (arg0?: number) => number;
+  setX: (arg0: number, arg1?: number) => void;
+  setY: (arg0: number, arg1?: number) => void;
+  getTop: () => number;
+  getRight: () => number;
+  setPosition: (arg0: number, arg1: number, arg2?: number) => void;
+  moveBy: (arg0: number, arg1: number) => void;
+  setSize: (arg0: number, arg1: number) => void;
+  sizeBy: (arg0: number, arg1?: number) => void;
+  setBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  setScale: (arg0: number, arg1?: number) => void;
+  scaleBy: (arg0: number, arg1?: number) => void;
+  rotateBy: (arg0: number) => void;
+  setOrigin: (arg0: number, arg1?: number) => void;
+  setColor: ((arg0: SceneColor) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  getColor: () => SceneColor;
+  getWidth: () => number;
+  getHeight: () => number;
+  getOriginX: () => number;
+  getOriginY: () => number;
+  getScaleX: () => number;
+  getScaleY: () => number;
+  getRotation: () => number;
+  setWidth: (arg0: number) => void;
+  setHeight: (arg0: number) => void;
+  setOriginX: (arg0: number) => void;
+  setOriginY: (arg0: number) => void;
+  setScaleX: (arg0: number) => void;
+  setScaleY: (arg0: number) => void;
+  setRotation: (arg0: number) => void;
+  parentToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToParentCoordinates: <T extends SceneVector>(arg0: T) => T;
+  stageToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToStageCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToAscendantCoordinates: <T extends SceneVector>(
+    arg0: Actor | null,
+    arg1: T
+  ) => T;
+  localToActorCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
+  hasParent: () => boolean;
+  remove: () => boolean;
+  isDescendantOf: (arg0: Actor) => boolean;
+  isAscendantOf: (arg0: Actor) => boolean;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  ancestorsVisible: () => boolean;
+  ascendantsVisible: () => boolean;
+  getTouchable: () => SceneEnum;
+  setTouchable: (arg0: SceneEnum) => void;
+  isTouchable: () => boolean;
+  hit: (arg0: number, arg1: number, arg2: boolean) => Actor | null;
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  getUserObject: () => unknown;
+  setUserObject: (arg0: unknown) => void;
+  getDebug: () => boolean;
+  setDebug: (arg0: boolean) => void;
+  debug: () => Actor;
+  getZIndex: () => number;
+  setZIndex: (arg0: number) => boolean;
+  toFront: () => void;
+  toBack: () => void;
+  toString: () => string;
+  getParent: () => Group | null;
+  getStage: () => Stage | null;
+  getMinWidth: () => number;
+  getMinHeight: () => number;
+  getPrefWidth: () => number;
+  getPrefHeight: () => number;
+  getMaxWidth: () => number;
+  getMaxHeight: () => number;
+  layout: () => void;
+  setLayoutEnabled: (arg0: boolean) => void;
+  setFillParent: (arg0: boolean) => void;
+  validate: () => void;
+  invalidate: () => void;
+  invalidateHierarchy: () => void;
+  pack: () => void;
+  needsLayout: () => boolean;
+  setStyle: (arg0: SceneLabelStyle | null) => void;
+  getStyle: () => SceneLabelStyle;
+  getText: () => LabelText;
+  setText: ((arg0: number) => boolean) & ((arg0: string | LabelText | null) => void);
+  textEquals: (arg0: string | LabelText) => boolean;
+  getGlyphLayout: () => LabelGlyphs;
+  getFontScaleX: () => number;
+  getFontScaleY: () => number;
+  setFontScale: (arg0: number, arg1?: number) => void;
+  setFontScaleX: (arg0: number) => void;
+  setFontScaleY: (arg0: number) => void;
+  setAlignment: (arg0: number, arg1?: number) => void;
+  getLabelAlign: () => number;
+  getLineAlign: () => number;
+  getWrap: () => boolean;
+  setWrap: (arg0: boolean) => void;
+  setEllipsis: (arg0: string | boolean | null) => void;
+  getJustify: () => SceneEnum;
+  setJustify: (arg0: SceneEnum | null) => void;
+  draw: (arg0: unknown, arg1: number) => void;
+}
+
+export interface SceneLabelStyle {
+  font: any;
+  fontColor: any;
+  background: any;
+}
+
+export interface LabelText {
+  size: number;
+  append: (arg0: unknown) => LabelText;
+  clear: () => void;
+  toString: () => string;
+}
+
+export interface LabelGlyphs {
+  width: number;
+  height: number;
+  glyphCount: number;
+  runs: SelectionArray<any>;
+}
+
+export interface TooltipManager {
+  initialTime: number;
+  subsequentTime: number;
+  resetTime: number;
+  maxWidth: number;
+  offsetX: number;
+  offsetY: number;
+  edgeDistance: number;
+  enabled: boolean;
+  animations: boolean;
+  touchDown: (arg0: Tooltip) => void;
+  enter: (arg0: Tooltip) => void;
+  hide: (arg0: Tooltip) => void;
+  hideAll: () => void;
+  instant: () => void;
+  showAction: (arg0: Tooltip) => void;
+  hideAction: (arg0: Tooltip) => void;
+}
+
+export type Tooltip<T extends Actor = Actor> = {
+  handle: (arg0: Event) => boolean;
+  touchDown: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => boolean;
+  touchUp: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void;
+  touchDragged: (arg0: InputEvent, arg1: number, arg2: number, arg3: number) => void;
+  mouseMoved: (arg0: InputEvent, arg1: number, arg2: number) => boolean;
+  enter: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: Actor | null
+  ) => void;
+  exit: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: Actor | null
+  ) => void;
+  scrolled: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => boolean;
+  keyDown: (arg0: InputEvent, arg1: number) => boolean;
+  keyUp: (arg0: InputEvent, arg1: number) => boolean;
+  keyTyped: (arg0: InputEvent, arg1: number | string) => boolean;
+  getManager: () => TooltipManager;
+  getContainer: () => Container;
+  setActor: (arg0: T | null) => void;
+  getActor: () => T;
+  setInstant: (arg0: boolean) => void;
+  setAlways: (arg0: boolean) => void;
+  setTouchIndependent: (arg0: boolean) => void;
+  hide: () => void;
+};
+
+export interface Container {
+  clear: (arg0?: boolean) => void;
+  isTouchFocusListener: () => boolean;
+  isTouchFocusTarget: () => boolean;
+  draw: (arg0: unknown, arg1: number) => void;
+  clipBegin: (() => boolean) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
+  clipEnd: () => void;
+  hasKeyboardFocus: () => boolean;
+  hasScrollFocus: () => boolean;
+  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  addListener: (arg0: EventListener | null) => boolean;
+  removeListener: (arg0: EventListener | null) => boolean;
+  addCaptureListener: (arg0: EventListener | null) => boolean;
+  removeCaptureListener: (arg0: EventListener | null) => boolean;
+  getListeners: () => ListenerList;
+  getCaptureListeners: () => ListenerList;
+  clearListeners: () => void;
+  fire: (arg0: Event) => boolean;
+  notify: (arg0: Event, arg1: boolean) => boolean;
+  addAction: (arg0: SceneAction) => void;
+  removeAction: (arg0: SceneAction | null) => void;
+  getActions: () => SceneActionList;
+  clearActions: () => void;
+  hasActions: () => boolean;
+  act: (arg0: number) => void;
+  getX: (arg0?: number) => number;
+  getY: (arg0?: number) => number;
+  setX: (arg0: number, arg1?: number) => void;
+  setY: (arg0: number, arg1?: number) => void;
+  getTop: () => number;
+  getRight: () => number;
+  setPosition: (arg0: number, arg1: number, arg2?: number) => void;
+  moveBy: (arg0: number, arg1: number) => void;
+  setSize: (arg0: number, arg1: number) => void;
+  sizeBy: (arg0: number, arg1?: number) => void;
+  setBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  setScale: (arg0: number, arg1?: number) => void;
+  scaleBy: (arg0: number, arg1?: number) => void;
+  rotateBy: (arg0: number) => void;
+  setOrigin: (arg0: number, arg1?: number) => void;
+  setColor: ((arg0: SceneColor) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  getColor: () => SceneColor;
+  getWidth: () => number;
+  getHeight: () => number;
+  getOriginX: () => number;
+  getOriginY: () => number;
+  getScaleX: () => number;
+  getScaleY: () => number;
+  getRotation: () => number;
+  setWidth: (arg0: number) => void;
+  setHeight: (arg0: number) => void;
+  setOriginX: (arg0: number) => void;
+  setOriginY: (arg0: number) => void;
+  setScaleX: (arg0: number) => void;
+  setScaleY: (arg0: number) => void;
+  setRotation: (arg0: number) => void;
+  parentToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToParentCoordinates: <T extends SceneVector>(arg0: T) => T;
+  stageToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToStageCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToAscendantCoordinates: <T extends SceneVector>(
+    arg0: Actor | null,
+    arg1: T
+  ) => T;
+  localToActorCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
+  hasParent: () => boolean;
+  remove: () => boolean;
+  isDescendantOf: (arg0: Actor) => boolean;
+  isAscendantOf: (arg0: Actor) => boolean;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  ancestorsVisible: () => boolean;
+  ascendantsVisible: () => boolean;
+  getTouchable: () => SceneEnum;
+  setTouchable: (arg0: SceneEnum) => void;
+  isTouchable: () => boolean;
+  hit: (arg0: number, arg1: number, arg2: boolean) => Actor | null;
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  getUserObject: () => unknown;
+  setUserObject: (arg0: unknown) => void;
+  getDebug: () => boolean;
+  setDebug: ((arg0: boolean) => void) & ((arg0: boolean, arg1?: boolean) => void);
+  debug: () => Actor;
+  getZIndex: () => number;
+  setZIndex: (arg0: number) => boolean;
+  toFront: () => void;
+  toBack: () => void;
+  toString: () => string;
+  getParent: () => Group | null;
+  getStage: () => Stage | null;
+  getChildren: () => SceneChildren;
+  hasChildren: () => boolean;
+  getChild: (arg0: number) => Actor;
+  addActor: (arg0: Actor) => void;
+  addActorAt: (arg0: number, arg1: Actor) => void;
+  addActorBefore: (arg0: Actor, arg1: Actor) => void;
+  addActorAfter: (arg0: Actor, arg1: Actor) => void;
+  removeActor: (arg0: Actor, arg1?: boolean) => boolean;
+  removeActorAt: (arg0: number, arg1: boolean) => Actor;
+  clearChildren: (arg0?: boolean) => void;
+  findActor: (arg0: string) => Actor | null;
+  swapActor: ((arg0: number, arg1: number) => boolean) &
+    ((arg0: Actor, arg1: Actor) => boolean);
+  setTransform: (arg0: boolean) => void;
+  isTransform: () => boolean;
+  getCullingArea: () => SceneBounds | null;
+  setCullingArea: (arg0: SceneBounds | null) => void;
+  localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
+  debugAll: () => Group;
+  getMinWidth: () => number;
+  getMinHeight: () => number;
+  getPrefWidth: () => number;
+  getPrefHeight: () => number;
+  getMaxWidth: () => number;
+  getMaxHeight: () => number;
+  layout: () => void;
+  setLayoutEnabled: (arg0: boolean) => void;
+  setFillParent: (arg0: boolean) => void;
+  validate: () => void;
+  invalidate: () => void;
+  invalidateHierarchy: () => void;
+  pack: () => void;
+  needsLayout: () => boolean;
+  getActor: () => Actor | null;
+  setActor: (arg0: Actor | null) => void;
+  getBackground: () => SceneDrawable | null;
+  setBackground: ((arg0: SceneDrawable | null) => void) &
+    ((arg0: SceneDrawable | null, arg1: boolean) => void);
+  background: (arg0: SceneDrawable | null) => Container;
+  clip: (() => Container) & ((arg0: boolean) => Container);
+  getClip: () => boolean;
+  setClip: (arg0: boolean) => void;
+  setRound: (arg0: boolean) => void;
+  minWidth: (arg0: number | Value) => Container;
+  minHeight: (arg0: number | Value) => Container;
+  getMinHeightValue: () => Value;
+  prefWidth: (arg0: number | Value) => Container;
+  getPrefWidthValue: () => Value;
+  prefHeight: (arg0: number | Value) => Container;
+  getPrefHeightValue: () => Value;
+  maxWidth: (arg0: number | Value) => Container;
+  getMaxWidthValue: () => Value;
+  maxHeight: (arg0: number | Value) => Container;
+  getMaxHeightValue: () => Value;
+  padTop: (arg0: number | Value) => Container;
+  getPadTop: () => number;
+  getPadTopValue: () => Value;
+  padLeft: (arg0: number | Value) => Container;
+  getPadLeft: () => number;
+  getPadLeftValue: () => Value;
+  padBottom: (arg0: number | Value) => Container;
+  getPadBottom: () => number;
+  getPadBottomValue: () => Value;
+  padRight: (arg0: number | Value) => Container;
+  getPadRight: () => number;
+  getPadRightValue: () => Value;
+  width: (arg0: number | Value) => Container;
+  height: (arg0: number | Value) => Container;
+  size: ((arg0: number | Value) => Container) &
+    ((arg0: number, arg1: number) => Container) &
+    ((arg0: Value, arg1: Value) => Container);
+  minSize: ((arg0: number | Value) => Container) &
+    ((arg0: number, arg1: number) => Container) &
+    ((arg0: Value, arg1: Value) => Container);
+  prefSize: ((arg0: number | Value) => Container) &
+    ((arg0: number, arg1: number) => Container) &
+    ((arg0: Value, arg1: Value) => Container);
+  maxSize: ((arg0: number | Value) => Container) &
+    ((arg0: number, arg1: number) => Container) &
+    ((arg0: Value, arg1: Value) => Container);
+  pad: ((arg0: number | Value) => Container) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Container) &
+    ((arg0: Value, arg1: Value, arg2: Value, arg3: Value) => Container);
+  fill: (() => Container) &
+    ((arg0: boolean) => Container) &
+    ((arg0: number, arg1: number) => Container) &
+    ((arg0: boolean, arg1: boolean) => Container);
+  fillX: () => Container;
+  fillY: () => Container;
+  getPadX: () => number;
+  getFillX: () => number;
+  getPadY: () => number;
+  getFillY: () => number;
+  center: () => Container;
+  left: () => Container;
+  top: () => Container;
+  right: () => Container;
+  bottom: () => Container;
+  align: (arg0: number) => Container;
+  getAlign: () => number;
+}
+
+export interface Value {
+  get: (() => number) & ((arg0: Actor | null) => number);
+}
+
 export interface SceneWindowStyle {
   background: any;
   titleFont: any;
@@ -1355,10 +1786,6 @@ export interface TableSkin {
   getDrawable: (arg0: string) => SceneDrawable;
 }
 
-export interface Value {
-  get: (() => number) & ((arg0: Actor | null) => number);
-}
-
 export interface Table {
   clear: (arg0?: boolean) => void;
   isTouchFocusListener: () => boolean;
@@ -1547,155 +1974,6 @@ export interface Table {
   debugActor: () => Table;
   debugAll: () => Table;
   getTableDebug: () => SceneEnum;
-}
-
-export interface Label {
-  clear: () => void;
-  isTouchFocusListener: () => boolean;
-  isTouchFocusTarget: () => boolean;
-  clipBegin: (() => boolean) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
-  clipEnd: () => void;
-  hasKeyboardFocus: () => boolean;
-  hasScrollFocus: () => boolean;
-  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
-  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
-  addListener: (arg0: EventListener | null) => boolean;
-  removeListener: (arg0: EventListener | null) => boolean;
-  addCaptureListener: (arg0: EventListener | null) => boolean;
-  removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
-  clearListeners: () => void;
-  fire: (arg0: Event) => boolean;
-  notify: (arg0: Event, arg1: boolean) => boolean;
-  addAction: (arg0: SceneAction) => void;
-  removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
-  clearActions: () => void;
-  hasActions: () => boolean;
-  act: (arg0: number) => void;
-  getX: (arg0?: number) => number;
-  getY: (arg0?: number) => number;
-  setX: (arg0: number, arg1?: number) => void;
-  setY: (arg0: number, arg1?: number) => void;
-  getTop: () => number;
-  getRight: () => number;
-  setPosition: (arg0: number, arg1: number, arg2?: number) => void;
-  moveBy: (arg0: number, arg1: number) => void;
-  setSize: (arg0: number, arg1: number) => void;
-  sizeBy: (arg0: number, arg1?: number) => void;
-  setBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
-  setScale: (arg0: number, arg1?: number) => void;
-  scaleBy: (arg0: number, arg1?: number) => void;
-  rotateBy: (arg0: number) => void;
-  setOrigin: (arg0: number, arg1?: number) => void;
-  setColor: ((arg0: SceneColor) => void) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
-  getWidth: () => number;
-  getHeight: () => number;
-  getOriginX: () => number;
-  getOriginY: () => number;
-  getScaleX: () => number;
-  getScaleY: () => number;
-  getRotation: () => number;
-  setWidth: (arg0: number) => void;
-  setHeight: (arg0: number) => void;
-  setOriginX: (arg0: number) => void;
-  setOriginY: (arg0: number) => void;
-  setScaleX: (arg0: number) => void;
-  setScaleY: (arg0: number) => void;
-  setRotation: (arg0: number) => void;
-  parentToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
-  localToParentCoordinates: <T extends SceneVector>(arg0: T) => T;
-  stageToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
-  localToStageCoordinates: <T extends SceneVector>(arg0: T) => T;
-  localToAscendantCoordinates: <T extends SceneVector>(
-    arg0: Actor | null,
-    arg1: T
-  ) => T;
-  localToActorCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
-  hasParent: () => boolean;
-  remove: () => boolean;
-  isDescendantOf: (arg0: Actor) => boolean;
-  isAscendantOf: (arg0: Actor) => boolean;
-  isVisible: () => boolean;
-  setVisible: (arg0: boolean) => void;
-  ancestorsVisible: () => boolean;
-  ascendantsVisible: () => boolean;
-  getTouchable: () => SceneEnum;
-  setTouchable: (arg0: SceneEnum) => void;
-  isTouchable: () => boolean;
-  hit: (arg0: number, arg1: number, arg2: boolean) => Actor | null;
-  getName: () => string | null;
-  setName: (arg0: string | null) => void;
-  getUserObject: () => unknown;
-  setUserObject: (arg0: unknown) => void;
-  getDebug: () => boolean;
-  setDebug: (arg0: boolean) => void;
-  debug: () => Actor;
-  getZIndex: () => number;
-  setZIndex: (arg0: number) => boolean;
-  toFront: () => void;
-  toBack: () => void;
-  toString: () => string;
-  getParent: () => Group | null;
-  getStage: () => Stage | null;
-  getMinWidth: () => number;
-  getMinHeight: () => number;
-  getPrefWidth: () => number;
-  getPrefHeight: () => number;
-  getMaxWidth: () => number;
-  getMaxHeight: () => number;
-  layout: () => void;
-  setLayoutEnabled: (arg0: boolean) => void;
-  setFillParent: (arg0: boolean) => void;
-  validate: () => void;
-  invalidate: () => void;
-  invalidateHierarchy: () => void;
-  pack: () => void;
-  needsLayout: () => boolean;
-  setStyle: (arg0: SceneLabelStyle | null) => void;
-  getStyle: () => SceneLabelStyle;
-  getText: () => LabelText;
-  setText: ((arg0: number) => boolean) & ((arg0: string | LabelText | null) => void);
-  textEquals: (arg0: string | LabelText) => boolean;
-  getGlyphLayout: () => LabelGlyphs;
-  getFontScaleX: () => number;
-  getFontScaleY: () => number;
-  setFontScale: (arg0: number, arg1?: number) => void;
-  setFontScaleX: (arg0: number) => void;
-  setFontScaleY: (arg0: number) => void;
-  setAlignment: (arg0: number, arg1?: number) => void;
-  getLabelAlign: () => number;
-  getLineAlign: () => number;
-  getWrap: () => boolean;
-  setWrap: (arg0: boolean) => void;
-  setEllipsis: (arg0: string | boolean | null) => void;
-  getJustify: () => SceneEnum;
-  setJustify: (arg0: SceneEnum | null) => void;
-  draw: (arg0: unknown, arg1: number) => void;
-}
-
-export interface SceneLabelStyle {
-  font: any;
-  fontColor: any;
-  background: any;
-}
-
-export interface LabelText {
-  size: number;
-  append: (arg0: unknown) => LabelText;
-  clear: () => void;
-  toString: () => string;
-}
-
-export interface LabelGlyphs {
-  width: number;
-  height: number;
-  glyphCount: number;
-  runs: SelectionArray<any>;
 }
 
 export interface Button {
@@ -3200,202 +3478,6 @@ export interface Slider {
     ((arg0: number, ...arg1: number[]) => void);
   setVisualInterpolationInverse: (arg0: SceneCurve) => void;
   setVisualPercent: (arg0: number) => void;
-}
-
-export interface Container {
-  clear: (arg0?: boolean) => void;
-  isTouchFocusListener: () => boolean;
-  isTouchFocusTarget: () => boolean;
-  draw: (arg0: unknown, arg1: number) => void;
-  clipBegin: (() => boolean) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
-  clipEnd: () => void;
-  hasKeyboardFocus: () => boolean;
-  hasScrollFocus: () => boolean;
-  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
-  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
-  addListener: (arg0: EventListener | null) => boolean;
-  removeListener: (arg0: EventListener | null) => boolean;
-  addCaptureListener: (arg0: EventListener | null) => boolean;
-  removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
-  clearListeners: () => void;
-  fire: (arg0: Event) => boolean;
-  notify: (arg0: Event, arg1: boolean) => boolean;
-  addAction: (arg0: SceneAction) => void;
-  removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
-  clearActions: () => void;
-  hasActions: () => boolean;
-  act: (arg0: number) => void;
-  getX: (arg0?: number) => number;
-  getY: (arg0?: number) => number;
-  setX: (arg0: number, arg1?: number) => void;
-  setY: (arg0: number, arg1?: number) => void;
-  getTop: () => number;
-  getRight: () => number;
-  setPosition: (arg0: number, arg1: number, arg2?: number) => void;
-  moveBy: (arg0: number, arg1: number) => void;
-  setSize: (arg0: number, arg1: number) => void;
-  sizeBy: (arg0: number, arg1?: number) => void;
-  setBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
-  setScale: (arg0: number, arg1?: number) => void;
-  scaleBy: (arg0: number, arg1?: number) => void;
-  rotateBy: (arg0: number) => void;
-  setOrigin: (arg0: number, arg1?: number) => void;
-  setColor: ((arg0: SceneColor) => void) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
-  getWidth: () => number;
-  getHeight: () => number;
-  getOriginX: () => number;
-  getOriginY: () => number;
-  getScaleX: () => number;
-  getScaleY: () => number;
-  getRotation: () => number;
-  setWidth: (arg0: number) => void;
-  setHeight: (arg0: number) => void;
-  setOriginX: (arg0: number) => void;
-  setOriginY: (arg0: number) => void;
-  setScaleX: (arg0: number) => void;
-  setScaleY: (arg0: number) => void;
-  setRotation: (arg0: number) => void;
-  parentToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
-  localToParentCoordinates: <T extends SceneVector>(arg0: T) => T;
-  stageToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
-  localToStageCoordinates: <T extends SceneVector>(arg0: T) => T;
-  localToAscendantCoordinates: <T extends SceneVector>(
-    arg0: Actor | null,
-    arg1: T
-  ) => T;
-  localToActorCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
-  hasParent: () => boolean;
-  remove: () => boolean;
-  isDescendantOf: (arg0: Actor) => boolean;
-  isAscendantOf: (arg0: Actor) => boolean;
-  isVisible: () => boolean;
-  setVisible: (arg0: boolean) => void;
-  ancestorsVisible: () => boolean;
-  ascendantsVisible: () => boolean;
-  getTouchable: () => SceneEnum;
-  setTouchable: (arg0: SceneEnum) => void;
-  isTouchable: () => boolean;
-  hit: (arg0: number, arg1: number, arg2: boolean) => Actor | null;
-  getName: () => string | null;
-  setName: (arg0: string | null) => void;
-  getUserObject: () => unknown;
-  setUserObject: (arg0: unknown) => void;
-  getDebug: () => boolean;
-  setDebug: ((arg0: boolean) => void) & ((arg0: boolean, arg1?: boolean) => void);
-  debug: () => Actor;
-  getZIndex: () => number;
-  setZIndex: (arg0: number) => boolean;
-  toFront: () => void;
-  toBack: () => void;
-  toString: () => string;
-  getParent: () => Group | null;
-  getStage: () => Stage | null;
-  getChildren: () => SceneChildren;
-  hasChildren: () => boolean;
-  getChild: (arg0: number) => Actor;
-  addActor: (arg0: Actor) => void;
-  addActorAt: (arg0: number, arg1: Actor) => void;
-  addActorBefore: (arg0: Actor, arg1: Actor) => void;
-  addActorAfter: (arg0: Actor, arg1: Actor) => void;
-  removeActor: (arg0: Actor, arg1?: boolean) => boolean;
-  removeActorAt: (arg0: number, arg1: boolean) => Actor;
-  clearChildren: (arg0?: boolean) => void;
-  findActor: (arg0: string) => Actor | null;
-  swapActor: ((arg0: number, arg1: number) => boolean) &
-    ((arg0: Actor, arg1: Actor) => boolean);
-  setTransform: (arg0: boolean) => void;
-  isTransform: () => boolean;
-  getCullingArea: () => SceneBounds | null;
-  setCullingArea: (arg0: SceneBounds | null) => void;
-  localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
-  debugAll: () => Group;
-  getMinWidth: () => number;
-  getMinHeight: () => number;
-  getPrefWidth: () => number;
-  getPrefHeight: () => number;
-  getMaxWidth: () => number;
-  getMaxHeight: () => number;
-  layout: () => void;
-  setLayoutEnabled: (arg0: boolean) => void;
-  setFillParent: (arg0: boolean) => void;
-  validate: () => void;
-  invalidate: () => void;
-  invalidateHierarchy: () => void;
-  pack: () => void;
-  needsLayout: () => boolean;
-  getActor: () => Actor | null;
-  setActor: (arg0: Actor | null) => void;
-  getBackground: () => SceneDrawable | null;
-  setBackground: ((arg0: SceneDrawable | null) => void) &
-    ((arg0: SceneDrawable | null, arg1: boolean) => void);
-  background: (arg0: SceneDrawable | null) => Container;
-  clip: (() => Container) & ((arg0: boolean) => Container);
-  getClip: () => boolean;
-  setClip: (arg0: boolean) => void;
-  setRound: (arg0: boolean) => void;
-  minWidth: (arg0: number | Value) => Container;
-  minHeight: (arg0: number | Value) => Container;
-  getMinHeightValue: () => Value;
-  prefWidth: (arg0: number | Value) => Container;
-  getPrefWidthValue: () => Value;
-  prefHeight: (arg0: number | Value) => Container;
-  getPrefHeightValue: () => Value;
-  maxWidth: (arg0: number | Value) => Container;
-  getMaxWidthValue: () => Value;
-  maxHeight: (arg0: number | Value) => Container;
-  getMaxHeightValue: () => Value;
-  padTop: (arg0: number | Value) => Container;
-  getPadTop: () => number;
-  getPadTopValue: () => Value;
-  padLeft: (arg0: number | Value) => Container;
-  getPadLeft: () => number;
-  getPadLeftValue: () => Value;
-  padBottom: (arg0: number | Value) => Container;
-  getPadBottom: () => number;
-  getPadBottomValue: () => Value;
-  padRight: (arg0: number | Value) => Container;
-  getPadRight: () => number;
-  getPadRightValue: () => Value;
-  width: (arg0: number | Value) => Container;
-  height: (arg0: number | Value) => Container;
-  size: ((arg0: number | Value) => Container) &
-    ((arg0: number, arg1: number) => Container) &
-    ((arg0: Value, arg1: Value) => Container);
-  minSize: ((arg0: number | Value) => Container) &
-    ((arg0: number, arg1: number) => Container) &
-    ((arg0: Value, arg1: Value) => Container);
-  prefSize: ((arg0: number | Value) => Container) &
-    ((arg0: number, arg1: number) => Container) &
-    ((arg0: Value, arg1: Value) => Container);
-  maxSize: ((arg0: number | Value) => Container) &
-    ((arg0: number, arg1: number) => Container) &
-    ((arg0: Value, arg1: Value) => Container);
-  pad: ((arg0: number | Value) => Container) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => Container) &
-    ((arg0: Value, arg1: Value, arg2: Value, arg3: Value) => Container);
-  fill: (() => Container) &
-    ((arg0: boolean) => Container) &
-    ((arg0: number, arg1: number) => Container) &
-    ((arg0: boolean, arg1: boolean) => Container);
-  fillX: () => Container;
-  fillY: () => Container;
-  getPadX: () => number;
-  getFillX: () => number;
-  getPadY: () => number;
-  getFillY: () => number;
-  center: () => Container;
-  left: () => Container;
-  top: () => Container;
-  right: () => Container;
-  bottom: () => Container;
-  align: (arg0: number) => Container;
-  getAlign: () => number;
 }
 
 export interface WidgetGroup {
@@ -6253,6 +6335,22 @@ export declare const Node: {
 };
 export declare const Tree: {
   new <N = any, V = any>(arg0: SceneTreeStyle | Skin, arg1?: string): Tree<N, V>;
+};
+export declare const TextTooltip: {
+  new (arg0: string | null, arg1: SceneTooltipStyle | Skin, arg2?: string): TextTooltip;
+  new (
+    arg0: string | null,
+    arg1: TooltipManager,
+    arg2: SceneTooltipStyle | Skin,
+    arg3?: string
+  ): TextTooltip;
+};
+export declare const Tooltip: {
+  new <T extends Actor = Actor>(arg0: T | null, arg1?: TooltipManager): Tooltip<T>;
+};
+export declare const TooltipManager: {
+  new (): TooltipManager;
+  getInstance: () => TooltipManager;
 };
 export declare const Dialog: {
   new (arg0: string | null, arg1: SceneWindowStyle | Skin, arg2?: string): Dialog;

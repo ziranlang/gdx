@@ -498,6 +498,23 @@ export interface Screen {
   dispose: () => void;
 }
 
+export interface Timer {
+  scheduleTask: (arg0: Task | null, arg1: number, arg2?: number, arg3?: number) => Task;
+  postTask: (arg0: Task | null) => Task;
+  stop: () => void;
+  start: () => void;
+  clear: () => void;
+  isEmpty: () => boolean;
+  delay: (arg0: number) => void;
+}
+
+export interface Task {
+  run: () => void;
+  cancel: () => void;
+  isScheduled: () => boolean;
+  getExecuteTimeMillis: () => number;
+}
+
 export interface ApplicationListener {
   create: () => void;
   resize: (arg0: number, arg1: number) => void;
@@ -506,6 +523,8 @@ export interface ApplicationListener {
   resume: () => void;
   dispose: () => void;
 }
+
+export type EnumValue = object;
 
 export interface Host {
   frame: ((arg0: number, arg1: number, arg2: number) => boolean) &
@@ -524,7 +543,7 @@ export interface Services {
   gl30: GL30Calls;
   gl31: GL31Calls;
   gl32: GL32Calls;
-  app: { error: (arg0: string, arg1: string, arg2?: unknown) => void } | null;
+  app: Application;
   input: {
     getX: () => number;
     getY: () => number;
@@ -3325,6 +3344,48 @@ export interface GL32Calls {
   ) => void;
 }
 
+export interface Application {
+  log: (arg0: string, arg1: string, arg2?: unknown) => void;
+  error: (arg0: string, arg1: string, arg2?: unknown) => void;
+  debug: (arg0: string, arg1: string, arg2?: unknown) => void;
+  getType: () => any;
+  getVersion: () => number;
+  getApplicationListener: () => ApplicationListener;
+  getGraphics: () => Graphics;
+  getInput: () => any;
+  getClipboard: () => Clipboard;
+  postRunnable: (arg0: Runnable | (() => void)) => void;
+  exit: () => void;
+  addLifecycleListener: (arg0: LifecycleListener) => void;
+  removeLifecycleListener: (arg0: LifecycleListener) => void;
+  setLogLevel: (arg0: number) => void;
+  getLogLevel: () => number;
+  setApplicationLogger: (arg0: ApplicationLogger) => void;
+  getApplicationLogger: () => ApplicationLogger;
+}
+
+export interface Clipboard {
+  hasContents: () => boolean;
+  getContents: () => string | null;
+  setContents: (arg0: string | null) => void;
+}
+
+export interface Runnable {
+  run: () => void;
+}
+
+export interface LifecycleListener {
+  pause: () => void;
+  resume: () => void;
+  dispose: () => void;
+}
+
+export interface ApplicationLogger {
+  log: (arg0: string, arg1: string, arg2?: unknown) => void;
+  error: (arg0: string, arg1: string, arg2?: unknown) => void;
+  debug: (arg0: string, arg1: string, arg2?: unknown) => void;
+}
+
 export interface GLTexture {
   getWidth: () => number;
   getHeight: () => number;
@@ -3431,7 +3492,19 @@ export declare const FitViewport: {
 };
 export declare const Viewport: { new (): Viewport };
 export declare const Game: { new (): Game };
+export declare const Timer: {
+  new (): Timer;
+  instance: () => Timer;
+  post: (arg0: Task | null) => Task;
+  schedule: (arg0: Task | null, arg1: number, arg2?: number, arg3?: number) => Task;
+  Task: { new (): Task };
+};
+export declare const Task: { new (): Task };
+export declare const ApplicationAdapter: { new (): ApplicationListener };
 
-export declare function createApplication(arg0: ApplicationListener): Host;
+export declare function createApplication(
+  arg0: ApplicationListener,
+  arg1?: EnumValue
+): Host;
 
 export declare const Gdx: Services;

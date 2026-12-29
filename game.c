@@ -38,6 +38,10 @@ static void graphics_size(int width, int height, int buffer_width, int buffer_he
   u_number(state, "bufferHeight", buffer_height);
 }
 
+#include "type_registry.h"
+#include "game_app.h"
+#include "game_timer.h"
+
 enum { FRAME, POINTER, PAUSE, RESUME, DISPOSE, KEY };
 
 static zx_value key_pressed(zx_value data, zx_value args) {
@@ -62,7 +66,8 @@ static void clear_input(void) {
 }
 
 static zx_value host_event(zx_value binding, zx_value args) {
-  zx_value host = u_at(binding, 0), listener = u_get(host, "listener");
+  zx_value host = u_at(binding, 0), listener = u_get(host, "listener"),
+           app = u_get(host, "app");
   int action = u_int(binding, 1);
   if (flag(host, "disposed")) {
     return zxv_boolean(0);
@@ -95,6 +100,9 @@ static zx_value host_event(zx_value binding, zx_value args) {
     u_set(host, "paused", zxv_boolean(1));
     u_set(state, "just", zxv_boolean(0));
     u_set(state, "down", zxv_boolean(0));
+    if (running && (!paused || action == DISPOSE)) {
+      app_notify(app, action == DISPOSE ? LIFE_DISPOSE : LIFE_PAUSE);
+    }
     if (running && !paused) {
       zxv_method0(listener, "pause");
     }
@@ -109,6 +117,7 @@ static zx_value host_event(zx_value binding, zx_value args) {
     u_set(host, "paused", zxv_boolean(0));
     u_set(host, "last", zxv_undefined());
     if (running) {
+      app_notify(app, LIFE_RESUME);
       zxv_method0(listener, "resume");
     }
   } else if (action == FRAME && !paused) {
@@ -134,14 +143,21 @@ static zx_value host_event(zx_value binding, zx_value args) {
     if (resize) {
       zxv_method2(listener, "resize", zxv_number(width), zxv_number(height));
     }
+    timer_tick(app);
+    app_run_posted(app);
     zxv_method0(listener, "render");
     u_set(state, "just", zxv_boolean(0));
+    if (flag(host, "exiting")) {
+      zxv_method0(host, "dispose");
+      return zxv_boolean(0);
+    }
     return zxv_boolean(1);
   }
   return zxv_boolean(0);
 }
 
-static zx_value application(zx_value listener) {
+static zx_value application(zx_value unused, zx_value args) {
+  zx_value listener = u_at(args, 0);
   if (flag(state, "active")) {
     zxv_throw(zxv_string("Dispose the active application before starting another"));
   }
@@ -151,6 +167,9 @@ static zx_value application(zx_value listener) {
   for (int i = 0; i <= KEY; i++) {
     u_set(host, names[i], u_bind(host_event, host, i, 0));
   }
+  zx_value app = app_new(host, u_at(args, 1));
+  u_set(host, "app", app);
+  u_set(services, "app", app);
   return host;
 }
 
@@ -367,10 +386,24 @@ static void zx_module_init(void) {
       "value:GL31Calls|null):"
       "void;setGL32(value:GL32Calls|null):void;"
       "isGL30Available():boolean;isGL31Available():boolean;isGL32Available():boolean; "
-      "} export interface Services { graphics:Graphics; "
-      "gl:GL20Calls;gl20:GL20Calls;gl30:GL30Calls;gl31:GL31Calls;gl32:GL32Calls;app:{"
-      "error(tag:"
-      "string,message:string,exception?:unknown):void}|null; "
+      "} export type EnumValue=object; "
+      "export interface Runnable {run():void;} export interface LifecycleListener "
+      "{pause():void;resume():void;dispose():void;} export interface ApplicationLogger "
+      "{log(tag:string,message:string,exception?:unknown):void;error(tag:string,"
+      "message:string,exception?:unknown):void;debug(tag:string,message:string,"
+      "exception?:unknown):void;} export interface Clipboard {hasContents():boolean;"
+      "getContents():string|null;setContents(text:string|null):void;} "
+      "export interface Application extends ApplicationLogger "
+      "{getType():any;getVersion():number;getApplicationListener():"
+      "ApplicationListener;getGraphics():Graphics;getInput():Services[\"input\"];"
+      "getClipboard():Clipboard;postRunnable(task:Runnable|(()=>void)):void;exit():"
+      "void;addLifecycleListener(listener:LifecycleListener):void;"
+      "removeLifecycleListener(listener:LifecycleListener):void;setLogLevel(level:"
+      "number):void;getLogLevel():number;setApplicationLogger(logger:"
+      "ApplicationLogger):void;getApplicationLogger():ApplicationLogger;"
+      "} export interface Services {graphics:Graphics; "
+      "gl:GL20Calls;gl20:GL20Calls;gl30:GL30Calls;gl31:GL31Calls;gl32:GL32Calls;app:"
+      "Application; "
       "input: { getX(): number; getY(): number; isTouched(): boolean; "
       "justTouched(): boolean; isKeyPressed(code: number): boolean; "
       "isButtonPressed(button:number):boolean; }; } export "
@@ -388,7 +421,16 @@ static void zx_module_init(void) {
       "number, y: number, width?: number, height?: number): void; flush(): "
       "void; end(): void; isDrawing(): boolean; dispose(): void; view(): "
       "Element; } export declare const Gdx: Services; export declare const "
-      "createApplication: (listener: ApplicationListener) => Host; export "
+      "createApplication: (listener: ApplicationListener,type?:EnumValue) => Host; "
+      "export declare const ApplicationAdapter:{new():ApplicationListener}; "
+      "export interface Task {run():void;cancel():void;isScheduled():boolean;"
+      "getExecuteTimeMillis():number;} export declare const Task:{new():Task}; "
+      "export interface Timer {scheduleTask(task:Task|null,delaySeconds:number,"
+      "intervalSeconds?:number,repeatCount?:number):Task;postTask(task:Task|null):Task;"
+      "stop():void;start():void;clear():void;isEmpty():boolean;delay(millis:number):"
+      "void;} export declare const Timer:{new():Timer;instance():Timer;post(task:Task|"
+      "null):Task;schedule(task:Task|null,delaySeconds:number,intervalSeconds?:number,"
+      "repeatCount?:number):Task;Task:{new():Task}}; export "
       "declare const Game: { new (): Game }; "
       "export declare const SpriteBatch: { new "
       "(viewport: Viewport): SpriteBatch };");
@@ -426,7 +468,13 @@ static void zx_module_init(void) {
     }
   }
   zxv_export("Gdx", services);
-  zxv_export("createApplication", zxv_callback(application));
+  zxv_export("createApplication", zxv_bind(application, zxv_null()));
+  zxv_export("ApplicationAdapter", gdx_register(zxv_bind(adapter_new, zxv_null()),
+                                                "com.badlogic.gdx.ApplicationAdapter",
+                                                GDX_DEFAULT_CTOR, NULL));
+  zx_value task = task_class();
+  zxv_export("Task", task);
+  zxv_export("Timer", timer_class(task));
   zxv_export("Game", zxv_callback(game_new));
   zxv_export("Viewport", zxv_bind(viewport_new, zxv_number(VIEW_BASE)));
   zxv_export("FitViewport", zxv_bind(viewport_new, zxv_number(VIEW_FIT)));

@@ -1,0 +1,175 @@
+#ifndef GDX_GAME_APP_H
+#define GDX_GAME_APP_H
+
+enum { LOG_NOTHING, LOG_ERRORS, LOG_NOTES, LOG_DETAILS };
+
+enum { APP_POST, APP_EXIT, APP_WATCH, APP_UNWATCH, APP_LEVEL, APP_LOGGER };
+
+static const char *const log_names[] = {"", "error", "log", "debug"};
+
+static void game_error(const char *name, const char *message) {
+  zxv_throw(zxv_record("name", zxv_string(name), "message", zxv_string(message)));
+}
+
+static zx_value constant_value(zx_value value, zx_value args) {
+  return value;
+}
+
+/* Remove one entry and keep the array identity seen by a running loop. */
+static int list_drop(zx_value list, zx_value value) {
+  int n = zxv_length(list), at = 0;
+  while (at < n && !zxv_equal(u_at(list, at), value)) {
+    at++;
+  }
+  if (at == n) {
+    return 0;
+  }
+  for (; at < n - 1; at++) {
+    zxv_set(list, zxv_number(at), u_at(list, at + 1));
+  }
+  u_number(list, "length", n - 1);
+  return 1;
+}
+
+static zx_value log_line(zx_value unused, zx_value args) {
+  zx_value line = zxv_concat(zxv_string("["), zxv_to_string(u_at(args, 0)));
+  line = zxv_concat(line, zxv_concat(zxv_string("] "), zxv_to_string(u_at(args, 1))));
+  zxv_print(line);
+  zx_value error = u_at(args, 2);
+  if (!u_is_undefined(error) && !u_is_null(error)) {
+    zxv_print(zxv_to_string(error));
+  }
+  return zxv_undefined();
+}
+
+static zx_value app_log(zx_value binding, zx_value args) {
+  zx_value app = u_at(binding, 0);
+  int level = u_int(binding, 1);
+  if (u_num(app, "_level") >= level) {
+    zxv_call(u_get(u_get(app, "_logger"), log_names[level]), args);
+  }
+  return zxv_undefined();
+}
+
+static zx_value app_stop(zx_value host, zx_value args) {
+  u_set(host, "exiting", zxv_boolean(1));
+  return zxv_undefined();
+}
+
+static zx_value app_method(zx_value binding, zx_value args) {
+  zx_value app = u_at(binding, 0), first = u_at(args, 0);
+  int op = u_int(binding, 1);
+  if (op == APP_POST) {
+    u_push(u_get(app, "_posted"), first);
+  } else if (op == APP_EXIT) {
+    u_push(u_get(app, "_posted"), zxv_bind(app_stop, u_get(app, "_host")));
+  } else if (op == APP_WATCH) {
+    u_push(u_get(app, "_watchers"), first);
+  } else if (op == APP_UNWATCH) {
+    list_drop(u_get(app, "_watchers"), first);
+  } else if (op == APP_LEVEL) {
+    u_number(app, "_level", u_int(args, 0));
+  } else {
+    u_set(app, "_logger", first);
+  }
+  return zxv_undefined();
+}
+
+static void run_task(zx_value task) {
+  if (u_is_function(task)) {
+    zxv_call0(task);
+  } else {
+    zxv_method0(task, "run");
+  }
+}
+
+/* A runnable posted while these run waits for the next frame. */
+static void app_run_posted(zx_value app) {
+  zx_value posted = u_get(app, "_posted");
+  u_set(app, "_posted", zxv_array());
+  for (int i = 0; i < zxv_length(posted); i++) {
+    run_task(u_at(posted, i));
+  }
+}
+
+enum { LIFE_PAUSE, LIFE_RESUME, LIFE_DISPOSE };
+
+static void app_notify(zx_value app, int op) {
+  zx_value watchers = u_get(app, "_watchers");
+  for (int i = 0; i < zxv_length(watchers); i++) {
+    zx_value watcher = u_at(watchers, i);
+    if (op == LIFE_RESUME) {
+      zxv_method0(watcher, "resume");
+    } else {
+      zxv_method0(watcher, "pause");
+      if (op == LIFE_DISPOSE) {
+        zxv_method0(watcher, "dispose");
+      }
+    }
+  }
+}
+
+static zx_value clipboard_method(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), text = u_get(self, "_text");
+  int op = u_int(binding, 1);
+  if (op == 0) {
+    return text;
+  }
+  if (op == 1) {
+    u_set(self, "_text", u_at(args, 0));
+    return zxv_undefined();
+  }
+  return zxv_boolean(!u_is_null(text) && zxv_length(text) > 0);
+}
+
+static zx_value clipboard_new(void) {
+  zx_value self = zxv_record("_text", zxv_null());
+  const char *names[] = {"getContents", "setContents", "hasContents"};
+  for (int i = 0; i < 3; i++) {
+    u_set(self, names[i], u_bind(clipboard_method, self, i, 0));
+  }
+  return self;
+}
+
+static zx_value app_new(zx_value host, zx_value type) {
+  if (u_is_undefined(type)) {
+    type = u_get(zxv_import("./contracts.c", "ApplicationType"), "Desktop");
+  }
+  zx_value logger = zxv_object(),
+           app = zxv_record("_host", host, "_type", type, "_posted", zxv_array(),
+                            "_watchers", zxv_array(), "_level", zxv_number(LOG_NOTES),
+                            "_logger", logger, "_listener", u_get(host, "listener"));
+  for (int i = LOG_ERRORS; i <= LOG_DETAILS; i++) {
+    u_set(logger, log_names[i], zxv_bind(log_line, zxv_null()));
+    u_set(app, log_names[i], u_bind(app_log, app, i, 0));
+  }
+  const char *names[] = {"postRunnable",         "exit",
+                         "addLifecycleListener", "removeLifecycleListener",
+                         "setLogLevel",          "setApplicationLogger"};
+  for (int i = 0; i <= APP_LOGGER; i++) {
+    u_set(app, names[i], u_bind(app_method, app, i, 0));
+  }
+  u_set(app, "getType", getter(app, "_type"));
+  u_set(app, "getLogLevel", getter(app, "_level"));
+  u_set(app, "getApplicationLogger", getter(app, "_logger"));
+  u_set(app, "getApplicationListener", getter(app, "_listener"));
+  u_set(app, "getGraphics", getter(services, "graphics"));
+  u_set(app, "getInput", getter(services, "input"));
+  u_set(app, "getClipboard", zxv_bind(constant_value, clipboard_new()));
+  u_set(app, "getVersion", zxv_bind(constant_value, zxv_number(0)));
+  return app;
+}
+
+static zx_value adapter_ignore(zx_value unused, zx_value args) {
+  return zxv_undefined();
+}
+
+static zx_value adapter_new(zx_value unused, zx_value args) {
+  zx_value self = zxv_object();
+  const char *names[] = {"create", "resize", "render", "pause", "resume", "dispose"};
+  for (int i = 0; i < u_count(names); i++) {
+    u_set(self, names[i], zxv_bind(adapter_ignore, zxv_null()));
+  }
+  return gdx_identify(self, "com.badlogic.gdx.ApplicationAdapter");
+}
+#endif

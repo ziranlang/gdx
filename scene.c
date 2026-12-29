@@ -105,6 +105,7 @@ static zx_value scene_change(zx_value actor) {
 #include "scene_tree.h"
 #include "scene_window.h"
 #include "scene_dialog.h"
+#include "scene_tooltip.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
@@ -981,6 +982,24 @@ static void zx_module_init(void) {
       "code:number,value:unknown):Dialog;result(value:unknown):void;cancel():void;} "
       "export declare const Dialog:{new(title:string|null,style:SceneWindowStyle|Skin,"
       "name?:string):Dialog}; "
+      "export interface TooltipManager {initialTime:number;subsequentTime:number;"
+      "resetTime:number;maxWidth:number;offsetX:number;offsetY:number;edgeDistance:"
+      "number;enabled:boolean;animations:boolean;touchDown(tip:Tooltip):void;enter("
+      "tip:Tooltip):void;hide(tip:Tooltip):void;hideAll():void;instant():void;"
+      "showAction(tip:Tooltip):void;hideAction(tip:Tooltip):void;} export declare "
+      "const TooltipManager:{new():TooltipManager;getInstance():TooltipManager}; "
+      "export interface Tooltip<T extends Actor=Actor> extends InputListener "
+      "{getManager():TooltipManager;getContainer():Container;setActor(actor:T|null):"
+      "void;getActor():T;setInstant(instant:boolean):void;setAlways(always:"
+      "boolean):void;setTouchIndependent(independent:boolean):void;hide():void;} "
+      "export declare const Tooltip:{new<T extends Actor=Actor>(contents:T|null,"
+      "manager?:TooltipManager):Tooltip<T>}; "
+      "export interface SceneTooltipStyle {label:any;background:any;wrapWidth:number;} "
+      "export interface TextTooltip extends Tooltip<Label> {setStyle(style:"
+      "SceneTooltipStyle|null):void;getStyle():SceneTooltipStyle;} export declare "
+      "const TextTooltip:{new(text:string|null,style:SceneTooltipStyle|Skin,name?:"
+      "string):TextTooltip;new(text:string|null,manager:TooltipManager,style:"
+      "SceneTooltipStyle|Skin,name?:string):TextTooltip}; "
       "export interface HorizontalGroup extends WidgetGroup { setRound(value: "
       "boolean): void; getRows(): number; padTop(value: number): HorizontalGroup; "
       "getPadTop(): number; padLeft(value: number): HorizontalGroup; "
@@ -1217,6 +1236,18 @@ static void zx_module_init(void) {
   zxv_export("Dialog",
              gdx_register(zxv_bind(dialog_new, zxv_list(window, texts, actions)),
                           SCENE_BASE "ui.Dialog", 0, WINDOW_NAME));
+  zx_value holder = zxv_bind(container_new, zxv_list(modes, values, cache)),
+           managers = zxv_bind(tip_manager_new, actions),
+           current = zxv_bind(tip_manager, zxv_list(actions, zxv_object())),
+           tips = zxv_list(holder, current);
+  u_set(managers, "getInstance", current);
+  zxv_export("TooltipManager",
+             gdx_register(managers, SCENE_BASE "ui.TooltipManager", 0, NULL));
+  zxv_export("Tooltip", gdx_register(zxv_bind(tooltip_new, tips), TOOLTIP_NAME, 0,
+                                     SCENE_BASE "InputListener"));
+  zxv_export("TextTooltip",
+             gdx_register(zxv_bind(text_tooltip_new, zxv_list(tips, labels)),
+                          SCENE_BASE "ui.TextTooltip", 0, TOOLTIP_NAME));
   zxv_export("Tree", gdx_register(zxv_bind(tree_new, zxv_list(modes, click)), TREE_NAME,
                                   0, SCENE_BASE "ui.WidgetGroup"));
   zxv_export("Node", gdx_register(zxv_bind(node_new, zxv_null()), TREE_NAME ".Node",

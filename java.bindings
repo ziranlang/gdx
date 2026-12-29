@@ -36,6 +36,12 @@ com.badlogic.gdx.graphics.TextureData game.c
 com.badlogic.gdx.graphics.glutils.GLOnlyTextureData game.c
 com.badlogic.gdx.graphics.g2d.SpriteBatch game.c
 com.badlogic.gdx.ApplicationListener game.c
+com.badlogic.gdx.ApplicationAdapter game.c
+com.badlogic.gdx.ApplicationLogger game.c
+com.badlogic.gdx.LifecycleListener game.c
+com.badlogic.gdx.utils.Clipboard game.c
+com.badlogic.gdx.utils.Timer game.c
+com.badlogic.gdx.utils.Timer.Task game.c
 com.badlogic.gdx.Screen game.c
 com.badlogic.gdx.audio.Sound audio.c
 com.badlogic.gdx.audio.Music audio.c
@@ -315,6 +321,9 @@ com.badlogic.gdx.scenes.scene2d.ui.TextTooltip.TextTooltipStyle records.c
 com.badlogic.gdx.scenes.scene2d.ui.Touchpad.TouchpadStyle records.c
 com.badlogic.gdx.scenes.scene2d.ui.Window scene.c
 com.badlogic.gdx.scenes.scene2d.ui.Dialog scene.c
+com.badlogic.gdx.scenes.scene2d.ui.Tooltip scene.c
+com.badlogic.gdx.scenes.scene2d.ui.TooltipManager scene.c
+com.badlogic.gdx.scenes.scene2d.ui.TextTooltip scene.c
 com.badlogic.gdx.scenes.scene2d.ui.Tree scene.c
 com.badlogic.gdx.scenes.scene2d.ui.Tree.Node scene.c
 com.badlogic.gdx.scenes.scene2d.ui.Tree.TreeStyle records.c
