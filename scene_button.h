@@ -19,38 +19,50 @@ static zx_value button_check(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
+static zx_value button_drawable(zx_value self, zx_value style, int image) {
+  int checked = zxv_truth(u_get(self, "_checked")),
+      over = zxv_truth(zxv_method0(self, "isOver"));
+  zx_value result = zxv_null();
+  if (zxv_truth(u_get(self, "_disabled"))) {
+    result = u_get(style, image ? "imageDisabled" : "disabled");
+  }
+  if (u_is_null(result) && zxv_truth(zxv_method0(self, "isPressed"))) {
+    if (checked) {
+      result = u_get(style, image ? "imageCheckedDown" : "checkedDown");
+    }
+    if (u_is_null(result)) {
+      result = u_get(style, image ? "imageDown" : "down");
+    }
+  }
+  if (u_is_null(result) && over) {
+    result = checked ? u_get(style, image ? "imageCheckedOver" : "checkedOver")
+                     : u_get(style, image ? "imageOver" : "over");
+  }
+  int focused = !image && zxv_truth(zxv_method0(self, "hasKeyboardFocus"));
+  if (u_is_null(result) && checked) {
+    if (focused) {
+      result = u_get(style, "checkedFocused");
+    }
+    if (u_is_null(result)) {
+      result = u_get(style, image ? "imageChecked" : "checked");
+    }
+    if (u_is_null(result) && over) {
+      result = u_get(style, image ? "imageOver" : "over");
+    }
+  }
+  if (u_is_null(result) && focused) {
+    result = u_get(style, "focused");
+  }
+  return u_is_null(result) ? u_get(style, image ? "imageUp" : "up") : result;
+}
+
 static zx_value button_style(zx_value self, zx_value args) {
   zx_value style = u_at(args, 0);
   if (u_is_null(style)) {
     bar_invalid(zxv_string("style cannot be null."));
   }
   u_set(self, "_style", style);
-  int checked = zxv_truth(u_get(self, "_checked"));
-  zx_value bg = zxv_null();
-  if (zxv_truth(u_get(self, "_disabled"))) {
-    bg = u_get(style, "disabled");
-  }
-  if (u_is_null(bg) && zxv_truth(zxv_method0(self, "isPressed"))) {
-    if (checked) {
-      bg = u_get(style, "checkedDown");
-    }
-    if (u_is_null(bg)) {
-      bg = u_get(style, "down");
-    }
-  }
-  if (u_is_null(bg) && zxv_truth(zxv_method0(self, "isOver"))) {
-    bg = u_get(style, checked ? "checkedOver" : "over");
-  }
-  if (u_is_null(bg) && zxv_truth(zxv_method0(self, "hasKeyboardFocus"))) {
-    bg = u_get(style, checked ? "checkedFocused" : "focused");
-  }
-  if (u_is_null(bg) && checked) {
-    bg = u_get(style, "checked");
-  }
-  if (u_is_null(bg)) {
-    bg = u_get(style, "up");
-  }
-  zxv_method1(self, "setBackground", bg);
+  zxv_method1(self, "setBackground", button_drawable(self, style, 0));
   return zxv_undefined();
 }
 

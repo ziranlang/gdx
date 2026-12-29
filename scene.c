@@ -77,6 +77,7 @@ static zx_value scene_change(zx_value actor) {
 #include "scene_table.h"
 #include "scene_button.h"
 #include "scene_panels.h"
+#include "scene_image_button.h"
 #include "scene_scroll.h"
 #include "scene_selection.h"
 #include "scene_array_selection.h"
@@ -610,6 +611,15 @@ static void zx_module_init(void) {
       "getKnobPercentX():number; getKnobPercentY():number;} export declare const "
       "Touchpad:{new(radius:number,style:ScenePadStyle|Skin,name?:string):Touchpad;}; "
       "export interface SceneButtonStyle {up: any; down: any; checked: any;} "
+      "export interface SceneImageStyle extends SceneButtonStyle "
+      "{imageUp:any;imageDown:any;imageChecked:any;imageOver:any;imageDisabled:any;"
+      "imageCheckedDown:any;imageCheckedOver:any;} export interface ImageButton "
+      "extends Button "
+      "{getImage():Image;getImageCell():Cell;getStyle():SceneImageStyle;} export "
+      "declare const "
+      "ImageButton:{new(skin:Skin,name?:string):ImageButton;new(style:SceneImageStyle):"
+      "ImageButton;new(up:SceneDrawable|null,down?:SceneDrawable|null,checked?:"
+      "SceneDrawable|null):ImageButton;}; "
       "export interface Button extends Table { setChecked(v:boolean):void; "
       "toggle():void; isChecked():boolean; isPressed():boolean; isOver():boolean; "
       "getClickListener():ClickListener; isDisabled():boolean; "
@@ -901,6 +911,9 @@ static void zx_module_init(void) {
   zxv_export("Touchpad",
              gdx_register(u_bind(pad_new, modes, 0, 0), SCENE_BASE "ui.Touchpad", 0,
                           SCENE_BASE "ui.Widget"));
+  zxv_export("ImageButton",
+             gdx_register(zxv_bind(image_button_new, zxv_list(table, click, modes)),
+                          SCENE_BASE "ui.ImageButton", 0, SCENE_BASE "ui.Button"));
   zxv_export("Button", gdx_register(zxv_bind(button_new, zxv_list(table, click)),
                                     SCENE_BASE "ui.Button", GDX_DEFAULT_CTOR,
                                     SCENE_BASE "ui.Table"));
