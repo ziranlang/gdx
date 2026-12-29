@@ -1,6 +1,7 @@
 // Generated from the ZX01 image descriptor table.
 export interface VerticalGroup {
   clear: (arg0?: boolean) => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
@@ -168,6 +169,7 @@ export interface VerticalGroup {
 
 export interface Actor {
   clear: () => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
@@ -364,6 +366,7 @@ export interface EventListener {
 
 export interface Group {
   clear: (arg0?: boolean) => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
@@ -497,6 +500,8 @@ export interface SceneAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
 }
 
 export interface Event {
@@ -529,6 +534,7 @@ export interface ListenerList {
 
 export interface HorizontalGroup {
   clear: (arg0?: boolean) => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
@@ -748,6 +754,7 @@ export type SelectionArray<T> = {
 };
 export type Tree<N = any, V = any> = {
   clear: (arg0?: boolean) => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
@@ -1070,6 +1077,8 @@ export type SelectionItems<T> = {
 
 export interface Skin {
   getDrawable: (arg0: string) => SceneDrawable;
+  dispose: () => void;
+  getJsonClassTags: () => any;
   add: (arg0: string, arg1: unknown, arg2?: unknown) => void;
   remove: (arg0: string, arg1: unknown) => void;
   get: ((arg0: unknown) => any) & ((arg0: string, arg1: unknown) => any);
@@ -1141,6 +1150,7 @@ export type TextTooltip = Tooltip<Label> & {
 
 export interface Label {
   clear: () => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   clipBegin: (() => boolean) &
@@ -1361,6 +1371,7 @@ export type Tooltip<T extends Actor = Actor> = {
 
 export interface Container {
   clear: (arg0?: boolean) => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
@@ -1617,6 +1628,7 @@ export interface ScenePoint {
 
 export interface ScrollPane {
   clear: (arg0?: boolean) => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
@@ -1745,6 +1757,8 @@ export interface ScrollPane {
   getActor: () => Actor | null;
   setActor: (arg0: Actor | null) => void;
   getWidget: () => Actor | null;
+  cancelTouchFocus: () => void;
+  setCancelTouchFocus: (arg0: boolean) => void;
   setWidget: (arg0: Actor | null) => void;
   getStyle: () => ScrollStyle;
   setStyle: (arg0: ScrollStyle) => void;
@@ -1969,6 +1983,7 @@ export interface SceneWindowStyle {
 
 export interface Dialog {
   clear: (arg0?: boolean) => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
@@ -2189,6 +2204,7 @@ export interface TableSkin {
 
 export interface Table {
   clear: (arg0?: boolean) => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
@@ -2379,6 +2395,7 @@ export interface Table {
 
 export interface Button {
   clear: (arg0?: boolean) => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
@@ -2743,6 +2760,7 @@ export interface Cell {
 
 export interface Window {
   clear: (arg0?: boolean) => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
@@ -2957,6 +2975,7 @@ export interface PaneStyle {
 
 export interface SplitPane {
   clear: (arg0?: boolean) => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
@@ -3099,6 +3118,7 @@ export interface SplitPane {
 
 export interface Image {
   clear: () => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   clipBegin: (() => boolean) &
@@ -3206,7 +3226,8 @@ export interface Image {
   needsLayout: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
   getDrawable: () => SceneDrawable | null;
-  setDrawable: (arg0: SceneDrawable | null) => void;
+  setDrawable: ((arg0: SceneDrawable | null) => void) &
+    ((arg0: TableSkin, arg1: string) => void);
   getAlign: () => number;
   setAlign: (arg0: number) => void;
   setScaling: (arg0: ImageScaling | null) => void;
@@ -3238,6 +3259,7 @@ export interface ImageRegion {
 
 export interface Stack {
   clear: (arg0?: boolean) => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
@@ -3379,6 +3401,7 @@ export interface SceneBarStyle {
 
 export interface ProgressBar {
   clear: () => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
@@ -3531,6 +3554,7 @@ export interface SceneSliderStyle {
 
 export interface Slider {
   clear: () => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
@@ -3674,6 +3698,7 @@ export interface Slider {
 
 export interface WidgetGroup {
   clear: (arg0?: boolean) => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
@@ -3803,6 +3828,7 @@ export interface WidgetGroup {
 
 export interface Widget {
   clear: () => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
@@ -3913,6 +3939,7 @@ export interface Widget {
 
 export interface ImageButton {
   clear: (arg0?: boolean) => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
@@ -4141,6 +4168,7 @@ export interface SceneCheckStyle {
 
 export interface CheckBox {
   clear: (arg0?: boolean) => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
@@ -4366,6 +4394,7 @@ export interface SceneImageTextStyle {
 
 export interface ImageTextButton {
   clear: (arg0?: boolean) => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
@@ -4576,6 +4605,7 @@ export interface ImageTextButton {
 
 export interface TextButton {
   clear: (arg0?: boolean) => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
@@ -4794,6 +4824,7 @@ export interface SceneListStyle {
 
 export type List<T> = {
   clear: () => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   clipBegin: (() => boolean) &
@@ -4970,6 +5001,7 @@ export interface InputListener {
 
 export type SelectBoxScrollPane<T> = {
   clear: (arg0?: boolean) => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
@@ -5098,6 +5130,8 @@ export type SelectBoxScrollPane<T> = {
   getActor: () => Actor | null;
   setActor: (arg0: Actor | null) => void;
   getWidget: () => Actor | null;
+  cancelTouchFocus: () => void;
+  setCancelTouchFocus: (arg0: boolean) => void;
   setWidget: (arg0: Actor | null) => void;
   getStyle: () => ScrollStyle;
   setStyle: (arg0: ScrollStyle) => void;
@@ -5173,6 +5207,7 @@ export type SelectBoxScrollPane<T> = {
 };
 export type SelectBox<T> = {
   clear: () => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   clipBegin: (() => boolean) &
@@ -5328,6 +5363,7 @@ export interface SceneKeyboard {
 
 export interface TextField {
   clear: () => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   clipBegin: (() => boolean) &
@@ -5508,6 +5544,7 @@ export interface SceneFieldFilter {
 
 export interface TextArea {
   clear: () => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   clipBegin: (() => boolean) &
@@ -5678,6 +5715,7 @@ export interface ScenePadStyle {
 
 export interface Touchpad {
   clear: () => void;
+  firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   clipBegin: (() => boolean) &
@@ -5950,6 +5988,8 @@ export interface MoveToAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   finish: () => void;
   getDuration: () => number;
   setDuration: (arg0: number) => void;
@@ -5981,6 +6021,8 @@ export interface MoveByAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   finish: () => void;
   getDuration: () => number;
   setDuration: (arg0: number) => void;
@@ -6007,6 +6049,8 @@ export interface SizeToAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   finish: () => void;
   getDuration: () => number;
   setDuration: (arg0: number) => void;
@@ -6033,6 +6077,8 @@ export interface SizeByAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   finish: () => void;
   getDuration: () => number;
   setDuration: (arg0: number) => void;
@@ -6059,6 +6105,8 @@ export interface ScaleToAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   finish: () => void;
   getDuration: () => number;
   setDuration: (arg0: number) => void;
@@ -6085,6 +6133,8 @@ export interface ScaleByAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   finish: () => void;
   getDuration: () => number;
   setDuration: (arg0: number) => void;
@@ -6111,6 +6161,8 @@ export interface RotateToAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   finish: () => void;
   getDuration: () => number;
   setDuration: (arg0: number) => void;
@@ -6136,6 +6188,8 @@ export interface RotateByAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   finish: () => void;
   getDuration: () => number;
   setDuration: (arg0: number) => void;
@@ -6159,6 +6213,8 @@ export interface ColorAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   finish: () => void;
   getDuration: () => number;
   setDuration: (arg0: number) => void;
@@ -6184,6 +6240,8 @@ export interface AlphaAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   finish: () => void;
   getDuration: () => number;
   setDuration: (arg0: number) => void;
@@ -6209,6 +6267,8 @@ export interface ParallelAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   getActions: () => SceneActionList;
   addAction: (arg0: SceneAction) => void;
 }
@@ -6222,6 +6282,8 @@ export interface SequenceAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   getActions: () => SceneActionList;
   addAction: (arg0: SceneAction) => void;
 }
@@ -6235,6 +6297,8 @@ export interface VisibleAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   isVisible: () => boolean;
   setVisible: (arg0: boolean) => void;
 }
@@ -6248,6 +6312,8 @@ export interface TouchableAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   getTouchable: () => SceneEnum | null;
   setTouchable: (arg0: SceneEnum | null) => void;
 }
@@ -6261,6 +6327,8 @@ export interface RemoveActorAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
 }
 
 export interface AddListenerAction {
@@ -6272,6 +6340,8 @@ export interface AddListenerAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   getCapture: () => boolean;
   setCapture: (arg0: boolean) => void;
   getListener: () => EventListener | null;
@@ -6287,6 +6357,8 @@ export interface RemoveListenerAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   getCapture: () => boolean;
   setCapture: (arg0: boolean) => void;
   getListener: () => EventListener | null;
@@ -6306,6 +6378,8 @@ export interface RunnableAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   run: () => void;
   setRunnable: (arg0: SceneRunnable | (() => void) | null) => void;
   getRunnable: () => SceneRunnable | (() => void) | null;
@@ -6320,6 +6394,8 @@ export interface LayoutAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   isEnabled: () => boolean;
   setLayoutEnabled: (arg0: boolean) => void;
 }
@@ -6333,6 +6409,8 @@ export interface RepeatAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   getAction: () => SceneAction | null;
   setAction: (arg0: SceneAction | null) => void;
   finish: () => void;
@@ -6349,6 +6427,8 @@ export interface DelayAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   getAction: () => SceneAction | null;
   setAction: (arg0: SceneAction | null) => void;
   finish: () => void;
@@ -6367,6 +6447,8 @@ export interface TimeScaleAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   getAction: () => SceneAction | null;
   setAction: (arg0: SceneAction | null) => void;
   getScale: () => number;
@@ -6382,6 +6464,8 @@ export interface AfterAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   getAction: () => SceneAction | null;
   setAction: (arg0: SceneAction | null) => void;
 }
@@ -6395,6 +6479,8 @@ export interface AddAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   getAction: () => SceneAction | null;
   setAction: (arg0: SceneAction | null) => void;
 }
@@ -6408,6 +6494,8 @@ export interface RemoveAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   getAction: () => SceneAction | null;
   setAction: (arg0: SceneAction | null) => void;
 }
@@ -6421,6 +6509,8 @@ export interface CountdownEventAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   handle: (arg0: Event) => boolean;
   setActive: (arg0: boolean) => void;
   isActive: () => boolean;
@@ -6435,6 +6525,8 @@ export interface IntAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   finish: () => void;
   getDuration: () => number;
   setDuration: (arg0: number) => void;
@@ -6462,6 +6554,8 @@ export interface FloatAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   finish: () => void;
   getDuration: () => number;
   setDuration: (arg0: number) => void;
@@ -6478,6 +6572,180 @@ export interface FloatAction {
   setEnd: (arg0: number) => void;
   getValue: () => number;
   setValue: (arg0: number) => void;
+}
+
+export interface DelegateAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
+  delegate: (arg0: number) => boolean;
+  getAction: () => SceneAction | null;
+  setAction: (arg0: SceneAction | null) => void;
+}
+
+export interface EventAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
+  handle: (arg0: any) => boolean;
+  isActive: () => boolean;
+  setActive: (arg0: boolean) => void;
+}
+
+export interface RelativeTemporalAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
+  finish: () => void;
+  getDuration: () => number;
+  setDuration: (arg0: number) => void;
+  getTime: () => number;
+  setTime: (arg0: number) => void;
+  getInterpolation: () => SceneCurve | null;
+  setInterpolation: (arg0: SceneCurve | null) => void;
+  isReverse: () => boolean;
+  setReverse: (arg0: boolean) => void;
+  isComplete: () => boolean;
+  begin: () => void;
+  end: () => void;
+  update: (arg0: number) => void;
+  updateRelative: (arg0: number) => void;
+}
+
+export interface TemporalAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
+  finish: () => void;
+  getDuration: () => number;
+  setDuration: (arg0: number) => void;
+  getTime: () => number;
+  setTime: (arg0: number) => void;
+  getInterpolation: () => SceneCurve | null;
+  setInterpolation: (arg0: SceneCurve | null) => void;
+  isReverse: () => boolean;
+  setReverse: (arg0: boolean) => void;
+  isComplete: () => boolean;
+  begin: () => void;
+  end: () => void;
+  update: (arg0: number) => void;
+}
+
+export interface Action {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
+}
+
+export interface TintedDrawable {
+  name: string | null;
+  color: any;
+}
+
+export interface DebugRect {
+  set: (arg0: number, arg1: number, arg2: number, arg3: number) => DebugRect;
+  area: () => number;
+  contains: (arg0: number, arg1: number) => boolean;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface TouchFocus {
+  reset: () => void;
+}
+
+export interface FocusListener {
+  handle: (arg0: Event) => boolean;
+  keyboardFocusChanged: (arg0: FocusEvent, arg1: Actor, arg2: boolean) => void;
+  scrollFocusChanged: (arg0: FocusEvent, arg1: Actor, arg2: boolean) => void;
+}
+
+export interface FocusEvent {
+  handle: () => void;
+  stop: () => void;
+  cancel: () => void;
+  reset: () => void;
+  getTarget: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getListenerActor: () => Actor | null;
+  setListenerActor: (arg0: Actor | null) => void;
+  getBubbles: () => boolean;
+  setBubbles: (arg0: boolean) => void;
+  isHandled: () => boolean;
+  isStopped: () => boolean;
+  isCancelled: () => boolean;
+  isCapture: () => boolean;
+  setCapture: (arg0: boolean) => void;
+  getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  isFocused: () => boolean;
+  setFocused: (arg0: boolean) => void;
+  getType: () => SceneEnum | null;
+  setType: (arg0: SceneEnum | null) => void;
+  getRelatedActor: () => Actor | null;
+  setRelatedActor: (arg0: Actor | null) => void;
+}
+
+export interface ChangeListener {
+  handle: (arg0: Event | null) => boolean;
+  changed: (arg0: ChangeEvent, arg1: Actor) => void;
+}
+
+export interface ChangeEvent {
+  handle: () => void;
+  stop: () => void;
+  cancel: () => void;
+  reset: () => void;
+  getTarget: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getListenerActor: () => Actor | null;
+  setListenerActor: (arg0: Actor | null) => void;
+  getBubbles: () => boolean;
+  setBubbles: (arg0: boolean) => void;
+  isHandled: () => boolean;
+  isStopped: () => boolean;
+  isCancelled: () => boolean;
+  isCapture: () => boolean;
+  setCapture: (arg0: boolean) => void;
+  getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
 }
 
 export interface DragListener {
@@ -6561,32 +6829,6 @@ export interface TypeEnum {
   valueOf: (arg0: string) => SceneEnum;
 }
 
-export interface FocusEvent {
-  handle: () => void;
-  stop: () => void;
-  cancel: () => void;
-  reset: () => void;
-  getTarget: () => Actor | null;
-  setTarget: (arg0: Actor | null) => void;
-  getListenerActor: () => Actor | null;
-  setListenerActor: (arg0: Actor | null) => void;
-  getBubbles: () => boolean;
-  setBubbles: (arg0: boolean) => void;
-  isHandled: () => boolean;
-  isStopped: () => boolean;
-  isCancelled: () => boolean;
-  isCapture: () => boolean;
-  setCapture: (arg0: boolean) => void;
-  getStage: () => Stage | null;
-  setStage: (arg0: Stage | null) => void;
-  isFocused: () => boolean;
-  setFocused: (arg0: boolean) => void;
-  getType: () => SceneEnum | null;
-  setType: (arg0: SceneEnum | null) => void;
-  getRelatedActor: () => Actor | null;
-  setRelatedActor: (arg0: Actor | null) => void;
-}
-
 export interface Layout {
   getMinWidth: () => number;
   getMinHeight: () => number;
@@ -6663,6 +6905,8 @@ export interface SceneTemporal {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+  getPool: () => any;
+  setPool: (arg0: unknown) => void;
   finish: () => void;
   getDuration: () => number;
   setDuration: (arg0: number) => void;
@@ -6673,6 +6917,24 @@ export interface SceneTemporal {
   isReverse: () => boolean;
   setReverse: (arg0: boolean) => void;
   isComplete: () => boolean;
+}
+
+export interface FinishableAction {
+  finish: () => void;
+}
+
+export interface Styleable {
+  getStyle: () => any;
+  setStyle: (arg0: any) => void;
+}
+
+export interface Disableable {
+  isDisabled: () => boolean;
+  setDisabled: (arg0: boolean) => void;
+}
+
+export interface Cullable {
+  setCullingArea: (arg0: any) => void;
 }
 
 export type DigitsOnlyFilter = SceneFieldFilter;
@@ -6880,6 +7142,7 @@ export declare const Fixed: {
   valueOf: (arg0: number) => Fixed;
 };
 export declare const Value: {
+  new (): Value;
   readonly zero: Fixed;
   minWidth: Value;
   minHeight: Value;
@@ -6890,7 +7153,12 @@ export declare const Value: {
   percentWidth: ((arg0: number) => Value) & ((arg0: number, arg1: Actor) => Value);
   percentHeight: ((arg0: number) => Value) & ((arg0: number, arg1: Actor) => Value);
 };
-export declare const Actions: Actions;
+export declare const Actions: Actions & {
+  new (): unknown;
+  ACTION_POOLS: any;
+  action: (arg0: unknown) => any;
+  registerAction: (arg0: unknown, arg1: unknown) => void;
+};
 export declare const RepeatAction: { new (): RepeatAction; readonly FOREVER: number };
 export declare const CountdownEventAction: {
   new (arg0: unknown, arg1: number): CountdownEventAction;
@@ -6972,7 +7240,27 @@ export declare const FloatAction: {
   ): FloatAction;
 };
 export declare const Group: { new (): Group };
-export declare const Actor: { new (): Actor };
+export declare const DelegateAction: { new (): DelegateAction };
+export declare const EventAction: { new (arg0: unknown): EventAction };
+export declare const RelativeTemporalAction: { new (): RelativeTemporalAction };
+export declare const TemporalAction: {
+  new (arg0?: number, arg1?: SceneCurve | null): TemporalAction;
+};
+export declare const Action: { new (): Action };
+export declare const FinishableAction: {};
+export declare const TextFieldFilter: {};
+export declare const Layout: {};
+export declare const Cullable: {};
+export declare const Disableable: {};
+export declare const Styleable: {};
+export declare const EventListener: {};
+export declare const TintedDrawable: { new (): TintedDrawable };
+export declare const DebugRect: { new (): DebugRect };
+export declare const TouchFocus: { new (): TouchFocus };
+export declare const FocusListener: { new (): FocusListener };
+export declare const ChangeListener: { new (): ChangeListener };
+export declare const ChangeEvent: { new (): ChangeEvent };
+export declare const Actor: { new (): Actor; POOLS: any };
 export declare const Stage: { new (arg0: any, arg1: unknown): Stage };
 export declare const Payload: { new (): Payload };
 export declare const ClickListener: {

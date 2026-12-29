@@ -3595,6 +3595,7 @@ export declare const HdpiUtils: {
   glScissor: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
 };
 export declare const ScissorStack: {
+  new (): unknown;
   peekScissors: () => Rectangle | null;
   popScissors: () => Rectangle;
   pushScissors: (arg0: Rectangle) => boolean;

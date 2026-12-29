@@ -57,6 +57,11 @@ static zx_value gdx_identify(zx_value value, const char *name) {
   return value;
 }
 
+/* An interface leaves the concrete class of the value alone. */
+static void gdx_implement(zx_value value, const char *name) {
+  zxv_set(value, gdx_marker(zxv_string(name)), zxv_boolean(1));
+}
+
 /* User classes read their own fields, so a callback keeps its receiver. */
 static zx_value gdx_invoke(zx_value self, const char *name, zx_value args) {
   return zxv_call_receiver(u_get(self, name), self, args);

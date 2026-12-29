@@ -283,6 +283,7 @@ static zx_value label_new(zx_value binding, zx_value args) {
   if (u_num(u_get(self, "_text"), "size")) {
     widget_resize(self, self, 1);
   }
+  gdx_implement(self, SCENE_BASE "ui.Styleable");
   return gdx_identify(self, SCENE_BASE "ui.Label");
 }
 #endif

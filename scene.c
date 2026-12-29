@@ -69,6 +69,8 @@ DRAW_METHOD(scroll_draw);
 DRAW_METHOD(select_pane_draw);
 DRAW_METHOD(stage_draw);
 DRAW_METHOD(scene_clip);
+DRAW_METHOD(actor_first_ascendant);
+static zx_value value_new(zx_value unused, zx_value args);
 #include "scene_group.h"
 #include "scene_values.h"
 #include "scene_cells.h"
@@ -78,9 +80,7 @@ DRAW_METHOD(scene_clip);
 
 static zx_value scene_change(zx_value actor) {
   zx_value event = scene_event_new(zxv_boolean(0), zxv_array());
-  u_set(event,
-        "[[java:com.badlogic.gdx.scenes.scene2d.utils.ChangeListener$ChangeEvent]]",
-        zxv_boolean(1));
+  gdx_identify(event, SCENE_BASE "utils.ChangeListener.ChangeEvent");
   return zxv_method1(actor, "fire", event);
 }
 
@@ -108,11 +108,13 @@ static zx_value scene_change(zx_value actor) {
 #include "scene_tooltip.h"
 #include "scene_gesture.h"
 #include "scene_drag_drop.h"
+#include "scene_interfaces.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
       "export interface Skin extends TableSkin "
-      "{add(name:string,resource:unknown,type?:unknown):void;remove(name:string,type:"
+      "{dispose():void;getJsonClassTags():any;add(name:string,resource:unknown,type?:"
+      "unknown):void;remove(name:string,type:"
       "unknown):void;get(type:unknown):any;get(name:string,type:unknown):any;optional("
       "name:string,type:unknown):any;has(name:string,type:unknown):boolean;getAll(type:"
       "unknown):any;find(resource:unknown):string|null;getColor(name:string):"
@@ -171,7 +173,8 @@ static void zx_module_init(void) {
       "export interface Image extends Widget { "
       "draw(batch:unknown,parentAlpha:number):void; "
       "getDrawable():SceneDrawable|null; "
-      "setDrawable(d:SceneDrawable|null):void; getAlign():number; "
+      "setDrawable(d:SceneDrawable|null):void; setDrawable(skin:TableSkin,name:"
+      "string):void; getAlign():number; "
       "setAlign(a:number):void; setScaling(s:ImageScaling|null):void; "
       "getImageX():number; getImageY():number; getImageWidth():number; "
       "getImageHeight():number; } export declare const "
@@ -194,6 +197,7 @@ static void zx_module_init(void) {
       "vScroll:SceneDrawable|null; vScrollKnob:SceneDrawable|null; }\n"
       "export interface ScrollPane extends WidgetGroup { getActor():Actor|null; "
       "setActor(actor:Actor|null):void; getWidget():Actor|null; "
+      "cancelTouchFocus():void; setCancelTouchFocus(cancel:boolean):void; "
       "setWidget(actor:Actor|null):void; getStyle():ScrollStyle; "
       "setStyle(style:ScrollStyle):void; "
       "getScrollX():number; getScrollY():number; setScrollX(amount:number):void; "
@@ -375,7 +379,7 @@ static void zx_module_init(void) {
       "localToDescendantCoordinates<T extends SceneVector>(actor: Actor, point: "
       "T): T; setDebug(value: boolean, recursive?: boolean): void; debugAll(): "
       "Group; }\n"
-      "export declare const Actor: { new(): Actor; };\n"
+      "export declare const Actor: { new(): Actor; POOLS: any; };\n"
       "export declare const Group: { new(): Group; };\n"
       "export interface Stage { act(delta?:number):void; draw():void; dispose():void; "
       "getActionsRequestRendering():boolean; "
@@ -414,7 +418,7 @@ static void zx_module_init(void) {
       "export interface SceneAction { act(delta: number): boolean; restart(): "
       "void; reset(): void; setActor(actor: Actor | null): void; getActor(): "
       "Actor | null; setTarget(actor: Actor | null): void; getTarget(): Actor | "
-      "null; toString(): string; }\n"
+      "null; toString(): string; getPool(): any; setPool(pool: unknown): void; }\n"
       "export interface SceneActionList { readonly size: number; get(index: "
       "number): SceneAction; }\n"
       "export interface SceneCurve { apply(alpha: number): number; }\n"
@@ -614,13 +618,61 @@ static void zx_module_init(void) {
       "AddAction; removeAction(child: SceneAction): RemoveAction; "
       "removeAction(child: SceneAction, target: Actor): RemoveAction; "
       "targeting(actor: Actor, child: SceneAction): SceneAction; }\n"
-      "export declare const Actions: Actions;\n"
+      "export declare const Actions: Actions & {new(): unknown; ACTION_POOLS: any; "
+      "action(type: unknown): any; registerAction(type: unknown, supplier: unknown): "
+      "void;};\n"
+      "export interface Action extends SceneAction {} export declare const "
+      "Action:{new():"
+      "Action}; export interface FinishableAction {finish():void;} export declare "
+      "const "
+      "FinishableAction:{}; "
+      "export interface TemporalAction extends SceneTemporal {begin():void;end():void;"
+      "update(percent:number):void;} export declare const "
+      "TemporalAction:{new(duration?:"
+      "number,curve?:SceneCurve|null):TemporalAction}; "
+      "export interface RelativeTemporalAction extends TemporalAction {updateRelative("
+      "change:number):void;} export declare const RelativeTemporalAction:{new():"
+      "RelativeTemporalAction}; "
+      "export interface EventAction extends SceneAction {handle(event:any):boolean;"
+      "isActive():boolean;setActive(active:boolean):void;} export declare const "
+      "EventAction:{new(type:unknown):EventAction}; "
+      "export interface DelegateAction extends SceneAction {delegate(delta:number):"
+      "boolean;getAction():SceneAction|null;setAction(action:SceneAction|null):void;} "
+      "export declare const DelegateAction:{new():DelegateAction}; "
+      "export interface ChangeEvent extends Event {} export declare const ChangeEvent:"
+      "{new():ChangeEvent}; export interface ChangeListener extends EventListener {"
+      "handle(event:Event|null):boolean;"
+      "changed(event:ChangeEvent,actor:Actor):void;} export declare const "
+      "ChangeListener:{new():ChangeListener}; "
+      "export interface FocusListener extends EventListener "
+      "{keyboardFocusChanged(event:"
+      "FocusEvent,actor:Actor,focused:boolean):void;scrollFocusChanged(event:"
+      "FocusEvent,"
+      "actor:Actor,focused:boolean):void;} export declare const FocusListener:{new():"
+      "FocusListener}; "
+      "export interface TouchFocus {reset():void;} export declare const "
+      "TouchFocus:{new()"
+      ":TouchFocus}; export interface DebugRect {set(x:number,y:number,width:number,"
+      "height:number):DebugRect;area():number;contains(x:number,y:number):boolean;x:"
+      "number;y:number;width:number;height:"
+      "number;} export declare const DebugRect:{new():DebugRect}; "
+      "export interface TintedDrawable {name:string|null;color:any;} export declare "
+      "const TintedDrawable:{new():TintedDrawable}; "
+      "export declare const EventListener:{}; export declare const Layout:{}; export "
+      "declare const TextFieldFilter:{}; export interface Styleable "
+      "{getStyle():any;"
+      "setStyle(style:any):void;} export declare const Styleable:{}; export interface "
+      "Disableable {isDisabled():boolean;setDisabled(disabled:boolean):void;} export "
+      "declare const Disableable:{}; export interface Cullable "
+      "{setCullingArea(area:any):"
+      "void;} export declare const Cullable:{};\n"
       "export interface Value { get(): number; get(context: Actor | null): "
       "number; }\n"
       "export interface Fixed extends Value { toString(): string; }\n"
       "export declare const Fixed: { new(value: number): Fixed; valueOf(value: "
       "number): Fixed; };\n"
-      "export declare const Value: { readonly zero: Fixed; minWidth: Value; "
+      "export declare const Value: { new(): Value; readonly zero: Fixed; minWidth: "
+      "Value; "
       "minHeight: Value; prefWidth: Value; prefHeight: Value; maxWidth: Value; "
       "maxHeight: Value; percentWidth(percent: number): Value; "
       "percentWidth(percent: number, actor: Actor): Value; percentHeight(percent: "
@@ -1134,9 +1186,48 @@ static void zx_module_init(void) {
              gdx_register(zxv_bind(stage_new,
                                    zxv_list(modes, u_get(focus, "Type"), input_types)),
                           SCENE_BASE "Stage", 0, 0));
-  zxv_export("Actor", gdx_register(u_bind(scene_actor_new, modes, 0, 0),
-                                   "com.badlogic.gdx.scenes.scene2d.Actor",
-                                   GDX_DEFAULT_CTOR, 0));
+  zx_value actor = gdx_register(u_bind(scene_actor_new, modes, 0, 0),
+                                SCENE_BASE "Actor", GDX_DEFAULT_CTOR, 0);
+  zxv_export("Actor", actor);
+  zx_value change =
+      gdx_register(zxv_bind(change_event_new, zxv_null()), CHANGE_EVENT,
+                   GDX_MEMBER | GDX_STATIC | GDX_DEFAULT_CTOR, SCENE_BASE "Event");
+  zxv_export("ChangeEvent", change);
+  zxv_export("ChangeListener",
+             gdx_register(zxv_bind(plain_listener_new, zxv_boolean(0)), CHANGE_LISTENER,
+                          0, 0));
+  zxv_export("FocusListener", gdx_register(zxv_bind(plain_listener_new, zxv_boolean(1)),
+                                           FOCUS_LISTENER, 0, 0));
+  zxv_export("TouchFocus", gdx_register(zxv_bind(touch_focus_new, zxv_null()),
+                                        SCENE_BASE "Stage.TouchFocus",
+                                        GDX_MEMBER | GDX_STATIC | GDX_DEFAULT_CTOR, 0));
+  zxv_export("DebugRect", gdx_register(zxv_bind(debug_rect_new, zxv_null()),
+                                       SCENE_BASE "ui.Table.DebugRect",
+                                       GDX_MEMBER | GDX_STATIC | GDX_DEFAULT_CTOR,
+                                       "com.badlogic.gdx.math.Rectangle"));
+  zxv_export("TintedDrawable",
+             gdx_register(zxv_bind(tinted_new, zxv_null()),
+                          SCENE_BASE "ui.Skin.TintedDrawable",
+                          GDX_MEMBER | GDX_STATIC | GDX_DEFAULT_CTOR, 0));
+  zxv_export("EventListener", scene_interface(SCENE_BASE "EventListener"));
+  zxv_export("Styleable", scene_interface(SCENE_BASE "ui.Styleable"));
+  zxv_export("Disableable", scene_interface(SCENE_BASE "utils.Disableable"));
+  zxv_export("Cullable", scene_interface(SCENE_BASE "utils.Cullable"));
+  zxv_export("Layout", scene_interface(SCENE_BASE "utils.Layout"));
+  zxv_export("TextFieldFilter",
+             gdx_register(zxv_object(), SCENE_BASE "ui.TextField.TextFieldFilter",
+                          GDX_STATIC | GDX_MEMBER, 0));
+  zxv_export("FinishableAction", scene_interface(SCENE_ACTIONS "FinishableAction"));
+  zxv_export("Action", base_action_class(SCENE_BASE "Action", BASE_ACTION, 0));
+  zxv_export("TemporalAction", base_action_class(SCENE_ACTIONS "TemporalAction",
+                                                 BASE_TEMPORAL, SCENE_BASE "Action"));
+  zxv_export("RelativeTemporalAction",
+             base_action_class(SCENE_ACTIONS "RelativeTemporalAction", BASE_RELATIVE,
+                               SCENE_ACTIONS "TemporalAction"));
+  zxv_export("EventAction", base_action_class(SCENE_ACTIONS "EventAction", BASE_EVENT,
+                                              SCENE_BASE "Action"));
+  zxv_export("DelegateAction", base_action_class(SCENE_ACTIONS "DelegateAction",
+                                                 BASE_DELEGATE, SCENE_BASE "Action"));
   zxv_export("Group",
              gdx_register(u_bind(scene_actor_new, modes, 1, 0),
                           "com.badlogic.gdx.scenes.scene2d.Group", GDX_DEFAULT_CTOR,
@@ -1177,15 +1268,23 @@ static void zx_module_init(void) {
   u_number(repeat, "FOREVER", -1);
   zxv_export("RepeatAction", repeat);
   zx_value actions = scene_factories();
-  zxv_export("Actions", actions);
+  zxv_export("Actions",
+             gdx_register(actions, SCENE_ACTIONS "Actions", GDX_DEFAULT_CTOR, 0));
   zx_value cache = zxv_array();
   zx_value values = layout_values(cache);
   zx_value fixed = zxv_bind(layout_fixed_new, zxv_null());
   u_set(fixed, "valueOf", zxv_bind(layout_fixed_new, cache));
-  zxv_export("Value", values);
-  zxv_export("Fixed", fixed);
+  zxv_export("Value", gdx_register(values, SCENE_BASE "ui.Value", 0, 0));
+  zxv_export("Fixed", gdx_register(fixed, SCENE_BASE "ui.Value.Fixed",
+                                   GDX_MEMBER | GDX_STATIC, SCENE_BASE "ui.Value"));
+  zx_value pools = zxv_call0(zxv_import("./collections.c", "PoolManager"));
+  pool_add(pools, zxv_import("./gdx.c", "Rectangle"));
+  pool_add(pools, zxv_import("./collections.c", "Array"));
+  pool_add(pools, zxv_import("./records.c", "GlyphLayout"));
+  zxv_method2(pools, "addPool", change, change);
+  u_set(actor, "POOLS", pools);
   zx_value cells = layout_cell_constructor(cache, values);
-  zxv_export("Cell", cells);
+  zxv_export("Cell", gdx_register(cells, SCENE_BASE "ui.Cell", GDX_DEFAULT_CTOR, 0));
   zx_value table = table_constructor(modes, cache, cells);
   zxv_export("ButtonGroup",
              gdx_register(zxv_bind(button_group_new, zxv_null()),

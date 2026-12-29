@@ -141,6 +141,8 @@ static zx_value button_new(zx_value binding, zx_value args) {
     zxv_method2(self, "setSize", zxv_method0(self, "getPrefWidth"),
                 zxv_method0(self, "getPrefHeight"));
   }
+  gdx_implement(self, SCENE_BASE "ui.Styleable");
+  gdx_implement(self, SCENE_BASE "utils.Disableable");
   return gdx_identify(self, SCENE_BASE "ui.Button");
 }
 #endif

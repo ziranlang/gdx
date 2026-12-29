@@ -160,6 +160,7 @@ static zx_value pad_new(zx_value binding, zx_value args) {
     u_set(listener, input_methods[i], u_bind(pad_event, self, i, 0));
   }
   zxv_method1(self, "addListener", listener);
+  gdx_implement(self, SCENE_BASE "ui.Styleable");
   return gdx_identify(self, SCENE_BASE "ui.Touchpad");
 }
 #endif

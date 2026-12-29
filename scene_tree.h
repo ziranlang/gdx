@@ -838,6 +838,7 @@ static zx_value tree_new(zx_value binding, zx_value args) {
   }
   zxv_method1(self, "addListener", click);
   zxv_method1(self, "setStyle", skin_style(args, 0, TREE_NAME ".TreeStyle", "default"));
+  gdx_implement(self, SCENE_BASE "ui.Styleable");
   return gdx_identify(self, TREE_NAME);
 }
 #endif

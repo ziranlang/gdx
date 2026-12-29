@@ -14,6 +14,39 @@ enum {
   FACTORY_TARGET
 };
 
+/* Pools are found by class name, so user classes can register their own. */
+static zx_value action_token(const char *name) {
+  return zxv_record("__gdxClass", zxv_record("name", zxv_string(name)));
+}
+
+static zx_value action_obtain(zx_value pools, zx_value type) {
+  zx_value pool = zxv_method1(pools, "getPoolOrNull", type);
+  if (u_is_null(pool)) {
+    zx_value info = gdx_class_info(type),
+             name = u_is_undefined(info) ? zxv_string("unknown") : u_get(info, "name");
+    zxv_throw(zxv_record(
+        "name", zxv_string("GdxRuntimeException"), "message",
+        zxv_concat(
+            zxv_concat(zxv_string("No action pool registered for type class "), name),
+            zxv_string(". Register it with Actions#registerAction."))));
+  }
+  zx_value action = zxv_method0(pool, "obtain");
+  zxv_method1(action, "setPool", pool);
+  return action;
+}
+
+static zx_value action_pooled(zx_value pools, zx_value args) {
+  return action_obtain(pools, u_at(args, 0));
+}
+
+static zx_value action_register(zx_value pools, zx_value args) {
+  return zxv_method2(pools, "addPool", u_at(args, 0), u_at(args, 1));
+}
+
+static zx_value actions_new(zx_value unused, zx_value args) {
+  return gdx_identify(zxv_object(), SCENE_ACTIONS "Actions");
+}
+
 static zx_value action_factory(zx_value binding, zx_value args) {
   zx_value pools = u_at(binding, 0), first = u_at(args, 0), second = u_at(args, 1);
   int kind = u_int(binding, 1), mode = u_int(binding, 2), n = zxv_length(args);
@@ -21,10 +54,7 @@ static zx_value action_factory(zx_value binding, zx_value args) {
     zxv_method1(second, "setTarget", first);
     return second;
   }
-  zx_value pool = u_at(pools, kind), free = u_get(pool, "available");
-  zx_value action = zxv_length(free) ? zxv_method0(free, "pop")
-                                     : zxv_call0(u_get(pool, "constructorFn"));
-  u_set(action, "pool", pool);
+  zx_value action = action_obtain(pools, action_token(action_class(kind)));
   if (kind < ACT_VISIBLE) {
     int offset = 1;
     if (kind == ACT_MOVE) {
@@ -110,7 +140,11 @@ static zx_value action_factory(zx_value binding, zx_value args) {
 }
 
 static zx_value scene_factories(void) {
-  zx_value factories = zxv_object(), pools = zxv_array();
+  zx_value factories = zxv_bind(actions_new, zxv_null()),
+           pools = zxv_call0(zxv_import("./collections.c", "PoolManager"));
+  u_set(factories, "ACTION_POOLS", pools);
+  u_set(factories, "action", zxv_bind(action_pooled, pools));
+  u_set(factories, "registerAction", zxv_bind(action_register, pools));
   const char *names[] = {"Float",          "Int",       "MoveTo",      "SizeTo",
                          "ScaleTo",        "RotateTo",  "Alpha",       "Color",
                          "MoveBy",         "SizeBy",    "ScaleBy",     "RotateBy",
@@ -126,7 +160,7 @@ static zx_value scene_factories(void) {
       "removeAction", "delay",     "timeScale",   "after",       "repeat"};
   for (int i = 0; i <= ACT_REPEAT; i++) {
     zx_value ctor = u_bind(scene_action_new, zxv_string(names[i]), i, 0);
-    u_push(pools, zxv_record("constructorFn", ctor, "available", zxv_array()));
+    zxv_method2(pools, "addPool", action_token(action_class(i)), ctor);
     if (i >= ACT_MOVE) {
       u_set(factories, methods[i - ACT_MOVE],
             u_bind(action_factory, pools, i, FACTORY_NORMAL));

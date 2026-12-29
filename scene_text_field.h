@@ -415,6 +415,8 @@ static zx_value field_new(zx_value binding, zx_value args) {
   zxv_method1(self, "setText", u_at(args, 0));
   zxv_method2(self, "setSize", zxv_method0(self, "getPrefWidth"),
               zxv_method0(self, "getPrefHeight"));
+  gdx_implement(self, SCENE_BASE "ui.Styleable");
+  gdx_implement(self, SCENE_BASE "utils.Disableable");
   gdx_identify(self, SCENE_BASE "ui.TextField");
   return area ? gdx_identify(self, SCENE_BASE "ui.TextArea") : self;
 }

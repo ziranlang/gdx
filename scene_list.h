@@ -394,6 +394,8 @@ static zx_value list_new(zx_value binding, zx_value args) {
   scene_read(self, "_keys", "getKeyListener");
   zxv_method1(self, "addListener", keys);
   zxv_method1(self, "addListener", pointer);
+  gdx_implement(self, SCENE_BASE "ui.Styleable");
+  gdx_implement(self, SCENE_BASE "utils.Cullable");
   return gdx_identify(self, SCENE_BASE "ui.List");
 }
 #endif

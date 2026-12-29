@@ -359,6 +359,7 @@ static zx_value scene_actor_new(zx_value binding, zx_value args) {
   zx_value self = zxv_object(), modes = u_at(binding, 0);
   u_set(self, "[[java:com.badlogic.gdx.scenes.scene2d.Actor]]", zxv_boolean(1));
   u_set(self, "__sceneActor", zxv_bind(scene_identity, self));
+  u_set(self, "firstAscendant", zxv_bind(actor_first_ascendant, self));
   scene_geometry_init(self);
   scene_ticks_init(self);
   scene_dispatch_init(self);
@@ -401,6 +402,7 @@ static zx_value scene_actor_new(zx_value binding, zx_value args) {
   }
   if (group) {
     u_set(self, "[[java:com.badlogic.gdx.scenes.scene2d.Group]]", zxv_boolean(1));
+    gdx_implement(self, SCENE_BASE "utils.Cullable");
     u_set(self, "children",
           zxv_call2(zxv_import("./collections.c", "SnapshotArray"), zxv_boolean(1),
                     zxv_number(4)));

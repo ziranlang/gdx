@@ -127,6 +127,28 @@ enum {
   PM_CLEAR
 };
 
+static void pool_manager_error(zx_value key, int op) {
+  zx_value info = zxv_get(gdx_class_table(), key);
+  if (u_is_undefined(info)) {
+    map_error("GdxRuntimeException");
+  }
+  const char *start =
+      op == PM_ADD      ? "Attempt to add pool with already existing class: class "
+      : op == PM_FREE   ? "Attempt to free pooled object with unknown class: class "
+      : op == PM_OBTAIN ? "Attempt to get pooled object with unknown class: class "
+                        : "Attempt to get pool with unknown class: class ";
+  zx_value simple = u_get(info, "simple"),
+           text = zxv_concat(zxv_string(start), u_get(info, "name")),
+           usage =
+               zxv_concat(zxv_string(", register using PoolManager#addPool("), simple);
+  if (op == PM_ADD) {
+    usage = zxv_concat(usage, zxv_concat(zxv_string(", "), simple));
+  }
+  usage = zxv_concat(usage, zxv_string("::new)"));
+  zxv_throw(zxv_record("name", zxv_string("GdxRuntimeException"), "message",
+                       zxv_concat(text, usage)));
+}
+
 static zx_value pool_manager_call(zx_value context, zx_value args) {
   zx_value pools = u_get(context, "pools"), value = u_at(args, 0);
   int op = u_num(context, "op");
@@ -159,7 +181,7 @@ static zx_value pool_manager_call(zx_value context, zx_value args) {
     /* Registration replaces the previous pool even when it reports a duplicate. */
     zxv_method2(pools, "set", key, supplied);
     if (!u_is_undefined(pool) && !u_is_null(pool)) {
-      map_error("GdxRuntimeException");
+      pool_manager_error(key, op);
     }
     return zxv_undefined();
   }
@@ -170,7 +192,7 @@ static zx_value pool_manager_call(zx_value context, zx_value args) {
     if (op == PM_MAYBE_GET || op == PM_MAYBE_OBTAIN) {
       return zxv_null();
     }
-    map_error("GdxRuntimeException");
+    pool_manager_error(key, op);
   }
   if (op == PM_FREE) {
     return zxv_method1(pool, "free", value);

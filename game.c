@@ -532,9 +532,9 @@ static void zx_module_init(void) {
   zxv_export("ScalingViewport", zxv_bind(viewport_new, zxv_number(VIEW_SCALE)));
   zxv_export("ExtendViewport", zxv_bind(viewport_new, zxv_number(VIEW_EXTEND)));
   zxv_export("ScreenViewport", zxv_bind(viewport_new, zxv_number(VIEW_SCREEN)));
-  zx_value stack = zxv_object(), hdpi = zxv_object();
+  zx_value stack = zxv_bind(scissors_new, zxv_null()), hdpi = zxv_object();
   scissors_init(stack, hdpi);
-  zxv_export("ScissorStack", stack);
+  zxv_export("ScissorStack", gdx_register(stack, SCISSOR_STACK, GDX_DEFAULT_CTOR, 0));
   zxv_export("HdpiUtils", hdpi);
   zx_value gl_texture = zxv_object();
   u_set(gl_texture, "uploadImageData", zxv_bind(texture_upload, zxv_null()));

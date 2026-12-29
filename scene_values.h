@@ -12,8 +12,10 @@ static zx_value layout_fixed_method(zx_value binding, zx_value args) {
 
 static zx_value layout_fixed(float value) {
   zx_value number = zxv_number(value);
-  return zxv_record("get", u_bind(layout_fixed_method, number, 0, 0), "toString",
-                    u_bind(layout_fixed_method, number, 1, 0));
+  zx_value self = zxv_record("get", u_bind(layout_fixed_method, number, 0, 0),
+                             "toString", u_bind(layout_fixed_method, number, 1, 0));
+  gdx_implement(self, SCENE_BASE "ui.Value");
+  return gdx_identify(self, SCENE_BASE "ui.Value.Fixed");
 }
 
 static zx_value layout_cached(zx_value cache, float value) {
@@ -75,12 +77,14 @@ static zx_value layout_percent(zx_value vertical, zx_value args) {
 }
 
 static zx_value layout_values(zx_value cache) {
-  zx_value values = zxv_record("zero", layout_cached(cache, 0));
+  zx_value values = zxv_bind(value_new, zxv_null());
+  u_set(values, "zero", layout_cached(cache, 0));
   const char *names[] = {"minWidth",   "minHeight", "prefWidth",
                          "prefHeight", "maxWidth",  "maxHeight"};
   for (int i = 0; i < 6; i++) {
     u_set(values, names[i],
-          zxv_record("get", u_bind(layout_dimension, zxv_null(), i, 0)));
+          gdx_identify(zxv_record("get", u_bind(layout_dimension, zxv_null(), i, 0)),
+                       SCENE_BASE "ui.Value"));
   }
   u_set(values, "percentWidth", zxv_bind(layout_percent, zxv_number(0)));
   u_set(values, "percentHeight", zxv_bind(layout_percent, zxv_number(1)));

@@ -93,6 +93,15 @@ static zx_value scroll_cancel(zx_value self, zx_value args) {
   return zxv_undefined();
 }
 
+/* Children that were pressed get a touch up once scrolling begins. */
+static zx_value scroll_release_focus(zx_value self, zx_value args) {
+  zx_value stage = u_get(self, "stage");
+  if (!u_is_null(stage)) {
+    zxv_method2(stage, "cancelTouchFocusExcept", u_get(self, "flickListener"), self);
+  }
+  return zxv_undefined();
+}
+
 static zx_value scroll_pointer(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), event = u_at(args, 0);
   int op = u_int(binding, 1), pointer = u_int(args, 3);
@@ -101,6 +110,10 @@ static zx_value scroll_pointer(zx_value binding, zx_value args) {
     if (op == INPUT_DOWN &&
         (u_num(self, "pointer") != -1 || (pointer == 0 && u_int(args, 4) != 0))) {
       return zxv_boolean(0);
+    }
+    zx_value stage = u_get(self, "stage");
+    if (op == INPUT_DOWN && !u_is_null(stage)) {
+      zxv_method1(stage, "setScrollFocus", self);
     }
     if (!zxv_truth(u_get(self, "flick"))) {
       scroll_visible(self, 1);
@@ -210,10 +223,19 @@ static void scroll_release(zx_value self) {
     vy = 0;
   }
   if (vx || vy) {
+    if (zxv_truth(u_get(self, "cancelFocus"))) {
+      scroll_release_focus(self, zxv_array());
+    }
     u_number(a, "velocity", vx);
     u_number(b, "velocity", vy);
     u_number(self, "timer", u_num(self, "flingTime"));
   }
+}
+
+/* Milliseconds of the input event being handled. */
+static double scroll_time(void) {
+  zx_value input = u_get(zxv_import("./game.c", "Gdx"), "input");
+  return zxv_as_number(zxv_method0(input, "getCurrentEventTime")) / 1000000;
 }
 
 static zx_value scroll_pan(zx_value binding, zx_value args) {
@@ -229,13 +251,13 @@ static zx_value scroll_pan(zx_value binding, zx_value args) {
     u_number(self, "lastY", y);
     u_set(self, "samples", zxv_array());
     u_number(self, "sampleIndex", 0);
-    u_number(self, "lastTime", zxv_now());
+    u_number(self, "lastTime", scroll_time());
     return zxv_boolean(1);
   }
   if (id != u_num(self, "panPointer")) {
     return zxv_undefined();
   }
-  double now = zxv_now();
+  double now = scroll_time();
   scroll_sample(self, x, y, now);
   if (op == INPUT_UP) {
     if (zxv_truth(u_get(self, "panning")) &&
@@ -252,6 +274,7 @@ static zx_value scroll_pan(zx_value binding, zx_value args) {
     u_set(self, "panning", zxv_boolean(1));
   }
   if (zxv_truth(u_get(self, "panning"))) {
+    int moved = 0;
     scroll_visible(self, 1);
     for (int i = 0; i < 2; i++) {
       zx_value a = scroll_axis(self, i);
@@ -260,6 +283,10 @@ static zx_value scroll_pan(zx_value binding, zx_value args) {
       }
       float delta = i ? u_num(self, "lastY") - y : x - u_num(self, "lastX");
       u_number(a, "amount", scroll_clamp(self, a, (float)u_num(a, "amount") - delta));
+      moved |= delta != 0;
+    }
+    if (moved && zxv_truth(u_get(self, "cancelFocus"))) {
+      scroll_release_focus(self, zxv_array());
     }
   }
   u_number(self, "lastTime", now);

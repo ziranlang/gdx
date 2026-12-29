@@ -67,7 +67,7 @@
     "export interface ScreenViewport extends Viewport {getUnitsPerPixel():number; "
     "setUnitsPerPixel(units:number):void;} "
     "export declare const ScreenViewport:{new(camera?:Camera):ScreenViewport}; "
-    "export declare const ScissorStack:{peekScissors():Rectangle|null; "
+    "export declare const ScissorStack:{new():unknown;peekScissors():Rectangle|null; "
     "popScissors():Rectangle; "
     "pushScissors(rect:Rectangle):boolean; getViewport():Rectangle; "
     "calculateScissors(camera:Camera,transform:Matrix4,area:Rectangle,result:Rectangle)"

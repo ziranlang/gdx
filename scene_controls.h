@@ -310,6 +310,8 @@ static zx_value bar_new(zx_value binding, zx_value args) {
       skin_style(args, 4, SCENE_BASE "ui.ProgressBar.ProgressBarStyle",
                  zxv_truth(u_at(args, 3)) ? "default-vertical" : "default-horizontal"));
   widget_resize(self, self, 1);
+  gdx_implement(self, SCENE_BASE "ui.Styleable");
+  gdx_implement(self, SCENE_BASE "utils.Disableable");
   gdx_identify(self, SCENE_BASE "ui.ProgressBar");
   return self;
 }

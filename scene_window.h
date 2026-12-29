@@ -298,6 +298,7 @@ static zx_value window_new(zx_value binding, zx_value args) {
   u_set(self, "getPrefWidth",
         zxv_bind(window_width, zxv_list(self, u_get(self, "getPrefWidth"))));
   zxv_method1(self, "addActor", bar);
+  gdx_implement(self, SCENE_BASE "ui.Styleable");
   zxv_method1(self, "setStyle", style);
   zxv_method2(self, "setSize", zxv_number(150), zxv_number(150));
   zx_value state = zxv_list(zxv_null(), zxv_number(INPUT_BASE)),

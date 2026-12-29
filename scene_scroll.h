@@ -249,6 +249,11 @@ static zx_value scroll_new(zx_value binding, zx_value args) {
   u_set(self, "cancel", zxv_bind(scroll_cancel, self));
   zxv_method1(self, "setActor", u_at(args, 0));
   zxv_method2(self, "setSize", zxv_number(150), zxv_number(150));
+  gdx_implement(self, SCENE_BASE "ui.Styleable");
+  u_set(self, "cancelFocus", zxv_boolean(1));
+  u_set(self, "setCancelTouchFocus",
+        zxv_bind(scene_set, zxv_list(self, zxv_string("cancelFocus"), zxv_number(4))));
+  u_set(self, "cancelTouchFocus", zxv_bind(scroll_release_focus, self));
   scroll_listeners(self);
   return self;
 }

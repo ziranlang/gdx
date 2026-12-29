@@ -82,10 +82,11 @@ static void action_release(zx_value self) {
   if (u_is_null(pool)) {
     return;
   }
-  u_push(u_get(pool, "available"), self);
-  zxv_method0(self, "reset");
+  zxv_method1(pool, "free", self);
+  u_set(self, "pool", zxv_null());
 }
 
+#include "scene_action_base.h"
 #include "scene_composition.h"
 #include "scene_countdown.h"
 
@@ -371,12 +372,16 @@ static zx_value scene_action_new(zx_value binding, zx_value args) {
                              zxv_number(kind), "actionName", u_at(binding, 0));
   gdx_identify(self, GDX_POOLABLE);
   gdx_identify(self, SCENE_BASE "Action");
+  if (kind < ACT_VISIBLE || kind == ACT_DELAY || kind == ACT_REPEAT) {
+    gdx_implement(self, SCENE_ACTIONS "FinishableAction");
+  }
   if (kind < ACT_VISIBLE) {
     gdx_identify(self, SCENE_ACTIONS "TemporalAction");
   }
   gdx_identify(self, action_parent(kind));
   gdx_identify(self, action_class(kind));
   u_set(self, "__sceneAction", zxv_bind(scene_identity, self));
+  scene_property(self, "pool", "getPool", "setPool", 5);
   scene_read(self, "actor", "getActor");
   scene_property(self, "target", "getTarget", "setTarget", 7);
   u_set(self, "act", zxv_bind(action_tick, self));

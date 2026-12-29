@@ -339,6 +339,7 @@ static zx_value text_tooltip_new(zx_value binding, zx_value args) {
   scene_read(self, "_style", "getStyle");
   u_set(self, "setStyle", zxv_bind(tip_style, self));
   zxv_method1(self, "setStyle", style);
+  gdx_implement(self, SCENE_BASE "ui.Styleable");
   return gdx_identify(self, SCENE_BASE "ui.TextTooltip");
 }
 #endif

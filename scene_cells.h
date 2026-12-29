@@ -274,7 +274,7 @@ static zx_value layout_cell_new(zx_value state, zx_value args) {
     u_number(self, bounds[i], 0);
     scene_property(self, bounds[i], measure[i], setters[i], 0);
   }
-  return self;
+  return gdx_identify(self, SCENE_BASE "ui.Cell");
 }
 
 static zx_value layout_cell_constructor(zx_value cache, zx_value values) {

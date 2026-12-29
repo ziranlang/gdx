@@ -1,5 +1,6 @@
 /* Shared by Actor and Group to keep the recursive Stage root binding complete. */
-"isTouchFocusListener():boolean;isTouchFocusTarget():boolean;"
+"firstAscendant(type:unknown):any;isTouchFocusListener():boolean;isTouchFocusTarget():"
+    "boolean;"
     "draw(batch:unknown,parentAlpha:number):void;clipBegin():boolean;"
     "clipBegin(x:number,y:number,width:number,height:number):boolean;"
     "clipEnd():void;"

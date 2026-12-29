@@ -16,6 +16,9 @@ static zx_value image_method(zx_value binding, zx_value args) {
     return zxv_number(panel_min(d, op));
   }
   if (op == 2) {
+    if (zxv_length(args) > 1) {
+      a = zxv_method1(a, "getDrawable", u_at(args, 1));
+    }
     if (zxv_equal(a, d)) {
       return zxv_undefined();
     }
@@ -344,6 +347,7 @@ static zx_value pane_new(zx_value binding, zx_value args) {
     u_set(listener, input_methods[i], u_bind(pane_pointer, self, i, 0));
   }
   zxv_method1(self, "addListener", listener);
+  gdx_implement(self, SCENE_BASE "ui.Styleable");
   gdx_identify(self, SCENE_BASE "ui.SplitPane");
   return self;
 }

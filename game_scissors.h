@@ -165,6 +165,12 @@ static zx_value scissors_method(zx_value context, zx_value args) {
   return zxv_undefined();
 }
 
+#define SCISSOR_STACK "com.badlogic.gdx.scenes.scene2d.utils.ScissorStack"
+
+static zx_value scissors_new(zx_value unused, zx_value args) {
+  return gdx_identify(zxv_object(), SCISSOR_STACK);
+}
+
 static void scissors_init(zx_value stack, zx_value hdpi) {
   scissors = zxv_array();
   scissor_view = zxv_undefined();

@@ -286,6 +286,72 @@ static zx_value skin_method(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
+/* Names a skin file may use in place of full class names. */
+static zx_value skin_class_tags(void) {
+  static const char *const names[] = {
+      "graphics.g2d.BitmapFont",
+      "graphics.Color",
+      "scenes.scene2d.ui.Skin.TintedDrawable",
+      "scenes.scene2d.utils.NinePatchDrawable",
+      "scenes.scene2d.utils.SpriteDrawable",
+      "scenes.scene2d.utils.TextureRegionDrawable",
+      "scenes.scene2d.utils.TiledDrawable",
+      "scenes.scene2d.ui.Button.ButtonStyle",
+      "scenes.scene2d.ui.CheckBox.CheckBoxStyle",
+      "scenes.scene2d.ui.ImageButton.ImageButtonStyle",
+      "scenes.scene2d.ui.ImageTextButton.ImageTextButtonStyle",
+      "scenes.scene2d.ui.Label.LabelStyle",
+      "scenes.scene2d.ui.List.ListStyle",
+      "scenes.scene2d.ui.ProgressBar.ProgressBarStyle",
+      "scenes.scene2d.ui.ScrollPane.ScrollPaneStyle",
+      "scenes.scene2d.ui.SelectBox.SelectBoxStyle",
+      "scenes.scene2d.ui.Slider.SliderStyle",
+      "scenes.scene2d.ui.SplitPane.SplitPaneStyle",
+      "scenes.scene2d.ui.TextButton.TextButtonStyle",
+      "scenes.scene2d.ui.TextField.TextFieldStyle",
+      "scenes.scene2d.ui.TextTooltip.TextTooltipStyle",
+      "scenes.scene2d.ui.Touchpad.TouchpadStyle",
+      "scenes.scene2d.ui.Tree.TreeStyle",
+      "scenes.scene2d.ui.Window.WindowStyle"};
+  zx_value tags = zxv_call0(zxv_import("./collections.c", "ObjectMap"));
+  zxv_import("./records.c", "BitmapFont");
+  zxv_import("./color.c", "Color");
+  for (int i = 0; i < u_count(names); i++) {
+    zx_value info =
+        zxv_get(gdx_class_table(),
+                zxv_concat(zxv_string("com.badlogic.gdx."), zxv_string(names[i])));
+    zxv_method2(tags, "put", u_get(info, "simple"), u_get(info, "class"));
+  }
+  return tags;
+}
+
+static zx_value skin_tags(zx_value self, zx_value args) {
+  if (u_is_undefined(u_get(self, "tags"))) {
+    u_set(self, "tags", skin_class_tags());
+  }
+  return u_get(self, "tags");
+}
+
+static void skin_dispose_item(zx_value item) {
+  if (!u_is_null(item) && u_is_function(u_get(item, "dispose"))) {
+    gdx_invoke(item, "dispose", zxv_array());
+  }
+}
+
+static zx_value skin_dispose(zx_value self, zx_value args) {
+  skin_dispose_item(u_get(self, "atlas"));
+  zx_value groups =
+      zxv_method0(zxv_method0(u_get(self, "groups"), "values"), "toArray");
+  for (int i = 0; i < u_num(groups, "size"); i++) {
+    zx_value items = zxv_method0(
+        zxv_method0(zxv_method1(groups, "get", zxv_number(i)), "values"), "toArray");
+    for (int j = 0; j < u_num(items, "size"); j++) {
+      skin_dispose_item(zxv_method1(items, "get", zxv_number(j)));
+    }
+  }
+  return zxv_undefined();
+}
+
 static zx_value skin_new(zx_value binding, zx_value args) {
   zx_value self =
       zxv_record("groups", zxv_call0(zxv_import("./collections.c", "ObjectMap")),
@@ -304,6 +370,8 @@ static zx_value skin_new(zx_value binding, zx_value args) {
   for (int i = 0; i < u_count(methods); i++) {
     u_set(self, methods[i], u_bind(skin_method, self, i, 0));
   }
+  u_set(self, "dispose", zxv_bind(skin_dispose, self));
+  u_set(self, "getJsonClassTags", zxv_bind(skin_tags, self));
   zx_value atlas = u_at(args, 0);
   u_set(self, "atlas", u_is_undefined(atlas) ? zxv_null() : atlas);
   if (!u_is_undefined(atlas)) {

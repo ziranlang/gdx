@@ -425,6 +425,8 @@ static zx_value select_box_new(zx_value binding, zx_value args) {
   for (int i = 0; i < u_count(methods); i++) {
     u_set(self, methods[i], u_bind(select_config, self, i, 0));
   }
+  gdx_implement(self, SCENE_BASE "ui.Styleable");
+  gdx_implement(self, SCENE_BASE "utils.Disableable");
   return gdx_identify(self, SCENE_BASE "ui.SelectBox");
 }
 #endif

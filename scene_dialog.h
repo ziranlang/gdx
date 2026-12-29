@@ -45,7 +45,7 @@ static void dialog_finish(zx_value self, zx_value object) {
 static zx_value dialog_chosen(zx_value self, zx_value args) {
   zx_value event = u_at(args, 0), buttons = u_get(self, "_buttonTable");
   if (!zxv_truth(u_get(event, "[[java:com.badlogic.gdx.scenes.scene2d.utils."
-                              "ChangeListener$ChangeEvent]]"))) {
+                              "ChangeListener.ChangeEvent]]"))) {
     return zxv_boolean(0);
   }
   zx_value actor = zxv_method0(event, "getTarget");

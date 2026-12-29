@@ -208,6 +208,7 @@ static zx_value selection_new(zx_value binding, zx_value args) {
       zxv_record("selected", set, "actor", zxv_null(), "last", zxv_null(), "disabled",
                  zxv_boolean(0), "toggle", zxv_boolean(0), "multiple", zxv_boolean(0),
                  "required", zxv_boolean(0), "events", zxv_boolean(1));
+  gdx_implement(self, SCENE_BASE "utils.Disableable");
   scene_property(self, "disabled", "isDisabled", "setDisabled", 4);
   scene_property(self, "toggle", "getToggle", "setToggle", 4);
   scene_property(self, "multiple", "getMultiple", "setMultiple", 4);
