@@ -72,6 +72,7 @@ static zx_value scene_change(zx_value actor) {
 
 #include "scene_controls.h"
 #include "scene_touchpad.h"
+#include "scene_stage.h"
 #include "scene_table.h"
 #include "scene_button.h"
 #include "scene_panels.h"
@@ -261,12 +262,14 @@ static void zx_module_init(void) {
       "SceneEnum; readonly keyTyped: SceneEnum; values(): SceneEnum[]; "
       "valueOf(name: string): SceneEnum; }\n"
       "export declare const Type: TypeEnum;\n"
-      "export interface Event { handle(): void; stop(): void; cancel(): void; "
+      "export interface Event { "
+      "handle(): void; stop(): void; cancel(): void; "
       "reset(): void; getTarget(): Actor | null; setTarget(actor: Actor | null): "
       "void; getListenerActor(): Actor | null; setListenerActor(actor: Actor | "
       "null): void; getBubbles(): boolean; setBubbles(value: boolean): void; "
       "isHandled(): boolean; isStopped(): boolean; isCancelled(): boolean; "
-      "isCapture(): boolean; setCapture(value: boolean): void; }\n"
+      "isCapture(): boolean; setCapture(value: boolean): void; "
+      "getStage():Stage|null;setStage(stage:Stage|null):void; }\n"
       "export interface FocusEvent extends Event { isFocused(): boolean; "
       "setFocused(value: boolean): void; "
       "getType(): SceneEnum | null; setType(type: SceneEnum | null): void; "
@@ -293,56 +296,16 @@ static void zx_module_init(void) {
       "export declare const InputEvent: { new(): InputEvent; };\n"
       "export interface SceneColor { r: number; g: number; b: number; a: number; "
       "}\n"
-      "export interface Actor { addListener(listener: EventListener | null): "
-      "boolean; removeListener(listener: EventListener | null): boolean; "
-      "addCaptureListener(listener: EventListener | null): boolean; "
-      "removeCaptureListener(listener: EventListener | null): boolean; "
-      "getListeners(): ListenerList; getCaptureListeners(): ListenerList; "
-      "clearListeners(): void; clear(): void; fire(event: Event): boolean; "
-      "notify(event: Event, capture: boolean): boolean; "
-      "addAction(action: SceneAction): void; "
-      "removeAction(action: SceneAction | null): void; getActions(): "
-      "SceneActionList; clearActions(): void; hasActions(): boolean; act(delta: "
-      "number): void; getX(align?: number): number; getY(align?: number): number; "
-      "setX(x: number, align?: number): void; setY(y: number, align?: number): "
-      "void; getTop(): number; getRight(): number; setPosition(x: number, y: "
-      "number, align?: number): void; moveBy(x: number, y: number): void; "
-      "setSize(width: number, height: number): void; sizeBy(x: number, y?: "
-      "number): void; setBounds(x: number, y: number, width: number, height: "
-      "number): void; setScale(x: number, y?: number): void; scaleBy(x: number, "
-      "y?: number): void; rotateBy(degrees: number): void; setOrigin(xOrAlign: "
-      "number, y?: number): void; setColor(color: SceneColor): void; setColor(r: "
-      "number, g: number, b: number, a: number): void; getColor(): SceneColor; "
-      "getWidth(): number; getHeight(): number; getOriginX(): number; "
-      "getOriginY(): number; getScaleX(): number; getScaleY(): number; "
-      "getRotation(): number; setWidth(value: number): void; setHeight(value: "
-      "number): void; setOriginX(value: number): void; setOriginY(value: number): "
-      "void; setScaleX(value: number): void; setScaleY(value: number): void; "
-      "setRotation(value: number): void; parentToLocalCoordinates<T extends "
-      "SceneVector>(point: T): T; localToParentCoordinates<T extends "
-      "SceneVector>(point: T): T; stageToLocalCoordinates<T extends "
-      "SceneVector>(point: T): T; localToStageCoordinates<T extends "
-      "SceneVector>(point: T): T; localToAscendantCoordinates<T extends "
-      "SceneVector>(actor: Actor | null, point: T): T; localToActorCoordinates<T "
-      "extends SceneVector>(actor: Actor, point: T): T; hasParent(): boolean; "
-      "remove(): boolean; isDescendantOf(actor: Actor): boolean; "
-      "isAscendantOf(actor: Actor): boolean; isVisible(): boolean; "
-      "setVisible(visible: boolean): void; ancestorsVisible(): boolean; "
-      "ascendantsVisible(): boolean; getTouchable(): SceneEnum; "
-      "setTouchable(mode: SceneEnum): void; isTouchable(): boolean; hit(x: "
-      "number, y: number, touchable: boolean): Actor | null; getName(): string | "
-      "null; setName(name: string | null): void; getUserObject(): unknown; "
-      "setUserObject(value: unknown): void; getDebug(): boolean; setDebug(value: "
-      "boolean): void; debug(): Actor; getZIndex(): number; setZIndex(index: "
-      "number): boolean; toFront(): void; toBack(): void; toString(): string; "
-      "getParent(): Group | null; }\n"
+      "export interface Actor { clear():void; "
+#include "scene_actor_types.h"
+      "}\n"
       "export interface SceneChildren { readonly size: number; get(index: "
       "number): Actor; indexOf(actor: Actor, identity: boolean): number; begin(): "
       "Actor[]; end(): void; }\n"
       "export interface SceneBounds { x: number; y: number; width: number; "
       "height: number; }\n"
-      "export interface Group extends Actor { clear(unfocus?: boolean): void; "
-      "getParent(): Group | null; "
+      "export interface Group { clear(unfocus?: boolean): void; "
+#include "scene_actor_types.h"
       "getChildren(): SceneChildren; hasChildren(): boolean; getChild(index: "
       "number): Actor; addActor(actor: Actor): void; addActorAt(index: number, "
       "actor: Actor): void; addActorBefore(before: Actor, actor: Actor): void; "
@@ -358,6 +321,21 @@ static void zx_module_init(void) {
       "Group; }\n"
       "export declare const Actor: { new(): Actor; };\n"
       "export declare const Group: { new(): Group; };\n"
+      "export interface Stage {getRoot():Group; setRoot(root:Group):void; "
+      "getActors():SceneChildren; addActor(actor:Actor):void; "
+      "addAction(action:SceneAction):void; getKeyboardFocus():Actor|null; "
+      "getScrollFocus():Actor|null; setKeyboardFocus(actor:Actor|null):boolean; "
+      "setScrollFocus(actor:Actor|null):boolean; unfocus(actor:Actor):void; "
+      "unfocusAll():void; clear():void; "
+      "hit(x:number,y:number,touchable:boolean):Actor|null; getWidth():number; "
+      "getHeight():number; getBatch():unknown; getCamera():unknown; getViewport():any; "
+      "setViewport(view:any):void; stageToScreenCoordinates<T extends "
+      "SceneVector>(v:T):T; screenToStageCoordinates<T extends SceneVector>(v:T):T; "
+      "toScreenCoordinates<T extends SceneVector>(v:T,m:unknown):T; "
+      "addListener(l:EventListener):boolean; removeListener(l:EventListener):boolean; "
+      "addCaptureListener(l:EventListener):boolean; "
+      "removeCaptureListener(l:EventListener):boolean;} export declare const "
+      "Stage:{new(viewport:any,batch:unknown):Stage;}; "
       "export interface SceneAction { act(delta: number): boolean; restart(): "
       "void; reset(): void; setActor(actor: Actor | null): void; getActor(): "
       "Actor | null; setTarget(actor: Actor | null): void; getTarget(): Actor | "
@@ -782,7 +760,8 @@ static void zx_module_init(void) {
              gdx_register(zxv_bind(scene_event_new, zxv_boolean(1)),
                           "com.badlogic.gdx.scenes.scene2d.InputEvent",
                           GDX_DEFAULT_CTOR, "com.badlogic.gdx.scenes.scene2d.Event"));
-  zxv_export("FocusEvent", focus_event_class());
+  zx_value focus = focus_event_class();
+  zxv_export("FocusEvent", focus);
   zxv_export("Type", gdx_register(scene_input_types(), SCENE_BASE "InputEvent.Type",
                                   GDX_ENUM | GDX_STATIC | GDX_MEMBER, 0));
   zxv_export("InputListener",
@@ -807,6 +786,9 @@ static void zx_module_init(void) {
                           "com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Payload",
                           GDX_DEFAULT_CTOR | GDX_MEMBER | GDX_STATIC, 0));
   zx_value modes = zxv_import("./contracts.c", "Touchable");
+  zxv_export("Stage",
+             gdx_register(zxv_bind(stage_new, zxv_list(modes, u_get(focus, "Type"))),
+                          SCENE_BASE "Stage", 0, 0));
   zxv_export("Actor", gdx_register(u_bind(scene_actor_new, modes, 0, 0),
                                    "com.badlogic.gdx.scenes.scene2d.Actor",
                                    GDX_DEFAULT_CTOR, 0));

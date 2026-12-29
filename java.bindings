@@ -123,6 +123,7 @@ com.badlogic.gdx.maps.tiled.TiledMapTileLayer.Cell contracts.c
 com.badlogic.gdx.net.HttpRequestHeader contracts.c
 com.badlogic.gdx.net.HttpResponseHeader contracts.c
 com.badlogic.gdx.net.HttpStatus contracts.c
+com.badlogic.gdx.scenes.scene2d.Stage scene.c
 com.badlogic.gdx.scenes.scene2d.Actor scene.c
 com.badlogic.gdx.scenes.scene2d.Group scene.c
 com.badlogic.gdx.scenes.scene2d.Event scene.c

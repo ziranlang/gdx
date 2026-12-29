@@ -10,10 +10,48 @@ static zx_value scene_child(zx_value children, int index) {
   return zxv_method1(children, "get", zxv_number(index));
 }
 
-static zx_value scene_detach(zx_value children, int index) {
-  zx_value child = zxv_method1(children, "removeIndex", zxv_number(index));
+static void scene_attach(zx_value actor, zx_value stage) {
+  u_set(actor, "stage", stage);
+  zx_value children = u_get(actor, "children");
+  if (!u_is_null(children)) {
+    int n = u_num(children, "size");
+    for (int i = 0; i < n; i++) {
+      scene_attach(scene_child(children, i), stage);
+    }
+  }
+}
+
+static void scene_leave(zx_value child, int unfocus) {
+  zx_value stage = u_get(child, "stage");
+  if (unfocus && !u_is_null(stage)) {
+    zxv_method1(stage, "unfocus", child);
+  }
   u_set(child, "parent", zxv_null());
+  scene_attach(child, zxv_null());
+}
+
+static zx_value scene_detach(zx_value children, int index, zx_value args) {
+  zx_value child = zxv_method1(children, "removeIndex", zxv_number(index));
+  scene_leave(child, zxv_length(args) < 2 || zxv_truth(u_at(args, 1)));
   return child;
+}
+
+static zx_value scene_stage_query(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), stage = u_get(self, "stage"), v = u_at(args, 0);
+  int op = u_int(binding, 1);
+  if (op < 2) {
+    return zxv_boolean(!u_is_null(stage) &&
+                       zxv_equal(self, u_get(stage, op ? "scroll" : "keyboard")));
+  }
+  if (u_is_null(stage)) {
+    return v;
+  }
+  if (op == 2) {
+    zxv_method1(stage, "screenToStageCoordinates", v);
+    return zxv_method1(self, "stageToLocalCoordinates", v);
+  }
+  zxv_method1(self, "localToStageCoordinates", v);
+  return zxv_method1(stage, "stageToScreenCoordinates", v);
 }
 
 /* Search direct children first, even when an earlier subtree contains a match. */
@@ -164,21 +202,22 @@ static zx_value scene_children(zx_value binding, zx_value args) {
       zxv_method2(children, "insert", zxv_number(index), child);
     }
     u_set(child, "parent", self);
+    scene_attach(child, u_get(self, "stage"));
     scene_children_changed(self);
   } else if (op == SG_REMOVE) {
     int index = scene_index(children, a);
     if (index >= 0) {
-      scene_detach(children, index);
+      scene_detach(children, index, args);
       scene_children_changed(self);
     }
     return zxv_boolean(index >= 0);
   } else if (op == SG_REMOVE_AT) {
-    zx_value child = scene_detach(children, u_int(args, 0));
+    zx_value child = scene_detach(children, u_int(args, 0), args);
     scene_children_changed(self);
     return child;
   } else if (op == SG_CLEAR) {
     for (int i = 0; i < n; i++) {
-      u_set(scene_child(children, i), "parent", zxv_null());
+      scene_leave(scene_child(children, i), !zxv_length(args) || zxv_truth(a));
     }
     zxv_method0(children, "clear");
     scene_children_changed(self);
@@ -317,6 +356,13 @@ static zx_value scene_actor_new(zx_value binding, zx_value args) {
   scene_property(self, "visible", "isVisible", "setVisible", 4);
   scene_read(self, "debugEnabled", "getDebug");
   scene_read(self, "parent", "getParent");
+  u_set(self, "stage", zxv_null());
+  scene_read(self, "stage", "getStage");
+  const char *queries[] = {"hasKeyboardFocus", "hasScrollFocus",
+                           "screenToLocalCoordinates", "localToScreenCoordinates"};
+  for (int i = 0; i < 4; i++) {
+    u_set(self, queries[i], u_bind(scene_stage_query, self, i, 0));
+  }
   const char *methods[] = {
       "hasParent",        "isDescendantOf", "isAscendantOf", "ascendantsVisible",
       "ancestorsVisible", "isTouchable",    "hit",           "toString",

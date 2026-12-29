@@ -31,6 +31,9 @@ static void scene_notify(zx_value actor, zx_value event, int capture) {
   if (u_is_undefined(list) || !u_num(list, "size")) {
     return;
   }
+  if (u_is_null(u_get(event, "stage"))) {
+    u_set(event, "stage", u_get(actor, "stage"));
+  }
   zxv_method1(event, "setListenerActor", actor);
   zxv_method1(event, "setCapture", zxv_boolean(capture));
   zxv_method0(list, "begin");
@@ -45,6 +48,9 @@ static void scene_notify(zx_value actor, zx_value event, int capture) {
 }
 
 static void scene_fire(zx_value self, zx_value event) {
+  if (u_is_null(u_get(event, "stage"))) {
+    u_set(event, "stage", u_get(self, "stage"));
+  }
   zxv_method1(event, "setTarget", self);
   /* A callback can reparent the actor during propagation. Keep the original
    * route for the capture phase and for bubbling back up the tree. */

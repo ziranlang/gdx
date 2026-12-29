@@ -41,9 +41,7 @@ static zx_value button_style(zx_value self, zx_value args) {
   if (u_is_null(bg) && zxv_truth(zxv_method0(self, "isOver"))) {
     bg = u_get(style, checked ? "checkedOver" : "over");
   }
-  zx_value stage = u_get(self, "stage");
-  if (u_is_null(bg) && !u_is_null(stage) && !u_is_undefined(stage) &&
-      zxv_equal(zxv_method0(stage, "getKeyboardFocus"), self)) {
+  if (u_is_null(bg) && zxv_truth(zxv_method0(self, "hasKeyboardFocus"))) {
     bg = u_get(style, checked ? "checkedFocused" : "focused");
   }
   if (u_is_null(bg) && checked) {

@@ -71,6 +71,7 @@ static zx_value scene_event_new(zx_value binding, zx_value args) {
   for (int i = 0; i < (input ? 7 : 4); i++) {
     u_set(self, methods[i], u_bind(scene_event_method, self, i, input));
   }
+  scene_property(self, "stage", "getStage", "setStage", 5);
   scene_property(self, "target", "getTarget", "setTarget", 7);
   scene_property(self, "listenerActor", "getListenerActor", "setListenerActor", 7);
   scene_property(self, "capture", "isCapture", "setCapture", 4);

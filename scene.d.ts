@@ -1,5 +1,10 @@
 // Generated from the ZX01 image descriptor table.
 export interface VerticalGroup {
+  clear: (arg0?: boolean) => void;
+  hasKeyboardFocus: () => boolean;
+  hasScrollFocus: () => boolean;
+  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
   addListener: (arg0: EventListener | null) => boolean;
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
@@ -73,14 +78,15 @@ export interface VerticalGroup {
   getUserObject: () => unknown;
   setUserObject: (arg0: unknown) => void;
   getDebug: () => boolean;
+  setDebug: ((arg0: boolean) => void) & ((arg0: boolean, arg1?: boolean) => void);
   debug: () => Actor;
   getZIndex: () => number;
   setZIndex: (arg0: number) => boolean;
   toFront: () => void;
   toBack: () => void;
   toString: () => string;
-  clear: (arg0?: boolean) => void;
   getParent: () => Group | null;
+  getStage: () => Stage | null;
   getChildren: () => SceneChildren;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -99,7 +105,6 @@ export interface VerticalGroup {
   getCullingArea: () => SceneBounds | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
-  setDebug: (arg0: boolean, arg1?: boolean) => void;
   debugAll: () => Group;
   getMinWidth: () => number;
   getMinHeight: () => number;
@@ -156,6 +161,11 @@ export interface VerticalGroup {
 }
 
 export interface Actor {
+  clear: () => void;
+  hasKeyboardFocus: () => boolean;
+  hasScrollFocus: () => boolean;
+  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
   addListener: (arg0: EventListener | null) => boolean;
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
@@ -163,7 +173,6 @@ export interface Actor {
   getListeners: () => ListenerList;
   getCaptureListeners: () => ListenerList;
   clearListeners: () => void;
-  clear: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
@@ -238,6 +247,7 @@ export interface Actor {
   toBack: () => void;
   toString: () => string;
   getParent: () => Group | null;
+  getStage: () => Stage | null;
 }
 
 export interface SceneBounds {
@@ -255,7 +265,41 @@ export interface SceneChildren {
   end: () => void;
 }
 
+export interface Stage {
+  getRoot: () => Group;
+  setRoot: (arg0: Group) => void;
+  getActors: () => SceneChildren;
+  addActor: (arg0: Actor) => void;
+  addAction: (arg0: SceneAction) => void;
+  getKeyboardFocus: () => Actor | null;
+  getScrollFocus: () => Actor | null;
+  setKeyboardFocus: (arg0: Actor | null) => boolean;
+  setScrollFocus: (arg0: Actor | null) => boolean;
+  unfocus: (arg0: Actor) => void;
+  unfocusAll: () => void;
+  clear: () => void;
+  hit: (arg0: number, arg1: number, arg2: boolean) => Actor | null;
+  getWidth: () => number;
+  getHeight: () => number;
+  getBatch: () => unknown;
+  getCamera: () => unknown;
+  getViewport: () => any;
+  setViewport: (arg0: any) => void;
+  stageToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToStageCoordinates: <T extends SceneVector>(arg0: T) => T;
+  toScreenCoordinates: <T extends SceneVector>(arg0: T, arg1: unknown) => T;
+  addListener: (arg0: EventListener) => boolean;
+  removeListener: (arg0: EventListener) => boolean;
+  addCaptureListener: (arg0: EventListener) => boolean;
+  removeCaptureListener: (arg0: EventListener) => boolean;
+}
+
 export interface Group {
+  clear: (arg0?: boolean) => void;
+  hasKeyboardFocus: () => boolean;
+  hasScrollFocus: () => boolean;
+  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
   addListener: (arg0: EventListener | null) => boolean;
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
@@ -329,14 +373,15 @@ export interface Group {
   getUserObject: () => unknown;
   setUserObject: (arg0: unknown) => void;
   getDebug: () => boolean;
+  setDebug: ((arg0: boolean) => void) & ((arg0: boolean, arg1?: boolean) => void);
   debug: () => Actor;
   getZIndex: () => number;
   setZIndex: (arg0: number) => boolean;
   toFront: () => void;
   toBack: () => void;
   toString: () => string;
-  clear: (arg0?: boolean) => void;
   getParent: () => Group | null;
+  getStage: () => Stage | null;
   getChildren: () => SceneChildren;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -355,8 +400,17 @@ export interface Group {
   getCullingArea: () => SceneBounds | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
-  setDebug: (arg0: boolean, arg1?: boolean) => void;
   debugAll: () => Group;
+}
+
+export interface SceneVector {
+  x: number;
+  y: number;
+  set: (arg0: number, arg1: number) => SceneVector;
+}
+
+export interface EventListener {
+  handle: (arg0: Event) => boolean;
 }
 
 export interface SceneEnum {
@@ -365,12 +419,6 @@ export interface SceneEnum {
   toString: () => string;
   equals: (arg0: unknown) => boolean;
   compareTo: (arg0: SceneEnum) => number;
-}
-
-export interface SceneVector {
-  x: number;
-  y: number;
-  set: (arg0: number, arg1: number) => SceneVector;
 }
 
 export interface SceneColor {
@@ -412,6 +460,8 @@ export interface Event {
   isCancelled: () => boolean;
   isCapture: () => boolean;
   setCapture: (arg0: boolean) => void;
+  getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
 }
 
 export interface ListenerList {
@@ -422,11 +472,12 @@ export interface ListenerList {
   clear: () => void;
 }
 
-export interface EventListener {
-  handle: (arg0: Event) => boolean;
-}
-
 export interface HorizontalGroup {
+  clear: (arg0?: boolean) => void;
+  hasKeyboardFocus: () => boolean;
+  hasScrollFocus: () => boolean;
+  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
   addListener: (arg0: EventListener | null) => boolean;
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
@@ -500,14 +551,15 @@ export interface HorizontalGroup {
   getUserObject: () => unknown;
   setUserObject: (arg0: unknown) => void;
   getDebug: () => boolean;
+  setDebug: ((arg0: boolean) => void) & ((arg0: boolean, arg1?: boolean) => void);
   debug: () => Actor;
   getZIndex: () => number;
   setZIndex: (arg0: number) => boolean;
   toFront: () => void;
   toBack: () => void;
   toString: () => string;
-  clear: (arg0?: boolean) => void;
   getParent: () => Group | null;
+  getStage: () => Stage | null;
   getChildren: () => SceneChildren;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -526,7 +578,6 @@ export interface HorizontalGroup {
   getCullingArea: () => SceneBounds | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
-  setDebug: (arg0: boolean, arg1?: boolean) => void;
   debugAll: () => Group;
   getMinWidth: () => number;
   getMinHeight: () => number;
@@ -650,6 +701,11 @@ export interface PaneStyle {
 }
 
 export interface SplitPane {
+  clear: (arg0?: boolean) => void;
+  hasKeyboardFocus: () => boolean;
+  hasScrollFocus: () => boolean;
+  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
   addListener: (arg0: EventListener | null) => boolean;
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
@@ -723,14 +779,15 @@ export interface SplitPane {
   getUserObject: () => unknown;
   setUserObject: (arg0: unknown) => void;
   getDebug: () => boolean;
+  setDebug: ((arg0: boolean) => void) & ((arg0: boolean, arg1?: boolean) => void);
   debug: () => Actor;
   getZIndex: () => number;
   setZIndex: (arg0: number) => boolean;
   toFront: () => void;
   toBack: () => void;
   toString: () => string;
-  clear: (arg0?: boolean) => void;
   getParent: () => Group | null;
+  getStage: () => Stage | null;
   getChildren: () => SceneChildren;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -749,7 +806,6 @@ export interface SplitPane {
   getCullingArea: () => SceneBounds | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
-  setDebug: (arg0: boolean, arg1?: boolean) => void;
   debugAll: () => Group;
   getMinWidth: () => number;
   getMinHeight: () => number;
@@ -799,6 +855,11 @@ export interface ScrollStyle {
 }
 
 export interface ScrollPane {
+  clear: (arg0?: boolean) => void;
+  hasKeyboardFocus: () => boolean;
+  hasScrollFocus: () => boolean;
+  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
   addListener: (arg0: EventListener | null) => boolean;
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
@@ -872,14 +933,15 @@ export interface ScrollPane {
   getUserObject: () => unknown;
   setUserObject: (arg0: unknown) => void;
   getDebug: () => boolean;
+  setDebug: ((arg0: boolean) => void) & ((arg0: boolean, arg1?: boolean) => void);
   debug: () => Actor;
   getZIndex: () => number;
   setZIndex: (arg0: number) => boolean;
   toFront: () => void;
   toBack: () => void;
   toString: () => string;
-  clear: (arg0?: boolean) => void;
   getParent: () => Group | null;
+  getStage: () => Stage | null;
   getChildren: () => SceneChildren;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -898,7 +960,6 @@ export interface ScrollPane {
   getCullingArea: () => SceneBounds | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
-  setDebug: (arg0: boolean, arg1?: boolean) => void;
   debugAll: () => Group;
   getMinWidth: () => number;
   getMinHeight: () => number;
@@ -1004,6 +1065,11 @@ export interface ImageRegion {
 }
 
 export interface Image {
+  clear: () => void;
+  hasKeyboardFocus: () => boolean;
+  hasScrollFocus: () => boolean;
+  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
   addListener: (arg0: EventListener | null) => boolean;
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
@@ -1011,7 +1077,6 @@ export interface Image {
   getListeners: () => ListenerList;
   getCaptureListeners: () => ListenerList;
   clearListeners: () => void;
-  clear: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
@@ -1086,6 +1151,7 @@ export interface Image {
   toBack: () => void;
   toString: () => string;
   getParent: () => Group | null;
+  getStage: () => Stage | null;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -1122,6 +1188,11 @@ export interface ImageScaling {
 }
 
 export interface Stack {
+  clear: (arg0?: boolean) => void;
+  hasKeyboardFocus: () => boolean;
+  hasScrollFocus: () => boolean;
+  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
   addListener: (arg0: EventListener | null) => boolean;
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
@@ -1195,14 +1266,15 @@ export interface Stack {
   getUserObject: () => unknown;
   setUserObject: (arg0: unknown) => void;
   getDebug: () => boolean;
+  setDebug: ((arg0: boolean) => void) & ((arg0: boolean, arg1?: boolean) => void);
   debug: () => Actor;
   getZIndex: () => number;
   setZIndex: (arg0: number) => boolean;
   toFront: () => void;
   toBack: () => void;
   toString: () => string;
-  clear: (arg0?: boolean) => void;
   getParent: () => Group | null;
+  getStage: () => Stage | null;
   getChildren: () => SceneChildren;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -1221,7 +1293,6 @@ export interface Stack {
   getCullingArea: () => SceneBounds | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
-  setDebug: (arg0: boolean, arg1?: boolean) => void;
   debugAll: () => Group;
   getMinWidth: () => number;
   getMinHeight: () => number;
@@ -1252,6 +1323,11 @@ export interface SceneBarStyle {
 }
 
 export interface ProgressBar {
+  clear: () => void;
+  hasKeyboardFocus: () => boolean;
+  hasScrollFocus: () => boolean;
+  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
   addListener: (arg0: EventListener | null) => boolean;
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
@@ -1259,7 +1335,6 @@ export interface ProgressBar {
   getListeners: () => ListenerList;
   getCaptureListeners: () => ListenerList;
   clearListeners: () => void;
-  clear: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
@@ -1334,6 +1409,7 @@ export interface ProgressBar {
   toBack: () => void;
   toString: () => string;
   getParent: () => Group | null;
+  getStage: () => Stage | null;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -1377,6 +1453,11 @@ export interface SceneCurve {
 }
 
 export interface Container {
+  clear: (arg0?: boolean) => void;
+  hasKeyboardFocus: () => boolean;
+  hasScrollFocus: () => boolean;
+  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
   addListener: (arg0: EventListener | null) => boolean;
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
@@ -1450,14 +1531,15 @@ export interface Container {
   getUserObject: () => unknown;
   setUserObject: (arg0: unknown) => void;
   getDebug: () => boolean;
+  setDebug: ((arg0: boolean) => void) & ((arg0: boolean, arg1?: boolean) => void);
   debug: () => Actor;
   getZIndex: () => number;
   setZIndex: (arg0: number) => boolean;
   toFront: () => void;
   toBack: () => void;
   toString: () => string;
-  clear: (arg0?: boolean) => void;
   getParent: () => Group | null;
+  getStage: () => Stage | null;
   getChildren: () => SceneChildren;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -1476,7 +1558,6 @@ export interface Container {
   getCullingArea: () => SceneBounds | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
-  setDebug: (arg0: boolean, arg1?: boolean) => void;
   debugAll: () => Group;
   getMinWidth: () => number;
   getMinHeight: () => number;
@@ -1566,6 +1647,11 @@ export interface Value {
 }
 
 export interface WidgetGroup {
+  clear: (arg0?: boolean) => void;
+  hasKeyboardFocus: () => boolean;
+  hasScrollFocus: () => boolean;
+  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
   addListener: (arg0: EventListener | null) => boolean;
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
@@ -1639,14 +1725,15 @@ export interface WidgetGroup {
   getUserObject: () => unknown;
   setUserObject: (arg0: unknown) => void;
   getDebug: () => boolean;
+  setDebug: ((arg0: boolean) => void) & ((arg0: boolean, arg1?: boolean) => void);
   debug: () => Actor;
   getZIndex: () => number;
   setZIndex: (arg0: number) => boolean;
   toFront: () => void;
   toBack: () => void;
   toString: () => string;
-  clear: (arg0?: boolean) => void;
   getParent: () => Group | null;
+  getStage: () => Stage | null;
   getChildren: () => SceneChildren;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -1665,7 +1752,6 @@ export interface WidgetGroup {
   getCullingArea: () => SceneBounds | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
-  setDebug: (arg0: boolean, arg1?: boolean) => void;
   debugAll: () => Group;
   getMinWidth: () => number;
   getMinHeight: () => number;
@@ -1684,6 +1770,11 @@ export interface WidgetGroup {
 }
 
 export interface Widget {
+  clear: () => void;
+  hasKeyboardFocus: () => boolean;
+  hasScrollFocus: () => boolean;
+  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
   addListener: (arg0: EventListener | null) => boolean;
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
@@ -1691,7 +1782,6 @@ export interface Widget {
   getListeners: () => ListenerList;
   getCaptureListeners: () => ListenerList;
   clearListeners: () => void;
-  clear: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
@@ -1766,6 +1856,7 @@ export interface Widget {
   toBack: () => void;
   toString: () => string;
   getParent: () => Group | null;
+  getStage: () => Stage | null;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -1787,6 +1878,11 @@ export interface TableSkin {
 }
 
 export interface Table {
+  clear: (arg0?: boolean) => void;
+  hasKeyboardFocus: () => boolean;
+  hasScrollFocus: () => boolean;
+  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
   addListener: (arg0: EventListener | null) => boolean;
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
@@ -1860,13 +1956,14 @@ export interface Table {
   getUserObject: () => unknown;
   setUserObject: (arg0: unknown) => void;
   getDebug: () => boolean;
+  setDebug: ((arg0: boolean) => void) & ((arg0: boolean, arg1?: boolean) => void);
   getZIndex: () => number;
   setZIndex: (arg0: number) => boolean;
   toFront: () => void;
   toBack: () => void;
   toString: () => string;
-  clear: (arg0?: boolean) => void;
   getParent: () => Group | null;
+  getStage: () => Stage | null;
   getChildren: () => SceneChildren;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -1885,7 +1982,6 @@ export interface Table {
   getCullingArea: () => SceneBounds | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
-  setDebug: (arg0: boolean, arg1?: boolean) => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -2097,6 +2193,11 @@ export interface Cell {
 }
 
 export interface Button {
+  clear: (arg0?: boolean) => void;
+  hasKeyboardFocus: () => boolean;
+  hasScrollFocus: () => boolean;
+  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
   addListener: (arg0: EventListener | null) => boolean;
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
@@ -2170,13 +2271,14 @@ export interface Button {
   getUserObject: () => unknown;
   setUserObject: (arg0: unknown) => void;
   getDebug: () => boolean;
+  setDebug: ((arg0: boolean) => void) & ((arg0: boolean, arg1?: boolean) => void);
   getZIndex: () => number;
   setZIndex: (arg0: number) => boolean;
   toFront: () => void;
   toBack: () => void;
   toString: () => string;
-  clear: (arg0?: boolean) => void;
   getParent: () => Group | null;
+  getStage: () => Stage | null;
   getChildren: () => SceneChildren;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -2195,7 +2297,6 @@ export interface Button {
   getCullingArea: () => SceneBounds | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
-  setDebug: (arg0: boolean, arg1?: boolean) => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -2386,6 +2487,8 @@ export interface InputEvent {
   isCancelled: () => boolean;
   isCapture: () => boolean;
   setCapture: (arg0: boolean) => void;
+  getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
   getStageX: () => number;
   setStageX: (arg0: number) => void;
   getStageY: () => number;
@@ -2419,6 +2522,11 @@ export interface ScenePadStyle {
 }
 
 export interface Touchpad {
+  clear: () => void;
+  hasKeyboardFocus: () => boolean;
+  hasScrollFocus: () => boolean;
+  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
   addListener: (arg0: EventListener | null) => boolean;
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
@@ -2426,7 +2534,6 @@ export interface Touchpad {
   getListeners: () => ListenerList;
   getCaptureListeners: () => ListenerList;
   clearListeners: () => void;
-  clear: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
@@ -2501,6 +2608,7 @@ export interface Touchpad {
   toBack: () => void;
   toString: () => string;
   getParent: () => Group | null;
+  getStage: () => Stage | null;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -3345,6 +3453,8 @@ export interface FocusEvent {
   isCancelled: () => boolean;
   isCapture: () => boolean;
   setCapture: (arg0: boolean) => void;
+  getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
   isFocused: () => boolean;
   setFocused: (arg0: boolean) => void;
   getType: () => SceneEnum | null;
@@ -3607,6 +3717,7 @@ export declare const FloatAction: {
 };
 export declare const Group: { new (): Group };
 export declare const Actor: { new (): Actor };
+export declare const Stage: { new (arg0: any, arg1: unknown): Stage };
 export declare const Payload: { new (): Payload };
 export declare const ClickListener: {
   new (arg0?: number): ClickListener;
