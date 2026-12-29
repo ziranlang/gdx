@@ -1559,6 +1559,407 @@ export interface Value {
   get: (() => number) & ((arg0: Actor | null) => number);
 }
 
+export interface ActorGestureListener {
+  handle: (arg0: Event) => boolean;
+  touchDown: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void;
+  touchUp: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void;
+  tap: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void;
+  longPress: (arg0: Actor, arg1: number, arg2: number) => boolean;
+  fling: (arg0: InputEvent, arg1: number, arg2: number, arg3: number) => void;
+  pan: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void;
+  panStop: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void;
+  zoom: (arg0: InputEvent, arg1: number, arg2: number) => void;
+  pinch: (
+    arg0: InputEvent,
+    arg1: ScenePoint,
+    arg2: ScenePoint,
+    arg3: ScenePoint,
+    arg4: ScenePoint
+  ) => void;
+  getGestureDetector: () => any;
+  getTouchDownTarget: () => Actor | null;
+}
+
+export interface ScenePoint {
+  x: number;
+  y: number;
+}
+
+export interface ScrollPane {
+  clear: (arg0?: boolean) => void;
+  isTouchFocusListener: () => boolean;
+  isTouchFocusTarget: () => boolean;
+  draw: (arg0: unknown, arg1: number) => void;
+  clipBegin: (() => boolean) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
+  clipEnd: () => void;
+  hasKeyboardFocus: () => boolean;
+  hasScrollFocus: () => boolean;
+  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  addListener: (arg0: EventListener | null) => boolean;
+  removeListener: (arg0: EventListener | null) => boolean;
+  addCaptureListener: (arg0: EventListener | null) => boolean;
+  removeCaptureListener: (arg0: EventListener | null) => boolean;
+  getListeners: () => ListenerList;
+  getCaptureListeners: () => ListenerList;
+  clearListeners: () => void;
+  fire: (arg0: Event) => boolean;
+  notify: (arg0: Event, arg1: boolean) => boolean;
+  addAction: (arg0: SceneAction) => void;
+  removeAction: (arg0: SceneAction | null) => void;
+  getActions: () => SceneActionList;
+  clearActions: () => void;
+  hasActions: () => boolean;
+  act: (arg0: number) => void;
+  getX: (arg0?: number) => number;
+  getY: (arg0?: number) => number;
+  setX: (arg0: number, arg1?: number) => void;
+  setY: (arg0: number, arg1?: number) => void;
+  getTop: () => number;
+  getRight: () => number;
+  setPosition: (arg0: number, arg1: number, arg2?: number) => void;
+  moveBy: (arg0: number, arg1: number) => void;
+  setSize: (arg0: number, arg1: number) => void;
+  sizeBy: (arg0: number, arg1?: number) => void;
+  setBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  setScale: (arg0: number, arg1?: number) => void;
+  scaleBy: (arg0: number, arg1?: number) => void;
+  rotateBy: (arg0: number) => void;
+  setOrigin: (arg0: number, arg1?: number) => void;
+  setColor: ((arg0: SceneColor) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  getColor: () => SceneColor;
+  getWidth: () => number;
+  getHeight: () => number;
+  getOriginX: () => number;
+  getOriginY: () => number;
+  getScaleX: () => number;
+  getScaleY: () => number;
+  getRotation: () => number;
+  setWidth: (arg0: number) => void;
+  setHeight: (arg0: number) => void;
+  setOriginX: (arg0: number) => void;
+  setOriginY: (arg0: number) => void;
+  setScaleX: (arg0: number) => void;
+  setScaleY: (arg0: number) => void;
+  setRotation: (arg0: number) => void;
+  parentToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToParentCoordinates: <T extends SceneVector>(arg0: T) => T;
+  stageToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToStageCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToAscendantCoordinates: <T extends SceneVector>(
+    arg0: Actor | null,
+    arg1: T
+  ) => T;
+  localToActorCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
+  hasParent: () => boolean;
+  remove: () => boolean;
+  isDescendantOf: (arg0: Actor) => boolean;
+  isAscendantOf: (arg0: Actor) => boolean;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  ancestorsVisible: () => boolean;
+  ascendantsVisible: () => boolean;
+  getTouchable: () => SceneEnum;
+  setTouchable: (arg0: SceneEnum) => void;
+  isTouchable: () => boolean;
+  hit: (arg0: number, arg1: number, arg2: boolean) => Actor | null;
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  getUserObject: () => unknown;
+  setUserObject: (arg0: unknown) => void;
+  getDebug: () => boolean;
+  setDebug: ((arg0: boolean) => void) & ((arg0: boolean, arg1?: boolean) => void);
+  debug: () => Actor;
+  getZIndex: () => number;
+  setZIndex: (arg0: number) => boolean;
+  toFront: () => void;
+  toBack: () => void;
+  toString: () => string;
+  getParent: () => Group | null;
+  getStage: () => Stage | null;
+  getChildren: () => SceneChildren;
+  hasChildren: () => boolean;
+  getChild: (arg0: number) => Actor;
+  addActor: (arg0: Actor) => void;
+  addActorAt: (arg0: number, arg1: Actor) => void;
+  addActorBefore: (arg0: Actor, arg1: Actor) => void;
+  addActorAfter: (arg0: Actor, arg1: Actor) => void;
+  removeActor: (arg0: Actor, arg1?: boolean) => boolean;
+  removeActorAt: (arg0: number, arg1: boolean) => Actor;
+  clearChildren: (arg0?: boolean) => void;
+  findActor: (arg0: string) => Actor | null;
+  swapActor: ((arg0: number, arg1: number) => boolean) &
+    ((arg0: Actor, arg1: Actor) => boolean);
+  setTransform: (arg0: boolean) => void;
+  isTransform: () => boolean;
+  getCullingArea: () => SceneBounds | null;
+  setCullingArea: (arg0: SceneBounds | null) => void;
+  localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
+  debugAll: () => Group;
+  getMinWidth: () => number;
+  getMinHeight: () => number;
+  getPrefWidth: () => number;
+  getPrefHeight: () => number;
+  getMaxWidth: () => number;
+  getMaxHeight: () => number;
+  layout: () => void;
+  setLayoutEnabled: (arg0: boolean) => void;
+  setFillParent: (arg0: boolean) => void;
+  validate: () => void;
+  invalidate: () => void;
+  invalidateHierarchy: () => void;
+  pack: () => void;
+  needsLayout: () => boolean;
+  getActor: () => Actor | null;
+  setActor: (arg0: Actor | null) => void;
+  getWidget: () => Actor | null;
+  setWidget: (arg0: Actor | null) => void;
+  getStyle: () => ScrollStyle;
+  setStyle: (arg0: ScrollStyle) => void;
+  getScrollX: () => number;
+  getScrollY: () => number;
+  setScrollX: (arg0: number) => void;
+  setScrollY: (arg0: number) => void;
+  getMaxX: () => number;
+  getMaxY: () => number;
+  getScrollWidth: () => number;
+  getScrollHeight: () => number;
+  getScrollBarWidth: () => number;
+  getScrollBarHeight: () => number;
+  getScrollPercentX: () => number;
+  getScrollPercentY: () => number;
+  setScrollPercentX: (arg0: number) => void;
+  setScrollPercentY: (arg0: number) => void;
+  getVisualScrollX: () => number;
+  getVisualScrollY: () => number;
+  getVisualScrollPercentX: () => number;
+  getVisualScrollPercentY: () => number;
+  updateVisualScroll: () => void;
+  setScrollingDisabled: (arg0: boolean, arg1: boolean) => void;
+  isScrollingDisabledX: () => boolean;
+  isScrollingDisabledY: () => boolean;
+  isScrollX: () => boolean;
+  isScrollY: () => boolean;
+  isLeftEdge: () => boolean;
+  isRightEdge: () => boolean;
+  isTopEdge: () => boolean;
+  isBottomEdge: () => boolean;
+  setForceScroll: (arg0: boolean, arg1: boolean) => void;
+  isForceScrollX: () => boolean;
+  isForceScrollY: () => boolean;
+  setOverscroll: (arg0: boolean, arg1: boolean) => void;
+  setupOverscroll: (arg0: number, arg1: number, arg2: number) => void;
+  getOverscrollDistance: () => number;
+  setFadeScrollBars: (arg0: boolean) => void;
+  getFadeScrollBars: () => boolean;
+  setupFadeScrollBars: (arg0: number, arg1: number) => void;
+  setScrollbarsVisible: (arg0: boolean) => void;
+  setScrollbarsOnTop: (arg0: boolean) => void;
+  setScrollBarPositions: (arg0: boolean, arg1: boolean) => void;
+  setScrollBarTouch: (arg0: boolean) => void;
+  setVariableSizeKnobs: (arg0: boolean) => void;
+  getVariableSizeKnobs: () => boolean;
+  setFlickScroll: (arg0: boolean) => void;
+  setFlickScrollTapSquareSize: (arg0: number) => void;
+  setSmoothScrolling: (arg0: boolean) => void;
+  setClamp: (arg0: boolean) => void;
+  setFlingTime: (arg0: number) => void;
+  fling: (arg0: number, arg1: number, arg2: number) => void;
+  isFlinging: () => boolean;
+  isDragging: () => boolean;
+  isPanning: () => boolean;
+  cancel: () => void;
+  setVelocityX: (arg0: number) => void;
+  setVelocityY: (arg0: number) => void;
+  getVelocityX: () => number;
+  getVelocityY: () => number;
+  scrollTo: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4?: boolean,
+    arg5?: boolean
+  ) => void;
+}
+
+export interface ScrollStyle {
+  background: SceneDrawable | null;
+  corner: SceneDrawable | null;
+  hScroll: SceneDrawable | null;
+  hScrollKnob: SceneDrawable | null;
+  vScroll: SceneDrawable | null;
+  vScrollKnob: SceneDrawable | null;
+}
+
+export interface DragScrollListener {
+  handle: (arg0: Event) => boolean;
+  touchDown: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => boolean;
+  touchUp: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void;
+  touchDragged: (arg0: InputEvent, arg1: number, arg2: number, arg3: number) => void;
+  mouseMoved: (arg0: InputEvent, arg1: number, arg2: number) => boolean;
+  enter: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: Actor | null
+  ) => void;
+  exit: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: Actor | null
+  ) => void;
+  scrolled: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => boolean;
+  keyDown: (arg0: InputEvent, arg1: number) => boolean;
+  keyUp: (arg0: InputEvent, arg1: number) => boolean;
+  keyTyped: (arg0: InputEvent, arg1: number | string) => boolean;
+  cancel: () => void;
+  getButton: () => number;
+  setButton: (arg0: number) => void;
+  getTapSquareSize: () => number;
+  setTapSquareSize: (arg0: number) => void;
+  getTouchDownX: () => number;
+  getTouchDownY: () => number;
+  getDragDistance: () => number;
+  isDragging: () => boolean;
+  drag: (arg0: InputEvent, arg1: number, arg2: number, arg3: number) => void;
+  dragStart: (arg0: InputEvent, arg1: number, arg2: number, arg3: number) => void;
+  dragStop: (arg0: InputEvent, arg1: number, arg2: number, arg3: number) => void;
+  getDeltaX: () => number;
+  getDragStartX: () => number;
+  getStageTouchDownX: () => number;
+  getDragX: () => number;
+  setDragStartX: (arg0: number) => void;
+  getDeltaY: () => number;
+  getDragStartY: () => number;
+  getStageTouchDownY: () => number;
+  getDragY: () => number;
+  setDragStartY: (arg0: number) => void;
+  setup: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  setPadding: (arg0: number, arg1: number) => void;
+  isAbove: (arg0: number) => boolean;
+  isBelow: (arg0: number) => boolean;
+  scroll: (arg0: number) => void;
+}
+
+export interface DragAndDrop {
+  addSource: (arg0: Source) => void;
+  removeSource: (arg0: Source) => void;
+  addTarget: (arg0: Target) => void;
+  removeTarget: (arg0: Target) => void;
+  clear: () => void;
+  cancelTouchFocusExcept: (arg0: Source) => void;
+  setTapSquareSize: (arg0: number) => void;
+  setButton: (arg0: number) => void;
+  setDragActorPosition: (arg0: number, arg1: number) => void;
+  setTouchOffset: (arg0: number, arg1: number) => void;
+  isDragging: () => boolean;
+  getDragActor: () => Actor | null;
+  getDragPayload: () => Payload | null;
+  getDragSource: () => Source | null;
+  setDragTime: (arg0: number) => void;
+  getDragTime: () => number;
+  isDragValid: () => boolean;
+  setCancelTouchFocus: (arg0: boolean) => void;
+  setKeepWithinStage: (arg0: boolean) => void;
+}
+
+export interface Source {
+  getActor: () => Actor;
+  dragStart: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number
+  ) => Payload | null;
+  drag: (arg0: InputEvent, arg1: number, arg2: number, arg3: number) => void;
+  dragStop: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: Payload | null,
+    arg5: Target | null
+  ) => void;
+}
+
+export interface Payload {
+  getObject: () => unknown;
+  setObject: (arg0: unknown) => void;
+  getDragActor: () => Actor | null;
+  setDragActor: (arg0: Actor | null) => void;
+  getValidDragActor: () => Actor | null;
+  setValidDragActor: (arg0: Actor | null) => void;
+  getInvalidDragActor: () => Actor | null;
+  setInvalidDragActor: (arg0: Actor | null) => void;
+}
+
+export interface Target {
+  getActor: () => Actor;
+  drag: (
+    arg0: Source,
+    arg1: Payload,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => boolean;
+  drop: (arg0: Source, arg1: Payload, arg2: number, arg3: number, arg4: number) => void;
+  reset: (arg0: Source, arg1: Payload) => void;
+}
+
 export interface SceneWindowStyle {
   background: any;
   titleFont: any;
@@ -2694,215 +3095,6 @@ export interface SplitPane {
   setVertical: (arg0: boolean) => void;
   isVertical: () => boolean;
   isCursorOverHandle: () => boolean;
-}
-
-export interface ScrollStyle {
-  background: SceneDrawable | null;
-  corner: SceneDrawable | null;
-  hScroll: SceneDrawable | null;
-  hScrollKnob: SceneDrawable | null;
-  vScroll: SceneDrawable | null;
-  vScrollKnob: SceneDrawable | null;
-}
-
-export interface ScrollPane {
-  clear: (arg0?: boolean) => void;
-  isTouchFocusListener: () => boolean;
-  isTouchFocusTarget: () => boolean;
-  draw: (arg0: unknown, arg1: number) => void;
-  clipBegin: (() => boolean) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
-  clipEnd: () => void;
-  hasKeyboardFocus: () => boolean;
-  hasScrollFocus: () => boolean;
-  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
-  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
-  addListener: (arg0: EventListener | null) => boolean;
-  removeListener: (arg0: EventListener | null) => boolean;
-  addCaptureListener: (arg0: EventListener | null) => boolean;
-  removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
-  clearListeners: () => void;
-  fire: (arg0: Event) => boolean;
-  notify: (arg0: Event, arg1: boolean) => boolean;
-  addAction: (arg0: SceneAction) => void;
-  removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
-  clearActions: () => void;
-  hasActions: () => boolean;
-  act: (arg0: number) => void;
-  getX: (arg0?: number) => number;
-  getY: (arg0?: number) => number;
-  setX: (arg0: number, arg1?: number) => void;
-  setY: (arg0: number, arg1?: number) => void;
-  getTop: () => number;
-  getRight: () => number;
-  setPosition: (arg0: number, arg1: number, arg2?: number) => void;
-  moveBy: (arg0: number, arg1: number) => void;
-  setSize: (arg0: number, arg1: number) => void;
-  sizeBy: (arg0: number, arg1?: number) => void;
-  setBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
-  setScale: (arg0: number, arg1?: number) => void;
-  scaleBy: (arg0: number, arg1?: number) => void;
-  rotateBy: (arg0: number) => void;
-  setOrigin: (arg0: number, arg1?: number) => void;
-  setColor: ((arg0: SceneColor) => void) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
-  getWidth: () => number;
-  getHeight: () => number;
-  getOriginX: () => number;
-  getOriginY: () => number;
-  getScaleX: () => number;
-  getScaleY: () => number;
-  getRotation: () => number;
-  setWidth: (arg0: number) => void;
-  setHeight: (arg0: number) => void;
-  setOriginX: (arg0: number) => void;
-  setOriginY: (arg0: number) => void;
-  setScaleX: (arg0: number) => void;
-  setScaleY: (arg0: number) => void;
-  setRotation: (arg0: number) => void;
-  parentToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
-  localToParentCoordinates: <T extends SceneVector>(arg0: T) => T;
-  stageToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
-  localToStageCoordinates: <T extends SceneVector>(arg0: T) => T;
-  localToAscendantCoordinates: <T extends SceneVector>(
-    arg0: Actor | null,
-    arg1: T
-  ) => T;
-  localToActorCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
-  hasParent: () => boolean;
-  remove: () => boolean;
-  isDescendantOf: (arg0: Actor) => boolean;
-  isAscendantOf: (arg0: Actor) => boolean;
-  isVisible: () => boolean;
-  setVisible: (arg0: boolean) => void;
-  ancestorsVisible: () => boolean;
-  ascendantsVisible: () => boolean;
-  getTouchable: () => SceneEnum;
-  setTouchable: (arg0: SceneEnum) => void;
-  isTouchable: () => boolean;
-  hit: (arg0: number, arg1: number, arg2: boolean) => Actor | null;
-  getName: () => string | null;
-  setName: (arg0: string | null) => void;
-  getUserObject: () => unknown;
-  setUserObject: (arg0: unknown) => void;
-  getDebug: () => boolean;
-  setDebug: ((arg0: boolean) => void) & ((arg0: boolean, arg1?: boolean) => void);
-  debug: () => Actor;
-  getZIndex: () => number;
-  setZIndex: (arg0: number) => boolean;
-  toFront: () => void;
-  toBack: () => void;
-  toString: () => string;
-  getParent: () => Group | null;
-  getStage: () => Stage | null;
-  getChildren: () => SceneChildren;
-  hasChildren: () => boolean;
-  getChild: (arg0: number) => Actor;
-  addActor: (arg0: Actor) => void;
-  addActorAt: (arg0: number, arg1: Actor) => void;
-  addActorBefore: (arg0: Actor, arg1: Actor) => void;
-  addActorAfter: (arg0: Actor, arg1: Actor) => void;
-  removeActor: (arg0: Actor, arg1?: boolean) => boolean;
-  removeActorAt: (arg0: number, arg1: boolean) => Actor;
-  clearChildren: (arg0?: boolean) => void;
-  findActor: (arg0: string) => Actor | null;
-  swapActor: ((arg0: number, arg1: number) => boolean) &
-    ((arg0: Actor, arg1: Actor) => boolean);
-  setTransform: (arg0: boolean) => void;
-  isTransform: () => boolean;
-  getCullingArea: () => SceneBounds | null;
-  setCullingArea: (arg0: SceneBounds | null) => void;
-  localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
-  debugAll: () => Group;
-  getMinWidth: () => number;
-  getMinHeight: () => number;
-  getPrefWidth: () => number;
-  getPrefHeight: () => number;
-  getMaxWidth: () => number;
-  getMaxHeight: () => number;
-  layout: () => void;
-  setLayoutEnabled: (arg0: boolean) => void;
-  setFillParent: (arg0: boolean) => void;
-  validate: () => void;
-  invalidate: () => void;
-  invalidateHierarchy: () => void;
-  pack: () => void;
-  needsLayout: () => boolean;
-  getActor: () => Actor | null;
-  setActor: (arg0: Actor | null) => void;
-  getWidget: () => Actor | null;
-  setWidget: (arg0: Actor | null) => void;
-  getStyle: () => ScrollStyle;
-  setStyle: (arg0: ScrollStyle) => void;
-  getScrollX: () => number;
-  getScrollY: () => number;
-  setScrollX: (arg0: number) => void;
-  setScrollY: (arg0: number) => void;
-  getMaxX: () => number;
-  getMaxY: () => number;
-  getScrollWidth: () => number;
-  getScrollHeight: () => number;
-  getScrollBarWidth: () => number;
-  getScrollBarHeight: () => number;
-  getScrollPercentX: () => number;
-  getScrollPercentY: () => number;
-  setScrollPercentX: (arg0: number) => void;
-  setScrollPercentY: (arg0: number) => void;
-  getVisualScrollX: () => number;
-  getVisualScrollY: () => number;
-  getVisualScrollPercentX: () => number;
-  getVisualScrollPercentY: () => number;
-  updateVisualScroll: () => void;
-  setScrollingDisabled: (arg0: boolean, arg1: boolean) => void;
-  isScrollingDisabledX: () => boolean;
-  isScrollingDisabledY: () => boolean;
-  isScrollX: () => boolean;
-  isScrollY: () => boolean;
-  isLeftEdge: () => boolean;
-  isRightEdge: () => boolean;
-  isTopEdge: () => boolean;
-  isBottomEdge: () => boolean;
-  setForceScroll: (arg0: boolean, arg1: boolean) => void;
-  isForceScrollX: () => boolean;
-  isForceScrollY: () => boolean;
-  setOverscroll: (arg0: boolean, arg1: boolean) => void;
-  setupOverscroll: (arg0: number, arg1: number, arg2: number) => void;
-  getOverscrollDistance: () => number;
-  setFadeScrollBars: (arg0: boolean) => void;
-  getFadeScrollBars: () => boolean;
-  setupFadeScrollBars: (arg0: number, arg1: number) => void;
-  setScrollbarsVisible: (arg0: boolean) => void;
-  setScrollbarsOnTop: (arg0: boolean) => void;
-  setScrollBarPositions: (arg0: boolean, arg1: boolean) => void;
-  setScrollBarTouch: (arg0: boolean) => void;
-  setVariableSizeKnobs: (arg0: boolean) => void;
-  getVariableSizeKnobs: () => boolean;
-  setFlickScroll: (arg0: boolean) => void;
-  setFlickScrollTapSquareSize: (arg0: number) => void;
-  setSmoothScrolling: (arg0: boolean) => void;
-  setClamp: (arg0: boolean) => void;
-  setFlingTime: (arg0: number) => void;
-  fling: (arg0: number, arg1: number, arg2: number) => void;
-  isFlinging: () => boolean;
-  isDragging: () => boolean;
-  isPanning: () => boolean;
-  cancel: () => void;
-  setVelocityX: (arg0: number) => void;
-  setVelocityY: (arg0: number) => void;
-  getVelocityX: () => number;
-  getVelocityY: () => number;
-  scrollTo: (
-    arg0: number,
-    arg1: number,
-    arg2: number,
-    arg3: number,
-    arg4?: boolean,
-    arg5?: boolean
-  ) => void;
 }
 
 export interface Image {
@@ -6120,17 +6312,6 @@ export interface FloatAction {
   setValue: (arg0: number) => void;
 }
 
-export interface Payload {
-  getObject: () => unknown;
-  setObject: (arg0: unknown) => void;
-  getDragActor: () => Actor | null;
-  setDragActor: (arg0: Actor | null) => void;
-  getValidDragActor: () => Actor | null;
-  setValidDragActor: (arg0: Actor | null) => void;
-  getInvalidDragActor: () => Actor | null;
-  setInvalidDragActor: (arg0: Actor | null) => void;
-}
-
 export interface DragListener {
   handle: (arg0: Event) => boolean;
   touchDown: (
@@ -6352,6 +6533,22 @@ export declare const TooltipManager: {
   new (): TooltipManager;
   getInstance: () => TooltipManager;
 };
+export declare const ActorGestureListener: {
+  new (
+    arg0?: number,
+    arg1?: number,
+    arg2?: number,
+    arg3?: number
+  ): ActorGestureListener;
+};
+export declare const DragScrollListener: { new (arg0: ScrollPane): DragScrollListener };
+export declare const DragAndDrop: {
+  new (): DragAndDrop;
+  Source: { new (arg0: Actor | null): Source };
+  Target: { new (arg0: Actor | null): Target };
+};
+export declare const Target: { new (arg0: Actor | null): Target };
+export declare const Source: { new (arg0: Actor | null): Source };
 export declare const Dialog: {
   new (arg0: string | null, arg1: SceneWindowStyle | Skin, arg2?: string): Dialog;
 };

@@ -46,7 +46,7 @@ static zx_value app_log(zx_value binding, zx_value args) {
   zx_value app = u_at(binding, 0);
   int level = u_int(binding, 1);
   if (u_num(app, "_level") >= level) {
-    zxv_call(u_get(u_get(app, "_logger"), log_names[level]), args);
+    gdx_invoke(u_get(app, "_logger"), log_names[level], args);
   }
   return zxv_undefined();
 }

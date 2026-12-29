@@ -56,4 +56,9 @@ static zx_value gdx_identify(zx_value value, const char *name) {
   u_set(value, "__gdxConcreteClass", key);
   return value;
 }
+
+/* User classes read their own fields, so a callback keeps its receiver. */
+static zx_value gdx_invoke(zx_value self, const char *name, zx_value args) {
+  return zxv_call_receiver(u_get(self, name), self, args);
+}
 #endif

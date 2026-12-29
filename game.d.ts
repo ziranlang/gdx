@@ -174,6 +174,89 @@ export interface ImageTexture {
   dispose: () => void;
 }
 
+export interface Element {
+  getName: () => string;
+  getParent: () => Element | null;
+  getChildren: () => GdxArray<Element> | null;
+  getChild: (arg0: number) => Element;
+  getChildCount: () => number;
+  addChild: (arg0: Element) => void;
+  removeChild: (arg0: number | Element) => void;
+  replaceChild: (arg0: Element, arg1: Element) => void;
+  remove: () => void;
+  getChildByName: (arg0: string) => Element | null;
+  getChildByNameRecursive: (arg0: string) => Element | null;
+  hasChild: (arg0: string) => boolean;
+  hasChildRecursive: (arg0: string) => boolean;
+  getChildrenByName: (arg0: string) => GdxArray<Element>;
+  getChildrenByNameRecursively: (arg0: string) => GdxArray<Element>;
+  getText: () => string | null;
+  setText: (arg0: string | null) => void;
+  getAttributes: () => ElementAttributes | null;
+  hasAttribute: (arg0: string) => boolean;
+  setAttribute: (arg0: string, arg1: string) => void;
+  getAttribute: ((arg0: string, arg1?: string) => string) &
+    ((arg0: string, arg1: string | null) => string | null);
+  get: ((arg0: string, arg1?: string) => string) &
+    ((arg0: string, arg1: string | null) => string | null);
+  getBoolean: (arg0: string, arg1?: boolean) => boolean;
+  getBooleanAttribute: (arg0: string, arg1?: boolean) => boolean;
+  getFloat: (arg0: string, arg1?: number) => number;
+  getFloatAttribute: (arg0: string, arg1?: number) => number;
+  getInt: (arg0: string, arg1?: number) => number;
+  getIntAttribute: (arg0: string, arg1?: number) => number;
+  toString: (arg0?: string) => string;
+}
+
+export interface ElementAttributes {
+  size: number;
+  get: (arg0: string) => string | null;
+  put: (arg0: string, arg1: string) => string | null;
+  containsKey: (arg0: string) => boolean;
+  remove: (arg0: string) => string | null;
+  clear: () => void;
+}
+
+export type GdxArray<T = unknown> = {
+  items: T[];
+  size: number;
+  ordered: boolean;
+  add: (arg0: T, arg1?: T, arg2?: T, arg3?: T) => void;
+  addAll: (arg0: GdxArray<T> | T[], arg1?: number, arg2?: number) => void;
+  get: (arg0: number) => T;
+  set: (arg0: number, arg1: T) => void;
+  insert: (arg0: number, arg1: T) => void;
+  insertRange: (arg0: number, arg1: number) => void;
+  swap: (arg0: number, arg1: number) => void;
+  contains: (arg0: T | null, arg1: boolean) => boolean;
+  indexOf: (arg0: T | null, arg1: boolean) => number;
+  lastIndexOf: (arg0: T | null, arg1: boolean) => number;
+  removeValue: (arg0: T | null, arg1: boolean) => boolean;
+  removeIndex: (arg0: number) => T;
+  removeRange: (arg0: number, arg1: number) => void;
+  removeAll: (arg0: GdxArray<T>, arg1: boolean) => boolean;
+  pop: () => T;
+  peek: () => T;
+  first: () => T;
+  isEmpty: () => boolean;
+  notEmpty: () => boolean;
+  clear: () => void;
+  shrink: () => T[];
+  ensureCapacity: (arg0: number) => T[];
+  setSize: (arg0: number) => T[];
+  reverse: () => void;
+  truncate: (arg0: number) => void;
+  toArray: () => T[];
+  equals: (arg0: unknown) => boolean;
+  equalsIdentity: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  sort: (arg0?: unknown) => void;
+  containsAll: (arg0: GdxArray<T>, arg1: boolean) => boolean;
+  containsAny: (arg0: GdxArray<T>, arg1: boolean) => boolean;
+  replaceFirst: (arg0: T | null, arg1: boolean, arg2: T) => boolean;
+  replaceAll: (arg0: T | null, arg1: boolean, arg2: T) => number;
+};
+
 export interface TextureData {
   isPrepared: () => boolean;
   prepare: () => void;
@@ -515,6 +598,67 @@ export interface Task {
   getExecuteTimeMillis: () => number;
 }
 
+export interface GestureAdapter {
+  touchDown: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  tap: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  longPress: (arg0: number, arg1: number) => boolean;
+  fling: (arg0: number, arg1: number, arg2: number) => boolean;
+  pan: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  panStop: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  zoom: (arg0: number, arg1: number) => boolean;
+  pinch: (
+    arg0: GestureVector,
+    arg1: GestureVector,
+    arg2: GestureVector,
+    arg3: GestureVector
+  ) => boolean;
+  pinchStop: () => void;
+}
+
+export interface GestureVector {
+  x: number;
+  y: number;
+}
+
+export interface GestureListener {
+  touchDown: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  tap: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  longPress: (arg0: number, arg1: number) => boolean;
+  fling: (arg0: number, arg1: number, arg2: number) => boolean;
+  pan: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  panStop: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  zoom: (arg0: number, arg1: number) => boolean;
+  pinch: (
+    arg0: GestureVector,
+    arg1: GestureVector,
+    arg2: GestureVector,
+    arg3: GestureVector
+  ) => boolean;
+  pinchStop: () => void;
+}
+
+export interface GestureDetector {
+  keyDown: (arg0: number) => boolean;
+  keyUp: (arg0: number) => boolean;
+  keyTyped: (arg0: number) => boolean;
+  mouseMoved: (arg0: number, arg1: number) => boolean;
+  scrolled: (arg0: number, arg1: number) => boolean;
+  touchDown: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  touchUp: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  touchDragged: (arg0: number, arg1: number, arg2: number) => boolean;
+  touchCancelled: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  cancel: () => void;
+  reset: () => void;
+  isPanning: () => boolean;
+  isLongPressed: (arg0?: number) => boolean;
+  invalidateTapSquare: () => void;
+  setTapSquareSize: (arg0: number) => void;
+  setTapRectangleSize: (arg0: number, arg1: number) => void;
+  setTapCountInterval: (arg0: number) => void;
+  setLongPressSeconds: (arg0: number) => void;
+  setMaxFlingDelay: (arg0: number) => void;
+}
+
 export interface ApplicationListener {
   create: () => void;
   resize: (arg0: number, arg1: number) => void;
@@ -547,7 +691,8 @@ export interface Services {
   input: {
     getX: () => number;
     getY: () => number;
-    isTouched: () => boolean;
+    isTouched: (arg0?: number) => boolean;
+    getCurrentEventTime: () => number;
     justTouched: () => boolean;
     isKeyPressed: (arg0: number) => boolean;
     isButtonPressed: (arg0: number) => boolean;
@@ -3500,6 +3645,26 @@ export declare const Timer: {
   Task: { new (): Task };
 };
 export declare const Task: { new (): Task };
+export declare const GestureListener: {};
+export declare const GestureAdapter: { new (): GestureAdapter };
+export declare const GestureDetector: {
+  new (arg0: GestureListener | null): GestureDetector;
+  new (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: GestureListener | null
+  ): GestureDetector;
+  new (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: GestureListener | null
+  ): GestureDetector;
+};
 export declare const ApplicationAdapter: { new (): ApplicationListener };
 
 export declare function createApplication(

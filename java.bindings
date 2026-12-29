@@ -374,6 +374,14 @@ com.badlogic.gdx.scenes.scene2d.InputListener scene.c
 com.badlogic.gdx.scenes.scene2d.utils.DragListener scene.c
 com.badlogic.gdx.scenes.scene2d.utils.ClickListener scene.c
 com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Payload scene.c
+com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop scene.c
+com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Source scene.c
+com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Target scene.c
+com.badlogic.gdx.scenes.scene2d.utils.DragScrollListener scene.c
+com.badlogic.gdx.scenes.scene2d.utils.ActorGestureListener scene.c
+com.badlogic.gdx.input.GestureDetector game.c
+com.badlogic.gdx.input.GestureDetector.GestureAdapter game.c
+com.badlogic.gdx.input.GestureDetector.GestureListener game.c
 com.badlogic.gdx.utils.XmlReader.Element records.c
 com.badlogic.gdx.utils.JsonValue records.c
 com.badlogic.gdx.math.Vector gdx.c

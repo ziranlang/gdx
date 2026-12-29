@@ -106,6 +106,8 @@ static zx_value scene_change(zx_value actor) {
 #include "scene_window.h"
 #include "scene_dialog.h"
 #include "scene_tooltip.h"
+#include "scene_gesture.h"
+#include "scene_drag_drop.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
@@ -982,6 +984,46 @@ static void zx_module_init(void) {
       "code:number,value:unknown):Dialog;result(value:unknown):void;cancel():void;} "
       "export declare const Dialog:{new(title:string|null,style:SceneWindowStyle|Skin,"
       "name?:string):Dialog}; "
+      "interface ScenePoint {x:number;y:number;} "
+      "export interface ActorGestureListener extends EventListener {touchDown(event:"
+      "InputEvent,x:number,y:number,pointer:number,button:number):void;touchUp(event:"
+      "InputEvent,x:number,y:number,pointer:number,button:number):void;tap(event:"
+      "InputEvent,x:number,y:number,count:number,button:number):void;longPress(actor:"
+      "Actor,x:number,y:number):boolean;fling(event:InputEvent,velocityX:number,"
+      "velocityY:number,button:number):void;pan(event:InputEvent,x:number,y:number,"
+      "deltaX:number,deltaY:number):void;panStop(event:InputEvent,x:number,y:number,"
+      "pointer:number,button:number):void;zoom(event:InputEvent,initial:number,"
+      "distance:number):void;pinch(event:InputEvent,initial1:ScenePoint,initial2:"
+      "ScenePoint,pointer1:ScenePoint,pointer2:ScenePoint):void;getGestureDetector():"
+      "any;getTouchDownTarget():Actor|null;} export declare const ActorGestureListener:"
+      "{new(halfTapSquare?:number,tapInterval?:number,longPress?:number,maxFlingDelay?:"
+      "number):ActorGestureListener}; "
+      "export interface Source {getActor():Actor;dragStart(event:InputEvent,x:number,y:"
+      "number,pointer:number):Payload|null;drag(event:InputEvent,x:number,y:number,"
+      "pointer:number):void;dragStop(event:InputEvent,x:number,y:number,pointer:number,"
+      "payload:Payload|null,target:Target|null):void;} export declare const Source:{"
+      "new(actor:Actor|null):Source}; "
+      "export interface Target {getActor():Actor;drag(source:Source,payload:Payload,x:"
+      "number,y:number,pointer:number):boolean;drop(source:Source,payload:Payload,x:"
+      "number,y:number,pointer:number):void;reset(source:Source,payload:Payload):void;}"
+      " "
+      "export declare const Target:{new(actor:Actor|null):Target}; "
+      "export interface DragAndDrop {addSource(source:Source):void;removeSource(source:"
+      "Source):void;addTarget(target:Target):void;removeTarget(target:Target):void;"
+      "clear():void;cancelTouchFocusExcept(source:Source):void;setTapSquareSize(half:"
+      "number):void;setButton(button:number):void;setDragActorPosition(x:number,y:"
+      "number):void;setTouchOffset(x:number,y:number):void;isDragging():boolean;"
+      "getDragActor():Actor|null;getDragPayload():Payload|null;getDragSource():Source|"
+      "null;setDragTime(millis:number):void;getDragTime():number;isDragValid():boolean;"
+      "setCancelTouchFocus(cancel:boolean):void;setKeepWithinStage(keep:boolean):void;}"
+      " "
+      "export declare const DragAndDrop:{new():DragAndDrop;Source:{new(actor:Actor|"
+      "null):Source};Target:{new(actor:Actor|null):Target}}; "
+      "export interface DragScrollListener extends DragListener {setup(minSpeed:number,"
+      "maxSpeed:number,tickSeconds:number,rampSeconds:number):void;setPadding(top:"
+      "number,bottom:number):void;isAbove(y:number):boolean;isBelow(y:number):boolean;"
+      "scroll(y:number):void;} export declare const DragScrollListener:{new(pane:"
+      "ScrollPane):DragScrollListener}; "
       "export interface TooltipManager {initialTime:number;subsequentTime:number;"
       "resetTime:number;maxWidth:number;offsetX:number;offsetY:number;edgeDistance:"
       "number;enabled:boolean;animations:boolean;touchDown(tip:Tooltip):void;enter("
@@ -1241,6 +1283,23 @@ static void zx_module_init(void) {
            current = zxv_bind(tip_manager, zxv_list(actions, zxv_object())),
            tips = zxv_list(holder, current);
   u_set(managers, "getInstance", current);
+  zx_value source = gdx_register(zxv_bind(drop_part_new, zxv_boolean(0)),
+                                 DROP_NAME ".Source", GDX_STATIC | GDX_MEMBER, NULL),
+           target = gdx_register(zxv_bind(drop_part_new, zxv_boolean(1)),
+                                 DROP_NAME ".Target", GDX_STATIC | GDX_MEMBER, NULL),
+           drops = zxv_bind(drop_new, zxv_null());
+  u_set(drops, "Source", source);
+  u_set(drops, "Target", target);
+  zxv_export("Source", source);
+  zxv_export("Target", target);
+  zxv_export("DragAndDrop", gdx_register(drops, DROP_NAME, GDX_DEFAULT_CTOR, NULL));
+  zxv_export("DragScrollListener", gdx_register(zxv_bind(drag_scroll_new, zxv_null()),
+                                                SCENE_BASE "utils.DragScrollListener",
+                                                0, SCENE_BASE "utils.DragListener"));
+  zxv_export("ActorGestureListener",
+             gdx_register(zxv_bind(gesture_listener_new, zxv_null()),
+                          SCENE_BASE "utils.ActorGestureListener", GDX_DEFAULT_CTOR,
+                          NULL));
   zxv_export("TooltipManager",
              gdx_register(managers, SCENE_BASE "ui.TooltipManager", 0, NULL));
   zxv_export("Tooltip", gdx_register(zxv_bind(tooltip_new, tips), TOOLTIP_NAME, 0,

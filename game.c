@@ -41,6 +41,7 @@ static void graphics_size(int width, int height, int buffer_width, int buffer_he
 #include "type_registry.h"
 #include "game_app.h"
 #include "game_timer.h"
+#include "game_gesture.h"
 
 enum { FRAME, POINTER, PAUSE, RESUME, DISPOSE, KEY };
 
@@ -81,6 +82,7 @@ static zx_value host_event(zx_value binding, zx_value args) {
       u_number(state, "keyCount", u_num(state, "keyCount") + (down ? 1 : -1));
     }
   } else if (action == POINTER) {
+    u_number(state, "eventTime", nano_time());
     int down = zxv_truth(u_at(args, 2));
     int code = zxv_length(args) > 3 ? u_int(args, 3) : 0;
     int buttons = u_num(state, "buttons");
@@ -404,7 +406,8 @@ static void zx_module_init(void) {
       "} export interface Services {graphics:Graphics; "
       "gl:GL20Calls;gl20:GL20Calls;gl30:GL30Calls;gl31:GL31Calls;gl32:GL32Calls;app:"
       "Application; "
-      "input: { getX(): number; getY(): number; isTouched(): boolean; "
+      "input: { getX(): number; getY(): number; isTouched(pointer?:number): boolean; "
+      "getCurrentEventTime():number; "
       "justTouched(): boolean; isKeyPressed(code: number): boolean; "
       "isButtonPressed(button:number):boolean; }; } export "
       "interface Host { frame(timeMillis: "
@@ -422,6 +425,32 @@ static void zx_module_init(void) {
       "void; end(): void; isDrawing(): boolean; dispose(): void; view(): "
       "Element; } export declare const Gdx: Services; export declare const "
       "createApplication: (listener: ApplicationListener,type?:EnumValue) => Host; "
+      "interface GestureVector {x:number;y:number;} export interface GestureListener "
+      "{touchDown(x:number,y:number,pointer:number,button:number):boolean;tap(x:"
+      "number,y:number,count:number,button:number):boolean;longPress(x:number,y:"
+      "number):boolean;fling(velocityX:number,velocityY:number,button:number):boolean;"
+      "pan(x:number,y:number,deltaX:number,deltaY:number):boolean;panStop(x:number,y:"
+      "number,pointer:number,button:number):boolean;zoom(initial:number,distance:"
+      "number):boolean;pinch(initial1:GestureVector,initial2:GestureVector,pointer1:"
+      "GestureVector,pointer2:GestureVector):boolean;pinchStop():void;} export declare "
+      "const GestureListener:{}; export interface GestureAdapter extends "
+      "GestureListener {} export declare const GestureAdapter:{new():GestureAdapter}; "
+      "export interface GestureDetector {keyDown(code:number):boolean;keyUp(code:"
+      "number):boolean;keyTyped(character:number):boolean;mouseMoved(x:number,y:"
+      "number):boolean;scrolled(x:number,y:number):boolean;touchDown(x:number,y:"
+      "number,pointer:number,button:number):boolean;touchUp(x:number,y:number,pointer:"
+      "number,button:number):boolean;touchDragged(x:number,y:number,pointer:number):"
+      "boolean;touchCancelled(x:number,y:number,pointer:number,button:number):boolean;"
+      "cancel():void;reset():void;isPanning():boolean;isLongPressed(seconds?:number):"
+      "boolean;invalidateTapSquare():void;setTapSquareSize(half:number):void;"
+      "setTapRectangleSize(halfWidth:number,halfHeight:number):void;"
+      "setTapCountInterval(seconds:number):void;setLongPressSeconds(seconds:number):"
+      "void;setMaxFlingDelay(nanos:number):void;} export declare const GestureDetector:"
+      "{new(listener:GestureListener|null):GestureDetector;new(halfTapSquare:number,"
+      "tapInterval:number,longPress:number,maxFlingDelay:number,listener:"
+      "GestureListener|null):GestureDetector;new(halfTapWidth:number,halfTapHeight:"
+      "number,tapInterval:number,longPress:number,maxFlingDelay:number,listener:"
+      "GestureListener|null):GestureDetector}; "
       "export declare const ApplicationAdapter:{new():ApplicationListener}; "
       "export interface Task {run():void;cancel():void;isScheduled():boolean;"
       "getExecuteTimeMillis():number;} export declare const Task:{new():Task}; "
@@ -446,10 +475,12 @@ static void zx_module_init(void) {
   u_set(graphics, "getBackBufferScale", zxv_bind(graphics_scale, state));
   u_set(graphics, "supportsExtension", zxv_bind(graphics_extension, zxv_null()));
   u_set(graphics, "getRawDeltaTime", getter(state, "delta"));
-  zx_value input =
-      zxv_record("getX", getter(state, "x"), "getY", getter(state, "y"), "isTouched",
-                 getter(state, "down"), "justTouched", getter(state, "just"));
+  zx_value input = zxv_record("getX", getter(state, "x"), "getY", getter(state, "y"),
+                              "isTouched", zxv_bind(input_touched, zxv_null()),
+                              "justTouched", getter(state, "just"));
   clear_input();
+  u_number(state, "eventTime", 0);
+  u_set(input, "getCurrentEventTime", zxv_bind(event_time, zxv_null()));
   u_set(input, "isButtonPressed", zxv_bind(button_pressed, state));
   u_set(input, "isKeyPressed", zxv_bind(key_pressed, state));
   services = zxv_import("./services.c", "services");
@@ -473,6 +504,16 @@ static void zx_module_init(void) {
                                                 "com.badlogic.gdx.ApplicationAdapter",
                                                 GDX_DEFAULT_CTOR, NULL));
   zx_value task = task_class();
+  zxv_export("GestureDetector",
+             gdx_register(zxv_bind(gesture_new, zxv_null()), GESTURE_NAME, 0,
+                          "com.badlogic.gdx.InputAdapter"));
+  zxv_export("GestureAdapter",
+             gdx_register(zxv_bind(gesture_adapter_new, zxv_null()),
+                          GESTURE_NAME ".GestureAdapter",
+                          GDX_STATIC | GDX_MEMBER | GDX_DEFAULT_CTOR, NULL));
+  zxv_export("GestureListener",
+             gdx_register(zxv_object(), GESTURE_NAME ".GestureListener",
+                          GDX_STATIC | GDX_MEMBER, NULL));
   zxv_export("Task", task);
   zxv_export("Timer", timer_class(task));
   zxv_export("Game", zxv_callback(game_new));
