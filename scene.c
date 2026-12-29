@@ -79,6 +79,7 @@ static zx_value scene_change(zx_value actor) {
 #include "scene_button.h"
 #include "scene_panels.h"
 #include "scene_image_button.h"
+#include "scene_text_button.h"
 #include "scene_scroll.h"
 #include "scene_selection.h"
 #include "scene_slider.h"
@@ -599,7 +600,8 @@ static void zx_module_init(void) {
       "number): Value; percentHeight(percent: number, actor: Actor): Value; };\n"
       "export interface ButtonGroup<T extends Button> {add(...buttons:T[]):void; "
       "remove(...buttons:T[]):void; clear():void; uncheckAll():void; "
-      "getChecked():T|null; getCheckedIndex():number; "
+      "setChecked(text:string|null):void;getChecked():T|null; "
+      "getCheckedIndex():number; "
       "getAllChecked():SelectionArray<T>; getButtons():SelectionArray<T>; "
       "setMinCheckCount(n:number):void; setMaxCheckCount(n:number):void; "
       "setUncheckLast(v:boolean):void;} export declare const ButtonGroup:{new<T "
@@ -633,6 +635,29 @@ static void zx_module_init(void) {
       "ImageButton:{new(skin:Skin,name?:string):ImageButton;new(style:SceneImageStyle):"
       "ImageButton;new(up:SceneDrawable|null,down?:SceneDrawable|null,checked?:"
       "SceneDrawable|null):ImageButton;}; "
+      "export interface SceneTextStyle extends SceneButtonStyle "
+      "{font:any;fontColor:any;} "
+      "export interface SceneCheckStyle extends SceneTextStyle "
+      "{checkboxOn:any;checkboxOff:any;} "
+      "export interface SceneImageTextStyle extends SceneTextStyle,SceneImageStyle {} "
+      "export interface TextButton extends Button "
+      "{getStyle():SceneTextStyle;getLabel():Label;setLabel(label:Label):void;"
+      "getLabelCell():Cell;getText():LabelText;setText(text:string|null):void;} export "
+      "declare const "
+      "TextButton:{new(text:string|null,style:Skin|SceneTextStyle,name?:string):"
+      "TextButton;}; "
+      "export interface ImageTextButton extends Button "
+      "{getImage():Image;getImageCell():Cell;getStyle():SceneImageTextStyle;getLabel():"
+      "Label;setLabel(label:Label):void;getLabelCell():Cell;getText():LabelText;"
+      "setText(text:string|LabelText|null):void;} export declare const "
+      "ImageTextButton:{new(text:string|null,style:Skin|SceneImageTextStyle,name?:"
+      "string):ImageTextButton;}; "
+      "export interface CheckBox extends TextButton "
+      "{getImage():Image;getImageCell():Cell;getStyle():SceneCheckStyle;getLabel():"
+      "Label;setLabel(label:Label):void;getLabelCell():Cell;getText():LabelText;"
+      "setText(text:string|null):void;} export declare const "
+      "CheckBox:{new(text:string|null,style:Skin|SceneCheckStyle,name?:string):"
+      "CheckBox;}; "
       "export interface Button extends Table { setChecked(v:boolean):void; "
       "toggle():void; isChecked():boolean; isPressed():boolean; isOver():boolean; "
       "getClickListener():ClickListener; isDisabled():boolean; "
@@ -945,6 +970,18 @@ static void zx_module_init(void) {
                           SCENE_BASE "ui.Widget"));
   zxv_export("Label", gdx_register(u_bind(label_new, modes, 0, 0),
                                    SCENE_BASE "ui.Label", 0, SCENE_BASE "ui.Widget"));
+  zxv_export("TextButton",
+             gdx_register(zxv_bind(text_button_new,
+                                   zxv_list(table, click, modes, zxv_number(0))),
+                          SCENE_BASE "ui.TextButton", 0, SCENE_BASE "ui.Button"));
+  zxv_export("ImageTextButton",
+             gdx_register(zxv_bind(text_button_new,
+                                   zxv_list(table, click, modes, zxv_number(1))),
+                          SCENE_BASE "ui.ImageTextButton", 0, SCENE_BASE "ui.Button"));
+  zxv_export("CheckBox",
+             gdx_register(zxv_bind(text_button_new,
+                                   zxv_list(table, click, modes, zxv_number(2))),
+                          SCENE_BASE "ui.CheckBox", 0, SCENE_BASE "ui.TextButton"));
   zxv_export("ImageButton",
              gdx_register(zxv_bind(image_button_new, zxv_list(table, click, modes)),
                           SCENE_BASE "ui.ImageButton", 0, SCENE_BASE "ui.Button"));

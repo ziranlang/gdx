@@ -101,6 +101,22 @@ static zx_value button_group_op(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
+static zx_value button_group_named(zx_value group, zx_value args) {
+  zx_value text = u_at(args, 0), buttons = u_get(group, "buttons");
+  if (u_is_null(text)) {
+    bar_invalid(zxv_string("text cannot be null."));
+  }
+  for (int i = 0; i < u_num(buttons, "size"); i++) {
+    zx_value b = zxv_method1(buttons, "get", zxv_number(i));
+    if (zxv_truth(u_get(b, "[[java:" SCENE_BASE "ui.TextButton]]")) &&
+        zxv_truth(zxv_method1(zxv_method0(b, "getLabel"), "textEquals", text))) {
+      zxv_method1(b, "setChecked", zxv_boolean(1));
+      break;
+    }
+  }
+  return zxv_undefined();
+}
+
 static zx_value button_group_new(zx_value data, zx_value args) {
   zx_value array = zxv_import("./collections.c", "Array");
   zx_value group = zxv_record("buttons", zxv_call0(array), "checked",
@@ -108,6 +124,7 @@ static zx_value button_group_new(zx_value data, zx_value args) {
   u_number(group, "min", 0);
   u_number(group, "max", 1);
   u_set(group, "uncheckLast", zxv_boolean(1));
+  u_set(group, "setChecked", zxv_bind(button_group_named, group));
   scene_read(group, "buttons", "getButtons");
   scene_read(group, "checked", "getAllChecked");
   u_set(group, "add", u_bind(button_members, group, 0, 0));
