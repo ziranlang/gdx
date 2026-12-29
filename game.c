@@ -408,6 +408,9 @@ static void zx_module_init(void) {
       "Application; "
       "input: { getX(): number; getY(): number; isTouched(pointer?:number): boolean; "
       "getCurrentEventTime():number; "
+      "setOnscreenKeyboardVisible(visible:boolean,type?:unknown):void;"
+      "openTextInputField(configuration:unknown):void;closeTextInputField(confirm:"
+      "boolean,callback?:unknown):void;isTextInputFieldOpened():boolean; "
       "justTouched(): boolean; isKeyPressed(code: number): boolean; "
       "isButtonPressed(button:number):boolean; }; } export "
       "interface Host { frame(timeMillis: "
@@ -483,6 +486,11 @@ static void zx_module_init(void) {
   u_set(input, "getCurrentEventTime", zxv_bind(event_time, zxv_null()));
   u_set(input, "isButtonPressed", zxv_bind(button_pressed, state));
   u_set(input, "isKeyPressed", zxv_bind(key_pressed, state));
+  /* Like a desktop backend, the host has no on-screen keyboard or text field. */
+  u_set(input, "setOnscreenKeyboardVisible", zxv_bind(adapter_ignore, zxv_null()));
+  u_set(input, "openTextInputField", zxv_bind(adapter_ignore, zxv_null()));
+  u_set(input, "closeTextInputField", zxv_bind(adapter_ignore, zxv_null()));
+  u_set(input, "isTextInputFieldOpened", zxv_bind(constant_value, zxv_boolean(0)));
   services = zxv_import("./services.c", "services");
   u_set(services, "graphics", graphics);
   u_set(services, "input", input);

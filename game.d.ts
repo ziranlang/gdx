@@ -693,6 +693,10 @@ export interface Services {
     getY: () => number;
     isTouched: (arg0?: number) => boolean;
     getCurrentEventTime: () => number;
+    setOnscreenKeyboardVisible: (arg0: boolean, arg1?: unknown) => void;
+    openTextInputField: (arg0: unknown) => void;
+    closeTextInputField: (arg0: boolean, arg1?: unknown) => void;
+    isTextInputFieldOpened: () => boolean;
     justTouched: () => boolean;
     isKeyPressed: (arg0: number) => boolean;
     isButtonPressed: (arg0: number) => boolean;

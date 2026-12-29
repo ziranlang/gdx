@@ -5468,6 +5468,9 @@ export interface TextField {
   draw: (arg0: unknown, arg1: number) => void;
   setBlinkTime: (arg0: number) => void;
   setPasswordCharacter: (arg0: number | string) => void;
+  setKeyboardType: (arg0: unknown) => void;
+  setPreventAutoCorrection: (arg0: boolean) => void;
+  setAutocompleteOptions: (arg0: string[] | null) => void;
   getDefaultInputListener: () => InputListener;
   setTextFieldListener: (
     arg0: { keyTyped: (arg0: TextField, arg1: number) => void } | null
@@ -5501,6 +5504,171 @@ export interface SceneClipboard {
 
 export interface SceneFieldFilter {
   acceptChar: (arg0: TextField | null, arg1: number | string) => boolean;
+}
+
+export interface TextArea {
+  clear: () => void;
+  isTouchFocusListener: () => boolean;
+  isTouchFocusTarget: () => boolean;
+  clipBegin: (() => boolean) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
+  clipEnd: () => void;
+  hasKeyboardFocus: () => boolean;
+  hasScrollFocus: () => boolean;
+  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  addListener: (arg0: EventListener | null) => boolean;
+  removeListener: (arg0: EventListener | null) => boolean;
+  addCaptureListener: (arg0: EventListener | null) => boolean;
+  removeCaptureListener: (arg0: EventListener | null) => boolean;
+  getListeners: () => ListenerList;
+  getCaptureListeners: () => ListenerList;
+  clearListeners: () => void;
+  fire: (arg0: Event) => boolean;
+  notify: (arg0: Event, arg1: boolean) => boolean;
+  addAction: (arg0: SceneAction) => void;
+  removeAction: (arg0: SceneAction | null) => void;
+  getActions: () => SceneActionList;
+  clearActions: () => void;
+  hasActions: () => boolean;
+  act: (arg0: number) => void;
+  getX: (arg0?: number) => number;
+  getY: (arg0?: number) => number;
+  setX: (arg0: number, arg1?: number) => void;
+  setY: (arg0: number, arg1?: number) => void;
+  getTop: () => number;
+  getRight: () => number;
+  setPosition: (arg0: number, arg1: number, arg2?: number) => void;
+  moveBy: (arg0: number, arg1: number) => void;
+  setSize: (arg0: number, arg1: number) => void;
+  sizeBy: (arg0: number, arg1?: number) => void;
+  setBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  setScale: (arg0: number, arg1?: number) => void;
+  scaleBy: (arg0: number, arg1?: number) => void;
+  rotateBy: (arg0: number) => void;
+  setOrigin: (arg0: number, arg1?: number) => void;
+  setColor: ((arg0: SceneColor) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  getColor: () => SceneColor;
+  getWidth: () => number;
+  getHeight: () => number;
+  getOriginX: () => number;
+  getOriginY: () => number;
+  getScaleX: () => number;
+  getScaleY: () => number;
+  getRotation: () => number;
+  setWidth: (arg0: number) => void;
+  setHeight: (arg0: number) => void;
+  setOriginX: (arg0: number) => void;
+  setOriginY: (arg0: number) => void;
+  setScaleX: (arg0: number) => void;
+  setScaleY: (arg0: number) => void;
+  setRotation: (arg0: number) => void;
+  parentToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToParentCoordinates: <T extends SceneVector>(arg0: T) => T;
+  stageToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToStageCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToAscendantCoordinates: <T extends SceneVector>(
+    arg0: Actor | null,
+    arg1: T
+  ) => T;
+  localToActorCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
+  hasParent: () => boolean;
+  remove: () => boolean;
+  isDescendantOf: (arg0: Actor) => boolean;
+  isAscendantOf: (arg0: Actor) => boolean;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  ancestorsVisible: () => boolean;
+  ascendantsVisible: () => boolean;
+  getTouchable: () => SceneEnum;
+  setTouchable: (arg0: SceneEnum) => void;
+  isTouchable: () => boolean;
+  hit: (arg0: number, arg1: number, arg2: boolean) => Actor | null;
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  getUserObject: () => unknown;
+  setUserObject: (arg0: unknown) => void;
+  getDebug: () => boolean;
+  setDebug: (arg0: boolean) => void;
+  debug: () => Actor;
+  getZIndex: () => number;
+  setZIndex: (arg0: number) => boolean;
+  toFront: () => void;
+  toBack: () => void;
+  toString: () => string;
+  getParent: () => Group | null;
+  getStage: () => Stage | null;
+  getMinWidth: () => number;
+  getMinHeight: () => number;
+  getPrefWidth: () => number;
+  getPrefHeight: () => number;
+  getMaxWidth: () => number;
+  getMaxHeight: () => number;
+  layout: () => void;
+  setLayoutEnabled: (arg0: boolean) => void;
+  setFillParent: (arg0: boolean) => void;
+  validate: () => void;
+  invalidate: () => void;
+  invalidateHierarchy: () => void;
+  pack: () => void;
+  needsLayout: () => boolean;
+  getText: () => string;
+  setText: (arg0: string | null) => void;
+  appendText: (arg0: string | null) => void;
+  setOnlyFontChars: (arg0: boolean) => void;
+  getStyle: () => SceneFieldStyle;
+  setStyle: (arg0: SceneFieldStyle | null) => void;
+  getSelection: () => string;
+  setSelection: (arg0: number, arg1: number) => void;
+  selectAll: () => void;
+  clearSelection: () => void;
+  getSelectionStart: () => number;
+  getCursorPosition: () => number;
+  setCursorPosition: (arg0: number) => void;
+  setClipboard: (arg0: SceneClipboard) => void;
+  copy: () => void;
+  cut: () => void;
+  undo: () => void;
+  redo: () => void;
+  getMaxLength: () => number;
+  setMaxLength: (arg0: number) => void;
+  getMessageText: () => string | null;
+  setMessageText: (arg0: string | null) => void;
+  getProgrammaticChangeEvents: () => boolean;
+  setProgrammaticChangeEvents: (arg0: boolean) => void;
+  getFocusTraversal: () => boolean;
+  setFocusTraversal: (arg0: boolean) => void;
+  getAlignment: () => number;
+  setAlignment: (arg0: number) => void;
+  isDisabled: () => boolean;
+  setDisabled: (arg0: boolean) => void;
+  isPasswordMode: () => boolean;
+  setPasswordMode: (arg0: boolean) => void;
+  draw: (arg0: unknown, arg1: number) => void;
+  setBlinkTime: (arg0: number) => void;
+  setPasswordCharacter: (arg0: number | string) => void;
+  setKeyboardType: (arg0: unknown) => void;
+  setPreventAutoCorrection: (arg0: boolean) => void;
+  setAutocompleteOptions: (arg0: string[] | null) => void;
+  getDefaultInputListener: () => InputListener;
+  setTextFieldListener: (
+    arg0: { keyTyped: (arg0: TextField, arg1: number) => void } | null
+  ) => void;
+  next: (arg0: boolean) => TextField | null;
+  getTextFieldFilter: () => SceneFieldFilter | null;
+  setTextFieldFilter: (arg0: SceneFieldFilter | null) => void;
+  getOnscreenKeyboard: () => SceneKeyboard;
+  setOnscreenKeyboard: (arg0: SceneKeyboard) => void;
+  getCursorLine: () => number;
+  getFirstLineShowing: () => number;
+  getLines: () => number;
+  getLinesShowing: () => number;
+  newLineAtEnd: () => boolean;
+  getCursorX: () => number;
+  getCursorY: () => number;
+  moveCursorLine: (arg0: number) => void;
+  setPrefRows: (arg0: number) => void;
 }
 
 export interface ScenePadStyle {
@@ -6509,6 +6677,10 @@ export interface SceneTemporal {
 
 export type DigitsOnlyFilter = SceneFieldFilter;
 export type DefaultOnscreenKeyboard = SceneKeyboard;
+export type TextFieldClickListener = ClickListener;
+export type TextAreaListener = ClickListener;
+export type OnscreenKeyboard = SceneKeyboard;
+export type NativeOnscreenKeyboard = SceneKeyboard;
 export declare const VerticalGroup: { new (): VerticalGroup };
 export declare const HorizontalGroup: { new (): HorizontalGroup };
 export declare const Node: {
@@ -6565,6 +6737,7 @@ export declare const UIUtils: {
   middle: (arg0?: number) => boolean;
   alt: (arg0?: number) => boolean;
   shift: (arg0?: number) => boolean;
+  ctrl: (arg0?: number) => boolean;
 };
 export declare const Skin: { new (arg0?: unknown): Skin };
 export declare const SplitPane: {
@@ -6687,6 +6860,13 @@ export declare const TextField: {
   keyRepeatInitialTime: number;
   keyRepeatTime: number;
   DEFAULT_ONSCREEN_KEYBOARD: SceneKeyboard;
+};
+export declare const NativeOnscreenKeyboard: { new (): SceneKeyboard };
+export declare const OnscreenKeyboard: {};
+export declare const TextAreaListener: { new (arg0: TextArea): ClickListener };
+export declare const TextFieldClickListener: { new (arg0: TextField): ClickListener };
+export declare const TextArea: {
+  new (arg0: string | null, arg1: SceneFieldStyle | Skin, arg2?: string): TextArea;
 };
 export declare const Touchpad: {
   new (arg0: number, arg1: ScenePadStyle | Skin, arg2?: string): Touchpad;

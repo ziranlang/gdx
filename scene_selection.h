@@ -61,9 +61,9 @@ static zx_value ui_input_query(zx_value binding, zx_value args) {
 
 static zx_value ui_utils(void) {
   zx_value utils = zxv_object();
-  const char *names[] = {"left", "right", "middle", "alt", "shift"};
-  const int codes[] = {0, 1, 2, 57, 59};
-  for (int i = 0; i < 5; i++) {
+  const char *names[] = {"left", "right", "middle", "alt", "shift", "ctrl"};
+  const int codes[] = {0, 1, 2, 57, 59, 129};
+  for (int i = 0; i < 6; i++) {
     u_set(utils, names[i], u_bind(ui_input_query, zxv_null(), codes[i], 0));
   }
   return utils;

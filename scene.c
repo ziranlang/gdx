@@ -132,7 +132,8 @@ static void zx_module_init(void) {
       "Skin:{new(atlas?:unknown):Skin;}; "
       "export declare const UIUtils:{left(button?:number):boolean; "
       "right(button?:number):boolean; middle(button?:number):boolean; "
-      "alt(key?:number):boolean; shift(key?:number):boolean;}; "
+      "alt(key?:number):boolean; shift(key?:number):boolean; ctrl(key?:number):"
+      "boolean;}; "
       "export interface "
       "SelectionArray<T>{size:number;get(i:number):T;add(v:T):void;peek():T;"
       "swap(a:number,b:number):void;toString():"
@@ -727,6 +728,8 @@ static void zx_module_init(void) {
       ":void;isPasswordMode():boolean;setPasswordMode(v:boolean):void;"
       "draw(batch:unknown,parentAlpha:number):void;setBlinkTime(seconds:number):void;"
       "setPasswordCharacter(ch:number|string):void;"
+      "setKeyboardType(type:unknown):void;setPreventAutoCorrection(prevent:boolean):"
+      "void;setAutocompleteOptions(options:string[]|null):void;"
       "getDefaultInputListener():InputListener;setTextFieldListener(listener:{keyTyped("
       "field:TextField,ch:number):void;}|null):void;next(up:boolean):TextField|null;"
       "getTextFieldFilter():SceneFieldFilter|null;setTextFieldFilter(filter:"
@@ -735,6 +738,18 @@ static void zx_module_init(void) {
       "TextField:{new(text:string|null,style:SceneFieldStyle|Skin,name?:string):"
       "TextField;undoMax:number;keyRepeatInitialTime:number;keyRepeatTime:number;"
       "DEFAULT_ONSCREEN_KEYBOARD:SceneKeyboard;}; "
+      "export interface TextArea extends TextField {getCursorLine():number;"
+      "getFirstLineShowing():number;getLines():number;getLinesShowing():number;"
+      "newLineAtEnd():boolean;getCursorX():number;getCursorY():number;moveCursorLine("
+      "line:number):void;setPrefRows(rows:number):void;} export declare const TextArea:"
+      "{new(text:string|null,style:SceneFieldStyle|Skin,name?:string):TextArea}; "
+      "export type TextFieldClickListener=ClickListener; export declare const "
+      "TextFieldClickListener:{new(field:TextField):ClickListener}; export type "
+      "TextAreaListener=ClickListener; export declare const TextAreaListener:{new(area:"
+      "TextArea):ClickListener}; export type OnscreenKeyboard=SceneKeyboard; export "
+      "declare const OnscreenKeyboard:{}; export type NativeOnscreenKeyboard="
+      "SceneKeyboard; export declare const "
+      "NativeOnscreenKeyboard:{new():SceneKeyboard}; "
       "export interface SceneSelectStyle "
       "{font:any;fontColor:any;background:any;listStyle:SceneListStyle|null;"
       "scrollStyle:"
@@ -1181,6 +1196,22 @@ static void zx_module_init(void) {
   zx_value field_binding = zxv_list(modes, click),
            field = zxv_bind(field_new, field_binding);
   u_push(field_binding, field);
+  u_push(field_binding, zxv_number(0));
+  zxv_export(
+      "TextArea",
+      gdx_register(zxv_bind(field_new, zxv_list(modes, click, field, zxv_number(1))),
+                   SCENE_BASE "ui.TextArea", 0, SCENE_BASE "ui.TextField"));
+  zxv_export("TextFieldClickListener",
+             gdx_register(zxv_bind(field_listener_new, click), FIELD_LISTENER,
+                          GDX_MEMBER, SCENE_BASE "utils.ClickListener"));
+  zxv_export("TextAreaListener",
+             gdx_register(zxv_bind(field_listener_new, click), AREA_LISTENER,
+                          GDX_MEMBER, FIELD_LISTENER));
+  zxv_export("OnscreenKeyboard",
+             gdx_register(zxv_object(), FIELD_KEYBOARD, GDX_STATIC | GDX_MEMBER, 0));
+  zxv_export("NativeOnscreenKeyboard",
+             gdx_register(zxv_bind(native_keyboard_new, zxv_null()), NATIVE_KEYBOARD,
+                          GDX_STATIC | GDX_MEMBER | GDX_DEFAULT_CTOR, 0));
   u_number(field, "undoMax", 10);
   u_number(field, "keyRepeatInitialTime", 0.4f);
   u_number(field, "keyRepeatTime", 0.1f);

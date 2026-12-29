@@ -99,6 +99,13 @@ static void field_offsets(zx_value self, float width) {
   u_number(self, "_end", end);
 }
 
+static void field_repeat_stop(zx_value self) {
+  zx_value task = u_get(self, "_repeat");
+  if (!u_is_null(task)) {
+    zxv_method0(task, "cancel");
+  }
+}
+
 static zx_value field_draw(zx_value self, zx_value args) {
   zx_value st = u_get(self, "_style"), font = u_get(st, "font"),
            data = zxv_method0(font, "getData"), bg = field_background(self),
@@ -121,20 +128,28 @@ static zx_value field_draw(zx_value self, zx_value args) {
   list_art(batch, bg, x, y, w, h);
   x += left;
   w -= left + label_edge(bg, "getRightWidth");
-  float dy =
-      height / 2 + descent + (h - label_edge(bg, "getTopHeight") - bottom) / 2 + bottom;
+  int area = field_area(self);
+  float dy = area ? h - label_edge(bg, "getTopHeight")
+                  : height / 2 + descent +
+                        (h - label_edge(bg, "getTopHeight") - bottom) / 2 + bottom;
   if (zxv_truth(zxv_method0(font, "usesIntegerPositions"))) {
     dy = truncf(dy);
   }
   y += dy;
   field_offsets(self, w);
+  if (area) {
+    area_break(self);
+  }
   zx_value pos = u_get(self, "_positions");
   int start = u_num(self, "_start"), end = u_num(self, "_end"),
       cursor = u_num(self, "_cursor"), anchor = u_num(self, "_anchor");
   float offset = u_num(self, "_textOffset"), base = u_at_number(pos, start),
         fx = u_num(self, "_fontOffset"), cx = u_num(data, "cursorX");
   if (focused && zxv_truth(u_get(self, "_selected")) &&
-      !u_is_null(u_get(st, "selection"))) {
+      !u_is_null(u_get(st, "selection")) && area) {
+    area_draw_selection(self, batch, display, x, y);
+  } else if (focused && zxv_truth(u_get(self, "_selected")) &&
+             !u_is_null(u_get(st, "selection"))) {
     float lo = fmaxf(u_at_number(pos, cursor < anchor ? cursor : anchor) - base,
                      -offset),
           hi = fminf(u_at_number(pos, cursor > anchor ? cursor : anchor) - base,
@@ -166,23 +181,36 @@ static zx_value field_draw(zx_value self, zx_value args) {
     zx_value markup = u_get(data, "markupEnabled");
     u_set(data, "markupEnabled", zxv_boolean(0));
     list_tint(font, ink, alpha);
-    zxv_call(u_get(font, "draw"),
-             zxv_list(batch, display, zxv_number(x + offset), zxv_number(ty),
-                      zxv_number(start), zxv_number(end), zxv_number(0), zxv_number(8),
-                      zxv_boolean(0)));
+    if (area) {
+      area_draw_text(self, batch, display, x, ty);
+    } else {
+      zxv_call(u_get(font, "draw"),
+               zxv_list(batch, display, zxv_number(x + offset), zxv_number(ty),
+                        zxv_number(start), zxv_number(end), zxv_number(0),
+                        zxv_number(8), zxv_boolean(0)));
+    }
     u_set(data, "markupEnabled", markup);
   }
   double now = zxv_now(), period = u_num(self, "_blink") * 1000;
   if (!focused || !zxv_truth(u_get(self, "_focused"))) {
     u_number(self, "_blinkStart", now);
     u_set(self, "_focused", zxv_boolean(focused));
+    if (!focused) {
+      field_repeat_stop(self);
+    }
   }
   zx_value patch = u_get(st, "cursor");
   if (focused && !disabled && !u_is_null(patch) &&
       (period <= 0 ||
        fmod(floor((now - u_num(self, "_blinkStart")) / period), 2) == 0)) {
-    list_art(batch, patch, x + offset + u_at_number(pos, cursor) - base + fx + cx,
-             y - height - descent, label_edge(patch, "getMinWidth"), height);
+    float width = label_edge(patch, "getMinWidth");
+    if (area) {
+      list_art(batch, patch, x + area_cursor_x(self), y + area_cursor_y(self), width,
+               area_line_height(self));
+    } else {
+      list_art(batch, patch, x + offset + u_at_number(pos, cursor) - base + fx + cx,
+               y - height - descent, width, height);
+    }
   }
   return zxv_undefined();
 }
