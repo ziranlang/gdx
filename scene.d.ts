@@ -2887,6 +2887,7 @@ export interface Actions {
     arg1: boolean,
     arg2?: Actor | null
   ) => RemoveListenerAction;
+  run: (arg0: SceneRunnable | (() => void)) => RunnableAction;
   layout: (arg0: boolean) => LayoutAction;
   repeat: (arg0: number, arg1: SceneAction) => RepeatAction;
   forever: (arg0: SceneAction) => RepeatAction;
@@ -3251,6 +3252,24 @@ export interface RemoveListenerAction {
   setCapture: (arg0: boolean) => void;
   getListener: () => EventListener | null;
   setListener: (arg0: EventListener | null) => void;
+}
+
+export interface SceneRunnable {
+  run: () => void;
+}
+
+export interface RunnableAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  run: () => void;
+  setRunnable: (arg0: SceneRunnable | (() => void) | null) => void;
+  getRunnable: () => SceneRunnable | (() => void) | null;
 }
 
 export interface LayoutAction {
@@ -3777,6 +3796,7 @@ export declare const CountdownEventAction: {
   new (arg0: unknown, arg1: number): CountdownEventAction;
 };
 export declare const LayoutAction: { new (): LayoutAction };
+export declare const RunnableAction: { new (): RunnableAction };
 export declare const RemoveListenerAction: { new (): RemoveListenerAction };
 export declare const AddListenerAction: { new (): AddListenerAction };
 export declare const AfterAction: { new (): AfterAction };

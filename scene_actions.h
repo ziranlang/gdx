@@ -24,6 +24,7 @@ enum {
   ACT_ADD_LISTENER,
   ACT_REMOVE_LISTENER,
   ACT_LAYOUT,
+  ACT_RUN,
   ACT_PARALLEL,
   ACT_SEQUENCE,
   ACT_ADD,
@@ -39,33 +40,20 @@ enum {
 
 static const char *action_class(int kind) {
   const char *names[] = {
-      SCENE_ACTIONS "FloatAction",
-      SCENE_ACTIONS "IntAction",
-      SCENE_ACTIONS "MoveToAction",
-      SCENE_ACTIONS "SizeToAction",
-      SCENE_ACTIONS "ScaleToAction",
-      SCENE_ACTIONS "RotateToAction",
-      SCENE_ACTIONS "AlphaAction",
-      SCENE_ACTIONS "ColorAction",
-      SCENE_ACTIONS "MoveByAction",
-      SCENE_ACTIONS "SizeByAction",
-      SCENE_ACTIONS "ScaleByAction",
-      SCENE_ACTIONS "RotateByAction",
-      SCENE_ACTIONS "VisibleAction",
-      SCENE_ACTIONS "TouchableAction",
-      SCENE_ACTIONS "RemoveActorAction",
-      SCENE_ACTIONS "AddListenerAction",
-      SCENE_ACTIONS "RemoveListenerAction",
-      SCENE_ACTIONS "LayoutAction",
-      SCENE_ACTIONS "ParallelAction",
-      SCENE_ACTIONS "SequenceAction",
-      SCENE_ACTIONS "AddAction",
-      SCENE_ACTIONS "RemoveAction",
-      SCENE_ACTIONS "DelayAction",
-      SCENE_ACTIONS "TimeScaleAction",
-      SCENE_ACTIONS "AfterAction",
-      SCENE_ACTIONS "RepeatAction",
-      SCENE_ACTIONS "CountdownEventAction",
+      SCENE_ACTIONS "FloatAction",          SCENE_ACTIONS "IntAction",
+      SCENE_ACTIONS "MoveToAction",         SCENE_ACTIONS "SizeToAction",
+      SCENE_ACTIONS "ScaleToAction",        SCENE_ACTIONS "RotateToAction",
+      SCENE_ACTIONS "AlphaAction",          SCENE_ACTIONS "ColorAction",
+      SCENE_ACTIONS "MoveByAction",         SCENE_ACTIONS "SizeByAction",
+      SCENE_ACTIONS "ScaleByAction",        SCENE_ACTIONS "RotateByAction",
+      SCENE_ACTIONS "VisibleAction",        SCENE_ACTIONS "TouchableAction",
+      SCENE_ACTIONS "RemoveActorAction",    SCENE_ACTIONS "AddListenerAction",
+      SCENE_ACTIONS "RemoveListenerAction", SCENE_ACTIONS "LayoutAction",
+      SCENE_ACTIONS "RunnableAction",       SCENE_ACTIONS "ParallelAction",
+      SCENE_ACTIONS "SequenceAction",       SCENE_ACTIONS "AddAction",
+      SCENE_ACTIONS "RemoveAction",         SCENE_ACTIONS "DelayAction",
+      SCENE_ACTIONS "TimeScaleAction",      SCENE_ACTIONS "AfterAction",
+      SCENE_ACTIONS "RepeatAction",         SCENE_ACTIONS "CountdownEventAction",
   };
   return names[kind];
 }
@@ -209,9 +197,31 @@ static void action_update(zx_value self, int kind, zx_value target, float percen
   }
 }
 
+static zx_value action_run(zx_value self, zx_value args) {
+  zx_value task = u_get(self, "runnable"), pool = u_get(self, "pool");
+  if (u_is_null(task)) {
+    contract_error("NullPointerException");
+  }
+  u_set(self, "pool", zxv_null());
+  if (u_is_function(task)) {
+    zxv_call0(task);
+  } else {
+    zxv_method0(task, "run");
+  }
+  u_set(self, "pool", pool);
+  return zxv_undefined();
+}
+
 static zx_value action_tick(zx_value self, zx_value args) {
   int kind = u_num(self, "kind");
   zx_value target = u_get(self, "target");
+  if (kind == ACT_RUN) {
+    if (!zxv_truth(u_get(self, "ran"))) {
+      u_set(self, "ran", zxv_boolean(1));
+      zxv_method0(self, "run");
+    }
+    return zxv_boolean(1);
+  }
   if (kind == ACT_COUNTDOWN) {
     u_set(self, "active", zxv_boolean(1));
     return u_get(self, "result");
@@ -288,6 +298,12 @@ static zx_value action_method(zx_value binding, zx_value args) {
       action_release(self);
     }
   } else if (op == ACTION_RESET || op == ACTION_RESTART) {
+    if (kind == ACT_RUN) {
+      u_set(self, "ran", zxv_boolean(0));
+      if (op == ACTION_RESET) {
+        u_set(self, "runnable", zxv_null());
+      }
+    }
     if (kind == ACT_COUNTDOWN) {
       u_set(self, "active", zxv_boolean(0));
       u_set(self, "result", zxv_boolean(0));
@@ -371,6 +387,11 @@ static zx_value scene_action_new(zx_value binding, zx_value args) {
     }
   }
   zxv_method0(self, "reset");
+  if (kind == ACT_RUN) {
+    scene_property(self, "runnable", "getRunnable", "setRunnable", 5);
+    u_set(self, "run", zxv_bind(action_run, self));
+    return self;
+  }
   if (kind == ACT_COUNTDOWN) {
     countdown_init(self, args);
     return self;

@@ -495,6 +495,11 @@ static void zx_module_init(void) {
       "boolean; setCapture(capture: boolean): void; getListener(): EventListener | "
       "null; setListener(listener: EventListener | null): void; }\n"
       "export declare const RemoveListenerAction: { new(): RemoveListenerAction; };\n"
+      "export interface SceneRunnable {run():void;} export interface RunnableAction "
+      "extends SceneAction "
+      "{run():void;setRunnable(task:SceneRunnable|(()=>void)|null):void;getRunnable():"
+      "SceneRunnable|(()=>void)|"
+      "null;} export declare const RunnableAction:{new():RunnableAction;}; "
       "export interface LayoutAction extends SceneAction { isEnabled(): boolean; "
       "setLayoutEnabled(enabled: boolean): void; }\n"
       "export declare const LayoutAction: { new(): LayoutAction; };\n"
@@ -567,7 +572,8 @@ static void zx_module_init(void) {
       "AddListenerAction; "
       "removeListener(listener: EventListener, capture: boolean, target?: Actor | "
       "null): RemoveListenerAction; "
-      "layout(enabled: boolean): LayoutAction; "
+      "run(task:SceneRunnable|(()=>void)):RunnableAction;layout(enabled: boolean): "
+      "LayoutAction; "
       "repeat(count: number, child: SceneAction): RepeatAction; forever(child: "
       "SceneAction): RepeatAction; "
       "delay(seconds: number): DelayAction; delay(seconds: number, child: "
@@ -869,6 +875,7 @@ static void zx_module_init(void) {
   zxv_export("AddListenerAction", action_constructor("AddListener", ACT_ADD_LISTENER));
   zxv_export("RemoveListenerAction",
              action_constructor("RemoveListener", ACT_REMOVE_LISTENER));
+  zxv_export("RunnableAction", action_constructor("Runnable", ACT_RUN));
   zxv_export("LayoutAction", action_constructor("Layout", ACT_LAYOUT));
   zxv_export("CountdownEventAction",
              gdx_register(u_bind(scene_action_new, zxv_string("CountdownEvent"),
