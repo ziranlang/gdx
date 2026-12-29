@@ -250,6 +250,15 @@ static void zx_module_init(void) {
       "null): void; getBubbles(): boolean; setBubbles(value: boolean): void; "
       "isHandled(): boolean; isStopped(): boolean; isCancelled(): boolean; "
       "isCapture(): boolean; setCapture(value: boolean): void; }\n"
+      "export interface FocusEvent extends Event { isFocused(): boolean; "
+      "setFocused(value: boolean): void; "
+      "getType(): SceneEnum | null; setType(type: SceneEnum | null): void; "
+      "getRelatedActor(): Actor | null; "
+      "setRelatedActor(actor: Actor | null): void; }\n"
+      "export declare const FocusEvent: { new(): FocusEvent; readonly Type: { readonly "
+      "keyboard: SceneEnum; "
+      "readonly scroll: SceneEnum; values(): SceneEnum[]; valueOf(name: string): "
+      "SceneEnum; }; };\n"
       "export interface InputEvent extends Event { getStageX(): number; "
       "setStageX(x: number): void; getStageY(): number; setStageY(y: number): "
       "void; getType(): SceneEnum | null; setType(type: SceneEnum | null): void; "
@@ -724,7 +733,9 @@ static void zx_module_init(void) {
              gdx_register(zxv_bind(scene_event_new, zxv_boolean(1)),
                           "com.badlogic.gdx.scenes.scene2d.InputEvent",
                           GDX_DEFAULT_CTOR, "com.badlogic.gdx.scenes.scene2d.Event"));
-  zxv_export("Type", scene_input_types());
+  zxv_export("FocusEvent", focus_event_class());
+  zxv_export("Type", gdx_register(scene_input_types(), SCENE_BASE "InputEvent.Type",
+                                  GDX_ENUM | GDX_STATIC | GDX_MEMBER, 0));
   zxv_export("InputListener",
              gdx_register(u_bind(listener_new, zxv_null(), INPUT_BASE, 0),
                           "com.badlogic.gdx.scenes.scene2d.InputListener",

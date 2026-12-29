@@ -2984,6 +2984,30 @@ export interface TypeEnum {
   valueOf: (arg0: string) => SceneEnum;
 }
 
+export interface FocusEvent {
+  handle: () => void;
+  stop: () => void;
+  cancel: () => void;
+  reset: () => void;
+  getTarget: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getListenerActor: () => Actor | null;
+  setListenerActor: (arg0: Actor | null) => void;
+  getBubbles: () => boolean;
+  setBubbles: (arg0: boolean) => void;
+  isHandled: () => boolean;
+  isStopped: () => boolean;
+  isCancelled: () => boolean;
+  isCapture: () => boolean;
+  setCapture: (arg0: boolean) => void;
+  isFocused: () => boolean;
+  setFocused: (arg0: boolean) => void;
+  getType: () => SceneEnum | null;
+  setType: (arg0: SceneEnum | null) => void;
+  getRelatedActor: () => Actor | null;
+  setRelatedActor: (arg0: Actor | null) => void;
+}
+
 export interface Layout {
   getMinWidth: () => number;
   getMinHeight: () => number;
@@ -3226,5 +3250,14 @@ export declare const ClickListener: {
 export declare const DragListener: { new (): DragListener };
 export declare const InputListener: { new (): InputListener };
 export declare const Type: TypeEnum;
+export declare const FocusEvent: {
+  new (): FocusEvent;
+  readonly Type: {
+    readonly keyboard: SceneEnum;
+    readonly scroll: SceneEnum;
+    values: () => SceneEnum[];
+    valueOf: (arg0: string) => SceneEnum;
+  };
+};
 export declare const InputEvent: { new (): InputEvent };
 export declare const Event: { new (): Event };

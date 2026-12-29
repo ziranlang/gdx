@@ -128,6 +128,7 @@ com.badlogic.gdx.scenes.scene2d.Group scene.c
 com.badlogic.gdx.scenes.scene2d.Event scene.c
 com.badlogic.gdx.scenes.scene2d.InputEvent scene.c
 com.badlogic.gdx.scenes.scene2d.InputEvent.Type scene.c
+com.badlogic.gdx.scenes.scene2d.utils.FocusListener.FocusEvent scene.c
 com.badlogic.gdx.scenes.scene2d.actions.FloatAction scene.c
 com.badlogic.gdx.scenes.scene2d.actions.IntAction scene.c
 com.badlogic.gdx.scenes.scene2d.actions.MoveToAction scene.c

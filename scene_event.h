@@ -30,8 +30,10 @@ static zx_value scene_event_method(zx_value binding, zx_value args) {
   }
   if (op == EV_RESET) {
     scene_reset(self);
-    if (u_int(binding, 2)) {
+    if (!u_is_undefined(u_get(self, "relatedActor"))) {
       u_set(self, "relatedActor", zxv_null());
+    }
+    if (u_int(binding, 2)) {
       u_number(self, "button", -1);
     }
   }
@@ -97,6 +99,32 @@ static zx_value scene_event_new(zx_value binding, zx_value args) {
     }
   }
   return self;
+}
+
+#define FOCUS_EVENT SCENE_BASE "utils.FocusListener.FocusEvent"
+
+static zx_value focus_event_new(zx_value binding, zx_value args) {
+  zx_value self = scene_event_new(zxv_boolean(0), args);
+  gdx_identify(self, FOCUS_EVENT);
+  u_set(self, "focused", zxv_boolean(0));
+  u_set(self, "type", zxv_null());
+  u_set(self, "relatedActor", zxv_null());
+  scene_property(self, "focused", "isFocused", "setFocused", 4);
+  scene_property(self, "type", "getType", "setType", 5);
+  scene_property(self, "relatedActor", "getRelatedActor", "setRelatedActor", 7);
+  return self;
+}
+
+static zx_value focus_event_class(void) {
+  zx_value ctor =
+      gdx_register(zxv_bind(focus_event_new, zxv_null()), FOCUS_EVENT,
+                   GDX_MEMBER | GDX_STATIC | GDX_DEFAULT_CTOR, SCENE_BASE "Event");
+  zx_value types =
+      contract_enum(zxv_list(zxv_string("keyboard"), zxv_string("scroll")));
+  u_set(
+      ctor, "Type",
+      gdx_register(types, FOCUS_EVENT ".Type", GDX_ENUM | GDX_STATIC | GDX_MEMBER, 0));
+  return ctor;
 }
 
 static zx_value scene_input_types(void) {
