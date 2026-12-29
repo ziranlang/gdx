@@ -4329,6 +4329,177 @@ export interface SceneSelectStyle {
   backgroundOpen: any;
 }
 
+export interface SceneKeyboard {
+  show: (arg0: TextField) => void;
+  close: () => void;
+}
+
+export interface TextField {
+  clear: () => void;
+  isTouchFocusListener: () => boolean;
+  isTouchFocusTarget: () => boolean;
+  hasKeyboardFocus: () => boolean;
+  hasScrollFocus: () => boolean;
+  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  addListener: (arg0: EventListener | null) => boolean;
+  removeListener: (arg0: EventListener | null) => boolean;
+  addCaptureListener: (arg0: EventListener | null) => boolean;
+  removeCaptureListener: (arg0: EventListener | null) => boolean;
+  getListeners: () => ListenerList;
+  getCaptureListeners: () => ListenerList;
+  clearListeners: () => void;
+  fire: (arg0: Event) => boolean;
+  notify: (arg0: Event, arg1: boolean) => boolean;
+  addAction: (arg0: SceneAction) => void;
+  removeAction: (arg0: SceneAction | null) => void;
+  getActions: () => SceneActionList;
+  clearActions: () => void;
+  hasActions: () => boolean;
+  act: (arg0: number) => void;
+  getX: (arg0?: number) => number;
+  getY: (arg0?: number) => number;
+  setX: (arg0: number, arg1?: number) => void;
+  setY: (arg0: number, arg1?: number) => void;
+  getTop: () => number;
+  getRight: () => number;
+  setPosition: (arg0: number, arg1: number, arg2?: number) => void;
+  moveBy: (arg0: number, arg1: number) => void;
+  setSize: (arg0: number, arg1: number) => void;
+  sizeBy: (arg0: number, arg1?: number) => void;
+  setBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  setScale: (arg0: number, arg1?: number) => void;
+  scaleBy: (arg0: number, arg1?: number) => void;
+  rotateBy: (arg0: number) => void;
+  setOrigin: (arg0: number, arg1?: number) => void;
+  setColor: ((arg0: SceneColor) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  getColor: () => SceneColor;
+  getWidth: () => number;
+  getHeight: () => number;
+  getOriginX: () => number;
+  getOriginY: () => number;
+  getScaleX: () => number;
+  getScaleY: () => number;
+  getRotation: () => number;
+  setWidth: (arg0: number) => void;
+  setHeight: (arg0: number) => void;
+  setOriginX: (arg0: number) => void;
+  setOriginY: (arg0: number) => void;
+  setScaleX: (arg0: number) => void;
+  setScaleY: (arg0: number) => void;
+  setRotation: (arg0: number) => void;
+  parentToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToParentCoordinates: <T extends SceneVector>(arg0: T) => T;
+  stageToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToStageCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToAscendantCoordinates: <T extends SceneVector>(
+    arg0: Actor | null,
+    arg1: T
+  ) => T;
+  localToActorCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
+  hasParent: () => boolean;
+  remove: () => boolean;
+  isDescendantOf: (arg0: Actor) => boolean;
+  isAscendantOf: (arg0: Actor) => boolean;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  ancestorsVisible: () => boolean;
+  ascendantsVisible: () => boolean;
+  getTouchable: () => SceneEnum;
+  setTouchable: (arg0: SceneEnum) => void;
+  isTouchable: () => boolean;
+  hit: (arg0: number, arg1: number, arg2: boolean) => Actor | null;
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  getUserObject: () => unknown;
+  setUserObject: (arg0: unknown) => void;
+  getDebug: () => boolean;
+  setDebug: (arg0: boolean) => void;
+  debug: () => Actor;
+  getZIndex: () => number;
+  setZIndex: (arg0: number) => boolean;
+  toFront: () => void;
+  toBack: () => void;
+  toString: () => string;
+  getParent: () => Group | null;
+  getStage: () => Stage | null;
+  getMinWidth: () => number;
+  getMinHeight: () => number;
+  getPrefWidth: () => number;
+  getPrefHeight: () => number;
+  getMaxWidth: () => number;
+  getMaxHeight: () => number;
+  layout: () => void;
+  setLayoutEnabled: (arg0: boolean) => void;
+  setFillParent: (arg0: boolean) => void;
+  validate: () => void;
+  invalidate: () => void;
+  invalidateHierarchy: () => void;
+  pack: () => void;
+  needsLayout: () => boolean;
+  getText: () => string;
+  setText: (arg0: string | null) => void;
+  appendText: (arg0: string | null) => void;
+  setOnlyFontChars: (arg0: boolean) => void;
+  getStyle: () => SceneFieldStyle;
+  setStyle: (arg0: SceneFieldStyle | null) => void;
+  getSelection: () => string;
+  setSelection: (arg0: number, arg1: number) => void;
+  selectAll: () => void;
+  clearSelection: () => void;
+  getSelectionStart: () => number;
+  getCursorPosition: () => number;
+  setCursorPosition: (arg0: number) => void;
+  setClipboard: (arg0: SceneClipboard) => void;
+  copy: () => void;
+  cut: () => void;
+  undo: () => void;
+  redo: () => void;
+  getMaxLength: () => number;
+  setMaxLength: (arg0: number) => void;
+  getMessageText: () => string | null;
+  setMessageText: (arg0: string | null) => void;
+  getProgrammaticChangeEvents: () => boolean;
+  setProgrammaticChangeEvents: (arg0: boolean) => void;
+  getFocusTraversal: () => boolean;
+  setFocusTraversal: (arg0: boolean) => void;
+  getAlignment: () => number;
+  setAlignment: (arg0: number) => void;
+  isDisabled: () => boolean;
+  setDisabled: (arg0: boolean) => void;
+  isPasswordMode: () => boolean;
+  setPasswordMode: (arg0: boolean) => void;
+  getTextFieldFilter: () => SceneFieldFilter | null;
+  setTextFieldFilter: (arg0: SceneFieldFilter | null) => void;
+  getOnscreenKeyboard: () => SceneKeyboard;
+  setOnscreenKeyboard: (arg0: SceneKeyboard) => void;
+}
+
+export interface SceneFieldStyle {
+  font: any;
+  fontColor: any;
+  focusedFontColor: any;
+  disabledFontColor: any;
+  background: any;
+  focusedBackground: any;
+  disabledBackground: any;
+  cursor: any;
+  selection: any;
+  messageFont: any;
+  messageFontColor: any;
+}
+
+export interface SceneClipboard {
+  setContents: (arg0: string) => void;
+  getContents: () => string | null;
+  hasContents: () => boolean;
+}
+
+export interface SceneFieldFilter {
+  acceptChar: (arg0: TextField | null, arg1: number | string) => boolean;
+}
+
 export interface ScenePadStyle {
   background: SceneDrawable | null;
   knob: SceneDrawable | null;
@@ -5341,6 +5512,8 @@ export interface SceneTemporal {
   isComplete: () => boolean;
 }
 
+export type DigitsOnlyFilter = SceneFieldFilter;
+export type DefaultOnscreenKeyboard = SceneKeyboard;
 export declare const VerticalGroup: { new (): VerticalGroup };
 export declare const HorizontalGroup: { new (): HorizontalGroup };
 export declare const ArraySelection: {
@@ -5466,6 +5639,15 @@ export declare const SelectBoxScrollPane: {
 };
 export declare const SelectBox: {
   new <T>(arg0: SceneSelectStyle | Skin, arg1?: string): SelectBox<T>;
+};
+export declare const DefaultOnscreenKeyboard: { new (): SceneKeyboard };
+export declare const DigitsOnlyFilter: { new (): SceneFieldFilter };
+export declare const TextField: {
+  new (arg0: string | null, arg1: SceneFieldStyle | Skin, arg2?: string): TextField;
+  undoMax: number;
+  keyRepeatInitialTime: number;
+  keyRepeatTime: number;
+  DEFAULT_ONSCREEN_KEYBOARD: SceneKeyboard;
 };
 export declare const Touchpad: {
   new (arg0: number, arg1: ScenePadStyle | Skin, arg2?: string): Touchpad;

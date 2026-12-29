@@ -215,6 +215,9 @@ com.badlogic.gdx.scenes.scene2d.ui.ImageTextButton scene.c
 com.badlogic.gdx.scenes.scene2d.ui.CheckBox scene.c
 com.badlogic.gdx.scenes.scene2d.ui.Label scene.c
 com.badlogic.gdx.scenes.scene2d.ui.List scene.c
+com.badlogic.gdx.scenes.scene2d.ui.TextField scene.c
+com.badlogic.gdx.scenes.scene2d.ui.TextField.DefaultOnscreenKeyboard scene.c
+com.badlogic.gdx.scenes.scene2d.ui.TextField.TextFieldFilter.DigitsOnlyFilter scene.c
 com.badlogic.gdx.scenes.scene2d.ui.SelectBox scene.c
 com.badlogic.gdx.scenes.scene2d.ui.SelectBox.SelectBoxScrollPane scene.c
 com.badlogic.gdx.scenes.scene2d.ui.ButtonGroup scene.c

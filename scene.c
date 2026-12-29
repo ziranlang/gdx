@@ -86,6 +86,7 @@ static zx_value scene_change(zx_value actor) {
 #include "scene_array_selection.h"
 #include "scene_list.h"
 #include "scene_select_box.h"
+#include "scene_text_field.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
@@ -676,6 +677,37 @@ static void zx_module_init(void) {
       "export interface TableCells { readonly size: number; get(index: number): Cell; "
       "peek(): Cell; }\n"
       "export interface TableSkin { getDrawable(name: string): SceneDrawable; }\n"
+      "export interface SceneFieldStyle "
+      "{font:any;fontColor:any;focusedFontColor:any;disabledFontColor:any;background:"
+      "any;focusedBackground:any;disabledBackground:any;cursor:any;selection:any;"
+      "messageFont:any;messageFontColor:any;} export interface SceneClipboard "
+      "{setContents(text:string):void;getContents():string|null;hasContents():boolean;}"
+      " export interface SceneKeyboard {show(field:TextField):void;close():void;} "
+      "export interface SceneFieldFilter "
+      "{acceptChar(field:TextField|null,ch:number|string):boolean;} export declare "
+      "const DigitsOnlyFilter:{new():SceneFieldFilter;}; export type "
+      "DigitsOnlyFilter=SceneFieldFilter; export declare const "
+      "DefaultOnscreenKeyboard:{new():SceneKeyboard;}; export type "
+      "DefaultOnscreenKeyboard=SceneKeyboard; export interface TextField extends "
+      "Widget "
+      "{getText():string;setText(text:string|null):void;appendText(text:string|null):"
+      "void;setOnlyFontChars(value:boolean):void;getStyle():SceneFieldStyle;setStyle("
+      "style:SceneFieldStyle|null):void;getSelection():string;setSelection(from:number,"
+      "to:number):void;selectAll():void;clearSelection():void;getSelectionStart():"
+      "number;getCursorPosition():number;setCursorPosition(cursor:number):void;"
+      "setClipboard(clipboard:SceneClipboard):void;copy():void;cut():void;undo():void;"
+      "redo():void;getMaxLength():number;setMaxLength(n:number):void;getMessageText():"
+      "string|null;setMessageText(message:string|null):void;"
+      "getProgrammaticChangeEvents():boolean;setProgrammaticChangeEvents(v:boolean):"
+      "void;getFocusTraversal():boolean;setFocusTraversal(v:boolean):void;getAlignment("
+      "):number;setAlignment(v:number):void;isDisabled():boolean;setDisabled(v:boolean)"
+      ":void;isPasswordMode():boolean;setPasswordMode(v:boolean):void;"
+      "getTextFieldFilter():SceneFieldFilter|null;setTextFieldFilter(filter:"
+      "SceneFieldFilter|null):void;getOnscreenKeyboard():SceneKeyboard;"
+      "setOnscreenKeyboard(keyboard:SceneKeyboard):void;} export declare const "
+      "TextField:{new(text:string|null,style:SceneFieldStyle|Skin,name?:string):"
+      "TextField;undoMax:number;keyRepeatInitialTime:number;keyRepeatTime:number;"
+      "DEFAULT_ONSCREEN_KEYBOARD:SceneKeyboard;}; "
       "export interface SceneSelectStyle "
       "{font:any;fontColor:any;background:any;listStyle:SceneListStyle|null;"
       "scrollStyle:"
@@ -1010,6 +1042,21 @@ static void zx_module_init(void) {
   zxv_export("Touchpad",
              gdx_register(u_bind(pad_new, modes, 0, 0), SCENE_BASE "ui.Touchpad", 0,
                           SCENE_BASE "ui.Widget"));
+  zx_value field_binding = zxv_list(modes, click),
+           field = zxv_bind(field_new, field_binding);
+  u_push(field_binding, field);
+  u_number(field, "undoMax", 10);
+  u_number(field, "keyRepeatInitialTime", 0.4f);
+  u_number(field, "keyRepeatTime", 0.1f);
+  u_set(field, "DEFAULT_ONSCREEN_KEYBOARD",
+        field_default_keyboard(zxv_null(), zxv_array()));
+  zxv_export("TextField",
+             gdx_register(field, SCENE_BASE "ui.TextField", 0, SCENE_BASE "ui.Widget"));
+  zxv_export("DigitsOnlyFilter",
+             gdx_register(zxv_bind(field_digits_new, zxv_null()), DIGITS_FILTER, 0, 0));
+  zxv_export("DefaultOnscreenKeyboard",
+             gdx_register(zxv_bind(field_default_keyboard, zxv_null()),
+                          SCENE_BASE "ui.TextField.DefaultOnscreenKeyboard", 0, 0));
   zx_value select_binding = zxv_list(modes, click, actions);
   zxv_export("SelectBox",
              gdx_register(zxv_bind(select_box_new, select_binding),
