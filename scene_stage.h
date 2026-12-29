@@ -1,6 +1,7 @@
 #ifndef GDX_SCENE_STAGE_H
 #define GDX_SCENE_STAGE_H
 #include "scene_stage_input.h"
+#include "scene_stage_update.h"
 
 static int stage_focus(zx_value stage, int scroll, zx_value actor) {
   const char *key = scroll ? "scroll" : "keyboard";
@@ -161,6 +162,7 @@ static zx_value stage_new(zx_value binding, zx_value args) {
     u_set(self, stage_methods[i], u_bind(stage_op, self, i, 0));
   }
   zx_value graphics = u_get(zxv_import("./game.c", "Gdx"), "graphics");
+  stage_update_init(self);
   zxv_method3(view, "update", zxv_method0(graphics, "getWidth"),
               zxv_method0(graphics, "getHeight"), zxv_boolean(1));
   return gdx_identify(self, SCENE_BASE "Stage");

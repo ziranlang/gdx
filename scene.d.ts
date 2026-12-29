@@ -270,6 +270,17 @@ export interface SceneChildren {
 }
 
 export interface Stage {
+  act: (arg0?: number) => void;
+  dispose: () => void;
+  getActionsRequestRendering: () => boolean;
+  setActionsRequestRendering: (arg0: boolean) => void;
+  setDebugAll: (arg0: boolean) => void;
+  isDebugAll: () => boolean;
+  setDebugUnderMouse: (arg0: boolean) => void;
+  setDebugParentUnderMouse: (arg0: boolean) => void;
+  setDebugTableUnderMouse: (arg0: boolean | SceneEnum | null) => void;
+  getDebugColor: () => SceneColor;
+  calculateScissors: (arg0: SceneBounds, arg1: SceneBounds) => void;
   touchDown: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
   touchUp: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
   touchDragged: (arg0: number, arg1: number, arg2: number) => boolean;
@@ -321,6 +332,21 @@ export interface Stage {
   removeListener: (arg0: EventListener) => boolean;
   addCaptureListener: (arg0: EventListener) => boolean;
   removeCaptureListener: (arg0: EventListener) => boolean;
+}
+
+export interface SceneEnum {
+  name: () => string;
+  ordinal: () => number;
+  toString: () => string;
+  equals: (arg0: unknown) => boolean;
+  compareTo: (arg0: SceneEnum) => number;
+}
+
+export interface SceneColor {
+  r: number;
+  g: number;
+  b: number;
+  a: number;
 }
 
 export interface EventListener {
@@ -442,21 +468,6 @@ export interface SceneVector {
   x: number;
   y: number;
   set: (arg0: number, arg1: number) => SceneVector;
-}
-
-export interface SceneEnum {
-  name: () => string;
-  ordinal: () => number;
-  toString: () => string;
-  equals: (arg0: unknown) => boolean;
-  compareTo: (arg0: SceneEnum) => number;
-}
-
-export interface SceneColor {
-  r: number;
-  g: number;
-  b: number;
-  a: number;
 }
 
 export interface SceneActionList {

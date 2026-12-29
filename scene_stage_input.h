@@ -132,6 +132,20 @@ static zx_value stage_input(zx_value binding, zx_value args) {
     u_set(event, "stageX", u_get(point, "x"));
     u_set(event, "stageY", u_get(point, "y"));
     if (op <= INPUT_MOVE) {
+      int pointer = u_int(args, 2);
+      if (pointer < 0 || pointer >= 20) {
+        contract_error("ArrayIndexOutOfBoundsException");
+      }
+      zx_value tracks = u_get(stage, "pointers"), track = u_at(tracks, pointer);
+      if (u_is_null(track) || u_is_undefined(track)) {
+        track = zxv_record("over", zxv_null(), "active", zxv_boolean(0));
+        zxv_set(tracks, zxv_number(pointer), track);
+      }
+      u_number(track, "mouseX", x);
+      u_number(track, "mouseY", y);
+      if (op != INPUT_MOVE) {
+        u_set(track, "active", zxv_boolean(op == INPUT_DOWN));
+      }
       u_set(event, "pointer", u_at(args, 2));
       if (op != INPUT_MOVE) {
         u_set(event, "button", u_at(args, 3));

@@ -120,7 +120,8 @@ static zx_value scene_hit(zx_value self, float x, float y, int touch) {
       zx_value child = scene_child(children, i);
       zx_value point = zxv_record("x", zxv_number(x), "y", zxv_number(y));
       scene_transform(child, point, 1);
-      zx_value match = scene_hit(child, u_num(point, "x"), u_num(point, "y"), touch);
+      zx_value match = zxv_method3(child, "hit", u_get(point, "x"), u_get(point, "y"),
+                                   zxv_boolean(touch));
       if (!u_is_null(match)) {
         return match;
       }
