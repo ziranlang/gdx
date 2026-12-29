@@ -439,6 +439,12 @@ static void zx_module_init(void) {
       "SceneAction | null; setAction(value: SceneAction | null): void; "
       "getScale(): number; setScale(value: number): void; }\n"
       "export declare const TimeScaleAction: { new(): TimeScaleAction; };\n"
+      "export interface RepeatAction extends SceneAction { getAction(): SceneAction | "
+      "null; "
+      "setAction(action: SceneAction | null): void; finish(): void; getCount(): "
+      "number; setCount(count: number): void; }\n"
+      "export declare const RepeatAction: { new(): RepeatAction; readonly FOREVER: "
+      "number; };\n"
       "export interface AfterAction extends SceneAction { getAction(): "
       "SceneAction | null; setAction(value: SceneAction | null): void; }\n"
       "export declare const AfterAction: { new(): AfterAction; };\n"
@@ -493,6 +499,8 @@ static void zx_module_init(void) {
       "hide(): VisibleAction; visible(show: boolean): VisibleAction; "
       "touchable(mode: SceneEnum): TouchableAction; removeActor(): "
       "RemoveActorAction; removeActor(actor: Actor): RemoveActorAction; "
+      "repeat(count: number, child: SceneAction): RepeatAction; forever(child: "
+      "SceneAction): RepeatAction; "
       "delay(seconds: number): DelayAction; delay(seconds: number, child: "
       "SceneAction): DelayAction; timeScale(scale: number, child: SceneAction): "
       "TimeScaleAction; after(child: SceneAction): AfterAction; addAction(child: "
@@ -752,6 +760,9 @@ static void zx_module_init(void) {
   zxv_export("DelayAction", action_constructor("Delay", ACT_DELAY));
   zxv_export("TimeScaleAction", action_constructor("TimeScale", ACT_TIME_SCALE));
   zxv_export("AfterAction", action_constructor("After", ACT_AFTER));
+  zx_value repeat = action_constructor("Repeat", ACT_REPEAT);
+  u_number(repeat, "FOREVER", -1);
+  zxv_export("RepeatAction", repeat);
   zxv_export("Actions", scene_factories());
   zx_value cache = zxv_array();
   zx_value values = layout_values(cache);

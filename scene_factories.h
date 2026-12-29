@@ -10,6 +10,7 @@ enum {
   FACTORY_FADE_OUT,
   FACTORY_SHOW,
   FACTORY_HIDE,
+  FACTORY_FOREVER,
   FACTORY_TARGET
 };
 
@@ -84,6 +85,9 @@ static zx_value action_factory(zx_value binding, zx_value args) {
     if (n > 1) {
       zxv_method1(action, "setAction", second);
     }
+  } else if (kind == ACT_REPEAT) {
+    zxv_method1(action, "setCount", mode == FACTORY_FOREVER ? zxv_number(-1) : first);
+    zxv_method1(action, "setAction", mode == FACTORY_FOREVER ? first : second);
   } else if (kind == ACT_AFTER) {
     zxv_method1(action, "setAction", first);
   } else {
@@ -101,13 +105,13 @@ static zx_value scene_factories(void) {
                          "RotateTo",  "Alpha",    "Color",   "MoveBy",    "SizeBy",
                          "ScaleBy",   "RotateBy", "Visible", "Touchable", "RemoveActor",
                          "Parallel",  "Sequence", "Add",     "Remove",    "Delay",
-                         "TimeScale", "After"};
-  const char *methods[] = {"moveTo",       "sizeTo",   "scaleTo",   "rotateTo",
-                           "alpha",        "color",    "moveBy",    "sizeBy",
-                           "scaleBy",      "rotateBy", "visible",   "touchable",
-                           "removeActor",  "parallel", "sequence",  "addAction",
-                           "removeAction", "delay",    "timeScale", "after"};
-  for (int i = 0; i <= ACT_AFTER; i++) {
+                         "TimeScale", "After",    "Repeat"};
+  const char *methods[] = {
+      "moveTo",      "sizeTo",   "scaleTo",  "rotateTo",  "alpha",        "color",
+      "moveBy",      "sizeBy",   "scaleBy",  "rotateBy",  "visible",      "touchable",
+      "removeActor", "parallel", "sequence", "addAction", "removeAction", "delay",
+      "timeScale",   "after",    "repeat"};
+  for (int i = 0; i <= ACT_REPEAT; i++) {
     zx_value ctor = u_bind(scene_action_new, zxv_string(names[i]), i, 0);
     u_push(pools, zxv_record("constructorFn", ctor, "available", zxv_array()));
     if (i >= ACT_MOVE) {
@@ -123,6 +127,8 @@ static zx_value scene_factories(void) {
   u_set(factories, "show", u_bind(action_factory, pools, ACT_VISIBLE, FACTORY_SHOW));
   u_set(factories, "hide", u_bind(action_factory, pools, ACT_VISIBLE, FACTORY_HIDE));
   u_set(factories, "targeting", u_bind(action_factory, pools, 0, FACTORY_TARGET));
+  u_set(factories, "forever",
+        u_bind(action_factory, pools, ACT_REPEAT, FACTORY_FOREVER));
   return factories;
 }
 #endif

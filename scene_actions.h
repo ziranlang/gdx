@@ -27,7 +27,8 @@ enum {
   ACT_REMOVE_ACTION,
   ACT_DELAY,
   ACT_TIME_SCALE,
-  ACT_AFTER
+  ACT_AFTER,
+  ACT_REPEAT
 };
 
 #define SCENE_ACTIONS SCENE_BASE "actions."
@@ -45,6 +46,7 @@ static const char *action_class(int kind) {
       SCENE_ACTIONS "SequenceAction",    SCENE_ACTIONS "AddAction",
       SCENE_ACTIONS "RemoveAction",      SCENE_ACTIONS "DelayAction",
       SCENE_ACTIONS "TimeScaleAction",   SCENE_ACTIONS "AfterAction",
+      SCENE_ACTIONS "RepeatAction",
   };
   return names[kind];
 }

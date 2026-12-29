@@ -159,7 +159,7 @@ com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup scene.c
 com.badlogic.gdx.scenes.scene2d.ui.Container scene.c
 com.badlogic.gdx.scenes.scene2d.ui.HorizontalGroup scene.c
 com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup scene.c
-com.badlogic.gdx.scenes.scene2d.actions.RepeatAction contracts.c
+com.badlogic.gdx.scenes.scene2d.actions.RepeatAction scene.c
 com.badlogic.gdx.utils.Align contracts.c
 com.badlogic.gdx.utils.Logger contracts.c
 com.badlogic.gdx.utils.QuadTreeFloat contracts.c

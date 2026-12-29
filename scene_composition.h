@@ -49,6 +49,29 @@ static zx_value composition_tick(zx_value self, zx_value args) {
     }
     return u_get(self, "complete");
   }
+  if (kind == ACT_REPEAT) {
+    int executed = u_num(self, "index"), count = u_num(self, "repeatCount");
+    if (executed == count) {
+      return zxv_boolean(1);
+    }
+    if (u_is_null(child)) {
+      contract_error("NullPointerException");
+    }
+    if (!zxv_truth(zxv_method1(child, "act", zxv_number(delta)))) {
+      return zxv_boolean(0);
+    }
+    if (zxv_truth(u_get(self, "finished"))) {
+      return zxv_boolean(1);
+    }
+    if (count > 0) {
+      u_number(self, "index", ++executed);
+    }
+    if (executed == count) {
+      return zxv_boolean(1);
+    }
+    zxv_method0(child, "restart");
+    return zxv_boolean(0);
+  }
   if (kind == ACT_DELAY) {
     float time = u_num(self, "time"), duration = u_num(self, "duration");
     if (time < duration) {
@@ -103,7 +126,8 @@ enum {
   COMP_RESET,
   COMP_TEXT,
   COMP_APPEND,
-  COMP_CHILD
+  COMP_CHILD,
+  COMP_FINISH
 };
 
 static zx_value composition_method(zx_value binding, zx_value args) {
@@ -112,7 +136,9 @@ static zx_value composition_method(zx_value binding, zx_value args) {
   int many = kind == ACT_PARALLEL || kind == ACT_SEQUENCE;
   zx_value list = u_get(self, "steps"), actor = u_get(self, "actor");
   int count = many ? u_num(list, "size") : 0;
-  if (op == COMP_TARGET) {
+  if (op == COMP_FINISH) {
+    u_set(self, "finished", zxv_boolean(1));
+  } else if (op == COMP_TARGET) {
     composition_target(self, scene_actor_ref(value));
   } else if (op == COMP_ACTOR) {
     actor = scene_actor_ref(value);
@@ -130,6 +156,9 @@ static zx_value composition_method(zx_value binding, zx_value args) {
       action_release(self);
     }
   } else if (op == COMP_RESTART || op == COMP_RESET) {
+    if (kind == ACT_REPEAT) {
+      u_set(self, "finished", zxv_boolean(0));
+    }
     u_number(self, "time", 0);
     u_number(self, "index", 0);
     u_set(self, "complete", zxv_boolean(0));
@@ -203,7 +232,12 @@ static void composition_init(zx_value self, int kind, zx_value args) {
   } else {
     scene_read(self, "child", "getAction");
     u_set(self, "setAction", u_bind(composition_method, self, COMP_CHILD, 0));
-    if (kind == ACT_DELAY) {
+    if (kind == ACT_REPEAT) {
+      u_number(self, "repeatCount", 0);
+      u_set(self, "finished", zxv_boolean(0));
+      scene_property(self, "repeatCount", "getCount", "setCount", 1);
+      u_set(self, "finish", u_bind(composition_method, self, COMP_FINISH, 0));
+    } else if (kind == ACT_DELAY) {
       u_number(self, "duration", (float)u_at_number(args, 0));
       scene_property(self, "duration", "getDuration", "setDuration", 0);
       scene_property(self, "time", "getTime", "setTime", 0);

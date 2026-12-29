@@ -2211,6 +2211,8 @@ export interface Actions {
   visible: (arg0: boolean) => VisibleAction;
   touchable: (arg0: SceneEnum) => TouchableAction;
   removeActor: (() => RemoveActorAction) & ((arg0: Actor) => RemoveActorAction);
+  repeat: (arg0: number, arg1: SceneAction) => RepeatAction;
+  forever: (arg0: SceneAction) => RepeatAction;
   delay: ((arg0: number) => DelayAction) &
     ((arg0: number, arg1: SceneAction) => DelayAction);
   timeScale: (arg0: number, arg1: SceneAction) => TimeScaleAction;
@@ -2542,6 +2544,22 @@ export interface RemoveActorAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+}
+
+export interface RepeatAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  getAction: () => SceneAction | null;
+  setAction: (arg0: SceneAction | null) => void;
+  finish: () => void;
+  getCount: () => number;
+  setCount: (arg0: number) => void;
 }
 
 export interface DelayAction {
@@ -3068,6 +3086,7 @@ export declare const Value: {
   percentHeight: ((arg0: number) => Value) & ((arg0: number, arg1: Actor) => Value);
 };
 export declare const Actions: Actions;
+export declare const RepeatAction: { new (): RepeatAction; readonly FOREVER: number };
 export declare const AfterAction: { new (): AfterAction };
 export declare const TimeScaleAction: { new (): TimeScaleAction };
 export declare const DelayAction: { new (arg0?: number): DelayAction };
