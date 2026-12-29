@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Compile and link shader sources through GL20, inspect uniforms and attributes, update shader parameters and validate default shader uniform masks.
-- Extend `ClassReflection` to math, color, camera, array, collection, enum, tiled map, model, socket, glyph and Scene2D style and action instances.
+- Extend `ClassReflection` to math, color, camera, array, collection, enum, tiled map, model, socket, glyph and Scene2D styles, actions, actors, widgets, events and pointer listeners.
 - Support camera picking, viewport scaling and gutters, logical and physical display sizes, and nested GL clipping.
 - Subdivide point data and search by rectangle, radius or nearest neighbor with `QuadTreeFloat`.
 - Transform sprites and decals, split and scroll texture regions, and submit atlas sprites, nine-patches and Scene2D images to a batch.

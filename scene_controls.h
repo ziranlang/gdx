@@ -67,6 +67,7 @@ static zx_value stack_new(zx_value binding, zx_value args) {
   zxv_method1(self, "setTransform", zxv_boolean(0));
   zxv_method2(self, "setSize", zxv_number(150), zxv_number(150));
   zxv_method1(self, "setTouchable", u_get(u_at(binding, 0), "childrenOnly"));
+  gdx_identify(self, SCENE_BASE "ui.Stack");
   return self;
 }
 
@@ -292,6 +293,7 @@ static zx_value bar_new(zx_value binding, zx_value args) {
   }
   zxv_method1(self, "setStyle", u_at(args, 4));
   widget_resize(self, self, 1);
+  gdx_identify(self, SCENE_BASE "ui.ProgressBar");
   return self;
 }
 #endif

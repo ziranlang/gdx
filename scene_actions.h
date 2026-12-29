@@ -30,7 +30,6 @@ enum {
   ACT_AFTER
 };
 
-#define SCENE_BASE "com.badlogic.gdx.scenes.scene2d."
 #define SCENE_ACTIONS SCENE_BASE "actions."
 
 static const char *action_class(int kind) {

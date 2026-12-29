@@ -57,6 +57,11 @@ static zx_value scene_event_method(zx_value binding, zx_value args) {
 static zx_value scene_event_new(zx_value binding, zx_value args) {
   int input = zxv_truth(binding);
   zx_value self = zxv_object();
+  gdx_identify(self, GDX_POOLABLE);
+  gdx_identify(self, SCENE_BASE "Event");
+  if (input) {
+    gdx_identify(self, SCENE_BASE "InputEvent");
+  }
   scene_reset(self);
   const char *methods[] = {"handle",  "stop",          "cancel",
                            "reset",   "toCoordinates", "isTouchFocusCancel",

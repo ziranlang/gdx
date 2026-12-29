@@ -129,6 +129,7 @@ static zx_value image_new(zx_value binding, zx_value args) {
     u_set(self, names[i], u_bind(image_method, self, i, 0));
   }
   widget_resize(self, self, 1);
+  gdx_identify(self, SCENE_BASE "ui.Image");
   return self;
 }
 
@@ -335,6 +336,7 @@ static zx_value pane_new(zx_value binding, zx_value args) {
     u_set(listener, input_methods[i], u_bind(pane_pointer, self, i, 0));
   }
   zxv_method1(self, "addListener", listener);
+  gdx_identify(self, SCENE_BASE "ui.SplitPane");
   return self;
 }
 #endif

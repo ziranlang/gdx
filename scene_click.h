@@ -138,6 +138,13 @@ static zx_value click_query(zx_value binding, zx_value args) {
 static zx_value listener_new(zx_value binding, zx_value args) {
   int kind = u_int(binding, 1);
   zx_value self = zxv_object();
+  gdx_identify(self, SCENE_BASE "EventListener");
+  gdx_identify(self, SCENE_BASE "InputListener");
+  if (kind == INPUT_CLICK) {
+    gdx_identify(self, SCENE_BASE "utils.ClickListener");
+  } else if (kind == INPUT_DRAG) {
+    gdx_identify(self, SCENE_BASE "utils.DragListener");
+  }
   u_set(self, "__sceneListener", zxv_bind(scene_identity, self));
   u_set(self, "handle", zxv_bind(input_handle, self));
   for (int i = 0; i < u_count(input_methods); i++) {
@@ -213,6 +220,7 @@ static zx_value listener_new(zx_value binding, zx_value args) {
 
 static zx_value payload_new(zx_value binding, zx_value args) {
   zx_value self = zxv_object();
+  gdx_identify(self, SCENE_BASE "utils.DragAndDrop.Payload");
   u_set(self, "object", zxv_null());
   u_set(self, "dragActor", zxv_null());
   u_set(self, "validDragActor", zxv_null());

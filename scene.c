@@ -47,6 +47,7 @@ static void scene_property(zx_value self, const char *key, const char *getter,
         zxv_bind(scene_set, zxv_list(self, zxv_string(key), zxv_number(kind))));
 }
 
+#define SCENE_BASE "com.badlogic.gdx.scenes.scene2d."
 #include "scene_event.h"
 #include "scene_dispatch.h"
 #include "scene_click.h"
@@ -692,20 +693,43 @@ static void zx_module_init(void) {
       "left(): VerticalGroup; columnLeft(): VerticalGroup; right(): "
       "VerticalGroup; columnRight(): VerticalGroup; }\n"
       "export declare const VerticalGroup: { new(): VerticalGroup; };\n");
-  zxv_export("Event", zxv_bind(scene_event_new, zxv_boolean(0)));
-  zxv_export("InputEvent", zxv_bind(scene_event_new, zxv_boolean(1)));
+  zxv_export("Event", gdx_register(zxv_bind(scene_event_new, zxv_boolean(0)),
+                                   "com.badlogic.gdx.scenes.scene2d.Event",
+                                   GDX_DEFAULT_CTOR, 0));
+  zxv_export("InputEvent",
+             gdx_register(zxv_bind(scene_event_new, zxv_boolean(1)),
+                          "com.badlogic.gdx.scenes.scene2d.InputEvent",
+                          GDX_DEFAULT_CTOR, "com.badlogic.gdx.scenes.scene2d.Event"));
   zxv_export("Type", scene_input_types());
-  zxv_export("InputListener", u_bind(listener_new, zxv_null(), INPUT_BASE, 0));
-  zxv_export("DragListener", u_bind(listener_new, zxv_null(), INPUT_DRAG, 0));
+  zxv_export("InputListener",
+             gdx_register(u_bind(listener_new, zxv_null(), INPUT_BASE, 0),
+                          "com.badlogic.gdx.scenes.scene2d.InputListener",
+                          GDX_DEFAULT_CTOR, 0));
+  zxv_export("DragListener",
+             gdx_register(u_bind(listener_new, zxv_null(), INPUT_DRAG, 0),
+                          "com.badlogic.gdx.scenes.scene2d.utils.DragListener",
+                          GDX_DEFAULT_CTOR,
+                          "com.badlogic.gdx.scenes.scene2d.InputListener"));
   zx_value listener_config = zxv_object();
   zx_value click = u_bind(listener_new, listener_config, INPUT_CLICK, 0);
   u_set(listener_config, "click", click);
   u_number(click, "visualPressedDuration", 0.1f);
-  zxv_export("ClickListener", click);
-  zxv_export("Payload", zxv_bind(payload_new, zxv_null()));
+  zxv_export("ClickListener",
+             gdx_register(click, "com.badlogic.gdx.scenes.scene2d.utils.ClickListener",
+                          GDX_DEFAULT_CTOR,
+                          "com.badlogic.gdx.scenes.scene2d.InputListener"));
+  zxv_export("Payload",
+             gdx_register(zxv_bind(payload_new, zxv_null()),
+                          "com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Payload",
+                          GDX_DEFAULT_CTOR | GDX_MEMBER | GDX_STATIC, 0));
   zx_value modes = zxv_import("./contracts.c", "Touchable");
-  zxv_export("Actor", u_bind(scene_actor_new, modes, 0, 0));
-  zxv_export("Group", u_bind(scene_actor_new, modes, 1, 0));
+  zxv_export("Actor", gdx_register(u_bind(scene_actor_new, modes, 0, 0),
+                                   "com.badlogic.gdx.scenes.scene2d.Actor",
+                                   GDX_DEFAULT_CTOR, 0));
+  zxv_export("Group",
+             gdx_register(u_bind(scene_actor_new, modes, 1, 0),
+                          "com.badlogic.gdx.scenes.scene2d.Group", GDX_DEFAULT_CTOR,
+                          "com.badlogic.gdx.scenes.scene2d.Actor"));
   zxv_export("FloatAction", action_constructor("Float", ACT_FLOAT));
   zxv_export("IntAction", action_constructor("Int", ACT_INT));
   zxv_export("MoveToAction", action_constructor("MoveTo", ACT_MOVE));
@@ -737,16 +761,52 @@ static void zx_module_init(void) {
   zxv_export("Fixed", fixed);
   zx_value cells = layout_cell_constructor(cache, values);
   zxv_export("Cell", cells);
-  zxv_export("Table", table_constructor(modes, cache, cells));
-  zxv_export("Widget", u_bind(widget_new, modes, 0, 0));
-  zxv_export("WidgetGroup", u_bind(widget_new, modes, 1, 0));
-  zxv_export("Container", zxv_bind(container_new, zxv_list(modes, values, cache)));
-  zxv_export("ProgressBar", u_bind(bar_new, modes, 0, 0));
-  zxv_export("Stack", u_bind(stack_new, modes, 1, 0));
-  zxv_export("Image", u_bind(image_new, modes, 0, 0));
-  zxv_export("ScrollPane", u_bind(scroll_new, modes, 1, 0));
-  zxv_export("SplitPane", u_bind(pane_new, modes, 1, 0));
+  zxv_export("Table",
+             gdx_register(table_constructor(modes, cache, cells),
+                          "com.badlogic.gdx.scenes.scene2d.ui.Table", GDX_DEFAULT_CTOR,
+                          "com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup"));
+  zxv_export("Widget",
+             gdx_register(u_bind(widget_new, modes, 0, 0),
+                          "com.badlogic.gdx.scenes.scene2d.ui.Widget", GDX_DEFAULT_CTOR,
+                          "com.badlogic.gdx.scenes.scene2d.Actor"));
+  zxv_export("WidgetGroup",
+             gdx_register(u_bind(widget_new, modes, 1, 0),
+                          "com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup",
+                          GDX_DEFAULT_CTOR, "com.badlogic.gdx.scenes.scene2d.Group"));
+  zxv_export("Container",
+             gdx_register(zxv_bind(container_new, zxv_list(modes, values, cache)),
+                          "com.badlogic.gdx.scenes.scene2d.ui.Container",
+                          GDX_DEFAULT_CTOR,
+                          "com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup"));
+  zxv_export("ProgressBar",
+             gdx_register(u_bind(bar_new, modes, 0, 0),
+                          "com.badlogic.gdx.scenes.scene2d.ui.ProgressBar", 0,
+                          "com.badlogic.gdx.scenes.scene2d.ui.Widget"));
+  zxv_export("Stack",
+             gdx_register(u_bind(stack_new, modes, 1, 0),
+                          "com.badlogic.gdx.scenes.scene2d.ui.Stack", GDX_DEFAULT_CTOR,
+                          "com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup"));
+  zxv_export("Image",
+             gdx_register(u_bind(image_new, modes, 0, 0),
+                          "com.badlogic.gdx.scenes.scene2d.ui.Image", GDX_DEFAULT_CTOR,
+                          "com.badlogic.gdx.scenes.scene2d.ui.Widget"));
+  zxv_export("ScrollPane",
+             gdx_register(u_bind(scroll_new, modes, 1, 0),
+                          "com.badlogic.gdx.scenes.scene2d.ui.ScrollPane", 0,
+                          "com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup"));
+  zxv_export("SplitPane",
+             gdx_register(u_bind(pane_new, modes, 1, 0),
+                          "com.badlogic.gdx.scenes.scene2d.ui.SplitPane", 0,
+                          "com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup"));
   zxv_export("Selection", zxv_bind(selection_new, zxv_null()));
-  zxv_export("HorizontalGroup", u_bind(flow_new, modes, 0, 0));
-  zxv_export("VerticalGroup", u_bind(flow_new, modes, 1, 0));
+  zxv_export("HorizontalGroup",
+             gdx_register(u_bind(flow_new, modes, 0, 0),
+                          "com.badlogic.gdx.scenes.scene2d.ui.HorizontalGroup",
+                          GDX_DEFAULT_CTOR,
+                          "com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup"));
+  zxv_export("VerticalGroup",
+             gdx_register(u_bind(flow_new, modes, 1, 0),
+                          "com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup",
+                          GDX_DEFAULT_CTOR,
+                          "com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup"));
 }
