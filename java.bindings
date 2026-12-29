@@ -146,6 +146,7 @@ com.badlogic.gdx.scenes.scene2d.actions.TouchableAction scene.c
 com.badlogic.gdx.scenes.scene2d.actions.RemoveActorAction scene.c
 com.badlogic.gdx.scenes.scene2d.actions.ParallelAction scene.c
 com.badlogic.gdx.scenes.scene2d.actions.SequenceAction scene.c
+com.badlogic.gdx.scenes.scene2d.actions.CountdownEventAction scene.c
 com.badlogic.gdx.scenes.scene2d.actions.DelayAction scene.c
 com.badlogic.gdx.scenes.scene2d.actions.TimeScaleAction scene.c
 com.badlogic.gdx.scenes.scene2d.actions.AddListenerAction scene.c

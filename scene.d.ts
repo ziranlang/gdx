@@ -2688,6 +2688,20 @@ export interface RemoveAction {
   setAction: (arg0: SceneAction | null) => void;
 }
 
+export interface CountdownEventAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  handle: (arg0: Event) => boolean;
+  setActive: (arg0: boolean) => void;
+  isActive: () => boolean;
+}
+
 export interface IntAction {
   act: (arg0: number) => boolean;
   restart: () => void;
@@ -3165,6 +3179,9 @@ export declare const Value: {
 };
 export declare const Actions: Actions;
 export declare const RepeatAction: { new (): RepeatAction; readonly FOREVER: number };
+export declare const CountdownEventAction: {
+  new (arg0: unknown, arg1: number): CountdownEventAction;
+};
 export declare const LayoutAction: { new (): LayoutAction };
 export declare const RemoveListenerAction: { new (): RemoveListenerAction };
 export declare const AddListenerAction: { new (): AddListenerAction };

@@ -459,6 +459,11 @@ static void zx_module_init(void) {
       "export interface LayoutAction extends SceneAction { isEnabled(): boolean; "
       "setLayoutEnabled(enabled: boolean): void; }\n"
       "export declare const LayoutAction: { new(): LayoutAction; };\n"
+      "export interface CountdownEventAction extends SceneAction { handle(event: "
+      "Event): boolean; "
+      "setActive(active: boolean): void; isActive(): boolean; }\n"
+      "export declare const CountdownEventAction: { new(eventClass: unknown, count: "
+      "number): CountdownEventAction; };\n"
       "export interface RepeatAction extends SceneAction { getAction(): SceneAction | "
       "null; "
       "setAction(action: SceneAction | null): void; finish(): void; getCount(): "
@@ -791,6 +796,11 @@ static void zx_module_init(void) {
   zxv_export("RemoveListenerAction",
              action_constructor("RemoveListener", ACT_REMOVE_LISTENER));
   zxv_export("LayoutAction", action_constructor("Layout", ACT_LAYOUT));
+  zxv_export("CountdownEventAction",
+             gdx_register(u_bind(scene_action_new, zxv_string("CountdownEvent"),
+                                 ACT_COUNTDOWN, 0),
+                          action_class(ACT_COUNTDOWN), 0,
+                          action_parent(ACT_COUNTDOWN)));
   zx_value repeat = action_constructor("Repeat", ACT_REPEAT);
   u_number(repeat, "FOREVER", -1);
   zxv_export("RepeatAction", repeat);

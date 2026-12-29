@@ -31,7 +31,8 @@ enum {
   ACT_DELAY,
   ACT_TIME_SCALE,
   ACT_AFTER,
-  ACT_REPEAT
+  ACT_REPEAT,
+  ACT_COUNTDOWN
 };
 
 #define SCENE_ACTIONS SCENE_BASE "actions."
@@ -64,6 +65,7 @@ static const char *action_class(int kind) {
       SCENE_ACTIONS "TimeScaleAction",
       SCENE_ACTIONS "AfterAction",
       SCENE_ACTIONS "RepeatAction",
+      SCENE_ACTIONS "CountdownEventAction",
   };
   return names[kind];
 }
@@ -77,6 +79,9 @@ static const char *action_parent(int kind) {
   }
   if (kind == ACT_SEQUENCE) {
     return SCENE_ACTIONS "ParallelAction";
+  }
+  if (kind == ACT_COUNTDOWN) {
+    return SCENE_ACTIONS "EventAction";
   }
   if (kind >= ACT_DELAY) {
     return SCENE_ACTIONS "DelegateAction";
@@ -94,6 +99,7 @@ static void action_release(zx_value self) {
 }
 
 #include "scene_composition.h"
+#include "scene_countdown.h"
 
 static float scene_mix(float start, float end, float percent) {
   if (percent == 0) {
@@ -206,6 +212,10 @@ static void action_update(zx_value self, int kind, zx_value target, float percen
 static zx_value action_tick(zx_value self, zx_value args) {
   int kind = u_num(self, "kind");
   zx_value target = u_get(self, "target");
+  if (kind == ACT_COUNTDOWN) {
+    u_set(self, "active", zxv_boolean(1));
+    return u_get(self, "result");
+  }
   if (kind == ACT_ADD_LISTENER || kind == ACT_REMOVE_LISTENER || kind == ACT_LAYOUT) {
     if (u_is_null(target)) {
       contract_error("NullPointerException");
@@ -278,6 +288,10 @@ static zx_value action_method(zx_value binding, zx_value args) {
       action_release(self);
     }
   } else if (op == ACTION_RESET || op == ACTION_RESTART) {
+    if (kind == ACT_COUNTDOWN) {
+      u_set(self, "active", zxv_boolean(0));
+      u_set(self, "result", zxv_boolean(0));
+    }
     if (op == ACTION_RESET) {
       if (kind == ACT_ADD_LISTENER || kind == ACT_REMOVE_LISTENER) {
         u_set(self, "listener", zxv_null());
@@ -357,6 +371,10 @@ static zx_value scene_action_new(zx_value binding, zx_value args) {
     }
   }
   zxv_method0(self, "reset");
+  if (kind == ACT_COUNTDOWN) {
+    countdown_init(self, args);
+    return self;
+  }
   if (kind >= ACT_PARALLEL) {
     composition_init(self, kind, args);
     return self;
