@@ -439,6 +439,17 @@ static void zx_module_init(void) {
       "SceneAction | null; setAction(value: SceneAction | null): void; "
       "getScale(): number; setScale(value: number): void; }\n"
       "export declare const TimeScaleAction: { new(): TimeScaleAction; };\n"
+      "export interface AddListenerAction extends SceneAction { getCapture(): boolean; "
+      "setCapture(capture: boolean): void; getListener(): EventListener | null; "
+      "setListener(listener: EventListener | null): void; }\n"
+      "export declare const AddListenerAction: { new(): AddListenerAction; };\n"
+      "export interface RemoveListenerAction extends SceneAction { getCapture(): "
+      "boolean; setCapture(capture: boolean): void; getListener(): EventListener | "
+      "null; setListener(listener: EventListener | null): void; }\n"
+      "export declare const RemoveListenerAction: { new(): RemoveListenerAction; };\n"
+      "export interface LayoutAction extends SceneAction { isEnabled(): boolean; "
+      "setLayoutEnabled(enabled: boolean): void; }\n"
+      "export declare const LayoutAction: { new(): LayoutAction; };\n"
       "export interface RepeatAction extends SceneAction { getAction(): SceneAction | "
       "null; "
       "setAction(action: SceneAction | null): void; finish(): void; getCount(): "
@@ -499,6 +510,11 @@ static void zx_module_init(void) {
       "hide(): VisibleAction; visible(show: boolean): VisibleAction; "
       "touchable(mode: SceneEnum): TouchableAction; removeActor(): "
       "RemoveActorAction; removeActor(actor: Actor): RemoveActorAction; "
+      "addListener(listener: EventListener, capture: boolean, target?: Actor | null): "
+      "AddListenerAction; "
+      "removeListener(listener: EventListener, capture: boolean, target?: Actor | "
+      "null): RemoveListenerAction; "
+      "layout(enabled: boolean): LayoutAction; "
       "repeat(count: number, child: SceneAction): RepeatAction; forever(child: "
       "SceneAction): RepeatAction; "
       "delay(seconds: number): DelayAction; delay(seconds: number, child: "
@@ -760,6 +776,10 @@ static void zx_module_init(void) {
   zxv_export("DelayAction", action_constructor("Delay", ACT_DELAY));
   zxv_export("TimeScaleAction", action_constructor("TimeScale", ACT_TIME_SCALE));
   zxv_export("AfterAction", action_constructor("After", ACT_AFTER));
+  zxv_export("AddListenerAction", action_constructor("AddListener", ACT_ADD_LISTENER));
+  zxv_export("RemoveListenerAction",
+             action_constructor("RemoveListener", ACT_REMOVE_LISTENER));
+  zxv_export("LayoutAction", action_constructor("Layout", ACT_LAYOUT));
   zx_value repeat = action_constructor("Repeat", ACT_REPEAT);
   u_number(repeat, "FOREVER", -1);
   zxv_export("RepeatAction", repeat);

@@ -21,6 +21,9 @@ enum {
   ACT_VISIBLE,
   ACT_TOUCH,
   ACT_REMOVE,
+  ACT_ADD_LISTENER,
+  ACT_REMOVE_LISTENER,
+  ACT_LAYOUT,
   ACT_PARALLEL,
   ACT_SEQUENCE,
   ACT_ADD,
@@ -35,17 +38,31 @@ enum {
 
 static const char *action_class(int kind) {
   const char *names[] = {
-      SCENE_ACTIONS "FloatAction",       SCENE_ACTIONS "IntAction",
-      SCENE_ACTIONS "MoveToAction",      SCENE_ACTIONS "SizeToAction",
-      SCENE_ACTIONS "ScaleToAction",     SCENE_ACTIONS "RotateToAction",
-      SCENE_ACTIONS "AlphaAction",       SCENE_ACTIONS "ColorAction",
-      SCENE_ACTIONS "MoveByAction",      SCENE_ACTIONS "SizeByAction",
-      SCENE_ACTIONS "ScaleByAction",     SCENE_ACTIONS "RotateByAction",
-      SCENE_ACTIONS "VisibleAction",     SCENE_ACTIONS "TouchableAction",
-      SCENE_ACTIONS "RemoveActorAction", SCENE_ACTIONS "ParallelAction",
-      SCENE_ACTIONS "SequenceAction",    SCENE_ACTIONS "AddAction",
-      SCENE_ACTIONS "RemoveAction",      SCENE_ACTIONS "DelayAction",
-      SCENE_ACTIONS "TimeScaleAction",   SCENE_ACTIONS "AfterAction",
+      SCENE_ACTIONS "FloatAction",
+      SCENE_ACTIONS "IntAction",
+      SCENE_ACTIONS "MoveToAction",
+      SCENE_ACTIONS "SizeToAction",
+      SCENE_ACTIONS "ScaleToAction",
+      SCENE_ACTIONS "RotateToAction",
+      SCENE_ACTIONS "AlphaAction",
+      SCENE_ACTIONS "ColorAction",
+      SCENE_ACTIONS "MoveByAction",
+      SCENE_ACTIONS "SizeByAction",
+      SCENE_ACTIONS "ScaleByAction",
+      SCENE_ACTIONS "RotateByAction",
+      SCENE_ACTIONS "VisibleAction",
+      SCENE_ACTIONS "TouchableAction",
+      SCENE_ACTIONS "RemoveActorAction",
+      SCENE_ACTIONS "AddListenerAction",
+      SCENE_ACTIONS "RemoveListenerAction",
+      SCENE_ACTIONS "LayoutAction",
+      SCENE_ACTIONS "ParallelAction",
+      SCENE_ACTIONS "SequenceAction",
+      SCENE_ACTIONS "AddAction",
+      SCENE_ACTIONS "RemoveAction",
+      SCENE_ACTIONS "DelayAction",
+      SCENE_ACTIONS "TimeScaleAction",
+      SCENE_ACTIONS "AfterAction",
       SCENE_ACTIONS "RepeatAction",
   };
   return names[kind];
@@ -189,6 +206,21 @@ static void action_update(zx_value self, int kind, zx_value target, float percen
 static zx_value action_tick(zx_value self, zx_value args) {
   int kind = u_num(self, "kind");
   zx_value target = u_get(self, "target");
+  if (kind == ACT_ADD_LISTENER || kind == ACT_REMOVE_LISTENER || kind == ACT_LAYOUT) {
+    if (u_is_null(target)) {
+      contract_error("NullPointerException");
+    }
+    if (kind == ACT_LAYOUT) {
+      zxv_method1(target, "setLayoutEnabled", u_get(self, "layoutEnabled"));
+    } else {
+      int capture = zxv_truth(u_get(self, "capture"));
+      const char *method = kind == ACT_ADD_LISTENER
+                               ? (capture ? "addCaptureListener" : "addListener")
+                               : (capture ? "removeCaptureListener" : "removeListener");
+      zxv_call1(u_get(target, method), u_get(self, "listener"));
+    }
+    return zxv_boolean(1);
+  }
   if (kind == ACT_VISIBLE) {
     zxv_method1(target, "setVisible", u_get(self, "visible"));
   } else if (kind == ACT_TOUCH) {
@@ -240,13 +272,16 @@ static zx_value action_method(zx_value binding, zx_value args) {
     zx_value actor = scene_actor_ref(first);
     u_set(self, "actor", actor);
     if (u_is_null(u_get(self, "target"))) {
-      u_set(self, "target", actor);
+      zxv_method1(self, "setTarget", actor);
     }
     if (u_is_null(actor)) {
       action_release(self);
     }
   } else if (op == ACTION_RESET || op == ACTION_RESTART) {
     if (op == ACTION_RESET) {
+      if (kind == ACT_ADD_LISTENER || kind == ACT_REMOVE_LISTENER) {
+        u_set(self, "listener", zxv_null());
+      }
       u_set(self, "pool", zxv_null());
       u_set(self, "actor", zxv_null());
       u_set(self, "target", zxv_null());
@@ -286,6 +321,20 @@ static zx_value action_method(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
+static zx_value action_layout_target(zx_value self, zx_value args) {
+  zx_value target = scene_actor_ref(u_at(args, 0));
+  if (!u_is_null(target) &&
+      !zxv_truth(
+          u_get(target, "[[java:com.badlogic.gdx.scenes.scene2d.utils.Layout]]"))) {
+    zx_value message = zxv_concat(zxv_string("Actor must implement layout: "),
+                                  zxv_method0(target, "toString"));
+    zxv_throw(
+        zxv_record("name", zxv_string("GdxRuntimeException"), "message", message));
+  }
+  u_set(self, "target", target);
+  return zxv_undefined();
+}
+
 static zx_value scene_action_new(zx_value binding, zx_value args) {
   int kind = u_int(binding, 1), n = zxv_length(args);
   zx_value self = zxv_record("actor", zxv_null(), "target", zxv_null(), "kind",
@@ -312,7 +361,15 @@ static zx_value scene_action_new(zx_value binding, zx_value args) {
     composition_init(self, kind, args);
     return self;
   }
-  if (kind == ACT_VISIBLE) {
+  if (kind == ACT_ADD_LISTENER || kind == ACT_REMOVE_LISTENER) {
+    u_set(self, "capture", zxv_boolean(0));
+    scene_property(self, "capture", "getCapture", "setCapture", 4);
+    scene_property(self, "listener", "getListener", "setListener", 5);
+  } else if (kind == ACT_LAYOUT) {
+    u_set(self, "layoutEnabled", zxv_boolean(0));
+    scene_property(self, "layoutEnabled", "isEnabled", "setLayoutEnabled", 4);
+    u_set(self, "setTarget", zxv_bind(action_layout_target, self));
+  } else if (kind == ACT_VISIBLE) {
     u_set(self, "visible", zxv_boolean(0));
     scene_property(self, "visible", "isVisible", "setVisible", 4);
   } else if (kind == ACT_TOUCH) {

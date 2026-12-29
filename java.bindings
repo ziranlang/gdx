@@ -147,6 +147,9 @@ com.badlogic.gdx.scenes.scene2d.actions.ParallelAction scene.c
 com.badlogic.gdx.scenes.scene2d.actions.SequenceAction scene.c
 com.badlogic.gdx.scenes.scene2d.actions.DelayAction scene.c
 com.badlogic.gdx.scenes.scene2d.actions.TimeScaleAction scene.c
+com.badlogic.gdx.scenes.scene2d.actions.AddListenerAction scene.c
+com.badlogic.gdx.scenes.scene2d.actions.RemoveListenerAction scene.c
+com.badlogic.gdx.scenes.scene2d.actions.LayoutAction scene.c
 com.badlogic.gdx.scenes.scene2d.actions.AfterAction scene.c
 com.badlogic.gdx.scenes.scene2d.actions.AddAction scene.c
 com.badlogic.gdx.scenes.scene2d.actions.RemoveAction scene.c

@@ -67,6 +67,14 @@ static zx_value action_factory(zx_value binding, zx_value args) {
                 mode == FACTORY_NORMAL ? first : zxv_boolean(mode == FACTORY_SHOW));
   } else if (kind == ACT_TOUCH) {
     zxv_method1(action, "setTouchable", first);
+  } else if (kind == ACT_ADD_LISTENER || kind == ACT_REMOVE_LISTENER) {
+    if (n > 2) {
+      zxv_method1(action, "setTarget", u_at(args, 2));
+    }
+    zxv_method1(action, "setListener", first);
+    zxv_method1(action, "setCapture", second);
+  } else if (kind == ACT_LAYOUT) {
+    zxv_method1(action, "setLayoutEnabled", first);
   } else if (kind == ACT_REMOVE) {
     if (n) {
       zxv_method1(action, "setTarget", first);
@@ -101,16 +109,38 @@ static zx_value action_factory(zx_value binding, zx_value args) {
 
 static zx_value scene_factories(void) {
   zx_value factories = zxv_object(), pools = zxv_array();
-  const char *names[] = {"Float",     "Int",      "MoveTo",  "SizeTo",    "ScaleTo",
-                         "RotateTo",  "Alpha",    "Color",   "MoveBy",    "SizeBy",
-                         "ScaleBy",   "RotateBy", "Visible", "Touchable", "RemoveActor",
-                         "Parallel",  "Sequence", "Add",     "Remove",    "Delay",
-                         "TimeScale", "After",    "Repeat"};
+  const char *names[] = {"Float",
+                         "Int",
+                         "MoveTo",
+                         "SizeTo",
+                         "ScaleTo",
+                         "RotateTo",
+                         "Alpha",
+                         "Color",
+                         "MoveBy",
+                         "SizeBy",
+                         "ScaleBy",
+                         "RotateBy",
+                         "Visible",
+                         "Touchable",
+                         "RemoveActor",
+                         "AddListener",
+                         "RemoveListener",
+                         "Layout",
+                         "Parallel",
+                         "Sequence",
+                         "Add",
+                         "Remove",
+                         "Delay",
+                         "TimeScale",
+                         "After",
+                         "Repeat"};
   const char *methods[] = {
-      "moveTo",      "sizeTo",   "scaleTo",  "rotateTo",  "alpha",        "color",
-      "moveBy",      "sizeBy",   "scaleBy",  "rotateBy",  "visible",      "touchable",
-      "removeActor", "parallel", "sequence", "addAction", "removeAction", "delay",
-      "timeScale",   "after",    "repeat"};
+      "moveTo",  "sizeTo",    "scaleTo",     "rotateTo",    "alpha",
+      "color",   "moveBy",    "sizeBy",      "scaleBy",     "rotateBy",
+      "visible", "touchable", "removeActor", "addListener", "removeListener",
+      "layout",  "parallel",  "sequence",    "addAction",   "removeAction",
+      "delay",   "timeScale", "after",       "repeat"};
   for (int i = 0; i <= ACT_REPEAT; i++) {
     zx_value ctor = u_bind(scene_action_new, zxv_string(names[i]), i, 0);
     u_push(pools, zxv_record("constructorFn", ctor, "available", zxv_array()));

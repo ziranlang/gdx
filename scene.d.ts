@@ -2211,6 +2211,17 @@ export interface Actions {
   visible: (arg0: boolean) => VisibleAction;
   touchable: (arg0: SceneEnum) => TouchableAction;
   removeActor: (() => RemoveActorAction) & ((arg0: Actor) => RemoveActorAction);
+  addListener: (
+    arg0: EventListener,
+    arg1: boolean,
+    arg2?: Actor | null
+  ) => AddListenerAction;
+  removeListener: (
+    arg0: EventListener,
+    arg1: boolean,
+    arg2?: Actor | null
+  ) => RemoveListenerAction;
+  layout: (arg0: boolean) => LayoutAction;
   repeat: (arg0: number, arg1: SceneAction) => RepeatAction;
   forever: (arg0: SceneAction) => RepeatAction;
   delay: ((arg0: number) => DelayAction) &
@@ -2544,6 +2555,49 @@ export interface RemoveActorAction {
   setTarget: (arg0: Actor | null) => void;
   getTarget: () => Actor | null;
   toString: () => string;
+}
+
+export interface AddListenerAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  getCapture: () => boolean;
+  setCapture: (arg0: boolean) => void;
+  getListener: () => EventListener | null;
+  setListener: (arg0: EventListener | null) => void;
+}
+
+export interface RemoveListenerAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  getCapture: () => boolean;
+  setCapture: (arg0: boolean) => void;
+  getListener: () => EventListener | null;
+  setListener: (arg0: EventListener | null) => void;
+}
+
+export interface LayoutAction {
+  act: (arg0: number) => boolean;
+  restart: () => void;
+  reset: () => void;
+  setActor: (arg0: Actor | null) => void;
+  getActor: () => Actor | null;
+  setTarget: (arg0: Actor | null) => void;
+  getTarget: () => Actor | null;
+  toString: () => string;
+  isEnabled: () => boolean;
+  setLayoutEnabled: (arg0: boolean) => void;
 }
 
 export interface RepeatAction {
@@ -3087,6 +3141,9 @@ export declare const Value: {
 };
 export declare const Actions: Actions;
 export declare const RepeatAction: { new (): RepeatAction; readonly FOREVER: number };
+export declare const LayoutAction: { new (): LayoutAction };
+export declare const RemoveListenerAction: { new (): RemoveListenerAction };
+export declare const AddListenerAction: { new (): AddListenerAction };
 export declare const AfterAction: { new (): AfterAction };
 export declare const TimeScaleAction: { new (): TimeScaleAction };
 export declare const DelayAction: { new (arg0?: number): DelayAction };
