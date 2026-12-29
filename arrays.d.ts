@@ -90,10 +90,17 @@ export interface CharArray {
   appendAll: ((arg0: CharSource | null) => CharArray) &
     ((...arg0: unknown[]) => CharArray);
   appendWithSeparators: (arg0: CharSource, arg1: string | null) => CharArray;
-  append: ((arg0: number, arg1: number, arg2?: number) => CharArray) &
+  append: ((arg0: unknown) => CharArray) &
+    ((arg0: number, arg1: number, arg2?: number) => CharArray) &
     ((arg0: string | null, arg1: string | null) => CharArray) &
     ((
       arg0: string | number | boolean | number[] | CharSequence | null,
+      arg1?: number,
+      arg2?: number
+    ) => CharArray);
+  appendln: ((arg0: unknown) => CharArray) &
+    ((
+      arg0?: string | number | boolean | number[] | CharSequence | null,
       arg1?: number,
       arg2?: number
     ) => CharArray);
@@ -104,7 +111,7 @@ export interface CharArray {
   set: ((arg0: string | CharSequence | null) => CharArray) &
     ((arg0: number, arg1: number) => void);
   insert: ((arg0: number, arg1: number) => void) &
-    ((arg0: number, arg1: string | boolean | number[] | null) => CharArray) &
+    ((arg0: number, arg1: unknown) => CharArray) &
     ((arg0: number, arg1: number[], arg2: number, arg3: number) => CharArray);
   deleteFirst: (arg0: string | number | null) => CharArray;
   deleteAll: (arg0: string | number | null) => CharArray;
@@ -117,7 +124,7 @@ export interface CharArray {
   drainChar: (arg0: number) => number;
   drainChars: (arg0: number, arg1: number, arg2: number[], arg3: number) => number;
   reverseCodePoints: () => CharArray;
-  equals: (arg0: CharArray | null) => boolean;
+  equals: (arg0: unknown) => boolean;
   hashCode: () => number;
   items: number[];
   size: number;
@@ -150,7 +157,7 @@ export interface CharArray {
   length: () => number;
   capacity: () => number;
   charAt: (arg0: number) => number;
-  toString: (arg0?: string) => string;
+  toString: (arg0?: string | null) => string;
   substring: (arg0: number, arg1?: number) => string;
   subSequence: (arg0: number, arg1: number) => string;
   toStringAndClear: () => string;
@@ -179,11 +186,6 @@ export interface CharArray {
   appendFixedWidthPadRight: (arg0: unknown, arg1: number, arg2: number) => CharArray;
   appendNull: () => CharArray;
   appendLine: (arg0?: string | null) => CharArray;
-  appendln: (
-    arg0?: string | number | boolean | number[] | CharArray | null,
-    arg1?: number,
-    arg2?: number
-  ) => CharArray;
   appendSeparator: (
     arg0: string | number | null,
     arg1?: string | number | null

@@ -1,18 +1,40 @@
 #ifndef GDX_ARRAY_TEXT_H
 #define GDX_ARRAY_TEXT_H
+#include <stdlib.h>
 
 /* UTF-16 code-unit storage and libGDX CharArray ranges. String construction,
  * searching, slicing and movement use the shared portable text/array core. */
 static zx_value char_array_string(zx_value self, int begin, int end,
                                   zx_value separator) {
-  zx_value text = zxv_string(""), items = u_get(self, "items");
-  for (int i = begin; i < end; i++) {
-    if (i > begin && !u_is_undefined(separator)) {
-      text = zxv_concat(text, zxv_to_string(separator));
-    }
-    text = zxv_concat(text, zxv_char((unsigned)u_at_number(items, i)));
+  if (end <= begin) {
+    return zxv_string("");
   }
-  return text;
+  zx_value items = u_get(self, "items");
+  const unsigned count = (unsigned)(end - begin);
+  unsigned width = 0;
+  if (count > 1 && !u_is_undefined(separator)) {
+    separator = zxv_to_string(separator);
+    width = zxv_length(separator);
+  }
+  if (count > 1 && width > (2147483647u - count) / (count - 1)) {
+    array_error("OutOfMemoryError", "character result too large");
+  }
+  const unsigned length = count + (count - 1) * width;
+  unsigned short *units = malloc(length * sizeof *units);
+  if (!units) {
+    array_error("OutOfMemoryError", "character result too large");
+  }
+  /* Separators may split a surrogate pair. Preserve every UTF-16 unit. */
+  unsigned at = 0;
+  for (int i = begin; i < end; i++) {
+    if (width && i != begin) {
+      at += zxv_unit_data(separator, units + at, width);
+    }
+    units[at++] = (unsigned short)u_at_number(items, i);
+  }
+  zx_value result = zxv_units_from(units, at);
+  free(units);
+  return result;
 }
 
 static void char_array_range(int start, int end, int size) {
@@ -346,8 +368,8 @@ static zx_value char_text_method(zx_value binding, zx_value args) {
       return zxv_method1(self, "append", first);
     }
     zx_value input = first;
-    int own_array =
-        u_is_object(first) && !u_is_undefined(u_get(first, "__gdxArrayKind"));
+    int own_array = u_is_object(first) &&
+                    zxv_equal(u_get(first, "__gdxArrayKind"), zxv_number(A_CHAR));
     if (own_array) {
       input = u_get(first, "items");
     }
@@ -356,10 +378,7 @@ static zx_value char_text_method(zx_value binding, zx_value args) {
                       : u_is_object(first)
                           ? zxv_to_string(zxv_method0(first, "toString"))
                           : zxv_to_string(first);
-      input = zxv_array();
-      for (int i = 0; i < zxv_length(text); i++) {
-        u_push(input, zxv_number(zxv_char_code(text, i)));
-      }
+      input = text;
     }
     int begin = 0, end = zxv_length(input);
     if (own_array) {
@@ -371,12 +390,15 @@ static zx_value char_text_method(zx_value binding, zx_value args) {
       if (zxv_is_array(first)) {
         end += begin;
       }
-      char_array_range(begin, end, zxv_length(input));
+      char_array_range(begin, end,
+                       own_array ? (int)u_num(first, "size") : (int)zxv_length(input));
     }
     items = array_reserve(self, size + end - begin, 1.75f);
+    const int text = zxv_is_string(input);
     for (int i = begin; i < end; i++) {
       zxv_set(items, zxv_number(size + i - begin),
-              array_number(A_CHAR, u_at_number(input, i)));
+              text ? zxv_number(zxv_char_code(input, i))
+                   : array_number(A_CHAR, u_at_number(input, i)));
     }
     u_number(self, "size", size + end - begin);
     return self;

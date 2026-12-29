@@ -39,7 +39,9 @@ static zx_value char_insert_value(zx_value self, zx_value args) {
   array_index(index, size, 1);
   zx_value source = u_at(args, 1);
   if (!zxv_is_array(source)) {
-    source = zxv_to_string(source);
+    source = u_is_object(source) && u_is_function(u_get(source, "toString"))
+                 ? zxv_to_string(zxv_method0(source, "toString"))
+                 : zxv_to_string(source);
   }
   int offset = 0, count = zxv_length(source);
   if (zxv_is_array(source) && array_arg_count(args) == 4) {
