@@ -750,6 +750,16 @@ export interface Skin {
   getAll: (arg0: unknown) => any;
   find: (arg0: unknown) => string | null;
   getColor: (arg0: string) => SceneColor;
+  getPatch: (arg0: string) => ImagePatch;
+  getSprite: (arg0: string) => SkinSprite;
+  newDrawable: ((arg0: string | SceneDrawable, arg1?: SceneColor) => SceneDrawable) &
+    ((
+      arg0: string | SceneDrawable,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number
+    ) => SceneDrawable);
   getFont: (arg0: string) => any;
   scale: (arg0: SceneDrawable) => void;
   setScale: (arg0: number) => void;
@@ -765,6 +775,16 @@ export interface SkinRegion {
   getRegionWidth: () => number;
   getRegionHeight: () => number;
   getTexture: () => unknown;
+}
+
+export interface SkinSprite {
+  getWidth: () => number;
+  getHeight: () => number;
+}
+
+export interface ImagePatch {
+  getTotalWidth: () => number;
+  getTotalHeight: () => number;
 }
 
 export interface SceneDrawable {
@@ -1123,22 +1143,6 @@ export interface ScrollPane {
   ) => void;
 }
 
-export interface ImageTexture {
-  getWidth: () => number;
-  getHeight: () => number;
-  dispose: () => void;
-}
-
-export interface ImagePatch {
-  getTotalWidth: () => number;
-  getTotalHeight: () => number;
-}
-
-export interface ImageRegion {
-  getRegionWidth: () => number;
-  getRegionHeight: () => number;
-}
-
 export interface Image {
   clear: () => void;
   isTouchFocusListener: () => boolean;
@@ -1262,6 +1266,17 @@ export interface ImageScaling {
     arg2: number,
     arg3: number
   ) => { x: number; y: number };
+}
+
+export interface ImageTexture {
+  getWidth: () => number;
+  getHeight: () => number;
+  dispose: () => void;
+}
+
+export interface ImageRegion {
+  getRegionWidth: () => number;
+  getRegionHeight: () => number;
 }
 
 export interface Stack {
@@ -3671,6 +3686,7 @@ export declare const ScrollPane: {
   new (arg0: Actor | null, arg1?: ScrollStyle | Skin, arg2?: string): ScrollPane;
 };
 export declare const Image: {
+  new (arg0: Skin, arg1: string): Image;
   new (arg0: ImageTexture | ImagePatch | ImageRegion): Image;
   new (arg0?: SceneDrawable | null, arg1?: ImageScaling, arg2?: number): Image;
 };

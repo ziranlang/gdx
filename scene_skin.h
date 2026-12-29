@@ -87,7 +87,10 @@ enum {
   SK_ATLAS,
   SK_ADD_REGIONS,
   SK_REGION,
-  SK_REGIONS
+  SK_REGIONS,
+  SK_PATCH,
+  SK_SPRITE,
+  SK_COPY
 };
 
 static zx_value skin_find(zx_value self, zx_value item) {
@@ -134,7 +137,7 @@ static void skin_add_regions(zx_value self, zx_value atlas) {
   }
 }
 
-static zx_value skin_region(zx_value self, zx_value name) {
+static zx_value skin_region(zx_value self, zx_value name, int required) {
   zx_value key = zxv_string(SKIN_REGION), region = skin_lookup(self, name, key, 0);
   if (!u_is_null(region)) {
     return region;
@@ -142,6 +145,9 @@ static zx_value skin_region(zx_value self, zx_value name) {
   zx_value texture =
       skin_lookup(self, name, zxv_string("com.badlogic.gdx.graphics.Texture"), 0);
   if (u_is_null(texture)) {
+    if (!required) {
+      return zxv_null();
+    }
     zxv_throw(zxv_record(
         "name", zxv_string("GdxRuntimeException"), "message",
         zxv_concat(zxv_string("No TextureRegion or Texture registered with name: "),
@@ -152,9 +158,20 @@ static zx_value skin_region(zx_value self, zx_value name) {
   return region;
 }
 
+#include "scene_skin_drawable.h"
+
 static zx_value skin_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), a = u_at(args, 0), b = u_at(args, 1);
   int op = u_int(binding, 1), count = zxv_length(args);
+  if (op == SK_COPY) {
+    return skin_copy(self, args);
+  }
+  if (op == SK_PATCH || op == SK_SPRITE || op == SK_DRAWABLE) {
+    return skin_graphic(self, a,
+                        zxv_string(op == SK_PATCH    ? SKIN_PATCH
+                                   : op == SK_SPRITE ? SKIN_SPRITE
+                                                     : SKIN_DRAWABLE));
+  }
   if (op == SK_ATLAS) {
     return u_get(self, "atlas");
   }
@@ -163,7 +180,7 @@ static zx_value skin_method(zx_value binding, zx_value args) {
     return zxv_undefined();
   }
   if (op == SK_REGION) {
-    return skin_region(self, a);
+    return skin_region(self, a, 1);
   }
   if (op == SK_REGIONS) {
     zx_value out = zxv_null();
@@ -227,13 +244,17 @@ static zx_value skin_method(zx_value binding, zx_value args) {
     if (u_is_null(name)) {
       skin_invalid("name cannot be null.");
     }
-    zx_value key = op == SK_COLOR      ? zxv_string(SKIN_COLOR)
-                   : op == SK_DRAWABLE ? zxv_string(SKIN_DRAWABLE)
+    zx_value key = op == SK_COLOR ? zxv_string(SKIN_COLOR)
                    : op == SK_FONT
                        ? zxv_string("com.badlogic.gdx.graphics.g2d.BitmapFont")
                        : skin_type(count == 1 ? a : b);
+    if (op == SK_GET && (zxv_equal(key, zxv_string(SKIN_DRAWABLE)) ||
+                         zxv_equal(key, zxv_string(SKIN_PATCH)) ||
+                         zxv_equal(key, zxv_string(SKIN_SPRITE)))) {
+      return skin_graphic(self, name, key);
+    }
     if (op == SK_GET && zxv_equal(key, zxv_string(SKIN_REGION))) {
-      return skin_region(self, name);
+      return skin_region(self, name, 1);
     }
     if (op == SK_REMOVE) {
       zx_value map = skin_map(self, key, 0);
@@ -261,7 +282,9 @@ static zx_value skin_new(zx_value binding, zx_value args) {
                            "scale",       "setScale",
                            "setEnabled",  "setEnabledReflection",
                            "getAtlas",    "addRegions",
-                           "getRegion",   "getRegions"};
+                           "getRegion",   "getRegions",
+                           "getPatch",    "getSprite",
+                           "newDrawable"};
   for (int i = 0; i < u_count(methods); i++) {
     u_set(self, methods[i], u_bind(skin_method, self, i, 0));
   }

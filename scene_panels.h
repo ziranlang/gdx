@@ -98,6 +98,10 @@ static zx_value image_new(zx_value binding, zx_value args) {
     n--;
   }
   zx_value drawable = n ? u_at(args, 0) : zxv_null();
+  if (n == 2 && is_skin(drawable)) {
+    drawable = zxv_method1(drawable, "getDrawable", u_at(args, 1));
+    n = 1;
+  }
   if (n == 1 && !u_is_null(drawable) &&
       !u_is_function(u_get(drawable, "getMinWidth"))) {
     if (u_is_function(u_get(drawable, "getTotalWidth"))) {
