@@ -80,6 +80,7 @@ static zx_value scene_change(zx_value actor) {
 #include "scene_image_button.h"
 #include "scene_scroll.h"
 #include "scene_selection.h"
+#include "scene_slider.h"
 #include "scene_array_selection.h"
 
 static void zx_module_init(void) {
@@ -610,6 +611,17 @@ static void zx_module_init(void) {
       "setDeadzone(radius:number):void; getKnobX():number; getKnobY():number; "
       "getKnobPercentX():number; getKnobPercentY():number;} export declare const "
       "Touchpad:{new(radius:number,style:ScenePadStyle|Skin,name?:string):Touchpad;}; "
+      "export interface SceneSliderStyle extends SceneBarStyle "
+      "{backgroundDown:any;backgroundOver:any;knobDown:any;knobOver:any;} export "
+      "interface Slider extends ProgressBar "
+      "{getStyle():SceneSliderStyle;setButton(button:number):void;isDragging():boolean;"
+      "isOver():boolean;getSnapToValues():number[]|null;getSnapToValuesThreshold():"
+      "number;setSnapToValues(values:number[]|null,threshold:number):void;"
+      "setSnapToValues(threshold:number,values:number[]|null):void;setSnapToValues("
+      "threshold:number,...values:number[]):void;setVisualInterpolationInverse(curve:"
+      "SceneCurve):void;setVisualPercent(percent:number):void;} export declare const "
+      "Slider:{new(min:number,max:number,step:number,vertical:boolean,style:"
+      "SceneSliderStyle|Skin,name?:string):Slider;}; "
       "export interface SceneButtonStyle {up: any; down: any; checked: any;} "
       "export interface SceneImageStyle extends SceneButtonStyle "
       "{imageUp:any;imageDown:any;imageChecked:any;imageOver:any;imageDisabled:any;"
@@ -933,6 +945,9 @@ static void zx_module_init(void) {
                           "com.badlogic.gdx.scenes.scene2d.ui.Container",
                           GDX_DEFAULT_CTOR,
                           "com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup"));
+  zxv_export("Slider",
+             gdx_register(u_bind(slider_new, modes, 0, 0), SCENE_BASE "ui.Slider", 0,
+                          SCENE_BASE "ui.ProgressBar"));
   zxv_export("ProgressBar",
              gdx_register(u_bind(bar_new, modes, 0, 0),
                           "com.badlogic.gdx.scenes.scene2d.ui.ProgressBar", 0,

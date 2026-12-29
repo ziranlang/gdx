@@ -1561,6 +1561,159 @@ export interface SceneCurve {
   apply: (arg0: number) => number;
 }
 
+export interface SceneSliderStyle {
+  background: SceneDrawable | null;
+  knob: SceneDrawable | null;
+  disabledBackground: SceneDrawable | null;
+  disabledKnob: SceneDrawable | null;
+  knobBefore: SceneDrawable | null;
+  disabledKnobBefore: SceneDrawable | null;
+  knobAfter: SceneDrawable | null;
+  disabledKnobAfter: SceneDrawable | null;
+  backgroundDown: any;
+  backgroundOver: any;
+  knobDown: any;
+  knobOver: any;
+}
+
+export interface Slider {
+  clear: () => void;
+  isTouchFocusListener: () => boolean;
+  isTouchFocusTarget: () => boolean;
+  hasKeyboardFocus: () => boolean;
+  hasScrollFocus: () => boolean;
+  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  addListener: (arg0: EventListener | null) => boolean;
+  removeListener: (arg0: EventListener | null) => boolean;
+  addCaptureListener: (arg0: EventListener | null) => boolean;
+  removeCaptureListener: (arg0: EventListener | null) => boolean;
+  getListeners: () => ListenerList;
+  getCaptureListeners: () => ListenerList;
+  clearListeners: () => void;
+  fire: (arg0: Event) => boolean;
+  notify: (arg0: Event, arg1: boolean) => boolean;
+  addAction: (arg0: SceneAction) => void;
+  removeAction: (arg0: SceneAction | null) => void;
+  getActions: () => SceneActionList;
+  clearActions: () => void;
+  hasActions: () => boolean;
+  act: (arg0: number) => void;
+  getX: (arg0?: number) => number;
+  getY: (arg0?: number) => number;
+  setX: (arg0: number, arg1?: number) => void;
+  setY: (arg0: number, arg1?: number) => void;
+  getTop: () => number;
+  getRight: () => number;
+  setPosition: (arg0: number, arg1: number, arg2?: number) => void;
+  moveBy: (arg0: number, arg1: number) => void;
+  setSize: (arg0: number, arg1: number) => void;
+  sizeBy: (arg0: number, arg1?: number) => void;
+  setBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  setScale: (arg0: number, arg1?: number) => void;
+  scaleBy: (arg0: number, arg1?: number) => void;
+  rotateBy: (arg0: number) => void;
+  setOrigin: (arg0: number, arg1?: number) => void;
+  setColor: ((arg0: SceneColor) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  getColor: () => SceneColor;
+  getWidth: () => number;
+  getHeight: () => number;
+  getOriginX: () => number;
+  getOriginY: () => number;
+  getScaleX: () => number;
+  getScaleY: () => number;
+  getRotation: () => number;
+  setWidth: (arg0: number) => void;
+  setHeight: (arg0: number) => void;
+  setOriginX: (arg0: number) => void;
+  setOriginY: (arg0: number) => void;
+  setScaleX: (arg0: number) => void;
+  setScaleY: (arg0: number) => void;
+  setRotation: (arg0: number) => void;
+  parentToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToParentCoordinates: <T extends SceneVector>(arg0: T) => T;
+  stageToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToStageCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToAscendantCoordinates: <T extends SceneVector>(
+    arg0: Actor | null,
+    arg1: T
+  ) => T;
+  localToActorCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
+  hasParent: () => boolean;
+  remove: () => boolean;
+  isDescendantOf: (arg0: Actor) => boolean;
+  isAscendantOf: (arg0: Actor) => boolean;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  ancestorsVisible: () => boolean;
+  ascendantsVisible: () => boolean;
+  getTouchable: () => SceneEnum;
+  setTouchable: (arg0: SceneEnum) => void;
+  isTouchable: () => boolean;
+  hit: (arg0: number, arg1: number, arg2: boolean) => Actor | null;
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  getUserObject: () => unknown;
+  setUserObject: (arg0: unknown) => void;
+  getDebug: () => boolean;
+  setDebug: (arg0: boolean) => void;
+  debug: () => Actor;
+  getZIndex: () => number;
+  setZIndex: (arg0: number) => boolean;
+  toFront: () => void;
+  toBack: () => void;
+  toString: () => string;
+  getParent: () => Group | null;
+  getStage: () => Stage | null;
+  getMinWidth: () => number;
+  getMinHeight: () => number;
+  getPrefWidth: () => number;
+  getPrefHeight: () => number;
+  getMaxWidth: () => number;
+  getMaxHeight: () => number;
+  layout: () => void;
+  setLayoutEnabled: (arg0: boolean) => void;
+  setFillParent: (arg0: boolean) => void;
+  validate: () => void;
+  invalidate: () => void;
+  invalidateHierarchy: () => void;
+  pack: () => void;
+  needsLayout: () => boolean;
+  getMinValue: () => number;
+  getMaxValue: () => number;
+  getValue: () => number;
+  setValue: (arg0: number) => boolean;
+  getStepSize: () => number;
+  setStepSize: (arg0: number) => void;
+  setRange: (arg0: number, arg1: number) => void;
+  setStyle: (arg0: SceneBarStyle) => void;
+  isVertical: () => boolean;
+  isDisabled: () => boolean;
+  setDisabled: (arg0: boolean) => void;
+  getProgrammaticChangeEvents: () => boolean;
+  setProgrammaticChangeEvents: (arg0: boolean) => void;
+  getVisualValue: () => number;
+  getPercent: () => number;
+  getVisualPercent: () => number;
+  isAnimating: () => boolean;
+  updateVisualValue: () => void;
+  setAnimateInterpolation: (arg0: SceneCurve | null) => void;
+  setVisualInterpolation: (arg0: SceneCurve) => void;
+  setAnimateDuration: (arg0: number) => void;
+  getStyle: () => SceneSliderStyle;
+  setButton: (arg0: number) => void;
+  isDragging: () => boolean;
+  isOver: () => boolean;
+  getSnapToValues: () => number[] | null;
+  getSnapToValuesThreshold: () => number;
+  setSnapToValues: ((arg0: number[] | null, arg1: number) => void) &
+    ((arg0: number, arg1: number[] | null) => void) &
+    ((arg0: number, ...arg1: number[]) => void);
+  setVisualInterpolationInverse: (arg0: SceneCurve) => void;
+  setVisualPercent: (arg0: number) => void;
+}
+
 export interface Container {
   clear: (arg0?: boolean) => void;
   isTouchFocusListener: () => boolean;
@@ -3948,6 +4101,16 @@ export declare const ProgressBar: {
     arg4: SceneBarStyle | Skin,
     arg5?: string
   ): ProgressBar;
+};
+export declare const Slider: {
+  new (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: boolean,
+    arg4: SceneSliderStyle | Skin,
+    arg5?: string
+  ): Slider;
 };
 export declare const Container: {
   new (): Container;

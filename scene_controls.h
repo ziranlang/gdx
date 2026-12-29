@@ -137,6 +137,25 @@ enum {
   BAR_DURATION
 };
 
+static zx_value bar_background(zx_value self) {
+  zx_value style = u_get(self, "_style");
+  if (zxv_truth(u_get(self, "_disabled")) &&
+      !u_is_null(u_get(style, "disabledBackground"))) {
+    return u_get(style, "disabledBackground");
+  }
+  if (!u_is_undefined(u_get(self, "_draggingPointer"))) {
+    if (u_num(self, "_draggingPointer") != -1 &&
+        !u_is_null(u_get(style, "backgroundDown"))) {
+      return u_get(style, "backgroundDown");
+    }
+    if (zxv_truth(u_get(self, "_mouseOver")) &&
+        !u_is_null(u_get(style, "backgroundOver"))) {
+      return u_get(style, "backgroundOver");
+    }
+  }
+  return u_get(style, "background");
+}
+
 static zx_value bar_operation(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), a = u_at(args, 0);
   int op = u_int(binding, 1);
@@ -147,12 +166,7 @@ static zx_value bar_operation(zx_value binding, zx_value args) {
     if (vertical == op) {
       return zxv_number(140);
     }
-    zx_value style = u_get(self, "_style"), bg = u_get(style, "background"),
-             knob = u_get(style, "knob");
-    if (zxv_truth(u_get(self, "_disabled")) &&
-        !u_is_null(u_get(style, "disabledBackground"))) {
-      bg = u_get(style, "disabledBackground");
-    }
+    zx_value bg = bar_background(self), knob = u_get(u_get(self, "_style"), "knob");
     const char *method = op == BAR_PREF_W ? "getMinWidth" : "getMinHeight";
     float size = u_is_null(bg) ? 0 : zxv_as_number(zxv_call0(u_get(bg, method)));
     float other = u_is_null(knob) ? 0 : zxv_as_number(zxv_call0(u_get(knob, method)));
