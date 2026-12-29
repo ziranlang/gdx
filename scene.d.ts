@@ -4470,6 +4470,9 @@ export interface TextField {
   setDisabled: (arg0: boolean) => void;
   isPasswordMode: () => boolean;
   setPasswordMode: (arg0: boolean) => void;
+  draw: (arg0: unknown, arg1: number) => void;
+  setBlinkTime: (arg0: number) => void;
+  setPasswordCharacter: (arg0: number | string) => void;
   getDefaultInputListener: () => InputListener;
   setTextFieldListener: (
     arg0: { keyTyped: (arg0: TextField, arg1: number) => void } | null
