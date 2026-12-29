@@ -1,0 +1,127 @@
+#ifndef GDX_SCENE_BUTTON_GROUP_H
+#define GDX_SCENE_BUTTON_GROUP_H
+
+static int button_allowed(zx_value group, zx_value button, int next) {
+  if (u_is_null(group)) {
+    return 1;
+  }
+  zx_value checked = u_get(group, "checked");
+  if (!next) {
+    if (u_num(checked, "size") <= u_num(group, "min")) {
+      return 0;
+    }
+    zxv_method2(checked, "removeValue", button, zxv_boolean(1));
+    return 1;
+  }
+  if (u_num(group, "max") != -1 && u_num(checked, "size") >= u_num(group, "max")) {
+    if (!zxv_truth(u_get(group, "uncheckLast"))) {
+      return 0;
+    }
+    /* A change listener can check another button during eviction. The upstream
+       implementation bounds retries while the group's state settles. */
+    for (int tries = 0;; tries++) {
+      zx_value min = u_get(group, "min");
+      u_number(group, "min", 0);
+      zxv_method1(u_get(group, "last"), "setChecked", zxv_boolean(0));
+      u_set(group, "min", min);
+      if (zxv_truth(u_get(button, "_checked"))) {
+        return 0;
+      }
+      if (u_num(checked, "size") < u_num(group, "max")) {
+        break;
+      }
+      if (tries > 10) {
+        return 0;
+      }
+    }
+  }
+  zxv_method1(checked, "add", button);
+  u_set(group, "last", button);
+  return 1;
+}
+
+static zx_value button_members(zx_value binding, zx_value args) {
+  zx_value group = u_at(binding, 0), buttons = u_get(group, "buttons"),
+           checked = u_get(group, "checked");
+  zx_value items = zxv_is_array(u_at(args, 0)) ? u_at(args, 0) : args;
+  for (int i = 0; i < zxv_length(items); i++) {
+    zx_value b = scene_actor_ref(u_at(items, i));
+    if (u_is_null(b)) {
+      bar_invalid(zxv_string("button cannot be null."));
+    }
+    u_set(b, "_buttonGroup", zxv_null());
+    if (u_int(binding, 1)) {
+      zxv_method2(buttons, "removeValue", b, zxv_boolean(1));
+      zxv_method2(checked, "removeValue", b, zxv_boolean(1));
+    } else {
+      int select = zxv_truth(u_get(b, "_checked")) ||
+                   u_num(buttons, "size") < u_num(group, "min");
+      zxv_method1(b, "setChecked", zxv_boolean(0));
+      u_set(b, "_buttonGroup", group);
+      zxv_method1(buttons, "add", b);
+      zxv_method1(b, "setChecked", zxv_boolean(select));
+    }
+  }
+  return zxv_undefined();
+}
+
+enum { BG_CLEAR, BG_UNCHECK, BG_FIRST, BG_INDEX, BG_MIN, BG_MAX, BG_LAST };
+
+static zx_value button_group_op(zx_value binding, zx_value args) {
+  zx_value group = u_at(binding, 0), buttons = u_get(group, "buttons"),
+           checked = u_get(group, "checked");
+  int op = u_int(binding, 1);
+  if (op == BG_CLEAR) {
+    zxv_method0(buttons, "clear");
+    zxv_method0(checked, "clear");
+  } else if (op == BG_UNCHECK) {
+    zx_value min = u_get(group, "min");
+    u_number(group, "min", 0);
+    int count = u_num(buttons, "size");
+    for (int i = 0; i < count; i++) {
+      zxv_method1(zxv_method1(buttons, "get", zxv_number(i)), "setChecked",
+                  zxv_boolean(0));
+    }
+    u_set(group, "min", min);
+  } else if (op == BG_FIRST || op == BG_INDEX) {
+    if (!u_num(checked, "size")) {
+      return op == BG_FIRST ? zxv_null() : zxv_number(-1);
+    }
+    zx_value first = zxv_method0(checked, "first");
+    return op == BG_FIRST ? first
+                          : zxv_method2(buttons, "indexOf", first, zxv_boolean(1));
+  } else if (op == BG_MIN) {
+    u_number(group, "min", u_int(args, 0));
+  } else if (op == BG_MAX) {
+    int value = u_int(args, 0);
+    u_number(group, "max", value ? value : -1);
+  } else {
+    u_set(group, "uncheckLast", u_at(args, 0));
+  }
+  return zxv_undefined();
+}
+
+static zx_value button_group_new(zx_value data, zx_value args) {
+  zx_value array = zxv_import("./collections.c", "Array");
+  zx_value group = zxv_record("buttons", zxv_call0(array), "checked",
+                              zxv_call1(array, zxv_number(1)));
+  u_number(group, "min", 0);
+  u_number(group, "max", 1);
+  u_set(group, "uncheckLast", zxv_boolean(1));
+  scene_read(group, "buttons", "getButtons");
+  scene_read(group, "checked", "getAllChecked");
+  u_set(group, "add", u_bind(button_members, group, 0, 0));
+  u_set(group, "remove", u_bind(button_members, group, 1, 0));
+  const char *methods[] = {"clear",           "uncheckAll",       "getChecked",
+                           "getCheckedIndex", "setMinCheckCount", "setMaxCheckCount",
+                           "setUncheckLast"};
+  for (int i = 0; i <= BG_LAST; i++) {
+    u_set(group, methods[i], u_bind(button_group_op, group, i, 0));
+  }
+  if (zxv_length(args)) {
+    button_members(zxv_list(group, zxv_number(0)), args);
+  }
+  u_number(group, "min", 1);
+  return gdx_identify(group, SCENE_BASE "ui.ButtonGroup");
+}
+#endif

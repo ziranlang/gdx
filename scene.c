@@ -565,6 +565,13 @@ static void zx_module_init(void) {
       "maxHeight: Value; percentWidth(percent: number): Value; "
       "percentWidth(percent: number, actor: Actor): Value; percentHeight(percent: "
       "number): Value; percentHeight(percent: number, actor: Actor): Value; };\n"
+      "export interface ButtonGroup<T extends Button> {add(...buttons:T[]):void; "
+      "remove(...buttons:T[]):void; clear():void; uncheckAll():void; "
+      "getChecked():T|null; getCheckedIndex():number; "
+      "getAllChecked():SelectionArray<T>; getButtons():SelectionArray<T>; "
+      "setMinCheckCount(n:number):void; setMaxCheckCount(n:number):void; "
+      "setUncheckLast(v:boolean):void;} export declare const ButtonGroup:{new<T "
+      "extends Button>(...buttons:T[]):ButtonGroup<T>;}; "
       "export interface SceneButtonStyle {up: any; down: any; checked: any;} "
       "export interface Button extends Table { setChecked(v:boolean):void; "
       "toggle():void; isChecked():boolean; isPressed():boolean; isOver():boolean; "
@@ -572,7 +579,7 @@ static void zx_module_init(void) {
       "setDisabled(v:boolean):void; setProgrammaticChangeEvents(v:boolean):void; "
       "getProgrammaticChangeEvents():boolean; "
       "setStyle(style:SceneButtonStyle|null):void; getStyle():SceneButtonStyle; "
-      "getButtonGroup():unknown; } "
+      "getButtonGroup():ButtonGroup<Button>|null; } "
       "export declare const Button: {new():Button; new(style:SceneButtonStyle):Button; "
       "new(child:Actor,style:SceneButtonStyle):Button; "
       "new(up:SceneDrawable|null,down?:SceneDrawable|null,checked?:SceneDrawable|null):"
@@ -842,6 +849,9 @@ static void zx_module_init(void) {
   zx_value cells = layout_cell_constructor(cache, values);
   zxv_export("Cell", cells);
   zx_value table = table_constructor(modes, cache, cells);
+  zxv_export("ButtonGroup",
+             gdx_register(zxv_bind(button_group_new, zxv_null()),
+                          SCENE_BASE "ui.ButtonGroup", GDX_DEFAULT_CTOR, 0));
   zxv_export("Button", gdx_register(zxv_bind(button_new, zxv_list(table, click)),
                                     SCENE_BASE "ui.Button", GDX_DEFAULT_CTOR,
                                     SCENE_BASE "ui.Table"));

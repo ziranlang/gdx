@@ -1,11 +1,15 @@
 #ifndef GDX_SCENE_BUTTON_H
 #define GDX_SCENE_BUTTON_H
+#include "scene_button_group.h"
 
 static zx_value button_check(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0);
   int op = u_int(binding, 1), old = zxv_truth(u_get(self, "_checked"));
   int next = op ? !old : zxv_truth(u_at(args, 0));
   if (old == next || (op == 2 && zxv_truth(u_get(self, "_disabled")))) {
+    return zxv_undefined();
+  }
+  if (!button_allowed(u_get(self, "_buttonGroup"), self, next)) {
     return zxv_undefined();
   }
   u_set(self, "_checked", zxv_boolean(next));

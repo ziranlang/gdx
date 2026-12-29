@@ -2284,7 +2284,7 @@ export interface Button {
   getProgrammaticChangeEvents: () => boolean;
   setStyle: (arg0: SceneButtonStyle | null) => void;
   getStyle: () => SceneButtonStyle;
-  getButtonGroup: () => unknown;
+  getButtonGroup: () => ButtonGroup<Button> | null;
 }
 
 export interface ClickListener {
@@ -2355,6 +2355,20 @@ export interface SceneButtonStyle {
   down: any;
   checked: any;
 }
+
+export type ButtonGroup<T extends Button> = {
+  add: (...arg0: T[]) => void;
+  remove: (...arg0: T[]) => void;
+  clear: () => void;
+  uncheckAll: () => void;
+  getChecked: () => T | null;
+  getCheckedIndex: () => number;
+  getAllChecked: () => SelectionArray<T>;
+  getButtons: () => SelectionArray<T>;
+  setMinCheckCount: (arg0: number) => void;
+  setMaxCheckCount: (arg0: number) => void;
+  setUncheckLast: (arg0: boolean) => void;
+};
 
 export interface InputEvent {
   handle: () => void;
@@ -3375,6 +3389,9 @@ export declare const Button: {
     arg1?: SceneDrawable | null,
     arg2?: SceneDrawable | null
   ): Button;
+};
+export declare const ButtonGroup: {
+  new <T extends Button>(...arg0: T[]): ButtonGroup<T>;
 };
 export declare const Cell: { new (): Cell; defaults: () => Cell };
 export declare const Fixed: {
