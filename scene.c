@@ -321,7 +321,19 @@ static void zx_module_init(void) {
       "Group; }\n"
       "export declare const Actor: { new(): Actor; };\n"
       "export declare const Group: { new(): Group; };\n"
-      "export interface Stage {getRoot():Group; setRoot(root:Group):void; "
+      "export interface Stage { "
+      "touchDown(x:number,y:number,pointer:number,button:number):boolean; "
+      "touchUp(x:number,y:number,pointer:number,button:number):boolean; "
+      "touchDragged(x:number,y:number,pointer:number):boolean; "
+      "touchCancelled(x:number,y:number,pointer:number,button:number):boolean; "
+      "mouseMoved(x:number,y:number):boolean; scrolled(x:number,y:number):boolean; "
+      "keyDown(code:number):boolean; keyUp(code:number):boolean; "
+      "keyTyped(c:number|string):boolean; "
+      "addTouchFocus(l:EventListener,a:Actor,t:Actor,p:number,b:number):void; "
+      "removeTouchFocus(l:EventListener,a:Actor,t:Actor,p:number,b:number):void; "
+      "cancelTouchFocus(actor?:Actor):void; "
+      "cancelTouchFocusExcept(l:EventListener|null,a:Actor|null):void; "
+      "getRoot():Group; setRoot(root:Group):void; "
       "getActors():SceneChildren; addActor(actor:Actor):void; "
       "addAction(action:SceneAction):void; getKeyboardFocus():Actor|null; "
       "getScrollFocus():Actor|null; setKeyboardFocus(actor:Actor|null):boolean; "
@@ -762,7 +774,8 @@ static void zx_module_init(void) {
                           GDX_DEFAULT_CTOR, "com.badlogic.gdx.scenes.scene2d.Event"));
   zx_value focus = focus_event_class();
   zxv_export("FocusEvent", focus);
-  zxv_export("Type", gdx_register(scene_input_types(), SCENE_BASE "InputEvent.Type",
+  zx_value input_types = scene_input_types();
+  zxv_export("Type", gdx_register(input_types, SCENE_BASE "InputEvent.Type",
                                   GDX_ENUM | GDX_STATIC | GDX_MEMBER, 0));
   zxv_export("InputListener",
              gdx_register(u_bind(listener_new, zxv_null(), INPUT_BASE, 0),
@@ -787,7 +800,8 @@ static void zx_module_init(void) {
                           GDX_DEFAULT_CTOR | GDX_MEMBER | GDX_STATIC, 0));
   zx_value modes = zxv_import("./contracts.c", "Touchable");
   zxv_export("Stage",
-             gdx_register(zxv_bind(stage_new, zxv_list(modes, u_get(focus, "Type"))),
+             gdx_register(zxv_bind(stage_new,
+                                   zxv_list(modes, u_get(focus, "Type"), input_types)),
                           SCENE_BASE "Stage", 0, 0));
   zxv_export("Actor", gdx_register(u_bind(scene_actor_new, modes, 0, 0),
                                    "com.badlogic.gdx.scenes.scene2d.Actor",

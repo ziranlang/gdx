@@ -1,5 +1,6 @@
 /* Shared by Actor and Group to keep the recursive Stage root binding complete. */
-"hasKeyboardFocus():boolean;hasScrollFocus():boolean;"
+"isTouchFocusListener():boolean;isTouchFocusTarget():boolean;"
+    "hasKeyboardFocus():boolean;hasScrollFocus():boolean;"
     "localToScreenCoordinates<T extends SceneVector>(v:T):T; "
     "screenToLocalCoordinates<T extends SceneVector>(v:T):T; addListener(listener: "
     "EventListener | null): "

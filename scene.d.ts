@@ -1,6 +1,8 @@
 // Generated from the ZX01 image descriptor table.
 export interface VerticalGroup {
   clear: (arg0?: boolean) => void;
+  isTouchFocusListener: () => boolean;
+  isTouchFocusTarget: () => boolean;
   hasKeyboardFocus: () => boolean;
   hasScrollFocus: () => boolean;
   localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
@@ -162,6 +164,8 @@ export interface VerticalGroup {
 
 export interface Actor {
   clear: () => void;
+  isTouchFocusListener: () => boolean;
+  isTouchFocusTarget: () => boolean;
   hasKeyboardFocus: () => boolean;
   hasScrollFocus: () => boolean;
   localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
@@ -266,6 +270,31 @@ export interface SceneChildren {
 }
 
 export interface Stage {
+  touchDown: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  touchUp: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  touchDragged: (arg0: number, arg1: number, arg2: number) => boolean;
+  touchCancelled: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  mouseMoved: (arg0: number, arg1: number) => boolean;
+  scrolled: (arg0: number, arg1: number) => boolean;
+  keyDown: (arg0: number) => boolean;
+  keyUp: (arg0: number) => boolean;
+  keyTyped: (arg0: number | string) => boolean;
+  addTouchFocus: (
+    arg0: EventListener,
+    arg1: Actor,
+    arg2: Actor,
+    arg3: number,
+    arg4: number
+  ) => void;
+  removeTouchFocus: (
+    arg0: EventListener,
+    arg1: Actor,
+    arg2: Actor,
+    arg3: number,
+    arg4: number
+  ) => void;
+  cancelTouchFocus: (arg0?: Actor) => void;
+  cancelTouchFocusExcept: (arg0: EventListener | null, arg1: Actor | null) => void;
   getRoot: () => Group;
   setRoot: (arg0: Group) => void;
   getActors: () => SceneChildren;
@@ -294,8 +323,14 @@ export interface Stage {
   removeCaptureListener: (arg0: EventListener) => boolean;
 }
 
+export interface EventListener {
+  handle: (arg0: Event) => boolean;
+}
+
 export interface Group {
   clear: (arg0?: boolean) => void;
+  isTouchFocusListener: () => boolean;
+  isTouchFocusTarget: () => boolean;
   hasKeyboardFocus: () => boolean;
   hasScrollFocus: () => boolean;
   localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
@@ -409,10 +444,6 @@ export interface SceneVector {
   set: (arg0: number, arg1: number) => SceneVector;
 }
 
-export interface EventListener {
-  handle: (arg0: Event) => boolean;
-}
-
 export interface SceneEnum {
   name: () => string;
   ordinal: () => number;
@@ -474,6 +505,8 @@ export interface ListenerList {
 
 export interface HorizontalGroup {
   clear: (arg0?: boolean) => void;
+  isTouchFocusListener: () => boolean;
+  isTouchFocusTarget: () => boolean;
   hasKeyboardFocus: () => boolean;
   hasScrollFocus: () => boolean;
   localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
@@ -702,6 +735,8 @@ export interface PaneStyle {
 
 export interface SplitPane {
   clear: (arg0?: boolean) => void;
+  isTouchFocusListener: () => boolean;
+  isTouchFocusTarget: () => boolean;
   hasKeyboardFocus: () => boolean;
   hasScrollFocus: () => boolean;
   localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
@@ -856,6 +891,8 @@ export interface ScrollStyle {
 
 export interface ScrollPane {
   clear: (arg0?: boolean) => void;
+  isTouchFocusListener: () => boolean;
+  isTouchFocusTarget: () => boolean;
   hasKeyboardFocus: () => boolean;
   hasScrollFocus: () => boolean;
   localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
@@ -1066,6 +1103,8 @@ export interface ImageRegion {
 
 export interface Image {
   clear: () => void;
+  isTouchFocusListener: () => boolean;
+  isTouchFocusTarget: () => boolean;
   hasKeyboardFocus: () => boolean;
   hasScrollFocus: () => boolean;
   localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
@@ -1189,6 +1228,8 @@ export interface ImageScaling {
 
 export interface Stack {
   clear: (arg0?: boolean) => void;
+  isTouchFocusListener: () => boolean;
+  isTouchFocusTarget: () => boolean;
   hasKeyboardFocus: () => boolean;
   hasScrollFocus: () => boolean;
   localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
@@ -1324,6 +1365,8 @@ export interface SceneBarStyle {
 
 export interface ProgressBar {
   clear: () => void;
+  isTouchFocusListener: () => boolean;
+  isTouchFocusTarget: () => boolean;
   hasKeyboardFocus: () => boolean;
   hasScrollFocus: () => boolean;
   localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
@@ -1454,6 +1497,8 @@ export interface SceneCurve {
 
 export interface Container {
   clear: (arg0?: boolean) => void;
+  isTouchFocusListener: () => boolean;
+  isTouchFocusTarget: () => boolean;
   hasKeyboardFocus: () => boolean;
   hasScrollFocus: () => boolean;
   localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
@@ -1648,6 +1693,8 @@ export interface Value {
 
 export interface WidgetGroup {
   clear: (arg0?: boolean) => void;
+  isTouchFocusListener: () => boolean;
+  isTouchFocusTarget: () => boolean;
   hasKeyboardFocus: () => boolean;
   hasScrollFocus: () => boolean;
   localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
@@ -1771,6 +1818,8 @@ export interface WidgetGroup {
 
 export interface Widget {
   clear: () => void;
+  isTouchFocusListener: () => boolean;
+  isTouchFocusTarget: () => boolean;
   hasKeyboardFocus: () => boolean;
   hasScrollFocus: () => boolean;
   localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
@@ -1879,6 +1928,8 @@ export interface TableSkin {
 
 export interface Table {
   clear: (arg0?: boolean) => void;
+  isTouchFocusListener: () => boolean;
+  isTouchFocusTarget: () => boolean;
   hasKeyboardFocus: () => boolean;
   hasScrollFocus: () => boolean;
   localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
@@ -2194,6 +2245,8 @@ export interface Cell {
 
 export interface Button {
   clear: (arg0?: boolean) => void;
+  isTouchFocusListener: () => boolean;
+  isTouchFocusTarget: () => boolean;
   hasKeyboardFocus: () => boolean;
   hasScrollFocus: () => boolean;
   localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
@@ -2523,6 +2576,8 @@ export interface ScenePadStyle {
 
 export interface Touchpad {
   clear: () => void;
+  isTouchFocusListener: () => boolean;
+  isTouchFocusTarget: () => boolean;
   hasKeyboardFocus: () => boolean;
   hasScrollFocus: () => boolean;
   localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;

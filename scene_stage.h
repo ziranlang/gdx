@@ -1,5 +1,6 @@
 #ifndef GDX_SCENE_STAGE_H
 #define GDX_SCENE_STAGE_H
+#include "scene_stage_input.h"
 
 static int stage_focus(zx_value stage, int scroll, zx_value actor) {
   const char *key = scroll ? "scroll" : "keyboard";
@@ -29,12 +30,18 @@ static int stage_focus(zx_value stage, int scroll, zx_value actor) {
 }
 
 static void stage_unfocus(zx_value stage, zx_value actor) {
+  if (!u_is_null(actor)) {
+    zxv_method1(stage, "cancelTouchFocus", actor);
+  }
   for (int scroll = 1; scroll >= 0; scroll--) {
     zx_value focus = u_get(stage, scroll ? "scroll" : "keyboard");
     if (!u_is_null(focus) &&
         (u_is_null(actor) || zxv_truth(zxv_method1(focus, "isDescendantOf", actor)))) {
       stage_focus(stage, scroll, zxv_null());
     }
+  }
+  if (u_is_null(actor)) {
+    zxv_method0(stage, "cancelTouchFocus");
   }
 }
 
@@ -141,6 +148,7 @@ static zx_value stage_new(zx_value binding, zx_value args) {
       scene_actor_new(zxv_list(u_at(binding, 0), zxv_number(1)), zxv_array());
   zx_value self = zxv_record("root", root, "viewport", view, "batch", batch,
                              "focusTypes", u_at(binding, 1));
+  stage_input_init(self, u_at(binding, 2));
   scene_attach(root, self);
   u_set(self, "keyboard", zxv_null());
   u_set(self, "scroll", zxv_null());

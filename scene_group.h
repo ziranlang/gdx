@@ -39,6 +39,19 @@ static zx_value scene_detach(zx_value children, int index, zx_value args) {
 static zx_value scene_stage_query(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), stage = u_get(self, "stage"), v = u_at(args, 0);
   int op = u_int(binding, 1);
+  if (op >= 4) {
+    if (u_is_null(stage)) {
+      return zxv_boolean(0);
+    }
+    zx_value focuses = u_get(stage, "focuses");
+    for (int i = 0; i < u_num(focuses, "size"); i++) {
+      if (zxv_equal(self, u_get(scene_child(focuses, i),
+                                op == 4 ? "listenerActor" : "target"))) {
+        return zxv_boolean(1);
+      }
+    }
+    return zxv_boolean(0);
+  }
   if (op < 2) {
     return zxv_boolean(!u_is_null(stage) &&
                        zxv_equal(self, u_get(stage, op ? "scroll" : "keyboard")));
@@ -358,9 +371,10 @@ static zx_value scene_actor_new(zx_value binding, zx_value args) {
   scene_read(self, "parent", "getParent");
   u_set(self, "stage", zxv_null());
   scene_read(self, "stage", "getStage");
-  const char *queries[] = {"hasKeyboardFocus", "hasScrollFocus",
-                           "screenToLocalCoordinates", "localToScreenCoordinates"};
-  for (int i = 0; i < 4; i++) {
+  const char *queries[] = {"hasKeyboardFocus",         "hasScrollFocus",
+                           "screenToLocalCoordinates", "localToScreenCoordinates",
+                           "isTouchFocusListener",     "isTouchFocusTarget"};
+  for (int i = 0; i < 6; i++) {
     u_set(self, queries[i], u_bind(scene_stage_query, self, i, 0));
   }
   const char *methods[] = {
