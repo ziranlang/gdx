@@ -63,7 +63,7 @@ static zx_value list_style(zx_value self, zx_value args) {
 static zx_value list_items(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), items = u_get(self, "_items"),
            sel = u_get(self, "_selection"), first = u_at(args, 0);
-  int clear = u_int(binding, 1);
+  int clear = u_int(binding, 1), box = u_int(binding, 2);
   if (clear && !u_num(items, "size")) {
     return zxv_undefined();
   }
@@ -73,7 +73,9 @@ static zx_value list_items(zx_value binding, zx_value args) {
   double w = 0, h = 0;
   if (!clear) {
     w = zxv_as_number(zxv_method0(self, "getPrefWidth"));
-    h = zxv_as_number(zxv_method0(self, "getPrefHeight"));
+    if (!box) {
+      h = zxv_as_number(zxv_method0(self, "getPrefHeight"));
+    }
   }
   if (clear || !zxv_equal(first, items)) {
     zxv_method0(items, "clear");
@@ -89,16 +91,24 @@ static zx_value list_items(zx_value binding, zx_value args) {
       }
     }
   }
-  u_number(self, "_overIndex", -1);
-  u_number(self, "_pressedIndex", -1);
+  if (!box) {
+    u_number(self, "_overIndex", -1);
+    u_number(self, "_pressedIndex", -1);
+  }
   if (clear) {
     zxv_method0(sel, "clear");
+    if (box) {
+      zxv_method0(u_get(self, "_list"), "clearItems");
+    }
   } else {
     zxv_method0(sel, "validate");
+    if (box) {
+      zxv_method1(u_get(self, "_list"), "setItems", items);
+    }
     zxv_method0(self, "invalidate");
   }
   if (clear || w != zxv_as_number(zxv_method0(self, "getPrefWidth")) ||
-      h != zxv_as_number(zxv_method0(self, "getPrefHeight"))) {
+      (!box && h != zxv_as_number(zxv_method0(self, "getPrefHeight")))) {
     zxv_method0(self, "invalidateHierarchy");
   }
   return zxv_undefined();

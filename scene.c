@@ -85,6 +85,7 @@ static zx_value scene_change(zx_value actor) {
 #include "scene_slider.h"
 #include "scene_array_selection.h"
 #include "scene_list.h"
+#include "scene_select_box.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
@@ -675,6 +676,29 @@ static void zx_module_init(void) {
       "export interface TableCells { readonly size: number; get(index: number): Cell; "
       "peek(): Cell; }\n"
       "export interface TableSkin { getDrawable(name: string): SceneDrawable; }\n"
+      "export interface SceneSelectStyle "
+      "{font:any;fontColor:any;background:any;listStyle:SceneListStyle|null;"
+      "scrollStyle:"
+      "ScrollStyle|null;overFontColor:any;disabledFontColor:any;backgroundDisabled:any;"
+      "backgroundOver:any;backgroundOpen:any;} export interface SelectBox<T> extends "
+      "Widget "
+      "{getStyle():SceneSelectStyle;setStyle(st:SceneSelectStyle|null):void;getItems():"
+      "SelectionArray<T>;setItems(...items:T[]):void;setItems(items:SelectionArray<T>):"
+      "void;clearItems():void;getSelection():ArraySelection<T>;getSelected():T|null;"
+      "setSelected(item:T|null):void;getSelectedIndex():number;setSelectedIndex(i:"
+      "number):void;getMaxSelectedPrefWidth():number;getSelectedPrefWidth():boolean;"
+      "setSelectedPrefWidth(enabled:boolean):void;getList():List<T>;getScrollPane():"
+      "SelectBoxScrollPane<T>;getClickListener():ClickListener;setAlignment(align:"
+      "number):void;isOver():boolean;setDisabled(v:boolean):void;isDisabled():boolean;"
+      "setMaxListCount(n:number):void;getMaxListCount():number;setScrollingDisabled(y:"
+      "boolean):void;showList():void;hideList():void;showScrollPane():void;"
+      "hideScrollPane():void;draw(batch:unknown,parentAlpha:number):void;} export "
+      "declare const "
+      "SelectBox:{new<T>(style:SceneSelectStyle|Skin,name?:string):SelectBox<T>;}; "
+      "export interface SelectBoxScrollPane<T> extends ScrollPane "
+      "{getList():List<T>;getSelectBox():SelectBox<T>;show(stage:Stage):void;hide():"
+      "void;} export declare const "
+      "SelectBoxScrollPane:{new<T>(box:SelectBox<T>):SelectBoxScrollPane<T>;}; "
       "export interface SceneListStyle "
       "{font:any;fontColorSelected:any;fontColorUnselected:any;selection:any;down:any;"
       "over:any;background:any;} "
@@ -969,7 +993,8 @@ static void zx_module_init(void) {
   zx_value repeat = action_constructor("Repeat", ACT_REPEAT);
   u_number(repeat, "FOREVER", -1);
   zxv_export("RepeatAction", repeat);
-  zxv_export("Actions", scene_factories());
+  zx_value actions = scene_factories();
+  zxv_export("Actions", actions);
   zx_value cache = zxv_array();
   zx_value values = layout_values(cache);
   zx_value fixed = zxv_bind(layout_fixed_new, zxv_null());
@@ -985,6 +1010,13 @@ static void zx_module_init(void) {
   zxv_export("Touchpad",
              gdx_register(u_bind(pad_new, modes, 0, 0), SCENE_BASE "ui.Touchpad", 0,
                           SCENE_BASE "ui.Widget"));
+  zx_value select_binding = zxv_list(modes, click, actions);
+  zxv_export("SelectBox",
+             gdx_register(zxv_bind(select_box_new, select_binding),
+                          SCENE_BASE "ui.SelectBox", 0, SCENE_BASE "ui.Widget"));
+  zxv_export("SelectBoxScrollPane",
+             gdx_register(zxv_bind(select_pane_new, select_binding), SELECT_PANE, 0,
+                          SCENE_BASE "ui.ScrollPane"));
   zxv_export("List", gdx_register(u_bind(list_new, modes, 0, 0), SCENE_BASE "ui.List",
                                   0, SCENE_BASE "ui.Widget"));
   zxv_export("Label", gdx_register(u_bind(label_new, modes, 0, 0),
