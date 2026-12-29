@@ -730,6 +730,7 @@ static zx_value drawable_constructor(zx_value binding, zx_value args) {
 }
 
 #include "records_drawable.h"
+#include "records_tiled_drawable.h"
 #include "mesh_builder.h"
 #include "mesh_data.h"
 #include "glyph_runs.h"
@@ -1983,6 +1984,14 @@ static void zx_module_init(void) {
       "export interface SpriteDrawable extends DrawableBase "
       "{getSprite():SpriteSource|null;setSprite(sprite:SpriteSource):void;tint(color:"
       "Color):SpriteDrawable;} "
+      "export interface TiledDrawable extends DrawableBase "
+      "{getRegion():RegionSource|null;setRegion(region:RegionSource|null):void;tint("
+      "color:Color):TiledDrawable;getColor():Color;getScale():number;setScale(value:"
+      "number):void;getAlign():number;setAlign(value:number):void;} export declare "
+      "const "
+      "TiledDrawable:{new(value?:RegionSource|TextureRegionDrawable|TiledDrawable):"
+      "TiledDrawable;draw(batch:unknown,region:RegionSource,x:number,y:number,w:number,"
+      "h:number,scale:number,align:number):void;}; "
       "export interface TextureRegionDrawable extends DrawableBase "
       "{getRegion():RegionSource|null;setRegion(region:RegionSource|null):void;tint("
       "color:Color):SpriteDrawable;} "
@@ -2333,5 +2342,6 @@ static void zx_module_init(void) {
                           DRAWABLE_PACKAGE "Drawable"));
   zxv_export("NinePatchDrawable", drawable_class(DRAW_PATCH));
   zxv_export("SpriteDrawable", drawable_class(DRAW_SPRITE));
+  zxv_export("TiledDrawable", tile_class());
   zxv_export("TextureRegionDrawable", drawable_class(DRAW_REGION));
 }

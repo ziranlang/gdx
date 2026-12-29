@@ -90,7 +90,8 @@ enum {
   SK_REGIONS,
   SK_PATCH,
   SK_SPRITE,
-  SK_COPY
+  SK_COPY,
+  SK_TILE
 };
 
 static zx_value skin_find(zx_value self, zx_value item) {
@@ -163,6 +164,21 @@ static zx_value skin_region(zx_value self, zx_value name, int required) {
 static zx_value skin_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), a = u_at(args, 0), b = u_at(args, 1);
   int op = u_int(binding, 1), count = zxv_length(args);
+  if (op == SK_TILE) {
+    zx_value key = zxv_string(SCENE_BASE "utils.TiledDrawable"),
+             tile = skin_lookup(self, a, key, 0);
+    if (u_is_null(tile)) {
+      tile = zxv_call1(zxv_import("./records.c", "TiledDrawable"),
+                       skin_region(self, a, 1));
+      zxv_method1(tile, "setName", a);
+      if (u_num(self, "factor") != 1) {
+        zxv_method1(self, "scale", tile);
+        zxv_method1(tile, "setScale", u_get(self, "factor"));
+      }
+      zxv_method2(skin_map(self, key, 1), "put", a, tile);
+    }
+    return tile;
+  }
   if (op == SK_COPY) {
     return skin_copy(self, args);
   }
@@ -284,7 +300,7 @@ static zx_value skin_new(zx_value binding, zx_value args) {
                            "getAtlas",    "addRegions",
                            "getRegion",   "getRegions",
                            "getPatch",    "getSprite",
-                           "newDrawable"};
+                           "newDrawable", "getTiledDrawable"};
   for (int i = 0; i < u_count(methods); i++) {
     u_set(self, methods[i], u_bind(skin_method, self, i, 0));
   }

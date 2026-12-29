@@ -19,13 +19,21 @@ static uint32_t gdx_float_bits(double value) {
          ((uint32_t)bytes[3] << 24);
 }
 
-static zx_value color_float_bits(uint32_t bits) {
-  bits &= 0xfeffffffu;
+static zx_value gdx_bits_float(uint32_t bits) {
   uint8_t bytes[4];
   for (int i = 0; i < 4; i++) {
     bytes[i] = (uint8_t)(bits >> (i * 8));
   }
   return zxv_number(ziran_unpack_float(bytes, 4));
+}
+
+static zx_value color_float_bits(uint32_t bits) {
+  return gdx_bits_float(bits & 0xfeffffffu);
+}
+
+static uint32_t gdx_float_color(float value) {
+  uint32_t bits = gdx_float_bits(value);
+  return bits | ((uint32_t)((bits >> 24) * (255.0f / 254.0f)) << 24);
 }
 
 /* Java's UTF-16 polynomial is an API hash contract, independent of the core

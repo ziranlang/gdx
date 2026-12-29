@@ -750,6 +750,7 @@ export interface Skin {
   getAll: (arg0: unknown) => any;
   find: (arg0: unknown) => string | null;
   getColor: (arg0: string) => SceneColor;
+  getTiledDrawable: (arg0: string) => SkinTile;
   getPatch: (arg0: string) => ImagePatch;
   getSprite: (arg0: string) => SkinSprite;
   newDrawable: ((arg0: string | SceneDrawable, arg1?: SceneColor) => SceneDrawable) &
@@ -785,6 +786,18 @@ export interface SkinSprite {
 export interface ImagePatch {
   getTotalWidth: () => number;
   getTotalHeight: () => number;
+}
+
+export interface SkinTile {
+  getMinWidth: () => number;
+  getMinHeight: () => number;
+  getTopHeight: () => number;
+  getBottomHeight: () => number;
+  getLeftWidth: () => number;
+  getRightWidth: () => number;
+  getScale: () => number;
+  getAlign: () => number;
+  getName: () => string | null;
 }
 
 export interface SceneDrawable {

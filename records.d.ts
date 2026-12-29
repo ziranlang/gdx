@@ -155,6 +155,54 @@ export interface Drawable {
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
 }
 
+export interface TiledDrawable {
+  getLeftWidth: () => number;
+  setLeftWidth: (arg0: number) => void;
+  getRightWidth: () => number;
+  setRightWidth: (arg0: number) => void;
+  getTopHeight: () => number;
+  setTopHeight: (arg0: number) => void;
+  getBottomHeight: () => number;
+  setBottomHeight: (arg0: number) => void;
+  getMinWidth: () => number;
+  setMinWidth: (arg0: number) => void;
+  getMinHeight: () => number;
+  setMinHeight: (arg0: number) => void;
+  setMinSize: (arg0: number, arg1: number) => void;
+  setPadding: ((arg0: number | Drawable) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  draw: ((
+    arg0: unknown,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void) &
+    ((
+      arg0: unknown,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number
+    ) => void);
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  toString: () => string;
+  getRegion: () => RegionSource | null;
+  setRegion: (arg0: RegionSource | null) => void;
+  tint: (arg0: Color) => TiledDrawable;
+  getColor: () => Color;
+  getScale: () => number;
+  setScale: (arg0: number) => void;
+  getAlign: () => number;
+  setAlign: (arg0: number) => void;
+}
+
 export interface NinePatchDrawable {
   getLeftWidth: () => number;
   setLeftWidth: (arg0: number) => void;
@@ -3480,6 +3528,19 @@ export declare const TextureRegionDrawable: {
   new (
     arg0: TextureRegionDrawable | RegionSource | DrawableTexture | null
   ): TextureRegionDrawable;
+};
+export declare const TiledDrawable: {
+  new (arg0?: RegionSource | TextureRegionDrawable | TiledDrawable): TiledDrawable;
+  draw: (
+    arg0: unknown,
+    arg1: RegionSource,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number,
+    arg7: number
+  ) => void;
 };
 export declare const SpriteDrawable: {
   new (): SpriteDrawable;

@@ -265,6 +265,7 @@ com.badlogic.gdx.utils.Sort collections.c
 com.badlogic.gdx.utils.Select collections.c
 com.badlogic.gdx.utils.QuickSelect collections.c
 com.badlogic.gdx.graphics.Color color.c
+com.badlogic.gdx.utils.NumberUtils color.c
 com.badlogic.gdx.graphics.Colors records.c
 com.badlogic.gdx.graphics.g2d.BitmapFont records.c
 com.badlogic.gdx.graphics.g2d.BitmapFontCache records.c
@@ -306,6 +307,7 @@ com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable records.c
 com.badlogic.gdx.scenes.scene2d.utils.TransformDrawable records.c
 com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable records.c
 com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable records.c
+com.badlogic.gdx.scenes.scene2d.utils.TiledDrawable records.c
 com.badlogic.gdx.scenes.scene2d.utils.SpriteDrawable records.c
 com.badlogic.gdx.graphics.VertexAttribute records.c
 com.badlogic.gdx.assets.loaders.TextureLoader.TextureParameter records.c

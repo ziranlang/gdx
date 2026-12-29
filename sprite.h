@@ -164,8 +164,7 @@ static zx_value sprite_edit(zx_value binding, zx_value args) {
 }
 
 static void sprite_unpack(zx_value color, float value) {
-  uint32_t bits = gdx_float_bits(value);
-  bits |= (uint32_t)((bits >> 24) * (255.0f / 254.0f)) << 24;
+  uint32_t bits = gdx_float_color(value);
   zxv_method2(zxv_import("./color.c", "Color"), "abgr8888ToColor", color,
               zxv_number(gdx_i32(bits)));
 }

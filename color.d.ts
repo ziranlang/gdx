@@ -85,4 +85,14 @@ export interface Color {
   cpy: () => Color;
 }
 
+export interface NumberUtils {}
+
 export declare const Color: ColorConstructor;
+export declare const NumberUtils: {
+  new (): NumberUtils;
+  floatToIntBits: (arg0: number) => number;
+  floatToRawIntBits: (arg0: number) => number;
+  floatToIntColor: (arg0: number) => number;
+  intToFloatColor: (arg0: number) => number;
+  intBitsToFloat: (arg0: number) => number;
+};

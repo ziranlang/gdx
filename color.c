@@ -342,8 +342,42 @@ static zx_value color_static(zx_value binding, zx_value args) {
   return zxv_number(gdx_i32(color_pack(values, op)));
 }
 
+#define NUMBER_UTILS "com.badlogic.gdx.utils.NumberUtils"
+
+static zx_value number_new(zx_value binding, zx_value args) {
+  return gdx_identify(zxv_object(), NUMBER_UTILS);
+}
+
+static zx_value number_convert(zx_value binding, zx_value args) {
+  int op = zxv_as_number(binding);
+  double v = u_at_number(args, 0);
+  if (op == 3) {
+    return color_float_bits((uint32_t)gdx_i32(v));
+  }
+  if (op == 4) {
+    return gdx_bits_float((uint32_t)gdx_i32(v));
+  }
+  uint32_t bits = op == 2 ? gdx_float_color(v) : gdx_float_bits(v);
+  if (op == 0 && (bits & 0x7fffffff) > 0x7f800000) {
+    bits = 0x7fc00000;
+  }
+  return zxv_number(gdx_i32(bits));
+}
+
 static void zx_module_init(void) {
+  zx_value numbers = gdx_register(zxv_bind(number_new, zxv_null()), NUMBER_UTILS,
+                                  GDX_DEFAULT_CTOR, NULL);
+  const char *conversions[] = {"floatToIntBits", "floatToRawIntBits", "floatToIntColor",
+                               "intToFloatColor", "intBitsToFloat"};
+  for (int i = 0; i < u_count(conversions); i++) {
+    u_set(numbers, conversions[i], zxv_bind(number_convert, zxv_number(i)));
+  }
+  zxv_export("NumberUtils", numbers);
   zxv_type_source(
+      "export interface NumberUtils {} export declare const "
+      "NumberUtils:{new():NumberUtils;floatToIntBits(v:number):number;"
+      "floatToRawIntBits(v:number):number;floatToIntColor(v:number):number;"
+      "intToFloatColor(v:number):number;intBitsToFloat(v:number):number;}; "
       "export interface Color { r: number; g: number; b: number; a: number; "
       "set(color: Color, alpha?: number): Color; set(r: number, g?: number, b?: "
       "number, a?: number): Color; mul(color: Color | number, g?: number, b?: "
