@@ -301,6 +301,7 @@ static zx_value pane_method(zx_value binding, zx_value args) {
 
 static zx_value pane_new(zx_value binding, zx_value args) {
   zx_value self = widget_new(binding, zxv_array());
+  u_set(self, "draw", zxv_bind(pane_draw, self));
   u_set(self, "_groupAdd", u_get(self, "addActor"));
   u_set(self, "_groupRemove", u_get(self, "removeActor"));
   u_set(self, "_groupAt", u_get(self, "removeActorAt"));

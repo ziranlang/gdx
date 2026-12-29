@@ -55,6 +55,20 @@ static void scene_property(zx_value self, const char *key, const char *getter,
 #include "scene_actions.h"
 #include "scene_factories.h"
 #include "scene_ticks.h"
+/* Constructors install these draw methods, which scene_draw.h defines once every
+ * widget helper is available. */
+#define DRAW_METHOD(name) static zx_value name(zx_value self, zx_value args)
+DRAW_METHOD(actor_draw);
+DRAW_METHOD(group_draw);
+DRAW_METHOD(widget_draw);
+DRAW_METHOD(table_draw);
+DRAW_METHOD(button_draw);
+DRAW_METHOD(bar_draw);
+DRAW_METHOD(pane_draw);
+DRAW_METHOD(scroll_draw);
+DRAW_METHOD(select_pane_draw);
+DRAW_METHOD(stage_draw);
+DRAW_METHOD(scene_clip);
 #include "scene_group.h"
 #include "scene_values.h"
 #include "scene_cells.h"
@@ -87,6 +101,7 @@ static zx_value scene_change(zx_value actor) {
 #include "scene_list.h"
 #include "scene_select_box.h"
 #include "scene_text_field.h"
+#include "scene_draw.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
@@ -223,6 +238,7 @@ static void zx_module_init(void) {
       "number):void; "
       "getStyle():SceneBarStyle;setStyle(style:SceneBarStyle):void; "
       "isVertical():boolean;isDisabled():boolean;setDisabled(disabled:boolean):void;"
+      "setRound(round:boolean):void;"
       "getProgrammaticChangeEvents():boolean;setProgrammaticChangeEvents(events:"
       "boolean):void; "
       "getVisualValue():number; getPercent():number; "
@@ -353,7 +369,7 @@ static void zx_module_init(void) {
       "Group; }\n"
       "export declare const Actor: { new(): Actor; };\n"
       "export declare const Group: { new(): Group; };\n"
-      "export interface Stage { act(delta?:number):void; dispose():void; "
+      "export interface Stage { act(delta?:number):void; draw():void; dispose():void; "
       "getActionsRequestRendering():boolean; "
       "setActionsRequestRendering(v:boolean):void; setDebugAll(v:boolean):void; "
       "isDebugAll():boolean; setDebugUnderMouse(v:boolean):void; "

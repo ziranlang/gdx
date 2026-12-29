@@ -1,5 +1,8 @@
 /* Shared by Actor and Group to keep the recursive Stage root binding complete. */
 "isTouchFocusListener():boolean;isTouchFocusTarget():boolean;"
+    "draw(batch:unknown,parentAlpha:number):void;clipBegin():boolean;"
+    "clipBegin(x:number,y:number,width:number,height:number):boolean;"
+    "clipEnd():void;"
     "hasKeyboardFocus():boolean;hasScrollFocus():boolean;"
     "localToScreenCoordinates<T extends SceneVector>(v:T):T; "
     "screenToLocalCoordinates<T extends SceneVector>(v:T):T; addListener(listener: "

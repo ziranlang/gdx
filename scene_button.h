@@ -108,6 +108,7 @@ static zx_value button_new(zx_value binding, zx_value args) {
   u_set(self, "isOver", u_get(click, "isOver"));
   zxv_method1(self, "addListener", click);
   u_set(self, "setStyle", zxv_bind(button_style, self));
+  u_set(self, "draw", zxv_bind(button_draw, self));
   const char *sizes[] = {"getPrefWidth", "getPrefHeight", "getMinWidth",
                          "getMinHeight"};
   for (int i = 0; i < 4; i++) {

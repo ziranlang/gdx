@@ -312,6 +312,7 @@ static zx_value table_new(zx_value state, zx_value args) {
   u_set(self, "reset", zxv_bind(table_reset, self));
   u_set(self, "invalidate", zxv_bind(table_invalidate, self));
   u_set(self, "layout", zxv_bind(table_layout, self));
+  u_set(self, "draw", zxv_bind(table_draw, self));
   u_set(self, "setClip", u_bind(container_clip, self, 0, 0));
   u_set(self, "clip", u_bind(container_clip, self, 1, 0));
   u_set(self, "setRound",

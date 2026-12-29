@@ -388,6 +388,9 @@ static zx_value scene_actor_new(zx_value binding, zx_value args) {
       "setDebug",         "debug",          "debugAll",      "remove",
       "getZIndex",        "setZIndex",      "toFront",       "toBack"};
   int group = u_int(binding, 1);
+  u_set(self, "draw", zxv_bind(group ? group_draw : actor_draw, self));
+  u_set(self, "clipBegin", u_bind(scene_clip, self, 0, 0));
+  u_set(self, "clipEnd", u_bind(scene_clip, self, 1, 0));
   for (int i = 0; i < 16; i++) {
     if (i != SA_ALL || group) {
       u_set(self, methods[i], u_bind(scene_actor_method, self, i, 0));

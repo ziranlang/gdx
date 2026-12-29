@@ -342,6 +342,7 @@ static zx_value select_pane_new(zx_value binding, zx_value args) {
   u_set(pane, "_hideListener", hide);
   u_set(pane, "_stageLeaving", zxv_bind(select_detach, pane));
   u_set(pane, "act", zxv_bind(select_act, pane));
+  u_set(pane, "draw", zxv_bind(select_pane_draw, pane));
   u_set(pane, "show", zxv_bind(select_show, pane));
   u_set(pane, "hide", zxv_bind(select_hide, pane));
   return gdx_identify(pane, SELECT_PANE);

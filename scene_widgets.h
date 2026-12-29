@@ -121,6 +121,7 @@ static zx_value widget_new(zx_value binding, zx_value args) {
           zxv_boolean(1));
   } else {
     u_set(self, "[[java:com.badlogic.gdx.scenes.scene2d.ui.Widget]]", zxv_boolean(1));
+    u_set(self, "draw", zxv_bind(widget_draw, self));
   }
   u_set(self, "layoutEnabled", zxv_boolean(1));
   u_set(self, "fillParent", zxv_boolean(0));

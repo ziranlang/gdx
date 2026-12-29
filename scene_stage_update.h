@@ -95,6 +95,7 @@ static void stage_update_init(zx_value stage) {
   u_set(stage, "over", zxv_null());
   u_set(stage, "pointers", zxv_array());
   u_set(stage, "act", zxv_bind(stage_act, stage));
+  u_set(stage, "draw", zxv_bind(stage_draw, stage));
   u_set(stage, "calculateScissors", zxv_bind(stage_scissors, stage));
   u_set(stage, "dispose", u_get(stage, "clear"));
   u_set(stage, "renderActions", zxv_boolean(1));

@@ -192,6 +192,7 @@ static zx_value container_new(zx_value state, zx_value args) {
   u_set(self, "constraints", constraints);
   layout_methods(self, 1);
   u_set(self, "layout", zxv_bind(container_layout, self));
+  u_set(self, "draw", zxv_bind(table_draw, self));
   u_set(self, "setRound",
         zxv_bind(scene_set, zxv_list(self, zxv_string("_round"), zxv_number(4))));
   u_set(self, "setClip", u_bind(container_clip, self, 0, 0));

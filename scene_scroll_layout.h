@@ -55,8 +55,11 @@ static void scroll_track(zx_value self, int y, float inset, float cross, float b
   zx_value knob = u_get(u_get(self, "style"), y ? "vScrollKnob" : "hScrollKnob");
   int overlay = zxv_truth(u_get(self, "overlay"));
   if (u_is_null(knob) || !zxv_truth(u_get(axis, "active"))) {
-    u_number(axis, "trackLength", 0);
-    u_number(axis, "thickness", 0);
+    const char *empty[] = {"trackOrigin", "trackLength", "cross",     "thickness",
+                           "knob",        "knobSize",    "knobCross", "knobThickness"};
+    for (int i = 0; i < u_count(empty); i++) {
+      u_number(axis, empty[i], 0);
+    }
     return;
   }
   float start = overlay ? inset : u_num(axis, "origin"), length = u_num(axis, "extent"),
@@ -104,6 +107,22 @@ static float scroll_fit(zx_value axis, float origin, float area, float content,
   return size;
 }
 
+/* The content follows the visual offset, which trails the scroll amount. */
+static void scroll_place(zx_value self) {
+  zx_value actor = u_get(self, "actor"), x = scroll_axis(self, 0),
+           y = scroll_axis(self, 1), rect = u_get(self, "culling");
+  float dx = zxv_truth(u_get(x, "active")) ? trunc(u_num(x, "visual")) : 0,
+        lift = zxv_truth(u_get(y, "active")) ? u_num(y, "visual") : 0,
+        dy = trunc((float)u_num(y, "max") - lift);
+  zxv_method2(actor, "setPosition", zxv_number((float)u_num(x, "origin") - dx),
+              zxv_number((float)u_num(y, "origin") - dy));
+  if (u_is_function(u_get(actor, "setCullingArea"))) {
+    zxv_call(u_get(rect, "set"), zxv_list(zxv_number(dx), zxv_number(dy),
+                                          u_get(x, "extent"), u_get(y, "extent")));
+    zxv_method1(actor, "setCullingArea", rect);
+  }
+}
+
 static zx_value scroll_layout(zx_value self, zx_value args) {
   zx_value actor = u_get(self, "actor"), bg = u_get(u_get(self, "style"), "background");
   zx_value x = scroll_axis(self, 0), y = scroll_axis(self, 1);
@@ -146,15 +165,7 @@ static zx_value scroll_layout(zx_value self, zx_value args) {
   ah = scroll_fit(y, oy, h, ah, vertical);
   scroll_track(self, 0, left, lowY ? bottom : height - top - hbar, hbar, vbar);
   scroll_track(self, 1, bottom, lowX ? left : width - right - vbar, vbar, hbar);
-  float dx = horizontal ? trunc(u_num(x, "visual")) : 0;
-  float dy = trunc((float)u_num(y, "max") - (vertical ? (float)u_num(y, "visual") : 0));
-  zxv_method2(actor, "setPosition", zxv_number(ox - dx), zxv_number(oy - dy));
-  if (u_is_function(u_get(actor, "setCullingArea"))) {
-    zx_value rect = u_get(self, "culling");
-    zxv_call(u_get(rect, "set"),
-             zxv_list(zxv_number(dx), zxv_number(dy), zxv_number(w), zxv_number(h)));
-    zxv_method1(actor, "setCullingArea", rect);
-  }
+  scroll_place(self);
   if (u_is_function(u_get(actor, "validate"))) {
     zxv_method2(actor, "setSize", zxv_number(aw), zxv_number(ah));
     zxv_method0(actor, "validate");

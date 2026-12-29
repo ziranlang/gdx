@@ -268,6 +268,10 @@ static zx_value bar_new(zx_value binding, zx_value args) {
   u_set(self, "_vertical", u_at(args, 3));
   u_set(self, "_events", zxv_boolean(1));
   u_set(self, "_disabled", zxv_boolean(0));
+  u_set(self, "_round", zxv_boolean(1));
+  u_set(self, "draw", zxv_bind(bar_draw, self));
+  u_set(self, "setRound",
+        zxv_bind(scene_set, zxv_list(self, zxv_string("_round"), zxv_number(4))));
   u_number(self, "_min", min);
   u_number(self, "_max", max);
   u_number(self, "_step", step);

@@ -244,6 +244,7 @@ static zx_value scroll_new(zx_value binding, zx_value args) {
   u_set(self, "_actorAct", u_get(self, "act"));
   u_set(self, "act", zxv_bind(scroll_tick, self));
   u_set(self, "layout", zxv_bind(scroll_layout, self));
+  u_set(self, "draw", zxv_bind(scroll_draw, self));
   u_set(self, "scrollTo", zxv_bind(scroll_to, self));
   u_set(self, "cancel", zxv_bind(scroll_cancel, self));
   zxv_method1(self, "setActor", u_at(args, 0));
