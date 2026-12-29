@@ -584,6 +584,11 @@ export interface HorizontalGroup {
   rowRight: () => HorizontalGroup;
 }
 
+export type ArraySelection<T> = Selection<T> & {
+  getRangeSelect: () => boolean;
+  setRangeSelect: (arg0: boolean) => void;
+  validate: () => void;
+};
 export type Selection<T> = {
   items: () => SelectionItems<T>;
   iterator: () => SelectionIterator<T>;
@@ -617,13 +622,6 @@ export type Selection<T> = {
   getProgrammaticChangeEvents: () => boolean;
   setProgrammaticChangeEvents: (arg0: boolean) => void;
 };
-export type SelectionArray<T> = {
-  size: number;
-  get: (arg0: number) => T;
-  add: (arg0: T) => void;
-  peek: () => T;
-  toString: () => string;
-};
 export type SelectionIterator<T> = {
   next: () => T;
   remove: () => void;
@@ -638,6 +636,13 @@ export type SelectionItems<T> = {
   clear: () => void;
   orderedItems: () => SelectionArray<T>;
   iterator: () => SelectionIterator<T>;
+};
+export type SelectionArray<T> = {
+  size: number;
+  get: (arg0: number) => T;
+  add: (arg0: T) => void;
+  peek: () => T;
+  toString: () => string;
 };
 
 export interface PaneStyle {
@@ -3112,6 +3117,9 @@ export interface SceneTemporal {
 
 export declare const VerticalGroup: { new (): VerticalGroup };
 export declare const HorizontalGroup: { new (): HorizontalGroup };
+export declare const ArraySelection: {
+  new <T>(arg0: SelectionArray<T>): ArraySelection<T>;
+};
 export declare const Selection: { new <T>(): Selection<T> };
 export declare const SplitPane: {
   new (

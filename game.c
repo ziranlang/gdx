@@ -38,7 +38,21 @@ static void graphics_size(int width, int height, int buffer_width, int buffer_he
   u_number(state, "bufferHeight", buffer_height);
 }
 
-enum { FRAME, POINTER, PAUSE, RESUME, DISPOSE };
+enum { FRAME, POINTER, PAUSE, RESUME, DISPOSE, KEY };
+
+static zx_value key_pressed(zx_value data, zx_value args) {
+  int key = u_int(args, 0);
+  if (key == -1) {
+    return zxv_boolean(u_num(data, "keyCount") > 0);
+  }
+  return zxv_boolean(key >= 0 && key < 256 &&
+                     zxv_truth(u_at(u_get(data, "keys"), key)));
+}
+
+static void clear_keys(void) {
+  u_set(state, "keys", zxv_array());
+  u_number(state, "keyCount", 0);
+}
 
 static zx_value host_event(zx_value binding, zx_value args) {
   zx_value host = u_at(binding, 0), listener = u_get(host, "listener");
@@ -47,7 +61,14 @@ static zx_value host_event(zx_value binding, zx_value args) {
     return zxv_boolean(0);
   }
   int running = flag(host, "created"), paused = flag(host, "paused");
-  if (action == POINTER) {
+  if (action == KEY && !paused) {
+    int code = u_int(args, 0), down = zxv_truth(u_at(args, 1));
+    zx_value keys = u_get(state, "keys");
+    if (code >= 0 && code < 256 && down != zxv_truth(u_at(keys, code))) {
+      zxv_set(keys, zxv_number(code), zxv_boolean(down));
+      u_number(state, "keyCount", u_num(state, "keyCount") + (down ? 1 : -1));
+    }
+  } else if (action == POINTER) {
     int down = zxv_truth(u_at(args, 2));
     if (!paused && down && !flag(state, "down")) {
       u_set(state, "just", zxv_boolean(1));
@@ -56,6 +77,7 @@ static zx_value host_event(zx_value binding, zx_value args) {
     u_number(state, "x", u_int(args, 0));
     u_number(state, "y", u_int(args, 1));
   } else if (action == PAUSE || action == DISPOSE) {
+    clear_keys();
     u_set(host, "paused", zxv_boolean(1));
     u_set(state, "just", zxv_boolean(0));
     u_set(state, "down", zxv_boolean(0));
@@ -111,8 +133,8 @@ static zx_value application(zx_value listener) {
   }
   u_set(state, "active", zxv_boolean(1));
   zx_value host = zxv_record("listener", listener);
-  const char *names[] = {"frame", "pointer", "pause", "resume", "dispose"};
-  for (int i = 0; i <= DISPOSE; i++) {
+  const char *names[] = {"frame", "pointer", "pause", "resume", "dispose", "key"};
+  for (int i = 0; i <= KEY; i++) {
     u_set(host, names[i], u_bind(host_event, host, i, 0));
   }
   return host;
@@ -336,11 +358,13 @@ static void zx_module_init(void) {
       "error(tag:"
       "string,message:string,exception?:unknown):void}|null; "
       "input: { getX(): number; getY(): number; isTouched(): boolean; "
-      "justTouched(): boolean; }; } export interface Host { frame(timeMillis: "
+      "justTouched(): boolean; isKeyPressed(code: number): boolean; }; } export "
+      "interface Host { frame(timeMillis: "
       "number, width: number, height: number): boolean; "
       "frame(timeMillis:number,width:number,height:number,backBufferWidth:number,"
       "backBufferHeight:number):boolean; pointer(x: number, y: "
-      "number, pressed: boolean): void; pause(): void; resume(): void; "
+      "number, pressed: boolean): void; key(code: number, pressed: boolean): void; "
+      "pause(): void; resume(): void; "
       "dispose(): void; } "
 #include "game_viewport_types.h"
 #include "game_texture_types.h"
@@ -367,6 +391,8 @@ static void zx_module_init(void) {
   zx_value input =
       zxv_record("getX", getter(state, "x"), "getY", getter(state, "y"), "isTouched",
                  getter(state, "down"), "justTouched", getter(state, "just"));
+  clear_keys();
+  u_set(input, "isKeyPressed", zxv_bind(key_pressed, state));
   services = zxv_import("./services.c", "services");
   u_set(services, "graphics", graphics);
   u_set(services, "input", input);

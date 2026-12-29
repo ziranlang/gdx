@@ -66,6 +66,7 @@ static void scene_property(zx_value self, const char *key, const char *getter,
 #include "scene_panels.h"
 #include "scene_scroll.h"
 #include "scene_selection.h"
+#include "scene_array_selection.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
@@ -92,6 +93,11 @@ static void zx_module_init(void) {
       ":void;getProgrammaticChangeEvents():boolean;setProgrammaticChangeEvents(value:"
       "boolean):void;} "
       "export declare const Selection:{new<T>():Selection<T>}; "
+      "export interface ArraySelection<T> extends "
+      "Selection<T>{getRangeSelect():boolean;setRangeSelect(enabled:boolean):void;"
+      "validate():void;} "
+      "export declare const "
+      "ArraySelection:{new<T>(items:SelectionArray<T>):ArraySelection<T>}; "
       "export interface ImageScaling { "
       "apply(w:number,h:number,tw:number,th:number):{x:number;y:number}; } "
       "interface ImageRegion {getRegionWidth():number;getRegionHeight():number;} "
@@ -850,7 +856,12 @@ static void zx_module_init(void) {
              gdx_register(u_bind(pane_new, modes, 1, 0),
                           "com.badlogic.gdx.scenes.scene2d.ui.SplitPane", 0,
                           "com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup"));
-  zxv_export("Selection", zxv_bind(selection_new, zxv_null()));
+  zxv_export("Selection",
+             gdx_register(zxv_bind(selection_new, zxv_null()),
+                          SCENE_BASE "utils.Selection", GDX_DEFAULT_CTOR, 0));
+  zxv_export("ArraySelection", gdx_register(zxv_bind(array_selection_new, zxv_null()),
+                                            SCENE_BASE "utils.ArraySelection", 0,
+                                            SCENE_BASE "utils.Selection"));
   zxv_export("HorizontalGroup",
              gdx_register(u_bind(flow_new, modes, 0, 0),
                           "com.badlogic.gdx.scenes.scene2d.ui.HorizontalGroup",

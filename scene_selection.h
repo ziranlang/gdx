@@ -38,13 +38,13 @@ static void selection_item(zx_value item) {
   }
 }
 
-static int selection_control(void) {
+static int selection_modifier(int left, int right) {
   zx_value input = u_get(zxv_import("./game.c", "Gdx"), "input");
   if (u_is_null(input) || !u_is_function(u_get(input, "isKeyPressed"))) {
     contract_error("NullPointerException");
   }
-  return zxv_truth(zxv_method1(input, "isKeyPressed", zxv_number(129))) ||
-         zxv_truth(zxv_method1(input, "isKeyPressed", zxv_number(130)));
+  return zxv_truth(zxv_method1(input, "isKeyPressed", zxv_number(left))) ||
+         zxv_truth(zxv_method1(input, "isKeyPressed", zxv_number(right)));
 }
 
 static zx_value selection_mutate(zx_value self, int op, zx_value item) {
@@ -63,6 +63,7 @@ static zx_value selection_mutate(zx_value self, int op, zx_value item) {
     if (notify && zxv_truth(zxv_method0(self, "fireChangeEvent"))) {
       zxv_call1(u_get(set, op == SEL_ADD ? "remove" : "add"), item);
     } else {
+      u_set(self, "rangeStart", zxv_null());
       u_set(self, "last", op == SEL_ADD ? item : zxv_null());
     }
     return zxv_undefined();
@@ -82,7 +83,7 @@ static zx_value selection_mutate(zx_value self, int op, zx_value item) {
     old = zxv_call1(zxv_import("./collections.c", "OrderedSet"), set);
   }
   if (op == SEL_CHOOSE) {
-    int toggle = zxv_truth(u_get(self, "toggle")) || selection_control();
+    int toggle = zxv_truth(u_get(self, "toggle")) || selection_modifier(129, 130);
     int has = zxv_truth(zxv_method1(set, "contains", item));
     if (toggle && has) {
       if (n == 1 && zxv_truth(u_get(self, "required"))) {
@@ -130,6 +131,7 @@ static zx_value selection_mutate(zx_value self, int op, zx_value item) {
     zxv_method0(set, "clear");
     zxv_method1(set, "addAll", old);
   } else {
+    u_set(self, "rangeStart", zxv_null());
     u_set(self, "last", last);
   }
   return zxv_undefined();
@@ -192,6 +194,6 @@ static zx_value selection_new(zx_value binding, zx_value args) {
     u_set(self, methods[i], u_bind(selection_method, self, i, 0));
   }
   u_set(self, "hasItems", u_get(self, "notEmpty"));
-  return self;
+  return gdx_identify(self, SCENE_BASE "utils.Selection");
 }
 #endif

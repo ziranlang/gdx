@@ -511,6 +511,7 @@ export interface Host {
   frame: ((arg0: number, arg1: number, arg2: number) => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number, arg4: number) => boolean);
   pointer: (arg0: number, arg1: number, arg2: boolean) => void;
+  key: (arg0: number, arg1: boolean) => void;
   pause: () => void;
   resume: () => void;
   dispose: () => void;
@@ -529,6 +530,7 @@ export interface Services {
     getY: () => number;
     isTouched: () => boolean;
     justTouched: () => boolean;
+    isKeyPressed: (arg0: number) => boolean;
   };
 }
 
