@@ -124,7 +124,14 @@ static zx_value table_add(zx_value binding, zx_value args) {
     return table_append(self, stack);
   }
   if (zxv_value_type(a) == ZXV_STRING) {
-    contract_error("IllegalStateException");
+    zx_value skin = u_get(self, "skin");
+    if (u_is_null(skin)) {
+      contract_error("IllegalStateException");
+    }
+    zx_value parameters = zxv_list(a, skin, u_at(args, 1), u_at(args, 2));
+    zx_value label = label_new(
+        zxv_list(u_get(self, "modes"), zxv_number(0), zxv_number(0)), parameters);
+    return table_append(self, label);
   }
   if (zxv_is_array(a) || zxv_length(args) > 1) {
     zx_value actors = zxv_is_array(a) ? a : args;

@@ -210,6 +210,7 @@ com.badlogic.gdx.scenes.scene2d.ui.Skin scene.c
 com.badlogic.gdx.scenes.scene2d.ui.Touchpad scene.c
 com.badlogic.gdx.scenes.scene2d.ui.Button scene.c
 com.badlogic.gdx.scenes.scene2d.ui.ImageButton scene.c
+com.badlogic.gdx.scenes.scene2d.ui.Label scene.c
 com.badlogic.gdx.scenes.scene2d.ui.ButtonGroup scene.c
 com.badlogic.gdx.scenes.scene2d.ui.Table scene.c
 com.badlogic.gdx.scenes.scene2d.ui.Table.Debug contracts.c

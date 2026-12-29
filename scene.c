@@ -74,6 +74,7 @@ static zx_value scene_change(zx_value actor) {
 #include "scene_controls.h"
 #include "scene_touchpad.h"
 #include "scene_stage.h"
+#include "scene_label.h"
 #include "scene_table.h"
 #include "scene_button.h"
 #include "scene_panels.h"
@@ -648,7 +649,26 @@ static void zx_module_init(void) {
       "export interface TableCells { readonly size: number; get(index: number): Cell; "
       "peek(): Cell; }\n"
       "export interface TableSkin { getDrawable(name: string): SceneDrawable; }\n"
-      "export interface Table extends WidgetGroup { add(actor?: Actor | null): Cell; "
+      "export interface LabelText "
+      "{size:number;append(v:unknown):LabelText;clear():void;toString():string;} "
+      "export interface LabelGlyphs "
+      "{width:number;height:number;glyphCount:number;runs:SelectionArray<any>;} export "
+      "interface SceneLabelStyle {font:any;fontColor:any;background:any;} export "
+      "interface Label extends Widget "
+      "{setStyle(style:SceneLabelStyle|null):void;getStyle():SceneLabelStyle;getText():"
+      "LabelText;setText(text:number):boolean;setText(text:string|LabelText|null):void;"
+      "textEquals(text:string|LabelText):boolean;getGlyphLayout():LabelGlyphs;"
+      "getFontScaleX():number;getFontScaleY():number;setFontScale(x:number,y?:number):"
+      "void;setFontScaleX(x:number):void;setFontScaleY(y:number):void;setAlignment("
+      "label:number,line?:number):void;getLabelAlign():number;getLineAlign():number;"
+      "getWrap():boolean;setWrap(v:boolean):void;setEllipsis(text:string|boolean|null):"
+      "void;getJustify():SceneEnum;setJustify(mode:SceneEnum|null):void;draw(batch:"
+      "unknown,parentAlpha:number):void;} export declare const "
+      "Label:{new(text:string|LabelText|null,style:SceneLabelStyle|Skin,name?:string,"
+      "color?:string|SceneColor):Label;}; "
+      "export interface Table extends WidgetGroup { "
+      "add(text:string,style?:string,color?:string|SceneColor):Cell;add(actor?: Actor "
+      "| null): Cell; "
       "add(actors:Actor[]):Table; add(first:Actor, "
       "second:Actor,...actors:Actor[]):Table; stack(...actors:Actor[]):Cell; "
       "stack(actors:Actor[]):Cell; "
@@ -923,6 +943,8 @@ static void zx_module_init(void) {
   zxv_export("Touchpad",
              gdx_register(u_bind(pad_new, modes, 0, 0), SCENE_BASE "ui.Touchpad", 0,
                           SCENE_BASE "ui.Widget"));
+  zxv_export("Label", gdx_register(u_bind(label_new, modes, 0, 0),
+                                   SCENE_BASE "ui.Label", 0, SCENE_BASE "ui.Widget"));
   zxv_export("ImageButton",
              gdx_register(zxv_bind(image_button_new, zxv_list(table, click, modes)),
                           SCENE_BASE "ui.ImageButton", 0, SCENE_BASE "ui.Button"));
