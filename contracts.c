@@ -726,8 +726,57 @@ static zx_value constants_G3dModelLoader(void) {
   return result;
 }
 
+#define PARTICLE_CHANNELS_CLASS                                                        \
+  "com.badlogic.gdx.graphics.g3d.particles.ParticleChannels"
+
+static zx_value particle_next_id(zx_value state, zx_value args) {
+  double id = u_num(state, "next");
+  u_number(state, "next", gdx_i32(id + 1));
+  return zxv_number(id);
+}
+
+static zx_value particle_channels_new(zx_value global, zx_value args) {
+  /* Each controller snapshots the current global counter at construction. */
+  zx_value local = zxv_record("next", u_get(global, "next"));
+  return gdx_identify(zxv_record("newId", zxv_bind(particle_next_id, local)),
+                      PARTICLE_CHANNELS_CLASS);
+}
+
+static zx_value particle_descriptor(zx_value id, int count) {
+  zx_value descriptor = zxv_object(), storage = zxv_object();
+  gdx_number_field(descriptor, storage, "id", 1, id);
+  gdx_number_field(descriptor, storage, "count", 1, zxv_number(count));
+  return gdx_identify(
+      descriptor,
+      "com.badlogic.gdx.graphics.g3d.particles.ParallelArray.ChannelDescriptor");
+}
+
 static zx_value constants_ParticleChannels(void) {
-  zx_value result = zxv_object();
+  zx_value global = zxv_record("next", zxv_number(0));
+  zx_value result = zxv_bind(particle_channels_new, global);
+  u_set(result, "newGlobalId", zxv_bind(particle_next_id, global));
+  /* Static initialization order determines the shared channel IDs. */
+  const char *names[] = {"Life",
+                         "Position",
+                         "PreviousPosition",
+                         "Color",
+                         "TextureRegion",
+                         "Rotation2D",
+                         "Rotation3D",
+                         "Scale",
+                         "ModelInstance",
+                         "ParticleController",
+                         "Acceleration",
+                         "AngularVelocity2D",
+                         "AngularVelocity3D"};
+  const int widths[] = {3, 3, 3, 4, 6, 2, 4, 1, 1, 1, 3, 1, 3};
+  for (int i = 0; i < sizeof(widths) / sizeof(widths[0]); ++i) {
+    u_set(result, names[i],
+          particle_descriptor(particle_next_id(global, zxv_null()), widths[i]));
+  }
+  u_set(result, "Interpolation", particle_descriptor(zxv_number(-1), 2));
+  u_set(result, "Interpolation4", particle_descriptor(zxv_number(-1), 4));
+  u_set(result, "Interpolation6", particle_descriptor(zxv_number(-1), 6));
   u_set(result, "CurrentLifeOffset", zxv_number(0));
   u_set(result, "TotalLifeOffset", zxv_number(1));
   u_set(result, "LifePercentOffset", zxv_number(2));
@@ -755,7 +804,7 @@ static zx_value constants_ParticleChannels(void) {
   u_set(result, "HalfHeightOffset", zxv_number(5));
   u_set(result, "CosineOffset", zxv_number(0));
   u_set(result, "SineOffset", zxv_number(1));
-  return result;
+  return gdx_register(result, PARTICLE_CHANNELS_CLASS, GDX_DEFAULT_CTOR, NULL);
 }
 
 static zx_value constants_DefaultTextureBinder(void) {
@@ -1433,7 +1482,27 @@ static void zx_module_init(void) {
       "NO_BLEND: number; }\n"
       "export interface G3dModelLoader { readonly VERSION_HI: number; readonly "
       "VERSION_LO: number; }\n"
-      "export interface ParticleChannels { readonly CurrentLifeOffset: number; "
+      "export interface ParticleChannelDescriptor {id:number;count:number;}\n"
+      "export interface ParticleChannels {newId():number;}\n"
+      "export interface ParticleChannelsConstructor {new():ParticleChannels; "
+      "newGlobalId():number; "
+      "readonly Life: ParticleChannelDescriptor; "
+      "readonly Position: ParticleChannelDescriptor; "
+      "readonly PreviousPosition: ParticleChannelDescriptor; "
+      "readonly Color: ParticleChannelDescriptor; "
+      "readonly TextureRegion: ParticleChannelDescriptor; "
+      "readonly Rotation2D: ParticleChannelDescriptor; "
+      "readonly Rotation3D: ParticleChannelDescriptor; "
+      "readonly Scale: ParticleChannelDescriptor; "
+      "readonly ModelInstance: ParticleChannelDescriptor; "
+      "readonly ParticleController: ParticleChannelDescriptor; "
+      "readonly Acceleration: ParticleChannelDescriptor; "
+      "readonly AngularVelocity2D: ParticleChannelDescriptor; "
+      "readonly AngularVelocity3D: ParticleChannelDescriptor; "
+      "readonly Interpolation: ParticleChannelDescriptor; "
+      "readonly Interpolation4: ParticleChannelDescriptor; "
+      "readonly Interpolation6: ParticleChannelDescriptor; "
+      "readonly CurrentLifeOffset: number; "
       "readonly TotalLifeOffset: number; readonly LifePercentOffset: number; "
       "readonly RedOffset: number; readonly GreenOffset: number; readonly "
       "BlueOffset: number; readonly AlphaOffset: number; readonly "
@@ -2065,7 +2134,7 @@ static void zx_module_init(void) {
       "export declare const Decal: DecalConstructor;\n"
       "export declare const DecalMaterial: DecalMaterialConstructor;\n"
       "export declare const G3dModelLoader: G3dModelLoader;\n"
-      "export declare const ParticleChannels: ParticleChannels;\n"
+      "export declare const ParticleChannels: ParticleChannelsConstructor;\n"
       "export declare const DefaultTextureBinder: DefaultTextureBinder;\n"
       "export declare const MeshBuilder: MeshBuilder;\n"
       "export declare const ShaderProgram: ShaderProgramConstructor;\n"

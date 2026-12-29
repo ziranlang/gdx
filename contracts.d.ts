@@ -2159,7 +2159,25 @@ export interface DefaultTextureBinder {
   readonly MAX_GLES_UNITS: number;
 }
 
-export interface ParticleChannels {
+export interface ParticleChannelsConstructor {
+  new (): ParticleChannels;
+  newGlobalId: () => number;
+  readonly Life: ParticleChannelDescriptor;
+  readonly Position: ParticleChannelDescriptor;
+  readonly PreviousPosition: ParticleChannelDescriptor;
+  readonly Color: ParticleChannelDescriptor;
+  readonly TextureRegion: ParticleChannelDescriptor;
+  readonly Rotation2D: ParticleChannelDescriptor;
+  readonly Rotation3D: ParticleChannelDescriptor;
+  readonly Scale: ParticleChannelDescriptor;
+  readonly ModelInstance: ParticleChannelDescriptor;
+  readonly ParticleController: ParticleChannelDescriptor;
+  readonly Acceleration: ParticleChannelDescriptor;
+  readonly AngularVelocity2D: ParticleChannelDescriptor;
+  readonly AngularVelocity3D: ParticleChannelDescriptor;
+  readonly Interpolation: ParticleChannelDescriptor;
+  readonly Interpolation4: ParticleChannelDescriptor;
+  readonly Interpolation6: ParticleChannelDescriptor;
   readonly CurrentLifeOffset: number;
   readonly TotalLifeOffset: number;
   readonly LifePercentOffset: number;
@@ -2187,6 +2205,15 @@ export interface ParticleChannels {
   readonly HalfHeightOffset: number;
   readonly CosineOffset: number;
   readonly SineOffset: number;
+}
+
+export interface ParticleChannels {
+  newId: () => number;
+}
+
+export interface ParticleChannelDescriptor {
+  id: number;
+  count: number;
 }
 
 export interface G3dModelLoader {
@@ -2829,7 +2856,7 @@ export declare const RemoteSender: RemoteSender;
 export declare const ShaderProgram: ShaderProgramConstructor;
 export declare const MeshBuilder: MeshBuilder;
 export declare const DefaultTextureBinder: DefaultTextureBinder;
-export declare const ParticleChannels: ParticleChannels;
+export declare const ParticleChannels: ParticleChannelsConstructor;
 export declare const G3dModelLoader: G3dModelLoader;
 export declare const DecalMaterial: DecalMaterialConstructor;
 export declare const Decal: DecalConstructor;

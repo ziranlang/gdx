@@ -376,6 +376,11 @@ These APIs operate on map data in memory. They do not load TMX or draw tiles.
 `Base` exposes the LZMA state transitions and length-to-position mapping.
 This API operates on individual integer states and does not process streams.
 
+`ParticleChannels` exposes shared descriptors with mutable `id` and `count`
+fields. `newGlobalId()` reserves a global ID. Each new instance starts its own
+`newId()` sequence at the next global ID available at construction. Descriptor
+array suppliers and component class tokens are still unsupported.
+
 `contracts.c` exposes the 3D particle values separately from the nested 2D
 emitter values in `records.c`. Configure offsets and dimensions before calling
 `start()` to sample the low and high ranges. `spawn(out, percent)` applies the
