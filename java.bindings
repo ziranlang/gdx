@@ -313,6 +313,8 @@ com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle records.c
 com.badlogic.gdx.scenes.scene2d.ui.TextField.TextFieldStyle records.c
 com.badlogic.gdx.scenes.scene2d.ui.TextTooltip.TextTooltipStyle records.c
 com.badlogic.gdx.scenes.scene2d.ui.Touchpad.TouchpadStyle records.c
+com.badlogic.gdx.scenes.scene2d.ui.Tree scene.c
+com.badlogic.gdx.scenes.scene2d.ui.Tree.Node scene.c
 com.badlogic.gdx.scenes.scene2d.ui.Tree.TreeStyle records.c
 com.badlogic.gdx.scenes.scene2d.ui.Window.WindowStyle records.c
 com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable records.c

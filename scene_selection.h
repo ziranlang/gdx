@@ -69,6 +69,17 @@ static zx_value ui_utils(void) {
   return utils;
 }
 
+/* An array range starts again after any change. A tree keeps its range anchor
+ * until the selection is empty or a single node remains. */
+static void selection_changed(zx_value self) {
+  int n = u_num(u_get(self, "selected"), "size");
+  if (n == 0 || !zxv_truth(u_get(self, "keepsRange"))) {
+    u_set(self, "rangeStart", zxv_null());
+  } else if (n == 1) {
+    u_set(self, "rangeStart", zxv_method0(u_get(self, "selected"), "first"));
+  }
+}
+
 static zx_value selection_mutate(zx_value self, int op, zx_value item) {
   zx_value set = u_get(self, "selected"), last = item;
   int n = u_num(set, "size"),
@@ -85,7 +96,7 @@ static zx_value selection_mutate(zx_value self, int op, zx_value item) {
     if (notify && zxv_truth(zxv_method0(self, "fireChangeEvent"))) {
       zxv_call1(u_get(set, op == SEL_ADD ? "remove" : "add"), item);
     } else {
-      u_set(self, "rangeStart", zxv_null());
+      selection_changed(self);
       u_set(self, "last", op == SEL_ADD ? item : zxv_null());
     }
     return zxv_undefined();
@@ -153,7 +164,7 @@ static zx_value selection_mutate(zx_value self, int op, zx_value item) {
     zxv_method0(set, "clear");
     zxv_method1(set, "addAll", old);
   } else {
-    u_set(self, "rangeStart", zxv_null());
+    selection_changed(self);
     u_set(self, "last", last);
   }
   return zxv_undefined();

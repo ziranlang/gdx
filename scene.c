@@ -102,6 +102,7 @@ static zx_value scene_change(zx_value actor) {
 #include "scene_select_box.h"
 #include "scene_text_field.h"
 #include "scene_draw.h"
+#include "scene_tree.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
@@ -128,7 +129,8 @@ static void zx_module_init(void) {
       "right(button?:number):boolean; middle(button?:number):boolean; "
       "alt(key?:number):boolean; shift(key?:number):boolean;}; "
       "export interface "
-      "SelectionArray<T>{size:number;get(i:number):T;add(v:T):void;peek():T;toString():"
+      "SelectionArray<T>{size:number;get(i:number):T;add(v:T):void;peek():T;"
+      "swap(a:number,b:number):void;toString():"
       "string;} "
       "export interface "
       "SelectionIterator<T>{next():T;remove():void;hasNext():boolean;} export "
@@ -926,6 +928,38 @@ static void zx_module_init(void) {
       "Container; getAlign(): number; }\n"
       "export declare const Container: { new(): Container; new(actor: Actor | "
       "null): Container; };\n"
+      "export interface Node<N=any,V=any,A extends Actor=Actor> "
+      "{setExpanded(expanded:boolean):void;isExpanded():boolean;add(node:N):void;"
+      "addAll(nodes:SelectionArray<N>):void;insert(index:number,node:N):void;remove():"
+      "void;remove(node:N):void;clearChildren():void;getTree():Tree<N,V>|null;setActor("
+      "actor:A):void;getActor():A;getChildren():SelectionArray<N>;hasChildren():"
+      "boolean;updateChildren():void;getParent():N|null;setIcon(icon:SceneDrawable|"
+      "null):void;getIcon():SceneDrawable|null;getValue():V|null;setValue(value:V|null)"
+      ":void;getLevel():number;findNode(value:V|null):N|null;collapseAll():void;"
+      "expandAll():void;expandTo():void;isSelectable():boolean;setSelectable("
+      "selectable:boolean):void;findExpandedValues(values:SelectionArray<V>):void;"
+      "restoreExpandedValues(values:SelectionArray<V>):void;getHeight():number;"
+      "isAscendantOf(node:N|null):boolean;isDescendantOf(node:N|null):boolean;} export "
+      "declare const Node:{new<N=any,V=any,A extends "
+      "Actor=Actor>(actor?:A|null):Node<N,"
+      "V,A>}; "
+      "export interface SceneTreeStyle "
+      "{plus:any;minus:any;plusOver:any;minusOver:any;over:any;selection:any;"
+      "background:any;} "
+      "export interface Tree<N=any,V=any> extends WidgetGroup "
+      "{setStyle(style:SceneTreeStyle|null):void;getStyle():SceneTreeStyle;add(node:N):"
+      "void;insert(index:number,node:N):void;remove():boolean;remove(node:N):void;"
+      "getNodeAt(y:number):N|null;getSelection():Selection<N>;getSelectedNode():N|null;"
+      "getSelectedValue():V|null;getRootNodes():SelectionArray<N>;getNodes():"
+      "SelectionArray<N>;updateRootNodes():void;getOverNode():N|null;getOverValue():V|"
+      "null;setOverNode(node:N|null):void;setPadding(padding:number):void;setPadding("
+      "left:number,right:number):void;setIndentSpacing(spacing:number):void;"
+      "getIndentSpacing():number;setYSpacing(spacing:number):void;getYSpacing():number;"
+      "setIconSpacing(left:number,right:number):void;findExpandedValues(values:"
+      "SelectionArray<V>):void;restoreExpandedValues(values:SelectionArray<V>):void;"
+      "findNode(value:V|null):N|null;collapseAll():void;expandAll():void;"
+      "getClickListener():ClickListener;} export declare const Tree:{new<N=any,V=any>("
+      "style:SceneTreeStyle|Skin,name?:string):Tree<N,V>}; "
       "export interface HorizontalGroup extends WidgetGroup { setRound(value: "
       "boolean): void; getRows(): number; padTop(value: number): HorizontalGroup; "
       "getPadTop(): number; padLeft(value: number): HorizontalGroup; "
@@ -1154,6 +1188,10 @@ static void zx_module_init(void) {
   zxv_export("ArraySelection", gdx_register(zxv_bind(array_selection_new, zxv_null()),
                                             SCENE_BASE "utils.ArraySelection", 0,
                                             SCENE_BASE "utils.Selection"));
+  zxv_export("Tree", gdx_register(zxv_bind(tree_new, zxv_list(modes, click)), TREE_NAME,
+                                  0, SCENE_BASE "ui.WidgetGroup"));
+  zxv_export("Node", gdx_register(zxv_bind(node_new, zxv_null()), TREE_NAME ".Node",
+                                  GDX_STATIC | GDX_MEMBER, 0));
   zxv_export("HorizontalGroup",
              gdx_register(u_bind(flow_new, modes, 0, 0),
                           "com.badlogic.gdx.scenes.scene2d.ui.HorizontalGroup",
