@@ -6,11 +6,7 @@ static zx_value selection_fire(zx_value self, zx_value args) {
   if (u_is_null(actor)) {
     return zxv_boolean(0);
   }
-  zx_value event = scene_event_new(zxv_boolean(0), zxv_array());
-  u_set(event,
-        "[[java:com.badlogic.gdx.scenes.scene2d.utils.ChangeListener$ChangeEvent]]",
-        zxv_boolean(1));
-  return zxv_method1(actor, "fire", event);
+  return scene_change(actor);
 }
 
 enum {

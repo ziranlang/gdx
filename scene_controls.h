@@ -99,11 +99,7 @@ static zx_value bar_value(zx_value self, float value) {
   float visual = bar_visual(self);
   u_number(self, "_value", value);
   if (zxv_truth(u_get(self, "_events"))) {
-    zx_value event = scene_event_new(zxv_boolean(0), zxv_array());
-    u_set(event,
-          "[[java:com.badlogic.gdx.scenes.scene2d.utils.ChangeListener$ChangeEvent]]",
-          zxv_boolean(1));
-    if (zxv_truth(zxv_method1(self, "fire", event))) {
+    if (zxv_truth(scene_change(self))) {
       u_number(self, "_value", old);
       return zxv_boolean(0);
     }

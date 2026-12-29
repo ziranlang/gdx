@@ -61,8 +61,18 @@ static void scene_property(zx_value self, const char *key, const char *getter,
 #include "scene_widgets.h"
 #include "scene_container.h"
 #include "scene_flow.h"
+
+static zx_value scene_change(zx_value actor) {
+  zx_value event = scene_event_new(zxv_boolean(0), zxv_array());
+  u_set(event,
+        "[[java:com.badlogic.gdx.scenes.scene2d.utils.ChangeListener$ChangeEvent]]",
+        zxv_boolean(1));
+  return zxv_method1(actor, "fire", event);
+}
+
 #include "scene_controls.h"
 #include "scene_table.h"
+#include "scene_button.h"
 #include "scene_panels.h"
 #include "scene_scroll.h"
 #include "scene_selection.h"
@@ -555,6 +565,18 @@ static void zx_module_init(void) {
       "maxHeight: Value; percentWidth(percent: number): Value; "
       "percentWidth(percent: number, actor: Actor): Value; percentHeight(percent: "
       "number): Value; percentHeight(percent: number, actor: Actor): Value; };\n"
+      "export interface SceneButtonStyle {up: any; down: any; checked: any;} "
+      "export interface Button extends Table { setChecked(v:boolean):void; "
+      "toggle():void; isChecked():boolean; isPressed():boolean; isOver():boolean; "
+      "getClickListener():ClickListener; isDisabled():boolean; "
+      "setDisabled(v:boolean):void; setProgrammaticChangeEvents(v:boolean):void; "
+      "getProgrammaticChangeEvents():boolean; "
+      "setStyle(style:SceneButtonStyle|null):void; getStyle():SceneButtonStyle; "
+      "getButtonGroup():unknown; } "
+      "export declare const Button: {new():Button; new(style:SceneButtonStyle):Button; "
+      "new(child:Actor,style:SceneButtonStyle):Button; "
+      "new(up:SceneDrawable|null,down?:SceneDrawable|null,checked?:SceneDrawable|null):"
+      "Button;}; "
       "export interface TableCells { readonly size: number; get(index: number): Cell; "
       "peek(): Cell; }\n"
       "export interface TableSkin { getDrawable(name: string): SceneDrawable; }\n"
@@ -819,10 +841,13 @@ static void zx_module_init(void) {
   zxv_export("Fixed", fixed);
   zx_value cells = layout_cell_constructor(cache, values);
   zxv_export("Cell", cells);
-  zxv_export("Table",
-             gdx_register(table_constructor(modes, cache, cells),
-                          "com.badlogic.gdx.scenes.scene2d.ui.Table", GDX_DEFAULT_CTOR,
-                          "com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup"));
+  zx_value table = table_constructor(modes, cache, cells);
+  zxv_export("Button", gdx_register(zxv_bind(button_new, zxv_list(table, click)),
+                                    SCENE_BASE "ui.Button", GDX_DEFAULT_CTOR,
+                                    SCENE_BASE "ui.Table"));
+  zxv_export("Table", gdx_register(table, "com.badlogic.gdx.scenes.scene2d.ui.Table",
+                                   GDX_DEFAULT_CTOR,
+                                   "com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup"));
   zxv_export("Widget",
              gdx_register(u_bind(widget_new, modes, 0, 0),
                           "com.badlogic.gdx.scenes.scene2d.ui.Widget", GDX_DEFAULT_CTOR,

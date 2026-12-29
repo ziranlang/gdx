@@ -1,0 +1,125 @@
+#ifndef GDX_SCENE_BUTTON_H
+#define GDX_SCENE_BUTTON_H
+
+static zx_value button_check(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0);
+  int op = u_int(binding, 1), old = zxv_truth(u_get(self, "_checked"));
+  int next = op ? !old : zxv_truth(u_at(args, 0));
+  if (old == next || (op == 2 && zxv_truth(u_get(self, "_disabled")))) {
+    return zxv_undefined();
+  }
+  u_set(self, "_checked", zxv_boolean(next));
+  if ((op == 2 || zxv_truth(u_get(self, "_events"))) && zxv_truth(scene_change(self))) {
+    u_set(self, "_checked", zxv_boolean(old));
+  }
+  return zxv_undefined();
+}
+
+static zx_value button_style(zx_value self, zx_value args) {
+  zx_value style = u_at(args, 0);
+  if (u_is_null(style)) {
+    bar_invalid(zxv_string("style cannot be null."));
+  }
+  u_set(self, "_style", style);
+  int checked = zxv_truth(u_get(self, "_checked"));
+  zx_value bg = zxv_null();
+  if (zxv_truth(u_get(self, "_disabled"))) {
+    bg = u_get(style, "disabled");
+  }
+  if (u_is_null(bg) && zxv_truth(zxv_method0(self, "isPressed"))) {
+    if (checked) {
+      bg = u_get(style, "checkedDown");
+    }
+    if (u_is_null(bg)) {
+      bg = u_get(style, "down");
+    }
+  }
+  if (u_is_null(bg) && zxv_truth(zxv_method0(self, "isOver"))) {
+    bg = u_get(style, checked ? "checkedOver" : "over");
+  }
+  zx_value stage = u_get(self, "stage");
+  if (u_is_null(bg) && !u_is_null(stage) && !u_is_undefined(stage) &&
+      zxv_equal(zxv_method0(stage, "getKeyboardFocus"), self)) {
+    bg = u_get(style, checked ? "checkedFocused" : "focused");
+  }
+  if (u_is_null(bg) && checked) {
+    bg = u_get(style, "checked");
+  }
+  if (u_is_null(bg)) {
+    bg = u_get(style, "up");
+  }
+  zxv_method1(self, "setBackground", bg);
+  return zxv_undefined();
+}
+
+static zx_value button_dimension(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), style = u_get(self, "_style");
+  if (u_is_null(style)) {
+    contract_error("NullPointerException");
+  }
+  int vertical = u_int(binding, 1);
+  float result =
+      u_value_number(table_dimension(zxv_list(self, zxv_number(2 + vertical)), args));
+  const char *states[] = {"up", "down", "checked"};
+  for (int i = 0; i < 3; i++) {
+    zx_value d = u_get(style, states[i]);
+    if (!u_is_null(d)) {
+      result = fmax(result, u_value_number(vertical ? zxv_method0(d, "getMinHeight")
+                                                    : zxv_method0(d, "getMinWidth")));
+    }
+  }
+  return zxv_number(result);
+}
+
+static zx_value button_new(zx_value binding, zx_value args) {
+  zx_value self = zxv_call0(u_at(binding, 0)), click = zxv_call0(u_at(binding, 1));
+  u_set(self, "touchable", u_get(self, "enabled"));
+  u_set(self, "_checked", zxv_boolean(0));
+  u_set(self, "_disabled", zxv_boolean(0));
+  u_set(self, "_events", zxv_boolean(1));
+  u_set(self, "_style", zxv_null());
+  u_set(self, "_buttonGroup", zxv_null());
+  u_set(self, "_click", click);
+  scene_read(self, "_click", "getClickListener");
+  scene_read(self, "_buttonGroup", "getButtonGroup");
+  scene_read(self, "_style", "getStyle");
+  scene_read(self, "_checked", "isChecked");
+  scene_property(self, "_disabled", "isDisabled", "setDisabled", 4);
+  scene_property(self, "_events", "getProgrammaticChangeEvents",
+                 "setProgrammaticChangeEvents", 4);
+  u_set(self, "setChecked", u_bind(button_check, self, 0, 0));
+  u_set(self, "toggle", u_bind(button_check, self, 1, 0));
+  u_set(click, "clicked", u_bind(button_check, self, 2, 0));
+  u_set(self, "isPressed", u_get(click, "isVisualPressed"));
+  u_set(self, "isOver", u_get(click, "isOver"));
+  zxv_method1(self, "addListener", click);
+  u_set(self, "setStyle", zxv_bind(button_style, self));
+  const char *sizes[] = {"getPrefWidth", "getPrefHeight", "getMinWidth",
+                         "getMinHeight"};
+  for (int i = 0; i < 4; i++) {
+    u_set(self, sizes[i], u_bind(button_dimension, self, i % 2, 0));
+  }
+  int n = zxv_length(args);
+  if (n) {
+    zx_value first = u_at(args, 0), style = first;
+    if (n == 2 && u_is_function(u_get(first, "__sceneActor"))) {
+      zxv_method1(self, "add", first);
+      style = u_at(args, 1);
+    } else if (n > 1 || u_is_null(first) ||
+               u_is_function(u_get(first, "getMinWidth"))) {
+      style = zxv_call0(zxv_import("./records.c", "ButtonStyle"));
+      u_set(style, "up", first);
+      if (n > 1) {
+        u_set(style, "down", u_at(args, 1));
+      }
+      if (n > 2) {
+        u_set(style, "checked", u_at(args, 2));
+      }
+    }
+    zxv_method1(self, "setStyle", style);
+    zxv_method2(self, "setSize", zxv_method0(self, "getPrefWidth"),
+                zxv_method0(self, "getPrefHeight"));
+  }
+  return gdx_identify(self, SCENE_BASE "ui.Button");
+}
+#endif
