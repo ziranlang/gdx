@@ -70,6 +70,7 @@ static zx_value scene_change(zx_value actor) {
   return zxv_method1(actor, "fire", event);
 }
 
+#include "scene_skin.h"
 #include "scene_controls.h"
 #include "scene_touchpad.h"
 #include "scene_stage.h"
@@ -82,6 +83,18 @@ static zx_value scene_change(zx_value actor) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface Skin extends TableSkin "
+      "{add(name:string,resource:unknown,type?:unknown):void;remove(name:string,type:"
+      "unknown):void;get(type:unknown):any;get(name:string,type:unknown):any;optional("
+      "name:string,type:unknown):any;has(name:string,type:unknown):boolean;getAll(type:"
+      "unknown):any;find(resource:unknown):string|null;getColor(name:string):"
+      "SceneColor;getFont(name:string):any;scale(d:SceneDrawable):void;setScale(v:"
+      "number):void;setEnabled(actor:Actor,enabled:boolean):void;setEnabledReflection("
+      "actor:Actor,enabled:boolean):void;getAtlas():unknown;addRegions(atlas:unknown):"
+      "void; getRegion(name:string):SkinRegion; "
+      "getRegions(name:string):SelectionArray<SkinRegion>|null;} export interface "
+      "SkinRegion extends ImageRegion {getTexture():unknown;} export declare const "
+      "Skin:{new(atlas?:unknown):Skin;}; "
       "export declare const UIUtils:{left(button?:number):boolean; "
       "right(button?:number):boolean; middle(button?:number):boolean; "
       "alt(key?:number):boolean; shift(key?:number):boolean;}; "
@@ -136,7 +149,8 @@ static void zx_module_init(void) {
       "getMaxSplitAmount():number; setVertical(v:boolean):void; "
       "isVertical():boolean; isCursorOverHandle():boolean; } export declare "
       "const "
-      "SplitPane:{new(a:Actor|null,b:Actor|null,v:boolean,s:PaneStyle):SplitPane}; "
+      "SplitPane:{new(a:Actor|null,b:Actor|null,v:boolean,s:PaneStyle|Skin,name?:"
+      "string):SplitPane}; "
       "export interface ScrollStyle { background: SceneDrawable|null; corner: "
       "SceneDrawable|null; hScroll:SceneDrawable|null; hScrollKnob:SceneDrawable|null; "
       "vScroll:SceneDrawable|null; vScrollKnob:SceneDrawable|null; }\n"
@@ -179,7 +193,7 @@ static void zx_module_init(void) {
       "scrollTo(x:number,y:number,width:number,height:number,centerX?:boolean,centerY?:"
       "boolean):void; }\n"
       "export declare const ScrollPane: {new(actor: Actor|null, "
-      "style?:ScrollStyle):ScrollPane};\n"
+      "style?:ScrollStyle|Skin,name?:string):ScrollPane};\n"
       "export interface Stack extends WidgetGroup { add(actor:Actor):void; } "
       "export declare const "
       "Stack:{new(...actors:Actor[]):Stack;new(actors:Actor[]):Stack}; export "
@@ -204,7 +218,7 @@ static void zx_module_init(void) {
       "interpolation:SceneCurve):void;setAnimateDuration(duration:number):void; "
       "} export declare const "
       "ProgressBar:{new(min:number,max:number,step:number,vertical:boolean,style:"
-      "SceneBarStyle):ProgressBar}; "
+      "SceneBarStyle|Skin,name?:string):ProgressBar}; "
       "export interface ListenerList { readonly size: number; get(index: "
       "number): EventListener; add(value: EventListener): void; "
       "removeValue(value: EventListener, identity: boolean): boolean; "
@@ -580,7 +594,7 @@ static void zx_module_init(void) {
       "getResetOnTouchUp():boolean; setResetOnTouchUp(reset:boolean):void; "
       "setDeadzone(radius:number):void; getKnobX():number; getKnobY():number; "
       "getKnobPercentX():number; getKnobPercentY():number;} export declare const "
-      "Touchpad:{new(radius:number,style:ScenePadStyle):Touchpad;}; "
+      "Touchpad:{new(radius:number,style:ScenePadStyle|Skin,name?:string):Touchpad;}; "
       "export interface SceneButtonStyle {up: any; down: any; checked: any;} "
       "export interface Button extends Table { setChecked(v:boolean):void; "
       "toggle():void; isChecked():boolean; isPressed():boolean; isOver():boolean; "
@@ -589,7 +603,9 @@ static void zx_module_init(void) {
       "getProgrammaticChangeEvents():boolean; "
       "setStyle(style:SceneButtonStyle|null):void; getStyle():SceneButtonStyle; "
       "getButtonGroup():ButtonGroup<Button>|null; } "
-      "export declare const Button: {new():Button; new(style:SceneButtonStyle):Button; "
+      "export declare const Button: {new():Button; new(skin:Skin,name?:string):Button; "
+      "new(child:Actor,skin:Skin,name?:string):Button; "
+      "new(style:SceneButtonStyle):Button; "
       "new(child:Actor,style:SceneButtonStyle):Button; "
       "new(up:SceneDrawable|null,down?:SceneDrawable|null,checked?:SceneDrawable|null):"
       "Button;}; "
@@ -909,6 +925,8 @@ static void zx_module_init(void) {
              gdx_register(u_bind(pane_new, modes, 1, 0),
                           "com.badlogic.gdx.scenes.scene2d.ui.SplitPane", 0,
                           "com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup"));
+  zxv_export("Skin", gdx_register(zxv_bind(skin_new, zxv_null()), SKIN_CLASS,
+                                  GDX_DEFAULT_CTOR, 0));
   zxv_export("UIUtils", ui_utils());
   zxv_export("Selection",
              gdx_register(zxv_bind(selection_new, zxv_null()),

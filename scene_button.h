@@ -104,9 +104,15 @@ static zx_value button_new(zx_value binding, zx_value args) {
   int n = zxv_length(args);
   if (n) {
     zx_value first = u_at(args, 0), style = first;
-    if (n == 2 && u_is_function(u_get(first, "__sceneActor"))) {
+    if (is_skin(first)) {
+      zxv_method1(self, "setSkin", first);
+      style = skin_style(args, 0, SCENE_BASE "ui.Button.ButtonStyle", "default");
+    } else if (n >= 2 && u_is_function(u_get(first, "__sceneActor"))) {
       zxv_method1(self, "add", first);
-      style = u_at(args, 1);
+      if (is_skin(u_at(args, 1)) && !u_is_undefined(u_at(args, 2))) {
+        zxv_method1(self, "setSkin", u_at(args, 1));
+      }
+      style = skin_style(args, 1, SCENE_BASE "ui.Button.ButtonStyle", "default");
     } else if (n > 1 || u_is_null(first) ||
                u_is_function(u_get(first, "getMinWidth"))) {
       style = zxv_call0(zxv_import("./records.c", "ButtonStyle"));

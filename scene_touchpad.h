@@ -150,7 +150,8 @@ static zx_value pad_new(zx_value binding, zx_value args) {
   scene_read(self, "percentY", "getKnobPercentY");
   pad_position(self, 0, 0, 0, 0);
   zxv_method1(self, "setDeadzone", u_at(args, 0));
-  zxv_method1(self, "setStyle", u_at(args, 1));
+  zxv_method1(self, "setStyle",
+              skin_style(args, 1, SCENE_BASE "ui.Touchpad.TouchpadStyle", "default"));
   zxv_method2(self, "setSize", zxv_method0(self, "getPrefWidth"),
               zxv_method0(self, "getPrefHeight"));
   zx_value listener =

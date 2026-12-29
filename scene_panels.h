@@ -303,7 +303,10 @@ static zx_value pane_new(zx_value binding, zx_value args) {
   u_set(self, "_first", zxv_null());
   u_set(self, "_second", zxv_null());
   u_set(self, "_vertical", u_at(args, 2));
-  u_set(self, "_style", u_at(args, 3));
+  u_set(
+      self, "_style",
+      skin_style(args, 3, SCENE_BASE "ui.SplitPane.SplitPaneStyle",
+                 zxv_truth(u_at(args, 2)) ? "default-vertical" : "default-horizontal"));
   u_number(self, "_split", .5);
   u_number(self, "_minSplit", 0);
   u_number(self, "_maxSplit", 1);

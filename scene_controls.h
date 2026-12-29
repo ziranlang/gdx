@@ -287,7 +287,10 @@ static zx_value bar_new(zx_value binding, zx_value args) {
   for (int i = 0; i < u_count(ops); i++) {
     u_set(self, ops[i], u_bind(bar_operation, self, i, 0));
   }
-  zxv_method1(self, "setStyle", u_at(args, 4));
+  zxv_method1(
+      self, "setStyle",
+      skin_style(args, 4, SCENE_BASE "ui.ProgressBar.ProgressBarStyle",
+                 zxv_truth(u_at(args, 3)) ? "default-vertical" : "default-horizontal"));
   widget_resize(self, self, 1);
   gdx_identify(self, SCENE_BASE "ui.ProgressBar");
   return self;

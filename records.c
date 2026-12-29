@@ -551,8 +551,9 @@ static zx_value record_value(int kind, zx_value args) {
   zx_value self = zxv_object(), storage = zxv_object();
   u_number(self, "__gdxRecord", kind);
   for (int id = kind; id >= 0; id = record_types[id].parent) {
-    gdx_identify(self, record_types[id].class_name);
+    zxv_set(self, gdx_marker(zxv_string(record_types[id].class_name)), zxv_boolean(1));
   }
+  u_set(self, "__gdxConcreteClass", zxv_string(type->class_name));
   if (strcmp(type->name, "Glyph") == 0) {
     u_set(self, "getKerning", u_bind(glyph_kerning, self, 0, 0));
     u_set(self, "setKerning", u_bind(glyph_kerning, self, 1, 0));

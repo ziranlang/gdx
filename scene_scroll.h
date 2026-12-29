@@ -166,7 +166,9 @@ static void scroll_init_axis(zx_value self, int y) {
 }
 
 static zx_value scroll_new(zx_value binding, zx_value args) {
-  zx_value self = widget_new(binding, zxv_array()), style = u_at(args, 1);
+  zx_value self = widget_new(binding, zxv_array()),
+           style = skin_style(args, 1, SCENE_BASE "ui.ScrollPane.ScrollPaneStyle",
+                              "default");
   if (u_is_undefined(style)) {
     style = zxv_call0(zxv_import("./records.c", "ScrollPaneStyle"));
   }

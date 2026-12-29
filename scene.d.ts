@@ -740,6 +740,42 @@ export type SelectionArray<T> = {
   toString: () => string;
 };
 
+export interface Skin {
+  getDrawable: (arg0: string) => SceneDrawable;
+  add: (arg0: string, arg1: unknown, arg2?: unknown) => void;
+  remove: (arg0: string, arg1: unknown) => void;
+  get: ((arg0: unknown) => any) & ((arg0: string, arg1: unknown) => any);
+  optional: (arg0: string, arg1: unknown) => any;
+  has: (arg0: string, arg1: unknown) => boolean;
+  getAll: (arg0: unknown) => any;
+  find: (arg0: unknown) => string | null;
+  getColor: (arg0: string) => SceneColor;
+  getFont: (arg0: string) => any;
+  scale: (arg0: SceneDrawable) => void;
+  setScale: (arg0: number) => void;
+  setEnabled: (arg0: Actor, arg1: boolean) => void;
+  setEnabledReflection: (arg0: Actor, arg1: boolean) => void;
+  getAtlas: () => unknown;
+  addRegions: (arg0: unknown) => void;
+  getRegion: (arg0: string) => SkinRegion;
+  getRegions: (arg0: string) => SelectionArray<SkinRegion> | null;
+}
+
+export interface SkinRegion {
+  getRegionWidth: () => number;
+  getRegionHeight: () => number;
+  getTexture: () => unknown;
+}
+
+export interface SceneDrawable {
+  getMinWidth: () => number;
+  getMinHeight: () => number;
+  getTopHeight: () => number;
+  getBottomHeight: () => number;
+  getLeftWidth: () => number;
+  getRightWidth: () => number;
+}
+
 export interface PaneStyle {
   handle: SceneDrawable | null;
 }
@@ -880,15 +916,6 @@ export interface SplitPane {
   setVertical: (arg0: boolean) => void;
   isVertical: () => boolean;
   isCursorOverHandle: () => boolean;
-}
-
-export interface SceneDrawable {
-  getMinWidth: () => number;
-  getMinHeight: () => number;
-  getTopHeight: () => number;
-  getBottomHeight: () => number;
-  getLeftWidth: () => number;
-  getRightWidth: () => number;
 }
 
 export interface ScrollStyle {
@@ -3630,16 +3657,18 @@ export declare const UIUtils: {
   alt: (arg0?: number) => boolean;
   shift: (arg0?: number) => boolean;
 };
+export declare const Skin: { new (arg0?: unknown): Skin };
 export declare const SplitPane: {
   new (
     arg0: Actor | null,
     arg1: Actor | null,
     arg2: boolean,
-    arg3: PaneStyle
+    arg3: PaneStyle | Skin,
+    arg4?: string
   ): SplitPane;
 };
 export declare const ScrollPane: {
-  new (arg0: Actor | null, arg1?: ScrollStyle): ScrollPane;
+  new (arg0: Actor | null, arg1?: ScrollStyle | Skin, arg2?: string): ScrollPane;
 };
 export declare const Image: {
   new (arg0: ImageTexture | ImagePatch | ImageRegion): Image;
@@ -3655,7 +3684,8 @@ export declare const ProgressBar: {
     arg1: number,
     arg2: number,
     arg3: boolean,
-    arg4: SceneBarStyle
+    arg4: SceneBarStyle | Skin,
+    arg5?: string
   ): ProgressBar;
 };
 export declare const Container: {
@@ -3680,6 +3710,8 @@ export declare const Table: {
 };
 export declare const Button: {
   new (): Button;
+  new (arg0: Skin, arg1?: string): Button;
+  new (arg0: Actor, arg1: Skin, arg2?: string): Button;
   new (arg0: SceneButtonStyle): Button;
   new (arg0: Actor, arg1: SceneButtonStyle): Button;
   new (
@@ -3688,7 +3720,9 @@ export declare const Button: {
     arg2?: SceneDrawable | null
   ): Button;
 };
-export declare const Touchpad: { new (arg0: number, arg1: ScenePadStyle): Touchpad };
+export declare const Touchpad: {
+  new (arg0: number, arg1: ScenePadStyle | Skin, arg2?: string): Touchpad;
+};
 export declare const ButtonGroup: {
   new <T extends Button>(...arg0: T[]): ButtonGroup<T>;
 };

@@ -1,0 +1,275 @@
+#ifndef GDX_SCENE_SKIN_H
+#define GDX_SCENE_SKIN_H
+
+#define SKIN_CLASS SCENE_BASE "ui.Skin"
+#define SKIN_REGION "com.badlogic.gdx.graphics.g2d.TextureRegion"
+#define SKIN_COLOR "com.badlogic.gdx.graphics.Color"
+#define SKIN_DRAWABLE SCENE_BASE "utils.Drawable"
+
+static void skin_invalid(const char *message) {
+  zxv_throw(zxv_record("name", zxv_string("IllegalArgumentException"), "message",
+                       zxv_string(message)));
+}
+
+static zx_value skin_type(zx_value token) {
+  if (u_is_null(token)) {
+    skin_invalid("type cannot be null.");
+  }
+  zx_value info = gdx_class_info(token);
+  if (!u_is_undefined(info)) {
+    return u_get(info, "name");
+  }
+  if (u_is_function(u_get(token, "getName"))) {
+    return zxv_method0(token, "getName");
+  }
+  contract_error("IllegalArgumentException");
+  return zxv_null();
+}
+
+static zx_value skin_map(zx_value self, zx_value key, int create) {
+  zx_value groups = u_get(self, "groups"), map = zxv_method1(groups, "get", key);
+  if (create && u_is_null(map)) {
+    map = zxv_call0(zxv_import("./collections.c", "ObjectMap"));
+    zxv_method2(groups, "put", key, map);
+  }
+  return map;
+}
+
+static zx_value skin_lookup(zx_value self, zx_value name, zx_value key, int required) {
+  if (u_is_null(name)) {
+    skin_invalid("name cannot be null.");
+  }
+  zx_value map = skin_map(self, key, 0);
+  zx_value item = u_is_null(map) ? zxv_null() : zxv_method1(map, "get", name);
+  if (required && u_is_null(item)) {
+    zx_value message =
+        zxv_concat(zxv_concat(zxv_string("No "), key),
+                   zxv_concat(zxv_string(" registered with name: "), name));
+    zxv_throw(
+        zxv_record("name", zxv_string("GdxRuntimeException"), "message", message));
+  }
+  return item;
+}
+
+static int is_skin(zx_value value) {
+  return !u_is_null(value) && !u_is_undefined(value) &&
+         zxv_truth(u_get(value, "[[java:" SKIN_CLASS "]]"));
+}
+
+static zx_value skin_style(zx_value args, int index, const char *type,
+                           const char *standard) {
+  zx_value source = u_at(args, index);
+  if (!is_skin(source)) {
+    return source;
+  }
+  zx_value name = u_at(args, index + 1);
+  if (u_is_undefined(name)) {
+    name = zxv_string(standard);
+  }
+  return skin_lookup(source, name, zxv_string(type), 1);
+}
+
+enum {
+  SK_ADD,
+  SK_REMOVE,
+  SK_GET,
+  SK_OPTIONAL,
+  SK_HAS,
+  SK_ALL,
+  SK_FIND,
+  SK_COLOR,
+  SK_DRAWABLE,
+  SK_FONT,
+  SK_SCALE,
+  SK_SET_SCALE,
+  SK_ENABLE,
+  SK_REFLECT,
+  SK_ATLAS,
+  SK_ADD_REGIONS,
+  SK_REGION,
+  SK_REGIONS
+};
+
+static zx_value skin_find(zx_value self, zx_value item) {
+  if (u_is_null(item)) {
+    skin_invalid("style cannot be null.");
+  }
+  zx_value map = skin_map(self, u_get(item, "__gdxConcreteClass"), 0);
+  return u_is_null(map) ? zxv_null()
+                        : zxv_method2(map, "findKey", item, zxv_boolean(1));
+}
+
+static zx_value skin_enabled_name(zx_value name, int enabled) {
+  zx_value suffix = zxv_string("-disabled"), result = zxv_string("");
+  int start = 0, n = zxv_length(name);
+  for (int i = 0; i + 9 <= n; i++) {
+    if (zxv_char_code(name, i) == '-' &&
+        zxv_equal(zxv_method2(name, "slice", zxv_number(i), zxv_number(i + 9)),
+                  suffix)) {
+      result = zxv_concat(result,
+                          zxv_method2(name, "slice", zxv_number(start), zxv_number(i)));
+      start = i + 9;
+      i += 8;
+    }
+  }
+  result = zxv_concat(result, zxv_method1(name, "slice", zxv_number(start)));
+  return enabled ? result : zxv_concat(result, suffix);
+}
+
+static zx_value skin_indexed_name(zx_value name, int index) {
+  return zxv_concat(zxv_concat(name, zxv_string("_")),
+                    zxv_to_string(zxv_number(index)));
+}
+
+static void skin_add_regions(zx_value self, zx_value atlas) {
+  zx_value regions = zxv_method0(atlas, "getRegions");
+  for (int i = 0; i < u_num(regions, "size"); i++) {
+    zx_value region = zxv_method1(regions, "get", zxv_number(i)),
+             name = u_get(region, "name");
+    int index = u_num(region, "index");
+    if (index != -1) {
+      name = skin_indexed_name(name, index);
+    }
+    zxv_method2(skin_map(self, zxv_string(SKIN_REGION), 1), "put", name, region);
+  }
+}
+
+static zx_value skin_region(zx_value self, zx_value name) {
+  zx_value key = zxv_string(SKIN_REGION), region = skin_lookup(self, name, key, 0);
+  if (!u_is_null(region)) {
+    return region;
+  }
+  zx_value texture =
+      skin_lookup(self, name, zxv_string("com.badlogic.gdx.graphics.Texture"), 0);
+  if (u_is_null(texture)) {
+    zxv_throw(zxv_record(
+        "name", zxv_string("GdxRuntimeException"), "message",
+        zxv_concat(zxv_string("No TextureRegion or Texture registered with name: "),
+                   name)));
+  }
+  region = zxv_call1(zxv_import("./contracts.c", "TextureRegion"), texture);
+  zxv_method2(skin_map(self, key, 1), "put", name, region);
+  return region;
+}
+
+static zx_value skin_method(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), a = u_at(args, 0), b = u_at(args, 1);
+  int op = u_int(binding, 1), count = zxv_length(args);
+  if (op == SK_ATLAS) {
+    return u_get(self, "atlas");
+  }
+  if (op == SK_ADD_REGIONS) {
+    skin_add_regions(self, a);
+    return zxv_undefined();
+  }
+  if (op == SK_REGION) {
+    return skin_region(self, a);
+  }
+  if (op == SK_REGIONS) {
+    zx_value out = zxv_null();
+    for (int i = 0;; i++) {
+      zx_value region =
+          skin_lookup(self, skin_indexed_name(a, i), zxv_string(SKIN_REGION), 0);
+      if (u_is_null(region)) {
+        return out;
+      }
+      if (i == 0) {
+        out = zxv_call0(zxv_import("./collections.c", "Array"));
+      }
+      zxv_method1(out, "add", region);
+    }
+  }
+  if (op == SK_ADD) {
+    if (u_is_null(a)) {
+      skin_invalid("name cannot be null.");
+    }
+    if (u_is_null(b)) {
+      if (count == 2) {
+        contract_error("NullPointerException");
+      }
+      skin_invalid("resource cannot be null.");
+    }
+    zx_value key =
+        count == 2 ? u_get(b, "__gdxConcreteClass") : skin_type(u_at(args, 2));
+    if (u_is_undefined(key)) {
+      contract_error("IllegalArgumentException");
+    }
+    zxv_method2(skin_map(self, key, 1), "put", a, b);
+  } else if (op == SK_ALL) {
+    return skin_map(self, skin_type(a), 0);
+  } else if (op == SK_FIND) {
+    return skin_find(self, a);
+  } else if (op == SK_SET_SCALE) {
+    u_set(self, "factor", a);
+  } else if (op == SK_SCALE) {
+    const char *getters[] = {"getLeftWidth", "getRightWidth", "getBottomHeight",
+                             "getTopHeight", "getMinWidth",   "getMinHeight"};
+    const char *setters[] = {"setLeftWidth", "setRightWidth", "setBottomHeight",
+                             "setTopHeight", "setMinWidth",   "setMinHeight"};
+    for (int i = 0; i < 6; i++) {
+      float size = zxv_as_number(zxv_call0(u_get(a, getters[i])));
+      zxv_call1(u_get(a, setters[i]), zxv_number(size * (float)u_num(self, "factor")));
+    }
+  } else if (op == SK_ENABLE || op == SK_REFLECT) {
+    if (op == SK_REFLECT && !u_is_function(u_get(a, "getStyle"))) {
+      return zxv_undefined();
+    }
+    zx_value style = zxv_method0(a, "getStyle"), name = skin_find(self, style);
+    if (!u_is_null(name)) {
+      zx_value next = skin_lookup(self, skin_enabled_name(name, zxv_truth(b)),
+                                  u_get(style, "__gdxConcreteClass"), 1);
+      if (u_is_function(u_get(a, "setStyle"))) {
+        zxv_method1(a, "setStyle", next);
+      }
+    }
+  } else {
+    zx_value name = count == 1 && op == SK_GET ? zxv_string("default") : a;
+    if (u_is_null(name)) {
+      skin_invalid("name cannot be null.");
+    }
+    zx_value key = op == SK_COLOR      ? zxv_string(SKIN_COLOR)
+                   : op == SK_DRAWABLE ? zxv_string(SKIN_DRAWABLE)
+                   : op == SK_FONT
+                       ? zxv_string("com.badlogic.gdx.graphics.g2d.BitmapFont")
+                       : skin_type(count == 1 ? a : b);
+    if (op == SK_GET && zxv_equal(key, zxv_string(SKIN_REGION))) {
+      return skin_region(self, name);
+    }
+    if (op == SK_REMOVE) {
+      zx_value map = skin_map(self, key, 0);
+      if (u_is_null(map)) {
+        contract_error("NullPointerException");
+      }
+      zxv_method1(map, "remove", name);
+    } else {
+      zx_value item = skin_lookup(self, name, key, op != SK_OPTIONAL && op != SK_HAS);
+      return op == SK_HAS ? zxv_boolean(!u_is_null(item)) : item;
+    }
+  }
+  return zxv_undefined();
+}
+
+static zx_value skin_new(zx_value binding, zx_value args) {
+  zx_value self =
+      zxv_record("groups", zxv_call0(zxv_import("./collections.c", "ObjectMap")),
+                 "factor", zxv_number(1));
+  const char *methods[] = {"add",         "remove",
+                           "get",         "optional",
+                           "has",         "getAll",
+                           "find",        "getColor",
+                           "getDrawable", "getFont",
+                           "scale",       "setScale",
+                           "setEnabled",  "setEnabledReflection",
+                           "getAtlas",    "addRegions",
+                           "getRegion",   "getRegions"};
+  for (int i = 0; i < u_count(methods); i++) {
+    u_set(self, methods[i], u_bind(skin_method, self, i, 0));
+  }
+  zx_value atlas = u_at(args, 0);
+  u_set(self, "atlas", u_is_undefined(atlas) ? zxv_null() : atlas);
+  if (!u_is_undefined(atlas)) {
+    skin_add_regions(self, atlas);
+  }
+  return gdx_identify(self, SKIN_CLASS);
+}
+#endif
