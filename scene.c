@@ -103,6 +103,8 @@ static zx_value scene_change(zx_value actor) {
 #include "scene_text_field.h"
 #include "scene_draw.h"
 #include "scene_tree.h"
+#include "scene_window.h"
+#include "scene_dialog.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
@@ -960,6 +962,25 @@ static void zx_module_init(void) {
       "findNode(value:V|null):N|null;collapseAll():void;expandAll():void;"
       "getClickListener():ClickListener;} export declare const Tree:{new<N=any,V=any>("
       "style:SceneTreeStyle|Skin,name?:string):Tree<N,V>}; "
+      "export interface SceneWindowStyle "
+      "{background:any;titleFont:any;titleFontColor:any;stageBackground:any;} "
+      "export interface Window extends Table "
+      "{setStyle(style:SceneWindowStyle|null):void;getStyle():SceneWindowStyle;"
+      "keepWithinStage():void;setKeepWithinStage(keep:boolean):void;isMovable():"
+      "boolean;setMovable(movable:boolean):void;isModal():boolean;setModal(modal:"
+      "boolean):void;isResizable():boolean;setResizable(resizable:boolean):void;"
+      "setResizeBorder(size:number):void;isDragging():boolean;getTitleTable():Table;"
+      "getTitleLabel():Label;} export declare const Window:{new(title:string|null,"
+      "style:SceneWindowStyle|Skin,name?:string):Window}; "
+      "export interface Dialog extends Window "
+      "{getContentTable():Table;getButtonTable():Table;text(label:Label):Dialog;text("
+      "text:string|null,style?:SceneLabelStyle):Dialog;button(button:Button,result?:"
+      "unknown):Dialog;button(text:string|null,result?:unknown,style?:"
+      "SceneTextStyle):Dialog;show(stage:Stage,action?:SceneAction|null):Dialog;hide("
+      "action?:SceneAction|null):void;setObject(actor:Actor,value:unknown):void;key("
+      "code:number,value:unknown):Dialog;result(value:unknown):void;cancel():void;} "
+      "export declare const Dialog:{new(title:string|null,style:SceneWindowStyle|Skin,"
+      "name?:string):Dialog}; "
       "export interface HorizontalGroup extends WidgetGroup { setRound(value: "
       "boolean): void; getRows(): number; padTop(value: number): HorizontalGroup; "
       "getPadTop(): number; padLeft(value: number): HorizontalGroup; "
@@ -1188,6 +1209,14 @@ static void zx_module_init(void) {
   zxv_export("ArraySelection", gdx_register(zxv_bind(array_selection_new, zxv_null()),
                                             SCENE_BASE "utils.ArraySelection", 0,
                                             SCENE_BASE "utils.Selection"));
+  zx_value labels = u_bind(label_new, modes, 0, 0), window = zxv_list(table, labels),
+           texts = zxv_bind(text_button_new,
+                            zxv_list(table, click, modes, zxv_number(TEXT_ONLY)));
+  zxv_export("Window", gdx_register(zxv_bind(window_new, window), WINDOW_NAME, 0,
+                                    SCENE_BASE "ui.Table"));
+  zxv_export("Dialog",
+             gdx_register(zxv_bind(dialog_new, zxv_list(window, texts, actions)),
+                          SCENE_BASE "ui.Dialog", 0, WINDOW_NAME));
   zxv_export("Tree", gdx_register(zxv_bind(tree_new, zxv_list(modes, click)), TREE_NAME,
                                   0, SCENE_BASE "ui.WidgetGroup"));
   zxv_export("Node", gdx_register(zxv_bind(node_new, zxv_null()), TREE_NAME ".Node",

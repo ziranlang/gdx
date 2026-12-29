@@ -1128,6 +1128,1144 @@ export interface SkinTile {
   getName: () => string | null;
 }
 
+export interface SceneWindowStyle {
+  background: any;
+  titleFont: any;
+  titleFontColor: any;
+  stageBackground: any;
+}
+
+export interface Dialog {
+  clear: (arg0?: boolean) => void;
+  isTouchFocusListener: () => boolean;
+  isTouchFocusTarget: () => boolean;
+  draw: (arg0: unknown, arg1: number) => void;
+  clipBegin: (() => boolean) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
+  clipEnd: () => void;
+  hasKeyboardFocus: () => boolean;
+  hasScrollFocus: () => boolean;
+  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  addListener: (arg0: EventListener | null) => boolean;
+  removeListener: (arg0: EventListener | null) => boolean;
+  addCaptureListener: (arg0: EventListener | null) => boolean;
+  removeCaptureListener: (arg0: EventListener | null) => boolean;
+  getListeners: () => ListenerList;
+  getCaptureListeners: () => ListenerList;
+  clearListeners: () => void;
+  fire: (arg0: Event) => boolean;
+  notify: (arg0: Event, arg1: boolean) => boolean;
+  addAction: (arg0: SceneAction) => void;
+  removeAction: (arg0: SceneAction | null) => void;
+  getActions: () => SceneActionList;
+  clearActions: () => void;
+  hasActions: () => boolean;
+  act: (arg0: number) => void;
+  getX: (arg0?: number) => number;
+  getY: (arg0?: number) => number;
+  setX: (arg0: number, arg1?: number) => void;
+  setY: (arg0: number, arg1?: number) => void;
+  getTop: () => number;
+  getRight: () => number;
+  setPosition: (arg0: number, arg1: number, arg2?: number) => void;
+  moveBy: (arg0: number, arg1: number) => void;
+  setSize: (arg0: number, arg1: number) => void;
+  sizeBy: (arg0: number, arg1?: number) => void;
+  setBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  setScale: (arg0: number, arg1?: number) => void;
+  scaleBy: (arg0: number, arg1?: number) => void;
+  rotateBy: (arg0: number) => void;
+  setOrigin: (arg0: number, arg1?: number) => void;
+  setColor: ((arg0: SceneColor) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  getColor: () => SceneColor;
+  getWidth: () => number;
+  getHeight: () => number;
+  getOriginX: () => number;
+  getOriginY: () => number;
+  getScaleX: () => number;
+  getScaleY: () => number;
+  getRotation: () => number;
+  setWidth: (arg0: number) => void;
+  setHeight: (arg0: number) => void;
+  setOriginX: (arg0: number) => void;
+  setOriginY: (arg0: number) => void;
+  setScaleX: (arg0: number) => void;
+  setScaleY: (arg0: number) => void;
+  setRotation: (arg0: number) => void;
+  parentToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToParentCoordinates: <T extends SceneVector>(arg0: T) => T;
+  stageToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToStageCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToAscendantCoordinates: <T extends SceneVector>(
+    arg0: Actor | null,
+    arg1: T
+  ) => T;
+  localToActorCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
+  hasParent: () => boolean;
+  remove: () => boolean;
+  isDescendantOf: (arg0: Actor) => boolean;
+  isAscendantOf: (arg0: Actor) => boolean;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  ancestorsVisible: () => boolean;
+  ascendantsVisible: () => boolean;
+  getTouchable: () => SceneEnum;
+  setTouchable: (arg0: SceneEnum) => void;
+  isTouchable: () => boolean;
+  hit: (arg0: number, arg1: number, arg2: boolean) => Actor | null;
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  getUserObject: () => unknown;
+  setUserObject: (arg0: unknown) => void;
+  getDebug: () => boolean;
+  setDebug: ((arg0: boolean) => void) & ((arg0: boolean, arg1?: boolean) => void);
+  getZIndex: () => number;
+  setZIndex: (arg0: number) => boolean;
+  toFront: () => void;
+  toBack: () => void;
+  toString: () => string;
+  getParent: () => Group | null;
+  getStage: () => Stage | null;
+  getChildren: () => SceneChildren;
+  hasChildren: () => boolean;
+  getChild: (arg0: number) => Actor;
+  addActor: (arg0: Actor) => void;
+  addActorAt: (arg0: number, arg1: Actor) => void;
+  addActorBefore: (arg0: Actor, arg1: Actor) => void;
+  addActorAfter: (arg0: Actor, arg1: Actor) => void;
+  removeActor: (arg0: Actor, arg1?: boolean) => boolean;
+  removeActorAt: (arg0: number, arg1: boolean) => Actor;
+  clearChildren: (arg0?: boolean) => void;
+  findActor: (arg0: string) => Actor | null;
+  swapActor: ((arg0: number, arg1: number) => boolean) &
+    ((arg0: Actor, arg1: Actor) => boolean);
+  setTransform: (arg0: boolean) => void;
+  isTransform: () => boolean;
+  getCullingArea: () => SceneBounds | null;
+  setCullingArea: (arg0: SceneBounds | null) => void;
+  localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
+  getMinWidth: () => number;
+  getMinHeight: () => number;
+  getPrefWidth: () => number;
+  getPrefHeight: () => number;
+  getMaxWidth: () => number;
+  getMaxHeight: () => number;
+  layout: () => void;
+  setLayoutEnabled: (arg0: boolean) => void;
+  setFillParent: (arg0: boolean) => void;
+  validate: () => void;
+  invalidate: () => void;
+  invalidateHierarchy: () => void;
+  pack: () => void;
+  needsLayout: () => boolean;
+  add: ((arg0: string, arg1?: string, arg2?: string | SceneColor) => Cell) &
+    ((arg0?: Actor | null) => Cell) &
+    ((arg0: Actor[]) => Table) &
+    ((arg0: Actor, arg1: Actor, ...arg2: Actor[]) => Table);
+  stack: ((...arg0: Actor[]) => Cell) & ((arg0: Actor[]) => Cell);
+  getCell: (arg0: Actor) => Cell | null;
+  getCells: () => TableCells;
+  row: () => Cell;
+  defaults: () => Cell;
+  columnDefaults: (arg0: number) => Cell;
+  reset: () => void;
+  getRows: () => number;
+  getColumns: () => number;
+  getRow: (arg0: number) => number;
+  getColumnWidth: (arg0: number) => number;
+  getColumnMinWidth: (arg0: number) => number;
+  getColumnPrefWidth: (arg0: number) => number;
+  getRowHeight: (arg0: number) => number;
+  getRowMinHeight: (arg0: number) => number;
+  getRowPrefHeight: (arg0: number) => number;
+  getSkin: () => TableSkin | null;
+  setSkin: (arg0: TableSkin | null) => void;
+  getBackground: () => SceneDrawable | null;
+  setBackground: (arg0: SceneDrawable | string | null) => void;
+  background: (arg0: SceneDrawable | string | null) => Table;
+  pad: ((arg0: number | Value) => Table) &
+    ((
+      arg0: number | Value,
+      arg1: number | Value,
+      arg2: number | Value,
+      arg3: number | Value
+    ) => Table);
+  padTop: (arg0: number | Value) => Table;
+  padLeft: (arg0: number | Value) => Table;
+  padBottom: (arg0: number | Value) => Table;
+  padRight: (arg0: number | Value) => Table;
+  getPadTopValue: () => Value;
+  getPadLeftValue: () => Value;
+  getPadBottomValue: () => Value;
+  getPadRightValue: () => Value;
+  getPadTop: () => number;
+  getPadLeft: () => number;
+  getPadBottom: () => number;
+  getPadRight: () => number;
+  getPadX: () => number;
+  getPadY: () => number;
+  align: (arg0: number) => Table;
+  getAlign: () => number;
+  center: () => Table;
+  left: () => Table;
+  top: () => Table;
+  right: () => Table;
+  bottom: () => Table;
+  setRound: (arg0: boolean) => void;
+  setClip: (arg0: boolean) => void;
+  clip: (arg0?: boolean) => Table;
+  getClip: () => boolean;
+  debug: (arg0?: SceneEnum) => Table;
+  debugTable: () => Table;
+  debugCell: () => Table;
+  debugActor: () => Table;
+  debugAll: () => Table;
+  getTableDebug: () => SceneEnum;
+  setStyle: (arg0: SceneWindowStyle | null) => void;
+  getStyle: () => SceneWindowStyle;
+  keepWithinStage: () => void;
+  setKeepWithinStage: (arg0: boolean) => void;
+  isMovable: () => boolean;
+  setMovable: (arg0: boolean) => void;
+  isModal: () => boolean;
+  setModal: (arg0: boolean) => void;
+  isResizable: () => boolean;
+  setResizable: (arg0: boolean) => void;
+  setResizeBorder: (arg0: number) => void;
+  isDragging: () => boolean;
+  getTitleTable: () => Table;
+  getTitleLabel: () => Label;
+  getContentTable: () => Table;
+  getButtonTable: () => Table;
+  text: ((arg0: Label) => Dialog) &
+    ((arg0: string | null, arg1?: SceneLabelStyle) => Dialog);
+  button: ((arg0: Button, arg1?: unknown) => Dialog) &
+    ((arg0: string | null, arg1?: unknown, arg2?: SceneTextStyle) => Dialog);
+  show: (arg0: Stage, arg1?: SceneAction | null) => Dialog;
+  hide: (arg0?: SceneAction | null) => void;
+  setObject: (arg0: Actor, arg1: unknown) => void;
+  key: (arg0: number, arg1: unknown) => Dialog;
+  result: (arg0: unknown) => void;
+  cancel: () => void;
+}
+
+export interface TableSkin {
+  getDrawable: (arg0: string) => SceneDrawable;
+}
+
+export interface Value {
+  get: (() => number) & ((arg0: Actor | null) => number);
+}
+
+export interface Table {
+  clear: (arg0?: boolean) => void;
+  isTouchFocusListener: () => boolean;
+  isTouchFocusTarget: () => boolean;
+  draw: (arg0: unknown, arg1: number) => void;
+  clipBegin: (() => boolean) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
+  clipEnd: () => void;
+  hasKeyboardFocus: () => boolean;
+  hasScrollFocus: () => boolean;
+  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  addListener: (arg0: EventListener | null) => boolean;
+  removeListener: (arg0: EventListener | null) => boolean;
+  addCaptureListener: (arg0: EventListener | null) => boolean;
+  removeCaptureListener: (arg0: EventListener | null) => boolean;
+  getListeners: () => ListenerList;
+  getCaptureListeners: () => ListenerList;
+  clearListeners: () => void;
+  fire: (arg0: Event) => boolean;
+  notify: (arg0: Event, arg1: boolean) => boolean;
+  addAction: (arg0: SceneAction) => void;
+  removeAction: (arg0: SceneAction | null) => void;
+  getActions: () => SceneActionList;
+  clearActions: () => void;
+  hasActions: () => boolean;
+  act: (arg0: number) => void;
+  getX: (arg0?: number) => number;
+  getY: (arg0?: number) => number;
+  setX: (arg0: number, arg1?: number) => void;
+  setY: (arg0: number, arg1?: number) => void;
+  getTop: () => number;
+  getRight: () => number;
+  setPosition: (arg0: number, arg1: number, arg2?: number) => void;
+  moveBy: (arg0: number, arg1: number) => void;
+  setSize: (arg0: number, arg1: number) => void;
+  sizeBy: (arg0: number, arg1?: number) => void;
+  setBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  setScale: (arg0: number, arg1?: number) => void;
+  scaleBy: (arg0: number, arg1?: number) => void;
+  rotateBy: (arg0: number) => void;
+  setOrigin: (arg0: number, arg1?: number) => void;
+  setColor: ((arg0: SceneColor) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  getColor: () => SceneColor;
+  getWidth: () => number;
+  getHeight: () => number;
+  getOriginX: () => number;
+  getOriginY: () => number;
+  getScaleX: () => number;
+  getScaleY: () => number;
+  getRotation: () => number;
+  setWidth: (arg0: number) => void;
+  setHeight: (arg0: number) => void;
+  setOriginX: (arg0: number) => void;
+  setOriginY: (arg0: number) => void;
+  setScaleX: (arg0: number) => void;
+  setScaleY: (arg0: number) => void;
+  setRotation: (arg0: number) => void;
+  parentToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToParentCoordinates: <T extends SceneVector>(arg0: T) => T;
+  stageToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToStageCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToAscendantCoordinates: <T extends SceneVector>(
+    arg0: Actor | null,
+    arg1: T
+  ) => T;
+  localToActorCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
+  hasParent: () => boolean;
+  remove: () => boolean;
+  isDescendantOf: (arg0: Actor) => boolean;
+  isAscendantOf: (arg0: Actor) => boolean;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  ancestorsVisible: () => boolean;
+  ascendantsVisible: () => boolean;
+  getTouchable: () => SceneEnum;
+  setTouchable: (arg0: SceneEnum) => void;
+  isTouchable: () => boolean;
+  hit: (arg0: number, arg1: number, arg2: boolean) => Actor | null;
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  getUserObject: () => unknown;
+  setUserObject: (arg0: unknown) => void;
+  getDebug: () => boolean;
+  setDebug: ((arg0: boolean) => void) & ((arg0: boolean, arg1?: boolean) => void);
+  getZIndex: () => number;
+  setZIndex: (arg0: number) => boolean;
+  toFront: () => void;
+  toBack: () => void;
+  toString: () => string;
+  getParent: () => Group | null;
+  getStage: () => Stage | null;
+  getChildren: () => SceneChildren;
+  hasChildren: () => boolean;
+  getChild: (arg0: number) => Actor;
+  addActor: (arg0: Actor) => void;
+  addActorAt: (arg0: number, arg1: Actor) => void;
+  addActorBefore: (arg0: Actor, arg1: Actor) => void;
+  addActorAfter: (arg0: Actor, arg1: Actor) => void;
+  removeActor: (arg0: Actor, arg1?: boolean) => boolean;
+  removeActorAt: (arg0: number, arg1: boolean) => Actor;
+  clearChildren: (arg0?: boolean) => void;
+  findActor: (arg0: string) => Actor | null;
+  swapActor: ((arg0: number, arg1: number) => boolean) &
+    ((arg0: Actor, arg1: Actor) => boolean);
+  setTransform: (arg0: boolean) => void;
+  isTransform: () => boolean;
+  getCullingArea: () => SceneBounds | null;
+  setCullingArea: (arg0: SceneBounds | null) => void;
+  localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
+  getMinWidth: () => number;
+  getMinHeight: () => number;
+  getPrefWidth: () => number;
+  getPrefHeight: () => number;
+  getMaxWidth: () => number;
+  getMaxHeight: () => number;
+  layout: () => void;
+  setLayoutEnabled: (arg0: boolean) => void;
+  setFillParent: (arg0: boolean) => void;
+  validate: () => void;
+  invalidate: () => void;
+  invalidateHierarchy: () => void;
+  pack: () => void;
+  needsLayout: () => boolean;
+  add: ((arg0: string, arg1?: string, arg2?: string | SceneColor) => Cell) &
+    ((arg0?: Actor | null) => Cell) &
+    ((arg0: Actor[]) => Table) &
+    ((arg0: Actor, arg1: Actor, ...arg2: Actor[]) => Table);
+  stack: ((...arg0: Actor[]) => Cell) & ((arg0: Actor[]) => Cell);
+  getCell: (arg0: Actor) => Cell | null;
+  getCells: () => TableCells;
+  row: () => Cell;
+  defaults: () => Cell;
+  columnDefaults: (arg0: number) => Cell;
+  reset: () => void;
+  getRows: () => number;
+  getColumns: () => number;
+  getRow: (arg0: number) => number;
+  getColumnWidth: (arg0: number) => number;
+  getColumnMinWidth: (arg0: number) => number;
+  getColumnPrefWidth: (arg0: number) => number;
+  getRowHeight: (arg0: number) => number;
+  getRowMinHeight: (arg0: number) => number;
+  getRowPrefHeight: (arg0: number) => number;
+  getSkin: () => TableSkin | null;
+  setSkin: (arg0: TableSkin | null) => void;
+  getBackground: () => SceneDrawable | null;
+  setBackground: (arg0: SceneDrawable | string | null) => void;
+  background: (arg0: SceneDrawable | string | null) => Table;
+  pad: ((arg0: number | Value) => Table) &
+    ((
+      arg0: number | Value,
+      arg1: number | Value,
+      arg2: number | Value,
+      arg3: number | Value
+    ) => Table);
+  padTop: (arg0: number | Value) => Table;
+  padLeft: (arg0: number | Value) => Table;
+  padBottom: (arg0: number | Value) => Table;
+  padRight: (arg0: number | Value) => Table;
+  getPadTopValue: () => Value;
+  getPadLeftValue: () => Value;
+  getPadBottomValue: () => Value;
+  getPadRightValue: () => Value;
+  getPadTop: () => number;
+  getPadLeft: () => number;
+  getPadBottom: () => number;
+  getPadRight: () => number;
+  getPadX: () => number;
+  getPadY: () => number;
+  align: (arg0: number) => Table;
+  getAlign: () => number;
+  center: () => Table;
+  left: () => Table;
+  top: () => Table;
+  right: () => Table;
+  bottom: () => Table;
+  setRound: (arg0: boolean) => void;
+  setClip: (arg0: boolean) => void;
+  clip: (arg0?: boolean) => Table;
+  getClip: () => boolean;
+  debug: (arg0?: SceneEnum) => Table;
+  debugTable: () => Table;
+  debugCell: () => Table;
+  debugActor: () => Table;
+  debugAll: () => Table;
+  getTableDebug: () => SceneEnum;
+}
+
+export interface Label {
+  clear: () => void;
+  isTouchFocusListener: () => boolean;
+  isTouchFocusTarget: () => boolean;
+  clipBegin: (() => boolean) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
+  clipEnd: () => void;
+  hasKeyboardFocus: () => boolean;
+  hasScrollFocus: () => boolean;
+  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  addListener: (arg0: EventListener | null) => boolean;
+  removeListener: (arg0: EventListener | null) => boolean;
+  addCaptureListener: (arg0: EventListener | null) => boolean;
+  removeCaptureListener: (arg0: EventListener | null) => boolean;
+  getListeners: () => ListenerList;
+  getCaptureListeners: () => ListenerList;
+  clearListeners: () => void;
+  fire: (arg0: Event) => boolean;
+  notify: (arg0: Event, arg1: boolean) => boolean;
+  addAction: (arg0: SceneAction) => void;
+  removeAction: (arg0: SceneAction | null) => void;
+  getActions: () => SceneActionList;
+  clearActions: () => void;
+  hasActions: () => boolean;
+  act: (arg0: number) => void;
+  getX: (arg0?: number) => number;
+  getY: (arg0?: number) => number;
+  setX: (arg0: number, arg1?: number) => void;
+  setY: (arg0: number, arg1?: number) => void;
+  getTop: () => number;
+  getRight: () => number;
+  setPosition: (arg0: number, arg1: number, arg2?: number) => void;
+  moveBy: (arg0: number, arg1: number) => void;
+  setSize: (arg0: number, arg1: number) => void;
+  sizeBy: (arg0: number, arg1?: number) => void;
+  setBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  setScale: (arg0: number, arg1?: number) => void;
+  scaleBy: (arg0: number, arg1?: number) => void;
+  rotateBy: (arg0: number) => void;
+  setOrigin: (arg0: number, arg1?: number) => void;
+  setColor: ((arg0: SceneColor) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  getColor: () => SceneColor;
+  getWidth: () => number;
+  getHeight: () => number;
+  getOriginX: () => number;
+  getOriginY: () => number;
+  getScaleX: () => number;
+  getScaleY: () => number;
+  getRotation: () => number;
+  setWidth: (arg0: number) => void;
+  setHeight: (arg0: number) => void;
+  setOriginX: (arg0: number) => void;
+  setOriginY: (arg0: number) => void;
+  setScaleX: (arg0: number) => void;
+  setScaleY: (arg0: number) => void;
+  setRotation: (arg0: number) => void;
+  parentToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToParentCoordinates: <T extends SceneVector>(arg0: T) => T;
+  stageToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToStageCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToAscendantCoordinates: <T extends SceneVector>(
+    arg0: Actor | null,
+    arg1: T
+  ) => T;
+  localToActorCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
+  hasParent: () => boolean;
+  remove: () => boolean;
+  isDescendantOf: (arg0: Actor) => boolean;
+  isAscendantOf: (arg0: Actor) => boolean;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  ancestorsVisible: () => boolean;
+  ascendantsVisible: () => boolean;
+  getTouchable: () => SceneEnum;
+  setTouchable: (arg0: SceneEnum) => void;
+  isTouchable: () => boolean;
+  hit: (arg0: number, arg1: number, arg2: boolean) => Actor | null;
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  getUserObject: () => unknown;
+  setUserObject: (arg0: unknown) => void;
+  getDebug: () => boolean;
+  setDebug: (arg0: boolean) => void;
+  debug: () => Actor;
+  getZIndex: () => number;
+  setZIndex: (arg0: number) => boolean;
+  toFront: () => void;
+  toBack: () => void;
+  toString: () => string;
+  getParent: () => Group | null;
+  getStage: () => Stage | null;
+  getMinWidth: () => number;
+  getMinHeight: () => number;
+  getPrefWidth: () => number;
+  getPrefHeight: () => number;
+  getMaxWidth: () => number;
+  getMaxHeight: () => number;
+  layout: () => void;
+  setLayoutEnabled: (arg0: boolean) => void;
+  setFillParent: (arg0: boolean) => void;
+  validate: () => void;
+  invalidate: () => void;
+  invalidateHierarchy: () => void;
+  pack: () => void;
+  needsLayout: () => boolean;
+  setStyle: (arg0: SceneLabelStyle | null) => void;
+  getStyle: () => SceneLabelStyle;
+  getText: () => LabelText;
+  setText: ((arg0: number) => boolean) & ((arg0: string | LabelText | null) => void);
+  textEquals: (arg0: string | LabelText) => boolean;
+  getGlyphLayout: () => LabelGlyphs;
+  getFontScaleX: () => number;
+  getFontScaleY: () => number;
+  setFontScale: (arg0: number, arg1?: number) => void;
+  setFontScaleX: (arg0: number) => void;
+  setFontScaleY: (arg0: number) => void;
+  setAlignment: (arg0: number, arg1?: number) => void;
+  getLabelAlign: () => number;
+  getLineAlign: () => number;
+  getWrap: () => boolean;
+  setWrap: (arg0: boolean) => void;
+  setEllipsis: (arg0: string | boolean | null) => void;
+  getJustify: () => SceneEnum;
+  setJustify: (arg0: SceneEnum | null) => void;
+  draw: (arg0: unknown, arg1: number) => void;
+}
+
+export interface SceneLabelStyle {
+  font: any;
+  fontColor: any;
+  background: any;
+}
+
+export interface LabelText {
+  size: number;
+  append: (arg0: unknown) => LabelText;
+  clear: () => void;
+  toString: () => string;
+}
+
+export interface LabelGlyphs {
+  width: number;
+  height: number;
+  glyphCount: number;
+  runs: SelectionArray<any>;
+}
+
+export interface Button {
+  clear: (arg0?: boolean) => void;
+  isTouchFocusListener: () => boolean;
+  isTouchFocusTarget: () => boolean;
+  draw: (arg0: unknown, arg1: number) => void;
+  clipBegin: (() => boolean) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
+  clipEnd: () => void;
+  hasKeyboardFocus: () => boolean;
+  hasScrollFocus: () => boolean;
+  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  addListener: (arg0: EventListener | null) => boolean;
+  removeListener: (arg0: EventListener | null) => boolean;
+  addCaptureListener: (arg0: EventListener | null) => boolean;
+  removeCaptureListener: (arg0: EventListener | null) => boolean;
+  getListeners: () => ListenerList;
+  getCaptureListeners: () => ListenerList;
+  clearListeners: () => void;
+  fire: (arg0: Event) => boolean;
+  notify: (arg0: Event, arg1: boolean) => boolean;
+  addAction: (arg0: SceneAction) => void;
+  removeAction: (arg0: SceneAction | null) => void;
+  getActions: () => SceneActionList;
+  clearActions: () => void;
+  hasActions: () => boolean;
+  act: (arg0: number) => void;
+  getX: (arg0?: number) => number;
+  getY: (arg0?: number) => number;
+  setX: (arg0: number, arg1?: number) => void;
+  setY: (arg0: number, arg1?: number) => void;
+  getTop: () => number;
+  getRight: () => number;
+  setPosition: (arg0: number, arg1: number, arg2?: number) => void;
+  moveBy: (arg0: number, arg1: number) => void;
+  setSize: (arg0: number, arg1: number) => void;
+  sizeBy: (arg0: number, arg1?: number) => void;
+  setBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  setScale: (arg0: number, arg1?: number) => void;
+  scaleBy: (arg0: number, arg1?: number) => void;
+  rotateBy: (arg0: number) => void;
+  setOrigin: (arg0: number, arg1?: number) => void;
+  setColor: ((arg0: SceneColor) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  getColor: () => SceneColor;
+  getWidth: () => number;
+  getHeight: () => number;
+  getOriginX: () => number;
+  getOriginY: () => number;
+  getScaleX: () => number;
+  getScaleY: () => number;
+  getRotation: () => number;
+  setWidth: (arg0: number) => void;
+  setHeight: (arg0: number) => void;
+  setOriginX: (arg0: number) => void;
+  setOriginY: (arg0: number) => void;
+  setScaleX: (arg0: number) => void;
+  setScaleY: (arg0: number) => void;
+  setRotation: (arg0: number) => void;
+  parentToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToParentCoordinates: <T extends SceneVector>(arg0: T) => T;
+  stageToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToStageCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToAscendantCoordinates: <T extends SceneVector>(
+    arg0: Actor | null,
+    arg1: T
+  ) => T;
+  localToActorCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
+  hasParent: () => boolean;
+  remove: () => boolean;
+  isDescendantOf: (arg0: Actor) => boolean;
+  isAscendantOf: (arg0: Actor) => boolean;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  ancestorsVisible: () => boolean;
+  ascendantsVisible: () => boolean;
+  getTouchable: () => SceneEnum;
+  setTouchable: (arg0: SceneEnum) => void;
+  isTouchable: () => boolean;
+  hit: (arg0: number, arg1: number, arg2: boolean) => Actor | null;
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  getUserObject: () => unknown;
+  setUserObject: (arg0: unknown) => void;
+  getDebug: () => boolean;
+  setDebug: ((arg0: boolean) => void) & ((arg0: boolean, arg1?: boolean) => void);
+  getZIndex: () => number;
+  setZIndex: (arg0: number) => boolean;
+  toFront: () => void;
+  toBack: () => void;
+  toString: () => string;
+  getParent: () => Group | null;
+  getStage: () => Stage | null;
+  getChildren: () => SceneChildren;
+  hasChildren: () => boolean;
+  getChild: (arg0: number) => Actor;
+  addActor: (arg0: Actor) => void;
+  addActorAt: (arg0: number, arg1: Actor) => void;
+  addActorBefore: (arg0: Actor, arg1: Actor) => void;
+  addActorAfter: (arg0: Actor, arg1: Actor) => void;
+  removeActor: (arg0: Actor, arg1?: boolean) => boolean;
+  removeActorAt: (arg0: number, arg1: boolean) => Actor;
+  clearChildren: (arg0?: boolean) => void;
+  findActor: (arg0: string) => Actor | null;
+  swapActor: ((arg0: number, arg1: number) => boolean) &
+    ((arg0: Actor, arg1: Actor) => boolean);
+  setTransform: (arg0: boolean) => void;
+  isTransform: () => boolean;
+  getCullingArea: () => SceneBounds | null;
+  setCullingArea: (arg0: SceneBounds | null) => void;
+  localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
+  getMinWidth: () => number;
+  getMinHeight: () => number;
+  getPrefWidth: () => number;
+  getPrefHeight: () => number;
+  getMaxWidth: () => number;
+  getMaxHeight: () => number;
+  layout: () => void;
+  setLayoutEnabled: (arg0: boolean) => void;
+  setFillParent: (arg0: boolean) => void;
+  validate: () => void;
+  invalidate: () => void;
+  invalidateHierarchy: () => void;
+  pack: () => void;
+  needsLayout: () => boolean;
+  add: ((arg0: string, arg1?: string, arg2?: string | SceneColor) => Cell) &
+    ((arg0?: Actor | null) => Cell) &
+    ((arg0: Actor[]) => Table) &
+    ((arg0: Actor, arg1: Actor, ...arg2: Actor[]) => Table);
+  stack: ((...arg0: Actor[]) => Cell) & ((arg0: Actor[]) => Cell);
+  getCell: (arg0: Actor) => Cell | null;
+  getCells: () => TableCells;
+  row: () => Cell;
+  defaults: () => Cell;
+  columnDefaults: (arg0: number) => Cell;
+  reset: () => void;
+  getRows: () => number;
+  getColumns: () => number;
+  getRow: (arg0: number) => number;
+  getColumnWidth: (arg0: number) => number;
+  getColumnMinWidth: (arg0: number) => number;
+  getColumnPrefWidth: (arg0: number) => number;
+  getRowHeight: (arg0: number) => number;
+  getRowMinHeight: (arg0: number) => number;
+  getRowPrefHeight: (arg0: number) => number;
+  getSkin: () => TableSkin | null;
+  setSkin: (arg0: TableSkin | null) => void;
+  getBackground: () => SceneDrawable | null;
+  setBackground: (arg0: SceneDrawable | string | null) => void;
+  background: (arg0: SceneDrawable | string | null) => Table;
+  pad: ((arg0: number | Value) => Table) &
+    ((
+      arg0: number | Value,
+      arg1: number | Value,
+      arg2: number | Value,
+      arg3: number | Value
+    ) => Table);
+  padTop: (arg0: number | Value) => Table;
+  padLeft: (arg0: number | Value) => Table;
+  padBottom: (arg0: number | Value) => Table;
+  padRight: (arg0: number | Value) => Table;
+  getPadTopValue: () => Value;
+  getPadLeftValue: () => Value;
+  getPadBottomValue: () => Value;
+  getPadRightValue: () => Value;
+  getPadTop: () => number;
+  getPadLeft: () => number;
+  getPadBottom: () => number;
+  getPadRight: () => number;
+  getPadX: () => number;
+  getPadY: () => number;
+  align: (arg0: number) => Table;
+  getAlign: () => number;
+  center: () => Table;
+  left: () => Table;
+  top: () => Table;
+  right: () => Table;
+  bottom: () => Table;
+  setRound: (arg0: boolean) => void;
+  setClip: (arg0: boolean) => void;
+  clip: (arg0?: boolean) => Table;
+  getClip: () => boolean;
+  debug: (arg0?: SceneEnum) => Table;
+  debugTable: () => Table;
+  debugCell: () => Table;
+  debugActor: () => Table;
+  debugAll: () => Table;
+  getTableDebug: () => SceneEnum;
+  setChecked: (arg0: boolean) => void;
+  toggle: () => void;
+  isChecked: () => boolean;
+  isPressed: () => boolean;
+  isOver: () => boolean;
+  getClickListener: () => ClickListener;
+  isDisabled: () => boolean;
+  setDisabled: (arg0: boolean) => void;
+  setProgrammaticChangeEvents: (arg0: boolean) => void;
+  getProgrammaticChangeEvents: () => boolean;
+  setStyle: (arg0: SceneButtonStyle | null) => void;
+  getStyle: () => SceneButtonStyle;
+  getButtonGroup: () => ButtonGroup<Button> | null;
+}
+
+export interface SceneButtonStyle {
+  up: any;
+  down: any;
+  checked: any;
+}
+
+export interface SceneTextStyle {
+  up: any;
+  down: any;
+  checked: any;
+  font: any;
+  fontColor: any;
+}
+
+export type ButtonGroup<T extends Button> = {
+  add: (...arg0: T[]) => void;
+  remove: (...arg0: T[]) => void;
+  clear: () => void;
+  uncheckAll: () => void;
+  setChecked: (arg0: string | null) => void;
+  getChecked: () => T | null;
+  getCheckedIndex: () => number;
+  getAllChecked: () => SelectionArray<T>;
+  getButtons: () => SelectionArray<T>;
+  setMinCheckCount: (arg0: number) => void;
+  setMaxCheckCount: (arg0: number) => void;
+  setUncheckLast: (arg0: boolean) => void;
+};
+
+export interface TableCells {
+  readonly size: number;
+  get: (arg0: number) => Cell;
+  peek: () => Cell;
+}
+
+export interface Cell {
+  getTable: () => Table | null;
+  setTable: (arg0: Table | null) => void;
+  getActor: () => Actor | null;
+  setActor: (arg0: Actor | null) => Cell;
+  clearActor: () => Cell;
+  hasActor: () => boolean;
+  row: () => void;
+  getRow: () => number;
+  getColumn: () => number;
+  isEndRow: () => boolean;
+  getComputedPadTop: () => number;
+  getComputedPadLeft: () => number;
+  getComputedPadBottom: () => number;
+  getComputedPadRight: () => number;
+  toString: () => string;
+  minWidth: (arg0: number | Value) => Cell;
+  getMinWidth: () => number;
+  getMinWidthValue: () => Value;
+  minHeight: (arg0: number | Value) => Cell;
+  getMinHeight: () => number;
+  getMinHeightValue: () => Value;
+  prefWidth: (arg0: number | Value) => Cell;
+  getPrefWidth: () => number;
+  getPrefWidthValue: () => Value;
+  prefHeight: (arg0: number | Value) => Cell;
+  getPrefHeight: () => number;
+  getPrefHeightValue: () => Value;
+  maxWidth: (arg0: number | Value) => Cell;
+  getMaxWidth: () => number;
+  getMaxWidthValue: () => Value;
+  maxHeight: (arg0: number | Value) => Cell;
+  getMaxHeight: () => number;
+  getMaxHeightValue: () => Value;
+  spaceTop: (arg0: number | Value) => Cell;
+  getSpaceTop: () => number;
+  getSpaceTopValue: () => Value;
+  spaceLeft: (arg0: number | Value) => Cell;
+  getSpaceLeft: () => number;
+  getSpaceLeftValue: () => Value;
+  spaceBottom: (arg0: number | Value) => Cell;
+  getSpaceBottom: () => number;
+  getSpaceBottomValue: () => Value;
+  spaceRight: (arg0: number | Value) => Cell;
+  getSpaceRight: () => number;
+  getSpaceRightValue: () => Value;
+  padTop: (arg0: number | Value) => Cell;
+  getPadTop: () => number;
+  getPadTopValue: () => Value;
+  padLeft: (arg0: number | Value) => Cell;
+  getPadLeft: () => number;
+  getPadLeftValue: () => Value;
+  padBottom: (arg0: number | Value) => Cell;
+  getPadBottom: () => number;
+  getPadBottomValue: () => Value;
+  padRight: (arg0: number | Value) => Cell;
+  getPadRight: () => number;
+  getPadRightValue: () => Value;
+  width: (arg0: number | Value) => Cell;
+  height: (arg0: number | Value) => Cell;
+  size: ((arg0: number | Value) => Cell) &
+    ((arg0: number, arg1: number) => Cell) &
+    ((arg0: Value, arg1: Value) => Cell);
+  minSize: ((arg0: number | Value) => Cell) &
+    ((arg0: number, arg1: number) => Cell) &
+    ((arg0: Value, arg1: Value) => Cell);
+  prefSize: ((arg0: number | Value) => Cell) &
+    ((arg0: number, arg1: number) => Cell) &
+    ((arg0: Value, arg1: Value) => Cell);
+  maxSize: ((arg0: number | Value) => Cell) &
+    ((arg0: number, arg1: number) => Cell) &
+    ((arg0: Value, arg1: Value) => Cell);
+  space: ((arg0: number | Value) => Cell) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Cell) &
+    ((arg0: Value, arg1: Value, arg2: Value, arg3: Value) => Cell);
+  pad: ((arg0: number | Value) => Cell) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Cell) &
+    ((arg0: Value, arg1: Value, arg2: Value, arg3: Value) => Cell);
+  fill: (() => Cell) &
+    ((arg0: boolean) => Cell) &
+    ((arg0: number, arg1: number) => Cell) &
+    ((arg0: boolean, arg1: boolean) => Cell);
+  fillX: () => Cell;
+  fillY: () => Cell;
+  expand: (() => Cell) &
+    ((arg0: number, arg1: number) => Cell) &
+    ((arg0: boolean, arg1: boolean) => Cell);
+  expandX: () => Cell;
+  expandY: () => Cell;
+  grow: () => Cell;
+  growX: () => Cell;
+  growY: () => Cell;
+  uniform: (() => Cell) &
+    ((arg0: boolean) => Cell) &
+    ((arg0: boolean, arg1: boolean) => Cell);
+  uniformX: () => Cell;
+  uniformY: () => Cell;
+  getPadX: () => number;
+  getFillX: () => number;
+  getExpandX: () => number;
+  getUniformX: () => boolean | null;
+  getPadY: () => number;
+  getFillY: () => number;
+  getExpandY: () => number;
+  getUniformY: () => boolean | null;
+  center: () => Cell;
+  left: () => Cell;
+  top: () => Cell;
+  right: () => Cell;
+  bottom: () => Cell;
+  align: (arg0: number) => Cell;
+  getAlign: () => number;
+  colspan: (arg0: number) => Cell;
+  getColspan: () => number;
+  setActorBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  setActorX: (arg0: number) => void;
+  getActorX: () => number;
+  setActorY: (arg0: number) => void;
+  getActorY: () => number;
+  setActorWidth: (arg0: number) => void;
+  getActorWidth: () => number;
+  setActorHeight: (arg0: number) => void;
+  getActorHeight: () => number;
+  reset: () => void;
+}
+
+export interface Window {
+  clear: (arg0?: boolean) => void;
+  isTouchFocusListener: () => boolean;
+  isTouchFocusTarget: () => boolean;
+  draw: (arg0: unknown, arg1: number) => void;
+  clipBegin: (() => boolean) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
+  clipEnd: () => void;
+  hasKeyboardFocus: () => boolean;
+  hasScrollFocus: () => boolean;
+  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
+  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  addListener: (arg0: EventListener | null) => boolean;
+  removeListener: (arg0: EventListener | null) => boolean;
+  addCaptureListener: (arg0: EventListener | null) => boolean;
+  removeCaptureListener: (arg0: EventListener | null) => boolean;
+  getListeners: () => ListenerList;
+  getCaptureListeners: () => ListenerList;
+  clearListeners: () => void;
+  fire: (arg0: Event) => boolean;
+  notify: (arg0: Event, arg1: boolean) => boolean;
+  addAction: (arg0: SceneAction) => void;
+  removeAction: (arg0: SceneAction | null) => void;
+  getActions: () => SceneActionList;
+  clearActions: () => void;
+  hasActions: () => boolean;
+  act: (arg0: number) => void;
+  getX: (arg0?: number) => number;
+  getY: (arg0?: number) => number;
+  setX: (arg0: number, arg1?: number) => void;
+  setY: (arg0: number, arg1?: number) => void;
+  getTop: () => number;
+  getRight: () => number;
+  setPosition: (arg0: number, arg1: number, arg2?: number) => void;
+  moveBy: (arg0: number, arg1: number) => void;
+  setSize: (arg0: number, arg1: number) => void;
+  sizeBy: (arg0: number, arg1?: number) => void;
+  setBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  setScale: (arg0: number, arg1?: number) => void;
+  scaleBy: (arg0: number, arg1?: number) => void;
+  rotateBy: (arg0: number) => void;
+  setOrigin: (arg0: number, arg1?: number) => void;
+  setColor: ((arg0: SceneColor) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  getColor: () => SceneColor;
+  getWidth: () => number;
+  getHeight: () => number;
+  getOriginX: () => number;
+  getOriginY: () => number;
+  getScaleX: () => number;
+  getScaleY: () => number;
+  getRotation: () => number;
+  setWidth: (arg0: number) => void;
+  setHeight: (arg0: number) => void;
+  setOriginX: (arg0: number) => void;
+  setOriginY: (arg0: number) => void;
+  setScaleX: (arg0: number) => void;
+  setScaleY: (arg0: number) => void;
+  setRotation: (arg0: number) => void;
+  parentToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToParentCoordinates: <T extends SceneVector>(arg0: T) => T;
+  stageToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToStageCoordinates: <T extends SceneVector>(arg0: T) => T;
+  localToAscendantCoordinates: <T extends SceneVector>(
+    arg0: Actor | null,
+    arg1: T
+  ) => T;
+  localToActorCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
+  hasParent: () => boolean;
+  remove: () => boolean;
+  isDescendantOf: (arg0: Actor) => boolean;
+  isAscendantOf: (arg0: Actor) => boolean;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  ancestorsVisible: () => boolean;
+  ascendantsVisible: () => boolean;
+  getTouchable: () => SceneEnum;
+  setTouchable: (arg0: SceneEnum) => void;
+  isTouchable: () => boolean;
+  hit: (arg0: number, arg1: number, arg2: boolean) => Actor | null;
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  getUserObject: () => unknown;
+  setUserObject: (arg0: unknown) => void;
+  getDebug: () => boolean;
+  setDebug: ((arg0: boolean) => void) & ((arg0: boolean, arg1?: boolean) => void);
+  getZIndex: () => number;
+  setZIndex: (arg0: number) => boolean;
+  toFront: () => void;
+  toBack: () => void;
+  toString: () => string;
+  getParent: () => Group | null;
+  getStage: () => Stage | null;
+  getChildren: () => SceneChildren;
+  hasChildren: () => boolean;
+  getChild: (arg0: number) => Actor;
+  addActor: (arg0: Actor) => void;
+  addActorAt: (arg0: number, arg1: Actor) => void;
+  addActorBefore: (arg0: Actor, arg1: Actor) => void;
+  addActorAfter: (arg0: Actor, arg1: Actor) => void;
+  removeActor: (arg0: Actor, arg1?: boolean) => boolean;
+  removeActorAt: (arg0: number, arg1: boolean) => Actor;
+  clearChildren: (arg0?: boolean) => void;
+  findActor: (arg0: string) => Actor | null;
+  swapActor: ((arg0: number, arg1: number) => boolean) &
+    ((arg0: Actor, arg1: Actor) => boolean);
+  setTransform: (arg0: boolean) => void;
+  isTransform: () => boolean;
+  getCullingArea: () => SceneBounds | null;
+  setCullingArea: (arg0: SceneBounds | null) => void;
+  localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
+  getMinWidth: () => number;
+  getMinHeight: () => number;
+  getPrefWidth: () => number;
+  getPrefHeight: () => number;
+  getMaxWidth: () => number;
+  getMaxHeight: () => number;
+  layout: () => void;
+  setLayoutEnabled: (arg0: boolean) => void;
+  setFillParent: (arg0: boolean) => void;
+  validate: () => void;
+  invalidate: () => void;
+  invalidateHierarchy: () => void;
+  pack: () => void;
+  needsLayout: () => boolean;
+  add: ((arg0: string, arg1?: string, arg2?: string | SceneColor) => Cell) &
+    ((arg0?: Actor | null) => Cell) &
+    ((arg0: Actor[]) => Table) &
+    ((arg0: Actor, arg1: Actor, ...arg2: Actor[]) => Table);
+  stack: ((...arg0: Actor[]) => Cell) & ((arg0: Actor[]) => Cell);
+  getCell: (arg0: Actor) => Cell | null;
+  getCells: () => TableCells;
+  row: () => Cell;
+  defaults: () => Cell;
+  columnDefaults: (arg0: number) => Cell;
+  reset: () => void;
+  getRows: () => number;
+  getColumns: () => number;
+  getRow: (arg0: number) => number;
+  getColumnWidth: (arg0: number) => number;
+  getColumnMinWidth: (arg0: number) => number;
+  getColumnPrefWidth: (arg0: number) => number;
+  getRowHeight: (arg0: number) => number;
+  getRowMinHeight: (arg0: number) => number;
+  getRowPrefHeight: (arg0: number) => number;
+  getSkin: () => TableSkin | null;
+  setSkin: (arg0: TableSkin | null) => void;
+  getBackground: () => SceneDrawable | null;
+  setBackground: (arg0: SceneDrawable | string | null) => void;
+  background: (arg0: SceneDrawable | string | null) => Table;
+  pad: ((arg0: number | Value) => Table) &
+    ((
+      arg0: number | Value,
+      arg1: number | Value,
+      arg2: number | Value,
+      arg3: number | Value
+    ) => Table);
+  padTop: (arg0: number | Value) => Table;
+  padLeft: (arg0: number | Value) => Table;
+  padBottom: (arg0: number | Value) => Table;
+  padRight: (arg0: number | Value) => Table;
+  getPadTopValue: () => Value;
+  getPadLeftValue: () => Value;
+  getPadBottomValue: () => Value;
+  getPadRightValue: () => Value;
+  getPadTop: () => number;
+  getPadLeft: () => number;
+  getPadBottom: () => number;
+  getPadRight: () => number;
+  getPadX: () => number;
+  getPadY: () => number;
+  align: (arg0: number) => Table;
+  getAlign: () => number;
+  center: () => Table;
+  left: () => Table;
+  top: () => Table;
+  right: () => Table;
+  bottom: () => Table;
+  setRound: (arg0: boolean) => void;
+  setClip: (arg0: boolean) => void;
+  clip: (arg0?: boolean) => Table;
+  getClip: () => boolean;
+  debug: (arg0?: SceneEnum) => Table;
+  debugTable: () => Table;
+  debugCell: () => Table;
+  debugActor: () => Table;
+  debugAll: () => Table;
+  getTableDebug: () => SceneEnum;
+  setStyle: (arg0: SceneWindowStyle | null) => void;
+  getStyle: () => SceneWindowStyle;
+  keepWithinStage: () => void;
+  setKeepWithinStage: (arg0: boolean) => void;
+  isMovable: () => boolean;
+  setMovable: (arg0: boolean) => void;
+  isModal: () => boolean;
+  setModal: (arg0: boolean) => void;
+  isResizable: () => boolean;
+  setResizable: (arg0: boolean) => void;
+  setResizeBorder: (arg0: number) => void;
+  isDragging: () => boolean;
+  getTitleTable: () => Table;
+  getTitleLabel: () => Label;
+}
+
 export type ArraySelection<T> = Selection<T> & {
   getRangeSelect: () => boolean;
   setRangeSelect: (arg0: boolean) => void;
@@ -2260,10 +3398,6 @@ export interface Container {
   getAlign: () => number;
 }
 
-export interface Value {
-  get: (() => number) & ((arg0: Actor | null) => number);
-}
-
 export interface WidgetGroup {
   clear: (arg0?: boolean) => void;
   isTouchFocusListener: () => boolean;
@@ -2502,556 +3636,6 @@ export interface Widget {
   pack: () => void;
   needsLayout: () => boolean;
 }
-
-export interface TableSkin {
-  getDrawable: (arg0: string) => SceneDrawable;
-}
-
-export interface Table {
-  clear: (arg0?: boolean) => void;
-  isTouchFocusListener: () => boolean;
-  isTouchFocusTarget: () => boolean;
-  draw: (arg0: unknown, arg1: number) => void;
-  clipBegin: (() => boolean) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
-  clipEnd: () => void;
-  hasKeyboardFocus: () => boolean;
-  hasScrollFocus: () => boolean;
-  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
-  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
-  addListener: (arg0: EventListener | null) => boolean;
-  removeListener: (arg0: EventListener | null) => boolean;
-  addCaptureListener: (arg0: EventListener | null) => boolean;
-  removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
-  clearListeners: () => void;
-  fire: (arg0: Event) => boolean;
-  notify: (arg0: Event, arg1: boolean) => boolean;
-  addAction: (arg0: SceneAction) => void;
-  removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
-  clearActions: () => void;
-  hasActions: () => boolean;
-  act: (arg0: number) => void;
-  getX: (arg0?: number) => number;
-  getY: (arg0?: number) => number;
-  setX: (arg0: number, arg1?: number) => void;
-  setY: (arg0: number, arg1?: number) => void;
-  getTop: () => number;
-  getRight: () => number;
-  setPosition: (arg0: number, arg1: number, arg2?: number) => void;
-  moveBy: (arg0: number, arg1: number) => void;
-  setSize: (arg0: number, arg1: number) => void;
-  sizeBy: (arg0: number, arg1?: number) => void;
-  setBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
-  setScale: (arg0: number, arg1?: number) => void;
-  scaleBy: (arg0: number, arg1?: number) => void;
-  rotateBy: (arg0: number) => void;
-  setOrigin: (arg0: number, arg1?: number) => void;
-  setColor: ((arg0: SceneColor) => void) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
-  getWidth: () => number;
-  getHeight: () => number;
-  getOriginX: () => number;
-  getOriginY: () => number;
-  getScaleX: () => number;
-  getScaleY: () => number;
-  getRotation: () => number;
-  setWidth: (arg0: number) => void;
-  setHeight: (arg0: number) => void;
-  setOriginX: (arg0: number) => void;
-  setOriginY: (arg0: number) => void;
-  setScaleX: (arg0: number) => void;
-  setScaleY: (arg0: number) => void;
-  setRotation: (arg0: number) => void;
-  parentToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
-  localToParentCoordinates: <T extends SceneVector>(arg0: T) => T;
-  stageToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
-  localToStageCoordinates: <T extends SceneVector>(arg0: T) => T;
-  localToAscendantCoordinates: <T extends SceneVector>(
-    arg0: Actor | null,
-    arg1: T
-  ) => T;
-  localToActorCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
-  hasParent: () => boolean;
-  remove: () => boolean;
-  isDescendantOf: (arg0: Actor) => boolean;
-  isAscendantOf: (arg0: Actor) => boolean;
-  isVisible: () => boolean;
-  setVisible: (arg0: boolean) => void;
-  ancestorsVisible: () => boolean;
-  ascendantsVisible: () => boolean;
-  getTouchable: () => SceneEnum;
-  setTouchable: (arg0: SceneEnum) => void;
-  isTouchable: () => boolean;
-  hit: (arg0: number, arg1: number, arg2: boolean) => Actor | null;
-  getName: () => string | null;
-  setName: (arg0: string | null) => void;
-  getUserObject: () => unknown;
-  setUserObject: (arg0: unknown) => void;
-  getDebug: () => boolean;
-  setDebug: ((arg0: boolean) => void) & ((arg0: boolean, arg1?: boolean) => void);
-  getZIndex: () => number;
-  setZIndex: (arg0: number) => boolean;
-  toFront: () => void;
-  toBack: () => void;
-  toString: () => string;
-  getParent: () => Group | null;
-  getStage: () => Stage | null;
-  getChildren: () => SceneChildren;
-  hasChildren: () => boolean;
-  getChild: (arg0: number) => Actor;
-  addActor: (arg0: Actor) => void;
-  addActorAt: (arg0: number, arg1: Actor) => void;
-  addActorBefore: (arg0: Actor, arg1: Actor) => void;
-  addActorAfter: (arg0: Actor, arg1: Actor) => void;
-  removeActor: (arg0: Actor, arg1?: boolean) => boolean;
-  removeActorAt: (arg0: number, arg1: boolean) => Actor;
-  clearChildren: (arg0?: boolean) => void;
-  findActor: (arg0: string) => Actor | null;
-  swapActor: ((arg0: number, arg1: number) => boolean) &
-    ((arg0: Actor, arg1: Actor) => boolean);
-  setTransform: (arg0: boolean) => void;
-  isTransform: () => boolean;
-  getCullingArea: () => SceneBounds | null;
-  setCullingArea: (arg0: SceneBounds | null) => void;
-  localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
-  getMinWidth: () => number;
-  getMinHeight: () => number;
-  getPrefWidth: () => number;
-  getPrefHeight: () => number;
-  getMaxWidth: () => number;
-  getMaxHeight: () => number;
-  layout: () => void;
-  setLayoutEnabled: (arg0: boolean) => void;
-  setFillParent: (arg0: boolean) => void;
-  validate: () => void;
-  invalidate: () => void;
-  invalidateHierarchy: () => void;
-  pack: () => void;
-  needsLayout: () => boolean;
-  add: ((arg0: string, arg1?: string, arg2?: string | SceneColor) => Cell) &
-    ((arg0?: Actor | null) => Cell) &
-    ((arg0: Actor[]) => Table) &
-    ((arg0: Actor, arg1: Actor, ...arg2: Actor[]) => Table);
-  stack: ((...arg0: Actor[]) => Cell) & ((arg0: Actor[]) => Cell);
-  getCell: (arg0: Actor) => Cell | null;
-  getCells: () => TableCells;
-  row: () => Cell;
-  defaults: () => Cell;
-  columnDefaults: (arg0: number) => Cell;
-  reset: () => void;
-  getRows: () => number;
-  getColumns: () => number;
-  getRow: (arg0: number) => number;
-  getColumnWidth: (arg0: number) => number;
-  getColumnMinWidth: (arg0: number) => number;
-  getColumnPrefWidth: (arg0: number) => number;
-  getRowHeight: (arg0: number) => number;
-  getRowMinHeight: (arg0: number) => number;
-  getRowPrefHeight: (arg0: number) => number;
-  getSkin: () => TableSkin | null;
-  setSkin: (arg0: TableSkin | null) => void;
-  getBackground: () => SceneDrawable | null;
-  setBackground: (arg0: SceneDrawable | string | null) => void;
-  background: (arg0: SceneDrawable | string | null) => Table;
-  pad: ((arg0: number | Value) => Table) &
-    ((
-      arg0: number | Value,
-      arg1: number | Value,
-      arg2: number | Value,
-      arg3: number | Value
-    ) => Table);
-  padTop: (arg0: number | Value) => Table;
-  padLeft: (arg0: number | Value) => Table;
-  padBottom: (arg0: number | Value) => Table;
-  padRight: (arg0: number | Value) => Table;
-  getPadTopValue: () => Value;
-  getPadLeftValue: () => Value;
-  getPadBottomValue: () => Value;
-  getPadRightValue: () => Value;
-  getPadTop: () => number;
-  getPadLeft: () => number;
-  getPadBottom: () => number;
-  getPadRight: () => number;
-  getPadX: () => number;
-  getPadY: () => number;
-  align: (arg0: number) => Table;
-  getAlign: () => number;
-  center: () => Table;
-  left: () => Table;
-  top: () => Table;
-  right: () => Table;
-  bottom: () => Table;
-  setRound: (arg0: boolean) => void;
-  setClip: (arg0: boolean) => void;
-  clip: (arg0?: boolean) => Table;
-  getClip: () => boolean;
-  debug: (arg0?: SceneEnum) => Table;
-  debugTable: () => Table;
-  debugCell: () => Table;
-  debugActor: () => Table;
-  debugAll: () => Table;
-  getTableDebug: () => SceneEnum;
-}
-
-export interface TableCells {
-  readonly size: number;
-  get: (arg0: number) => Cell;
-  peek: () => Cell;
-}
-
-export interface Cell {
-  getTable: () => Table | null;
-  setTable: (arg0: Table | null) => void;
-  getActor: () => Actor | null;
-  setActor: (arg0: Actor | null) => Cell;
-  clearActor: () => Cell;
-  hasActor: () => boolean;
-  row: () => void;
-  getRow: () => number;
-  getColumn: () => number;
-  isEndRow: () => boolean;
-  getComputedPadTop: () => number;
-  getComputedPadLeft: () => number;
-  getComputedPadBottom: () => number;
-  getComputedPadRight: () => number;
-  toString: () => string;
-  minWidth: (arg0: number | Value) => Cell;
-  getMinWidth: () => number;
-  getMinWidthValue: () => Value;
-  minHeight: (arg0: number | Value) => Cell;
-  getMinHeight: () => number;
-  getMinHeightValue: () => Value;
-  prefWidth: (arg0: number | Value) => Cell;
-  getPrefWidth: () => number;
-  getPrefWidthValue: () => Value;
-  prefHeight: (arg0: number | Value) => Cell;
-  getPrefHeight: () => number;
-  getPrefHeightValue: () => Value;
-  maxWidth: (arg0: number | Value) => Cell;
-  getMaxWidth: () => number;
-  getMaxWidthValue: () => Value;
-  maxHeight: (arg0: number | Value) => Cell;
-  getMaxHeight: () => number;
-  getMaxHeightValue: () => Value;
-  spaceTop: (arg0: number | Value) => Cell;
-  getSpaceTop: () => number;
-  getSpaceTopValue: () => Value;
-  spaceLeft: (arg0: number | Value) => Cell;
-  getSpaceLeft: () => number;
-  getSpaceLeftValue: () => Value;
-  spaceBottom: (arg0: number | Value) => Cell;
-  getSpaceBottom: () => number;
-  getSpaceBottomValue: () => Value;
-  spaceRight: (arg0: number | Value) => Cell;
-  getSpaceRight: () => number;
-  getSpaceRightValue: () => Value;
-  padTop: (arg0: number | Value) => Cell;
-  getPadTop: () => number;
-  getPadTopValue: () => Value;
-  padLeft: (arg0: number | Value) => Cell;
-  getPadLeft: () => number;
-  getPadLeftValue: () => Value;
-  padBottom: (arg0: number | Value) => Cell;
-  getPadBottom: () => number;
-  getPadBottomValue: () => Value;
-  padRight: (arg0: number | Value) => Cell;
-  getPadRight: () => number;
-  getPadRightValue: () => Value;
-  width: (arg0: number | Value) => Cell;
-  height: (arg0: number | Value) => Cell;
-  size: ((arg0: number | Value) => Cell) &
-    ((arg0: number, arg1: number) => Cell) &
-    ((arg0: Value, arg1: Value) => Cell);
-  minSize: ((arg0: number | Value) => Cell) &
-    ((arg0: number, arg1: number) => Cell) &
-    ((arg0: Value, arg1: Value) => Cell);
-  prefSize: ((arg0: number | Value) => Cell) &
-    ((arg0: number, arg1: number) => Cell) &
-    ((arg0: Value, arg1: Value) => Cell);
-  maxSize: ((arg0: number | Value) => Cell) &
-    ((arg0: number, arg1: number) => Cell) &
-    ((arg0: Value, arg1: Value) => Cell);
-  space: ((arg0: number | Value) => Cell) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => Cell) &
-    ((arg0: Value, arg1: Value, arg2: Value, arg3: Value) => Cell);
-  pad: ((arg0: number | Value) => Cell) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => Cell) &
-    ((arg0: Value, arg1: Value, arg2: Value, arg3: Value) => Cell);
-  fill: (() => Cell) &
-    ((arg0: boolean) => Cell) &
-    ((arg0: number, arg1: number) => Cell) &
-    ((arg0: boolean, arg1: boolean) => Cell);
-  fillX: () => Cell;
-  fillY: () => Cell;
-  expand: (() => Cell) &
-    ((arg0: number, arg1: number) => Cell) &
-    ((arg0: boolean, arg1: boolean) => Cell);
-  expandX: () => Cell;
-  expandY: () => Cell;
-  grow: () => Cell;
-  growX: () => Cell;
-  growY: () => Cell;
-  uniform: (() => Cell) &
-    ((arg0: boolean) => Cell) &
-    ((arg0: boolean, arg1: boolean) => Cell);
-  uniformX: () => Cell;
-  uniformY: () => Cell;
-  getPadX: () => number;
-  getFillX: () => number;
-  getExpandX: () => number;
-  getUniformX: () => boolean | null;
-  getPadY: () => number;
-  getFillY: () => number;
-  getExpandY: () => number;
-  getUniformY: () => boolean | null;
-  center: () => Cell;
-  left: () => Cell;
-  top: () => Cell;
-  right: () => Cell;
-  bottom: () => Cell;
-  align: (arg0: number) => Cell;
-  getAlign: () => number;
-  colspan: (arg0: number) => Cell;
-  getColspan: () => number;
-  setActorBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
-  setActorX: (arg0: number) => void;
-  getActorX: () => number;
-  setActorY: (arg0: number) => void;
-  getActorY: () => number;
-  setActorWidth: (arg0: number) => void;
-  getActorWidth: () => number;
-  setActorHeight: (arg0: number) => void;
-  getActorHeight: () => number;
-  reset: () => void;
-}
-
-export interface Button {
-  clear: (arg0?: boolean) => void;
-  isTouchFocusListener: () => boolean;
-  isTouchFocusTarget: () => boolean;
-  draw: (arg0: unknown, arg1: number) => void;
-  clipBegin: (() => boolean) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
-  clipEnd: () => void;
-  hasKeyboardFocus: () => boolean;
-  hasScrollFocus: () => boolean;
-  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
-  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
-  addListener: (arg0: EventListener | null) => boolean;
-  removeListener: (arg0: EventListener | null) => boolean;
-  addCaptureListener: (arg0: EventListener | null) => boolean;
-  removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
-  clearListeners: () => void;
-  fire: (arg0: Event) => boolean;
-  notify: (arg0: Event, arg1: boolean) => boolean;
-  addAction: (arg0: SceneAction) => void;
-  removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
-  clearActions: () => void;
-  hasActions: () => boolean;
-  act: (arg0: number) => void;
-  getX: (arg0?: number) => number;
-  getY: (arg0?: number) => number;
-  setX: (arg0: number, arg1?: number) => void;
-  setY: (arg0: number, arg1?: number) => void;
-  getTop: () => number;
-  getRight: () => number;
-  setPosition: (arg0: number, arg1: number, arg2?: number) => void;
-  moveBy: (arg0: number, arg1: number) => void;
-  setSize: (arg0: number, arg1: number) => void;
-  sizeBy: (arg0: number, arg1?: number) => void;
-  setBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
-  setScale: (arg0: number, arg1?: number) => void;
-  scaleBy: (arg0: number, arg1?: number) => void;
-  rotateBy: (arg0: number) => void;
-  setOrigin: (arg0: number, arg1?: number) => void;
-  setColor: ((arg0: SceneColor) => void) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
-  getWidth: () => number;
-  getHeight: () => number;
-  getOriginX: () => number;
-  getOriginY: () => number;
-  getScaleX: () => number;
-  getScaleY: () => number;
-  getRotation: () => number;
-  setWidth: (arg0: number) => void;
-  setHeight: (arg0: number) => void;
-  setOriginX: (arg0: number) => void;
-  setOriginY: (arg0: number) => void;
-  setScaleX: (arg0: number) => void;
-  setScaleY: (arg0: number) => void;
-  setRotation: (arg0: number) => void;
-  parentToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
-  localToParentCoordinates: <T extends SceneVector>(arg0: T) => T;
-  stageToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
-  localToStageCoordinates: <T extends SceneVector>(arg0: T) => T;
-  localToAscendantCoordinates: <T extends SceneVector>(
-    arg0: Actor | null,
-    arg1: T
-  ) => T;
-  localToActorCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
-  hasParent: () => boolean;
-  remove: () => boolean;
-  isDescendantOf: (arg0: Actor) => boolean;
-  isAscendantOf: (arg0: Actor) => boolean;
-  isVisible: () => boolean;
-  setVisible: (arg0: boolean) => void;
-  ancestorsVisible: () => boolean;
-  ascendantsVisible: () => boolean;
-  getTouchable: () => SceneEnum;
-  setTouchable: (arg0: SceneEnum) => void;
-  isTouchable: () => boolean;
-  hit: (arg0: number, arg1: number, arg2: boolean) => Actor | null;
-  getName: () => string | null;
-  setName: (arg0: string | null) => void;
-  getUserObject: () => unknown;
-  setUserObject: (arg0: unknown) => void;
-  getDebug: () => boolean;
-  setDebug: ((arg0: boolean) => void) & ((arg0: boolean, arg1?: boolean) => void);
-  getZIndex: () => number;
-  setZIndex: (arg0: number) => boolean;
-  toFront: () => void;
-  toBack: () => void;
-  toString: () => string;
-  getParent: () => Group | null;
-  getStage: () => Stage | null;
-  getChildren: () => SceneChildren;
-  hasChildren: () => boolean;
-  getChild: (arg0: number) => Actor;
-  addActor: (arg0: Actor) => void;
-  addActorAt: (arg0: number, arg1: Actor) => void;
-  addActorBefore: (arg0: Actor, arg1: Actor) => void;
-  addActorAfter: (arg0: Actor, arg1: Actor) => void;
-  removeActor: (arg0: Actor, arg1?: boolean) => boolean;
-  removeActorAt: (arg0: number, arg1: boolean) => Actor;
-  clearChildren: (arg0?: boolean) => void;
-  findActor: (arg0: string) => Actor | null;
-  swapActor: ((arg0: number, arg1: number) => boolean) &
-    ((arg0: Actor, arg1: Actor) => boolean);
-  setTransform: (arg0: boolean) => void;
-  isTransform: () => boolean;
-  getCullingArea: () => SceneBounds | null;
-  setCullingArea: (arg0: SceneBounds | null) => void;
-  localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
-  getMinWidth: () => number;
-  getMinHeight: () => number;
-  getPrefWidth: () => number;
-  getPrefHeight: () => number;
-  getMaxWidth: () => number;
-  getMaxHeight: () => number;
-  layout: () => void;
-  setLayoutEnabled: (arg0: boolean) => void;
-  setFillParent: (arg0: boolean) => void;
-  validate: () => void;
-  invalidate: () => void;
-  invalidateHierarchy: () => void;
-  pack: () => void;
-  needsLayout: () => boolean;
-  add: ((arg0: string, arg1?: string, arg2?: string | SceneColor) => Cell) &
-    ((arg0?: Actor | null) => Cell) &
-    ((arg0: Actor[]) => Table) &
-    ((arg0: Actor, arg1: Actor, ...arg2: Actor[]) => Table);
-  stack: ((...arg0: Actor[]) => Cell) & ((arg0: Actor[]) => Cell);
-  getCell: (arg0: Actor) => Cell | null;
-  getCells: () => TableCells;
-  row: () => Cell;
-  defaults: () => Cell;
-  columnDefaults: (arg0: number) => Cell;
-  reset: () => void;
-  getRows: () => number;
-  getColumns: () => number;
-  getRow: (arg0: number) => number;
-  getColumnWidth: (arg0: number) => number;
-  getColumnMinWidth: (arg0: number) => number;
-  getColumnPrefWidth: (arg0: number) => number;
-  getRowHeight: (arg0: number) => number;
-  getRowMinHeight: (arg0: number) => number;
-  getRowPrefHeight: (arg0: number) => number;
-  getSkin: () => TableSkin | null;
-  setSkin: (arg0: TableSkin | null) => void;
-  getBackground: () => SceneDrawable | null;
-  setBackground: (arg0: SceneDrawable | string | null) => void;
-  background: (arg0: SceneDrawable | string | null) => Table;
-  pad: ((arg0: number | Value) => Table) &
-    ((
-      arg0: number | Value,
-      arg1: number | Value,
-      arg2: number | Value,
-      arg3: number | Value
-    ) => Table);
-  padTop: (arg0: number | Value) => Table;
-  padLeft: (arg0: number | Value) => Table;
-  padBottom: (arg0: number | Value) => Table;
-  padRight: (arg0: number | Value) => Table;
-  getPadTopValue: () => Value;
-  getPadLeftValue: () => Value;
-  getPadBottomValue: () => Value;
-  getPadRightValue: () => Value;
-  getPadTop: () => number;
-  getPadLeft: () => number;
-  getPadBottom: () => number;
-  getPadRight: () => number;
-  getPadX: () => number;
-  getPadY: () => number;
-  align: (arg0: number) => Table;
-  getAlign: () => number;
-  center: () => Table;
-  left: () => Table;
-  top: () => Table;
-  right: () => Table;
-  bottom: () => Table;
-  setRound: (arg0: boolean) => void;
-  setClip: (arg0: boolean) => void;
-  clip: (arg0?: boolean) => Table;
-  getClip: () => boolean;
-  debug: (arg0?: SceneEnum) => Table;
-  debugTable: () => Table;
-  debugCell: () => Table;
-  debugActor: () => Table;
-  debugAll: () => Table;
-  getTableDebug: () => SceneEnum;
-  setChecked: (arg0: boolean) => void;
-  toggle: () => void;
-  isChecked: () => boolean;
-  isPressed: () => boolean;
-  isOver: () => boolean;
-  getClickListener: () => ClickListener;
-  isDisabled: () => boolean;
-  setDisabled: (arg0: boolean) => void;
-  setProgrammaticChangeEvents: (arg0: boolean) => void;
-  getProgrammaticChangeEvents: () => boolean;
-  setStyle: (arg0: SceneButtonStyle | null) => void;
-  getStyle: () => SceneButtonStyle;
-  getButtonGroup: () => ButtonGroup<Button> | null;
-}
-
-export interface SceneButtonStyle {
-  up: any;
-  down: any;
-  checked: any;
-}
-
-export type ButtonGroup<T extends Button> = {
-  add: (...arg0: T[]) => void;
-  remove: (...arg0: T[]) => void;
-  clear: () => void;
-  uncheckAll: () => void;
-  setChecked: (arg0: string | null) => void;
-  getChecked: () => T | null;
-  getCheckedIndex: () => number;
-  getAllChecked: () => SelectionArray<T>;
-  getButtons: () => SelectionArray<T>;
-  setMinCheckCount: (arg0: number) => void;
-  setMaxCheckCount: (arg0: number) => void;
-  setUncheckLast: (arg0: boolean) => void;
-};
 
 export interface ImageButton {
   clear: (arg0?: boolean) => void;
@@ -3491,155 +4075,6 @@ export interface CheckBox {
   setText: (arg0: string | null) => void;
 }
 
-export interface LabelText {
-  size: number;
-  append: (arg0: unknown) => LabelText;
-  clear: () => void;
-  toString: () => string;
-}
-
-export interface Label {
-  clear: () => void;
-  isTouchFocusListener: () => boolean;
-  isTouchFocusTarget: () => boolean;
-  clipBegin: (() => boolean) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
-  clipEnd: () => void;
-  hasKeyboardFocus: () => boolean;
-  hasScrollFocus: () => boolean;
-  localToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
-  screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
-  addListener: (arg0: EventListener | null) => boolean;
-  removeListener: (arg0: EventListener | null) => boolean;
-  addCaptureListener: (arg0: EventListener | null) => boolean;
-  removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
-  clearListeners: () => void;
-  fire: (arg0: Event) => boolean;
-  notify: (arg0: Event, arg1: boolean) => boolean;
-  addAction: (arg0: SceneAction) => void;
-  removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
-  clearActions: () => void;
-  hasActions: () => boolean;
-  act: (arg0: number) => void;
-  getX: (arg0?: number) => number;
-  getY: (arg0?: number) => number;
-  setX: (arg0: number, arg1?: number) => void;
-  setY: (arg0: number, arg1?: number) => void;
-  getTop: () => number;
-  getRight: () => number;
-  setPosition: (arg0: number, arg1: number, arg2?: number) => void;
-  moveBy: (arg0: number, arg1: number) => void;
-  setSize: (arg0: number, arg1: number) => void;
-  sizeBy: (arg0: number, arg1?: number) => void;
-  setBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
-  setScale: (arg0: number, arg1?: number) => void;
-  scaleBy: (arg0: number, arg1?: number) => void;
-  rotateBy: (arg0: number) => void;
-  setOrigin: (arg0: number, arg1?: number) => void;
-  setColor: ((arg0: SceneColor) => void) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
-  getWidth: () => number;
-  getHeight: () => number;
-  getOriginX: () => number;
-  getOriginY: () => number;
-  getScaleX: () => number;
-  getScaleY: () => number;
-  getRotation: () => number;
-  setWidth: (arg0: number) => void;
-  setHeight: (arg0: number) => void;
-  setOriginX: (arg0: number) => void;
-  setOriginY: (arg0: number) => void;
-  setScaleX: (arg0: number) => void;
-  setScaleY: (arg0: number) => void;
-  setRotation: (arg0: number) => void;
-  parentToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
-  localToParentCoordinates: <T extends SceneVector>(arg0: T) => T;
-  stageToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
-  localToStageCoordinates: <T extends SceneVector>(arg0: T) => T;
-  localToAscendantCoordinates: <T extends SceneVector>(
-    arg0: Actor | null,
-    arg1: T
-  ) => T;
-  localToActorCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
-  hasParent: () => boolean;
-  remove: () => boolean;
-  isDescendantOf: (arg0: Actor) => boolean;
-  isAscendantOf: (arg0: Actor) => boolean;
-  isVisible: () => boolean;
-  setVisible: (arg0: boolean) => void;
-  ancestorsVisible: () => boolean;
-  ascendantsVisible: () => boolean;
-  getTouchable: () => SceneEnum;
-  setTouchable: (arg0: SceneEnum) => void;
-  isTouchable: () => boolean;
-  hit: (arg0: number, arg1: number, arg2: boolean) => Actor | null;
-  getName: () => string | null;
-  setName: (arg0: string | null) => void;
-  getUserObject: () => unknown;
-  setUserObject: (arg0: unknown) => void;
-  getDebug: () => boolean;
-  setDebug: (arg0: boolean) => void;
-  debug: () => Actor;
-  getZIndex: () => number;
-  setZIndex: (arg0: number) => boolean;
-  toFront: () => void;
-  toBack: () => void;
-  toString: () => string;
-  getParent: () => Group | null;
-  getStage: () => Stage | null;
-  getMinWidth: () => number;
-  getMinHeight: () => number;
-  getPrefWidth: () => number;
-  getPrefHeight: () => number;
-  getMaxWidth: () => number;
-  getMaxHeight: () => number;
-  layout: () => void;
-  setLayoutEnabled: (arg0: boolean) => void;
-  setFillParent: (arg0: boolean) => void;
-  validate: () => void;
-  invalidate: () => void;
-  invalidateHierarchy: () => void;
-  pack: () => void;
-  needsLayout: () => boolean;
-  setStyle: (arg0: SceneLabelStyle | null) => void;
-  getStyle: () => SceneLabelStyle;
-  getText: () => LabelText;
-  setText: ((arg0: number) => boolean) & ((arg0: string | LabelText | null) => void);
-  textEquals: (arg0: string | LabelText) => boolean;
-  getGlyphLayout: () => LabelGlyphs;
-  getFontScaleX: () => number;
-  getFontScaleY: () => number;
-  setFontScale: (arg0: number, arg1?: number) => void;
-  setFontScaleX: (arg0: number) => void;
-  setFontScaleY: (arg0: number) => void;
-  setAlignment: (arg0: number, arg1?: number) => void;
-  getLabelAlign: () => number;
-  getLineAlign: () => number;
-  getWrap: () => boolean;
-  setWrap: (arg0: boolean) => void;
-  setEllipsis: (arg0: string | boolean | null) => void;
-  getJustify: () => SceneEnum;
-  setJustify: (arg0: SceneEnum | null) => void;
-  draw: (arg0: unknown, arg1: number) => void;
-}
-
-export interface SceneLabelStyle {
-  font: any;
-  fontColor: any;
-  background: any;
-}
-
-export interface LabelGlyphs {
-  width: number;
-  height: number;
-  glyphCount: number;
-  runs: SelectionArray<any>;
-}
-
 export interface SceneImageTextStyle {
   font: any;
   fontColor: any;
@@ -3863,14 +4298,6 @@ export interface ImageTextButton {
   getLabelCell: () => Cell;
   getText: () => LabelText;
   setText: (arg0: string | LabelText | null) => void;
-}
-
-export interface SceneTextStyle {
-  up: any;
-  down: any;
-  checked: any;
-  font: any;
-  fontColor: any;
 }
 
 export interface TextButton {
@@ -5826,6 +6253,12 @@ export declare const Node: {
 };
 export declare const Tree: {
   new <N = any, V = any>(arg0: SceneTreeStyle | Skin, arg1?: string): Tree<N, V>;
+};
+export declare const Dialog: {
+  new (arg0: string | null, arg1: SceneWindowStyle | Skin, arg2?: string): Dialog;
+};
+export declare const Window: {
+  new (arg0: string | null, arg1: SceneWindowStyle | Skin, arg2?: string): Window;
 };
 export declare const ArraySelection: {
   new <T>(arg0: SelectionArray<T>): ArraySelection<T>;

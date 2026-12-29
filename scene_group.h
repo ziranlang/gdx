@@ -15,6 +15,9 @@ static void scene_attach(zx_value actor, zx_value stage) {
       u_is_function(u_get(actor, "_stageLeaving"))) {
     zxv_call0(u_get(actor, "_stageLeaving"));
   }
+  if (u_is_function(u_get(actor, "_stageChanged"))) {
+    zxv_call1(u_get(actor, "_stageChanged"), stage);
+  }
   u_set(actor, "stage", stage);
   zx_value children = u_get(actor, "children");
   if (!u_is_null(children)) {

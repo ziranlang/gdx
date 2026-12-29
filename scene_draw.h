@@ -153,6 +153,9 @@ static void table_art(zx_value self, zx_value batch, float alpha, float x, float
     list_tint(batch, u_get(self, "color"), alpha);
     list_art(batch, bg, x, y, u_num(self, "_width"), u_num(self, "_height"));
   }
+  if (!u_is_undefined(u_get(self, "_backdrop"))) {
+    zxv_call2(u_get(self, "_backdrop"), batch, zxv_number(alpha));
+  }
 }
 
 static zx_value table_draw(zx_value self, zx_value args) {
