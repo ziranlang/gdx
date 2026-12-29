@@ -84,6 +84,7 @@ static zx_value scene_change(zx_value actor) {
 #include "scene_selection.h"
 #include "scene_slider.h"
 #include "scene_array_selection.h"
+#include "scene_list.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
@@ -674,6 +675,22 @@ static void zx_module_init(void) {
       "export interface TableCells { readonly size: number; get(index: number): Cell; "
       "peek(): Cell; }\n"
       "export interface TableSkin { getDrawable(name: string): SceneDrawable; }\n"
+      "export interface SceneListStyle "
+      "{font:any;fontColorSelected:any;fontColorUnselected:any;selection:any;down:any;"
+      "over:any;background:any;} "
+      "export interface List<T> extends Widget "
+      "{setItems(...items:T[]):void;setItems(items:SelectionArray<T>):void;getItems():"
+      "SelectionArray<T>;clearItems():void;setStyle(style:SceneListStyle|null):void;"
+      "getStyle():SceneListStyle;getSelected():T|null;getSelectedIndex():number;"
+      "setSelected(item:T|null):void;setSelectedIndex(index:number):void;getSelection()"
+      ":ArraySelection<T>;setSelection(selection:ArraySelection<T>):void;getItemAt(y:"
+      "number):T|null;getItemIndexAt(y:number):number;getOverItem():T|null;"
+      "getPressedItem():T|null;getItemHeight():number;getKeyListener():InputListener;"
+      "setTypeToSelect(enabled:boolean):void;setCullingArea(area:SceneBounds|null):"
+      "void;getCullingArea():SceneBounds|null;getAlignment():number;setAlignment(align:"
+      "number):void;toString(item?:T):string;draw(batch:unknown,parentAlpha:number):"
+      "void;} export declare const "
+      "List:{new<T>(style:SceneListStyle|Skin,name?:string):List<T>;}; "
       "export interface LabelText "
       "{size:number;append(v:unknown):LabelText;clear():void;toString():string;} "
       "export interface LabelGlyphs "
@@ -968,6 +985,8 @@ static void zx_module_init(void) {
   zxv_export("Touchpad",
              gdx_register(u_bind(pad_new, modes, 0, 0), SCENE_BASE "ui.Touchpad", 0,
                           SCENE_BASE "ui.Widget"));
+  zxv_export("List", gdx_register(u_bind(list_new, modes, 0, 0), SCENE_BASE "ui.List",
+                                  0, SCENE_BASE "ui.Widget"));
   zxv_export("Label", gdx_register(u_bind(label_new, modes, 0, 0),
                                    SCENE_BASE "ui.Label", 0, SCENE_BASE "ui.Widget"));
   zxv_export("TextButton",
