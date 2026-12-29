@@ -510,7 +510,7 @@ export interface ApplicationListener {
 export interface Host {
   frame: ((arg0: number, arg1: number, arg2: number) => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number, arg4: number) => boolean);
-  pointer: (arg0: number, arg1: number, arg2: boolean) => void;
+  pointer: (arg0: number, arg1: number, arg2: boolean, arg3?: number) => void;
   key: (arg0: number, arg1: boolean) => void;
   pause: () => void;
   resume: () => void;
@@ -531,6 +531,7 @@ export interface Services {
     isTouched: () => boolean;
     justTouched: () => boolean;
     isKeyPressed: (arg0: number) => boolean;
+    isButtonPressed: (arg0: number) => boolean;
   };
 }
 

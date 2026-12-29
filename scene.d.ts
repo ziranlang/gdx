@@ -3623,6 +3623,13 @@ export declare const ArraySelection: {
   new <T>(arg0: SelectionArray<T>): ArraySelection<T>;
 };
 export declare const Selection: { new <T>(): Selection<T> };
+export declare const UIUtils: {
+  left: (arg0?: number) => boolean;
+  right: (arg0?: number) => boolean;
+  middle: (arg0?: number) => boolean;
+  alt: (arg0?: number) => boolean;
+  shift: (arg0?: number) => boolean;
+};
 export declare const SplitPane: {
   new (
     arg0: Actor | null,

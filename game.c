@@ -49,7 +49,14 @@ static zx_value key_pressed(zx_value data, zx_value args) {
                      zxv_truth(u_at(u_get(data, "keys"), key)));
 }
 
-static void clear_keys(void) {
+static zx_value button_pressed(zx_value data, zx_value args) {
+  int code = u_int(args, 0);
+  return zxv_boolean(code >= 0 && code < 5 &&
+                     ((int)u_num(data, "buttons") & (1 << code)) != 0);
+}
+
+static void clear_input(void) {
+  u_number(state, "buttons", 0);
   u_set(state, "keys", zxv_array());
   u_number(state, "keyCount", 0);
 }
@@ -70,14 +77,21 @@ static zx_value host_event(zx_value binding, zx_value args) {
     }
   } else if (action == POINTER) {
     int down = zxv_truth(u_at(args, 2));
-    if (!paused && down && !flag(state, "down")) {
-      u_set(state, "just", zxv_boolean(1));
+    int code = zxv_length(args) > 3 ? u_int(args, 3) : 0;
+    int buttons = u_num(state, "buttons");
+    if (!paused && code >= 0 && code < 5) {
+      int bit = 1 << code;
+      if (down && !(buttons & bit)) {
+        u_set(state, "just", zxv_boolean(1));
+      }
+      buttons = down ? buttons | bit : buttons & ~bit;
+      u_number(state, "buttons", buttons);
+      u_set(state, "down", zxv_boolean(buttons != 0));
     }
-    u_set(state, "down", zxv_boolean(down && !paused));
     u_number(state, "x", u_int(args, 0));
     u_number(state, "y", u_int(args, 1));
   } else if (action == PAUSE || action == DISPOSE) {
-    clear_keys();
+    clear_input();
     u_set(host, "paused", zxv_boolean(1));
     u_set(state, "just", zxv_boolean(0));
     u_set(state, "down", zxv_boolean(0));
@@ -358,12 +372,14 @@ static void zx_module_init(void) {
       "error(tag:"
       "string,message:string,exception?:unknown):void}|null; "
       "input: { getX(): number; getY(): number; isTouched(): boolean; "
-      "justTouched(): boolean; isKeyPressed(code: number): boolean; }; } export "
+      "justTouched(): boolean; isKeyPressed(code: number): boolean; "
+      "isButtonPressed(button:number):boolean; }; } export "
       "interface Host { frame(timeMillis: "
       "number, width: number, height: number): boolean; "
       "frame(timeMillis:number,width:number,height:number,backBufferWidth:number,"
       "backBufferHeight:number):boolean; pointer(x: number, y: "
-      "number, pressed: boolean): void; key(code: number, pressed: boolean): void; "
+      "number, pressed: boolean,button?:number): void; key(code: number, pressed: "
+      "boolean): void; "
       "pause(): void; resume(): void; "
       "dispose(): void; } "
 #include "game_viewport_types.h"
@@ -391,7 +407,8 @@ static void zx_module_init(void) {
   zx_value input =
       zxv_record("getX", getter(state, "x"), "getY", getter(state, "y"), "isTouched",
                  getter(state, "down"), "justTouched", getter(state, "just"));
-  clear_keys();
+  clear_input();
+  u_set(input, "isButtonPressed", zxv_bind(button_pressed, state));
   u_set(input, "isKeyPressed", zxv_bind(key_pressed, state));
   services = zxv_import("./services.c", "services");
   u_set(services, "graphics", graphics);

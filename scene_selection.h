@@ -43,6 +43,32 @@ static int selection_modifier(int left, int right) {
          zxv_truth(zxv_method1(input, "isKeyPressed", zxv_number(right)));
 }
 
+static zx_value ui_input_query(zx_value binding, zx_value args) {
+  int code = u_int(binding, 1);
+  if (zxv_length(args)) {
+    int actual = u_int(args, 0);
+    return zxv_boolean(actual == code || (code >= 57 && actual == code + 1));
+  }
+  if (code >= 57) {
+    return zxv_boolean(selection_modifier(code, code + 1));
+  }
+  zx_value input = u_get(zxv_import("./game.c", "Gdx"), "input");
+  if (u_is_null(input)) {
+    contract_error("NullPointerException");
+  }
+  return zxv_method1(input, "isButtonPressed", zxv_number(code));
+}
+
+static zx_value ui_utils(void) {
+  zx_value utils = zxv_object();
+  const char *names[] = {"left", "right", "middle", "alt", "shift"};
+  const int codes[] = {0, 1, 2, 57, 59};
+  for (int i = 0; i < 5; i++) {
+    u_set(utils, names[i], u_bind(ui_input_query, zxv_null(), codes[i], 0));
+  }
+  return utils;
+}
+
 static zx_value selection_mutate(zx_value self, int op, zx_value item) {
   zx_value set = u_get(self, "selected"), last = item;
   int n = u_num(set, "size"),

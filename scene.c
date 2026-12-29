@@ -82,6 +82,9 @@ static zx_value scene_change(zx_value actor) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export declare const UIUtils:{left(button?:number):boolean; "
+      "right(button?:number):boolean; middle(button?:number):boolean; "
+      "alt(key?:number):boolean; shift(key?:number):boolean;}; "
       "export interface "
       "SelectionArray<T>{size:number;get(i:number):T;add(v:T):void;peek():T;toString():"
       "string;} "
@@ -906,6 +909,7 @@ static void zx_module_init(void) {
              gdx_register(u_bind(pane_new, modes, 1, 0),
                           "com.badlogic.gdx.scenes.scene2d.ui.SplitPane", 0,
                           "com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup"));
+  zxv_export("UIUtils", ui_utils());
   zxv_export("Selection",
              gdx_register(zxv_bind(selection_new, zxv_null()),
                           SCENE_BASE "utils.Selection", GDX_DEFAULT_CTOR, 0));
