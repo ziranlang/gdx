@@ -71,6 +71,7 @@ static zx_value scene_change(zx_value actor) {
 }
 
 #include "scene_controls.h"
+#include "scene_touchpad.h"
 #include "scene_table.h"
 #include "scene_button.h"
 #include "scene_panels.h"
@@ -572,6 +573,14 @@ static void zx_module_init(void) {
       "setMinCheckCount(n:number):void; setMaxCheckCount(n:number):void; "
       "setUncheckLast(v:boolean):void;} export declare const ButtonGroup:{new<T "
       "extends Button>(...buttons:T[]):ButtonGroup<T>;}; "
+      "export interface ScenePadStyle {background: SceneDrawable|null; knob: "
+      "SceneDrawable|null;} export interface Touchpad extends Widget { "
+      "setStyle(style:ScenePadStyle|null):void; getStyle():ScenePadStyle; "
+      "draw(batch:unknown,parentAlpha:number):void; isTouched():boolean; "
+      "getResetOnTouchUp():boolean; setResetOnTouchUp(reset:boolean):void; "
+      "setDeadzone(radius:number):void; getKnobX():number; getKnobY():number; "
+      "getKnobPercentX():number; getKnobPercentY():number;} export declare const "
+      "Touchpad:{new(radius:number,style:ScenePadStyle):Touchpad;}; "
       "export interface SceneButtonStyle {up: any; down: any; checked: any;} "
       "export interface Button extends Table { setChecked(v:boolean):void; "
       "toggle():void; isChecked():boolean; isPressed():boolean; isOver():boolean; "
@@ -852,6 +861,9 @@ static void zx_module_init(void) {
   zxv_export("ButtonGroup",
              gdx_register(zxv_bind(button_group_new, zxv_null()),
                           SCENE_BASE "ui.ButtonGroup", GDX_DEFAULT_CTOR, 0));
+  zxv_export("Touchpad",
+             gdx_register(u_bind(pad_new, modes, 0, 0), SCENE_BASE "ui.Touchpad", 0,
+                          SCENE_BASE "ui.Widget"));
   zxv_export("Button", gdx_register(zxv_bind(button_new, zxv_list(table, click)),
                                     SCENE_BASE "ui.Button", GDX_DEFAULT_CTOR,
                                     SCENE_BASE "ui.Table"));

@@ -204,6 +204,7 @@ com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType contracts.c
 com.badlogic.gdx.maps.tiled.TiledMapTile.BlendMode contracts.c
 com.badlogic.gdx.math.Plane.PlaneSide contracts.c
 com.badlogic.gdx.scenes.scene2d.Touchable contracts.c
+com.badlogic.gdx.scenes.scene2d.ui.Touchpad scene.c
 com.badlogic.gdx.scenes.scene2d.ui.Button scene.c
 com.badlogic.gdx.scenes.scene2d.ui.ButtonGroup scene.c
 com.badlogic.gdx.scenes.scene2d.ui.Table scene.c
