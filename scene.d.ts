@@ -1120,6 +1120,7 @@ export interface Skin {
   setEnabledReflection: (arg0: Actor, arg1: boolean) => void;
   getAtlas: () => unknown;
   addRegions: (arg0: unknown) => void;
+  load: (arg0: unknown) => void;
   getRegion: (arg0: string) => SkinRegion;
   getRegions: (arg0: string) => SelectionArray<SkinRegion> | null;
 }
@@ -7070,6 +7071,10 @@ export interface FinishableAction {
   finish: () => void;
 }
 
+export interface TextFieldListener {
+  keyTyped: (arg0: any, arg1: number) => void;
+}
+
 export interface Styleable {
   getStyle: () => any;
   setStyle: (arg0: any) => void;
@@ -7148,7 +7153,10 @@ export declare const UIUtils: {
   shift: (arg0?: number) => boolean;
   ctrl: (arg0?: number) => boolean;
 };
-export declare const Skin: { new (arg0?: unknown): Skin };
+export declare const Skin: {
+  new (arg0?: unknown): Skin;
+  new (arg0: unknown, arg1: unknown): Skin;
+};
 export declare const SplitPane: {
   new (
     arg0: Actor | null,
@@ -7274,6 +7282,7 @@ export declare const TextField: {
   keyRepeatTime: number;
   DEFAULT_ONSCREEN_KEYBOARD: SceneKeyboard;
 };
+export declare const TextFieldListener: {};
 export declare const NativeOnscreenKeyboard: { new (): SceneKeyboard };
 export declare const OnscreenKeyboard: {};
 export declare const TextAreaListener: { new (arg0: TextArea): ClickListener };

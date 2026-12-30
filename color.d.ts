@@ -83,6 +83,8 @@ export interface Color {
   toIntBits: () => number;
   toString: () => string;
   cpy: () => Color;
+  fromHsv: (arg0: number | number[], arg1?: number, arg2?: number) => Color;
+  toHsv: (arg0: number[]) => number[];
 }
 
 export interface NumberUtils {}

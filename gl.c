@@ -1022,7 +1022,7 @@ static void zx_module_init(void) {
   zxv_type_source(
       "export interface DebugProc "
       "{onMessage(source:number,type:number,id:number,severity:number,message:string):"
-      "void;} "
+      "void;} export declare const DebugProc:object; "
       "export interface GLProfileListener {onError(code:number):void;} export "
       "interface GLProfileSource {getListener():GLProfileListener|null;} export "
       "interface GLErrorListener extends GLProfileListener {} "
@@ -1725,6 +1725,9 @@ static void zx_module_init(void) {
              gdx_register(gl_constants(1), "com.badlogic.gdx.graphics.GL30", 0, NULL));
   zxv_export("GL31",
              gdx_register(gl_constants(2), "com.badlogic.gdx.graphics.GL31", 0, NULL));
+  zxv_export("DebugProc",
+             gdx_register(zxv_object(), "com.badlogic.gdx.graphics.GL32.DebugProc",
+                          GDX_MEMBER | GDX_STATIC, NULL));
   zxv_export("GL32",
              gdx_register(gl_constants(3), "com.badlogic.gdx.graphics.GL32", 0, NULL));
 }

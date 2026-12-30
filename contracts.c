@@ -351,8 +351,20 @@ static zx_value constants_Application(void) {
   return result;
 }
 
+static zx_value constants_new(zx_value name, zx_value args) {
+  zx_value self = zxv_object();
+  zxv_set(self, gdx_marker(name), zxv_boolean(1));
+  u_set(self, "__gdxConcreteClass", name);
+  return self;
+}
+
+/* A class that only holds constants can still be made. */
+static zx_value constants_type(const char *name) {
+  return zxv_bind(constants_new, zxv_string(name));
+}
+
 static zx_value constants_Buttons(void) {
-  zx_value result = zxv_object();
+  zx_value result = constants_type("com.badlogic.gdx.Input.Buttons");
   u_set(result, "LEFT", zxv_number(0));
   u_set(result, "RIGHT", zxv_number(1));
   u_set(result, "MIDDLE", zxv_number(2));
@@ -362,7 +374,7 @@ static zx_value constants_Buttons(void) {
 }
 
 static zx_value constants_Keys(void) {
-  zx_value result = zxv_object();
+  zx_value result = constants_type("com.badlogic.gdx.Input.Keys");
   u_set(result, "ANY_KEY", zxv_number(-1));
   u_set(result, "NUM_0", zxv_number(7));
   u_set(result, "NUM_1", zxv_number(8));
@@ -615,7 +627,7 @@ static zx_value constants_Version(void) {
 }
 
 static zx_value constants_Usage(void) {
-  zx_value result = zxv_object();
+  zx_value result = constants_type("com.badlogic.gdx.graphics.VertexAttributes.Usage");
   u_set(result, "Position", zxv_number(1));
   u_set(result, "ColorUnpacked", zxv_number(2));
   u_set(result, "ColorPacked", zxv_number(4));
@@ -2153,11 +2165,13 @@ static void zx_module_init(void) {
       "readonly AllLinesBySpace: Justify; readonly AllLinesByGlyph: Justify; "
       "values(): Justify[]; valueOf(name: string | null): Justify; }\n"
       "export declare const Application: Application;\n"
-      "export declare const Buttons: Buttons;\n"
-      "export declare const Keys: Keys;\n"
+      "export interface Cursor { dispose(): void; }\n"
+      "export declare const Cursor: object;\n"
+      "export declare const Buttons: Buttons & { new(): object };\n"
+      "export declare const Keys: Keys & { new(): object };\n"
       "export declare const HttpMethods: HttpMethods;\n"
       "export declare const Version: Version;\n"
-      "export declare const Usage: Usage;\n"
+      "export declare const Usage: Usage & { new(): object };\n"
       "export declare const Batch: BatchConstants;\n"
       "export declare const PolygonBatch: {};\n"
       "export declare const NinePatch: NinePatchConstructor;\n"
@@ -2188,6 +2202,8 @@ static void zx_module_init(void) {
       "export declare const StreamUtils: { new(): StreamUtils; readonly "
       "DEFAULT_BUFFER_SIZE: number; readonly EMPTY_BYTES: number[]; copyStream(input: "
       "unknown, output: ByteTarget, buffer?: number | number[]): void; "
+      "copyStream(input: "
+      "unknown, output: unknown, buffer?: any): any; "
       "copyStreamToByteArray(input: unknown, size?: number): number[]; "
       "copyStreamToString(input: unknown, size?: number, charset?: string | null): "
       "string; closeQuietly(stream: {close(): void} | null): void; };\n"
@@ -2248,6 +2264,8 @@ static void zx_module_init(void) {
       "{new(source?:WeightMeshSpawnShapeValue):WeightMeshSpawnShapeValue;};\n");
   zxv_export("Application", gdx_register(constants_Application(),
                                          "com.badlogic.gdx.Application", 0, NULL));
+  zxv_export("Cursor",
+             gdx_register(zxv_object(), "com.badlogic.gdx.graphics.Cursor", 0, NULL));
   zxv_export("Buttons",
              gdx_register(constants_Buttons(), "com.badlogic.gdx.Input.Buttons",
                           GDX_STATIC | GDX_MEMBER | GDX_DEFAULT_CTOR, NULL));

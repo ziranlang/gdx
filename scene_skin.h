@@ -352,6 +352,8 @@ static zx_value skin_dispose(zx_value self, zx_value args) {
   return zxv_undefined();
 }
 
+#include "skin_file.h"
+
 static zx_value skin_new(zx_value binding, zx_value args) {
   zx_value self =
       zxv_record("groups", zxv_call0(zxv_import("./collections.c", "ObjectMap")),
@@ -372,11 +374,20 @@ static zx_value skin_new(zx_value binding, zx_value args) {
   }
   u_set(self, "dispose", zxv_bind(skin_dispose, self));
   u_set(self, "getJsonClassTags", zxv_bind(skin_tags, self));
-  zx_value atlas = u_at(args, 0);
+  u_set(self, "load", zxv_bind(skin_file_load, self));
+  zx_value file = u_at(args, 0), atlas = file;
+  int stored = u_is_object(file) && u_is_function(u_get(file, "sibling"));
+  if (stored) {
+    atlas = gdx_count(args) > 1 ? u_at(args, 1) : skin_file_atlas(file);
+  }
   u_set(self, "atlas", u_is_undefined(atlas) ? zxv_null() : atlas);
   if (!u_is_undefined(atlas)) {
     skin_add_regions(self, atlas);
   }
-  return gdx_identify(self, SKIN_CLASS);
+  gdx_identify(self, SKIN_CLASS);
+  if (stored) {
+    skin_file_load(self, args);
+  }
+  return self;
 }
 #endif

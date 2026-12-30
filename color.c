@@ -1,3 +1,4 @@
+#include <string.h>
 #include "value.h"
 #include "type_registry.h"
 #include "../math/ziran_vector3.h"
@@ -93,6 +94,8 @@ static void color_unpack(float *out, uint32_t value, int format) {
   out[2] = (value & 255) / 255.0f;
   out[3] = ((value >> 24) & 255) / 255.0f;
 }
+
+#include "color_hsv.h"
 
 enum {
   C_SET,
@@ -244,6 +247,8 @@ static zx_value color_value(zx_value args) {
   for (int i = 0; i < 13; i++) {
     u_set(self, names[i], u_bind(color_method, self, i, 0));
   }
+  u_set(self, "fromHsv", zxv_bind(color_from_hsv, self));
+  u_set(self, "toHsv", zxv_bind(color_to_hsv, self));
   return gdx_identify(self, "com.badlogic.gdx.graphics.Color");
 }
 
@@ -271,7 +276,11 @@ static zx_value color_static(zx_value binding, zx_value args) {
   float values[4] = {0, 0, 0, 1};
   if (unpack) {
     color_read(first, values);
-    color_unpack(values, (uint32_t)gdx_i32(u_at_number(args, 1)),
+    /* The bits of a float are a color too. */
+    double packed = u_at_number(args, 1);
+    int real =
+        op == CS_ABGR8888 && (packed != trunc(packed) || fabs(packed) >= 4294967296.0);
+    color_unpack(values, real ? gdx_float_color(packed) : (uint32_t)gdx_i32(packed),
                  op == CS_ABGR8888 ? 0 : op);
     color_store(first, values, 0);
     return zxv_undefined();
@@ -387,7 +396,8 @@ static void zx_module_init(void) {
       "Color; lerp(r: number, g: number, b: number, a: number, t: number): Color; "
       "premultiplyAlpha(): Color; equals(other: unknown): boolean; hashCode(): "
       "number; toFloatBits(): number; toIntBits(): number; toString(): string; "
-      "cpy(): Color; }\n"
+      "cpy(): Color; fromHsv(h: number | number[], s?: number, v?: number): Color; "
+      "toHsv(hsv: number[]): number[]; }\n"
       "export interface ColorConstructor { new (): Color; new (rgba: number): "
       "Color; new (color: Color | null): Color; new (r: number, g: number, b: "
       "number, a: number): Color; valueOf(hex: string | null, color?: Color): "

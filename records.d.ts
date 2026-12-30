@@ -1630,6 +1630,7 @@ export interface HttpRequestBuilder {
   includeCredentials: (arg0: boolean) => any;
   build: () => HttpRequest;
   formEncodedContent: (arg0: unknown) => any;
+  jsonContent: (arg0: unknown) => any;
   basicAuthentication: (arg0: string | null, arg1: string | null) => any;
 }
 

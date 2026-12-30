@@ -11109,6 +11109,7 @@ export interface GL32 {
 }
 
 export declare const GL32: GL32Tokens;
+export declare const DebugProc: object;
 export declare const GL31: GL31Tokens;
 export declare const GL30: GL30Tokens;
 export declare const GL20: GL20Tokens;

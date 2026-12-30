@@ -3201,6 +3201,11 @@ export type Touchable = EnumValue;
 export type Debug = EnumValue;
 export type TokenType = EnumValue;
 export type ValueType = EnumValue;
+
+export interface Cursor {
+  dispose: () => void;
+}
+
 export declare const Animation: {
   new <T>(arg0: number, arg1: FrameSource<T> | T[], arg2?: FrameOrder): Animation<T>;
   new <T>(arg0: number, ...arg1: T[]): Animation<T>;
@@ -3392,7 +3397,8 @@ export declare const StreamUtils: {
   new (): StreamUtils;
   readonly DEFAULT_BUFFER_SIZE: number;
   readonly EMPTY_BYTES: number[];
-  copyStream: (arg0: unknown, arg1: ByteTarget, arg2?: number | number[]) => void;
+  copyStream: ((arg0: unknown, arg1: ByteTarget, arg2?: number | number[]) => void) &
+    ((arg0: unknown, arg1: unknown, arg2?: any) => any);
   copyStreamToByteArray: (arg0: unknown, arg1?: number) => number[];
   copyStreamToString: (arg0: unknown, arg1?: number, arg2?: string | null) => string;
   closeQuietly: (arg0: { close: () => void } | null) => void;
@@ -3439,9 +3445,10 @@ export declare const Decal: DecalConstructor;
 export declare const NinePatch: NinePatchConstructor;
 export declare const PolygonBatch: {};
 export declare const Batch: BatchConstants;
-export declare const Usage: Usage;
+export declare const Usage: Usage & { new (): object };
 export declare const Version: Version;
 export declare const HttpMethods: HttpMethods;
-export declare const Keys: Keys;
-export declare const Buttons: Buttons;
+export declare const Keys: Keys & { new (): object };
+export declare const Buttons: Buttons & { new (): object };
+export declare const Cursor: object;
 export declare const Application: Application;

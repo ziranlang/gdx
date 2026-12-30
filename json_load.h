@@ -225,6 +225,11 @@ static zx_value json_load(zx_value self, zx_value token, zx_value element,
   }
   element = u_is_undefined(element) ? zxv_null() : element;
   JsonType type = json_type(token);
+  held = u_get(self, "_lookup");
+  if (!u_is_undefined(held) && type.kind != TY_STRING &&
+      json_test_is(data, "isString")) {
+    return zxv_call2(held, zxv_method0(data, "asString"), type.token);
+  }
   if (json_test_is(data, "isObject")) {
     if (!u_is_null(tag)) {
       name = zxv_method2(data, "getString", tag, zxv_null());

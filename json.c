@@ -1,4 +1,5 @@
 #include <math.h>
+#include <string.h>
 #include "value.h"
 #include "type_registry.h"
 #include "float_text.h"
@@ -370,6 +371,10 @@ static zx_value json_call(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
+static zx_value json_class_call(zx_value self, zx_value args) {
+  return json_named_type(self, u_at(args, 0));
+}
+
 static zx_value json_new_json(zx_value context, zx_value args) {
   static const char *names[] = {
       "addClassTag",     "getClass",         "getTag",
@@ -398,6 +403,7 @@ static zx_value json_new_json(zx_value context, zx_value args) {
   for (int i = 0; i < u_count(names); i++) {
     u_set(self, names[i], u_bind(json_call, self, i, 0));
   }
+  u_set(self, "_named_class", zxv_bind(json_class_call, self));
   u_set(self, "writeArrayEnd", u_get(self, "writeObjectEnd"));
   for (int i = 0; i < u_count(json_options); i++) {
     const JsonOption *option = &json_options[i];
@@ -421,6 +427,8 @@ static zx_value json_reader_only(zx_value context, zx_value args) {
 }
 
 static void zx_module_init(void) {
+  u_set(zxv_import("./records.c", "HttpRequestBuilder"), "json",
+        json_new_json(zxv_null(), zxv_array()));
   zxv_type_source(
       "import type { JsonValue, JsonReader, JsonWriter, JsonStream, "
       "PrettyPrintSettings } from \"./records.c\";\n"

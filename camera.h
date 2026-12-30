@@ -183,7 +183,7 @@ static zx_value camera_method(zx_value binding, zx_value args) {
 }
 
 static zx_value camera_new(zx_value context, zx_value args) {
-  int ortho = zxv_truth(context), n = zxv_length(args);
+  int ortho = !u_is_null(context) && zxv_truth(context), n = zxv_length(args);
   zx_value matrix = zxv_import("./math.c", "Matrix4");
   zx_value self =
       zxv_record("position", v3_new_value(zx_vec3(0, 0, 0)), "direction",
@@ -212,6 +212,12 @@ static zx_value camera_new(zx_value context, zx_value args) {
     camera_update(self, ortho, 1);
   }
   gdx_implement(self, "com.badlogic.gdx.graphics.Camera");
+  if (u_is_null(context)) {
+    /* A camera of the app: assign update(). */
+    u_set(self, "fieldOfView", zxv_undefined());
+    u_set(self, "update", zxv_undefined());
+    return gdx_identify(self, "com.badlogic.gdx.graphics.Camera");
+  }
   return gdx_identify(self, ortho ? "com.badlogic.gdx.graphics.OrthographicCamera"
                                   : "com.badlogic.gdx.graphics.PerspectiveCamera");
 }

@@ -1032,7 +1032,8 @@ static void zx_module_init(void) {
       "number; isEmpty(): boolean; notEmpty(): boolean; iterator(): "
       "SortedIntListIterator<T>; }\n"
       "export declare const Node: { new <T>(): Node<T> };\n"
-      "export declare const SortedIntList: { new <T>(): SortedIntList<T> };"
+      "export declare const SortedIntList: { new <T>(): SortedIntList<T>; Iterator: { "
+      "new <T>(list: SortedIntList<T>): SortedIntListIterator<T> } };"
       "\n"
       "export type GdxComparator<T> = ((left: T, right: T) => number) | { "
       "compare(left: T, right: T): number };\n"
@@ -1197,9 +1198,7 @@ static void zx_module_init(void) {
   zxv_export("LongSetIterator", gdx_register(zxv_bind(set_cursor_new, zxv_undefined()),
                                              GDX_UTIL "LongSet.LongSetIterator",
                                              GDX_STATIC | GDX_MEMBER, NULL));
-  zxv_export("SortedIntList",
-             gdx_register(zxv_bind(sorted_list_new, zxv_undefined()),
-                          GDX_UTIL "SortedIntList", GDX_DEFAULT_CTOR, NULL));
+  zxv_export("SortedIntList", sorted_list_type());
   zxv_export("Node", gdx_register(zxv_bind(sorted_node_new, zxv_undefined()),
                                   GDX_UTIL "SortedIntList.Node",
                                   GDX_STATIC | GDX_MEMBER | GDX_DEFAULT_CTOR, NULL));

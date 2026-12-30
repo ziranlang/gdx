@@ -43,6 +43,7 @@ static void graphics_size(int width, int height, int buffer_width, int buffer_he
 #include "game_app.h"
 #include "game_timer.h"
 #include "game_gesture.h"
+#include "frame_tools.h"
 
 enum { FRAME, POINTER, PAUSE, RESUME, DISPOSE, KEY };
 
@@ -441,6 +442,18 @@ static void zx_module_init(void) {
       "void;setGL32(value:GL32Calls|null):void;"
       "isGL30Available():boolean;isGL31Available():boolean;isGL32Available():boolean; "
       "} export type EnumValue=object; "
+      "export interface FPSLogger {log():void;setBound(bound:number):void;} "
+      "export declare const FPSLogger:{new(bound?:number):FPSLogger;}; "
+      "/** A program has one thread, so a started one runs its work once in each "
+      "frame. */ "
+      "export interface PauseableThread {start():void;run():void;onPause():void;"
+      "onResume():void;isPaused():boolean;stopThread():void;} "
+      "export declare const PauseableThread:{new(work:Runnable|(()=>void)):"
+      "PauseableThread;}; "
+      "export interface GdxNativesLoader {} export declare const GdxNativesLoader:"
+      "{new():GdxNativesLoader;disableNativesLoading:boolean;load():void;}; "
+      "export declare const Clipboard:object; "
+      "export declare const ApplicationLogger:object; "
       "export interface Runnable {run():void;} export interface LifecycleListener "
       "{pause():void;resume():void;dispose():void;} export interface ApplicationLogger "
       "{log(tag:string,message:string,exception?:unknown):void;error(tag:string,"
@@ -564,6 +577,14 @@ static void zx_module_init(void) {
   }
   zxv_export("Gdx",
              gdx_register(services, "com.badlogic.gdx.Gdx", GDX_DEFAULT_CTOR, NULL));
+  zxv_export("FPSLogger", gdx_register(zxv_bind(fps_new, zxv_null()), FPS_LOGGER,
+                                       GDX_DEFAULT_CTOR, NULL));
+  zxv_export("PauseableThread",
+             gdx_register(zxv_bind(thread_new, zxv_null()), PAUSEABLE, 0, NULL));
+  zxv_export("GdxNativesLoader", natives_type());
+  zxv_export("Clipboard", gdx_register(zxv_object(), GDX_CLIPBOARD, 0, NULL));
+  zxv_export("ApplicationLogger",
+             gdx_register(zxv_object(), "com.badlogic.gdx.ApplicationLogger", 0, NULL));
   zxv_export("createApplication", zxv_bind(application, zxv_null()));
   zxv_export("ApplicationAdapter", gdx_register(zxv_bind(adapter_new, zxv_null()),
                                                 "com.badlogic.gdx.ApplicationAdapter",

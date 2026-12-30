@@ -3519,6 +3519,22 @@ export interface Host {
   dispose: () => void;
 }
 
+export interface GdxNativesLoader {}
+
+export interface PauseableThread {
+  start: () => void;
+  run: () => void;
+  onPause: () => void;
+  onResume: () => void;
+  isPaused: () => boolean;
+  stopThread: () => void;
+}
+
+export interface FPSLogger {
+  log: () => void;
+  setBound: (arg0: number) => void;
+}
+
 export interface Services {
   graphics: Graphics;
   files: any;
@@ -3675,4 +3691,15 @@ export declare function createApplication(
   arg1?: EnumValue
 ): Host;
 
+export declare const ApplicationLogger: object;
+export declare const Clipboard: object;
+export declare const GdxNativesLoader: {
+  new (): GdxNativesLoader;
+  disableNativesLoading: boolean;
+  load: () => void;
+};
+export declare const PauseableThread: {
+  new (arg0: Runnable | (() => void)): PauseableThread;
+};
+export declare const FPSLogger: { new (arg0?: number): FPSLogger };
 export declare const Gdx: Services;

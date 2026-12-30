@@ -301,7 +301,7 @@ static void zx_module_init(void) {
       "x2: number, y2: number, z2: number): number; dst(x1: number, y1: number, z1: "
       "number, x2: number, y2: number, z2: number): number; dst2(x1: number, y1: "
       "number, z1: number, x2: number, y2: number, z2: number): number; };\n"
-      "export declare const Camera: {};\n");
+      "export declare const Camera: { new(): any };\n");
   zx_value constructor = zxv_bind(new_vector3, zxv_undefined());
   vector_statics(constructor, 3);
   u_set(constructor, "X", v3_new_value(zx_vec3(1, 0, 0)));
@@ -317,8 +317,8 @@ static void zx_module_init(void) {
              gdx_register(zxv_bind(oriented_new, zxv_undefined()),
                           "com.badlogic.gdx.math.collision.OrientedBoundingBox",
                           GDX_DEFAULT_CTOR, NULL));
-  zxv_export("Camera",
-             gdx_register(zxv_object(), "com.badlogic.gdx.graphics.Camera", 0, NULL));
+  zxv_export("Camera", gdx_register(zxv_bind(camera_new, zxv_null()),
+                                    "com.badlogic.gdx.graphics.Camera", 0, NULL));
   zxv_export("OrthographicCamera",
              gdx_register(zxv_bind(camera_new, zxv_boolean(1)),
                           "com.badlogic.gdx.graphics.OrthographicCamera",

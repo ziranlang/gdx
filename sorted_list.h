@@ -49,18 +49,24 @@ static zx_value sorted_cursor_method(zx_value binding, zx_value args) {
   }
 }
 
+static zx_value sorted_cursor_new(zx_value context, zx_value args) {
+  static const char *names[] = {"hasNext", "next", "remove", "reset"};
+  zx_value self = zxv_record("__list", u_at(args, 0));
+  for (int i = 0; i <= SORTED_RESET; ++i) {
+    u_set(self, names[i], u_bind(sorted_cursor_method, self, i, 0));
+  }
+  zxv_method0(self, "reset");
+  return gdx_identify(self, GDX_UTIL "SortedIntList.Iterator");
+}
+
 static zx_value sorted_cursor(zx_value list) {
-  int allocate = zxv_truth(u_get(collections_settings, "allocateIterators"));
   zx_value self = u_get(list, "__iterator");
-  if (allocate || u_is_undefined(self)) {
-    self = zxv_record("__list", list);
-    const char *names[] = {"hasNext", "next", "remove", "reset"};
-    for (int i = 0; i <= SORTED_RESET; ++i) {
-      u_set(self, names[i], u_bind(sorted_cursor_method, self, i, 0));
-    }
-    if (!allocate) {
-      u_set(list, "__iterator", self);
-    }
+  if (zxv_truth(u_get(collections_settings, "allocateIterators"))) {
+    return sorted_cursor_new(zxv_null(), zxv_list(list));
+  }
+  if (u_is_undefined(self)) {
+    self = sorted_cursor_new(zxv_null(), zxv_list(list));
+    u_set(list, "__iterator", self);
   }
   return zxv_method0(self, "reset");
 }
@@ -137,5 +143,13 @@ static zx_value sorted_list_new(zx_value binding, zx_value args) {
     u_set(self, names[i], u_bind(sorted_list_method, self, i, 0));
   }
   return gdx_identify(self, GDX_UTIL "SortedIntList");
+}
+
+static zx_value sorted_list_type(void) {
+  zx_value type = zxv_bind(sorted_list_new, zxv_undefined());
+  u_set(type, "Iterator",
+        gdx_register(zxv_bind(sorted_cursor_new, zxv_null()),
+                     GDX_UTIL "SortedIntList.Iterator", GDX_MEMBER, NULL));
+  return gdx_register(type, GDX_UTIL "SortedIntList", GDX_DEFAULT_CTOR, NULL);
 }
 #endif

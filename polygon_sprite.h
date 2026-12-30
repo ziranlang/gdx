@@ -153,6 +153,28 @@ static zx_value polygon_sprite_edit(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
+static zx_value polygon_sprite_draw(zx_value self, zx_value args) {
+  zx_value batch = u_at(args, 0), shape = u_get(self, "_region"),
+           order = zxv_method0(shape, "getTriangles"),
+           vertices = polygon_sprite_vertices(self), color = u_get(self, "_color");
+  int fade = gdx_count(args) > 1;
+  float alpha = u_num(color, "a");
+  if (fade) {
+    u_number(color, "a", (float)(alpha * (float)u_at_number(args, 1)));
+    zxv_method1(self, "setColor", color);
+    vertices = polygon_sprite_vertices(self);
+  }
+  gdx_invoke(batch, "draw",
+             zxv_list(u_get(zxv_method0(shape, "getRegion"), "texture"), vertices,
+                      zxv_number(0), zxv_number(zxv_length(vertices)), order,
+                      zxv_number(0), zxv_number(zxv_length(order))));
+  if (fade) {
+    u_number(color, "a", alpha);
+    zxv_method1(self, "setColor", color);
+  }
+  return zxv_undefined();
+}
+
 static zx_value polygon_sprite_new(zx_value context, zx_value args) {
   zx_value source = u_at(args, 0), self = zxv_object();
   u_set(self, "_bounds", zxv_null());
@@ -184,6 +206,7 @@ static zx_value polygon_sprite_new(zx_value context, zx_value args) {
     }
   }
   u_set(self, "setColor", u_bind(sprite_tint, self, 0, 0));
+  u_set(self, "draw", zxv_bind(polygon_sprite_draw, self));
   if (!u_is_null(source) && u_is_function(u_get(source, "getTextureCoords"))) {
     polygon_assign_region(self, source);
     zx_value r = zxv_method0(source, "getRegion");

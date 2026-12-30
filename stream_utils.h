@@ -108,6 +108,27 @@ static void stream_copy(zx_value input, zx_value output, zx_value buffer) {
   }
 }
 
+/* The position of the buffer stays at the first byte. */
+static zx_value stream_fill(zx_value input, zx_value output, zx_value buffer) {
+  zx_value start = zxv_method0(output, "position");
+  int total = 0, plain = zxv_is_array(buffer);
+  if (!plain) {
+    buffer = stream_zeros(u_is_undefined(buffer) ? 4096 : (int)zxv_as_number(buffer));
+  }
+  for (;;) {
+    int count = zxv_as_number(gdx_invoke(input, "read", zxv_list(buffer)));
+    if (count == -1) {
+      break;
+    }
+    /* BufferUtils.copy ends the buffer after the bytes. */
+    zxv_method1(output, "limit", zxv_number(zxv_as_number(start) + total + count));
+    zxv_method3(output, "put", buffer, zxv_number(0), zxv_number(count));
+    total += count;
+  }
+  zxv_method1(output, "position", start);
+  return plain ? zxv_number(total) : zxv_undefined();
+}
+
 static zx_value stream_close(zx_value stream, zx_value args) {
   return gdx_invoke(stream, "close", zxv_array());
 }
@@ -126,6 +147,9 @@ static zx_value stream_call(zx_value op, zx_value args) {
   }
   if (kind == STREAM_COPY) {
     zx_value buffer = u_at(args, 2);
+    if (u_is_object(second) && u_is_function(u_get(second, "position"))) {
+      return stream_fill(input, second, buffer);
+    }
     stream_copy(input, second,
                 u_is_undefined(buffer)  ? stream_zeros(4096)
                 : zxv_is_number(buffer) ? stream_zeros(zxv_as_number(buffer))

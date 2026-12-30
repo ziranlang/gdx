@@ -12,6 +12,30 @@ static zx_value reflected_class(zx_value token) {
   return info;
 }
 
+/* Interfaces of classes that programs make very often, so that their objects need not
+ * carry the names. */
+static const struct {
+  const char *type, *interface;
+} reflect_interfaces[] = {
+    {"com.badlogic.gdx.math.Circle", "com.badlogic.gdx.math.Shape2D"},
+    {"com.badlogic.gdx.math.Ellipse", "com.badlogic.gdx.math.Shape2D"},
+    {"com.badlogic.gdx.math.Polygon", "com.badlogic.gdx.math.Shape2D"},
+    {"com.badlogic.gdx.math.Polyline", "com.badlogic.gdx.math.Shape2D"},
+    {"com.badlogic.gdx.math.Rectangle", "com.badlogic.gdx.math.Shape2D"},
+    {"com.badlogic.gdx.math.Vector2", "com.badlogic.gdx.math.Vector"},
+    {"com.badlogic.gdx.math.Vector3", "com.badlogic.gdx.math.Vector"},
+    {"com.badlogic.gdx.math.Vector4", "com.badlogic.gdx.math.Vector"}};
+
+static int reflect_implements(zx_value type, zx_value interface) {
+  for (int i = 0; zxv_is_string(type) && i < u_count(reflect_interfaces); i++) {
+    if (u_is(type, reflect_interfaces[i].type) &&
+        u_is(interface, reflect_interfaces[i].interface)) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
 static zx_value reflect_method(zx_value context, zx_value args) {
   zx_value info = reflected_class(u_at(args, 0)), other = u_at(args, 1);
   int flags = u_num(info, "flags");
@@ -27,13 +51,16 @@ static zx_value reflect_method(zx_value context, zx_value args) {
   case 4:
     return flags & GDX_ENUM ? zxv_method0(u_get(info, "class"), "values") : zxv_null();
   case 5:
-    return zxv_boolean(u_is_object(other) &&
-                       zxv_truth(zxv_get(other, u_get(info, "marker"))));
+    return zxv_boolean(
+        u_is_object(other) &&
+        (zxv_truth(zxv_get(other, u_get(info, "marker"))) ||
+         reflect_implements(u_get(other, "__gdxConcreteClass"), u_get(info, "name"))));
   case 6: {
     zx_value cursor = reflected_class(other);
     while (!u_is_undefined(cursor)) {
       if (zxv_equal(cursor, info) ||
-          zxv_equal(u_get(cursor, "interfaceName"), u_get(info, "name"))) {
+          zxv_equal(u_get(cursor, "interfaceName"), u_get(info, "name")) ||
+          reflect_implements(u_get(cursor, "name"), u_get(info, "name"))) {
         return zxv_boolean(1);
       }
       zx_value parent = u_get(cursor, "parent");

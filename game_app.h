@@ -122,12 +122,15 @@ static zx_value clipboard_method(zx_value binding, zx_value args) {
   return zxv_boolean(!u_is_null(text) && zxv_length(text) > 0);
 }
 
+#define GDX_CLIPBOARD "com.badlogic.gdx.utils.Clipboard"
+
 static zx_value clipboard_new(void) {
   zx_value self = zxv_record("_text", zxv_null());
   const char *names[] = {"getContents", "setContents", "hasContents"};
   for (int i = 0; i < 3; i++) {
     u_set(self, names[i], u_bind(clipboard_method, self, i, 0));
   }
+  gdx_implement(self, GDX_CLIPBOARD);
   return self;
 }
 

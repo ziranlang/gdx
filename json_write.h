@@ -117,6 +117,36 @@ static const struct {
                      {JSON_PARTICLES "batches.BillboardParticleBatch.Config", "mode",
                       JSON_PARTICLES "ParticleShader.AlignMode", NULL}};
 
+#define JSON_SCENE "com.badlogic.gdx.scenes.scene2d."
+
+static int json_ends(zx_value text, const char *end) {
+  int count = strlen(end), size = zxv_length(text);
+  return size >= count &&
+         zxv_equal(zxv_units(text, size - count, count), zxv_string(end));
+}
+
+/* What a widget style holds in a field that starts empty. */
+static zx_value json_style_type(JsonType type, zx_value field) {
+  if (type.kind != TY_CLASS || u_is_undefined(type.info)) {
+    return zxv_null();
+  }
+  zx_value owner = u_get(type.info, "name");
+  if (!json_ends(owner, "Style") ||
+      zxv_as_number(zxv_method1(owner, "indexOf", zxv_string(JSON_SCENE "ui."))) != 0 ||
+      json_ends(field, "OffsetX") || json_ends(field, "OffsetY") ||
+      json_ends(field, "Width")) {
+    return zxv_null();
+  }
+  return zxv_string(json_ends(field, "olor") ? "com.badlogic.gdx.graphics.Color"
+                    : json_ends(field, "font") || json_ends(field, "Font")
+                        ? "com.badlogic.gdx.graphics.g2d.BitmapFont"
+                    : u_is(field, "scrollStyle") ? JSON_SCENE
+                        "ui.ScrollPane.ScrollPaneStyle"
+                    : u_is(field, "listStyle") ? JSON_SCENE "ui.List.ListStyle"
+                    : u_is(field, "label")     ? JSON_SCENE "ui.Label.LabelStyle"
+                                               : JSON_SCENE "utils.Drawable");
+}
+
 static zx_value json_declares(JsonType type, zx_value field, int element) {
   for (int i = 0; i < u_count(json_declared); i++) {
     const char *name = element ? json_declared[i].element : json_declared[i].type;
@@ -125,7 +155,7 @@ static zx_value json_declares(JsonType type, zx_value field, int element) {
       return zxv_string(name);
     }
   }
-  return zxv_null();
+  return element ? zxv_null() : json_style_type(type, field);
 }
 
 static zx_value json_element(zx_value self, JsonType type, zx_value field) {

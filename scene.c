@@ -132,14 +132,15 @@ static void zx_module_init(void) {
       "SceneDrawable;getFont(name:string):any;scale(d:SceneDrawable):void;setScale(v:"
       "number):void;setEnabled(actor:Actor,enabled:boolean):void;setEnabledReflection("
       "actor:Actor,enabled:boolean):void;getAtlas():unknown;addRegions(atlas:unknown):"
-      "void; getRegion(name:string):SkinRegion; "
+      "void; load(file:unknown):void; getRegion(name:string):SkinRegion; "
       "getRegions(name:string):SelectionArray<SkinRegion>|null;} export interface "
       "SkinTile extends SceneDrawable "
       "{getScale():number;getAlign():number;getName():string|null;} export interface "
       "SkinSprite {getWidth():number;getHeight():number;} export interface SkinRegion "
       "extends ImageRegion {getTexture():unknown;} export declare const "
-      "Skin:{new(atlas?:unknown):Skin;}; "
-      "export declare const UIUtils:{left(button?:number):boolean; "
+      "Skin:{new(atlas?:unknown):Skin;new(file:unknown,atlas:unknown):Skin;}; "
+      "export declare const "
+      "UIUtils:{left(button?:number):boolean; "
       "right(button?:number):boolean; middle(button?:number):boolean; "
       "alt(key?:number):boolean; shift(key?:number):boolean; ctrl(key?:number):"
       "boolean;}; "
@@ -669,7 +670,9 @@ static void zx_module_init(void) {
       "export interface TintedDrawable {name:string|null;color:any;} export declare "
       "const TintedDrawable:{new():TintedDrawable}; "
       "export declare const EventListener:{}; export declare const Layout:{}; export "
-      "declare const TextFieldFilter:{}; export interface Styleable "
+      "declare const TextFieldFilter:{}; export interface TextFieldListener {keyTyped("
+      "field:any,ch:number):void;} export declare const TextFieldListener:{}; export "
+      "interface Styleable "
       "{getStyle():any;"
       "setStyle(style:any):void;} export declare const Styleable:{}; export interface "
       "Disableable {isDisabled():boolean;setDisabled(disabled:boolean):void;} export "
@@ -1333,6 +1336,9 @@ static void zx_module_init(void) {
   u_number(field, "keyRepeatTime", 0.1f);
   u_set(field, "DEFAULT_ONSCREEN_KEYBOARD",
         field_default_keyboard(zxv_null(), zxv_array()));
+  zxv_export("TextFieldListener",
+             gdx_register(zxv_object(), SCENE_BASE "ui.TextField.TextFieldListener",
+                          GDX_MEMBER | GDX_STATIC, NULL));
   zxv_export("TextField",
              gdx_register(field, SCENE_BASE "ui.TextField", 0, SCENE_BASE "ui.Widget"));
   zxv_export("DigitsOnlyFilter",

@@ -187,6 +187,10 @@ export interface VertexPath {
   getRotation: () => number;
 }
 
+export interface Shape2D {
+  contains: (arg0: any, arg1?: number) => boolean;
+}
+
 export type Vector<T> = {
   cpy: () => T;
   len: () => number;
@@ -325,6 +329,8 @@ export declare const Rectangle: {
   readonly tmp: Rectangle;
   readonly tmp2: Rectangle;
 };
+export declare const Vector: object;
+export declare const Shape2D: object;
 export declare const Scaling: {
   new (): Scaling;
   readonly fit: Scaling;

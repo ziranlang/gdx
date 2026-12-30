@@ -1426,7 +1426,7 @@ static void zx_module_init(void) {
       "header(name:string,value:string):this; "
       "followRedirects(follow:boolean):this; "
       "includeCredentials(include:boolean):this; build():HttpRequest; "
-      "formEncodedContent(content:unknown):this; "
+      "formEncodedContent(content:unknown):this; jsonContent(content:unknown):this; "
       "basicAuthentication(username:string|null,password:string|null):this} export "
       "declare const HttpParametersUtils: {defaultEncoding:string; "
       "nameValueSeparator:string; parameterSeparator:string; "

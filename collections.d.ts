@@ -601,6 +601,12 @@ export interface Sort {
 }
 
 export type Node<T = unknown> = { index: number; value: T | null };
+export type SortedIntListIterator<T> = {
+  hasNext: () => boolean;
+  next: () => Node<T>;
+  remove: () => void;
+  reset: () => SortedIntListIterator<T>;
+};
 export type SortedIntList<T = unknown> = {
   insert: (arg0: number, arg1: T | null) => T | null;
   get: (arg0: number) => T | null;
@@ -609,12 +615,6 @@ export type SortedIntList<T = unknown> = {
   isEmpty: () => boolean;
   notEmpty: () => boolean;
   iterator: () => SortedIntListIterator<T>;
-};
-export type SortedIntListIterator<T> = {
-  hasNext: () => boolean;
-  next: () => Node<T>;
-  remove: () => void;
-  reset: () => SortedIntListIterator<T>;
 };
 
 export interface LongSet {
@@ -881,7 +881,10 @@ export declare const Select: { new (): Select; instance: () => Select };
 export declare const QuickSelect: { new <T>(): QuickSelect<T> };
 export declare const Sort: { new (): Sort; instance: () => Sort };
 export declare const Node: { new <T>(): Node<T> };
-export declare const SortedIntList: { new <T>(): SortedIntList<T> };
+export declare const SortedIntList: {
+  new <T>(): SortedIntList<T>;
+  Iterator: { new <T>(arg0: SortedIntList<T>): SortedIntListIterator<T> };
+};
 export declare const LongSetIterator: { new (arg0: LongSet): LongSetIterator };
 export declare const LongSet: {
   new (): LongSet;

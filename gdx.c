@@ -571,6 +571,9 @@ static void zx_module_init(void) {
       "Vector2): Vector2; quadrilateralCentroid(x1: number, y1: number, x2: number, "
       "y2: number, x3: number, y3: number, x4: number, y4: number, out: Vector2): "
       "Vector2; };\n"
+      "export interface Shape2D { contains(point: any, y?: number): boolean; }\n"
+      "export declare const Shape2D: object;\n"
+      "export declare const Vector: object;\n"
       "export interface Vector<T> { cpy(): T; len(): number; len2(): number; "
       "set(value:T):T; add(value:T):T; sub(value:T):T; scl(value:number|T):T; "
       "nor():T; dot(value:T):number; dst(value:T):number; dst2(value:T):number; "
@@ -609,6 +612,10 @@ static void zx_module_init(void) {
   zx_value rectangle = zxv_bind(new_rectangle, zxv_undefined());
   u_set(rectangle, "tmp", new_rectangle(zxv_undefined(), zxv_array()));
   u_set(rectangle, "tmp2", new_rectangle(zxv_undefined(), zxv_array()));
+  zxv_export("Shape2D",
+             gdx_register(zxv_object(), "com.badlogic.gdx.math.Shape2D", 0, NULL));
+  zxv_export("Vector",
+             gdx_register(zxv_object(), "com.badlogic.gdx.math.Vector", 0, NULL));
   zxv_export("Rectangle", gdx_register(rectangle, "com.badlogic.gdx.math.Rectangle",
                                        GDX_DEFAULT_CTOR, NULL));
   zxv_export("Polygon",

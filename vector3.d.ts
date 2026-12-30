@@ -721,7 +721,7 @@ export declare const OrthographicCamera: {
   new (): OrthographicCamera;
   new (arg0: number, arg1: number): OrthographicCamera;
 };
-export declare const Camera: {};
+export declare const Camera: { new (): any };
 export declare const OrientedBoundingBox: {
   new (): OrientedBoundingBox;
   new (arg0: BoundingBox, arg1?: { val: number[] }): OrientedBoundingBox;

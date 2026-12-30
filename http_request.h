@@ -106,7 +106,7 @@ static zx_value http_request_new(zx_value context, zx_value args) {
   return gdx_identify(self, "com.badlogic.gdx.Net.HttpRequest");
 }
 
-enum { HTTP_NEW = HTTP_HEADERS + 1, HTTP_BUILD, HTTP_FORM, HTTP_BASIC };
+enum { HTTP_NEW = HTTP_HEADERS + 1, HTTP_BUILD, HTTP_FORM, HTTP_BASIC, HTTP_JSON };
 
 static void http_header(zx_value request, const char *name, zx_value value) {
   zxv_method2(request, "setHeader", zxv_string(name), value);
@@ -139,6 +139,13 @@ static zx_value http_builder_call(zx_value binding, zx_value args) {
     http_header(req, "Content-Type", zxv_string("application/x-www-form-urlencoded"));
     zxv_method1(req, "setContent",
                 http_parameters(u_get(ctor, "_parameters"), u_at(args, 0)));
+  } else if (op == HTTP_JSON) {
+    zx_value json = u_get(ctor, "json");
+    if (!u_is_object(json)) {
+      zxv_throw(zxv_string("Import ziran/gdx/json to send objects"));
+    }
+    http_header(req, "Content-Type", zxv_string("application/json"));
+    zxv_method1(req, "setContent", gdx_invoke(json, "toJson", zxv_list(u_at(args, 0))));
   } else if (op == HTTP_BASIC) {
     zx_value user = zxv_concat(http_text(u_at(args, 0)), zxv_string(":"));
     zx_value login = zxv_call1(u_get(u_get(ctor, "_coder"), "encodeString"),
@@ -162,7 +169,8 @@ static zx_value http_builder_new(zx_value context, zx_value args) {
                        "newRequest",
                        "build",
                        "formEncodedContent",
-                       "basicAuthentication"};
+                       "basicAuthentication",
+                       "jsonContent"};
   for (int i = 0; i < u_count(ops); i++) {
     u_set(self, ops[i], u_bind(http_builder_call, self, i, 0));
   }
