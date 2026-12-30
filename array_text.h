@@ -188,7 +188,10 @@ static zx_value char_text_method(zx_value binding, zx_value args) {
   if (op == 22 && zxv_is_number(first) && zxv_is_number(u_at(args, 1))) {
     return char_append_integer(self, args);
   }
-  int index = u_value_number(first);
+  if (op == 22 && zxv_is_number(first) && !char_unit(first)) {
+    first = char_numeric_text(first);
+  }
+  int index = op == 22 && !zxv_is_number(first) ? 0 : u_value_number(first);
   if (zxv_is_string(first)) {
     first = zxv_to_string(first);
   }

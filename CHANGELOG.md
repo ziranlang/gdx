@@ -25,7 +25,7 @@
 - Add affine, Matrix3 and Matrix4 transforms, camera views, inverses and strided vector operations.
 - Add Bezier curves, cubic B-splines, Catmull-Rom splines, grid lines, convex hulls, ear clipping, polygons, polylines, 2D polygon clipping and separation, 3D ray picking, triangle splitting, plane and volume tests, triangle geometry, orthographic and perspective cameras, frustum tests, oriented boxes, spheres, planes, segments and rays.
 - Preserve full grid coordinates and match rectangle bounds, float fields, shared temporaries, equality and hashes.
-- Speed up `CharArray` text conversion and support object insertion, Unicode traversal, editing, draining, joins, case-insensitive search and integer padding. Read and write one as a stream with `reader`, `writer`, `readFrom` and `appendTo`.
+- Speed up `CharArray` text conversion and support object insertion, Unicode traversal, editing, draining, joins, case-insensitive search, numeric text insertion and integer padding. Read and write one as a stream with `reader`, `writer`, `readFrom` and `appendTo`.
 - Add supplier and reflection pools, class-based pool management, pooled linked lists, sorted integer lists, range sorting and ranked array selection.
 - Add array and queue iterators, SnapshotArray, DelayedRemovalArray and map entry formatting.
 - Add double-ended queues and LongQueue with indexed removal.

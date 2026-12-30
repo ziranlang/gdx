@@ -38,7 +38,9 @@ static zx_value char_insert_value(zx_value self, zx_value args) {
   int index = u_int(args, 0), size = u_num(self, "size");
   array_index(index, size, 1);
   zx_value source = u_at(args, 1);
-  if (!zxv_is_array(source)) {
+  if (zxv_is_number(source)) {
+    source = char_numeric_text(source);
+  } else if (!zxv_is_array(source)) {
     source = u_is_object(source) && u_is_function(u_get(source, "toString"))
                  ? zxv_to_string(zxv_method0(source, "toString"))
                  : zxv_to_string(source);

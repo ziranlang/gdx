@@ -179,6 +179,24 @@ static zx_value char_insert_value(zx_value self, zx_value args);
 static zx_value char_substitute(zx_value self, zx_value find, zx_value replacement,
                                 int all, int deleting);
 
+/* Numeric overloads lose their Java tags. Only integral UTF-16 units can
+ * represent char. Other numeric inputs use the text overloads. */
+static int char_unit(zx_value value) {
+  if (!zxv_is_number(value)) {
+    return 0;
+  }
+  double n = zxv_as_number(value);
+  return n >= 0 && n <= 65535 && trunc(n) == n;
+}
+
+static zx_value char_numeric_text(zx_value value) {
+  double n = zxv_as_number(value);
+  if (trunc(n) != n && (double)(float)n == n) {
+    return gdx_float_text((float)n);
+  }
+  return zxv_to_string(value);
+}
+
 static zx_value primitive_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), items = u_get(self, "items");
   int op = u_int(binding, 1), kind = u_int(binding, 2);
@@ -189,7 +207,7 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
       u_number(self, "size", 0);
       return zxv_method1(self, "append", first);
     }
-    if (op == A_INSERT && !zxv_is_number(second)) {
+    if (op == A_INSERT && !char_unit(second)) {
       return char_insert_value(self, args);
     }
     if ((op == A_REPLACE_FIRST || op == A_REPLACE_ALL) && !zxv_is_number(first)) {

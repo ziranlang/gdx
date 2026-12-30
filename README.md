@@ -332,8 +332,11 @@ ranges, appending, searching and backing-storage ownership. `LongArray` supports
 exact integers through ±(2⁵³ − 1), matching the Java frontend. Array operations
 reject an inexact result instead of storing a rounded number. `CharArray` supports
 case-insensitive search, joins from arrays and iterators, radix character
-counts and integer appends with a minimum width. A single numeric append
-argument denotes a character. Numeric arguments lose the Java overload
+counts and integer appends with a minimum width. For `append`, `appendln` and `insert`, integers
+from 0 to 65535 denote UTF-16 units. Other numbers are formatted as text.
+Fractional values exactly representable in binary32 use Java float formatting.
+Other fractions use ZX decimal formatting, which may differ from Java for
+exponents. Numeric arguments lose the Java overload
 identity, so padded −2147483648 uses `Integer.MIN_VALUE` semantics.
 
 `color.c` provides mutable float RGBA colors, copying, interpolation, arithmetic,
@@ -593,7 +596,7 @@ are UTF-16 code units. `offsetByCodePoints` walks either direction, counting
 an unpaired surrogate as one unit. Fixed-width fields truncate on the padded
 side. `appendln` uses the same numeric character convention as `append`.
 The second numeric argument of `appendSeparator` is a loop index. The Java
-`(char, char)` overload and numeric formatting overloads remain unmeasured.
+`(char, char)` overload remains unmeasured.
 
 ### Binary heaps
 
