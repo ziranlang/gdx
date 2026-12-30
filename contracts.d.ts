@@ -1546,6 +1546,56 @@ export interface Constructor {
   newInstance: (...arg0: any[]) => any;
 }
 
+export interface Annotation {
+  getAnnotationType: () => any;
+  getAnnotation: (arg0: unknown) => Annotation | null;
+}
+
+export interface Field {
+  getName: () => string;
+  getDeclaringClass: () => any;
+  isAccessible: () => boolean;
+  setAccessible: (arg0: boolean) => void;
+  isDefaultAccess: () => boolean;
+  isPrivate: () => boolean;
+  isPublic: () => boolean;
+  isProtected: () => boolean;
+  isStatic: () => boolean;
+  isFinal: () => boolean;
+  isAnnotationPresent: (arg0: unknown) => boolean;
+  getDeclaredAnnotations: () => Annotation[];
+  getDeclaredAnnotation: (arg0: unknown) => Annotation | null;
+  getType: () => any;
+  getElementType: (arg0: number) => any;
+  isTransient: () => boolean;
+  isVolatile: () => boolean;
+  isSynthetic: () => boolean;
+  get: (arg0: any) => any;
+  set: (arg0: any, arg1: any) => void;
+}
+
+export interface Method {
+  getName: () => string;
+  getDeclaringClass: () => any;
+  isAccessible: () => boolean;
+  setAccessible: (arg0: boolean) => void;
+  isDefaultAccess: () => boolean;
+  isPrivate: () => boolean;
+  isPublic: () => boolean;
+  isProtected: () => boolean;
+  isStatic: () => boolean;
+  isFinal: () => boolean;
+  isAnnotationPresent: (arg0: unknown) => boolean;
+  getDeclaredAnnotations: () => Annotation[];
+  getDeclaredAnnotation: (arg0: unknown) => Annotation | null;
+  getReturnType: () => any;
+  getParameterTypes: () => any[];
+  isAbstract: () => boolean;
+  isNative: () => boolean;
+  isVarArgs: () => boolean;
+  invoke: (arg0: any, ...arg1: any[]) => any;
+}
+
 export interface Base {
   readonly kNumRepDistances: number;
   readonly kNumStates: number;
@@ -2945,6 +2995,22 @@ export interface Application {
   readonly LOG_ERROR: number;
 }
 
+export interface ReflectedMember {
+  getName: () => string;
+  getDeclaringClass: () => any;
+  isAccessible: () => boolean;
+  setAccessible: (arg0: boolean) => void;
+  isDefaultAccess: () => boolean;
+  isPrivate: () => boolean;
+  isPublic: () => boolean;
+  isProtected: () => boolean;
+  isStatic: () => boolean;
+  isFinal: () => boolean;
+  isAnnotationPresent: (arg0: unknown) => boolean;
+  getDeclaredAnnotations: () => Annotation[];
+  getDeclaredAnnotation: (arg0: unknown) => Annotation | null;
+}
+
 export interface Batch {
   draw: ((arg0: any, arg1: number, arg2: number) => void) &
     ((arg0: any, arg1: number[], arg2: number, arg3: number) => void) &
@@ -3373,6 +3439,21 @@ export declare const FileType: FileTypeEnum;
 export declare const ApplicationType: ApplicationTypeEnum;
 export declare const ClassReflection: {
   new (): object;
+  getInterfaces: (arg0: unknown) => any[];
+  getConstructors: (arg0: unknown) => Constructor[];
+  isAnnotationPresent: (arg0: unknown, arg1: unknown) => boolean;
+  getAnnotation: (arg0: unknown, arg1: unknown) => Annotation | null;
+  getAnnotations: (arg0: unknown) => Annotation[];
+  getFields: (arg0: unknown) => Field[];
+  getMethods: (arg0: unknown) => Method[];
+  getField: (arg0: unknown, arg1: string) => Field;
+  getMethod: (arg0: unknown, arg1: string, ...arg2: any[]) => Method;
+  getDeclaredAnnotation: (arg0: unknown, arg1: unknown) => Annotation | null;
+  getDeclaredAnnotations: (arg0: unknown) => Annotation[];
+  getDeclaredFields: (arg0: unknown) => Field[];
+  getDeclaredMethods: (arg0: unknown) => Method[];
+  getDeclaredField: (arg0: unknown, arg1: string) => Field;
+  getDeclaredMethod: (arg0: unknown, arg1: string, ...arg2: any[]) => Method;
   forName: (arg0: string) => any;
   isArray: (arg0: unknown) => boolean;
   isPrimitive: (arg0: unknown) => boolean;
@@ -3399,6 +3480,9 @@ export declare const ArrayReflection: {
   set: (arg0: any, arg1: number, arg2: any) => void;
 };
 export declare const Constructor: object;
+export declare const Annotation: object;
+export declare const Method: object;
+export declare const Field: object;
 export declare const Null: object;
 export declare const Base: Base & { new (): Base };
 export declare const ReflectionException: {

@@ -1156,7 +1156,43 @@ static void zx_module_init(void) {
       "export declare const ArrayReflection:{ new():object; "
       "newInstance(type:unknown,size:number):any; getLength(array:any):number; "
       "get(array:any,index:number):any; set(array:any,index:number,value:any):void; }; "
+      "export interface Annotation { getAnnotationType():any; "
+      "getAnnotation(type:unknown):Annotation|null; } "
+      "export interface ReflectedMember { getName():string; getDeclaringClass():any; "
+      "isAccessible():boolean; setAccessible(value:boolean):void; "
+      "isDefaultAccess():boolean; "
+      "isPrivate():boolean; isPublic():boolean; isProtected():boolean; "
+      "isStatic():boolean; isFinal():boolean; "
+      "isAnnotationPresent(type:unknown):boolean; "
+      "getDeclaredAnnotations():Annotation[]; "
+      "getDeclaredAnnotation(type:unknown):Annotation|null; } "
+      "export interface Field extends ReflectedMember { getType():any; "
+      "getElementType(index:number):any; "
+      "isTransient():boolean; isVolatile():boolean; isSynthetic():boolean; "
+      "get(receiver:any):any; set(receiver:any,value:any):void; } "
+      "export interface Method extends ReflectedMember { getReturnType():any; "
+      "getParameterTypes():any[]; "
+      "isAbstract():boolean; isNative():boolean; isVarArgs():boolean; "
+      "invoke(receiver:any,...args:any[]):any; } "
+      "export declare const Field:object; "
+      "export declare const Method:object; "
+      "export declare const Annotation:object; "
       "export declare const ClassReflection:{ new():object; "
+      "getInterfaces(type:unknown):any[]; "
+      "getConstructors(type:unknown):Constructor[]; "
+      "isAnnotationPresent(type:unknown,annotation:unknown):boolean; "
+      "getAnnotation(type:unknown,annotation:unknown):Annotation|null; "
+      "getAnnotations(type:unknown):Annotation[]; "
+      "getFields(type:unknown):Field[]; "
+      "getMethods(type:unknown):Method[]; "
+      "getField(type:unknown,name:string):Field; "
+      "getMethod(type:unknown,name:string,...args:any[]):Method; "
+      "getDeclaredAnnotation(type:unknown,annotation:unknown):Annotation|null; "
+      "getDeclaredAnnotations(type:unknown):Annotation[]; "
+      "getDeclaredFields(type:unknown):Field[]; "
+      "getDeclaredMethods(type:unknown):Method[]; "
+      "getDeclaredField(type:unknown,name:string):Field; "
+      "getDeclaredMethod(type:unknown,name:string,...args:any[]):Method; "
       "/** Knows the classes whose modules are imported. */ forName(name:string):any; "
       "isArray(type:unknown):boolean; isPrimitive(type:unknown):boolean; "
       "isAnnotation(type:unknown):boolean; isInterface(type:unknown):boolean; "
@@ -2391,6 +2427,10 @@ static void zx_module_init(void) {
   zxv_export("ReflectionException", exception_class(EXCEPTION_REFLECTION));
   zxv_export("Base", constants_Base());
   zxv_export("Null", gdx_register(zxv_object(), REFLECT_ANNOTATION, 0, NULL));
+  zxv_export("Field", gdx_register(zxv_object(), REFLECT_NAME "Field", 0, NULL));
+  zxv_export("Method", gdx_register(zxv_object(), REFLECT_NAME "Method", 0, NULL));
+  zxv_export("Annotation",
+             gdx_register(zxv_object(), REFLECT_NAME "Annotation", 0, NULL));
   zxv_export("Constructor",
              gdx_register(zxv_object(), REFLECT_NAME "Constructor", 0, NULL));
   zxv_export("ArrayReflection",

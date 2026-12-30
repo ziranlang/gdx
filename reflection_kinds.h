@@ -210,7 +210,10 @@ static const char *const reflect_plain_names[] = {"boolean",
                                                   "java.lang.Integer",
                                                   "java.lang.Long",
                                                   "java.lang.Float",
-                                                  "java.lang.Double"};
+                                                  "java.lang.Double",
+                                                  "java.lang.Deprecated",
+                                                  "java.lang.annotation.Documented",
+                                                  "java.lang.annotation.Target"};
 
 enum { REFLECT_PRIMITIVES = 8 };
 
@@ -289,7 +292,7 @@ static zx_value reflect_named(zx_value name) {
   } else if (reflect_plain(name) < 0) {
     return zxv_undefined();
   } else if (reflect_plain(name) >= REFLECT_PRIMITIVES) {
-    simple = zxv_units(name, 10, (int)zxv_length(name) - 10);
+    simple = zxv_method0(zxv_method1(name, "split", zxv_string(".")), "pop");
   }
   zx_value token = zxv_record("getName", zxv_bind(reflect_same, name));
   info = zxv_record("class", token, "name", name, "simple", simple, "flags",

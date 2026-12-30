@@ -174,7 +174,10 @@ static zx_value reflect_kind(zx_value context, zx_value args) {
   zx_value info = reflected_class(token), name = u_get(info, "name");
   int plain = reflect_plain(name), array = reflect_is_array(name),
       primitive = plain >= 0 && plain < REFLECT_PRIMITIVES,
-      annotation = u_is(name, REFLECT_ANNOTATION),
+      annotation = u_is(name, REFLECT_ANNOTATION) ||
+                   u_is(name, "java.lang.Deprecated") ||
+                   u_is(name, "java.lang.annotation.Documented") ||
+                   u_is(name, "java.lang.annotation.Target"),
       interface = annotation || reflect_listed(name, reflect_interface_names,
                                                u_count(reflect_interface_names));
   switch (op) {
@@ -261,8 +264,11 @@ static zx_value array_reflection(void) {
   return api;
 }
 
+#include "reflect_members.h"
+
 static zx_value class_reflection(void) {
   zx_value api = reflect_static(REFLECT_NAME "ClassReflection");
+  bind_members(api);
   const char *methods[] = {"getSimpleName",    "isEnum",           "isMemberClass",
                            "isStaticClass",    "getEnumConstants", "isInstance",
                            "isAssignableFrom", "newInstance"},

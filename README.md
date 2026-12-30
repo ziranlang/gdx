@@ -362,6 +362,13 @@ retain their class identity. Collections, maps, tile sets and cells support
 reflection and typed aliases. Ordered maps and sets retain their base type,
 as do snapshot and delayed-removal arrays and tiled maps. `PooledLinkedList`
 requires a capacity and cannot be constructed through `newInstance`.
+For the classes listed in `member_metadata.h`, `ClassReflection` also exposes
+member signatures, modifiers, implemented interfaces and runtime annotation
+types. Generate descriptors with `tests/coverage/libgdx/MemberMetadata.java`
+on the pinned core JAR. Field access and calls require a corresponding ZX
+property or callable. Annotation property values are unavailable. Classes
+without descriptors raise a reflection error for member queries.
+
 An interpolation supports membership checks
 against its own class and each ancestor, including `BounceOut` for both
 `Bounce` and `BounceIn`. The API accepts Java class literals or their ZX
