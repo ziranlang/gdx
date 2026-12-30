@@ -111,6 +111,14 @@
     "decals": {
       "source": "decals.c",
       "kind": "library"
+    },
+    "i18n": {
+      "source": "i18n.c",
+      "kind": "library"
+    },
+    "assets": {
+      "source": "assets.c",
+      "kind": "library"
     }
   },
   "dependencies": {

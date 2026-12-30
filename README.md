@@ -485,6 +485,17 @@ makes a `TextureAtlas` of them, and stores that with `PixmapPackerIO`.
 that comes with libGDX. `DistanceFieldFont` stays sharp at any size. Import
 `ziran/gdx/game` in programs that load images this way.
 
+`ziran/gdx/assets` loads and counts shared assets with `AssetManager`: `load` a
+file with its class, call `update()` each frame or `finishLoading()`, then `get`
+it and `unload` it. Loaders cover textures, cubemaps, pixmaps, fonts, atlases,
+2D particles, polygon regions, shaders, sounds, music and translations, and
+`setLoader` adds your own. Work that libGDX moves to another thread runs in the
+`update()` call here. An asset loads from a file, so import `ziran/gdx/files`.
+
+`ziran/gdx/i18n` reads translations: `I18NBundle.createBundle(file, locale)`
+picks the closest `name_de_AT.properties` file, and `format` fills the numbers,
+percentages and choices of a message. Dates and times are not formatted.
+
 `ziran/gdx/decals` draws flat images in 3D scenes. Add them to a `DecalBatch` with a
 `CameraGroupStrategy` and call `flush`. Opaque images are grouped by texture, so their
 order can differ from Java. `DirectionalShadowLight` draws what a light sees, and

@@ -456,7 +456,7 @@ static void zx_module_init(void) {
       "removeLifecycleListener(listener:LifecycleListener):void;setLogLevel(level:"
       "number):void;getLogLevel():number;setApplicationLogger(logger:"
       "ApplicationLogger):void;getApplicationLogger():ApplicationLogger;"
-      "} export interface Services {graphics:Graphics;files:any; "
+      "} export interface Services {graphics:Graphics;files:any;audio:any; "
       "gl:GL20Calls;gl20:GL20Calls;gl30:GL30Calls;gl31:GL31Calls;gl32:GL32Calls;app:"
       "Application; "
       "input: { getX(): number; getY(): number; isTouched(pointer?:number): boolean; "

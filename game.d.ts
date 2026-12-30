@@ -3522,6 +3522,7 @@ export interface Host {
 export interface Services {
   graphics: Graphics;
   files: any;
+  audio: any;
   gl: GL20Calls;
   gl20: GL20Calls;
   gl30: GL30Calls;

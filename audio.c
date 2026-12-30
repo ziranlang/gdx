@@ -1,4 +1,8 @@
 #include "../ui/components.h"
+#include "type_registry.h"
+
+#define SOUND_NAME "com.badlogic.gdx.audio.Sound"
+#define MUSIC_NAME "com.badlogic.gdx.audio.Music"
 
 /* Keep audio in a separate entry so math and drawing never require a sink. */
 enum {
@@ -126,7 +130,7 @@ static zx_value audio_new(zx_value kind, zx_value args) {
       u_set(self, keys[i], u_bind(audio_op, self, i, music));
     }
   }
-  return self;
+  return gdx_identify(self, music ? MUSIC_NAME : SOUND_NAME);
 }
 
 static void zx_module_init(void) {
@@ -147,6 +151,8 @@ static void zx_module_init(void) {
       "export interface Audio { newSound(resource: AudioResource | LoadedSound): "
       "Sound; "
       "newMusic(resource: AudioResource | LoadedSound): Music; }\n"
+      "export declare const Sound: {};\n"
+      "export declare const Music: {};\n"
       "export declare const audio: Audio;\n");
   play = zxv_import("ziran/audio/audio.ts", "play");
   stop = zxv_import("ziran/audio/audio.ts", "stop");
@@ -154,6 +160,10 @@ static void zx_module_init(void) {
   resume = zxv_import("ziran/audio/audio.ts", "resume");
   playing = zxv_import("ziran/audio/audio.ts", "isPlaying");
   volume = zxv_import("ziran/audio/audio.ts", "setVolume");
-  zxv_export("audio", zxv_record("newSound", zxv_bind(audio_new, zxv_boolean(0)),
-                                 "newMusic", zxv_bind(audio_new, zxv_boolean(1))));
+  zx_value audio = zxv_record("newSound", zxv_bind(audio_new, zxv_boolean(0)),
+                              "newMusic", zxv_bind(audio_new, zxv_boolean(1)));
+  u_set(zxv_import("./services.c", "services"), "audio", audio);
+  zxv_export("audio", audio);
+  zxv_export("Sound", gdx_register(zxv_object(), SOUND_NAME, 0, NULL));
+  zxv_export("Music", gdx_register(zxv_object(), MUSIC_NAME, 0, NULL));
 }

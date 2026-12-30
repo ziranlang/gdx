@@ -35,4 +35,6 @@ export interface Music {
   dispose: () => void;
 }
 
+export declare const Music: {};
+export declare const Sound: {};
 export declare const audio: Audio;
