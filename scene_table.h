@@ -258,6 +258,8 @@ static zx_value table_debug(zx_value binding, zx_value args) {
     u_set(self, "tableDebug", mode);
     if (enabled) {
       zxv_method0(self, "invalidate");
+    } else {
+      u_set(self, "debugRects", zxv_array());
     }
   }
   return op ? self : zxv_undefined();
@@ -284,6 +286,7 @@ static zx_value table_new(zx_value state, zx_value args) {
   u_set(self, "[[java:com.badlogic.gdx.scenes.scene2d.ui.Table]]", zxv_boolean(1));
   u_set(self, "modes", modes);
   u_set(self, "cache", u_at(state, 1));
+  u_set(self, "tableClass", u_at(state, 4));
   u_set(self, "cellCtor", u_at(state, 2));
   u_set(self, "paddingDefaults", u_at(state, 3));
   u_set(self, "_tablePadding", zxv_boolean(1));
@@ -357,7 +360,9 @@ static zx_value table_new(zx_value state, zx_value args) {
 
 static zx_value table_constructor(zx_value modes, zx_value cache, zx_value cells) {
   zx_value padding = zxv_array();
-  zx_value ctor = zxv_bind(table_new, zxv_list(modes, cache, cells, padding));
+  zx_value state = zxv_list(modes, cache, cells, padding),
+           ctor = zxv_bind(table_new, state);
+  u_push(state, ctor);
   const char *edges[] = {"backgroundTop", "backgroundLeft", "backgroundBottom",
                          "backgroundRight"};
   const char *getters[] = {"getTopHeight", "getLeftWidth", "getBottomHeight",

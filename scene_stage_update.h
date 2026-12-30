@@ -66,7 +66,13 @@ static zx_value stage_act(zx_value stage, zx_value args) {
 static zx_value stage_debug_mode(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), value = u_at(args, 0);
   int op = u_int(binding, 1), enabled = zxv_truth(value);
-  const char *keys[] = {"debugAll", "debugMouse", "debugParent", "debugTable"};
+  const char *keys[] = {"debugAll", "debugMouse", "debugParent", "debugTable",
+                        "debugInvisible"};
+  if (op == 4) {
+    /* libGDX stores this setting but no drawing code reads it. */
+    u_set(self, keys[op], zxv_boolean(enabled));
+    return zxv_undefined();
+  }
   if (op == 3) {
     zx_value types = zxv_import("./contracts.c", "Debug");
     if (u_is_null(value) || zxv_value_type(value) == ZXV_BOOLEAN) {
@@ -76,6 +82,7 @@ static zx_value stage_debug_mode(zx_value binding, zx_value args) {
   }
   if (!zxv_equal(value, u_get(self, keys[op]))) {
     u_set(self, keys[op], value);
+    scene_debugging |= enabled;
     if (!enabled) {
       zxv_method2(u_get(self, "root"), "setDebug", zxv_boolean(0), zxv_boolean(1));
     }
@@ -97,7 +104,8 @@ static void stage_update_init(zx_value stage) {
   u_set(stage, "act", zxv_bind(stage_act, stage));
   u_set(stage, "draw", zxv_bind(stage_draw, stage));
   u_set(stage, "calculateScissors", zxv_bind(stage_scissors, stage));
-  u_set(stage, "dispose", u_get(stage, "clear"));
+  u_set(stage, "dispose", zxv_bind(stage_dispose, stage));
+  u_set(stage, "setDebugInvisible", u_bind(stage_debug_mode, stage, 4, 0));
   u_set(stage, "renderActions", zxv_boolean(1));
   scene_property(stage, "renderActions", "getActionsRequestRendering",
                  "setActionsRequestRendering", 4);

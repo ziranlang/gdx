@@ -276,7 +276,7 @@ static zx_value table_layout(zx_value self, zx_value args) {
   zx_value cols = table_allocate(self, 0, width),
            rows = table_allocate(self, 1, height), cells = u_get(self, "cells");
   float start = table_origin(self, cols, 0, width), x = start,
-        y = table_origin(self, rows, 1, height);
+        y = table_origin(self, rows, 1, height), top_edge = y;
   for (int i = 0; i < u_num(cells, "size"); i++) {
     zx_value c = scene_child(cells, i);
     int col = u_num(c, "column"), span = u_num(c, "_colspan"),
@@ -324,6 +324,7 @@ static zx_value table_layout(zx_value self, zx_value args) {
       zxv_method0(child, "validate");
     }
   }
+  debug_table_rects(self, cols, rows, start, top_edge);
   return zxv_undefined();
 }
 #endif

@@ -70,6 +70,11 @@ DRAW_METHOD(select_pane_draw);
 DRAW_METHOD(stage_draw);
 DRAW_METHOD(scene_clip);
 DRAW_METHOD(actor_first_ascendant);
+DRAW_METHOD(actor_draw_debug);
+DRAW_METHOD(stage_dispose);
+static void stage_draw_debug(zx_value stage);
+static void debug_table_rects(zx_value self, zx_value cols, zx_value rows, float x,
+                              float y);
 static zx_value value_new(zx_value unused, zx_value args);
 #include "scene_group.h"
 #include "scene_values.h"
@@ -102,6 +107,7 @@ static zx_value scene_change(zx_value actor) {
 #include "scene_select_box.h"
 #include "scene_text_field.h"
 #include "scene_draw.h"
+#include "scene_debug_draw.h"
 #include "scene_tree.h"
 #include "scene_window.h"
 #include "scene_dialog.h"
@@ -356,6 +362,8 @@ static void zx_module_init(void) {
       "export declare const InputEvent: { new(): InputEvent; };\n"
       "export interface SceneColor { r: number; g: number; b: number; a: number; "
       "}\n"
+      "interface DebugColor extends SceneColor { set(color: SceneColor): SceneColor; "
+      "set(r: number, g: number, b: number, a: number): SceneColor; }\n"
       "export interface Actor { clear():void; "
 #include "scene_actor_types.h"
       "}\n"
@@ -384,10 +392,11 @@ static void zx_module_init(void) {
       "export interface Stage { act(delta?:number):void; draw():void; dispose():void; "
       "getActionsRequestRendering():boolean; "
       "setActionsRequestRendering(v:boolean):void; setDebugAll(v:boolean):void; "
+      "setDebugInvisible(v:boolean):void; "
       "isDebugAll():boolean; setDebugUnderMouse(v:boolean):void; "
       "setDebugParentUnderMouse(v:boolean):void; "
       "setDebugTableUnderMouse(v:boolean|SceneEnum|null):void; "
-      "getDebugColor():SceneColor; "
+      "getDebugColor():DebugColor; "
       "calculateScissors(local:SceneBounds,scissors:SceneBounds):void; "
       "touchDown(x:number,y:number,pointer:number,button:number):boolean; "
       "touchUp(x:number,y:number,pointer:number,button:number):boolean; "

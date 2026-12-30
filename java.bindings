@@ -96,6 +96,9 @@ com.badlogic.gdx.graphics.g3d.loader.G3dModelLoader contracts.c
 com.badlogic.gdx.graphics.g3d.particles.ParticleChannels contracts.c
 com.badlogic.gdx.graphics.g3d.utils.DefaultTextureBinder contracts.c
 com.badlogic.gdx.graphics.glutils.ShaderProgram contracts.c
+com.badlogic.gdx.graphics.glutils.ImmediateModeRenderer shapes.c
+com.badlogic.gdx.graphics.glutils.ImmediateModeRenderer20 shapes.c
+com.badlogic.gdx.graphics.glutils.ShapeRenderer shapes.c
 com.badlogic.gdx.input.RemoteSender contracts.c
 com.badlogic.gdx.graphics.g2d.TextureRegion contracts.c
 com.badlogic.gdx.graphics.g2d.TextureAtlas contracts.c

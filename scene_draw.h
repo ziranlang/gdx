@@ -495,6 +495,7 @@ static zx_value stage_draw(zx_value self, zx_value args) {
   draw_send(batch, "begin", zxv_array());
   zxv_method2(root, "draw", batch, zxv_number(1));
   draw_send(batch, "end", zxv_array());
+  stage_draw_debug(self);
   return zxv_undefined();
 }
 #endif

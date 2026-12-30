@@ -55,6 +55,10 @@
     "records": {
       "source": "records.c",
       "kind": "library"
+    },
+    "shapes": {
+      "source": "shapes.c",
+      "kind": "library"
     }
   },
   "dependencies": {

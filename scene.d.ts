@@ -5,6 +5,7 @@ export interface VerticalGroup {
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -173,6 +174,7 @@ export interface Actor {
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -286,11 +288,12 @@ export interface Stage {
   getActionsRequestRendering: () => boolean;
   setActionsRequestRendering: (arg0: boolean) => void;
   setDebugAll: (arg0: boolean) => void;
+  setDebugInvisible: (arg0: boolean) => void;
   isDebugAll: () => boolean;
   setDebugUnderMouse: (arg0: boolean) => void;
   setDebugParentUnderMouse: (arg0: boolean) => void;
   setDebugTableUnderMouse: (arg0: boolean | SceneEnum | null) => void;
-  getDebugColor: () => SceneColor;
+  getDebugColor: () => DebugColor;
   calculateScissors: (arg0: SceneBounds, arg1: SceneBounds) => void;
   touchDown: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
   touchUp: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
@@ -353,6 +356,15 @@ export interface SceneEnum {
   compareTo: (arg0: SceneEnum) => number;
 }
 
+export interface DebugColor {
+  r: number;
+  g: number;
+  b: number;
+  a: number;
+  set: ((arg0: SceneColor) => SceneColor) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => SceneColor);
+}
+
 export interface SceneColor {
   r: number;
   g: number;
@@ -370,6 +382,7 @@ export interface Group {
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -538,6 +551,7 @@ export interface HorizontalGroup {
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -758,6 +772,7 @@ export type Tree<N = any, V = any> = {
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -1153,6 +1168,7 @@ export interface Label {
   firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -1375,6 +1391,7 @@ export interface Container {
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -1632,6 +1649,7 @@ export interface ScrollPane {
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -1987,6 +2005,7 @@ export interface Dialog {
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -2208,6 +2227,7 @@ export interface Table {
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -2399,6 +2419,7 @@ export interface Button {
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -2764,6 +2785,7 @@ export interface Window {
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -2979,6 +3001,7 @@ export interface SplitPane {
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -3121,6 +3144,7 @@ export interface Image {
   firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -3263,6 +3287,7 @@ export interface Stack {
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -3405,6 +3430,7 @@ export interface ProgressBar {
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -3558,6 +3584,7 @@ export interface Slider {
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -3702,6 +3729,7 @@ export interface WidgetGroup {
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -3832,6 +3860,7 @@ export interface Widget {
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -3943,6 +3972,7 @@ export interface ImageButton {
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -4172,6 +4202,7 @@ export interface CheckBox {
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -4398,6 +4429,7 @@ export interface ImageTextButton {
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -4609,6 +4641,7 @@ export interface TextButton {
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -4827,6 +4860,7 @@ export type List<T> = {
   firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -5005,6 +5039,7 @@ export type SelectBoxScrollPane<T> = {
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -5210,6 +5245,7 @@ export type SelectBox<T> = {
   firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -5366,6 +5402,7 @@ export interface TextField {
   firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -5547,6 +5584,7 @@ export interface TextArea {
   firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;
@@ -5718,6 +5756,7 @@ export interface Touchpad {
   firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
   isTouchFocusTarget: () => boolean;
+  drawDebug: (arg0: unknown) => void;
   clipBegin: (() => boolean) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
   clipEnd: () => void;

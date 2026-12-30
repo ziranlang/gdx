@@ -142,13 +142,16 @@ static zx_value scene_hit(zx_value self, float x, float y, int touch) {
              : zxv_null();
 }
 
+static int scene_debugging;
+
 static void scene_debug(zx_value self, zx_value enabled, int recursive) {
   u_set(self, "debugEnabled", enabled);
+  scene_debugging |= zxv_truth(enabled);
   zx_value children = u_get(self, "children");
   if (recursive && !u_is_null(children)) {
     int n = u_num(children, "size");
     for (int i = 0; i < n; i++) {
-      scene_debug(scene_child(children, i), enabled, 1);
+      zxv_method2(scene_child(children, i), "setDebug", enabled, zxv_boolean(1));
     }
   }
 }
@@ -359,6 +362,7 @@ static zx_value scene_actor_new(zx_value binding, zx_value args) {
   zx_value self = zxv_object(), modes = u_at(binding, 0);
   u_set(self, "[[java:com.badlogic.gdx.scenes.scene2d.Actor]]", zxv_boolean(1));
   u_set(self, "__sceneActor", zxv_bind(scene_identity, self));
+  u_set(self, "drawDebug", zxv_bind(actor_draw_debug, self));
   u_set(self, "firstAscendant", zxv_bind(actor_first_ascendant, self));
   scene_geometry_init(self);
   scene_ticks_init(self);
