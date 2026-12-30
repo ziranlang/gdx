@@ -1,6 +1,9 @@
 #ifndef GDX_GAME_APP_H
 #define GDX_GAME_APP_H
 
+#include <stdio.h>
+#include <stdlib.h>
+
 enum { LOG_NOTHING, LOG_ERRORS, LOG_NOTES, LOG_DETAILS };
 
 enum { APP_POST, APP_EXIT, APP_WATCH, APP_UNWATCH, APP_LEVEL, APP_LOGGER };
@@ -31,13 +34,26 @@ static int list_drop(zx_value list, zx_value value) {
   return 1;
 }
 
-static zx_value log_line(zx_value unused, zx_value args) {
+/* libGDX writes errors to the error output and other messages to the usual one. */
+static void log_text(zx_value text, int level) {
+  if (level != LOG_ERRORS) {
+    zxv_print(text);
+    return;
+  }
+  char *bytes = zxv_utf8(text);
+  if (bytes) {
+    fprintf(stderr, "%s\n", bytes);
+    free(bytes);
+  }
+}
+
+static zx_value log_line(zx_value level, zx_value args) {
   zx_value line = zxv_concat(zxv_string("["), zxv_to_string(u_at(args, 0)));
   line = zxv_concat(line, zxv_concat(zxv_string("] "), zxv_to_string(u_at(args, 1))));
-  zxv_print(line);
+  log_text(line, (int)zxv_as_number(level));
   zx_value error = u_at(args, 2);
   if (!u_is_undefined(error) && !u_is_null(error)) {
-    zxv_print(zxv_to_string(error));
+    log_text(zxv_to_string(error), (int)zxv_as_number(level));
   }
   return zxv_undefined();
 }
@@ -152,7 +168,7 @@ static zx_value app_new(zx_value host, zx_value type) {
                             "_watchers", zxv_array(), "_level", zxv_number(LOG_NOTES),
                             "_logger", logger, "_listener", u_get(host, "listener"));
   for (int i = LOG_ERRORS; i <= LOG_DETAILS; i++) {
-    u_set(logger, log_names[i], zxv_bind(log_line, zxv_null()));
+    u_set(logger, log_names[i], zxv_bind(log_line, zxv_number(i)));
     u_set(app, log_names[i], u_bind(app_log, app, i, 0));
   }
   const char *names[] = {"postRunnable",         "exit",
