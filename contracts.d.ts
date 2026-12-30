@@ -880,6 +880,7 @@ export interface EllipseSpawnShapeValue {
   yOffsetValue: RangedNumericValue;
   zOffsetValue: RangedNumericValue;
   copy: () => SpawnShapeValue;
+  init: () => void;
   start: () => void;
   spawnAux: (arg0: Vector3, arg1: number) => void;
   spawn: (arg0: Vector3, arg1: number) => Vector3;
@@ -947,6 +948,7 @@ export interface SpawnShapeValue {
   yOffsetValue: RangedNumericValue;
   zOffsetValue: RangedNumericValue;
   copy: () => SpawnShapeValue;
+  init: () => void;
   start: () => void;
   spawnAux: (arg0: Vector3, arg1: number) => void;
   spawn: (arg0: Vector3, arg1: number) => Vector3;
@@ -968,6 +970,7 @@ export interface CylinderSpawnShapeValue {
   yOffsetValue: RangedNumericValue;
   zOffsetValue: RangedNumericValue;
   copy: () => SpawnShapeValue;
+  init: () => void;
   start: () => void;
   spawnAux: (arg0: Vector3, arg1: number) => void;
   spawn: (arg0: Vector3, arg1: number) => Vector3;
@@ -991,6 +994,7 @@ export interface RectangleSpawnShapeValue {
   yOffsetValue: RangedNumericValue;
   zOffsetValue: RangedNumericValue;
   copy: () => SpawnShapeValue;
+  init: () => void;
   start: () => void;
   spawnAux: (arg0: Vector3, arg1: number) => void;
   spawn: (arg0: Vector3, arg1: number) => Vector3;
@@ -1014,6 +1018,7 @@ export interface LineSpawnShapeValue {
   yOffsetValue: RangedNumericValue;
   zOffsetValue: RangedNumericValue;
   copy: () => SpawnShapeValue;
+  init: () => void;
   start: () => void;
   spawnAux: (arg0: Vector3, arg1: number) => void;
   spawn: (arg0: Vector3, arg1: number) => Vector3;
@@ -1037,6 +1042,7 @@ export interface PointSpawnShapeValue {
   yOffsetValue: RangedNumericValue;
   zOffsetValue: RangedNumericValue;
   copy: () => SpawnShapeValue;
+  init: () => void;
   start: () => void;
   spawnAux: (arg0: Vector3, arg1: number) => void;
   spawn: (arg0: Vector3, arg1: number) => Vector3;
@@ -2808,6 +2814,7 @@ export interface PrimitiveSpawnShapeValue {
   yOffsetValue: RangedNumericValue;
   zOffsetValue: RangedNumericValue;
   copy: () => SpawnShapeValue;
+  init: () => void;
   start: () => void;
   spawnAux: (arg0: Vector3, arg1: number) => void;
   spawn: (arg0: Vector3, arg1: number) => Vector3;

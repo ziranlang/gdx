@@ -218,6 +218,10 @@ static zx_value spawn_method(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
+static zx_value spawn_init(zx_value self, zx_value args) {
+  return zxv_undefined();
+}
+
 static zx_value spawn_new(zx_value binding, zx_value args) {
   zx_value kind = u_at(binding, 1);
   zx_value self = spatial_value(PV_BASE, zxv_null());
@@ -246,6 +250,7 @@ static zx_value spawn_new(zx_value binding, zx_value args) {
   u_set(self, "setDimensions", u_bind(spawn_method, self, SPAWN_DIMENSIONS, 0));
   u_set(self, "copy", u_bind(spawn_method, self, SPAWN_COPY, 0));
   u_set(self, "load", u_bind(spawn_method, self, SPAWN_LOAD, 0));
+  u_set(self, "init", zxv_bind(spawn_init, self));
   u_set(self, "start", u_bind(spawn_method, self, SPAWN_START, 0));
   u_set(self, "spawnAux", zxv_bind(spawn_aux, self));
   u_set(self, "spawn", zxv_bind(spawn_position, self));

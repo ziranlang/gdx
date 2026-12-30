@@ -738,10 +738,16 @@ static zx_value particle_next_id(zx_value state, zx_value args) {
   return zxv_number(id);
 }
 
+static zx_value particle_reset_ids(zx_value binding, zx_value args) {
+  u_set(u_at(binding, 0), "next", u_get(u_at(binding, 1), "next"));
+  return zxv_undefined();
+}
+
 static zx_value particle_channels_new(zx_value global, zx_value args) {
   /* Each controller snapshots the current global counter at construction. */
   zx_value local = zxv_record("next", u_get(global, "next"));
-  return gdx_identify(zxv_record("newId", zxv_bind(particle_next_id, local)),
+  return gdx_identify(zxv_record("newId", zxv_bind(particle_next_id, local), "resetIds",
+                                 zxv_bind(particle_reset_ids, zxv_list(local, global))),
                       PARTICLE_CHANNELS_CLASS);
 }
 
@@ -1237,7 +1243,8 @@ static void zx_module_init(void) {
       "getColor(percent:number,out:number[],offset:number):void; } export "
       "interface SpawnShapeValue extends ParticleValue { "
       "xOffsetValue:RangedNumericValue; yOffsetValue:RangedNumericValue; "
-      "zOffsetValue:RangedNumericValue; copy():SpawnShapeValue; start():void; "
+      "zOffsetValue:RangedNumericValue; copy():SpawnShapeValue; init():void; "
+      "start():void; "
       "spawnAux(vector:Vector3,percent:number):void; "
       "spawn(vector:Vector3,percent:number):Vector3; } export interface "
       "PrimitiveSpawnShapeValue extends SpawnShapeValue { "
