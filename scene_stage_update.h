@@ -82,7 +82,7 @@ static zx_value stage_debug_mode(zx_value binding, zx_value args) {
   }
   if (!zxv_equal(value, u_get(self, keys[op]))) {
     u_set(self, keys[op], value);
-    scene_debugging |= enabled;
+    scene_enable_debug(enabled);
     if (!enabled) {
       zxv_method2(u_get(self, "root"), "setDebug", zxv_boolean(0), zxv_boolean(1));
     }

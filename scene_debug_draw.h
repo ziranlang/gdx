@@ -274,7 +274,8 @@ static int debug_pointer(zx_value stage) {
 static void stage_draw_debug(zx_value stage) {
   zx_value services = zxv_import("./services.c", "services"),
            driver = u_get(services, "gl20"), root = u_get(stage, "root");
-  if (!scene_debugging || u_is_null(driver) || u_is_undefined(driver)) {
+  if (!zxv_truth(u_get(scene_stage_type, "debug")) || u_is_null(driver) ||
+      u_is_undefined(driver)) {
     return;
   }
   zx_value shapes = u_get(stage, "debugShapes");

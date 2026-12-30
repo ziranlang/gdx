@@ -142,11 +142,18 @@ static zx_value scene_hit(zx_value self, float x, float y, int touch) {
              : zxv_null();
 }
 
-static int scene_debugging;
+/* Stage.debug is shared by all stages, even when no actors are on stage. */
+static zx_value scene_stage_type;
+
+static void scene_enable_debug(int enabled) {
+  if (enabled) {
+    u_set(scene_stage_type, "debug", zxv_boolean(1));
+  }
+}
 
 static void scene_debug(zx_value self, zx_value enabled, int recursive) {
   u_set(self, "debugEnabled", enabled);
-  scene_debugging |= zxv_truth(enabled);
+  scene_enable_debug(zxv_truth(enabled));
   zx_value children = u_get(self, "children");
   if (recursive && !u_is_null(children)) {
     int n = u_num(children, "size");

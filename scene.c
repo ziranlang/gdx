@@ -1202,10 +1202,11 @@ static void zx_module_init(void) {
                           "com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Payload",
                           GDX_DEFAULT_CTOR | GDX_MEMBER | GDX_STATIC, 0));
   zx_value modes = zxv_import("./contracts.c", "Touchable");
-  zxv_export("Stage",
-             gdx_register(zxv_bind(stage_new,
-                                   zxv_list(modes, u_get(focus, "Type"), input_types)),
-                          SCENE_BASE "Stage", 0, 0));
+  scene_stage_type = gdx_register(
+      zxv_bind(stage_new, zxv_list(modes, u_get(focus, "Type"), input_types)),
+      SCENE_BASE "Stage", 0, 0);
+  u_set(scene_stage_type, "debug", zxv_boolean(0));
+  zxv_export("Stage", scene_stage_type);
   zx_value actor = gdx_register(u_bind(scene_actor_new, modes, 0, 0),
                                 SCENE_BASE "Actor", GDX_DEFAULT_CTOR, 0);
   zxv_export("Actor", actor);
