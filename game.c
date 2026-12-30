@@ -45,6 +45,7 @@ static void graphics_size(int width, int height, int buffer_width, int buffer_he
 #include "game_gesture.h"
 #include "frame_tools.h"
 #include "game_device.h"
+#include "game_headless_audio.h"
 
 enum { FRAME, POINTER, PAUSE, RESUME, DISPOSE, KEY };
 
@@ -117,6 +118,7 @@ static zx_value host_event(zx_value binding, zx_value args) {
       if (running) {
         zxv_method0(listener, "dispose");
       }
+      headless_audio_end(host);
       u_set(state, "active", zxv_boolean(0));
     }
   } else if (action == RESUME && paused) {
@@ -178,6 +180,10 @@ static zx_value application(zx_value unused, zx_value args) {
   zx_value app = app_new(host, u_at(args, 1));
   u_set(host, "app", app);
   u_set(services, "app", app);
+  if (zxv_equal(u_at(args, 1), u_get(zxv_import("./contracts.c", "ApplicationType"),
+                                     "HeadlessDesktop"))) {
+    headless_audio_begin(host);
+  }
   /* A new application takes the place of whatever a program put there. */
   u_set(services, "graphics", u_get(state, "graphics"));
   u_set(services, "input", u_get(state, "input"));

@@ -181,6 +181,12 @@ allocates uninitialized texture storage. `GLTexture` exposes binding, wrap,
 filter and upload operations. This path handles unmanaged custom data.
 It does not supply CPU pixels, a drawable ZX image or a managed reload queue.
 
+An explicit `ApplicationType.HeadlessDesktop` application installs libGDX's
+silent audio contract for its lifetime. Sounds return voice ID zero, music
+has no playback clock, output lists are empty and recorder reads leave sample
+arrays unchanged. Disposal restores the previous audio service unless the
+application replaced it. This mode never opens an audio device.
+
 `audio.c` provides `audio.newSound(resource)` and `audio.newMusic(resource)`
 through the existing audio provider. Set looping on music before playback.
 Use `dispose()` to stop all voices owned by either resource. See `audio.d.ts`
