@@ -175,7 +175,14 @@ static zx_value application(zx_value unused, zx_value args) {
   return host;
 }
 
+#define GAME_NAME "com.badlogic.gdx.Game"
+
 enum { SWITCH, RENDER, RESIZE, SUSPEND, CONTINUE, HIDE, CREATE };
+
+/* A program may put its own graphics in place of the host's. */
+static zx_value graphics_answer(const char *name) {
+  return gdx_invoke(u_get(services, "graphics"), name, zxv_array());
+}
 
 static zx_value screen_event(zx_value binding, zx_value args) {
   zx_value game = u_at(binding, 0), screen = u_get(game, "screen");
@@ -188,11 +195,12 @@ static zx_value screen_event(zx_value binding, zx_value args) {
     u_set(game, "screen", screen);
     if (zxv_truth(screen)) {
       zxv_method0(screen, "show");
-      zxv_method2(screen, "resize", u_get(state, "width"), u_get(state, "height"));
+      zxv_method2(screen, "resize", graphics_answer("getWidth"),
+                  graphics_answer("getHeight"));
     }
   } else if (zxv_truth(screen)) {
     if (op == RENDER) {
-      zxv_method1(screen, "render", u_get(state, "delta"));
+      zxv_method1(screen, "render", graphics_answer("getDeltaTime"));
     }
     if (op == RESIZE) {
       zxv_method2(screen, "resize", u_at(args, 0), u_at(args, 1));
@@ -211,7 +219,7 @@ static zx_value screen_event(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
-static zx_value game_new(void) {
+static zx_value game_new(zx_value context, zx_value args) {
   zx_value game = zxv_record("screen", zxv_null());
   u_set(game, "getScreen", getter(game, "screen"));
   const char *names[] = {"setScreen", "render",  "resize", "pause",
@@ -219,7 +227,7 @@ static zx_value game_new(void) {
   for (int i = 0; i <= CREATE; i++) {
     u_set(game, names[i], u_bind(screen_event, game, i, 0));
   }
-  return game;
+  return gdx_identify(game, GAME_NAME);
 }
 
 #include "game_scissors.h"
@@ -398,7 +406,8 @@ static void zx_module_init(void) {
       "export interface Application extends ApplicationLogger "
       "{getType():any;getVersion():number;getApplicationListener():"
       "ApplicationListener;getGraphics():Graphics;getInput():Services[\"input\"];"
-      "getClipboard():Clipboard;postRunnable(task:Runnable|(()=>void)):void;exit():"
+      "getClipboard():Clipboard;getFiles():any;getPreferences(name:string):any;"
+      "postRunnable(task:Runnable|(()=>void)):void;exit():"
       "void;addLifecycleListener(listener:LifecycleListener):void;"
       "removeLifecycleListener(listener:LifecycleListener):void;setLogLevel(level:"
       "number):void;getLogLevel():number;setApplicationLogger(logger:"
@@ -455,6 +464,7 @@ static void zx_module_init(void) {
       "number,tapInterval:number,longPress:number,maxFlingDelay:number,listener:"
       "GestureListener|null):GestureDetector}; "
       "export declare const ApplicationAdapter:{new():ApplicationListener}; "
+      "export declare const ScreenAdapter:{new():Screen}; "
       "export interface Task {run():void;cancel():void;isScheduled():boolean;"
       "getExecuteTimeMillis():number;} export declare const Task:{new():Task}; "
       "export interface Timer {scheduleTask(task:Task|null,delaySeconds:number,"
@@ -524,7 +534,10 @@ static void zx_module_init(void) {
                           GDX_STATIC | GDX_MEMBER, NULL));
   zxv_export("Task", task);
   zxv_export("Timer", timer_class(task));
-  zxv_export("Game", zxv_callback(game_new));
+  zxv_export("Game", gdx_register(zxv_bind(game_new, zxv_null()), GAME_NAME, 0, NULL));
+  zxv_export("ScreenAdapter",
+             gdx_register(zxv_bind(screen_adapter_new, zxv_null()),
+                          "com.badlogic.gdx.ScreenAdapter", GDX_DEFAULT_CTOR, NULL));
   zxv_export("Viewport", zxv_bind(viewport_new, zxv_number(VIEW_BASE)));
   zxv_export("FitViewport", zxv_bind(viewport_new, zxv_number(VIEW_FIT)));
   zxv_export("FillViewport", zxv_bind(viewport_new, zxv_number(VIEW_FILL)));

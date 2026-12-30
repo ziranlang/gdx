@@ -131,6 +131,15 @@ static zx_value clipboard_new(void) {
   return self;
 }
 
+/* ziran/gdx/files supplies these. A program without files does not link them. */
+static zx_value app_preferences(zx_value unused, zx_value args) {
+  zx_value open = u_get(services, "preferences");
+  if (!u_is_function(open)) {
+    zxv_throw(zxv_string("Import ziran/gdx/files to use preferences"));
+  }
+  return zxv_call1(open, u_at(args, 0));
+}
+
 static zx_value app_new(zx_value host, zx_value type) {
   if (u_is_undefined(type)) {
     type = u_get(zxv_import("./contracts.c", "ApplicationType"), "Desktop");
@@ -155,6 +164,8 @@ static zx_value app_new(zx_value host, zx_value type) {
   u_set(app, "getApplicationListener", getter(app, "_listener"));
   u_set(app, "getGraphics", getter(services, "graphics"));
   u_set(app, "getInput", getter(services, "input"));
+  u_set(app, "getFiles", getter(services, "files"));
+  u_set(app, "getPreferences", zxv_bind(app_preferences, zxv_null()));
   u_set(app, "getClipboard", zxv_bind(constant_value, clipboard_new()));
   u_set(app, "getVersion", zxv_bind(constant_value, zxv_number(0)));
   return app;
@@ -162,6 +173,16 @@ static zx_value app_new(zx_value host, zx_value type) {
 
 static zx_value adapter_ignore(zx_value unused, zx_value args) {
   return zxv_undefined();
+}
+
+static zx_value screen_adapter_new(zx_value unused, zx_value args) {
+  zx_value self = zxv_object();
+  const char *names[] = {"render", "resize", "show",   "hide",
+                         "pause",  "resume", "dispose"};
+  for (int i = 0; i < u_count(names); i++) {
+    u_set(self, names[i], zxv_bind(adapter_ignore, zxv_null()));
+  }
+  return gdx_identify(self, "com.badlogic.gdx.ScreenAdapter");
 }
 
 static zx_value adapter_new(zx_value unused, zx_value args) {

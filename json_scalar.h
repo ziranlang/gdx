@@ -1,5 +1,6 @@
 #ifndef GDX_JSON_SCALAR_H
 #define GDX_JSON_SCALAR_H
+#include "integer_parse.h"
 #include "number_parse.h"
 #include "long_value.h"
 
@@ -10,15 +11,9 @@
 
 enum { JV_OBJECT, JV_ARRAY, JV_STRING, JV_DOUBLE, JV_LONG, JV_BOOLEAN, JV_NULL };
 
-enum { J_STRING, J_FLOAT, J_DOUBLE, J_LONG, J_INT, J_BOOLEAN, J_BYTE, J_SHORT, J_CHAR };
-
 static const char *json_kinds[] = {"object",      "array",     "stringValue",
                                    "doubleValue", "longValue", "booleanValue",
                                    "nullValue"};
-
-static void json_error(const char *name) {
-  zxv_throw(zxv_record("name", zxv_string(name)));
-}
 
 static int json_kind(zx_value self) {
   return zxv_as_number(zxv_method0(u_get(self, "valueType"), "ordinal"));
@@ -51,40 +46,6 @@ static void json_scalar(zx_value self, zx_value value, zx_value text) {
       u_set(self, fields[i], u_get(value, fields[i]));
     }
   }
-}
-
-static int json_same_case(zx_value a, zx_value b) {
-  if (u_is_null(a) || u_is_null(b)) {
-    return 0;
-  }
-  return zxv_equal(zxv_method0(a, "toLowerCase"), zxv_method0(b, "toLowerCase"));
-}
-
-static double json_integer(zx_value text, int type) {
-  int n = zxv_length(text), first = n ? zxv_char_code(text, 0) : 0;
-  int i = first == '+' || first == '-', negative = first == '-';
-  double limit = type == J_BYTE    ? 128
-                 : type == J_SHORT ? 32768
-                 : type == J_INT   ? 2147483648.0
-                                   : 9007199254740992.0;
-  if (!negative || type == J_LONG) {
-    limit--;
-  }
-  if (i == n) {
-    json_error("NumberFormatException");
-  }
-  double v = 0;
-  for (; i < n; i++) {
-    int digit = zxv_char_code(text, i) - '0';
-    if (digit < 0 || digit > 9) {
-      json_error("NumberFormatException");
-    }
-    v = v * 10 + digit;
-    if (v > limit) {
-      json_error(type == J_LONG ? "ArithmeticException" : "NumberFormatException");
-    }
-  }
-  return negative ? -v : v;
 }
 
 static zx_value json_convert(zx_value self, int target, zx_value array) {

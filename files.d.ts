@@ -1,23 +1,4 @@
 // Generated from the ZX01 image descriptor table.
-export interface Files {
-  getFileHandle: (arg0: string, arg1: FileKind) => FileHandle;
-  classpath: (arg0: string) => FileHandle;
-  internal: (arg0: string) => FileHandle;
-  external: (arg0: string) => FileHandle;
-  absolute: (arg0: string) => FileHandle;
-  local: (arg0: string) => FileHandle;
-  getExternalStoragePath: () => string;
-  isExternalStorageAvailable: () => boolean;
-  getLocalStoragePath: () => string;
-  isLocalStorageAvailable: () => boolean;
-}
-
-export type FileKind = {
-  ordinal: () => number;
-  name: () => string;
-  toString: () => string;
-};
-
 export interface FileHandle {
   path: () => string;
   name: () => string;
@@ -56,6 +37,12 @@ export interface FileHandle {
   hashCode: () => number;
   toString: () => string;
 }
+
+export type FileKind = {
+  ordinal: () => number;
+  name: () => string;
+  toString: () => string;
+};
 
 export interface FilePath {
   getPath: () => string;
@@ -119,6 +106,176 @@ export interface FileWriter {
 export type FileFilter =
   { accept: (arg0: any, arg1?: any) => boolean } | ((arg0: any, arg1?: any) => boolean);
 
+export interface Preferences {
+  putBoolean: (arg0: string, arg1: boolean) => Preferences;
+  putInteger: (arg0: string, arg1: number) => Preferences;
+  putLong: (arg0: string, arg1: number) => Preferences;
+  putFloat: (arg0: string, arg1: number) => Preferences;
+  putString: (arg0: string, arg1: string) => Preferences;
+  put: (arg0: Map<string, boolean | number | string>) => Preferences;
+  getBoolean: (arg0: string, arg1?: boolean) => boolean;
+  getInteger: (arg0: string, arg1?: number) => number;
+  getLong: (arg0: string, arg1?: number) => number;
+  getFloat: (arg0: string, arg1?: number) => number;
+  getString: (arg0: string, arg1?: string) => string;
+  get: () => Map<string, string>;
+  contains: (arg0: string) => boolean;
+  clear: () => void;
+  remove: (arg0: string) => void;
+  flush: () => void;
+}
+
+export type Map = GdxMap;
+
+export interface GdxMap {
+  getLayers: () => MapLayers;
+  getProperties: () => MapProperties;
+  dispose: () => void;
+}
+
+export interface MapLayers {
+  get: (arg0: number | string) => MapLayer | null;
+  getIndex: (arg0: MapLayer | string) => number;
+  getByType: <T extends MapLayer>(
+    arg0: MapClass<T> | JavaMapClass | null,
+    arg1?: MapSelection<T> | null
+  ) => MapSelection<T>;
+  add: (arg0: MapLayer | null) => void;
+  remove: (arg0: MapLayer | number | null) => void;
+  getCount: () => number;
+  size: () => number;
+  iterator: () => MapCursor<MapLayer | null>;
+}
+
+export interface JavaMapClass {
+  isInstance: (arg0: unknown) => boolean;
+  getName: () => string;
+}
+
+export interface MapProperties {
+  containsKey: (arg0: string) => boolean;
+  get: ((arg0: string) => any) &
+    ((arg0: string, arg1: unknown) => any) &
+    ((arg0: string, arg1: any, arg2: unknown) => any);
+  put: (arg0: string, arg1: any) => void;
+  putAll: (arg0: MapProperties) => void;
+  remove: (arg0: string) => void;
+  clear: () => void;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  toString: () => string;
+  getKeys: () => MapCursor<string>;
+  getValues: () => MapCursor<any>;
+}
+
+export type MapCursor<T> = {
+  hasNext: () => boolean;
+  next: () => T;
+  remove: () => void;
+};
+export type MapSelection<T> = {
+  size: number;
+  items: T[];
+  get: (arg0: number) => T;
+  clear: () => void;
+  add: (arg0: T | null) => void;
+  iterator: () => MapCursor<T | null>;
+};
+export type MapClass<T> = { new (...arg0: any[]): T };
+
+export interface MapLayer {
+  getProperties: () => MapProperties;
+  getObjects: () => MapObjects;
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  getOpacity: () => number;
+  setOpacity: (arg0: number) => void;
+  getParent: () => MapLayer | null;
+  setParent: (arg0: MapLayer | null) => void;
+  getTintColor: () => MapTint;
+  setTintColor: (arg0: MapTint) => void;
+  getCombinedTintColor: () => MapTint;
+  getOffsetX: () => number;
+  setOffsetX: (arg0: number) => void;
+  getOffsetY: () => number;
+  setOffsetY: (arg0: number) => void;
+  getRenderOffsetX: () => number;
+  getRenderOffsetY: () => number;
+  invalidateRenderOffset: () => void;
+  getParallaxX: () => number;
+  setParallaxX: (arg0: number) => void;
+  getParallaxY: () => number;
+  setParallaxY: (arg0: number) => void;
+}
+
+export interface MapObjects {
+  get: (arg0: number | string) => MapObject | null;
+  getIndex: (arg0: MapObject | string) => number;
+  getByType: <T extends MapObject>(
+    arg0: MapClass<T> | JavaMapClass | null,
+    arg1?: MapSelection<T> | null
+  ) => MapSelection<T>;
+  add: (arg0: MapObject | null) => void;
+  remove: (arg0: MapObject | number | null) => void;
+  getCount: () => number;
+  iterator: () => MapCursor<MapObject | null>;
+}
+
+export interface MapObject {
+  getName: () => string | null;
+  setName: (arg0: string | null) => void;
+  isVisible: () => boolean;
+  setVisible: (arg0: boolean) => void;
+  getOpacity: () => number;
+  setOpacity: (arg0: number) => void;
+  getColor: () => MapTint | null;
+  setColor: (arg0: MapTint | null) => void;
+  getProperties: () => MapProperties;
+}
+
+export interface MapTint {
+  r: number;
+  g: number;
+  b: number;
+  a: number;
+  set: ((arg0: MapTint) => MapTint) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => MapTint);
+  cpy: () => MapTint;
+}
+
+export interface FileHandleResolver {
+  resolve: (arg0: string) => FileHandle;
+}
+
+export interface Resolution {
+  readonly portraitWidth: number;
+  readonly portraitHeight: number;
+  readonly folder: string | null;
+}
+
+export interface PrefixFileHandleResolver {
+  resolve: (arg0: string) => FileHandle;
+  getBaseResolver: () => FileHandleResolver;
+  setBaseResolver: (arg0: FileHandleResolver) => void;
+  getPrefix: () => string;
+  setPrefix: (arg0: string) => void;
+}
+
+export interface Files {
+  getFileHandle: (arg0: string, arg1: FileKind) => FileHandle;
+  classpath: (arg0: string) => FileHandle;
+  internal: (arg0: string) => FileHandle;
+  external: (arg0: string) => FileHandle;
+  absolute: (arg0: string) => FileHandle;
+  local: (arg0: string) => FileHandle;
+  getExternalStoragePath: () => string;
+  isExternalStorageAvailable: () => boolean;
+  getLocalStoragePath: () => string;
+  isLocalStorageAvailable: () => boolean;
+}
+
 export interface FileHandleStream {
   path: () => string;
   name: () => string;
@@ -158,6 +315,20 @@ export interface FileHandleStream {
   toString: () => string;
 }
 
+export declare const Preferences: { new (arg0: FileHandle): Preferences };
+export declare const ResolutionFileResolver: {
+  new (arg0: FileHandleResolver | null, ...arg1: Resolution[]): FileHandleResolver;
+  choose: (...arg0: Resolution[]) => Resolution;
+};
+export declare const PrefixFileHandleResolver: {
+  new (arg0: FileHandleResolver | null, arg1: string): PrefixFileHandleResolver;
+};
+export declare const LocalFileHandleResolver: { new (): FileHandleResolver };
+export declare const AbsoluteFileHandleResolver: { new (): FileHandleResolver };
+export declare const ExternalFileHandleResolver: { new (): FileHandleResolver };
+export declare const InternalFileHandleResolver: { new (): FileHandleResolver };
+export declare const ClasspathFileHandleResolver: { new (): FileHandleResolver };
+export declare const FileHandleResolver: {};
 export declare const Files: { new (): Files };
 export declare const FileHandleStream: { new (arg0: string): FileHandleStream };
 export declare const FileHandle: {

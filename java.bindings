@@ -549,3 +549,15 @@ com.badlogic.gdx.files.FileHandle files.c
 com.badlogic.gdx.files.FileHandleStream files.c
 com.badlogic.gdx.utils.XmlReader records.c
 com.badlogic.gdx.utils.XmlWriter records.c
+com.badlogic.gdx.ScreenAdapter game.c
+com.badlogic.gdx.Preferences files.c
+com.badlogic.gdx.assets.loaders.FileHandleResolver files.c
+com.badlogic.gdx.assets.loaders.resolvers.AbsoluteFileHandleResolver files.c
+com.badlogic.gdx.assets.loaders.resolvers.ClasspathFileHandleResolver files.c
+com.badlogic.gdx.assets.loaders.resolvers.ExternalFileHandleResolver files.c
+com.badlogic.gdx.assets.loaders.resolvers.InternalFileHandleResolver files.c
+com.badlogic.gdx.assets.loaders.resolvers.LocalFileHandleResolver files.c
+com.badlogic.gdx.assets.loaders.resolvers.PrefixFileHandleResolver files.c
+com.badlogic.gdx.assets.loaders.resolvers.ResolutionFileResolver files.c
+com.badlogic.gdx.utils.LittleEndianInputStream contracts.c
+com.badlogic.gdx.utils.StreamUtils.OptimizedByteArrayOutputStream contracts.c

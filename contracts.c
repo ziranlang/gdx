@@ -1107,11 +1107,7 @@ static zx_value constants_QuadTreeFloat(void) {
   return result;
 }
 
-static zx_value constants_StreamUtils(void) {
-  zx_value result = zxv_object();
-  u_set(result, "DEFAULT_BUFFER_SIZE", zxv_number(4096));
-  return result;
-}
+#include "stream_utils.h"
 
 enum {
   LZMA_LITERAL,
@@ -1935,7 +1931,25 @@ static void zx_module_init(void) {
       "new():QuadTreeFloat;new(maxValues:number,maxDepth:number):QuadTreeFloat; "
       "readonly VALUE: number; readonly X: number; "
       "readonly Y: number; readonly DISTSQR: number; }\n"
-      "export interface StreamUtils { readonly DEFAULT_BUFFER_SIZE: number; }\n"
+      "export interface ByteTarget { write(data: number[], offset: number, length: "
+      "number): void; }\n"
+      "export interface OptimizedByteArrayOutputStream { write(data: number | "
+      "number[], "
+      "offset?: number, length?: number): void; toByteArray(): number[]; getBuffer(): "
+      "number[]; size(): number; reset(): void; toString(charset?: string): string; "
+      "flush(): void; close(): void; }\n"
+      "export interface StreamUtils {}\n"
+      "export interface LittleEndianInputStream { readFully(data: number[], offset?: "
+      "number, length?: number): void; skipBytes(count: number): number; "
+      "readBoolean(): boolean; readByte(): number; readUnsignedByte(): number; "
+      "readShort(): number; readUnsignedShort(): number; readChar(): number; "
+      "readInt(): number; readLong(): number; readFloat(): number; readDouble(): "
+      "number; readLine(): string | null; readUTF(): string; read(data?: number[], "
+      "offset?: number, length?: number): number; skip(count: number): number; "
+      "available(): number; markSupported(): boolean; mark(limit: number): void; "
+      "reset(): void; close(): void; }\n"
+      "export declare const LittleEndianInputStream: { new(input: unknown): "
+      "LittleEndianInputStream };\n"
       "export interface Base { readonly kNumRepDistances: number; readonly "
       "kNumStates: number; readonly kNumPosSlotBits: number; readonly "
       "kDicLogSizeMin: number; readonly kNumLenToPosStatesBits: number; readonly "
@@ -2179,7 +2193,14 @@ static void zx_module_init(void) {
       "export declare const RepeatAction: RepeatAction;\n"
       "export declare const Align: Align;\n"
       "export declare const QuadTreeFloat: QuadTreeFloatConstructor;\n"
-      "export declare const StreamUtils: StreamUtils;\n"
+      "export declare const OptimizedByteArrayOutputStream: { new(size: number): "
+      "OptimizedByteArrayOutputStream };\n"
+      "export declare const StreamUtils: { new(): StreamUtils; readonly "
+      "DEFAULT_BUFFER_SIZE: number; readonly EMPTY_BYTES: number[]; copyStream(input: "
+      "unknown, output: ByteTarget, buffer?: number | number[]): void; "
+      "copyStreamToByteArray(input: unknown, size?: number): number[]; "
+      "copyStreamToString(input: unknown, size?: number, charset?: string | null): "
+      "string; closeQuietly(stream: {close(): void} | null): void; };\n"
       "export declare const Base: Base;\n"
       "export declare const ApplicationType: ApplicationTypeEnum;\n"
       "export declare const FileType: FileTypeEnum;\n"
@@ -2293,7 +2314,13 @@ static void zx_module_init(void) {
   zxv_export("Align", constants_Align());
   zxv_export("Logger", logger_type());
   zxv_export("QuadTreeFloat", constants_QuadTreeFloat());
-  zxv_export("StreamUtils", constants_StreamUtils());
+  zxv_export("StreamUtils", stream_class());
+  zxv_export("OptimizedByteArrayOutputStream",
+             gdx_register(zxv_bind(buffer_new, zxv_null()),
+                          STREAM_NAME ".OptimizedByteArrayOutputStream",
+                          GDX_MEMBER | GDX_STATIC, NULL));
+  zxv_export("LittleEndianInputStream",
+             gdx_register(zxv_bind(little_new, zxv_null()), LITTLE_NAME, 0, NULL));
   zxv_export("Base", constants_Base());
   zxv_export("ClassReflection", class_reflection());
   zxv_export(

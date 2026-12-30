@@ -1417,8 +1417,45 @@ export interface Base {
   GetLenToPosState: (arg0: number) => number;
 }
 
-export interface StreamUtils {
-  readonly DEFAULT_BUFFER_SIZE: number;
+export interface LittleEndianInputStream {
+  readFully: (arg0: number[], arg1?: number, arg2?: number) => void;
+  skipBytes: (arg0: number) => number;
+  readBoolean: () => boolean;
+  readByte: () => number;
+  readUnsignedByte: () => number;
+  readShort: () => number;
+  readUnsignedShort: () => number;
+  readChar: () => number;
+  readInt: () => number;
+  readLong: () => number;
+  readFloat: () => number;
+  readDouble: () => number;
+  readLine: () => string | null;
+  readUTF: () => string;
+  read: (arg0?: number[], arg1?: number, arg2?: number) => number;
+  skip: (arg0: number) => number;
+  available: () => number;
+  markSupported: () => boolean;
+  mark: (arg0: number) => void;
+  reset: () => void;
+  close: () => void;
+}
+
+export interface OptimizedByteArrayOutputStream {
+  write: (arg0: number | number[], arg1?: number, arg2?: number) => void;
+  toByteArray: () => number[];
+  getBuffer: () => number[];
+  size: () => number;
+  reset: () => void;
+  toString: (arg0?: string) => string;
+  flush: () => void;
+  close: () => void;
+}
+
+export interface StreamUtils {}
+
+export interface ByteTarget {
+  write: (arg0: number[], arg1: number, arg2: number) => void;
 }
 
 export interface QuadTreeFloatConstructor {
@@ -3083,7 +3120,21 @@ export declare const ClassReflection: {
   newInstance: (arg0: unknown) => unknown;
 };
 export declare const Base: Base;
-export declare const StreamUtils: StreamUtils;
+export declare const LittleEndianInputStream: {
+  new (arg0: unknown): LittleEndianInputStream;
+};
+export declare const OptimizedByteArrayOutputStream: {
+  new (arg0: number): OptimizedByteArrayOutputStream;
+};
+export declare const StreamUtils: {
+  new (): StreamUtils;
+  readonly DEFAULT_BUFFER_SIZE: number;
+  readonly EMPTY_BYTES: number[];
+  copyStream: (arg0: unknown, arg1: ByteTarget, arg2?: number | number[]) => void;
+  copyStreamToByteArray: (arg0: unknown, arg1?: number) => number[];
+  copyStreamToString: (arg0: unknown, arg1?: number, arg2?: string | null) => string;
+  closeQuietly: (arg0: { close: () => void } | null) => void;
+};
 export declare const QuadTreeFloat: QuadTreeFloatConstructor;
 export declare const Logger: {
   new (arg0: string, arg1?: number): Logger;

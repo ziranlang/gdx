@@ -560,6 +560,16 @@ export interface FitViewport {
   setScaling: (arg0: Scaling) => void;
 }
 
+export interface Screen {
+  show: () => void;
+  hide: () => void;
+  render: (arg0: number) => void;
+  resize: (arg0: number, arg1: number) => void;
+  pause: () => void;
+  resume: () => void;
+  dispose: () => void;
+}
+
 export interface Game {
   create: () => void;
   resize: (arg0: number, arg1: number) => void;
@@ -569,16 +579,6 @@ export interface Game {
   dispose: () => void;
   setScreen: (arg0: Screen | null) => void;
   getScreen: () => Screen | null;
-}
-
-export interface Screen {
-  show: () => void;
-  hide: () => void;
-  render: (arg0: number) => void;
-  resize: (arg0: number, arg1: number) => void;
-  pause: () => void;
-  resume: () => void;
-  dispose: () => void;
 }
 
 export interface Timer {
@@ -3504,6 +3504,8 @@ export interface Application {
   getGraphics: () => Graphics;
   getInput: () => any;
   getClipboard: () => Clipboard;
+  getFiles: () => any;
+  getPreferences: (arg0: string) => any;
   postRunnable: (arg0: Runnable | (() => void)) => void;
   exit: () => void;
   addLifecycleListener: (arg0: LifecycleListener) => void;
@@ -3642,6 +3644,7 @@ export declare const FitViewport: {
   new (arg0: number, arg1: number, arg2?: Camera): FitViewport;
 };
 export declare const Viewport: { new (): Viewport };
+export declare const ScreenAdapter: { new (): Screen };
 export declare const Game: { new (): Game };
 export declare const Timer: {
   new (): Timer;
