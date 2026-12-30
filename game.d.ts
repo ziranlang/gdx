@@ -221,7 +221,7 @@ export type GdxArray<T = unknown> = {
   items: T[];
   size: number;
   ordered: boolean;
-  add: (arg0: T, arg1?: T, arg2?: T, arg3?: T) => void;
+  add: (arg0: T | null, arg1?: T | null, arg2?: T | null, arg3?: T | null) => void;
   addAll: (arg0: GdxArray<T> | T[], arg1?: number, arg2?: number) => void;
   get: (arg0: number) => T;
   set: (arg0: number, arg1: T) => void;
