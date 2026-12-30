@@ -682,6 +682,7 @@ export interface Host {
 
 export interface Services {
   graphics: Graphics;
+  files: any;
   gl: GL20Calls;
   gl20: GL20Calls;
   gl30: GL30Calls;

@@ -104,6 +104,36 @@ static zx_value json_close(zx_value reader, zx_value args) {
 }
 
 /* Returns the units, the first position and the end for any parse() overload. */
+static zx_value json_open_file(zx_value file, zx_value args) {
+  return gdx_invoke(file, "reader", zxv_list(zxv_string("UTF-8")));
+}
+
+static zx_value json_parse_opened(zx_value context, zx_value args) {
+  return gdx_invoke(u_at(context, 0), "parse", zxv_list(u_at(context, 1)));
+}
+
+/* A list with the answer for a FileHandle, or null for any other source. */
+static zx_value json_from_file(zx_value self, zx_value args) {
+  zx_value file = u_at(args, 0);
+  if (!u_is_object(file) ||
+      !zxv_truth(u_get(file, "[[java:com.badlogic.gdx.files.FileHandle]]"))) {
+    return zxv_null();
+  }
+  zx_value result = zxv_protect(zxv_bind(json_open_file, file));
+  const char *failure = "Error reading file: ";
+  if (zxv_truth(u_at(result, 0))) {
+    failure = "Error parsing file: ";
+    result = zxv_protect(zxv_bind(json_parse_opened, zxv_list(self, u_at(result, 1))));
+  }
+  if (!zxv_truth(u_at(result, 0))) {
+    json_fail(
+        "SerializationException",
+        zxv_concat(zxv_string(failure), gdx_invoke(file, "toString", zxv_array())),
+        u_at(result, 1));
+  }
+  return zxv_list(u_at(result, 1));
+}
+
 static zx_value json_source(zx_value args) {
   zx_value first = u_at(args, 0), data;
   if (u_is_null(first) || u_is_undefined(first)) {

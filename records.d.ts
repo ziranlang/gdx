@@ -1815,7 +1815,9 @@ export interface JsonMatcher {
   process?: (arg0: JsonValue) => void;
 }
 
-export interface JsonInput {
+export type JsonInput = JsonStream | { reader: (arg0?: string) => JsonStream };
+
+export interface JsonStream {
   read: (arg0: number[], arg1: number, arg2: number) => number;
   close?: () => void;
 }

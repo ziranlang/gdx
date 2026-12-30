@@ -251,6 +251,10 @@ static void json_skim(zx_value self, zx_value data, int at, int end) {
 }
 
 static zx_value json_skimmer_parse(zx_value self, zx_value args) {
+  zx_value loaded = json_from_file(self, args);
+  if (!u_is_null(loaded)) {
+    return u_at(loaded, 0);
+  }
   zx_value source = json_source(args);
   json_skim(self, u_at(source, 0), u_int(source, 1), u_int(source, 2));
   return zxv_undefined();

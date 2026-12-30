@@ -63,10 +63,15 @@
     "shapes": {
       "source": "shapes.c",
       "kind": "library"
+    },
+    "files": {
+      "source": "files.c",
+      "kind": "library"
     }
   },
   "dependencies": {
     "ziran/audio": "748e41dc7dbc066e1fd463d24b191b860be2ef6a",
+    "ziran/process": "d5066cd9b055ae6ca398a5cda1bd4c56cea5d527",
     "ziran/math": "9ab36370161d511d4400cc8d3ff391f614d20730",
     "ziran/ui": "355605e1e5e8716858de431593962180afc1b405",
     "ziran/bytes": "e595aefbad501c9e89b75a71a11a1c70a6c44ef6",

@@ -278,6 +278,10 @@ static zx_value json_reader_run(zx_value run, zx_value args) {
 }
 
 static zx_value json_reader_parse(zx_value self, zx_value args) {
+  zx_value loaded = json_from_file(self, args);
+  if (!u_is_null(loaded)) {
+    return u_at(loaded, 0);
+  }
   zx_value source = json_source(args), data = u_at(source, 0);
   int end = u_int(source, 2);
   zx_value run = zxv_record("self", self, "data", data, "at", u_at(source, 1), "end",

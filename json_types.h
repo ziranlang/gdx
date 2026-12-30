@@ -4,8 +4,10 @@
 #define JSON_READER_TYPES                                                              \
   "/** Characters or signed bytes, as java.io.Reader and InputStream supply them. "    \
   "*/\n"                                                                               \
-  "export interface JsonInput { read(data: number[], offset: number, length: "         \
+  "export interface JsonStream { read(data: number[], offset: number, length: "        \
   "number): number; close?(): void; }\n"                                               \
+  "/** A stream or a FileHandle. */\n"                                                 \
+  "export type JsonInput = JsonStream | {reader(charset?: string): JsonStream};\n"     \
   "/** An empty document gives null. */\n"                                             \
   "export interface BaseJsonReader { parse(input: string | Uint8Array | JsonInput): "  \
   "JsonValue; }\n"                                                                     \

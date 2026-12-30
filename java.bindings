@@ -544,3 +544,6 @@ com.badlogic.gdx.utils.PerformanceCounter math.c
 com.badlogic.gdx.utils.PerformanceCounters records.c
 com.badlogic.gdx.utils.TimeUtils math.c
 com.badlogic.gdx.utils.ScreenUtils records.c
+com.badlogic.gdx.Files files.c
+com.badlogic.gdx.files.FileHandle files.c
+com.badlogic.gdx.files.FileHandleStream files.c

@@ -409,6 +409,10 @@ static zx_value json_matcher_run(zx_value context, zx_value args) {
 }
 
 static zx_value json_matcher_parse(zx_value self, zx_value args) {
+  zx_value loaded = json_from_file(self, args);
+  if (!u_is_null(loaded)) {
+    return u_at(loaded, 0);
+  }
   zx_value source = json_source(args);
   json_matcher_active(self, 1);
   json_hook(self, "parseStart", zxv_array());
