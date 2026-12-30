@@ -1,4 +1,22 @@
 // Generated from the ZX01 image descriptor table.
+export interface FrameOrder {
+  name: () => string;
+  ordinal: () => number;
+}
+
+export type Animation<T> = {
+  getKeyFrame: (arg0: number, arg1?: boolean) => T;
+  getKeyFrameIndex: (arg0: number) => number;
+  getKeyFrames: () => T[];
+  getPlayMode: () => FrameOrder;
+  setPlayMode: (arg0: FrameOrder) => void;
+  isAnimationFinished: (arg0: number) => boolean;
+  setFrameDuration: (arg0: number) => void;
+  getFrameDuration: () => number;
+  getAnimationDuration: () => number;
+};
+export type FrameSource<T> = { readonly items: T[]; readonly size: number };
+
 export interface JustifyEnum {
   readonly None: Justify;
   readonly ParagraphBySpace: Justify;
@@ -1442,10 +1460,11 @@ export interface QuadResults {
 }
 
 export interface Logger {
-  readonly NONE: number;
-  readonly ERROR: number;
-  readonly INFO: number;
-  readonly DEBUG: number;
+  error: (arg0: string, arg1?: unknown) => void;
+  info: (arg0: string, arg1?: unknown) => void;
+  debug: (arg0: string, arg1?: unknown) => void;
+  setLevel: (arg0: number) => void;
+  getLevel: () => number;
 }
 
 export interface Align {
@@ -2918,6 +2937,10 @@ export type Touchable = EnumValue;
 export type Debug = EnumValue;
 export type TokenType = EnumValue;
 export type ValueType = EnumValue;
+export declare const Animation: {
+  new <T>(arg0: number, arg1: FrameSource<T> | T[], arg2?: FrameOrder): Animation<T>;
+  new <T>(arg0: number, ...arg1: T[]): Animation<T>;
+};
 export declare const Justify: JustifyEnum;
 export declare const OutputType: OutputTypeEnum;
 export declare const ValueType: ValueTypeEnum;
@@ -3062,7 +3085,13 @@ export declare const ClassReflection: {
 export declare const Base: Base;
 export declare const StreamUtils: StreamUtils;
 export declare const QuadTreeFloat: QuadTreeFloatConstructor;
-export declare const Logger: Logger;
+export declare const Logger: {
+  new (arg0: string, arg1?: number): Logger;
+  readonly NONE: number;
+  readonly ERROR: number;
+  readonly INFO: number;
+  readonly DEBUG: number;
+};
 export declare const Align: Align;
 export declare const RepeatAction: RepeatAction;
 export declare const HttpStatus: HttpStatusConstructor;

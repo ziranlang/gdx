@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Add `ArraySupplier`, `Predicate`, `AtomicQueue`, `FlushablePool`, `IdentityMap`, `IdentitySet` and `Pools`. Pass capacities, suppliers and classes to the containers that take them, and subclass `Pool` and `Scaling`.
+- Triangulate points with `DelaunayTriangulator`, test orientation exactly with `ShewchukExactPredicates`, search 3D space with `Octree`, step through `Animation` frames, and use `Logger`, `TimeUtils`, `PerformanceCounters` and `ScreenUtils.clear`.
 - Simulate and draw 2D particles with `ParticleEmitter`, `ParticleEffect` and `ParticleEffectPool`, read and write their effect files, and play effects on a stage with `ParticleEffectActor`.
 - Compile and link shader sources through GL20, inspect uniforms and attributes, update shader parameters and validate default shader uniform masks.
 - Extend `ClassReflection` to math, color, camera, array, collection, enum, tiled map, model, socket, glyph and Scene2D styles, actions, actors, widgets, events and pointer listeners.
@@ -36,10 +37,8 @@
   modules. Describe the sound and music factories and their distinct playback
   controls in the portable C99 entry.
 - Add object and primitive maps, UTF-16 text operations, array sampling and shuffling.
-- Add mutable colors and packed pixel conversion, enum/key/alignment/version
-  contracts, headless model/style records and vertex attribute metadata.
-- Extend functional reference probes for mutation, copies, aliasing, errors,
-  UTF-16 code units and iterator state; preserve the pinned API inventory.
+- Add mutable colors and packed pixel conversion, enum/key/alignment/version contracts, headless model/style records and vertex attribute metadata.
+- Extend functional reference probes for mutation, copies, aliasing, errors, UTF-16 code units and iterator state; preserve the pinned API inventory.
 - Add portable `Vector3`, four primitive array classes, circles, ellipses,
   integral grid points and deterministic `MathUtils` operations. Reuse shared
   math, IEEE-754 byte conversion and the portable array storage/search/sort core.

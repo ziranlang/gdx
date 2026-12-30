@@ -371,6 +371,25 @@ export type CumulativeDistribution<T = unknown> = {
   clear: () => void;
 };
 
+export interface PerformanceCounter {
+  readonly name: string;
+  readonly time: FloatCounter;
+  readonly load: FloatCounter;
+  current: number;
+  valid: boolean;
+  tick: (arg0?: number) => void;
+  start: () => void;
+  stop: () => void;
+  reset: () => void;
+  toString: (() => string) & (<T extends TextOutput>(arg0: T) => T);
+}
+
+export interface TextOutput {
+  append: (arg0: string) => unknown;
+}
+
+export interface TimeUtils {}
+
 export interface MathUtils {
   random: RandomXS128 & (() => number);
   randomBoolean: (arg0?: number) => boolean;
@@ -606,6 +625,18 @@ export declare const Matrix3: {
 export declare const Affine2: { new (): Affine2; new (arg0: Affine2): Affine2 };
 export declare const CumulativeDistribution: {
   new <T = unknown>(): CumulativeDistribution<T>;
+};
+export declare const PerformanceCounter: {
+  new (arg0: string, arg1?: number): PerformanceCounter;
+};
+export declare const TimeUtils: {
+  new (): TimeUtils;
+  nanoTime: () => number;
+  millis: () => number;
+  nanosToMillis: (arg0: number) => number;
+  millisToNanos: (arg0: number) => number;
+  timeSinceNanos: (arg0: number) => number;
+  timeSinceMillis: (arg0: number) => number;
 };
 export declare const MathUtils: MathUtils;
 export declare const RandomXS128: { new (arg0?: number, arg1?: number): RandomXS128 };

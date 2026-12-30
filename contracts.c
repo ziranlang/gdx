@@ -1098,15 +1098,6 @@ static zx_value constants_Align(void) {
   return result;
 }
 
-static zx_value constants_Logger(void) {
-  zx_value result = zxv_object();
-  u_set(result, "NONE", zxv_number(0));
-  u_set(result, "ERROR", zxv_number(1));
-  u_set(result, "INFO", zxv_number(2));
-  u_set(result, "DEBUG", zxv_number(3));
-  return result;
-}
-
 static zx_value constants_QuadTreeFloat(void) {
   zx_value result = zxv_bind(quad_new, zxv_array());
   u_set(result, "VALUE", zxv_number(0));
@@ -1188,8 +1179,23 @@ static zx_value constants_Base(void) {
   return result;
 }
 
+#include "animation.h"
+#include "logger.h"
+
 static void zx_module_init(void) {
   zxv_type_source(
+      "interface FrameOrder {name():string;ordinal():number;}\n"
+      "interface FrameSource<T> {readonly items:T[];readonly size:number;}\n"
+      "export interface Animation<T> { getKeyFrame(time:number,"
+      "looping?:boolean):T; getKeyFrameIndex(time:number):number; "
+      "getKeyFrames():T[]; getPlayMode():FrameOrder; "
+      "setPlayMode(mode:FrameOrder):void; "
+      "isAnimationFinished(time:number):boolean; "
+      "setFrameDuration(seconds:number):void; getFrameDuration():number; "
+      "getAnimationDuration():number; }\n"
+      "export declare const Animation:{new<T>(frameDuration:number,"
+      "keyFrames:FrameSource<T>|T[],playMode?:FrameOrder):Animation<T>;"
+      "new<T>(frameDuration:number,...keyFrames:T[]):Animation<T>;};\n"
       "export declare const ClassReflection:{getSimpleName(type:unknown):string;"
       "isEnum(type:unknown):boolean;isMemberClass(type:unknown):boolean;isStaticClass("
       "type:unknown):boolean;"
@@ -1917,8 +1923,14 @@ static void zx_module_init(void) {
       "isBottom(align: number): boolean; isCenterVertical(align: number): boolean; "
       "isCenterHorizontal(align: number): boolean; toString(align: number): string; "
       "}\n"
-      "export interface Logger { readonly NONE: number; readonly ERROR: number; "
-      "readonly INFO: number; readonly DEBUG: number; }\n"
+      "export interface Logger { error(message:string,"
+      "exception?:unknown):void; info(message:string,"
+      "exception?:unknown):void; debug(message:string,"
+      "exception?:unknown):void; setLevel(level:number):void; "
+      "getLevel():number; }\n"
+      "export declare const Logger:{new(tag:string,level?:number):Logger;"
+      "readonly NONE:number;readonly ERROR:number;readonly INFO:number;"
+      "readonly DEBUG:number;};\n"
       "export interface QuadTreeFloatConstructor { "
       "new():QuadTreeFloat;new(maxValues:number,maxDepth:number):QuadTreeFloat; "
       "readonly VALUE: number; readonly X: number; "
@@ -2166,7 +2178,6 @@ static void zx_module_init(void) {
       "export declare const HttpStatus: HttpStatusConstructor;\n"
       "export declare const RepeatAction: RepeatAction;\n"
       "export declare const Align: Align;\n"
-      "export declare const Logger: Logger;\n"
       "export declare const QuadTreeFloat: QuadTreeFloatConstructor;\n"
       "export declare const StreamUtils: StreamUtils;\n"
       "export declare const Base: Base;\n"
@@ -2280,7 +2291,7 @@ static void zx_module_init(void) {
   zxv_export("HttpStatus", constants_HttpStatus());
   zxv_export("RepeatAction", constants_RepeatAction());
   zxv_export("Align", constants_Align());
-  zxv_export("Logger", constants_Logger());
+  zxv_export("Logger", logger_type());
   zxv_export("QuadTreeFloat", constants_QuadTreeFloat());
   zxv_export("StreamUtils", constants_StreamUtils());
   zxv_export("Base", constants_Base());
@@ -2436,16 +2447,15 @@ static void zx_module_init(void) {
                        (zx_value[]){zxv_string("Pixmap"), zxv_string("Custom")}, 2)),
                    "com.badlogic.gdx.graphics.TextureData.TextureDataType",
                    GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
-  zxv_export(
-      "PlayMode",
-      gdx_register(
-          contract_enum(u_array(
-              (zx_value[]){zxv_string("NORMAL"), zxv_string("REVERSED"),
-                           zxv_string("LOOP"), zxv_string("LOOP_REVERSED"),
-                           zxv_string("LOOP_PINGPONG"), zxv_string("LOOP_RANDOM")},
-              6)),
-          "com.badlogic.gdx.graphics.g2d.Animation.PlayMode",
-          GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
+  zx_value modes = gdx_register(
+      contract_enum(
+          u_array((zx_value[]){zxv_string("NORMAL"), zxv_string("REVERSED"),
+                               zxv_string("LOOP"), zxv_string("LOOP_REVERSED"),
+                               zxv_string("LOOP_PINGPONG"), zxv_string("LOOP_RANDOM")},
+                  6)),
+      "com.badlogic.gdx.graphics.g2d.Animation.PlayMode",
+      GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL);
+  zxv_export("PlayMode", modes);
   zxv_export("WrapState",
              gdx_register(contract_enum(u_array((zx_value[]){zxv_string("notWrapped"),
                                                              zxv_string("wrapped"),
@@ -2639,4 +2649,6 @@ static void zx_module_init(void) {
                                                      zxv_string("AllLinesByGlyph")},
                                         7)),
                    "com.badlogic.gdx.utils.Justify", GDX_ENUM, NULL));
+  zxv_export("Animation",
+             gdx_register(zxv_bind(animation_new, modes), ANIMATION_NAME, 0, NULL));
 }

@@ -1,4 +1,55 @@
 // Generated from the ZX01 image descriptor table.
+export interface ScreenUtils {}
+
+export interface ScreenColor {
+  readonly r: number;
+  readonly g: number;
+  readonly b: number;
+  readonly a: number;
+}
+
+export interface PerformanceCounters {
+  readonly counters: CounterList;
+  add: (arg0: string, arg1?: number) => TimedCounter;
+  tick: (arg0?: number) => void;
+  toString: <T extends CounterText>(arg0: T) => T;
+}
+
+export interface CounterList {
+  readonly size: number;
+  get: (arg0: number) => TimedCounter;
+  first: () => TimedCounter;
+  peek: () => TimedCounter;
+}
+
+export interface TimedCounter {
+  readonly name: string;
+  readonly time: CounterValues;
+  readonly load: CounterValues;
+  current: number;
+  valid: boolean;
+  tick: (arg0?: number) => void;
+  start: () => void;
+  stop: () => void;
+  reset: () => void;
+}
+
+export interface CounterValues {
+  readonly mean: { getWindowSize: () => number; getMean: () => number } | null;
+  readonly count: number;
+  readonly total: number;
+  readonly latest: number;
+  readonly value: number;
+  readonly average: number;
+  readonly min: number;
+  readonly max: number;
+}
+
+export interface CounterText {
+  append: (arg0: string) => unknown;
+  setLength: (arg0: number) => void;
+}
+
 export interface TextureRegionDrawable {
   getLeftWidth: () => number;
   setLeftWidth: (arg0: number) => void;
@@ -3612,6 +3663,19 @@ export interface DrawableBase {
   toString: () => string;
 }
 
+export declare const ScreenUtils: {
+  new (): ScreenUtils;
+  clear: ((arg0: ScreenColor, arg1?: boolean) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4?: boolean,
+      arg5?: boolean
+    ) => void);
+};
+export declare const PerformanceCounters: { new (): PerformanceCounters };
 export declare const TextureRegionDrawable: {
   new (): TextureRegionDrawable;
   new (

@@ -13,9 +13,31 @@ static zx_value new_vector3(zx_value context, zx_value args) {
 #include "lighting.h"
 #include "ambient.h"
 #include "camera.h"
+#include "intersector3.h"
+#include "octree.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "interface OctreeResult<T> {size:number;add(item:T):boolean;}\n"
+      /* Java stores overloaded methods under typed names, so its colliders
+       * cannot be checked for a method called intersects. */
+      "export interface Collider<T> {}\n"
+      "interface ShapeCollider<T> { intersects(shape:BoundingBox|Frustum|Ray,"
+      "geometry:T):boolean|number; }\n"
+      "export declare const Collider:{readonly prototype:Collider<unknown>;};\n"
+      "export interface RayCastResult<T> { readonly geometry?:T; }\n"
+      "export declare const RayCastResult:{new<T>():RayCastResult<T>;};\n"
+      "export interface Octree<T> { add(object:T):void; "
+      "remove(object:T):void; update(object:T):void; getAll<S extends "
+      "OctreeResult<T>>(out:S):S; query<S extends "
+      "OctreeResult<T>>(shape:BoundingBox|Frustum,out:S):S; rayCast(ray:Ray,"
+      "hit:RayCastResult<T>):T|null; getNodesBoxes<S extends "
+      "OctreeResult<BoundingBox>>(out:S):S; }\n"
+      "export declare const Octree:{"
+      "new<T>(minimum:Vector3,maximum:Vector3,maxDepth:number,maxItemsPerNode:"
+      "number,collider:ShapeCollider<T>):Octree<T>;"
+      "new<T>(minimum:Vector3,maximum:Vector3,maxDepth:number,maxItemsPerNode:"
+      "number,collider:Collider<T>):Octree<T>;};\n"
       "interface CameraMatrix { readonly val:number[]; } interface "
       "CameraRotation {x:number; y:number; z:number; w:number;} export "
       "interface Camera { readonly position:Vector3; readonly "
@@ -319,6 +341,14 @@ static void zx_module_init(void) {
   zxv_export("BoundingBox", gdx_register(zxv_bind(bounds_new, zxv_undefined()),
                                          "com.badlogic.gdx.math.collision.BoundingBox",
                                          GDX_DEFAULT_CTOR, NULL));
+  zxv_export("Octree",
+             gdx_register(zxv_bind(octree_new, zxv_null()), OCTREE_NAME, 0, NULL));
+  zxv_export("Collider", gdx_register(zxv_object(), OCTREE_NAME ".Collider",
+                                      GDX_MEMBER | GDX_STATIC, NULL));
+  zxv_export("RayCastResult",
+             gdx_register(zxv_bind(octree_hit, zxv_null()),
+                          OCTREE_NAME ".RayCastResult",
+                          GDX_MEMBER | GDX_STATIC | GDX_DEFAULT_CTOR, NULL));
   zxv_export("DirectionalLight", zxv_bind(light_new, zxv_number(LIGHT_DIRECTIONAL)));
   zxv_export("PointLight", zxv_bind(light_new, zxv_number(LIGHT_POINT)));
   zxv_export("SpotLight", zxv_bind(light_new, zxv_number(LIGHT_SPOT)));

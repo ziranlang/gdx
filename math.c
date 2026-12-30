@@ -217,6 +217,7 @@ static zx_value math_method(zx_value context, zx_value args) {
 
 #include "interpolation.h"
 #include "counters.h"
+#include "performance.h"
 #include "distribution.h"
 #include "affine.h"
 #include "matrix3.h"
@@ -489,6 +490,20 @@ static void zx_module_init(void) {
       "number; average: number; latest: number; value: number; readonly mean: "
       "WindowedMean | null; put(value: number): void; reset(): void; }\n"
       "export declare const FloatCounter: { new (windowSize: number): FloatCounter };\n"
+      "export interface PerformanceCounter { readonly name:string; readonly "
+      "time:FloatCounter; readonly load:FloatCounter; current:number; "
+      "valid:boolean; tick(delta?:number):void; start():void; stop():void; "
+      "reset():void; toString():string; toString<T extends "
+      "TextOutput>(out:T):T; }\n"
+      "interface TextOutput {append(text:string):unknown;}\n"
+      "export declare const PerformanceCounter:{new(name:string,"
+      "windowSize?:number):PerformanceCounter;};\n"
+      "export interface TimeUtils {}\n"
+      "export declare const TimeUtils:{new():TimeUtils;nanoTime():number;"
+      "millis():number;nanosToMillis(nanos:number):number;"
+      "millisToNanos(millis:number):number;"
+      "timeSinceNanos(previous:number):number;"
+      "timeSinceMillis(previous:number):number;};\n"
       "export interface Interpolation { apply(alpha: number): number; apply(start: "
       "number, end: number, alpha: number): number; }\n"
       "export declare const Interpolation: { "
@@ -615,7 +630,11 @@ static void zx_module_init(void) {
   zxv_export("RandomXS128",
              gdx_register(zxv_bind(xs_new, zxv_undefined()),
                           "com.badlogic.gdx.math.RandomXS128", GDX_DEFAULT_CTOR, NULL));
-  zxv_export("MathUtils", value);
+  zxv_export("MathUtils",
+             gdx_register(value, "com.badlogic.gdx.math.MathUtils", 0, NULL));
+  zxv_export("TimeUtils", time_type());
+  zxv_export("PerformanceCounter", gdx_register(zxv_bind(performance_new, zxv_null()),
+                                                COUNTER_NAME, 0, NULL));
   zxv_export("CumulativeDistribution",
              gdx_register(zxv_bind(dist_new, value),
                           "com.badlogic.gdx.math.CumulativeDistribution",

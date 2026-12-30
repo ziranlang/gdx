@@ -253,6 +253,7 @@ static zx_value shape_new(zx_value context, zx_value args) {
 }
 
 #include "point_sets.h"
+#include "delaunay.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
@@ -283,7 +284,8 @@ static void zx_module_init(void) {
       "export declare const Bresenham2:{new():Bresenham2;}; "
       "interface PointResult "
       "{items:number[];size:number;get(i:number):number;first():number;peek():number;"
-      "clear():void;toArray():number[];toString():string;} "
+      "clear():void;toArray():number[];toString():string;readonly ordered:boolean;"
+      "removeIndex(index:number):number;} "
       "export interface ConvexHull { "
       "computePolygon(p:number[]|FloatPolygon,sorted:boolean):PointResult; "
       "computePolygon(p:number[],offset:number,count:number,sorted:boolean):"
@@ -297,6 +299,33 @@ static void zx_module_init(void) {
       "{computeTriangles(p:number[]|FloatPolygon):PointResult;computeTriangles(p:"
       "number[],offset:number,count:number):PointResult;} "
       "export declare const EarClippingTriangulator:{new():EarClippingTriangulator;}; "
+      "export interface ShewchukExactPredicates { orient2d(ax:number,"
+      "ay:number,bx:number,by:number,cx:number,cy:number):number; "
+      "orient2dfast(ax:number,ay:number,bx:number,by:number,cx:number,"
+      "cy:number):number; orient3d(ax:number,ay:number,az:number,bx:number,"
+      "by:number,bz:number,cx:number,cy:number,cz:number,dx:number,dy:number,"
+      "dz:number):number; orient3dfast(ax:number,ay:number,az:number,"
+      "bx:number,by:number,bz:number,cx:number,cy:number,cz:number,dx:number,"
+      "dy:number,dz:number):number; incircle(ax:number,ay:number,bx:number,"
+      "by:number,cx:number,cy:number,dx:number,dy:number):number; "
+      "incirclefast(ax:number,ay:number,bx:number,by:number,cx:number,"
+      "cy:number,dx:number,dy:number):number; insphere(ax:number,ay:number,"
+      "az:number,bx:number,by:number,bz:number,cx:number,cy:number,cz:number,"
+      "dx:number,dy:number,dz:number,ex:number,ey:number,ez:number):number; "
+      "inspherefast(ax:number,ay:number,az:number,bx:number,by:number,"
+      "bz:number,cx:number,cy:number,cz:number,dx:number,dy:number,dz:number,"
+      "ex:number,ey:number,ez:number):number; }\n"
+      "export declare const "
+      "ShewchukExactPredicates:{new():ShewchukExactPredicates;};\n"
+      "export interface DelaunayTriangulator { "
+      "computeTriangles(p:number[]|FloatPolygon,sorted:boolean):PointResult; "
+      "computeTriangles(p:number[],offset:number,count:number,"
+      "sorted:boolean):PointResult; trim(triangles:MeshIndices,"
+      "points:number[],hull:number[],offset:number,count:number):void; }\n"
+      "interface MeshIndices {items:number[];size:number;"
+      "removeIndex(index:number):number;}\n"
+      "export declare const DelaunayTriangulator:{new():DelaunayTriangulator;"
+      "};\n"
       "interface FloatPolygon {items:number[];size:number;} "
       "interface ClipResult "
       "{getVertices():number[];setVertices(vertices:number[]):void;"
@@ -509,6 +538,12 @@ static void zx_module_init(void) {
                                         GDX_DEFAULT_CTOR, NULL));
   zxv_export("EarClippingTriangulator", gdx_register(zxv_bind(ear_new, zxv_null()),
                                                      EAR_NAME, GDX_DEFAULT_CTOR, NULL));
+  zxv_export("ShewchukExactPredicates",
+             gdx_register(zxv_bind(exact_new, zxv_null()), EXACT_NAME, GDX_DEFAULT_CTOR,
+                          NULL));
+  zxv_export("DelaunayTriangulator",
+             gdx_register(zxv_bind(mesh_new, zxv_null()), DELAUNAY_NAME,
+                          GDX_DEFAULT_CTOR, NULL));
   zxv_export("GridPoint2",
              gdx_register(zxv_bind(shape_new, zxv_number(SH_GRID2)),
                           "com.badlogic.gdx.math.GridPoint2", GDX_DEFAULT_CTOR, NULL));

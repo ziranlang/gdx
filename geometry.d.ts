@@ -28,9 +28,16 @@ export interface GridPoint2 {
   hashCode: () => number;
 }
 
-export interface EarClippingTriangulator {
-  computeTriangles: ((arg0: number[] | FloatPolygon) => PointResult) &
-    ((arg0: number[], arg1: number, arg2: number) => PointResult);
+export interface DelaunayTriangulator {
+  computeTriangles: ((arg0: number[] | FloatPolygon, arg1: boolean) => PointResult) &
+    ((arg0: number[], arg1: number, arg2: number, arg3: boolean) => PointResult);
+  trim: (
+    arg0: MeshIndices,
+    arg1: number[],
+    arg2: number[],
+    arg3: number,
+    arg4: number
+  ) => void;
 }
 
 export interface PointResult {
@@ -42,11 +49,125 @@ export interface PointResult {
   clear: () => void;
   toArray: () => number[];
   toString: () => string;
+  readonly ordered: boolean;
+  removeIndex: (arg0: number) => number;
+}
+
+export interface MeshIndices {
+  items: number[];
+  size: number;
+  removeIndex: (arg0: number) => number;
 }
 
 export interface FloatPolygon {
   items: number[];
   size: number;
+}
+
+export interface ShewchukExactPredicates {
+  orient2d: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number
+  ) => number;
+  orient2dfast: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number
+  ) => number;
+  orient3d: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number,
+    arg7: number,
+    arg8: number,
+    arg9: number,
+    arg10: number,
+    arg11: number
+  ) => number;
+  orient3dfast: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number,
+    arg7: number,
+    arg8: number,
+    arg9: number,
+    arg10: number,
+    arg11: number
+  ) => number;
+  incircle: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number,
+    arg7: number
+  ) => number;
+  incirclefast: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number,
+    arg7: number
+  ) => number;
+  insphere: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number,
+    arg7: number,
+    arg8: number,
+    arg9: number,
+    arg10: number,
+    arg11: number,
+    arg12: number,
+    arg13: number,
+    arg14: number
+  ) => number;
+  inspherefast: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number,
+    arg7: number,
+    arg8: number,
+    arg9: number,
+    arg10: number,
+    arg11: number,
+    arg12: number,
+    arg13: number,
+    arg14: number
+  ) => number;
+}
+
+export interface EarClippingTriangulator {
+  computeTriangles: ((arg0: number[] | FloatPolygon) => PointResult) &
+    ((arg0: number[], arg1: number, arg2: number) => PointResult);
 }
 
 export interface ConvexHull {
@@ -347,6 +468,8 @@ export declare const GridPoint3: {
 export declare const GridPoint2: {
   new (arg0?: number | GridPoint2, arg1?: number): GridPoint2;
 };
+export declare const DelaunayTriangulator: { new (): DelaunayTriangulator };
+export declare const ShewchukExactPredicates: { new (): ShewchukExactPredicates };
 export declare const EarClippingTriangulator: { new (): EarClippingTriangulator };
 export declare const ConvexHull: { new (): ConvexHull };
 export declare const Bresenham2: { new (): Bresenham2 };

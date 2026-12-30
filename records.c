@@ -46,6 +46,8 @@ static void record_null(void) {
 #include "model_nodes.h"
 #include "model_instance.h"
 #include "xml_element.h"
+#include "performance_group.h"
+#include "screen_utils.h"
 
 static zx_value constants_ModelTexture(void) {
   zx_value result = zxv_object();
@@ -739,6 +741,30 @@ static zx_value drawable_constructor(zx_value binding, zx_value args) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "interface CounterValues {readonly mean:{getWindowSize():number;"
+      "getMean():number;}|null;readonly count:number;readonly total:number;"
+      "readonly latest:number;readonly value:number;readonly average:number;"
+      "readonly min:number;readonly max:number;}\n"
+      "interface TimedCounter { readonly name:string; readonly "
+      "time:CounterValues; readonly load:CounterValues; current:number; "
+      "valid:boolean; tick(delta?:number):void; start():void; stop():void; "
+      "reset():void; }\n"
+      "interface CounterList {readonly size:number;"
+      "get(index:number):TimedCounter;first():TimedCounter;"
+      "peek():TimedCounter;}\n"
+      "interface CounterText {append(text:string):unknown;"
+      "setLength(length:number):void;}\n"
+      "export interface PerformanceCounters { readonly counters:CounterList; "
+      "add(name:string,windowSize?:number):TimedCounter; "
+      "tick(delta?:number):void; toString<T extends CounterText>(out:T):T; }\n"
+      "export declare const PerformanceCounters:{new():PerformanceCounters;};\n"
+      "interface ScreenColor {readonly r:number;readonly g:number;readonly "
+      "b:number;readonly a:number;}\n"
+      "export interface ScreenUtils {}\n"
+      "export declare const ScreenUtils:{new():ScreenUtils;"
+      "clear(color:ScreenColor,clearDepth?:boolean):void;clear(r:number,"
+      "g:number,b:number,a:number,clearDepth?:boolean,"
+      "applyAntialiasing?:boolean):void;};\n"
       "interface FontColorMap "
       "{size:number;get(key:string):Color|null;put(key:string,color:Color|null):Color|"
       "null;remove(key:string):Color|null;clear():void;}\n"
@@ -2386,4 +2412,8 @@ static void zx_module_init(void) {
   zxv_export("SpriteDrawable", drawable_class(DRAW_SPRITE));
   zxv_export("TiledDrawable", tile_class());
   zxv_export("TextureRegionDrawable", drawable_class(DRAW_REGION));
+  zxv_export("PerformanceCounters",
+             gdx_register(zxv_bind(counters_new, zxv_null()), COUNTERS_NAME,
+                          GDX_DEFAULT_CTOR, NULL));
+  zxv_export("ScreenUtils", screen_type());
 }

@@ -57,8 +57,20 @@ static zx_value http_access(zx_value binding, zx_value args) {
     u_set(self, "stream", a);
     u_set(self, "length", u_at(args, 1));
   } else if (op == HTTP_REDIRECTS && !zxv_truth(a)) {
-    /* The backend check dereferences Gdx.app in a standalone request. */
-    record_null();
+    /* A browser always follows redirects. Upstream asks Gdx.app, so a request
+     * without an app fails instead. */
+    zx_value app = u_get(zxv_import("./services.c", "services"), "app");
+    if (u_is_undefined(app) || u_is_null(app)) {
+      record_null();
+    }
+    if (zxv_equal(gdx_invoke(app, "getType", zxv_array()),
+                  u_get(zxv_import("./contracts.c", "ApplicationType"), "WebGL"))) {
+      zxv_throw(zxv_record(
+          "name", zxv_string("IllegalArgumentException"), "message",
+          zxv_string("Following redirects can't be disabled using the GWT/WebGL "
+                     "backend!")));
+    }
+    u_set(self, fields[op], a);
   } else {
     u_set(self, fields[op], a);
   }

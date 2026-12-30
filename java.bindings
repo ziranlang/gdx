@@ -527,3 +527,13 @@ com.badlogic.gdx.utils.Pools collections.c
 com.badlogic.gdx.utils.Predicate collections.c
 com.badlogic.gdx.utils.Predicate.PredicateIterable collections.c
 com.badlogic.gdx.utils.Predicate.PredicateIterator collections.c
+com.badlogic.gdx.math.ShewchukExactPredicates geometry.c
+com.badlogic.gdx.math.DelaunayTriangulator geometry.c
+com.badlogic.gdx.math.Octree vector3.c
+com.badlogic.gdx.math.Octree.Collider vector3.c
+com.badlogic.gdx.math.Octree.RayCastResult vector3.c
+com.badlogic.gdx.graphics.g2d.Animation contracts.c
+com.badlogic.gdx.utils.PerformanceCounter math.c
+com.badlogic.gdx.utils.PerformanceCounters records.c
+com.badlogic.gdx.utils.TimeUtils math.c
+com.badlogic.gdx.utils.ScreenUtils records.c

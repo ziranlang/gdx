@@ -258,6 +258,114 @@ export interface DirectionalLight {
     ((arg0: number, arg1: number, arg2: number) => DirectionalLight);
 }
 
+export type RayCastResult<T> = { readonly geometry?: T };
+export type Collider<T> = {};
+export type Octree<T> = {
+  add: (arg0: T) => void;
+  remove: (arg0: T) => void;
+  update: (arg0: T) => void;
+  getAll: <S extends OctreeResult<T>>(arg0: S) => S;
+  query: <S extends OctreeResult<T>>(arg0: BoundingBox | Frustum, arg1: S) => S;
+  rayCast: (arg0: Ray, arg1: RayCastResult<T>) => T | null;
+  getNodesBoxes: <S extends OctreeResult<BoundingBox>>(arg0: S) => S;
+};
+export type OctreeResult<T> = { size: number; add: (arg0: T) => boolean };
+
+export interface Ray {
+  toString: () => string;
+  mul: (arg0: { val: number[] }) => Ray;
+  readonly origin: Vector3;
+  readonly direction: Vector3;
+  cpy: () => Ray;
+  getEndPoint: (arg0: Vector3, arg1: number) => Vector3;
+  set: ((arg0: Ray) => Ray) &
+    ((arg0: Vector3, arg1: Vector3) => Ray) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => Ray);
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+}
+
+export interface Frustum {
+  readonly planes: Plane[];
+  readonly planePoints: Vector3[];
+  update: (arg0: { val: number[] }) => void;
+  pointInFrustum: ((arg0: Vector3) => boolean) &
+    ((arg0: number, arg1: number, arg2: number) => boolean);
+  sphereInFrustum: ((arg0: Vector3, arg1: number) => boolean) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
+  sphereInFrustumWithoutNearFar: ((arg0: Vector3, arg1: number) => boolean) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
+  boundsInFrustum: ((arg0: BoundingBox | OrientedBoundingBox) => boolean) &
+    ((arg0: Vector3, arg1: Vector3) => boolean) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => boolean);
+}
+
+export interface OrientedBoundingBox {
+  readonly transform: { val: number[] };
+  getVertices: () => Vector3[];
+  getBounds: () => BoundingBox;
+  getTransform: () => { val: number[] };
+  setBounds: (arg0: BoundingBox) => void;
+  setTransform: (arg0: { val: number[] }) => void;
+  set: (arg0: BoundingBox, arg1: { val: number[] }) => OrientedBoundingBox;
+  mul: (arg0: { val: number[] }) => void;
+  contains: (arg0: Vector3 | BoundingBox | OrientedBoundingBox) => boolean;
+  intersects: (arg0: BoundingBox | OrientedBoundingBox) => boolean;
+  getCorner000: (arg0: Vector3) => Vector3;
+  getCorner001: (arg0: Vector3) => Vector3;
+  getCorner010: (arg0: Vector3) => Vector3;
+  getCorner011: (arg0: Vector3) => Vector3;
+  getCorner100: (arg0: Vector3) => Vector3;
+  getCorner101: (arg0: Vector3) => Vector3;
+  getCorner110: (arg0: Vector3) => Vector3;
+  getCorner111: (arg0: Vector3) => Vector3;
+}
+
+export interface Plane {
+  toString: () => string;
+  readonly normal: Vector3;
+  d: number;
+  getNormal: () => Vector3;
+  getD: () => number;
+  distance: (arg0: Vector3) => number;
+  isFrontFacing: (arg0: Vector3) => boolean;
+  testPoint: ((arg0: Vector3) => PlaneSideValue) &
+    ((arg0: number, arg1: number, arg2: number) => PlaneSideValue);
+  set: ((arg0: Plane) => void) &
+    ((arg0: Vector3, arg1: Vector3) => void) &
+    ((arg0: Vector3, arg1: Vector3, arg2: Vector3) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number
+    ) => void);
+}
+
+export interface PlaneSideValue {
+  name: () => string;
+  ordinal: () => number;
+  equals: (arg0: unknown) => boolean;
+  toString: () => string;
+}
+
 export interface BoundingBox {
   toString: () => string;
   readonly min: Vector3;
@@ -295,47 +403,9 @@ export interface BoundingBox {
   getCorner111: (arg0: Vector3) => Vector3;
 }
 
-export interface OrientedBoundingBox {
-  readonly transform: { val: number[] };
-  getVertices: () => Vector3[];
-  getBounds: () => BoundingBox;
-  getTransform: () => { val: number[] };
-  setBounds: (arg0: BoundingBox) => void;
-  setTransform: (arg0: { val: number[] }) => void;
-  set: (arg0: BoundingBox, arg1: { val: number[] }) => OrientedBoundingBox;
-  mul: (arg0: { val: number[] }) => void;
-  contains: (arg0: Vector3 | BoundingBox | OrientedBoundingBox) => boolean;
-  intersects: (arg0: BoundingBox | OrientedBoundingBox) => boolean;
-  getCorner000: (arg0: Vector3) => Vector3;
-  getCorner001: (arg0: Vector3) => Vector3;
-  getCorner010: (arg0: Vector3) => Vector3;
-  getCorner011: (arg0: Vector3) => Vector3;
-  getCorner100: (arg0: Vector3) => Vector3;
-  getCorner101: (arg0: Vector3) => Vector3;
-  getCorner110: (arg0: Vector3) => Vector3;
-  getCorner111: (arg0: Vector3) => Vector3;
-}
-
-export interface Ray {
-  toString: () => string;
-  mul: (arg0: { val: number[] }) => Ray;
-  readonly origin: Vector3;
-  readonly direction: Vector3;
-  cpy: () => Ray;
-  getEndPoint: (arg0: Vector3, arg1: number) => Vector3;
-  set: ((arg0: Ray) => Ray) &
-    ((arg0: Vector3, arg1: Vector3) => Ray) &
-    ((
-      arg0: number,
-      arg1: number,
-      arg2: number,
-      arg3: number,
-      arg4: number,
-      arg5: number
-    ) => Ray);
-  equals: (arg0: unknown) => boolean;
-  hashCode: () => number;
-}
+export type ShapeCollider<T> = {
+  intersects: (arg0: BoundingBox | Frustum | Ray, arg1: T) => boolean | number;
+};
 
 export interface Segment {
   readonly a: Vector3;
@@ -354,59 +424,6 @@ export interface Sphere {
   surfaceArea: () => number;
   equals: (arg0: unknown) => boolean;
   hashCode: () => number;
-}
-
-export interface Plane {
-  toString: () => string;
-  readonly normal: Vector3;
-  d: number;
-  getNormal: () => Vector3;
-  getD: () => number;
-  distance: (arg0: Vector3) => number;
-  isFrontFacing: (arg0: Vector3) => boolean;
-  testPoint: ((arg0: Vector3) => PlaneSideValue) &
-    ((arg0: number, arg1: number, arg2: number) => PlaneSideValue);
-  set: ((arg0: Plane) => void) &
-    ((arg0: Vector3, arg1: Vector3) => void) &
-    ((arg0: Vector3, arg1: Vector3, arg2: Vector3) => void) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => void) &
-    ((
-      arg0: number,
-      arg1: number,
-      arg2: number,
-      arg3: number,
-      arg4: number,
-      arg5: number
-    ) => void);
-}
-
-export interface PlaneSideValue {
-  name: () => string;
-  ordinal: () => number;
-  equals: (arg0: unknown) => boolean;
-  toString: () => string;
-}
-
-export interface Frustum {
-  readonly planes: Plane[];
-  readonly planePoints: Vector3[];
-  update: (arg0: { val: number[] }) => void;
-  pointInFrustum: ((arg0: Vector3) => boolean) &
-    ((arg0: number, arg1: number, arg2: number) => boolean);
-  sphereInFrustum: ((arg0: Vector3, arg1: number) => boolean) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
-  sphereInFrustumWithoutNearFar: ((arg0: Vector3, arg1: number) => boolean) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean);
-  boundsInFrustum: ((arg0: BoundingBox | OrientedBoundingBox) => boolean) &
-    ((arg0: Vector3, arg1: Vector3) => boolean) &
-    ((
-      arg0: number,
-      arg1: number,
-      arg2: number,
-      arg3: number,
-      arg4: number,
-      arg5: number
-    ) => boolean);
 }
 
 export interface PerspectiveCamera {
@@ -654,6 +671,24 @@ export declare const AmbientCubemap: {
 export declare const SpotLight: { new (): SpotLight };
 export declare const PointLight: { new (): PointLight };
 export declare const DirectionalLight: { new (): DirectionalLight };
+export declare const RayCastResult: { new <T>(): RayCastResult<T> };
+export declare const Collider: { readonly prototype: Collider<unknown> };
+export declare const Octree: {
+  new <T>(
+    arg0: Vector3,
+    arg1: Vector3,
+    arg2: number,
+    arg3: number,
+    arg4: ShapeCollider<T>
+  ): Octree<T>;
+  new <T>(
+    arg0: Vector3,
+    arg1: Vector3,
+    arg2: number,
+    arg3: number,
+    arg4: Collider<T>
+  ): Octree<T>;
+};
 export declare const BoundingBox: {
   new (): BoundingBox;
   new (arg0: BoundingBox): BoundingBox;
