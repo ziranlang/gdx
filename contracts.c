@@ -1148,7 +1148,22 @@ static void zx_module_init(void) {
       "export declare const Animation:{new<T>(frameDuration:number,"
       "keyFrames:FrameSource<T>|T[],playMode?:FrameOrder):Animation<T>;"
       "new<T>(frameDuration:number,...keyFrames:T[]):Animation<T>;};\n"
-      "export declare const ClassReflection:{getSimpleName(type:unknown):string;"
+      "export declare const Null: object; "
+      "/** A constructor without parameters. */ export interface Constructor { "
+      "getDeclaringClass():any; getParameterTypes():any[]; isAccessible():boolean; "
+      "setAccessible(accessible:boolean):void; newInstance(...args:any[]):any; } "
+      "export declare const Constructor: object; "
+      "export declare const ArrayReflection:{ new():object; "
+      "newInstance(type:unknown,size:number):any; getLength(array:any):number; "
+      "get(array:any,index:number):any; set(array:any,index:number,value:any):void; }; "
+      "export declare const ClassReflection:{ new():object; "
+      "/** Knows the classes whose modules are imported. */ forName(name:string):any; "
+      "isArray(type:unknown):boolean; isPrimitive(type:unknown):boolean; "
+      "isAnnotation(type:unknown):boolean; isInterface(type:unknown):boolean; "
+      "isAbstract(type:unknown):boolean; getComponentType(type:unknown):any; "
+      "getConstructor(type:unknown,...types:any[]):Constructor; "
+      "getDeclaredConstructor(type:unknown,...types:any[]):Constructor; "
+      "getSimpleName(type:unknown):string;"
       "isEnum(type:unknown):boolean;isMemberClass(type:unknown):boolean;isStaticClass("
       "type:unknown):boolean;"
       "getEnumConstants(type:unknown):unknown[]|null; "
@@ -2375,6 +2390,12 @@ static void zx_module_init(void) {
   zxv_export("SerializationException", exception_class(EXCEPTION_SERIALIZATION));
   zxv_export("ReflectionException", exception_class(EXCEPTION_REFLECTION));
   zxv_export("Base", constants_Base());
+  zxv_export("Null", gdx_register(zxv_object(), REFLECT_ANNOTATION, 0, NULL));
+  zxv_export("Constructor",
+             gdx_register(zxv_object(), REFLECT_NAME "Constructor", 0, NULL));
+  zxv_export("ArrayReflection",
+             gdx_register(array_reflection(), REFLECT_NAME "ArrayReflection",
+                          GDX_DEFAULT_CTOR, NULL));
   zxv_export("ClassReflection",
              gdx_register(class_reflection(),
                           "com.badlogic.gdx.utils.reflect.ClassReflection",

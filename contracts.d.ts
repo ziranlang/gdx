@@ -1538,6 +1538,14 @@ export interface ApplicationTypeEnum {
   valueOf: (arg0: string | null) => EnumValue;
 }
 
+export interface Constructor {
+  getDeclaringClass: () => any;
+  getParameterTypes: () => any[];
+  isAccessible: () => boolean;
+  setAccessible: (arg0: boolean) => void;
+  newInstance: (...arg0: any[]) => any;
+}
+
 export interface Base {
   readonly kNumRepDistances: number;
   readonly kNumStates: number;
@@ -3364,6 +3372,16 @@ export declare const GraphicsType: GraphicsTypeEnum;
 export declare const FileType: FileTypeEnum;
 export declare const ApplicationType: ApplicationTypeEnum;
 export declare const ClassReflection: {
+  new (): object;
+  forName: (arg0: string) => any;
+  isArray: (arg0: unknown) => boolean;
+  isPrimitive: (arg0: unknown) => boolean;
+  isAnnotation: (arg0: unknown) => boolean;
+  isInterface: (arg0: unknown) => boolean;
+  isAbstract: (arg0: unknown) => boolean;
+  getComponentType: (arg0: unknown) => any;
+  getConstructor: (arg0: unknown, ...arg1: any[]) => Constructor;
+  getDeclaredConstructor: (arg0: unknown, ...arg1: any[]) => Constructor;
   getSimpleName: (arg0: unknown) => string;
   isEnum: (arg0: unknown) => boolean;
   isMemberClass: (arg0: unknown) => boolean;
@@ -3373,6 +3391,15 @@ export declare const ClassReflection: {
   isAssignableFrom: (arg0: unknown, arg1: unknown) => boolean;
   newInstance: (arg0: unknown) => unknown;
 };
+export declare const ArrayReflection: {
+  new (): object;
+  newInstance: (arg0: unknown, arg1: number) => any;
+  getLength: (arg0: any) => number;
+  get: (arg0: any, arg1: number) => any;
+  set: (arg0: any, arg1: number, arg2: any) => void;
+};
+export declare const Constructor: object;
+export declare const Null: object;
 export declare const Base: Base & { new (): Base };
 export declare const ReflectionException: {
   new (arg0?: unknown, arg1?: unknown): ReflectionException;

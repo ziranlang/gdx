@@ -820,3 +820,6 @@ com.badlogic.gdx.net.NetJavaSocketImpl network.c
 com.badlogic.gdx.net.NetJavaServerSocketImpl network.c
 com.badlogic.gdx.input.RemoteInput network.c
 com.badlogic.gdx.input.RemoteInput.RemoteInputListener network.c
+com.badlogic.gdx.utils.Null contracts.c
+com.badlogic.gdx.utils.reflect.Constructor contracts.c
+com.badlogic.gdx.utils.reflect.ArrayReflection contracts.c
