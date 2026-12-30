@@ -225,6 +225,12 @@ static size_t lz_table_size(const LzTree *tree) {
   return ((size_t)tree->cycle_size * 2 + (size_t)tree->hash_count) * sizeof(int);
 }
 
+/* The object keeps its tables as the code units of a string, two bytes in each. A byte
+ * string would need the Wasm C engine on a web page, which has no DOM. */
+static void lz_tables_keep(zx_value self, const void *tables, size_t size) {
+  u_set(self, "__tables", zxv_units_from(tables, (unsigned)(size / 2)));
+}
+
 /* One step on the tables of the object. Writes the matches to "found", if any. */
 static int lz_tree_run(zx_value self, zx_value found) {
   LzTree tree = lz_tree_load(self);
@@ -236,16 +242,17 @@ static int lz_tree_run(zx_value self, zx_value found) {
   size_t bytes = lz_table_size(&tree);
   uint8_t *data = malloc((size_t)size + 1);
   int *pairs = malloc(((size_t)tree.longest * 2 + 4) * sizeof(int));
-  char *held = zxv_utf8(tables);
+  int *held = malloc(bytes + 1);
   if (data && pairs && held) {
+    zxv_unit_data(tables, (unsigned short *)held, (unsigned)(bytes / 2));
     for (int i = 0; i < size; i++) {
       data[i] = (uint8_t)(u_int(buffer, i) & 255);
     }
     tree.data = data;
-    tree.son = (int *)held;
+    tree.son = held;
     tree.hash = tree.son + (size_t)tree.cycle_size * 2;
     count = lz_tree_step(&tree, u_is_null(found) ? NULL : pairs);
-    u_set(self, "__tables", zxv_bytes_from(held, bytes));
+    lz_tables_keep(self, held, bytes);
     for (int i = 0; i < count; i++) {
       zxv_set(found, zxv_number(i), zxv_number(pairs[i]));
     }
@@ -270,7 +277,7 @@ static zx_value lz_tree_call(zx_value binding, zx_value args) {
     if (!zeros) {
       lz_throw("OutOfMemoryError", NULL);
     }
-    u_set(self, "__tables", zxv_bytes_from(zeros, size));
+    lz_tables_keep(self, zeros, size);
     free(zeros);
     u_number(self, "__cyclePos", 0);
     lz_window_reduce(self, -1);
