@@ -704,6 +704,8 @@ static void zx_module_init(void) {
       "appendAll(values:CharSource|null):CharArray; "
       "appendAll(...values:unknown[]):CharArray; "
       "appendWithSeparators(values:CharSource,separator:string|null):CharArray; "
+      "append(buffer:{remaining():number;position():number;get(index:number):number},"
+      "start:number,end:number):CharArray; "
       "append(value: unknown): CharArray; appendln(value: unknown): CharArray; "
       "append(value:number,minLength:number,prefix?:number):CharArray; shuffle(): "
       "void; random(): number; "

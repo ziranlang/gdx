@@ -561,6 +561,17 @@ static zx_value char_transfer(zx_value binding, zx_value args) {
     return char_stream(self, op == CHAR_WRITER);
   }
   if (op == CHAR_READ_FROM) {
+    if (u_is_object(first) &&
+        u_is(u_get(first, "__gdxConcreteClass"), "java.nio.CharBuffer")) {
+      int count = zxv_as_number(zxv_method0(first, "remaining"));
+      if (count > INT32_MAX - size) {
+        array_error("OutOfMemoryError", "character result too large");
+      }
+      zx_value items = array_reserve(self, size + count, 1.75f);
+      zxv_method3(first, "get", items, zxv_number(size), zxv_number(count));
+      u_number(self, "size", size + count);
+      return zxv_number(count);
+    }
     int limit = u_is_undefined(second) ? -1 : u_int(args, 1);
     return !u_is_undefined(second) && limit <= 0 ? zxv_number(0)
                                                  : char_read_from(self, first, limit);

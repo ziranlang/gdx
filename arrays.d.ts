@@ -94,7 +94,16 @@ export interface CharArray {
   appendAll: ((arg0: CharSource | null) => CharArray) &
     ((...arg0: unknown[]) => CharArray);
   appendWithSeparators: (arg0: CharSource, arg1: string | null) => CharArray;
-  append: ((arg0: unknown) => CharArray) &
+  append: ((
+    arg0: {
+      remaining: () => number;
+      position: () => number;
+      get: (arg0: number) => number;
+    },
+    arg1: number,
+    arg2: number
+  ) => CharArray) &
+    ((arg0: unknown) => CharArray) &
     ((arg0: number, arg1: number, arg2?: number) => CharArray) &
     ((arg0: string | null, arg1: string | null) => CharArray) &
     ((
