@@ -1137,8 +1137,15 @@ static zx_value lzma_state(zx_value binding, zx_value args) {
   return zxv_number(op == LZMA_MATCH ? 10 : 11);
 }
 
+#define LZMA_BASE_NAME "com.badlogic.gdx.utils.compression.lzma.Base"
+
+static zx_value lzma_base_new(zx_value context, zx_value args) {
+  return gdx_identify(zxv_object(), LZMA_BASE_NAME);
+}
+
 static zx_value constants_Base(void) {
-  zx_value result = zxv_object();
+  zx_value result = gdx_register(zxv_bind(lzma_base_new, zxv_null()), LZMA_BASE_NAME,
+                                 GDX_DEFAULT_CTOR, NULL);
   const char *methods[] = {"StateUpdateChar",  "StateUpdateMatch",
                            "StateUpdateRep",   "StateUpdateShortRep",
                            "StateIsCharState", "GetLenToPosState"};
@@ -2232,7 +2239,7 @@ static void zx_module_init(void) {
       "copyStreamToByteArray(input: unknown, size?: number): number[]; "
       "copyStreamToString(input: unknown, size?: number, charset?: string | null): "
       "string; closeQuietly(stream: {close(): void} | null): void; };\n"
-      "export declare const Base: Base;\n"
+      "export declare const Base: Base & { new(): Base };\n"
       "export declare const ApplicationType: ApplicationTypeEnum;\n"
       "export declare const FileType: FileTypeEnum;\n"
       "export declare const GraphicsType: GraphicsTypeEnum;\n"

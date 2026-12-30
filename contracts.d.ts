@@ -3217,7 +3217,7 @@ export declare const ClassReflection: {
   isAssignableFrom: (arg0: unknown, arg1: unknown) => boolean;
   newInstance: (arg0: unknown) => unknown;
 };
-export declare const Base: Base;
+export declare const Base: Base & { new (): Base };
 export declare const ReflectionException: {
   new (arg0?: unknown, arg1?: unknown): ReflectionException;
 };

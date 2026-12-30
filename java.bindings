@@ -571,3 +571,14 @@ com.badlogic.gdx.utils.reflect.ReflectionException contracts.c
 com.badlogic.gdx.utils.UBJsonReader records.c
 com.badlogic.gdx.utils.UBJsonWriter records.c
 com.badlogic.gdx.utils.PropertiesUtils records.c
+com.badlogic.gdx.utils.compression.Lzma compression.c
+com.badlogic.gdx.utils.compression.ICodeProgress compression.c
+com.badlogic.gdx.utils.compression.lz.InWindow compression.c
+com.badlogic.gdx.utils.compression.lz.BinTree compression.c
+com.badlogic.gdx.utils.compression.lz.OutWindow compression.c
+com.badlogic.gdx.utils.compression.lzma.Encoder compression.c
+com.badlogic.gdx.utils.compression.lzma.Decoder compression.c
+com.badlogic.gdx.utils.compression.rangecoder.Encoder rangecoder.c
+com.badlogic.gdx.utils.compression.rangecoder.Decoder rangecoder.c
+com.badlogic.gdx.utils.compression.rangecoder.BitTreeEncoder rangecoder.c
+com.badlogic.gdx.utils.compression.rangecoder.BitTreeDecoder rangecoder.c
