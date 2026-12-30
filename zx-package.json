@@ -56,6 +56,10 @@
       "source": "records.c",
       "kind": "library"
     },
+    "batches": {
+      "source": "batches.c",
+      "kind": "library"
+    },
     "shapes": {
       "source": "shapes.c",
       "kind": "library"

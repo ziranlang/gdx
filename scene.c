@@ -423,7 +423,7 @@ static void zx_module_init(void) {
       "addListener(l:EventListener):boolean; removeListener(l:EventListener):boolean; "
       "addCaptureListener(l:EventListener):boolean; "
       "removeCaptureListener(l:EventListener):boolean;} export declare const "
-      "Stage:{new(viewport:any,batch:unknown):Stage;}; "
+      "Stage:{new(viewport?:any,batch?:unknown):Stage;}; "
       "export interface SceneAction { act(delta: number): boolean; restart(): "
       "void; reset(): void; setActor(actor: Actor | null): void; getActor(): "
       "Actor | null; setTarget(actor: Actor | null): void; getTarget(): Actor | "

@@ -627,6 +627,9 @@ static zx_value constants_Usage(void) {
   return result;
 }
 
+#define GDX_BATCH "com.badlogic.gdx.graphics.g2d.Batch"
+#define GDX_POLYGON_BATCH "com.badlogic.gdx.graphics.g2d.PolygonBatch"
+
 static zx_value constants_Batch(void) {
   zx_value result = zxv_object();
   u_set(result, "X1", zxv_number(0));
@@ -1390,12 +1393,14 @@ static void zx_module_init(void) {
       "number; readonly ColorPacked: number; readonly Normal: number; readonly "
       "TextureCoordinates: number; readonly Generic: number; readonly BoneWeight: "
       "number; readonly Tangent: number; readonly BiNormal: number; }\n"
-      "export interface Batch { readonly X1: number; readonly Y1: number; readonly "
+      "export interface BatchConstants { readonly X1: number; readonly Y1: number; "
+      "readonly "
       "C1: number; readonly U1: number; readonly V1: number; readonly X2: number; "
       "readonly Y2: number; readonly C2: number; readonly U2: number; readonly V2: "
       "number; readonly X3: number; readonly Y3: number; readonly C3: number; "
       "readonly U3: number; readonly V3: number; readonly X4: number; readonly Y4: "
       "number; readonly C4: number; readonly U4: number; readonly V4: number; }\n"
+#include "batch_types.h"
       "export interface Gdx2DPixmap { toGlFormat(format: number): number; "
       "toGlType(format: number): number; readonly GDX2D_FORMAT_ALPHA: number; readonly "
       "GDX2D_FORMAT_LUMINANCE_ALPHA: number; readonly GDX2D_FORMAT_RGB888: number; "
@@ -2128,7 +2133,8 @@ static void zx_module_init(void) {
       "export declare const HttpMethods: HttpMethods;\n"
       "export declare const Version: Version;\n"
       "export declare const Usage: Usage;\n"
-      "export declare const Batch: Batch;\n"
+      "export declare const Batch: BatchConstants;\n"
+      "export declare const PolygonBatch: {};\n"
       "export declare const Gdx2DPixmap: Gdx2DPixmap;\n"
       "export declare const NinePatch: NinePatchConstructor;\n"
       "export declare const Decal: DecalConstructor;\n"
@@ -2202,7 +2208,9 @@ static void zx_module_init(void) {
   zxv_export("HttpMethods", constants_HttpMethods());
   zxv_export("Version", constants_Version());
   zxv_export("Usage", constants_Usage());
-  zxv_export("Batch", constants_Batch());
+  zxv_export("Batch", gdx_register(constants_Batch(), GDX_BATCH, 0, 0));
+  zxv_export("PolygonBatch",
+             gdx_register(zxv_object(), GDX_POLYGON_BATCH, 0, GDX_BATCH));
   zxv_export("Gdx2DPixmap", pixmap_methods(constants_Gdx2DPixmap(), 1));
   zxv_export("NinePatch", constants_NinePatch());
   zxv_export("Decal", constants_Decal());

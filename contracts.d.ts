@@ -2370,7 +2370,7 @@ export interface Gdx2DPixmap {
   readonly GDX2D_BLEND_SRC_OVER: number;
 }
 
-export interface Batch {
+export interface BatchConstants {
   readonly X1: number;
   readonly Y1: number;
   readonly C1: number;
@@ -2653,6 +2653,241 @@ export interface PrimitiveSpawnShapeValue {
   isEdges: () => boolean;
 }
 
+export interface Batch {
+  draw: ((arg0: any, arg1: number, arg2: number) => void) &
+    ((arg0: any, arg1: number[], arg2: number, arg3: number) => void) &
+    ((arg0: any, arg1: number, arg2: number, arg3: unknown) => void) &
+    ((arg0: any, arg1: number, arg2: number, arg3: number, arg4: number) => void) &
+    ((
+      arg0: any,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number
+    ) => void) &
+    ((
+      arg0: any,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number
+    ) => void) &
+    ((
+      arg0: any,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number
+    ) => void) &
+    ((
+      arg0: any,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: boolean
+    ) => void) &
+    ((
+      arg0: any,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: boolean,
+      arg10: boolean
+    ) => void) &
+    ((
+      arg0: any,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number,
+      arg11: number,
+      arg12: number,
+      arg13: number,
+      arg14: boolean,
+      arg15: boolean
+    ) => void);
+  begin: () => void;
+  end: () => void;
+  flush: () => void;
+  dispose: () => void;
+  isDrawing: () => boolean;
+  setColor: ((arg0: { r: number; g: number; b: number; a: number }) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  getColor: () => any;
+  setPackedColor: (arg0: number) => void;
+  getPackedColor: () => number;
+  enableBlending: () => void;
+  disableBlending: () => void;
+  isBlendingEnabled: () => boolean;
+  setBlendFunction: (arg0: number, arg1: number) => void;
+  setBlendFunctionSeparate: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number
+  ) => void;
+  getBlendSrcFunc: () => number;
+  getBlendDstFunc: () => number;
+  getBlendSrcFuncAlpha: () => number;
+  getBlendDstFuncAlpha: () => number;
+  getProjectionMatrix: () => any;
+  getTransformMatrix: () => any;
+  setProjectionMatrix: (arg0: unknown) => void;
+  setTransformMatrix: (arg0: unknown) => void;
+  setShader: (arg0: any) => void;
+  getShader: () => any;
+}
+
+export interface PolygonBatch {
+  begin: () => void;
+  end: () => void;
+  flush: () => void;
+  dispose: () => void;
+  isDrawing: () => boolean;
+  setColor: ((arg0: { r: number; g: number; b: number; a: number }) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  getColor: () => any;
+  setPackedColor: (arg0: number) => void;
+  getPackedColor: () => number;
+  enableBlending: () => void;
+  disableBlending: () => void;
+  isBlendingEnabled: () => boolean;
+  setBlendFunction: (arg0: number, arg1: number) => void;
+  setBlendFunctionSeparate: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number
+  ) => void;
+  getBlendSrcFunc: () => number;
+  getBlendDstFunc: () => number;
+  getBlendSrcFuncAlpha: () => number;
+  getBlendDstFuncAlpha: () => number;
+  getProjectionMatrix: () => any;
+  getTransformMatrix: () => any;
+  setProjectionMatrix: (arg0: unknown) => void;
+  setTransformMatrix: (arg0: unknown) => void;
+  setShader: (arg0: any) => void;
+  getShader: () => any;
+  draw: ((arg0: any, arg1: number, arg2: number) => void) &
+    ((arg0: any, arg1: number[], arg2: number, arg3: number) => void) &
+    ((arg0: any, arg1: number, arg2: number, arg3: unknown) => void) &
+    ((arg0: any, arg1: number, arg2: number, arg3: number, arg4: number) => void) &
+    ((
+      arg0: any,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number
+    ) => void) &
+    ((
+      arg0: any,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number
+    ) => void) &
+    ((
+      arg0: any,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number
+    ) => void) &
+    ((
+      arg0: any,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: boolean
+    ) => void) &
+    ((
+      arg0: any,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: boolean,
+      arg10: boolean
+    ) => void) &
+    ((
+      arg0: any,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: number,
+      arg9: number,
+      arg10: number,
+      arg11: number,
+      arg12: number,
+      arg13: number,
+      arg14: boolean,
+      arg15: boolean
+    ) => void) &
+    ((
+      arg0: any,
+      arg1: number[],
+      arg2: number,
+      arg3: number,
+      arg4: number[],
+      arg5: number,
+      arg6: number
+    ) => void);
+}
+
 export type Map = GdxMap;
 export type ApplicationType = EnumValue;
 export type FileType = EnumValue;
@@ -2862,7 +3097,8 @@ export declare const DecalMaterial: DecalMaterialConstructor;
 export declare const Decal: DecalConstructor;
 export declare const NinePatch: NinePatchConstructor;
 export declare const Gdx2DPixmap: Gdx2DPixmap;
-export declare const Batch: Batch;
+export declare const PolygonBatch: {};
+export declare const Batch: BatchConstants;
 export declare const Usage: Usage;
 export declare const Version: Version;
 export declare const HttpMethods: HttpMethods;

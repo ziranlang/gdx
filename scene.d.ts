@@ -7300,7 +7300,7 @@ export declare const FocusListener: { new (): FocusListener };
 export declare const ChangeListener: { new (): ChangeListener };
 export declare const ChangeEvent: { new (): ChangeEvent };
 export declare const Actor: { new (): Actor; POOLS: any };
-export declare const Stage: { new (arg0: any, arg1: unknown): Stage };
+export declare const Stage: { new (arg0?: any, arg1?: unknown): Stage };
 export declare const Payload: { new (): Payload };
 export declare const ClickListener: {
   new (arg0?: number): ClickListener;

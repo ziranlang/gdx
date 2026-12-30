@@ -304,6 +304,9 @@ static void stage_draw_debug(zx_value stage) {
 
 static zx_value stage_dispose(zx_value stage, zx_value args) {
   zxv_method0(stage, "clear");
+  if (zxv_truth(u_get(stage, "ownsBatch"))) {
+    zxv_method0(u_get(stage, "batch"), "dispose");
+  }
   if (!u_is_undefined(u_get(stage, "debugShapes"))) {
     zxv_method0(u_get(stage, "debugShapes"), "dispose");
   }

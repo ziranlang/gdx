@@ -34,7 +34,10 @@ com.badlogic.gdx.graphics.Texture game.c
 com.badlogic.gdx.graphics.GLTexture game.c
 com.badlogic.gdx.graphics.TextureData game.c
 com.badlogic.gdx.graphics.glutils.GLOnlyTextureData game.c
-com.badlogic.gdx.graphics.g2d.SpriteBatch game.c
+com.badlogic.gdx.graphics.g2d.SpriteBatch batches.c
+com.badlogic.gdx.graphics.g2d.CpuSpriteBatch batches.c
+com.badlogic.gdx.graphics.g2d.PolygonSpriteBatch batches.c
+com.badlogic.gdx.graphics.g2d.SpriteCache batches.c
 com.badlogic.gdx.ApplicationListener game.c
 com.badlogic.gdx.ApplicationAdapter game.c
 com.badlogic.gdx.ApplicationLogger game.c
@@ -88,6 +91,7 @@ com.badlogic.gdx.Net.HttpMethods contracts.c
 com.badlogic.gdx.Version contracts.c
 com.badlogic.gdx.graphics.VertexAttributes.Usage contracts.c
 com.badlogic.gdx.graphics.g2d.Batch contracts.c
+com.badlogic.gdx.graphics.g2d.PolygonBatch contracts.c
 com.badlogic.gdx.graphics.g2d.Gdx2DPixmap contracts.c
 com.badlogic.gdx.graphics.g2d.NinePatch contracts.c
 com.badlogic.gdx.graphics.g3d.decals.Decal contracts.c

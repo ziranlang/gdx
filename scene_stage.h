@@ -139,6 +139,18 @@ static zx_value stage_op(zx_value binding, zx_value args) {
 
 static zx_value stage_new(zx_value binding, zx_value args) {
   zx_value view = u_at(args, 0), batch = u_at(args, 1);
+  int owns = u_is_undefined(batch);
+  if (u_is_undefined(view)) {
+    zx_value graphics = u_get(zxv_import("./game.c", "Gdx"), "graphics"),
+             camera = zxv_call0(zxv_import("./vector3.c", "OrthographicCamera"));
+    view = zxv_call(zxv_import("./game.c", "ScalingViewport"),
+                    zxv_list(u_get(zxv_import("./gdx.c", "Scaling"), "stretch"),
+                             zxv_method0(graphics, "getWidth"),
+                             zxv_method0(graphics, "getHeight"), camera));
+  }
+  if (owns) {
+    batch = zxv_call0(zxv_import("./batches.c", "SpriteBatch"));
+  }
   if (u_is_null(view)) {
     bar_invalid(zxv_string("viewport cannot be null."));
   }
@@ -149,6 +161,7 @@ static zx_value stage_new(zx_value binding, zx_value args) {
       scene_actor_new(zxv_list(u_at(binding, 0), zxv_number(1)), zxv_array());
   zx_value self = zxv_record("root", root, "viewport", view, "batch", batch,
                              "focusTypes", u_at(binding, 1));
+  u_set(self, "ownsBatch", zxv_boolean(owns));
   stage_input_init(self, u_at(binding, 2));
   scene_attach(root, self);
   u_set(self, "keyboard", zxv_null());
