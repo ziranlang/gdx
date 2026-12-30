@@ -84,6 +84,10 @@ export interface CharArrayConstructor {
 }
 
 export interface CharArray {
+  reader: () => CharArrayReader;
+  writer: () => CharArrayWriter;
+  readFrom: (arg0: unknown, arg1?: number) => number;
+  appendTo: (arg0: unknown) => void;
   indexOfIgnoreCase: (arg0: string, arg1: number) => number;
   containsIgnoreCase: (arg0: string) => boolean;
   equalsIgnoreCase: (arg0: CharArray | string | null) => boolean;
@@ -190,6 +194,27 @@ export interface CharArray {
     arg0: string | number | null,
     arg1?: string | number | null
   ) => CharArray;
+}
+
+export interface CharArrayReader {
+  read: (() => number) & ((arg0: number[], arg1?: number, arg2?: number) => number);
+  ready: () => boolean;
+  mark: (arg0: number) => void;
+  reset: () => void;
+  skip: (arg0: number) => number;
+  markSupported: () => boolean;
+  close: () => void;
+}
+
+export interface CharArrayWriter {
+  write: (arg0: string | number | number[], arg1?: number, arg2?: number) => void;
+  append: (
+    arg0: string | number | null,
+    arg1?: number,
+    arg2?: number
+  ) => CharArrayWriter;
+  flush: () => void;
+  close: () => void;
 }
 
 export type CharSource = unknown[] | CharIterator | { iterator: () => CharIterator };

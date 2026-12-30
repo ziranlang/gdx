@@ -157,6 +157,11 @@ static zx_value light_new(zx_value binding, zx_value args) {
     u_set(self, "setExponent", u_bind(light_method, self, kind, LIGHT_EXPONENT));
     u_set(self, "setTarget", u_bind(light_method, self, kind, LIGHT_TARGET));
   }
-  return self;
+  const char *classes[] = {NULL,
+                           "com.badlogic.gdx.graphics.g3d.environment.DirectionalLight",
+                           "com.badlogic.gdx.graphics.g3d.environment.PointLight",
+                           "com.badlogic.gdx.graphics.g3d.environment.SpotLight"};
+  gdx_implement(self, "com.badlogic.gdx.graphics.g3d.environment.BaseLight");
+  return gdx_identify(self, classes[kind]);
 }
 #endif

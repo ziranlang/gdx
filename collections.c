@@ -424,10 +424,10 @@ static zx_value collection_cursor(zx_value self, int mode, zx_value iterator) {
     u_set(iterator, "__map", self);
     u_number(iterator, "__mode", mode);
     if (mode == 0) {
+      int kind = u_num(self, "__gdxMapKind");
       zx_value entry = zxv_object();
-      u_set(entry, "toString",
-            u_bind(map_entry_text, entry, u_num(self, "__gdxMapKind"), 0));
-      u_set(iterator, "__entry", entry);
+      u_set(entry, "toString", u_bind(map_entry_text, entry, kind, 0));
+      u_set(iterator, "__entry", cursor_identify(entry, map_type_name(kind), ".Entry"));
     }
     const char *methods[] = {"next",   "hasNext", "iterator",
                              "remove", "reset",   "toArray"};
@@ -533,9 +533,50 @@ static zx_value identity_map_new(zx_value binding, zx_value args) {
   return self;
 }
 
+#define MAP_VIEWS(map)                                                                 \
+  GDX_UTIL map ".Entries", GDX_UTIL map ".Keys", GDX_UTIL map ".Values",               \
+      GDX_UTIL map ".Entry"
+
+static zx_value map_entry(int kind) {
+  zx_value entry = zxv_object();
+  u_set(entry, "toString", u_bind(map_entry_text, entry, kind, 0));
+  return entry;
+}
+
+/* Entries, Keys and Values of a map, and the Entry that they hand out. */
+static zx_value map_view_new(zx_value binding, zx_value args) {
+  int kind = u_int(binding, 0), mode = u_int(binding, 1);
+  if (mode < 3) {
+    zx_value map = u_at(args, 0);
+    if (u_is_null(map) || u_is_undefined(map)) {
+      map_error("NullPointerException");
+    }
+    return collection_cursor(map, mode, zxv_record("__valid", zxv_boolean(1)));
+  }
+  zx_value entry = map_entry(kind), zero = zxv_number(0);
+  int number = kind == M_INT_INT || kind == M_INT_FLOAT || kind == M_OBJECT_INT ||
+               kind == M_OBJECT_FLOAT || kind == M_OBJECT_LONG;
+  u_set(entry, "key", kind >= M_INT_OBJECT ? zero : zxv_null());
+  u_set(entry, "value", number ? zero : zxv_null());
+  return cursor_identify(entry, map_type_name(kind), ".Entry");
+}
+
 static zx_value map_class(int kind) {
-  return gdx_register(zxv_bind(map_constructor, zxv_number(kind)), map_type_name(kind),
-                      GDX_DEFAULT_CTOR, NULL);
+  const char *views[] = {"Entries", "Keys", "Values", "Entry"};
+  static const char *names[] = {MAP_VIEWS("ObjectMap"),      MAP_VIEWS("ObjectIntMap"),
+                                MAP_VIEWS("ObjectFloatMap"), MAP_VIEWS("ObjectLongMap"),
+                                MAP_VIEWS("IntMap"),         MAP_VIEWS("IntIntMap"),
+                                MAP_VIEWS("IntFloatMap"),    MAP_VIEWS("LongMap")};
+  zx_value type = gdx_register(zxv_bind(map_constructor, zxv_number(kind)),
+                               map_type_name(kind), GDX_DEFAULT_CTOR, NULL);
+  for (int i = 0; i < 4; i++) {
+    zx_value view = zxv_bind(map_view_new, zxv_list(zxv_number(kind), zxv_number(i)));
+    u_set(type, views[i],
+          gdx_register(view, names[kind * 4 + i],
+                       GDX_STATIC | GDX_MEMBER | (i == 3 ? GDX_DEFAULT_CTOR : 0),
+                       NULL));
+  }
+  return type;
 }
 
 #include "sets.h"
@@ -825,7 +866,11 @@ static void zx_module_init(void) {
       "clear(maximumCapacity?: number): void; equals(other: unknown): boolean; "
       "hashCode(): number; entries(): MapEntries<K, V>; iterator(): MapEntries<K, "
       "V>; keys(): MapValues<K>; values(): MapValues<V>; }\n"
-      "export interface ObjectMapConstructor { new <K, V>(capacity: number, "
+      "export interface ObjectMapConstructor { readonly Entries: { new <K, V>(map: "
+      "ObjectMap<K, V>): MapEntries<K, V> }; readonly Keys: { new <K, V>(map: "
+      "ObjectMap<K, V>): MapValues<K> }; readonly Values: { new <K, V>(map: "
+      "ObjectMap<K, V>): MapValues<V> }; readonly Entry: { new <K, V>(): MapEntry<K | "
+      "null, V | null> }; new <K, V>(capacity: number, "
       "loadFactor?: number): ObjectMap<K, V>; new <K, V>(): ObjectMap<K, V>; new "
       "<K, V>(source: ObjectMap<K, V>): ObjectMap<K, V>; }\n"
       "export interface ObjectIntMap<K = unknown> { size: number; "
@@ -842,7 +887,11 @@ static void zx_module_init(void) {
       "number): void; equals(other: unknown): boolean; hashCode(): number; "
       "entries(): MapEntries<K, number>; iterator(): MapEntries<K, number>; "
       "keys(): MapValues<K>; values(): PrimitiveMapValues<number>; }\n"
-      "export interface ObjectIntMapConstructor { new <K>(capacity: number, "
+      "export interface ObjectIntMapConstructor { readonly Entries: { new <K>(map: "
+      "ObjectIntMap<K>): MapEntries<K, number> }; readonly Keys: { new <K>(map: "
+      "ObjectIntMap<K>): MapValues<K> }; readonly Values: { new <K>(map: "
+      "ObjectIntMap<K>): PrimitiveMapValues<number> }; readonly Entry: { new <K>(): "
+      "MapEntry<K | null, number> }; new <K>(capacity: number, "
       "loadFactor?: number): ObjectIntMap<K>; new <K>(): ObjectIntMap<K>; new "
       "<K>(source: ObjectIntMap<K>): ObjectIntMap<K>; }\n"
       "export interface ObjectLongMap<K = unknown> { size: number; "
@@ -859,7 +908,11 @@ static void zx_module_init(void) {
       "boolean; hashCode(): number; entries(): MapEntries<K, number>; iterator(): "
       "MapEntries<K, number>; keys(): MapValues<K>; values(): "
       "PrimitiveMapValues<number>; }\n"
-      "export interface ObjectLongMapConstructor { new <K>(capacity: number, "
+      "export interface ObjectLongMapConstructor { readonly Entries: { new <K>(map: "
+      "ObjectLongMap<K>): MapEntries<K, number> }; readonly Keys: { new <K>(map: "
+      "ObjectLongMap<K>): MapValues<K> }; readonly Values: { new <K>(map: "
+      "ObjectLongMap<K>): PrimitiveMapValues<number> }; readonly Entry: { new <K>(): "
+      "MapEntry<K | null, number> }; new <K>(capacity: number, "
       "loadFactor?: number): ObjectLongMap<K>; new <K>(): ObjectLongMap<K>; new "
       "<K>(source: ObjectLongMap<K>): ObjectLongMap<K>; }\n"
       "export interface ObjectFloatMap<K = unknown> { size: number; "
@@ -876,7 +929,11 @@ static void zx_module_init(void) {
       "number): void; equals(other: unknown): boolean; hashCode(): number; "
       "entries(): MapEntries<K, number>; iterator(): MapEntries<K, number>; "
       "keys(): MapValues<K>; values(): PrimitiveMapValues<number>; }\n"
-      "export interface ObjectFloatMapConstructor { new <K>(capacity: number, "
+      "export interface ObjectFloatMapConstructor { readonly Entries: { new <K>(map: "
+      "ObjectFloatMap<K>): MapEntries<K, number> }; readonly Keys: { new <K>(map: "
+      "ObjectFloatMap<K>): MapValues<K> }; readonly Values: { new <K>(map: "
+      "ObjectFloatMap<K>): PrimitiveMapValues<number> }; readonly Entry: { new <K>(): "
+      "MapEntry<K | null, number> }; new <K>(capacity: number, "
       "loadFactor?: number): ObjectFloatMap<K>; new <K>(): ObjectFloatMap<K>; new "
       "<K>(source: ObjectFloatMap<K>): ObjectFloatMap<K>; }\n"
       "export interface IntMap<V = unknown> { size: number; "
@@ -892,7 +949,11 @@ static void zx_module_init(void) {
       "hashCode(): number; entries(): MapEntries<number, V>; iterator(): "
       "MapEntries<number, V>; keys(): PrimitiveMapKeys; values(): MapValues<V>; "
       "}\n"
-      "export interface IntMapConstructor { new <V>(capacity: number, loadFactor?: "
+      "export interface IntMapConstructor { readonly Entries: { new <V>(map: "
+      "IntMap<V>): MapEntries<number, V> }; readonly Keys: { new <V>(map: IntMap<V>): "
+      "PrimitiveMapValues<number> }; readonly Values: { new <V>(map: IntMap<V>): "
+      "MapValues<V> }; readonly Entry: { new <V>(): MapEntry<number, V | null> }; new "
+      "<V>(capacity: number, loadFactor?: "
       "number): IntMap<V>; new <V>(): IntMap<V>; new <V>(source: IntMap<V>): "
       "IntMap<V>; }\n"
       "export interface LongMap<V = unknown> { size: number; "
@@ -908,7 +969,11 @@ static void zx_module_init(void) {
       "hashCode(): number; entries(): MapEntries<number, V | null>; iterator(): "
       "MapEntries<number, V | null>; keys(): PrimitiveMapKeys; values(): "
       "MapValues<V | null>; }\n"
-      "export interface LongMapConstructor { new <V>(capacity: number, "
+      "export interface LongMapConstructor { readonly Entries: { new <V>(map: "
+      "LongMap<V>): MapEntries<number, V> }; readonly Keys: { new <V>(map: "
+      "LongMap<V>): PrimitiveMapValues<number> }; readonly Values: { new <V>(map: "
+      "LongMap<V>): MapValues<V> }; readonly Entry: { new <V>(): MapEntry<number, V | "
+      "null> }; new <V>(capacity: number, "
       "loadFactor?: number): LongMap<V>; new <V>(): LongMap<V>; new <V>(source: "
       "LongMap<V>): LongMap<V>; }\n"
       "export interface IntIntMap { size: number; ensureCapacity(additional: "
@@ -927,7 +992,11 @@ static void zx_module_init(void) {
       "entries(): MapEntries<number, number>; iterator(): MapEntries<number, "
       "number>; keys(): PrimitiveMapKeys; values(): PrimitiveMapValues<number>; "
       "}\n"
-      "export interface IntIntMapConstructor { new (capacity: number, loadFactor?: "
+      "export interface IntIntMapConstructor { readonly Entries: { new (map: "
+      "IntIntMap): MapEntries<number, number> }; readonly Keys: { new (map: "
+      "IntIntMap): PrimitiveMapValues<number> }; readonly Values: { new (map: "
+      "IntIntMap): PrimitiveMapValues<number> }; readonly Entry: { new (): "
+      "MapEntry<number, number> }; new (capacity: number, loadFactor?: "
       "number): IntIntMap; new (): IntIntMap; new (source: IntIntMap): IntIntMap; "
       "}\n"
       "export interface IntFloatMap { size: number; ensureCapacity(additional: "
@@ -946,7 +1015,11 @@ static void zx_module_init(void) {
       "entries(): MapEntries<number, number>; iterator(): MapEntries<number, "
       "number>; keys(): PrimitiveMapKeys; values(): PrimitiveMapValues<number>; "
       "}\n"
-      "export interface IntFloatMapConstructor { new (capacity: number, "
+      "export interface IntFloatMapConstructor { readonly Entries: { new (map: "
+      "IntFloatMap): MapEntries<number, number> }; readonly Keys: { new (map: "
+      "IntFloatMap): PrimitiveMapValues<number> }; readonly Values: { new (map: "
+      "IntFloatMap): PrimitiveMapValues<number> }; readonly Entry: { new (): "
+      "MapEntry<number, number> }; new (capacity: number, "
       "loadFactor?: number): IntFloatMap; new (): IntFloatMap; new (source: "
       "IntFloatMap): IntFloatMap; }\n"
       "export interface Node<T = unknown> { index: number; value: T | null; "

@@ -320,9 +320,22 @@ static void material_depth(zx_value self, zx_value storage, zx_value args, int c
   gdx_number_field(self, storage, "depthMask", 4, mask);
 }
 
+static const char *material_classes[] = {
+    [MA_COLOR] = "com.badlogic.gdx.graphics.g3d.attributes.ColorAttribute",
+    [MA_FLOAT] = "com.badlogic.gdx.graphics.g3d.attributes.FloatAttribute",
+    [MA_INT] = "com.badlogic.gdx.graphics.g3d.attributes.IntAttribute",
+    [MA_BLEND] = "com.badlogic.gdx.graphics.g3d.attributes.BlendingAttribute",
+    [MA_DEPTH] = "com.badlogic.gdx.graphics.g3d.attributes.DepthTestAttribute",
+    [MA_DIRECTIONAL] =
+        "com.badlogic.gdx.graphics.g3d.attributes.DirectionalLightsAttribute",
+    [MA_POINT] = "com.badlogic.gdx.graphics.g3d.attributes.PointLightsAttribute",
+    [MA_SPOT] = "com.badlogic.gdx.graphics.g3d.attributes.SpotLightsAttribute",
+    [MA_TEXTURE] = "com.badlogic.gdx.graphics.g3d.attributes.TextureAttribute",
+    [MA_CUBEMAP] = "com.badlogic.gdx.graphics.g3d.attributes.CubemapAttribute"};
+
 static zx_value material_new(zx_value cls, zx_value args) {
   unsigned start = material_init(cls);
-  int kind = u_num(cls, "kind"), n = zxv_length(args);
+  int kind = u_num(cls, "kind"), n = gdx_count(args);
   zx_value first = u_at(args, 0), self = zxv_object(), storage = zxv_object();
   int copy = n == 1 && u_is_object(first);
   if (n == 1 && u_is_null(first) && kind != MA_BLEND) {
@@ -371,7 +384,8 @@ static zx_value material_new(zx_value cls, zx_value args) {
   for (int i = 0; i < u_count(methods); i++) {
     u_set(self, methods[i], u_bind(material_method, self, i, 0));
   }
-  return self;
+  gdx_implement(self, "com.badlogic.gdx.graphics.g3d.Attribute");
+  return gdx_identify(self, material_classes[kind]);
 }
 
 static zx_value material_factory(zx_value binding, zx_value args) {

@@ -308,6 +308,10 @@ static zx_value attributes_new(zx_value binding, zx_value args) {
     u_set(self, "id", id);
     attributes_apply(self, args, named, AS_SET, copy);
   }
-  return self;
+  const char *classes[] = {"com.badlogic.gdx.graphics.g3d.Attributes",
+                           "com.badlogic.gdx.graphics.g3d.Material",
+                           "com.badlogic.gdx.graphics.g3d.Environment"};
+  gdx_implement(self, "com.badlogic.gdx.graphics.g3d.Attributes");
+  return gdx_identify(self, classes[u_int(binding, 1)]);
 }
 #endif

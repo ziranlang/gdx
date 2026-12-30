@@ -182,6 +182,7 @@ static zx_value screen_adapter_new(zx_value unused, zx_value args) {
   for (int i = 0; i < u_count(names); i++) {
     u_set(self, names[i], zxv_bind(adapter_ignore, zxv_null()));
   }
+  gdx_implement(self, "com.badlogic.gdx.Screen");
   return gdx_identify(self, "com.badlogic.gdx.ScreenAdapter");
 }
 
@@ -191,6 +192,7 @@ static zx_value adapter_new(zx_value unused, zx_value args) {
   for (int i = 0; i < u_count(names); i++) {
     u_set(self, names[i], zxv_bind(adapter_ignore, zxv_null()));
   }
+  gdx_implement(self, "com.badlogic.gdx.ApplicationListener");
   return gdx_identify(self, "com.badlogic.gdx.ApplicationAdapter");
 }
 #endif

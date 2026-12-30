@@ -749,10 +749,16 @@ static zx_value particle_descriptor(zx_value id, int count) {
   zx_value descriptor = zxv_object(), storage = zxv_object();
   gdx_number_field(descriptor, storage, "id", 1, id);
   gdx_number_field(descriptor, storage, "count", 1, zxv_number(count));
+  /* Channels 8 and 9 hold model instances and particle controllers. */
+  int object = zxv_as_number(id) == 8 || zxv_as_number(id) == 9;
+  u_set(descriptor, "type", object ? zxv_null() : zxv_string("float"));
+  u_set(descriptor, "arraySupplier", zxv_null());
   return gdx_identify(
       descriptor,
       "com.badlogic.gdx.graphics.g3d.particles.ParallelArray.ChannelDescriptor");
 }
+
+#include "channel_initializers.h"
 
 static zx_value constants_ParticleChannels(void) {
   zx_value global = zxv_record("next", zxv_number(0));
@@ -807,6 +813,7 @@ static zx_value constants_ParticleChannels(void) {
   u_set(result, "HalfHeightOffset", zxv_number(5));
   u_set(result, "CosineOffset", zxv_number(0));
   u_set(result, "SineOffset", zxv_number(1));
+  channel_initializers(result);
   return gdx_register(result, PARTICLE_CHANNELS_CLASS, GDX_DEFAULT_CTOR, NULL);
 }
 
@@ -1010,7 +1017,8 @@ static zx_value constants_HttpResponseHeader(void) {
 
 static zx_value http_status_new(zx_value context, zx_value args) {
   zx_value code = zxv_number(gdx_i32(u_at_number(args, 0)));
-  return zxv_record("getStatusCode", zxv_bind(contract_constant, code));
+  return gdx_identify(zxv_record("getStatusCode", zxv_bind(contract_constant, code)),
+                      "com.badlogic.gdx.net.HttpStatus");
 }
 
 static zx_value constants_HttpStatus(void) {
@@ -1504,7 +1512,16 @@ static void zx_module_init(void) {
       "VERSION_LO: number; }\n"
       "export interface ParticleChannelDescriptor {id:number;count:number;}\n"
       "export interface ParticleChannels {newId():number;}\n"
+      "export interface ParticleChannelInitializer "
+      "{init(channel:{data:number[];strideSize:number}):void;}\n"
+      "export interface ParticleChannelInitializerClass "
+      "{new():ParticleChannelInitializer;get():ParticleChannelInitializer;}\n"
       "export interface ParticleChannelsConstructor {new():ParticleChannels; "
+      "readonly TextureRegionInitializer: ParticleChannelInitializerClass; "
+      "readonly ColorInitializer: ParticleChannelInitializerClass; "
+      "readonly ScaleInitializer: ParticleChannelInitializerClass; "
+      "readonly Rotation2dInitializer: ParticleChannelInitializerClass; "
+      "readonly Rotation3dInitializer: ParticleChannelInitializerClass; "
       "newGlobalId():number; "
       "readonly Life: ParticleChannelDescriptor; "
       "readonly Position: ParticleChannelDescriptor; "
@@ -2277,26 +2294,50 @@ static void zx_module_init(void) {
       "export declare const TokenType: TokenTypeEnum;\n"
       "export declare const ValueType: ValueTypeEnum;\n"
       "export declare const OutputType: OutputTypeEnum;\n"
-      "export declare const Justify: JustifyEnum;\n");
-  zxv_export("Application", constants_Application());
-  zxv_export("Buttons", constants_Buttons());
-  zxv_export("Keys", constants_Keys());
-  zxv_export("HttpMethods", constants_HttpMethods());
-  zxv_export("Version", constants_Version());
-  zxv_export("Usage", constants_Usage());
+      "export declare const Justify: JustifyEnum;\n"
+      "export declare const SpawnShapeValue: {}; export declare const "
+      "PrimitiveSpawnShapeValue: {};\n");
+  zxv_export("Application", gdx_register(constants_Application(),
+                                         "com.badlogic.gdx.Application", 0, NULL));
+  zxv_export("Buttons",
+             gdx_register(constants_Buttons(), "com.badlogic.gdx.Input.Buttons",
+                          GDX_STATIC | GDX_MEMBER | GDX_DEFAULT_CTOR, NULL));
+  zxv_export("Keys", gdx_register(constants_Keys(), "com.badlogic.gdx.Input.Keys",
+                                  GDX_STATIC | GDX_MEMBER | GDX_DEFAULT_CTOR, NULL));
+  zxv_export("HttpMethods",
+             gdx_register(constants_HttpMethods(), "com.badlogic.gdx.Net.HttpMethods",
+                          GDX_STATIC | GDX_MEMBER, NULL));
+  zxv_export("Version", gdx_register(constants_Version(), "com.badlogic.gdx.Version",
+                                     GDX_DEFAULT_CTOR, NULL));
+  zxv_export("Usage", gdx_register(constants_Usage(),
+                                   "com.badlogic.gdx.graphics.VertexAttributes.Usage",
+                                   GDX_STATIC | GDX_MEMBER | GDX_DEFAULT_CTOR, NULL));
   zxv_export("Batch", gdx_register(constants_Batch(), GDX_BATCH, 0, 0));
   zxv_export("PolygonBatch",
              gdx_register(zxv_object(), GDX_POLYGON_BATCH, 0, GDX_BATCH));
-  zxv_export("Gdx2DPixmap", pixmap_methods(constants_Gdx2DPixmap(), 1));
+  zxv_export("Gdx2DPixmap",
+             gdx_register(pixmap_methods(constants_Gdx2DPixmap(), 1),
+                          "com.badlogic.gdx.graphics.g2d.Gdx2DPixmap", 0, NULL));
   zxv_export("NinePatch", constants_NinePatch());
   zxv_export("Decal", constants_Decal());
   zxv_export("DecalMaterial", constants_DecalMaterial());
-  zxv_export("G3dModelLoader", constants_G3dModelLoader());
-  zxv_export("ParticleChannels", constants_ParticleChannels());
-  zxv_export("DefaultTextureBinder", constants_DefaultTextureBinder());
+  zxv_export("G3dModelLoader",
+             gdx_register(constants_G3dModelLoader(),
+                          "com.badlogic.gdx.graphics.g3d.loader.G3dModelLoader", 0,
+                          "com.badlogic.gdx.assets.loaders.ModelLoader"));
+  zxv_export("ParticleChannels",
+             gdx_register(constants_ParticleChannels(),
+                          "com.badlogic.gdx.graphics.g3d.particles.ParticleChannels",
+                          GDX_DEFAULT_CTOR, NULL));
+  zxv_export("DefaultTextureBinder",
+             gdx_register(constants_DefaultTextureBinder(),
+                          "com.badlogic.gdx.graphics.g3d.utils.DefaultTextureBinder", 0,
+                          NULL));
   zxv_export("MeshBuilder", constants_MeshBuilder());
   zxv_export("ShaderProgram", constants_ShaderProgram());
-  zxv_export("RemoteSender", constants_RemoteSender());
+  zxv_export("RemoteSender",
+             gdx_register(constants_RemoteSender(),
+                          "com.badlogic.gdx.input.RemoteSender", 0, NULL));
   zxv_export("MapProperties",
              gdx_register(zxv_bind(properties_new, zxv_undefined()),
                           MAP_PROPERTIES_NAME, GDX_DEFAULT_CTOR, NULL));
@@ -2345,13 +2386,20 @@ static void zx_module_init(void) {
                                               TILE_SETS_NAME, GDX_DEFAULT_CTOR, NULL));
   zxv_export("Cell", gdx_register(constants_Cell(), CELL_NAME,
                                   GDX_DEFAULT_CTOR | GDX_MEMBER | GDX_STATIC, NULL));
-  zxv_export("HttpRequestHeader", constants_HttpRequestHeader());
-  zxv_export("HttpResponseHeader", constants_HttpResponseHeader());
-  zxv_export("HttpStatus", constants_HttpStatus());
+  zxv_export("HttpRequestHeader",
+             gdx_register(constants_HttpRequestHeader(),
+                          "com.badlogic.gdx.net.HttpRequestHeader", 0, NULL));
+  zxv_export("HttpResponseHeader",
+             gdx_register(constants_HttpResponseHeader(),
+                          "com.badlogic.gdx.net.HttpResponseHeader", 0, NULL));
+  zxv_export("HttpStatus", gdx_register(constants_HttpStatus(),
+                                        "com.badlogic.gdx.net.HttpStatus", 0, NULL));
   zxv_export("RepeatAction", constants_RepeatAction());
   zxv_export("Align", constants_Align());
   zxv_export("Logger", logger_type());
-  zxv_export("QuadTreeFloat", constants_QuadTreeFloat());
+  zxv_export("QuadTreeFloat", gdx_register(constants_QuadTreeFloat(),
+                                           "com.badlogic.gdx.utils.QuadTreeFloat",
+                                           GDX_DEFAULT_CTOR, NULL));
   zxv_export("StreamUtils", stream_class());
   zxv_export("OptimizedByteArrayOutputStream",
              gdx_register(zxv_bind(buffer_new, zxv_null()),
@@ -2371,7 +2419,10 @@ static void zx_module_init(void) {
   zxv_export("SerializationException", exception_class(EXCEPTION_SERIALIZATION));
   zxv_export("ReflectionException", exception_class(EXCEPTION_REFLECTION));
   zxv_export("Base", constants_Base());
-  zxv_export("ClassReflection", class_reflection());
+  zxv_export("ClassReflection",
+             gdx_register(class_reflection(),
+                          "com.badlogic.gdx.utils.reflect.ClassReflection",
+                          GDX_DEFAULT_CTOR, NULL));
   zxv_export(
       "ApplicationType",
       gdx_register(contract_enum(u_array(
@@ -2602,24 +2653,89 @@ static void zx_module_init(void) {
                                        "PrimitiveSpawnShapeValue.SpawnSide",
                                        GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
   zx_value gradient = zxv_list(zxv_number(0), zxv_number(0), zxv_number(0));
-  zxv_export("ParticleValue", u_bind(spatial_value_new, gradient, PV_BASE, 0));
-  zxv_export("NumericValue", u_bind(spatial_value_new, gradient, PV_NUMERIC, 0));
-  zxv_export("RangedNumericValue", u_bind(spatial_value_new, gradient, PV_RANGE, 0));
-  zxv_export("ScaledNumericValue", u_bind(spatial_value_new, gradient, PV_SCALED, 0));
-  zxv_export("GradientColorValue", u_bind(spatial_value_new, gradient, PV_GRADIENT, 0));
-  zxv_export("PointSpawnShapeValue",
-             u_bind(spawn_new, u_get(spawn_side, "both"), SPAWN_POINT, 0));
-  zxv_export("LineSpawnShapeValue",
-             u_bind(spawn_new, u_get(spawn_side, "both"), SPAWN_LINE, 0));
-  zxv_export("RectangleSpawnShapeValue",
-             u_bind(spawn_new, u_get(spawn_side, "both"), SPAWN_RECT, 0));
-  zxv_export("CylinderSpawnShapeValue",
-             u_bind(spawn_new, u_get(spawn_side, "both"), SPAWN_CYLINDER, 0));
-  zxv_export("EllipseSpawnShapeValue",
-             u_bind(spawn_new, u_get(spawn_side, "both"), SPAWN_ELLIPSE, 0));
+  zxv_export(
+      "SpawnShapeValue",
+      gdx_register(zxv_object(),
+                   "com.badlogic.gdx.graphics.g3d.particles.values.SpawnShapeValue", 0,
+                   "com.badlogic.gdx.graphics.g3d.particles.values.ParticleValue"));
+  zxv_export(
+      "PrimitiveSpawnShapeValue",
+      gdx_register(
+          zxv_object(),
+          "com.badlogic.gdx.graphics.g3d.particles.values.PrimitiveSpawnShapeValue", 0,
+          "com.badlogic.gdx.graphics.g3d.particles.values.SpawnShapeValue"));
+  zxv_export(
+      "ParticleValue",
+      gdx_register(u_bind(spatial_value_new, gradient, PV_BASE, 0),
+                   "com.badlogic.gdx.graphics.g3d.particles.values.ParticleValue",
+                   GDX_DEFAULT_CTOR, NULL));
+  zxv_export(
+      "NumericValue",
+      gdx_register(u_bind(spatial_value_new, gradient, PV_NUMERIC, 0),
+                   "com.badlogic.gdx.graphics.g3d.particles.values.NumericValue",
+                   GDX_DEFAULT_CTOR,
+                   "com.badlogic.gdx.graphics.g3d.particles.values.ParticleValue"));
+  zxv_export(
+      "RangedNumericValue",
+      gdx_register(u_bind(spatial_value_new, gradient, PV_RANGE, 0),
+                   "com.badlogic.gdx.graphics.g3d.particles.values.RangedNumericValue",
+                   GDX_DEFAULT_CTOR,
+                   "com.badlogic.gdx.graphics.g3d.particles.values.ParticleValue"));
+  zxv_export("ScaledNumericValue",
+             gdx_register(
+                 u_bind(spatial_value_new, gradient, PV_SCALED, 0),
+                 "com.badlogic.gdx.graphics.g3d.particles.values.ScaledNumericValue",
+                 GDX_DEFAULT_CTOR,
+                 "com.badlogic.gdx.graphics.g3d.particles.values.RangedNumericValue"));
+  zxv_export(
+      "GradientColorValue",
+      gdx_register(u_bind(spatial_value_new, gradient, PV_GRADIENT, 0),
+                   "com.badlogic.gdx.graphics.g3d.particles.values.GradientColorValue",
+                   GDX_DEFAULT_CTOR,
+                   "com.badlogic.gdx.graphics.g3d.particles.values.ParticleValue"));
+  zxv_export(
+      "PointSpawnShapeValue",
+      gdx_register(
+          u_bind(spawn_new, u_get(spawn_side, "both"), SPAWN_POINT, 0),
+          "com.badlogic.gdx.graphics.g3d.particles.values.PointSpawnShapeValue",
+          GDX_DEFAULT_CTOR,
+          "com.badlogic.gdx.graphics.g3d.particles.values.PrimitiveSpawnShapeValue"));
+  zxv_export(
+      "LineSpawnShapeValue",
+      gdx_register(
+          u_bind(spawn_new, u_get(spawn_side, "both"), SPAWN_LINE, 0),
+          "com.badlogic.gdx.graphics.g3d.particles.values.LineSpawnShapeValue",
+          GDX_DEFAULT_CTOR,
+          "com.badlogic.gdx.graphics.g3d.particles.values.PrimitiveSpawnShapeValue"));
+  zxv_export(
+      "RectangleSpawnShapeValue",
+      gdx_register(
+          u_bind(spawn_new, u_get(spawn_side, "both"), SPAWN_RECT, 0),
+          "com.badlogic.gdx.graphics.g3d.particles.values.RectangleSpawnShapeValue",
+          GDX_DEFAULT_CTOR,
+          "com.badlogic.gdx.graphics.g3d.particles.values.PrimitiveSpawnShapeValue"));
+  zxv_export(
+      "CylinderSpawnShapeValue",
+      gdx_register(
+          u_bind(spawn_new, u_get(spawn_side, "both"), SPAWN_CYLINDER, 0),
+          "com.badlogic.gdx.graphics.g3d.particles.values.CylinderSpawnShapeValue",
+          GDX_DEFAULT_CTOR,
+          "com.badlogic.gdx.graphics.g3d.particles.values.PrimitiveSpawnShapeValue"));
+  zxv_export(
+      "EllipseSpawnShapeValue",
+      gdx_register(
+          u_bind(spawn_new, u_get(spawn_side, "both"), SPAWN_ELLIPSE, 0),
+          "com.badlogic.gdx.graphics.g3d.particles.values.EllipseSpawnShapeValue",
+          GDX_DEFAULT_CTOR,
+          "com.badlogic.gdx.graphics.g3d.particles.values.PrimitiveSpawnShapeValue"));
   zx_value triangle = zxv_bind(spawn_triangle, zxv_null());
   u_set(triangle, "pick", zxv_bind(spawn_triangle_pick, zxv_null()));
-  zxv_export("Triangle", triangle);
+  zxv_export(
+      "Triangle",
+      gdx_register(
+          triangle,
+          "com.badlogic.gdx.graphics.g3d.particles.values.MeshSpawnShapeValue.Triangle",
+          GDX_STATIC | GDX_MEMBER, NULL));
   zxv_export(
       "HdpiMode",
       gdx_register(contract_enum(u_array(

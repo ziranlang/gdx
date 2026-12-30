@@ -257,6 +257,6 @@ static zx_value xml_new(zx_value binding, zx_value args) {
     u_set(self, get[i], u_bind(xml_read, self, types[i], 0));
     u_set(self, attr[i], u_bind(xml_read, self, types[i], 1));
   }
-  return self;
+  return gdx_identify(self, "com.badlogic.gdx.utils.XmlReader.Element");
 }
 #endif

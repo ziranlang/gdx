@@ -76,6 +76,31 @@ static void asset_texture(zx_value self, zx_value storage, int kind) {
 
 #define JSON_SETTINGS_NAME "com.badlogic.gdx.utils.JsonValue.PrettyPrintSettings"
 
+static const char *asset_classes[] = {
+    [ASSET_TEXTURE] = "com.badlogic.gdx.assets.loaders.TextureLoader.TextureParameter",
+    [ASSET_CUBEMAP] = "com.badlogic.gdx.assets.loaders.CubemapLoader.CubemapParameter",
+    [ASSET_FONT] =
+        "com.badlogic.gdx.assets.loaders.BitmapFontLoader.BitmapFontParameter",
+    [ASSET_ATLAS] =
+        "com.badlogic.gdx.assets.loaders.TextureAtlasLoader.TextureAtlasParameter",
+    [ASSET_PARTICLE] =
+        "com.badlogic.gdx.assets.loaders.ParticleEffectLoader.ParticleEffectParameter",
+    [ASSET_SHADER] =
+        "com.badlogic.gdx.assets.loaders.ShaderProgramLoader.ShaderProgramParameter",
+    [ASSET_MODEL] = "com.badlogic.gdx.assets.loaders.ModelLoader.ModelParameters",
+    [ASSET_OBJ] = "com.badlogic.gdx.graphics.g3d.loader.ObjLoader.ObjLoaderParameters",
+    [ASSET_SKIN] = "com.badlogic.gdx.assets.loaders.SkinLoader.SkinParameter",
+    [ASSET_POLYGON] =
+        "com.badlogic.gdx.graphics.g2d.PolygonRegionLoader.PolygonRegionParameters",
+    [ASSET_TILED] = "com.badlogic.gdx.maps.tiled.BaseTiledMapLoader.Parameters",
+    [ASSET_SAVE] = "com.badlogic.gdx.graphics.g2d.PixmapPackerIO.SaveParameters",
+    [ASSET_BOUNDS] = "com.badlogic.gdx.graphics.g2d.PixmapPacker.Bounds",
+    [ASSET_RESOLUTION] =
+        "com.badlogic.gdx.assets.loaders.resolvers.ResolutionFileResolver.Resolution",
+    [ASSET_BUFFER] = "com.badlogic.gdx.Graphics.BufferFormat",
+    [ASSET_PRETTY] = "com.badlogic.gdx.utils.JsonValue.PrettyPrintSettings",
+    [ASSET_CONFIG] = "com.badlogic.gdx.graphics.g3d.shaders.DefaultShader.Config"};
+
 static zx_value asset_constructor(zx_value binding, zx_value args) {
   int kind = zxv_as_number(binding), n = zxv_length(args);
   zx_value self = zxv_object(), storage = zxv_object(), first = u_at(args, 0);
@@ -206,6 +231,12 @@ static zx_value asset_constructor(zx_value binding, zx_value args) {
     return gdx_identify(self, kind == ASSET_PAGE ? GDX_ATLAS_ENTRY "Page"
                                                  : GDX_ATLAS_ENTRY "Region");
   }
-  return self;
+  if (kind <= ASSET_TILED) {
+    gdx_implement(self, "com.badlogic.gdx.assets.AssetLoaderParameters");
+  }
+  if (kind == ASSET_OBJ) {
+    gdx_implement(self, asset_classes[ASSET_MODEL]);
+  }
+  return gdx_identify(self, asset_classes[kind]);
 }
 #endif

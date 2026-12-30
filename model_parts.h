@@ -78,10 +78,10 @@ static zx_value mesh_part_new(zx_value binding, zx_value args) {
   u_set(self, "update", zxv_bind(mesh_part_update, self));
   u_set(self, "set", zxv_bind(mesh_set, self));
   u_set(self, "equals", zxv_bind(mesh_equals, self));
-  if (zxv_length(args)) {
+  if (!u_is_undefined(u_at(args, 0))) {
     mesh_set(self, args);
   }
-  return self;
+  return gdx_identify(self, "com.badlogic.gdx.graphics.g3d.model.MeshPart");
 }
 
 static zx_value renderable_set(zx_value self, zx_value args) {
@@ -104,7 +104,7 @@ static zx_value renderable_new(zx_value binding, zx_value args) {
                              zxv_null(), "environment", zxv_null(), "shader",
                              zxv_null(), "bones", zxv_null(), "userData", zxv_null());
   u_set(self, "set", zxv_bind(renderable_set, self));
-  return self;
+  return gdx_identify(self, "com.badlogic.gdx.graphics.g3d.Renderable");
 }
 
 static zx_value node_part_new(zx_value binding, zx_value args);
@@ -140,31 +140,33 @@ static zx_value node_part_method(zx_value binding, zx_value args) {
 }
 
 static zx_value node_part_new(zx_value binding, zx_value args) {
-  zx_value self = zxv_record("meshPart", zxv_length(args) ? u_at(args, 0) : zxv_null(),
-                             "material", zxv_length(args) ? u_at(args, 1) : zxv_null(),
-                             "invBoneBindTransforms", zxv_null(), "bones", zxv_null());
+  zx_value self =
+      zxv_record("meshPart", u_is_undefined(u_at(args, 0)) ? zxv_null() : u_at(args, 0),
+                 "material", u_is_undefined(u_at(args, 1)) ? zxv_null() : u_at(args, 1),
+                 "invBoneBindTransforms", zxv_null(), "bones", zxv_null());
   gdx_number_field(self, zxv_object(), "enabled", 4, zxv_boolean(1));
   u_set(self, "copy", u_bind(node_part_method, self, 0, 0));
   u_set(self, "setRenderable", u_bind(node_part_method, self, 1, 0));
-  return self;
+  return gdx_identify(self, "com.badlogic.gdx.graphics.g3d.model.NodePart");
 }
 
 static zx_value model_animation_new(zx_value binding, zx_value args) {
   zx_value self = zxv_record("id", zxv_null(), "nodeAnimations",
                              zxv_call0(zxv_import("./collections.c", "Array")));
   gdx_number_field(self, zxv_object(), "duration", 0, zxv_number(0));
-  return self;
+  return gdx_identify(self, "com.badlogic.gdx.graphics.g3d.model.Animation");
 }
 
 static zx_value node_animation_new(zx_value binding, zx_value args) {
-  return zxv_record("node", zxv_null(), "translation", zxv_null(), "rotation",
-                    zxv_null(), "scaling", zxv_null());
+  return gdx_identify(zxv_record("node", zxv_null(), "translation", zxv_null(),
+                                 "rotation", zxv_null(), "scaling", zxv_null()),
+                      "com.badlogic.gdx.graphics.g3d.model.NodeAnimation");
 }
 
 static zx_value node_keyframe_new(zx_value binding, zx_value args) {
   zx_value self = zxv_record("value", u_at(args, 1));
   gdx_number_field(self, zxv_object(), "keytime", 0, u_at(args, 0));
-  return self;
+  return gdx_identify(self, "com.badlogic.gdx.graphics.g3d.model.NodeKeyframe");
 }
 
 static const char *info_keys[] = {"position", "normal", "color", "uv"};
@@ -236,6 +238,8 @@ static zx_value vertex_info_new(zx_value binding, zx_value args) {
     u_set(self, methods[i], u_bind(info_method, self, i, 0));
   }
   info_reset(self);
-  return self;
+  gdx_implement(self, "com.badlogic.gdx.utils.Pool.Poolable");
+  return gdx_identify(self,
+                      "com.badlogic.gdx.graphics.g3d.utils.MeshPartBuilder.VertexInfo");
 }
 #endif

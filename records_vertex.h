@@ -86,7 +86,7 @@ static zx_value vertex_value(zx_value args) {
   for (int i = 0; i < 5; i++) {
     u_set(self, names[i], u_bind(vertex_method, self, i, 0));
   }
-  return self;
+  return gdx_identify(self, "com.badlogic.gdx.graphics.VertexAttribute");
 }
 
 static zx_value vertex_constructor(zx_value binding, zx_value args) {

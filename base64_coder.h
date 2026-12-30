@@ -23,8 +23,9 @@ static zx_value coder_map(zx_value context, zx_value args) {
     u_push(enc, zxv_number(c));
     zxv_set(dec, zxv_number(c), zxv_number(i));
   }
-  return zxv_record("getEncodingMap", zxv_bind(coder_table, enc), "getDecodingMap",
-                    zxv_bind(coder_table, dec));
+  return gdx_identify(zxv_record("getEncodingMap", zxv_bind(coder_table, enc),
+                                 "getDecodingMap", zxv_bind(coder_table, dec)),
+                      "com.badlogic.gdx.utils.Base64Coder.CharMap");
 }
 
 static zx_value coder_utf8(zx_value text) {

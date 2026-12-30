@@ -1,5 +1,6 @@
 #include "../ui/components.h"
 #include "../math/ziran_batch.h"
+#include "value.h"
 #include "gl_slots.h"
 
 static zx_value state, services;
@@ -475,7 +476,9 @@ static void zx_module_init(void) {
       "repeatCount?:number):Task;Task:{new():Task}}; export "
       "declare const Game: { new (): Game }; "
       "export declare const SpriteBatch: { new "
-      "(viewport: Viewport): SpriteBatch };");
+      "(viewport: Viewport): SpriteBatch };"
+      "export declare const Screen: {}; export declare const ApplicationListener: "
+      "{};\n");
   state = zxv_record("width", zxv_number(0), "height", zxv_number(0), "delta",
                      zxv_number(0), "x", zxv_number(0), "y", zxv_number(0), "down",
                      zxv_boolean(0), "just", zxv_boolean(0));
@@ -516,7 +519,8 @@ static void zx_module_init(void) {
       u_set(graphics, available[i - 1], u_bind(graphics_slot, graphics, 1, i));
     }
   }
-  zxv_export("Gdx", services);
+  zxv_export("Gdx",
+             gdx_register(services, "com.badlogic.gdx.Gdx", GDX_DEFAULT_CTOR, NULL));
   zxv_export("createApplication", zxv_bind(application, zxv_null()));
   zxv_export("ApplicationAdapter", gdx_register(zxv_bind(adapter_new, zxv_null()),
                                                 "com.badlogic.gdx.ApplicationAdapter",
@@ -534,21 +538,48 @@ static void zx_module_init(void) {
                           GDX_STATIC | GDX_MEMBER, NULL));
   zxv_export("Task", task);
   zxv_export("Timer", timer_class(task));
+  zxv_export("Screen", gdx_register(zxv_object(), "com.badlogic.gdx.Screen", 0, NULL));
+  zxv_export(
+      "ApplicationListener",
+      gdx_register(zxv_object(), "com.badlogic.gdx.ApplicationListener", 0, NULL));
   zxv_export("Game", gdx_register(zxv_bind(game_new, zxv_null()), GAME_NAME, 0, NULL));
   zxv_export("ScreenAdapter",
              gdx_register(zxv_bind(screen_adapter_new, zxv_null()),
                           "com.badlogic.gdx.ScreenAdapter", GDX_DEFAULT_CTOR, NULL));
-  zxv_export("Viewport", zxv_bind(viewport_new, zxv_number(VIEW_BASE)));
-  zxv_export("FitViewport", zxv_bind(viewport_new, zxv_number(VIEW_FIT)));
-  zxv_export("FillViewport", zxv_bind(viewport_new, zxv_number(VIEW_FILL)));
-  zxv_export("StretchViewport", zxv_bind(viewport_new, zxv_number(VIEW_STRETCH)));
-  zxv_export("ScalingViewport", zxv_bind(viewport_new, zxv_number(VIEW_SCALE)));
-  zxv_export("ExtendViewport", zxv_bind(viewport_new, zxv_number(VIEW_EXTEND)));
-  zxv_export("ScreenViewport", zxv_bind(viewport_new, zxv_number(VIEW_SCREEN)));
+  zxv_export("Viewport",
+             gdx_register(zxv_bind(viewport_new, zxv_number(VIEW_BASE)),
+                          "com.badlogic.gdx.utils.viewport.Viewport", 0, NULL));
+  zxv_export("FitViewport",
+             gdx_register(zxv_bind(viewport_new, zxv_number(VIEW_FIT)),
+                          "com.badlogic.gdx.utils.viewport.FitViewport", 0,
+                          "com.badlogic.gdx.utils.viewport.ScalingViewport"));
+  zxv_export("FillViewport",
+             gdx_register(zxv_bind(viewport_new, zxv_number(VIEW_FILL)),
+                          "com.badlogic.gdx.utils.viewport.FillViewport", 0,
+                          "com.badlogic.gdx.utils.viewport.ScalingViewport"));
+  zxv_export("StretchViewport",
+             gdx_register(zxv_bind(viewport_new, zxv_number(VIEW_STRETCH)),
+                          "com.badlogic.gdx.utils.viewport.StretchViewport", 0,
+                          "com.badlogic.gdx.utils.viewport.ScalingViewport"));
+  zxv_export("ScalingViewport",
+             gdx_register(zxv_bind(viewport_new, zxv_number(VIEW_SCALE)),
+                          "com.badlogic.gdx.utils.viewport.ScalingViewport", 0,
+                          "com.badlogic.gdx.utils.viewport.Viewport"));
+  zxv_export("ExtendViewport",
+             gdx_register(zxv_bind(viewport_new, zxv_number(VIEW_EXTEND)),
+                          "com.badlogic.gdx.utils.viewport.ExtendViewport", 0,
+                          "com.badlogic.gdx.utils.viewport.Viewport"));
+  zxv_export("ScreenViewport",
+             gdx_register(zxv_bind(viewport_new, zxv_number(VIEW_SCREEN)),
+                          "com.badlogic.gdx.utils.viewport.ScreenViewport",
+                          GDX_DEFAULT_CTOR,
+                          "com.badlogic.gdx.utils.viewport.Viewport"));
   zx_value stack = zxv_bind(scissors_new, zxv_null()), hdpi = zxv_object();
   scissors_init(stack, hdpi);
   zxv_export("ScissorStack", gdx_register(stack, SCISSOR_STACK, GDX_DEFAULT_CTOR, 0));
-  zxv_export("HdpiUtils", hdpi);
+  zxv_export("HdpiUtils",
+             gdx_register(hdpi, "com.badlogic.gdx.graphics.glutils.HdpiUtils",
+                          GDX_DEFAULT_CTOR, NULL));
   zx_value gl_texture = zxv_object();
   u_set(gl_texture, "uploadImageData", zxv_bind(texture_upload, zxv_null()));
   u_set(gl_texture, "getMaxAnisotropicFilterLevel",

@@ -87,4 +87,13 @@ static void gdx_number_field(zx_value object, zx_value storage, const char *name
                                    zxv_boolean(1), "configurable", zxv_boolean(1));
   zxv_define_property(object, key, descriptor);
 }
+
+/* A typed client passes undefined for arguments that it leaves out. */
+static int gdx_count(zx_value args) {
+  int n = zxv_length(args);
+  while (n && u_is_undefined(u_at(args, n - 1))) {
+    n--;
+  }
+  return n;
+}
 #endif

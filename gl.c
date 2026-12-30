@@ -1014,6 +1014,7 @@ static zx_value gl_constants(int level) {
   return result;
 }
 
+#include "type_registry.h"
 #include "gl_profile.h"
 #include "gl_profiler.h"
 
@@ -1692,16 +1693,38 @@ static void zx_module_init(void) {
   zx_value throwing =
       zxv_record("onError", zxv_bind(gl_listener_error, zxv_boolean(1)));
   zxv_export("GLErrorListener",
-             zxv_record("LOGGING_LISTENER", logging, "THROWING_LISTENER", throwing));
-  zxv_export("GLProfiler", zxv_bind(gl_profiler_new, logging));
-  zxv_export("GL20Interceptor", zxv_bind(gl_profile_new, zxv_number(20)));
-  zxv_export("GL30Interceptor", zxv_bind(gl_profile_new, zxv_number(30)));
-  zxv_export("GL31Interceptor", zxv_bind(gl_profile_new, zxv_number(31)));
-  zxv_export("GL32Interceptor", zxv_bind(gl_profile_new, zxv_number(32)));
+             gdx_register(
+                 zxv_record("LOGGING_LISTENER", logging, "THROWING_LISTENER", throwing),
+                 "com.badlogic.gdx.graphics.profiling.GLErrorListener", 0, NULL));
+  zxv_export("GLProfiler",
+             gdx_register(zxv_bind(gl_profiler_new, logging),
+                          "com.badlogic.gdx.graphics.profiling.GLProfiler", 0, NULL));
+  zxv_export("GL20Interceptor",
+             gdx_register(zxv_bind(gl_profile_new, zxv_number(20)),
+                          "com.badlogic.gdx.graphics.profiling.GL20Interceptor", 0,
+                          "com.badlogic.gdx.graphics.profiling.GLInterceptor"));
+  zxv_export("GL30Interceptor",
+             gdx_register(zxv_bind(gl_profile_new, zxv_number(30)),
+                          "com.badlogic.gdx.graphics.profiling.GL30Interceptor", 0,
+                          "com.badlogic.gdx.graphics.profiling.GLInterceptor"));
+  zxv_export("GL31Interceptor",
+             gdx_register(zxv_bind(gl_profile_new, zxv_number(31)),
+                          "com.badlogic.gdx.graphics.profiling.GL31Interceptor", 0,
+                          "com.badlogic.gdx.graphics.profiling.GL30Interceptor"));
+  zxv_export("GL32Interceptor",
+             gdx_register(zxv_bind(gl_profile_new, zxv_number(32)),
+                          "com.badlogic.gdx.graphics.profiling.GL32Interceptor", 0,
+                          "com.badlogic.gdx.graphics.profiling.GL31Interceptor"));
   zxv_export("GLInterceptor",
-             zxv_record("resolveErrorNumber", zxv_bind(gl_error_name, zxv_null())));
-  zxv_export("GL20", gl_constants(0));
-  zxv_export("GL30", gl_constants(1));
-  zxv_export("GL31", gl_constants(2));
-  zxv_export("GL32", gl_constants(3));
+             gdx_register(
+                 zxv_record("resolveErrorNumber", zxv_bind(gl_error_name, zxv_null())),
+                 "com.badlogic.gdx.graphics.profiling.GLInterceptor", 0, NULL));
+  zxv_export("GL20",
+             gdx_register(gl_constants(0), "com.badlogic.gdx.graphics.GL20", 0, NULL));
+  zxv_export("GL30",
+             gdx_register(gl_constants(1), "com.badlogic.gdx.graphics.GL30", 0, NULL));
+  zxv_export("GL31",
+             gdx_register(gl_constants(2), "com.badlogic.gdx.graphics.GL31", 0, NULL));
+  zxv_export("GL32",
+             gdx_register(gl_constants(3), "com.badlogic.gdx.graphics.GL32", 0, NULL));
 }

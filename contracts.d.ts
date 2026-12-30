@@ -2316,6 +2316,11 @@ export interface DefaultTextureBinder {
 
 export interface ParticleChannelsConstructor {
   new (): ParticleChannels;
+  readonly TextureRegionInitializer: ParticleChannelInitializerClass;
+  readonly ColorInitializer: ParticleChannelInitializerClass;
+  readonly ScaleInitializer: ParticleChannelInitializerClass;
+  readonly Rotation2dInitializer: ParticleChannelInitializerClass;
+  readonly Rotation3dInitializer: ParticleChannelInitializerClass;
   newGlobalId: () => number;
   readonly Life: ParticleChannelDescriptor;
   readonly Position: ParticleChannelDescriptor;
@@ -2364,6 +2369,15 @@ export interface ParticleChannelsConstructor {
 
 export interface ParticleChannels {
   newId: () => number;
+}
+
+export interface ParticleChannelInitializerClass {
+  new (): ParticleChannelInitializer;
+  get: () => ParticleChannelInitializer;
+}
+
+export interface ParticleChannelInitializer {
+  init: (arg0: { data: number[]; strideSize: number }) => void;
 }
 
 export interface ParticleChannelDescriptor {
@@ -3179,6 +3193,8 @@ export declare const ScaledNumericValue: { new (): ScaledNumericValue };
 export declare const RangedNumericValue: { new (): RangedNumericValue };
 export declare const NumericValue: { new (): NumericValue };
 export declare const ParticleValue: { new (arg0?: ParticleValue): ParticleValue };
+export declare const PrimitiveSpawnShapeValue: {};
+export declare const SpawnShapeValue: {};
 export declare const SpawnSide: SpawnSideEnum;
 export declare const EmissionMode: EmissionModeEnum;
 export declare const ParticleType: ParticleTypeEnum;

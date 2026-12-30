@@ -3646,6 +3646,8 @@ export declare const FitViewport: {
 export declare const Viewport: { new (): Viewport };
 export declare const ScreenAdapter: { new (): Screen };
 export declare const Game: { new (): Game };
+export declare const ApplicationListener: {};
+export declare const Screen: {};
 export declare const Timer: {
   new (): Timer;
   instance: () => Timer;

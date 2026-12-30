@@ -163,7 +163,7 @@ static zx_value viewport_set(zx_value binding, zx_value args) {
 }
 
 static zx_value viewport_new(zx_value context, zx_value args) {
-  int kind = zxv_as_number(context), offset = kind == VIEW_SCALE, n = zxv_length(args);
+  int kind = zxv_as_number(context), offset = kind == VIEW_SCALE, n = gdx_count(args);
   int capped = kind == VIEW_EXTEND && n >= 4;
   int ci = kind == VIEW_SCREEN ? 0 : capped ? 4 : offset + 2;
   zx_value view = zxv_object();
@@ -246,7 +246,18 @@ static zx_value viewport_new(zx_value context, zx_value args) {
   for (int i = 0; i < u_count(ops); i++) {
     u_set(view, ops[i], u_bind(viewport_event, view, i, kind));
   }
-  return view;
+  const char *classes[] = {"com.badlogic.gdx.utils.viewport.Viewport",
+                           "com.badlogic.gdx.utils.viewport.FitViewport",
+                           "com.badlogic.gdx.utils.viewport.FillViewport",
+                           "com.badlogic.gdx.utils.viewport.StretchViewport",
+                           "com.badlogic.gdx.utils.viewport.ScalingViewport",
+                           "com.badlogic.gdx.utils.viewport.ExtendViewport",
+                           "com.badlogic.gdx.utils.viewport.ScreenViewport"};
+  gdx_implement(view, "com.badlogic.gdx.utils.viewport.Viewport");
+  if (kind >= VIEW_FIT && kind <= VIEW_SCALE) {
+    gdx_implement(view, "com.badlogic.gdx.utils.viewport.ScalingViewport");
+  }
+  return gdx_identify(view, classes[kind]);
 }
 
 #endif

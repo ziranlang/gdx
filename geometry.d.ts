@@ -570,6 +570,7 @@ export declare const Bezier: {
     arg6: T
   ) => T;
 };
+export declare const Path: {};
 export declare const SplitTriangle: { new (arg0: number): SplitTriangle };
 export declare const MinimumTranslationVector: { new (): MinimumTranslationVector };
 export declare const Intersector: {

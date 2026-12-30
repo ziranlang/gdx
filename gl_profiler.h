@@ -100,6 +100,6 @@ static zx_value gl_profiler_new(zx_value logging, zx_value args) {
   for (int i = 0; i < u_count(gl_getters); i++) {
     u_set(self, gl_getters[i], u_get(interceptor, gl_getters[i]));
   }
-  return self;
+  return gdx_identify(self, "com.badlogic.gdx.graphics.profiling.GLProfiler");
 }
 #endif

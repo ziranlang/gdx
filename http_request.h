@@ -1,5 +1,8 @@
 #ifndef GDX_HTTP_REQUEST_H
 #define GDX_HTTP_REQUEST_H
+#include "base64_coder.h"
+#include "charset_text.h"
+#include "http_parameters.h"
 
 /* The headers are a live java.util.Map. Keep its identity when resetting. */
 static zx_value http_size(zx_value map, zx_value args) {
@@ -85,7 +88,7 @@ static const char *http_setters[] = {"setMethod",          "setUrl",
 static zx_value http_request_new(zx_value context, zx_value args) {
   zx_value self = zxv_record("headers", http_headers(), "credentials", zxv_boolean(0));
   http_reset(self);
-  if (zxv_length(args)) {
+  if (!u_is_undefined(u_at(args, 0))) {
     u_set(self, "method", u_at(args, 0));
   }
   const char *getters[] = {"getMethod",          "getUrl",
@@ -99,10 +102,15 @@ static zx_value http_request_new(zx_value context, zx_value args) {
   for (int i = 0; i < u_count(http_setters); i++) {
     u_set(self, http_setters[i], u_bind(http_access, self, i, 1));
   }
-  return self;
+  gdx_implement(self, "com.badlogic.gdx.utils.Pool.Poolable");
+  return gdx_identify(self, "com.badlogic.gdx.Net.HttpRequest");
 }
 
-enum { HTTP_NEW = HTTP_HEADERS + 1, HTTP_BUILD };
+enum { HTTP_NEW = HTTP_HEADERS + 1, HTTP_BUILD, HTTP_FORM, HTTP_BASIC };
+
+static void http_header(zx_value request, const char *name, zx_value value) {
+  zxv_method2(request, "setHeader", zxv_string(name), value);
+}
 
 static zx_value http_builder_call(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), ctor = u_get(self, "_builder"),
@@ -127,6 +135,15 @@ static zx_value http_builder_call(zx_value binding, zx_value args) {
     return req;
   } else if (op == HTTP_URL) {
     zxv_method1(req, "setUrl", zxv_concat(u_get(ctor, "baseUrl"), u_at(args, 0)));
+  } else if (op == HTTP_FORM) {
+    http_header(req, "Content-Type", zxv_string("application/x-www-form-urlencoded"));
+    zxv_method1(req, "setContent",
+                http_parameters(u_get(ctor, "_parameters"), u_at(args, 0)));
+  } else if (op == HTTP_BASIC) {
+    zx_value user = zxv_concat(http_text(u_at(args, 0)), zxv_string(":"));
+    zx_value login = zxv_call1(u_get(u_get(ctor, "_coder"), "encodeString"),
+                               zxv_concat(user, http_text(u_at(args, 1))));
+    http_header(req, "Authorization", zxv_concat(zxv_string("Basic "), login));
   } else {
     zxv_call(u_get(req, http_setters[op]), args);
   }
@@ -143,18 +160,22 @@ static zx_value http_builder_new(zx_value context, zx_value args) {
                        "includeCredentials",
                        "header",
                        "newRequest",
-                       "build"};
+                       "build",
+                       "formEncodedContent",
+                       "basicAuthentication"};
   for (int i = 0; i < u_count(ops); i++) {
     u_set(self, ops[i], u_bind(http_builder_call, self, i, 0));
   }
-  return self;
+  return gdx_identify(self, "com.badlogic.gdx.net.HttpRequestBuilder");
 }
 
-static zx_value http_builder_type(void) {
+static zx_value http_builder_type(zx_value parameters, zx_value coder) {
   zx_value holder = zxv_array(), ctor = zxv_bind(http_builder_new, holder);
   u_push(holder, ctor);
   u_set(ctor, "baseUrl", zxv_string(""));
   u_number(ctor, "defaultTimeout", 1000);
+  u_set(ctor, "_parameters", parameters);
+  u_set(ctor, "_coder", coder);
   return ctor;
 }
 #endif

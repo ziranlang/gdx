@@ -134,7 +134,7 @@ static zx_value ip_new(zx_value context, zx_value args) {
     zx_value list =
         zxv_call1(zxv_import("./collections.c", "SnapshotArray"), zxv_number(4));
     u_set(self, "_processors", list);
-    if (zxv_length(args)) {
+    if (gdx_count(args)) {
       zxv_method1(list, "addAll", zxv_is_array(u_at(args, 0)) ? u_at(args, 0) : args);
     }
     const char *ops[] = {"addProcessor", "removeProcessor", "size",
@@ -148,6 +148,12 @@ static zx_value ip_new(zx_value context, zx_value args) {
       u_set(self, ip_names[i], u_bind(ip_event, self, kind, i));
     }
   }
-  return self;
+  const char *classes[] = {"com.badlogic.gdx.InputAdapter",
+                           "com.badlogic.gdx.InputMultiplexer",
+                           "com.badlogic.gdx.InputEventQueue"};
+  if (kind != IP_QUEUE) {
+    gdx_implement(self, "com.badlogic.gdx.InputProcessor");
+  }
+  return gdx_identify(self, classes[kind]);
 }
 #endif

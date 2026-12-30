@@ -506,7 +506,8 @@ static void zx_module_init(void) {
       "height?: number ): Ellipse; }; export declare const GridPoint2: { new "
       "(x?: number | GridPoint2, y?: number): GridPoint2; }; export declare "
       "const GridPoint3: { new (x?: number | GridPoint3, y?: number, z?: "
-      "number): GridPoint3; };");
+      "number): GridPoint3; };"
+      "export declare const Path: {};\n");
   zxv_export("Intersector", gdx_register(intersector_type(),
                                          "com.badlogic.gdx.math.Intersector", 0, NULL));
   zxv_export("MinimumTranslationVector",
@@ -517,6 +518,7 @@ static void zx_module_init(void) {
              gdx_register(zxv_bind(ix_split_new, zxv_undefined()),
                           "com.badlogic.gdx.math.Intersector.SplitTriangle",
                           GDX_MEMBER | GDX_STATIC, NULL));
+  zxv_export("Path", gdx_register(zxv_object(), "com.badlogic.gdx.math.Path", 0, NULL));
   zxv_export("Bezier",
              gdx_register(path_type(PATH_BEZIER), "com.badlogic.gdx.math.Bezier",
                           GDX_DEFAULT_CTOR, NULL));

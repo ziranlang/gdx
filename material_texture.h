@@ -14,9 +14,9 @@ static void descriptor_set(zx_value self, zx_value args, int copy) {
   for (int i = 0; i < u_count(descriptor_fields); i++) {
     const char *key = descriptor_fields[i];
     u_set(self, key,
-          copy                   ? u_get(first, key)
-          : i < zxv_length(args) ? u_at(args, i)
-                                 : zxv_null());
+          copy                  ? u_get(first, key)
+          : i < gdx_count(args) ? u_at(args, i)
+                                : zxv_null());
   }
 }
 
@@ -69,7 +69,7 @@ static zx_value descriptor_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), other = u_at(args, 0);
   int op = u_int(binding, 1);
   if (op == 0) {
-    descriptor_set(self, args, zxv_length(args) == 1);
+    descriptor_set(self, args, gdx_count(args) == 1);
     return zxv_undefined();
   }
   if (op == 1) {
@@ -97,7 +97,7 @@ static zx_value descriptor_new(zx_value binding, zx_value args) {
   for (int i = 0; i < u_count(methods); i++) {
     u_set(self, methods[i], u_bind(descriptor_method, self, i, 0));
   }
-  return self;
+  return gdx_identify(self, "com.badlogic.gdx.graphics.g3d.utils.TextureDescriptor");
 }
 
 static zx_value material_region(zx_value self, zx_value args) {

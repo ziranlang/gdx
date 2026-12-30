@@ -304,7 +304,7 @@ static zx_value model_node_new(zx_value binding, zx_value args) {
   for (int i = 0; i < u_count(names); i++) {
     u_set(self, names[i], u_bind(model_node_method, self, i, 0));
   }
-  return self;
+  return gdx_identify(self, "com.badlogic.gdx.graphics.g3d.model.Node");
 }
 
 static zx_value model_node_class(void) {
@@ -373,6 +373,6 @@ static zx_value model_new(zx_value binding, zx_value args) {
   for (int i = 0; i < u_count(methods); i++) {
     u_set(self, methods[i], u_bind(model_method, self, i, 0));
   }
-  return self;
+  return gdx_identify(self, "com.badlogic.gdx.graphics.g3d.Model");
 }
 #endif

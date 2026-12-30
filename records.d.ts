@@ -1577,6 +1577,8 @@ export interface HttpRequestBuilder {
   followRedirects: (arg0: boolean) => any;
   includeCredentials: (arg0: boolean) => any;
   build: () => HttpRequest;
+  formEncodedContent: (arg0: unknown) => any;
+  basicAuthentication: (arg0: string | null, arg1: string | null) => any;
 }
 
 export interface HttpRequest {
@@ -3989,10 +3991,18 @@ export declare const InputMultiplexer: {
   new (arg0: InputProcessor[]): InputMultiplexer;
 };
 export declare const InputAdapter: { new (): InputAdapter };
+export declare const BaseLight: {};
+export declare const InputProcessor: {};
 export declare const HttpRequestBuilder: {
   new (): HttpRequestBuilder;
   baseUrl: string;
   defaultTimeout: number;
+};
+export declare const HttpParametersUtils: {
+  defaultEncoding: string;
+  nameValueSeparator: string;
+  parameterSeparator: string;
+  convertHttpParameters: (arg0: unknown) => string;
 };
 export declare const HttpRequest: { new (arg0?: string): HttpRequest };
 export declare const NativeInputConfiguration: { new (): NativeInputConfiguration };
@@ -4697,8 +4707,8 @@ export declare const DirectionalLightsAttribute: {
   readonly Alias: string;
 };
 export declare const TextureDescriptor: {
-  new (arg0?: MaterialTexture | null): TextureDescriptor;
-  new (
+  new <T>(arg0?: MaterialTexture | null): TextureDescriptor;
+  new <T>(
     arg0: MaterialTexture | null,
     arg1: TextureSetting | null,
     arg2: TextureSetting | null,

@@ -189,7 +189,7 @@ static zx_value jo_operation(zx_value binding, zx_value args) {
 
 static zx_value json_output_new(zx_value context, zx_value args) {
   int stream = zxv_truth(context);
-  if (!stream && zxv_length(args) && u_int(args, 0) < 0) {
+  if (!stream && gdx_count(args) && u_int(args, 0) < 0) {
     zxv_throw(zxv_record("name", zxv_string("NegativeArraySizeException")));
     return zxv_undefined();
   }
@@ -211,6 +211,7 @@ static zx_value json_output_new(zx_value context, zx_value args) {
     }
     u_set(self, ops[i], u_bind(jo_operation, self, i, 0));
   }
-  return self;
+  return gdx_identify(self, stream ? "com.badlogic.gdx.utils.JsonWriter"
+                                   : "com.badlogic.gdx.utils.JsonString");
 }
 #endif

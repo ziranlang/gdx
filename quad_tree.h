@@ -219,8 +219,8 @@ static zx_value quad_method(zx_value binding, zx_value args) {
 }
 
 static zx_value quad_new(zx_value pool, zx_value args) {
-  int limit = zxv_length(args) ? gdx_i32(u_at_number(args, 0) * 3) : 48,
-      depth = zxv_length(args) ? u_int(args, 1) : 8;
+  int limit = gdx_count(args) ? gdx_i32(u_at_number(args, 0) * 3) : 48,
+      depth = gdx_count(args) ? u_int(args, 1) : 8;
   zx_value self =
       zxv_record("maxValues", zxv_number(limit), "maxDepth", zxv_number(depth), "depth",
                  zxv_number(0), "values", quad_storage(limit), "_pool", pool, "count",
@@ -233,6 +233,7 @@ static zx_value quad_new(zx_value pool, zx_value args) {
   for (int i = 0; i < u_count(methods); i++) {
     u_set(self, methods[i], u_bind(quad_method, self, i, 0));
   }
-  return self;
+  gdx_implement(self, GDX_POOLABLE);
+  return gdx_identify(self, "com.badlogic.gdx.utils.QuadTreeFloat");
 }
 #endif

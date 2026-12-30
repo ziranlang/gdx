@@ -300,7 +300,8 @@ static void zx_module_init(void) {
       "number, y: number, z: number): number; dot(x1: number, y1: number, z1: number, "
       "x2: number, y2: number, z2: number): number; dst(x1: number, y1: number, z1: "
       "number, x2: number, y2: number, z2: number): number; dst2(x1: number, y1: "
-      "number, z1: number, x2: number, y2: number, z2: number): number; };\n");
+      "number, z1: number, x2: number, y2: number, z2: number): number; };\n"
+      "export declare const Camera: {};\n");
   zx_value constructor = zxv_bind(new_vector3, zxv_undefined());
   vector_statics(constructor, 3);
   u_set(constructor, "X", v3_new_value(zx_vec3(1, 0, 0)));
@@ -316,6 +317,8 @@ static void zx_module_init(void) {
              gdx_register(zxv_bind(oriented_new, zxv_undefined()),
                           "com.badlogic.gdx.math.collision.OrientedBoundingBox",
                           GDX_DEFAULT_CTOR, NULL));
+  zxv_export("Camera",
+             gdx_register(zxv_object(), "com.badlogic.gdx.graphics.Camera", 0, NULL));
   zxv_export("OrthographicCamera",
              gdx_register(zxv_bind(camera_new, zxv_boolean(1)),
                           "com.badlogic.gdx.graphics.OrthographicCamera",
@@ -349,9 +352,28 @@ static void zx_module_init(void) {
              gdx_register(zxv_bind(octree_hit, zxv_null()),
                           OCTREE_NAME ".RayCastResult",
                           GDX_MEMBER | GDX_STATIC | GDX_DEFAULT_CTOR, NULL));
-  zxv_export("DirectionalLight", zxv_bind(light_new, zxv_number(LIGHT_DIRECTIONAL)));
-  zxv_export("PointLight", zxv_bind(light_new, zxv_number(LIGHT_POINT)));
-  zxv_export("SpotLight", zxv_bind(light_new, zxv_number(LIGHT_SPOT)));
-  zxv_export("AmbientCubemap", zxv_bind(ambient_new, zxv_number(18)));
-  zxv_export("SphericalHarmonics", zxv_bind(ambient_new, zxv_number(27)));
+  zxv_export("DirectionalLight",
+             gdx_register(zxv_bind(light_new, zxv_number(LIGHT_DIRECTIONAL)),
+                          "com.badlogic.gdx.graphics.g3d.environment.DirectionalLight",
+                          GDX_DEFAULT_CTOR,
+                          "com.badlogic.gdx.graphics.g3d.environment.BaseLight"));
+  zxv_export("PointLight",
+             gdx_register(zxv_bind(light_new, zxv_number(LIGHT_POINT)),
+                          "com.badlogic.gdx.graphics.g3d.environment.PointLight",
+                          GDX_DEFAULT_CTOR,
+                          "com.badlogic.gdx.graphics.g3d.environment.BaseLight"));
+  zxv_export("SpotLight",
+             gdx_register(zxv_bind(light_new, zxv_number(LIGHT_SPOT)),
+                          "com.badlogic.gdx.graphics.g3d.environment.SpotLight",
+                          GDX_DEFAULT_CTOR,
+                          "com.badlogic.gdx.graphics.g3d.environment.BaseLight"));
+  zxv_export("AmbientCubemap",
+             gdx_register(zxv_bind(ambient_new, zxv_number(18)),
+                          "com.badlogic.gdx.graphics.g3d.environment.AmbientCubemap",
+                          GDX_DEFAULT_CTOR, NULL));
+  zxv_export(
+      "SphericalHarmonics",
+      gdx_register(zxv_bind(ambient_new, zxv_number(27)),
+                   "com.badlogic.gdx.graphics.g3d.environment.SphericalHarmonics",
+                   GDX_DEFAULT_CTOR, NULL));
 }

@@ -119,7 +119,7 @@ static zx_value ambient_new(zx_value binding, zx_value args) {
   for (int i = 0; i < size; i++) {
     u_push(data, zxv_number(0));
   }
-  if (zxv_length(args)) {
+  if (gdx_count(args)) {
     zx_value first = u_at(args, 0);
     light_require(first);
     zx_value source = zxv_is_array(first) ? first : u_get(first, "data");
@@ -134,6 +134,9 @@ static zx_value ambient_new(zx_value binding, zx_value args) {
   for (int i = 0; i < (size == 18 ? 6 : 1); i++) {
     u_set(self, methods[i], u_bind(ambient_method, self, i, 0));
   }
-  return self;
+  return gdx_identify(
+      self, zxv_as_number(binding) == 18
+                ? "com.badlogic.gdx.graphics.g3d.environment.AmbientCubemap"
+                : "com.badlogic.gdx.graphics.g3d.environment.SphericalHarmonics");
 }
 #endif

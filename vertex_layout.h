@@ -223,6 +223,6 @@ static zx_value vertex_layout_new(zx_value binding, zx_value args) {
   for (int i = 0; i < u_count(names); i++) {
     u_set(self, names[i], u_bind(layout_method, self, i, 0));
   }
-  return self;
+  return gdx_identify(self, "com.badlogic.gdx.graphics.VertexAttributes");
 }
 #endif

@@ -1412,7 +1412,9 @@ static void zx_module_init(void) {
                           "com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup"));
   zxv_export("Skin", gdx_register(zxv_bind(skin_new, zxv_null()), SKIN_CLASS,
                                   GDX_DEFAULT_CTOR, 0));
-  zxv_export("UIUtils", ui_utils());
+  zxv_export("UIUtils",
+             gdx_register(ui_utils(), "com.badlogic.gdx.scenes.scene2d.utils.UIUtils",
+                          0, NULL));
   zxv_export("Selection",
              gdx_register(zxv_bind(selection_new, zxv_null()),
                           SCENE_BASE "utils.Selection", GDX_DEFAULT_CTOR, 0));

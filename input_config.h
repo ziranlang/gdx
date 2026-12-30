@@ -89,6 +89,6 @@ static zx_value input_config_new(zx_value binding, zx_value args) {
     u_set(self, set[i], u_bind(input_config_access, self, i, 1));
   }
   u_set(self, "validate", zxv_bind(input_validate, self));
-  return self;
+  return gdx_identify(self, "com.badlogic.gdx.input.NativeInputConfiguration");
 }
 #endif

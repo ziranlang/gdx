@@ -3,6 +3,10 @@ export interface IntFloatMapConstructor {
   new (arg0: number, arg1?: number): IntFloatMap;
   new (): IntFloatMap;
   new (arg0: IntFloatMap): IntFloatMap;
+  readonly Entries: { new (arg0: IntFloatMap): MapEntries<number, number> };
+  readonly Keys: { new (arg0: IntFloatMap): PrimitiveMapValues<number> };
+  readonly Values: { new (arg0: IntFloatMap): PrimitiveMapValues<number> };
+  readonly Entry: { new (): MapEntry<number, number> };
 }
 
 export interface IntFloatMap {
@@ -33,6 +37,11 @@ export interface IntFloatMap {
   values: () => PrimitiveMapValues<number>;
 }
 
+export type MapEntry<K = unknown, V = unknown> = {
+  key: K;
+  value: V;
+  toString: () => string;
+};
 export type PrimitiveMapValues<T = number> = {
   next: () => T;
   hasNext: () => boolean;
@@ -69,16 +78,15 @@ export type MapEntries<K = unknown, V = unknown> = {
   remove: () => void;
   reset: () => void;
 };
-export type MapEntry<K = unknown, V = unknown> = {
-  key: K;
-  value: V;
-  toString: () => string;
-};
 
 export interface IntIntMapConstructor {
   new (arg0: number, arg1?: number): IntIntMap;
   new (): IntIntMap;
   new (arg0: IntIntMap): IntIntMap;
+  readonly Entries: { new (arg0: IntIntMap): MapEntries<number, number> };
+  readonly Keys: { new (arg0: IntIntMap): PrimitiveMapValues<number> };
+  readonly Values: { new (arg0: IntIntMap): PrimitiveMapValues<number> };
+  readonly Entry: { new (): MapEntry<number, number> };
 }
 
 export interface IntIntMap {
@@ -113,32 +121,12 @@ export interface IntMapConstructor {
   new <V>(arg0: number, arg1?: number): IntMap<V>;
   new <V>(): IntMap<V>;
   new <V>(arg0: IntMap<V>): IntMap<V>;
+  readonly Entries: { new <V>(arg0: IntMap<V>): MapEntries<number, V> };
+  readonly Keys: { new <V>(arg0: IntMap<V>): PrimitiveMapValues<number> };
+  readonly Values: { new <V>(arg0: IntMap<V>): MapValues<V> };
+  readonly Entry: { new <V>(): MapEntry<number, V | null> };
 }
 
-export type IntMap<V = unknown> = {
-  size: number;
-  ensureCapacity: (arg0: number) => void;
-  shrink: (arg0: number) => void;
-  toString: () => string;
-  put: (arg0: number, arg1: V | null) => V | null;
-  putMissing: (arg0: number, arg1: V | null) => V | null;
-  get: (arg0: number, arg1?: V | null) => V | null;
-  remove: (arg0: number) => V | null;
-  containsValue: (arg0: V | null, arg1: boolean) => boolean;
-  equalsIdentity: (arg0: unknown) => boolean;
-  putAll: (arg0: IntMap<V>) => void;
-  containsKey: (arg0: number) => boolean;
-  findKey: (arg0: V | null, arg1: boolean, arg2: number) => number;
-  isEmpty: () => boolean;
-  notEmpty: () => boolean;
-  clear: (arg0?: number) => void;
-  equals: (arg0: unknown) => boolean;
-  hashCode: () => number;
-  entries: () => MapEntries<number, V>;
-  iterator: () => MapEntries<number, V>;
-  keys: () => PrimitiveMapKeys;
-  values: () => MapValues<V>;
-};
 export type MapValues<T = unknown> = {
   next: () => T;
   hasNext: () => boolean;
@@ -235,11 +223,39 @@ export type ArrayIterator<T = unknown> = {
   reset: () => void;
   iterator: () => ArrayIterator<T>;
 };
+export type IntMap<V = unknown> = {
+  size: number;
+  ensureCapacity: (arg0: number) => void;
+  shrink: (arg0: number) => void;
+  toString: () => string;
+  put: (arg0: number, arg1: V | null) => V | null;
+  putMissing: (arg0: number, arg1: V | null) => V | null;
+  get: (arg0: number, arg1?: V | null) => V | null;
+  remove: (arg0: number) => V | null;
+  containsValue: (arg0: V | null, arg1: boolean) => boolean;
+  equalsIdentity: (arg0: unknown) => boolean;
+  putAll: (arg0: IntMap<V>) => void;
+  containsKey: (arg0: number) => boolean;
+  findKey: (arg0: V | null, arg1: boolean, arg2: number) => number;
+  isEmpty: () => boolean;
+  notEmpty: () => boolean;
+  clear: (arg0?: number) => void;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  entries: () => MapEntries<number, V>;
+  iterator: () => MapEntries<number, V>;
+  keys: () => PrimitiveMapKeys;
+  values: () => MapValues<V>;
+};
 
 export interface ObjectFloatMapConstructor {
   new <K>(arg0: number, arg1?: number): ObjectFloatMap<K>;
   new <K>(): ObjectFloatMap<K>;
   new <K>(arg0: ObjectFloatMap<K>): ObjectFloatMap<K>;
+  readonly Entries: { new <K>(arg0: ObjectFloatMap<K>): MapEntries<K, number> };
+  readonly Keys: { new <K>(arg0: ObjectFloatMap<K>): MapValues<K> };
+  readonly Values: { new <K>(arg0: ObjectFloatMap<K>): PrimitiveMapValues<number> };
+  readonly Entry: { new <K>(): MapEntry<K | null, number> };
 }
 
 export type ObjectFloatMap<K = unknown> = {
@@ -273,6 +289,10 @@ export interface ObjectIntMapConstructor {
   new <K>(arg0: number, arg1?: number): ObjectIntMap<K>;
   new <K>(): ObjectIntMap<K>;
   new <K>(arg0: ObjectIntMap<K>): ObjectIntMap<K>;
+  readonly Entries: { new <K>(arg0: ObjectIntMap<K>): MapEntries<K, number> };
+  readonly Keys: { new <K>(arg0: ObjectIntMap<K>): MapValues<K> };
+  readonly Values: { new <K>(arg0: ObjectIntMap<K>): PrimitiveMapValues<number> };
+  readonly Entry: { new <K>(): MapEntry<K | null, number> };
 }
 
 export type ObjectIntMap<K = unknown> = {
@@ -306,6 +326,10 @@ export interface ObjectMapConstructor {
   new <K, V>(arg0: number, arg1?: number): ObjectMap<K, V>;
   new <K, V>(): ObjectMap<K, V>;
   new <K, V>(arg0: ObjectMap<K, V>): ObjectMap<K, V>;
+  readonly Entries: { new <K, V>(arg0: ObjectMap<K, V>): MapEntries<K, V> };
+  readonly Keys: { new <K, V>(arg0: ObjectMap<K, V>): MapValues<K> };
+  readonly Values: { new <K, V>(arg0: ObjectMap<K, V>): MapValues<V> };
+  readonly Entry: { new <K, V>(): MapEntry<K | null, V | null> };
 }
 
 export type ObjectMap<K = unknown, V = unknown> = {
@@ -337,6 +361,10 @@ export interface ObjectLongMapConstructor {
   new <K>(arg0: number, arg1?: number): ObjectLongMap<K>;
   new <K>(): ObjectLongMap<K>;
   new <K>(arg0: ObjectLongMap<K>): ObjectLongMap<K>;
+  readonly Entries: { new <K>(arg0: ObjectLongMap<K>): MapEntries<K, number> };
+  readonly Keys: { new <K>(arg0: ObjectLongMap<K>): MapValues<K> };
+  readonly Values: { new <K>(arg0: ObjectLongMap<K>): PrimitiveMapValues<number> };
+  readonly Entry: { new <K>(): MapEntry<K | null, number> };
 }
 
 export type ObjectLongMap<K = unknown> = {
@@ -370,6 +398,10 @@ export interface LongMapConstructor {
   new <V>(arg0: number, arg1?: number): LongMap<V>;
   new <V>(): LongMap<V>;
   new <V>(arg0: LongMap<V>): LongMap<V>;
+  readonly Entries: { new <V>(arg0: LongMap<V>): MapEntries<number, V> };
+  readonly Keys: { new <V>(arg0: LongMap<V>): PrimitiveMapValues<number> };
+  readonly Values: { new <V>(arg0: LongMap<V>): MapValues<V> };
+  readonly Entry: { new <V>(): MapEntry<number, V | null> };
 }
 
 export type LongMap<V = unknown> = {

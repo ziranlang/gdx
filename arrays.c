@@ -172,6 +172,7 @@ static zx_value array_compare(zx_value context, zx_value args) {
 }
 
 static zx_value char_text_method(zx_value binding, zx_value args);
+static void char_bind_transfer(zx_value self);
 static void char_extra_bind(zx_value self);
 static void char_bind_edits(zx_value self);
 static zx_value char_insert_value(zx_value self, zx_value args);
@@ -597,6 +598,7 @@ static zx_value new_primitive_array(zx_value context, zx_value args) {
                              "appendAll",
                              "appendWithSeparators"};
     char_extra_bind(self);
+    char_bind_transfer(self);
     char_bind_edits(self);
     for (int i = 0; i < u_count(methods); i++) {
       u_set(self, methods[i], u_bind(char_text_method, self, i, 0));
@@ -667,7 +669,17 @@ static void zx_module_init(void) {
       "export type ShortArray = PrimitiveArray;\n"
       "interface CharIterator {hasNext():boolean;next():unknown;} "
       "type CharSource=unknown[]|CharIterator|{iterator():CharIterator}; "
+      "export interface CharArrayReader { read(): number; read(target: number[], "
+      "offset?: number, length?: number): number; ready(): boolean; mark(limit: "
+      "number): void; reset(): void; skip(count: number): number; markSupported(): "
+      "boolean; close(): void; }\n"
+      "export interface CharArrayWriter { write(value: string | number | number[], "
+      "offset?: number, length?: number): void; append(value: string | number | null, "
+      "start?: number, end?: number): CharArrayWriter; flush(): void; close(): void; "
+      "}\n"
       "export interface CharArray { "
+      "reader(): CharArrayReader; writer(): CharArrayWriter; readFrom(reader: unknown, "
+      "count?: number): number; appendTo(target: unknown): void; "
       "indexOfIgnoreCase(text:string,start:number):number; "
       "containsIgnoreCase(text:string):boolean; "
       "equalsIgnoreCase(value:CharArray|string|null):boolean; "

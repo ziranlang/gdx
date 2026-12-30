@@ -207,7 +207,7 @@ static zx_value path_approx(zx_value self, int kind, int op, zx_value args) {
     zxv_throw(zxv_record("name", zxv_string("ArithmeticException")));
     return zxv_undefined();
   }
-  int argc = zxv_length(args), i = 0;
+  int argc = gdx_count(args), i = 0;
   if (argc == 2) {
     i = u_int(args, 1);
   } else {
@@ -301,6 +301,7 @@ static zx_value path_new(zx_value context, zx_value args) {
                            "com.badlogic.gdx.math.CatmullRomSpline",
                            "com.badlogic.gdx.math.BSpline"};
   zx_value self = gdx_identify(zxv_object(), classes[kind]);
+  gdx_implement(self, "com.badlogic.gdx.math.Path");
   if (kind == PATH_BEZIER) {
     u_set(self, "points", zxv_call0(zxv_import("./collections.c", "Array")));
   } else {
@@ -318,7 +319,7 @@ static zx_value path_new(zx_value context, zx_value args) {
     u_set(self, ops[i], u_bind(path_method, self, i, kind));
   }
   u_set(self, "locate", u_get(self, "approximate"));
-  if (zxv_length(args)) {
+  if (gdx_count(args)) {
     return path_set(self, kind, args);
   }
   return self;

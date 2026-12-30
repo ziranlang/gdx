@@ -423,4 +423,162 @@ static zx_value char_text_method(zx_value binding, zx_value args) {
   }
   return zxv_undefined();
 }
+
+/* CharArray.reader() and writer(), which share the storage of the array. */
+enum {
+  CHAR_READ,
+  CHAR_READY,
+  CHAR_MARK,
+  CHAR_RESET,
+  CHAR_SKIP,
+  CHAR_MARKABLE,
+  CHAR_CLOSE,
+  CHAR_WRITE,
+  CHAR_APPEND
+};
+
+static zx_value char_stream_method(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), array = u_get(self, "__array"),
+           first = u_at(args, 0);
+  int op = u_int(binding, 1), size = u_num(array, "size"), at = u_num(self, "__at");
+  switch (op) {
+  case CHAR_READ: {
+    if (u_is_undefined(first)) {
+      if (at >= size) {
+        return zxv_number(-1);
+      }
+      u_number(self, "__at", at + 1);
+      return u_at(u_get(array, "items"), at);
+    }
+    int whole = u_is_undefined(u_at(args, 1)), room = zxv_length(first),
+        offset = whole ? 0 : u_int(args, 1), count = whole ? room : u_int(args, 2);
+    if (offset < 0 || count < 0 || (double)offset + count > room) {
+      array_error("IndexOutOfBoundsException", "range");
+    }
+    if (!count) {
+      return zxv_number(0);
+    }
+    if (at >= size) {
+      return zxv_number(-1);
+    }
+    count = count < size - at ? count : size - at;
+    for (int i = 0; i < count; i++) {
+      zxv_set(first, zxv_number(offset + i), u_at(u_get(array, "items"), at + i));
+    }
+    u_number(self, "__at", at + count);
+    return zxv_number(count);
+  }
+  case CHAR_READY:
+    return zxv_boolean(at < size);
+  case CHAR_MARK:
+    u_number(self, "__mark", at);
+    break;
+  case CHAR_RESET:
+    u_number(self, "__at", u_num(self, "__mark"));
+    break;
+  case CHAR_SKIP: {
+    double count = zxv_as_number(first);
+    count = at + count > size ? size - at : count;
+    if (count < 0) {
+      return zxv_number(0);
+    }
+    u_number(self, "__at", at + count);
+    return zxv_number(count);
+  }
+  case CHAR_MARKABLE:
+    return zxv_boolean(1);
+  case CHAR_WRITE:
+    /* libGDX hands the length of a part of a text on as its end. */
+    zxv_call(u_get(array, "append"), zxv_is_number(first)
+                                         ? zxv_list(zxv_number(u_int(args, 0) & 65535))
+                                         : args);
+    break;
+  case CHAR_APPEND:
+    zxv_call(u_get(array, "append"), args);
+    return self;
+  }
+  return zxv_undefined();
+}
+
+static zx_value char_stream(zx_value array, int writes) {
+  zx_value self =
+      zxv_record("__array", array, "__at", zxv_number(0), "__mark", zxv_number(0));
+  const char *names[] = {"read", "ready",         "mark", "reset",
+                         "skip", "markSupported", "close"};
+  if (writes) {
+    const char *output[] = {"write", "append", "flush", "close"};
+    for (int i = 0; i < u_count(output); i++) {
+      u_set(self, output[i],
+            u_bind(char_stream_method, self,
+                   !i       ? CHAR_WRITE
+                   : i == 1 ? CHAR_APPEND
+                            : CHAR_CLOSE,
+                   0));
+    }
+    return self;
+  }
+  for (int i = 0; i < u_count(names); i++) {
+    u_set(self, names[i], u_bind(char_stream_method, self, i, 0));
+  }
+  return self;
+}
+
+/* Reads up to "limit" units, or all of them when that is negative. */
+static zx_value char_read_from(zx_value self, zx_value reader, int limit) {
+  if (u_is_null(reader)) {
+    array_error("NullPointerException", "null reader");
+  }
+  int total = -1;
+  for (;;) {
+    int size = u_num(self, "size"),
+        room = limit < 0 ? 1 : limit - (total < 0 ? 0 : total);
+    if (!room) {
+      break;
+    }
+    zx_value items = array_reserve(self, size + room, 1.75f);
+    int count = limit < 0 ? (int)zxv_length(items) - size : room;
+    count = zxv_as_number(
+        zxv_call_receiver(u_get(reader, "read"), reader,
+                          zxv_list(items, zxv_number(size), zxv_number(count))));
+    if (count == -1) {
+      break;
+    }
+    total = (total < 0 ? 0 : total) + count;
+    u_number(self, "size", size + count);
+  }
+  return zxv_number(total);
+}
+
+enum { CHAR_READER, CHAR_WRITER, CHAR_READ_FROM, CHAR_APPEND_TO };
+
+static zx_value char_transfer(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), first = u_at(args, 0), second = u_at(args, 1);
+  int op = u_int(binding, 1), size = u_num(self, "size");
+  if (op <= CHAR_WRITER) {
+    return char_stream(self, op == CHAR_WRITER);
+  }
+  if (op == CHAR_READ_FROM) {
+    int limit = u_is_undefined(second) ? -1 : u_int(args, 1);
+    return !u_is_undefined(second) && limit <= 0 ? zxv_number(0)
+                                                 : char_read_from(self, first, limit);
+  }
+  if (u_is_null(first)) {
+    array_error("NullPointerException", "null target");
+  }
+  if (u_is_undefined(u_get(first, "write"))) {
+    zxv_call_receiver(u_get(first, "append"), first,
+                      zxv_list(zxv_method0(self, "toString")));
+  } else {
+    zxv_call_receiver(u_get(first, "write"), first,
+                      zxv_list(u_get(self, "items"), zxv_number(0), zxv_number(size)));
+  }
+  return zxv_undefined();
+}
+
+static void char_bind_transfer(zx_value self) {
+  const char *names[] = {"reader", "writer", "readFrom", "appendTo"};
+  for (int i = 0; i < u_count(names); i++) {
+    u_set(self, names[i], u_bind(char_transfer, self, i, 0));
+  }
+}
 #endif

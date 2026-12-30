@@ -459,6 +459,21 @@ static zx_value gl_profile_new(zx_value level, zx_value args) {
        i < u_count(gl_methods) && gl_methods[i].level <= zxv_as_number(level); i++) {
     u_set(self, gl_methods[i].name, u_bind(gl_forward, self, i, 0));
   }
-  return self;
+  static const char
+      *classes[] = {"com.badlogic.gdx.graphics.profiling.GL20Interceptor",
+                    "com.badlogic.gdx.graphics.profiling.GL30Interceptor",
+                    "com.badlogic.gdx.graphics.profiling.GL31Interceptor",
+                    "com.badlogic.gdx.graphics.profiling.GL32Interceptor"},
+      *calls[] = {"com.badlogic.gdx.graphics.GL20", "com.badlogic.gdx.graphics.GL30",
+                  "com.badlogic.gdx.graphics.GL31", "com.badlogic.gdx.graphics.GL32"};
+  int version = zxv_as_number(level), top = version == 20 ? 0 : version - 29;
+  gdx_implement(self, "com.badlogic.gdx.graphics.profiling.GLInterceptor");
+  for (int i = 0; i <= top; i++) {
+    gdx_implement(self, calls[i]);
+    if (i) {
+      gdx_implement(self, classes[i]);
+    }
+  }
+  return gdx_identify(self, classes[top]);
 }
 #endif

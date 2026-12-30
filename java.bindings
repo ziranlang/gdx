@@ -582,3 +582,14 @@ com.badlogic.gdx.utils.compression.rangecoder.Encoder rangecoder.c
 com.badlogic.gdx.utils.compression.rangecoder.Decoder rangecoder.c
 com.badlogic.gdx.utils.compression.rangecoder.BitTreeEncoder rangecoder.c
 com.badlogic.gdx.utils.compression.rangecoder.BitTreeDecoder rangecoder.c
+com.badlogic.gdx.net.HttpParametersUtils records.c
+com.badlogic.gdx.graphics.g3d.utils.AnimationController controllers.c
+com.badlogic.gdx.graphics.g3d.utils.BaseAnimationController controllers.c
+com.badlogic.gdx.graphics.g3d.utils.CameraInputController controllers.c
+com.badlogic.gdx.graphics.g3d.utils.FirstPersonCameraController controllers.c
+com.badlogic.gdx.graphics.g3d.particles.ParallelArray particles3d.c
+com.badlogic.gdx.graphics.g3d.particles.ParticleSorter particles3d.c
+com.badlogic.gdx.graphics.g3d.particles.renderers.ParticleControllerRenderData particles3d.c
+com.badlogic.gdx.graphics.g3d.particles.renderers.BillboardControllerRenderData particles3d.c
+com.badlogic.gdx.graphics.g3d.particles.renderers.PointSpriteControllerRenderData particles3d.c
+com.badlogic.gdx.graphics.g3d.particles.renderers.ModelInstanceControllerRenderData particles3d.c

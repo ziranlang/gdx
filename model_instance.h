@@ -267,7 +267,8 @@ static zx_value instance_new(zx_value state, zx_value args) {
   }
   instance_animations(self, u_get(source, "animations"), share);
   zxv_method0(self, "calculateTransforms");
-  return self;
+  gdx_implement(self, "com.badlogic.gdx.graphics.g3d.RenderableProvider");
+  return gdx_identify(self, "com.badlogic.gdx.graphics.g3d.ModelInstance");
 }
 
 static zx_value instance_class(void) {

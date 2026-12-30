@@ -617,5 +617,7 @@ static void zx_module_init(void) {
   zxv_export("Polyline",
              gdx_register(zxv_bind(poly_new, zxv_boolean(1)),
                           "com.badlogic.gdx.math.Polyline", GDX_DEFAULT_CTOR, NULL));
-  zxv_export("GeometryUtils", geometry_utilities());
+  zxv_export("GeometryUtils",
+             gdx_register(geometry_utilities(), "com.badlogic.gdx.math.GeometryUtils",
+                          0, NULL));
 }

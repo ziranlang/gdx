@@ -11,8 +11,23 @@ static const char *spawn_sizes[] = {"spawnWidthValue", "spawnHeightValue",
 static const char *spawn_offsets[] = {"xOffsetValue", "yOffsetValue", "zOffsetValue"};
 static const char *spawn_axes[] = {"x", "y", "z"};
 
+#define SPATIAL_VALUES "com.badlogic.gdx.graphics.g3d.particles.values."
+
+static zx_value spatial_value(int kind, zx_value scratch) {
+  zx_value self = particle_curve_value(kind, scratch, 1);
+  gdx_implement(self, SPATIAL_VALUES "ParticleValue");
+  if (kind == PV_SCALED) {
+    gdx_implement(self, SPATIAL_VALUES "RangedNumericValue");
+  }
+  return gdx_identify(self, kind == PV_SCALED     ? SPATIAL_VALUES "ScaledNumericValue"
+                            : kind == PV_RANGE    ? SPATIAL_VALUES "RangedNumericValue"
+                            : kind == PV_NUMERIC  ? SPATIAL_VALUES "NumericValue"
+                            : kind == PV_GRADIENT ? SPATIAL_VALUES "GradientColorValue"
+                                                  : SPATIAL_VALUES "ParticleValue");
+}
+
 static zx_value spatial_value_new(zx_value binding, zx_value args) {
-  zx_value self = particle_curve_value(u_int(binding, 1), u_at(binding, 0), 1);
+  zx_value self = spatial_value(u_int(binding, 1), u_at(binding, 0));
   if (!u_is_undefined(u_at(args, 0))) {
     zxv_method1(self, "load", u_at(args, 0));
   }
@@ -205,7 +220,7 @@ static zx_value spawn_method(zx_value binding, zx_value args) {
 
 static zx_value spawn_new(zx_value binding, zx_value args) {
   zx_value kind = u_at(binding, 1);
-  zx_value self = particle_curve_value(PV_BASE, zxv_null(), 1);
+  zx_value self = spatial_value(PV_BASE, zxv_null());
   u_set(self, "shapeKind", kind);
   u_set(self, "shapeBinding", binding);
   u_set(self, "edges", zxv_boolean(0));
@@ -216,8 +231,8 @@ static zx_value spawn_new(zx_value binding, zx_value args) {
                            "isEdges", "getSide"};
   int ellipse = zxv_as_number(kind) == SPAWN_ELLIPSE;
   for (int i = 0; i < 3; i++) {
-    u_set(self, spawn_offsets[i], particle_curve_value(PV_RANGE, zxv_null(), 1));
-    u_set(self, spawn_sizes[i], particle_curve_value(PV_SCALED, zxv_null(), 1));
+    u_set(self, spawn_offsets[i], spatial_value(PV_RANGE, zxv_null()));
+    u_set(self, spawn_sizes[i], spatial_value(PV_SCALED, zxv_null()));
   }
   for (int i = 0; i < (ellipse ? 5 : 4); i++) {
     u_set(self, getters[i], u_bind(spawn_method, self, SPAWN_GET, i));
@@ -237,7 +252,15 @@ static zx_value spawn_new(zx_value binding, zx_value args) {
   if (!u_is_undefined(u_at(args, 0))) {
     zxv_method1(self, "load", u_at(args, 0));
   }
-  return self;
+  const char *classes[] = {
+      "com.badlogic.gdx.graphics.g3d.particles.values.PointSpawnShapeValue",
+      "com.badlogic.gdx.graphics.g3d.particles.values.LineSpawnShapeValue",
+      "com.badlogic.gdx.graphics.g3d.particles.values.RectangleSpawnShapeValue",
+      "com.badlogic.gdx.graphics.g3d.particles.values.CylinderSpawnShapeValue",
+      "com.badlogic.gdx.graphics.g3d.particles.values.EllipseSpawnShapeValue"};
+  gdx_implement(self, SPATIAL_VALUES "SpawnShapeValue");
+  gdx_implement(self, SPATIAL_VALUES "PrimitiveSpawnShapeValue");
+  return gdx_identify(self, classes[(int)zxv_as_number(kind)]);
 }
 
 static zx_value spawn_triangle_pick(zx_value coordinates, zx_value args) {
@@ -259,6 +282,7 @@ static zx_value spawn_triangle_pick(zx_value coordinates, zx_value args) {
 }
 
 static zx_value spawn_triangle(zx_value binding, zx_value args) {
-  return zxv_record("pick", zxv_bind(spawn_triangle_pick, args));
+  return gdx_identify(zxv_record("pick", zxv_bind(spawn_triangle_pick, args)),
+                      SPATIAL_VALUES "MeshSpawnShapeValue.Triangle");
 }
 #endif

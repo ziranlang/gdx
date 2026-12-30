@@ -68,6 +68,14 @@
       "source": "files.c",
       "kind": "library"
     },
+    "controllers": {
+      "source": "controllers.c",
+      "kind": "library"
+    },
+    "particles3d": {
+      "source": "particles3d.c",
+      "kind": "library"
+    },
     "compression": {
       "source": "compression.c",
       "kind": "library"
