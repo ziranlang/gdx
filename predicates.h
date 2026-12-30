@@ -25,7 +25,7 @@ static void predicate_reset(zx_value self, zx_value source, zx_value predicate) 
   u_set(self, "predicate", predicate);
   u_set(self, "end", zxv_boolean(0));
   u_set(self, "peeked", zxv_boolean(0));
-  u_set(self, "__next", zxv_null());
+  u_set(self, "nextValue", zxv_null());
 }
 
 /* Null marks an empty lookahead, as in libGDX. hasNext() can therefore report
@@ -34,7 +34,7 @@ static int predicate_peek(zx_value self) {
   if (zxv_truth(u_get(self, "end"))) {
     return 0;
   }
-  if (!u_is_null(u_get(self, "__next"))) {
+  if (!u_is_null(u_get(self, "nextValue"))) {
     return 1;
   }
   u_set(self, "peeked", zxv_boolean(1));
@@ -42,7 +42,7 @@ static int predicate_peek(zx_value self) {
   while (zxv_truth(gdx_invoke(source, "hasNext", zxv_array()))) {
     zx_value item = gdx_invoke(source, "next", zxv_array());
     if (predicate_accepts(u_get(self, "predicate"), item)) {
-      u_set(self, "__next", item);
+      u_set(self, "nextValue", item);
       return 1;
     }
   }
@@ -56,11 +56,11 @@ static zx_value predicate_method(zx_value binding, zx_value args) {
   case PRED_HAS:
     return zxv_boolean(predicate_peek(self));
   case PRED_NEXT: {
-    if (u_is_null(u_get(self, "__next")) && !predicate_peek(self)) {
+    if (u_is_null(u_get(self, "nextValue")) && !predicate_peek(self)) {
       return zxv_null();
     }
-    zx_value result = u_get(self, "__next");
-    u_set(self, "__next", zxv_null());
+    zx_value result = u_get(self, "nextValue");
+    u_set(self, "nextValue", zxv_null());
     u_set(self, "peeked", zxv_boolean(0));
     return result;
   }
@@ -96,13 +96,13 @@ static zx_value predicate_iterable_set(zx_value self, zx_value args) {
 
 static zx_value predicate_iterate(zx_value self, zx_value args) {
   zx_value source = predicate_source(u_get(self, "iterable")),
-           predicate = u_get(self, "predicate"), cached = u_get(self, "__iterator");
+           predicate = u_get(self, "predicate"), cached = u_get(self, "cachedIterator");
   if (zxv_truth(u_get(collections_settings, "allocateIterators"))) {
     return predicate_iterator_new(zxv_null(), zxv_list(source, predicate));
   }
-  if (u_is_undefined(cached)) {
+  if (u_is_null(cached)) {
     cached = predicate_iterator_new(zxv_null(), zxv_list(source, predicate));
-    u_set(self, "__iterator", cached);
+    u_set(self, "cachedIterator", cached);
   } else {
     predicate_reset(cached, source, predicate);
   }
@@ -111,6 +111,7 @@ static zx_value predicate_iterate(zx_value self, zx_value args) {
 
 static zx_value predicate_iterable_new(zx_value binding, zx_value args) {
   zx_value self = zxv_object();
+  u_set(self, "cachedIterator", zxv_null());
   u_set(self, "set", zxv_bind(predicate_iterable_set, self));
   u_set(self, "iterator", zxv_bind(predicate_iterate, self));
   predicate_iterable_set(self, args);

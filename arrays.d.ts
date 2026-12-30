@@ -199,6 +199,7 @@ export interface CharArray {
   appendFixedWidthPadRight: (arg0: unknown, arg1: number, arg2: number) => CharArray;
   appendNull: () => CharArray;
   appendLine: (arg0?: string | null) => CharArray;
+  appendSeparatorOrDefault: (arg0: number, arg1: number) => CharArray;
   appendSeparator: (
     arg0: string | number | null,
     arg1?: string | number | null

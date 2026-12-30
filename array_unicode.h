@@ -100,7 +100,7 @@ static zx_value char_extra(zx_value binding, zx_value args) {
   }
   if (op == CHAR_SEPARATOR) {
     zx_value separator = first;
-    if (zxv_is_number(second)) {
+    if (!u_int(binding, 2) && zxv_is_number(second)) {
       if (u_int(args, 1) <= 0) {
         return self;
       }
@@ -125,6 +125,7 @@ static zx_value char_extra(zx_value binding, zx_value args) {
 }
 
 static void char_extra_bind(zx_value self) {
+  u_set(self, "appendSeparatorOrDefault", u_bind(char_extra, self, CHAR_SEPARATOR, 1));
   const char *names[] = {"codePointAt",
                          "codePointBefore",
                          "codePointCount",

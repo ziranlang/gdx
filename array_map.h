@@ -93,7 +93,9 @@ enum {
   AM_IDENTITY,
   AM_TEXT,
   AM_ENTRIES,
-  AM_ITERATOR
+  AM_ITERATOR,
+  AM_KEYS,
+  AM_VALUES
 };
 
 static zx_value array_map_write(zx_value map, int op, zx_value args) {
@@ -398,6 +400,10 @@ static zx_value array_map_method(zx_value binding, zx_value args) {
   case AM_SHUFFLE:
     array_map_permute(map, op == AM_SHUFFLE, size);
     break;
+  case AM_KEYS:
+    return array_map_cursor(map, 1, iterator_acquire(map, "__keysIterator"));
+  case AM_VALUES:
+    return array_map_cursor(map, 2, iterator_acquire(map, "__valuesIterator"));
   case AM_ENTRIES:
   case AM_ITERATOR:
     return array_map_cursor(map, 0, iterator_acquire(map, "__entriesIterator"));
@@ -430,16 +436,17 @@ static zx_value array_map_new(zx_value binding, zx_value args) {
     array_map_resize(map, capacity);
   }
   const char *methods[] = {
-      "put",         "putMissing",     "insert",      "putAll",
-      "get",         "getKey",         "getKeyAt",    "getValueAt",
-      "firstKey",    "firstValue",     "peekKey",     "peekValue",
-      "setKey",      "setValue",       "containsKey", "containsValue",
-      "indexOfKey",  "indexOfValue",   "removeKey",   "removeValue",
-      "removeIndex", "isEmpty",        "notEmpty",    "clear",
-      "shrink",      "ensureCapacity", "reverse",     "shuffle",
-      "truncate",    "hashCode",       "equals",      "equalsIdentity",
-      "toString",    "entries",        "iterator"};
-  for (int i = 0; i <= AM_ITERATOR; i++) {
+      "put",          "putMissing",     "insert",      "putAll",
+      "get",          "getKey",         "getKeyAt",    "getValueAt",
+      "firstKey",     "firstValue",     "peekKey",     "peekValue",
+      "setKey",       "setValue",       "containsKey", "containsValue",
+      "indexOfKey",   "indexOfValue",   "removeKey",   "removeValue",
+      "removeIndex",  "isEmpty",        "notEmpty",    "clear",
+      "shrink",       "ensureCapacity", "reverse",     "shuffle",
+      "truncate",     "hashCode",       "equals",      "equalsIdentity",
+      "toString",     "entries",        "iterator",    "keyIterator",
+      "valueIterator"};
+  for (int i = 0; i <= AM_VALUES; i++) {
     u_set(map, methods[i], u_bind(array_map_method, map, i, 0));
   }
   return gdx_identify(map, GDX_UTIL "ArrayMap");

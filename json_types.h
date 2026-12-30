@@ -45,6 +45,12 @@
   "double otherwise. */\n"                                                             \
   "export interface UBJsonWriter { object(name?: string): UBJsonWriter; "              \
   "array(name?: string): UBJsonWriter; name(name: string): UBJsonWriter; "             \
+  "valueByte(value:number|number[]):UBJsonWriter; "                                    \
+  "setByte(name:string,value:number|number[]):UBJsonWriter; "                          \
+  "valueShort(value:number|number[]):UBJsonWriter; "                                   \
+  "setShort(name:string,value:number|number[]):UBJsonWriter; "                         \
+  "valueChar(value:number|number[]):UBJsonWriter; "                                    \
+  "setChar(name:string,value:number|number[]):UBJsonWriter; "                          \
   "value(value?: unknown): UBJsonWriter; set(name: string, value?: "                   \
   "unknown): UBJsonWriter; pop(): UBJsonWriter; flush(): void; close(): "              \
   "void; }\n"                                                                          \

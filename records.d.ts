@@ -1708,6 +1708,12 @@ export interface UBJsonWriter {
   object: (arg0?: string) => UBJsonWriter;
   array: (arg0?: string) => UBJsonWriter;
   name: (arg0: string) => UBJsonWriter;
+  valueByte: (arg0: number | number[]) => UBJsonWriter;
+  setByte: (arg0: string, arg1: number | number[]) => UBJsonWriter;
+  valueShort: (arg0: number | number[]) => UBJsonWriter;
+  setShort: (arg0: string, arg1: number | number[]) => UBJsonWriter;
+  valueChar: (arg0: number | number[]) => UBJsonWriter;
+  setChar: (arg0: string, arg1: number | number[]) => UBJsonWriter;
   value: (arg0?: unknown) => UBJsonWriter;
   set: (arg0: string, arg1?: unknown) => UBJsonWriter;
   pop: () => UBJsonWriter;

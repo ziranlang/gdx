@@ -765,6 +765,7 @@ static void zx_module_init(void) {
       "number, pad: number): CharArray; appendNull(): CharArray; appendLine(value?: "
       "string | null): CharArray; appendln(value?: string | number | boolean | "
       "number[] | CharSequence | null, start?: number, end?: number): CharArray; "
+      "appendSeparatorOrDefault(separator:number, defaultChar:number):CharArray; "
       "appendSeparator(separator: string | number | null, defaultOrIndex?: string | "
       "number | null): CharArray; }\n"
       "export interface CharArrayConstructor { "

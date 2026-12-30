@@ -328,7 +328,10 @@ static int ub_number_type(double value) {
 
 static void ub_number(zx_value self, int type, zx_value value) {
   ub_put(self,
-         type == 'l'   ? "writeInt"
+         type == 'i'   ? "writeByte"
+         : type == 'I' ? "writeShort"
+         : type == 'C' ? "writeChar"
+         : type == 'l' ? "writeInt"
          : type == 'L' ? "writeLong"
          : type == 'd' ? "writeFloat"
                        : "writeDouble",
@@ -365,7 +368,7 @@ static void ub_tree(zx_value self, zx_value value) {
   }
 }
 
-static void ub_list(zx_value self, zx_value values) {
+static void ub_list(zx_value self, zx_value values, int forced) {
   int count = zxv_length(values), type = 'l';
   zx_value first = u_at(values, 0);
   ub_start(self, 1);
@@ -380,7 +383,7 @@ static void ub_list(zx_value self, zx_value values) {
     type = 'S';
   }
   int fits = 1, whole = 1, wide = 0;
-  for (int i = 0; i < count && type != 'S'; i++) {
+  for (int i = 0; !forced && i < count && type != 'S'; i++) {
     double value = u_at_number(values, i);
     int each = ub_number_type(value);
     whole &= each == 'l' || each == 'L';
@@ -389,6 +392,9 @@ static void ub_list(zx_value self, zx_value values) {
   }
   if (type != 'S') {
     type = whole ? wide ? 'L' : 'l' : fits ? 'd' : 'D';
+  }
+  if (forced) {
+    type = forced;
   }
   ub_type(self, '$');
   ub_type(self, type);
@@ -407,7 +413,7 @@ static void ub_list(zx_value self, zx_value values) {
 
 static void ub_write(zx_value self, zx_value value) {
   if (zxv_is_array(value)) {
-    ub_list(self, value);
+    ub_list(self, value, 0);
     return;
   }
   if (u_is_object(value)) {
@@ -437,6 +443,22 @@ enum { UB_OBJECT, UB_ARRAY, UB_NAME, UB_VALUE, UB_SET, UB_POP, UB_FLUSH, UB_CLOS
 static zx_value ub_writer_call(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), first = u_at(args, 0);
   int op = u_int(binding, 1);
+  int type = u_int(binding, 2);
+  if (type) {
+    if (op == UB_SET) {
+      ub_name(self, first);
+      first = u_at(args, 1);
+    }
+    if (zxv_is_array(first)) {
+      ub_list(self, first, type);
+    } else {
+      ub_check_name(self);
+      /* libGDX emits I for a single char and C for a packed char array. */
+      ub_type(self, type == 'C' ? 'I' : type);
+      ub_number(self, type, first);
+    }
+    return self;
+  }
   switch (op) {
   case UB_OBJECT:
   case UB_ARRAY:
@@ -479,6 +501,13 @@ static zx_value ub_writer_new(zx_value context, zx_value args) {
                          "set",    "pop",   "flush", "close"};
   for (int i = 0; i < u_count(names); i++) {
     u_set(self, names[i], u_bind(ub_writer_call, self, i, 0));
+  }
+  const char *values[] = {"valueByte", "valueShort", "valueChar"};
+  const char *sets[] = {"setByte", "setShort", "setChar"};
+  const int types[] = {'i', 'I', 'C'};
+  for (int i = 0; i < 3; i++) {
+    u_set(self, values[i], u_bind(ub_writer_call, self, UB_VALUE, types[i]));
+    u_set(self, sets[i], u_bind(ub_writer_call, self, UB_SET, types[i]));
   }
   return gdx_identify(self, UBJSON_NAME "Writer");
 }

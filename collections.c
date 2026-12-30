@@ -330,6 +330,14 @@ static zx_value collection_pairs(zx_value owner) {
 
 enum { I_NEXT, I_HAS, I_SELF, I_REMOVE, I_RESET, I_ARRAY };
 
+static void cursor_has_next(zx_value cursor, zx_value map, int mode, int available) {
+  if (mode == 1 && collection_key_kind(map) >= M_INT_OBJECT) {
+    u_set(cursor, "hasNext", zxv_boolean(available));
+  } else if (mode == 1 && !u_is_undefined(u_get(map, "__gdxSetKind"))) {
+    u_set(cursor, "hasNextValue", zxv_boolean(available));
+  }
+}
+
 static zx_value map_iterator_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), map = u_get(self, "__map"),
            pairs = u_get(self, "__pairs");
@@ -342,14 +350,13 @@ static zx_value map_iterator_method(zx_value binding, zx_value args) {
     return self;
   }
   if (op == I_HAS) {
-    return zxv_boolean(index < zxv_length(pairs));
+    zx_value flag = u_get(self, "hasNextValue");
+    return u_is_undefined(flag) ? zxv_boolean(index < zxv_length(pairs)) : flag;
   }
   if (op == I_RESET) {
     pairs = collection_pairs(map);
     u_set(self, "__pairs", pairs);
-    if (mode == 1 && collection_key_kind(map) >= M_INT_OBJECT) {
-      u_set(self, "hasNext", zxv_boolean(zxv_length(pairs) > 0));
-    }
+    cursor_has_next(self, map, mode, zxv_length(pairs) > 0);
     u_number(self, "__index", 0);
     u_number(self, "__last", -1);
     return zxv_undefined();
@@ -392,15 +399,14 @@ static zx_value map_iterator_method(zx_value binding, zx_value args) {
     }
     return target;
   }
-  if (index >= zxv_length(pairs)) {
+  if (index >= zxv_length(pairs) || (!u_is_undefined(u_get(self, "hasNextValue")) &&
+                                     !zxv_truth(u_get(self, "hasNextValue")))) {
     map_error("NoSuchElementException");
   }
   zx_value pair = u_at(pairs, index);
   u_number(self, "__last", index);
   u_number(self, "__index", index + 1);
-  if (mode == 1 && collection_key_kind(map) >= M_INT_OBJECT) {
-    u_set(self, "hasNext", zxv_boolean(index + 1 < zxv_length(pairs)));
-  }
+  cursor_has_next(self, map, mode, index + 1 < zxv_length(pairs));
   if (mode) {
     return u_at(pair, mode == 1 ? 0 : 1);
   }
@@ -452,9 +458,7 @@ static zx_value collection_cursor(zx_value self, int mode, zx_value iterator) {
   u_set(iterator, "__pairs", collection_pairs(self));
   u_number(iterator, "__index", 0);
   u_number(iterator, "__last", -1);
-  if (mode == 1 && collection_key_kind(self) >= M_INT_OBJECT) {
-    u_set(iterator, "hasNext", zxv_boolean(zxv_length(u_get(iterator, "__pairs")) > 0));
-  }
+  cursor_has_next(iterator, self, mode, zxv_length(u_get(iterator, "__pairs")) > 0);
   return iterator;
 }
 
@@ -650,14 +654,15 @@ static void zx_module_init(void) {
       "interface Cursor<T>{hasNext():boolean;next():T|null;remove():void;"
       "}\n"
       "interface Source<T>{iterator():Cursor<T>;}\n"
-      "export interface PredicateIterator<T> {iterator:Cursor<T>;"
+      "export interface PredicateIterator<T> {nextValue:T|null;iterator:Cursor<T>;"
       "predicate:Accepts<any>;end:boolean;peeked:boolean;hasNext():boolean;"
       "next():T|null;remove():void;"
       "set(source:Cursor<any>|Source<any>,predicate:Accepts<any>):void;}\n"
       "export declare const "
       "PredicateIterator:{new<T>(source:Cursor<T>|Source<T>,predicate:Accepts<T>):P"
       "redicateIterator<T>;};\n"
-      "export interface PredicateIterable<T> {iterable:Source<T>;"
+      "export interface PredicateIterable<T> "
+      "{cachedIterator:PredicateIterator<T>|null;iterable:Source<T>;"
       "predicate:Accepts<any>;iterator():PredicateIterator<T>;"
       "set(source:Source<any>,predicate:Accepts<any>):void;}\n"
       "export declare const "
@@ -704,7 +709,8 @@ static void zx_module_init(void) {
       "hashCode(): number;\n"
       " equals(other: unknown): boolean; equalsIdentity(other: unknown): boolean; "
       "toString(): string;\n"
-      " entries(): MapEntries<K,V>; iterator(): MapEntries<K,V>; }\n"
+      " keyIterator(): Keys<K>; valueIterator(): Values<V>; entries(): "
+      "MapEntries<K,V>; iterator(): MapEntries<K,V>; }\n"
       "export declare const ArrayMap: { new <K, V>(capacity?: number): ArrayMap<K, "
       "V>;\n"
       " new <K, V>(ordered: boolean, capacity: number): ArrayMap<K, V>;\n"
@@ -760,7 +766,8 @@ static void zx_module_init(void) {
       "toString(separator?: string): string; addAll(source: T[], offset?: number, "
       "count?: number): boolean; addAll(source: GdxArray<T>, offset?: number, "
       "count?: number): void; addAll(source: ObjectSet<T>): void; }\n"
-      "export interface ObjectSetIterator<T> { next(): T; remove(): void; reset(): "
+      "export interface ObjectSetIterator<T> { hasNextValue:boolean; next(): T; "
+      "remove(): void; reset(): "
       "void; hasNext(): boolean; iterator(): ObjectSetIterator<T>; "
       "toArray(target?: GdxArray<T>): GdxArray<T>; }\n"
       "export declare const ObjectSet: { new <T>(): ObjectSet<T>; new "

@@ -283,7 +283,8 @@ current elements, additions remain visible and other edits throw.
 bulk insertion, copying, removal and iterator projections. Hash iteration
 order is unspecified. Primitive sets visit zero first. `LongSet` uses the
 same exact integer range as `LongArray`. Use `hasNext()` on object cursors
-and `hasNext` on primitive cursors. Object cursors expose only the method.
+and `hasNext` on primitive cursors. Java object cursors also have a mutable
+`hasNext` field, called `hasNextValue` in TypeScript.
 Table resizing and capacity-limited clearing are outside this binding.
 
 `OrderedMap.orderedKeys()` and `OrderedSet.orderedItems()` expose their live
@@ -295,8 +296,10 @@ Map entries expose the current value when `next()` runs.
 `putAll` can create duplicate keys. `get` reads the last matching entry, while
 `put` replaces the first. Use `entries()` for pairs. Import `ArrayMap.Keys`
 and `ArrayMap.Values` in Java or `Keys` and `Values` in TypeScript to construct
-independent cursors. `toArray()` leaves the cursor position unchanged. The `keys` and `values`
-fields expose arrays, so the methods with the same names are unavailable.
+independent cursors. `toArray()` leaves the cursor position unchanged. Java `keys()` and
+`values()` provide reusable cursors alongside the backing fields. TypeScript
+calls these methods `keyIterator()` and `valueIterator()`. The predicate
+lookahead and cached cursor fields are `nextValue` and `cachedIterator` in TypeScript.
 
 `DefaultPool<T>` obtains new objects from a supplier. `ReflectionPool<T>` uses
 registered no-argument constructors. Both return the most recently freed object
@@ -618,8 +621,14 @@ units that fit. Text replacement skips the new text. Indices and widths
 are UTF-16 code units. `offsetByCodePoints` walks either direction, counting
 an unpaired surrogate as one unit. Fixed-width fields truncate on the padded
 side. `appendln` uses the same numeric character convention as `append`.
-The second numeric argument of `appendSeparator` is a loop index. The Java
-`(char, char)` overload remains unmeasured.
+Java `appendSeparator(char, char)` appends the second character when the array
+is empty. TypeScript uses `appendSeparatorOrDefault` for this overload and
+`appendSeparator` for the numeric loop index.
+
+`UBJsonWriter` preserves the Java byte, short and char tags for scalars and
+arrays. TypeScript callers select these via `valueByte`, `valueShort`,
+`valueChar` or the corresponding `set` methods. Other numeric arguments
+use the smallest of int, long, float and double that keeps the value.
 
 ### Binary heaps
 

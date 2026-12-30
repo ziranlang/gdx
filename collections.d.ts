@@ -184,6 +184,7 @@ export type GdxArray<T = unknown> = {
 export type GdxComparator<T> =
   ((arg0: T, arg1: T) => number) | { compare: (arg0: T, arg1: T) => number };
 export type PredicateIterable<T> = {
+  cachedIterator: PredicateIterator<T> | null;
   iterable: Source<T>;
   predicate: Accepts<any>;
   iterator: () => PredicateIterator<T>;
@@ -196,6 +197,7 @@ export type Cursor<T> = {
   remove: () => void;
 };
 export type PredicateIterator<T> = {
+  nextValue: T | null;
   iterator: Cursor<T>;
   predicate: Accepts<any>;
   end: boolean;
@@ -492,6 +494,7 @@ export type ObjectSet<T = unknown> = {
     ((arg0: ObjectSet<T>) => void);
 };
 export type ObjectSetIterator<T> = {
+  hasNextValue: boolean;
   next: () => T;
   remove: () => void;
   reset: () => void;
@@ -756,6 +759,8 @@ export type ArrayMap<K = unknown, V = unknown> = {
   equals: (arg0: unknown) => boolean;
   equalsIdentity: (arg0: unknown) => boolean;
   toString: () => string;
+  keyIterator: () => Keys<K>;
+  valueIterator: () => Values<V>;
   entries: () => MapEntries<K, V>;
   iterator: () => MapEntries<K, V>;
 };
