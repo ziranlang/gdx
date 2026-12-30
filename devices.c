@@ -147,6 +147,8 @@ static void zx_module_init(void) {
       "export declare const KeyboardHeightObserver: object;\n"
       "export declare const AudioDevice: object;\n"
       "export declare const AudioRecorder: object;\n"
+      "export interface OnCompletionListener { "
+      "onCompletion(music:import(\"./audio.c\").Music):void; }\n"
       "export declare const OnCompletionListener: object;\n");
   zxv_export("AbstractInput",
              gdx_register(zxv_bind(input_new, zxv_null()), ABSTRACT_INPUT, 0, NULL));

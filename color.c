@@ -331,12 +331,20 @@ static zx_value color_static(zx_value binding, zx_value args) {
     return zxv_number(gdx_i32(((uint32_t)gdx_i32((float)(values[0] * 255)) << 8) |
                               (uint32_t)gdx_i32((float)(values[1] * 255))));
   }
-  if (op == CS_INT) {
+  /* Whole channels in the normalized range retain the float convention. */
+  int bytes = op == CS_FLOAT;
+  int above_one = 0;
+  for (int i = 0; i < 4 && bytes; i++) {
+    double v = u_at_number(args, i);
+    bytes = v >= 0 && v <= 255 && trunc(v) == v;
+    above_one |= v > 1;
+  }
+  if (op == CS_INT || (bytes && above_one)) {
     uint32_t packed = (uint32_t)gdx_i32(u_at_number(args, 0)) |
                       ((uint32_t)gdx_i32(u_at_number(args, 1)) << 8) |
                       ((uint32_t)gdx_i32(u_at_number(args, 2)) << 16) |
                       ((uint32_t)gdx_i32(u_at_number(args, 3)) << 24);
-    return zxv_number(gdx_i32(packed));
+    return op == CS_FLOAT ? color_float_bits(packed) : zxv_number(gdx_i32(packed));
   }
   if (op == CS_FLOAT) {
     return color_float_bits(color_pack(values, 0));
@@ -357,9 +365,44 @@ static zx_value number_new(zx_value binding, zx_value args) {
   return gdx_identify(zxv_object(), NUMBER_UTILS);
 }
 
+/* Split signed Java longs at 32 bits. Verify the low word after joining so
+ * an inexact numeric result cannot silently corrupt a binary64 payload. */
+static zx_value number_double_bits(double value, int encode) {
+  uint8_t data[8];
+  if (encode) {
+    ziran_pack_float(data, isnan(value) ? NAN : value, 8);
+    double high = data[7] >= 128 ? (double)data[7] - 256 : data[7];
+    double low = 0;
+    for (int i = 6; i >= 4; i--) {
+      high = high * 256 + data[i];
+    }
+    for (int i = 3; i >= 0; i--) {
+      low = low * 256 + data[i];
+    }
+    double bits = high * 4294967296.0 + low;
+    if (bits - high * 4294967296.0 != low) {
+      zxv_throw(zxv_string("Double bits exceed exact integer precision"));
+    }
+    return zxv_number(bits);
+  }
+  if (!(value >= -9223372036854775808.0 && value < 9223372036854775808.0 &&
+        trunc(value) == value)) {
+    zxv_throw(zxv_string("Expected signed long bits"));
+  }
+  for (int i = 0; i < 8; i++) {
+    double next = floor(value / 256);
+    data[i] = (uint8_t)(value - next * 256);
+    value = next;
+  }
+  return zxv_number(ziran_unpack_float(data, 8));
+}
+
 static zx_value number_convert(zx_value binding, zx_value args) {
   int op = zxv_as_number(binding);
   double v = u_at_number(args, 0);
+  if (op >= 5) {
+    return number_double_bits(v, op == 5);
+  }
   if (op == 3) {
     return color_float_bits((uint32_t)gdx_i32(v));
   }
@@ -376,8 +419,9 @@ static zx_value number_convert(zx_value binding, zx_value args) {
 static void zx_module_init(void) {
   zx_value numbers = gdx_register(zxv_bind(number_new, zxv_null()), NUMBER_UTILS,
                                   GDX_DEFAULT_CTOR, NULL);
-  const char *conversions[] = {"floatToIntBits", "floatToRawIntBits", "floatToIntColor",
-                               "intToFloatColor", "intBitsToFloat"};
+  const char *conversions[] = {
+      "floatToIntBits", "floatToRawIntBits", "floatToIntColor", "intToFloatColor",
+      "intBitsToFloat", "doubleToLongBits",  "longBitsToDouble"};
   for (int i = 0; i < u_count(conversions); i++) {
     u_set(numbers, conversions[i], zxv_bind(number_convert, zxv_number(i)));
   }
@@ -386,6 +430,7 @@ static void zx_module_init(void) {
       "export interface NumberUtils {} export declare const "
       "NumberUtils:{new():NumberUtils;floatToIntBits(v:number):number;"
       "floatToRawIntBits(v:number):number;floatToIntColor(v:number):number;"
+      "doubleToLongBits(v:number):number;longBitsToDouble(v:number):number;"
       "intToFloatColor(v:number):number;intBitsToFloat(v:number):number;}; "
       "export interface Color { r: number; g: number; b: number; a: number; "
       "set(color: Color, alpha?: number): Color; set(r: number, g?: number, b?: "

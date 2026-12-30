@@ -95,6 +95,8 @@ export declare const NumberUtils: {
   floatToIntBits: (arg0: number) => number;
   floatToRawIntBits: (arg0: number) => number;
   floatToIntColor: (arg0: number) => number;
+  doubleToLongBits: (arg0: number) => number;
+  longBitsToDouble: (arg0: number) => number;
   intToFloatColor: (arg0: number) => number;
   intBitsToFloat: (arg0: number) => number;
 };

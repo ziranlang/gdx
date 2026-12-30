@@ -3621,6 +3621,7 @@ export interface FPSLogger {
 }
 
 export interface Services {
+  new (): object;
   graphics: Graphics;
   files: any;
   audio: any;

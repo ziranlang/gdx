@@ -523,7 +523,7 @@ static void zx_module_init(void) {
       "boolean,callback?:unknown):void;isTextInputFieldOpened():boolean; "
       "justTouched(): boolean; isKeyPressed(code: number): boolean; "
       "isButtonPressed(button:number):boolean; } export interface Services "
-      "{graphics:Graphics;files:any;audio:any; "
+      "{new():object;graphics:Graphics;files:any;audio:any; "
       "gl:GL20Calls;gl20:GL20Calls;gl30:GL30Calls;gl31:GL31Calls;gl32:GL32Calls;app:"
       "Application; "
       "input: Input; net: any; } export "

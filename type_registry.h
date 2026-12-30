@@ -20,9 +20,7 @@ static zx_value gdx_class_info(zx_value token) {
   return info;
 }
 
-static zx_value gdx_marker(zx_value name) {
-  return zxv_concat(zxv_concat(zxv_string("[[java:"), name), zxv_string("]]"));
-}
+#include "type_identity.h"
 
 static zx_value gdx_register(zx_value type, const char *name, int flags,
                              const char *parent) {
@@ -46,15 +44,6 @@ static zx_value gdx_register(zx_value type, const char *name, int flags,
     }
   }
   return type;
-}
-
-static zx_value gdx_identify(zx_value value, const char *name) {
-  /* Superclass and interface markers precede the concrete type. PoolManager
-   * dispatches by exact class, so a base-class pool must not accept a subtype. */
-  zx_value key = zxv_string(name);
-  zxv_set(value, gdx_marker(key), zxv_boolean(1));
-  u_set(value, "__gdxConcreteClass", key);
-  return value;
 }
 
 /* An interface leaves the concrete class of the value alone. */

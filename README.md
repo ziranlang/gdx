@@ -341,6 +341,10 @@ identity, so padded −2147483648 uses `Integer.MIN_VALUE` semantics.
 
 `color.c` provides mutable float RGBA colors, copying, interpolation, arithmetic,
 hex strings and packed pixel conversion through shared math and IEEE-754 bytes.
+`Color.toFloatBits` treats whole channels from 0 to 255 as bytes when at
+least one exceeds 1. All-zero and one combinations use normalized channels.
+`NumberUtils.doubleToLongBits` rejects bit patterns that cannot be represented
+exactly as ZX numbers. Pass only exact signed integer values to `longBitsToDouble`.
 HSV conversion remains unsupported. `contracts.c` exposes public tokens, enum
 identity/lookup, key names, alignment flags and version comparison. `HttpStatus` stores
 a signed status code without sending a request. `Format` converts pixmap formats

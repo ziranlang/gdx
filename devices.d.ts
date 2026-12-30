@@ -32,6 +32,10 @@ export interface KeyboardHeightObserver {
   onKeyboardHide: () => void;
 }
 
+export interface OnCompletionListener {
+  onCompletion: (arg0: any) => void;
+}
+
 export declare const OnCompletionListener: object;
 export declare const AudioRecorder: object;
 export declare const AudioDevice: object;
