@@ -178,6 +178,16 @@ static zx_value application(zx_value unused, zx_value args) {
   zx_value app = app_new(host, u_at(args, 1));
   u_set(host, "app", app);
   u_set(services, "app", app);
+  /* A new application takes the place of whatever a program put there. */
+  u_set(services, "graphics", u_get(state, "graphics"));
+  u_set(services, "input", u_get(state, "input"));
+  clear_input();
+  u_number(state, "x", 0);
+  u_number(state, "y", 0);
+  u_number(state, "eventTime", 0);
+  for (int i = 0; i < 4; i++) {
+    u_set(u_get(state, "graphics"), gl_slots[i], zxv_null());
+  }
   return host;
 }
 
@@ -600,6 +610,8 @@ static void zx_module_init(void) {
   u_set(input, "isTextInputFieldOpened", zxv_bind(constant_value, zxv_boolean(0)));
   services = zxv_import("./services.c", "services");
   device_services(graphics, input);
+  u_set(state, "graphics", graphics);
+  u_set(state, "input", input);
   u_set(services, "graphics", graphics);
   u_set(services, "input", input);
   u_set(services, "app", zxv_null());
