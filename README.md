@@ -732,6 +732,9 @@ places two children, clamps the divider to their minimum sizes, and handles
 hover and pointer drags. Both widgets support headless layout. Drawing and
 skin lookups are outside this entry.
 
+`UIUtils` reports the executing host platform. On macOS, Ctrl queries and
+selection shortcuts use the Command key. Web hosts report all five OS flags as false.
+
 `Selection<T>` exposes its live ordered set and sends cancellable changes to
 an actor. The headless probes use toggle mode for `choose`, which works
 without a keyboard. Non-toggle choice needs a host with key state queries.

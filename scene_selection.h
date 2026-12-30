@@ -34,10 +34,15 @@ static void selection_item(zx_value item) {
   }
 }
 
+static int ui_is_mac;
+
 static int selection_modifier(int left, int right) {
   zx_value input = u_get(zxv_import("./game.c", "Gdx"), "input");
   if (u_is_null(input) || !u_is_function(u_get(input, "isKeyPressed"))) {
     contract_error("NullPointerException");
+  }
+  if (ui_is_mac && left == 129) {
+    return zxv_truth(zxv_method1(input, "isKeyPressed", zxv_number(63)));
   }
   return zxv_truth(zxv_method1(input, "isKeyPressed", zxv_number(left))) ||
          zxv_truth(zxv_method1(input, "isKeyPressed", zxv_number(right)));
@@ -47,6 +52,9 @@ static zx_value ui_input_query(zx_value binding, zx_value args) {
   int code = u_int(binding, 1);
   if (zxv_length(args)) {
     int actual = u_int(args, 0);
+    if (ui_is_mac && code == 129) {
+      return zxv_boolean(actual == 63);
+    }
     return zxv_boolean(actual == code || (code >= 57 && actual == code + 1));
   }
   if (code >= 57) {
@@ -61,6 +69,13 @@ static zx_value ui_input_query(zx_value binding, zx_value args) {
 
 static zx_value ui_utils(void) {
   zx_value utils = zxv_object();
+  zx_value platform = zxv_call0(zxv_native("process.platform"));
+  ui_is_mac = u_is(platform, "darwin");
+  u_set(utils, "isMac", zxv_boolean(ui_is_mac));
+  u_set(utils, "isLinux", zxv_boolean(u_is(platform, "linux")));
+  u_set(utils, "isWindows", zxv_boolean(u_is(platform, "win32")));
+  u_set(utils, "isAndroid", zxv_boolean(u_is(platform, "android")));
+  u_set(utils, "isIos", zxv_boolean(u_is(platform, "ios")));
   const char *names[] = {"left", "right", "middle", "alt", "shift", "ctrl"};
   const int codes[] = {0, 1, 2, 57, 59, 129};
   for (int i = 0; i < 6; i++) {

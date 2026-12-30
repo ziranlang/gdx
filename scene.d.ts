@@ -7146,6 +7146,11 @@ export declare const ArraySelection: {
 };
 export declare const Selection: { new <T>(): Selection<T> };
 export declare const UIUtils: {
+  readonly isMac: boolean;
+  readonly isLinux: boolean;
+  readonly isWindows: boolean;
+  readonly isAndroid: boolean;
+  readonly isIos: boolean;
   left: (arg0?: number) => boolean;
   right: (arg0?: number) => boolean;
   middle: (arg0?: number) => boolean;
