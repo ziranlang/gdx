@@ -799,3 +799,14 @@ com.badlogic.gdx.maps.tiled.renderers.IsometricTiledMapRenderer maprenderers.c
 com.badlogic.gdx.maps.tiled.renderers.IsometricStaggeredTiledMapRenderer maprenderers.c
 com.badlogic.gdx.maps.tiled.renderers.HexagonalTiledMapRenderer maprenderers.c
 com.badlogic.gdx.maps.tiled.renderers.OrthoCachedTiledMapRenderer maprenderers.c
+com.badlogic.gdx.AbstractInput devices.c
+com.badlogic.gdx.AbstractGraphics devices.c
+com.badlogic.gdx.Graphics.DisplayMode devices.c
+com.badlogic.gdx.Graphics.Monitor devices.c
+com.badlogic.gdx.Input devices.c
+com.badlogic.gdx.Audio devices.c
+com.badlogic.gdx.Input.TextInputListener devices.c
+com.badlogic.gdx.Input.KeyboardHeightObserver devices.c
+com.badlogic.gdx.audio.AudioDevice devices.c
+com.badlogic.gdx.audio.AudioRecorder devices.c
+com.badlogic.gdx.audio.Music.OnCompletionListener devices.c

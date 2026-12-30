@@ -168,6 +168,8 @@ static zx_value app_new(zx_value host, zx_value type) {
   u_set(app, "getGraphics", getter(services, "graphics"));
   u_set(app, "getInput", getter(services, "input"));
   u_set(app, "getFiles", getter(services, "files"));
+  u_set(app, "getAudio", getter(services, "audio"));
+  u_set(app, "getNet", getter(services, "net"));
   u_set(app, "getPreferences", zxv_bind(app_preferences, zxv_null()));
   u_set(app, "getClipboard", zxv_bind(constant_value, clipboard_new()));
   u_set(app, "getVersion", zxv_bind(constant_value, zxv_number(0)));

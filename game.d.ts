@@ -307,7 +307,7 @@ export interface Application {
   getVersion: () => number;
   getApplicationListener: () => ApplicationListener;
   getGraphics: () => Graphics;
-  getInput: () => any;
+  getInput: () => Input;
   getClipboard: () => Clipboard;
   getFiles: () => any;
   getPreferences: (arg0: string) => any;
@@ -319,6 +319,8 @@ export interface Application {
   getLogLevel: () => number;
   setApplicationLogger: (arg0: ApplicationLogger) => void;
   getApplicationLogger: () => ApplicationLogger;
+  getAudio: () => any;
+  getNet: () => any;
 }
 
 export interface ApplicationListener {
@@ -350,6 +352,40 @@ export interface Graphics {
   isGL30Available: () => boolean;
   isGL31Available: () => boolean;
   isGL32Available: () => boolean;
+  getSafeInsetLeft: () => number;
+  getSafeInsetTop: () => number;
+  getSafeInsetBottom: () => number;
+  getSafeInsetRight: () => number;
+  getFrameId: () => number;
+  getFramesPerSecond: () => number;
+  getType: () => any;
+  getGLVersion: () => any;
+  getPpiX: () => number;
+  getPpiY: () => number;
+  getPpcX: () => number;
+  getPpcY: () => number;
+  getDensity: () => number;
+  supportsDisplayModeChange: () => boolean;
+  getPrimaryMonitor: () => any;
+  getMonitor: () => any;
+  getMonitors: () => any;
+  getDisplayModes: (arg0?: any) => any;
+  getDisplayMode: (arg0?: any) => any;
+  setFullscreenMode: (arg0: any) => boolean;
+  setWindowedMode: (arg0: number, arg1: number) => boolean;
+  setTitle: (arg0: string) => void;
+  setUndecorated: (arg0: boolean) => void;
+  setResizable: (arg0: boolean) => void;
+  setVSync: (arg0: boolean) => void;
+  setForegroundFPS: (arg0: number) => void;
+  getBufferFormat: () => any;
+  setContinuousRendering: (arg0: boolean) => void;
+  isContinuousRendering: () => boolean;
+  requestRendering: () => void;
+  isFullscreen: () => boolean;
+  newCursor: (arg0: any, arg1: number, arg2: number) => any;
+  setCursor: (arg0: any) => void;
+  setSystemCursor: (arg0: any) => void;
 }
 
 export interface GL20Calls {
@@ -3142,6 +3178,55 @@ export interface ApplicationLogger {
   debug: (arg0: string, arg1: string, arg2?: unknown) => void;
 }
 
+export interface Input {
+  getX: (arg0?: number) => number;
+  getY: (arg0?: number) => number;
+  isTouched: (arg0?: number) => boolean;
+  getDeltaX: (arg0?: number) => number;
+  getDeltaY: (arg0?: number) => number;
+  getPressure: (arg0?: number) => number;
+  getMaxPointers: () => number;
+  getAccelerometerX: () => number;
+  getAccelerometerY: () => number;
+  getAccelerometerZ: () => number;
+  getGyroscopeX: () => number;
+  getGyroscopeY: () => number;
+  getGyroscopeZ: () => number;
+  getAzimuth: () => number;
+  getPitch: () => number;
+  getRoll: () => number;
+  getRotationMatrix: (arg0: number[]) => void;
+  getRotation: () => number;
+  getNativeOrientation: () => any;
+  isPeripheralAvailable: (arg0: any) => boolean;
+  isButtonJustPressed: (arg0: number) => boolean;
+  isKeyJustPressed: (arg0: number) => boolean;
+  getTextInput: (
+    arg0: any,
+    arg1: string,
+    arg2: string,
+    arg3: string,
+    arg4?: any
+  ) => void;
+  setKeyboardHeightObserver: (arg0: any) => void;
+  vibrate: (arg0: any, arg1?: any, arg2?: boolean) => void;
+  setCatchKey: (arg0: number, arg1: boolean) => void;
+  isCatchKey: (arg0: number) => boolean;
+  setInputProcessor: (arg0: any) => void;
+  getInputProcessor: () => any;
+  setCursorCatched: (arg0: boolean) => void;
+  isCursorCatched: () => boolean;
+  setCursorPosition: (arg0: number, arg1: number) => void;
+  getCurrentEventTime: () => number;
+  setOnscreenKeyboardVisible: (arg0: boolean, arg1?: unknown) => void;
+  openTextInputField: (arg0: unknown) => void;
+  closeTextInputField: (arg0: boolean, arg1?: unknown) => void;
+  isTextInputFieldOpened: () => boolean;
+  justTouched: () => boolean;
+  isKeyPressed: (arg0: number) => boolean;
+  isButtonPressed: (arg0: number) => boolean;
+}
+
 export interface GLTexture {
   getWidth: () => number;
   getHeight: () => number;
@@ -3545,19 +3630,8 @@ export interface Services {
   gl31: GL31Calls;
   gl32: GL32Calls;
   app: Application;
-  input: {
-    getX: () => number;
-    getY: () => number;
-    isTouched: (arg0?: number) => boolean;
-    getCurrentEventTime: () => number;
-    setOnscreenKeyboardVisible: (arg0: boolean, arg1?: unknown) => void;
-    openTextInputField: (arg0: unknown) => void;
-    closeTextInputField: (arg0: boolean, arg1?: unknown) => void;
-    isTextInputFieldOpened: () => boolean;
-    justTouched: () => boolean;
-    isKeyPressed: (arg0: number) => boolean;
-    isButtonPressed: (arg0: number) => boolean;
-  };
+  input: Input;
+  net: any;
 }
 
 export interface TextureToken {
@@ -3692,6 +3766,8 @@ export declare function createApplication(
 ): Host;
 
 export declare const ApplicationLogger: object;
+export declare const LifecycleListener: object;
+export declare const Graphics: object;
 export declare const Clipboard: object;
 export declare const GdxNativesLoader: {
   new (): GdxNativesLoader;

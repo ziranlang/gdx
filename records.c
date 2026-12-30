@@ -1734,6 +1734,9 @@ static void zx_module_init(void) {
       "new(type:number,func:number,near:number,far:number,mask:boolean):"
       "DepthTestAttribute; "
       "readonly Type:number; readonly Alias:string; is(mask:number):boolean; }; "
+      "export declare const InputStringValidator: object;\n"
+      "export declare const NativeInputCloseCallback: object;\n"
+      "export declare const TextInputWrapper: object;\n"
       "export interface TextInputWrapper { getText(): string; "
       "getSelectionStart(): number; getSelectionEnd():number; "
       "writeResults(text:string,start:number,end:number):void; } export "
@@ -2602,6 +2605,17 @@ static void zx_module_init(void) {
   zxv_export("UBJsonWriter", gdx_register(zxv_bind(ub_writer_new, zxv_null()),
                                           UBJSON_NAME "Writer", 0, NULL));
   zxv_export("PropertiesUtils", properties_class());
+  zxv_export("InputStringValidator",
+             gdx_register(zxv_object(), "com.badlogic.gdx.Input.InputStringValidator",
+                          GDX_MEMBER | GDX_STATIC, NULL));
+  zxv_export("NativeInputCloseCallback",
+             gdx_register(zxv_object(),
+                          "com.badlogic.gdx.input.NativeInputConfiguration."
+                          "NativeInputCloseCallback",
+                          GDX_MEMBER | GDX_STATIC, NULL));
+  zxv_export(
+      "TextInputWrapper",
+      gdx_register(zxv_object(), "com.badlogic.gdx.input.TextInputWrapper", 0, NULL));
   zxv_export("NativeInputConfiguration",
              gdx_register(zxv_bind(input_config_new, zxv_null()),
                           "com.badlogic.gdx.input.NativeInputConfiguration",

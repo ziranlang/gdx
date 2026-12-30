@@ -4343,6 +4343,9 @@ export declare const HttpParametersUtils: {
 };
 export declare const HttpRequest: { new (arg0?: string): HttpRequest };
 export declare const NativeInputConfiguration: { new (): NativeInputConfiguration };
+export declare const TextInputWrapper: object;
+export declare const NativeInputCloseCallback: object;
+export declare const InputStringValidator: object;
 export declare const PropertiesUtils: {
   load: (arg0: unknown, arg1: unknown) => void;
   store: (arg0: unknown, arg1: unknown, arg2?: string | null) => void;

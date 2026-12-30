@@ -614,7 +614,7 @@ static zx_value align_method(zx_value binding, zx_value args) {
 }
 
 static zx_value constants_Version(void) {
-  zx_value result = zxv_object();
+  zx_value result = constants_type("com.badlogic.gdx.Version");
   u_set(result, "VERSION", zxv_string("1.14.2"));
   u_set(result, "MAJOR", zxv_number(1));
   u_set(result, "MINOR", zxv_number(14));

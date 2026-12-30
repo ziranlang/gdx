@@ -212,8 +212,23 @@ static zx_value curve_new(zx_value binding, zx_value args) {
   return curve(u_int(binding, 1), u_int(binding, 2), args);
 }
 
+/* A program's own curve, in place of a subclass. */
+static zx_value own_curve_apply(zx_value shape, zx_value args) {
+  if (gdx_count(args) < 3) {
+    return zxv_call1(shape, u_at(args, 0));
+  }
+  float start = u_at_number(args, 0), end = u_at_number(args, 1),
+        part = zxv_as_number(zxv_call1(shape, u_at(args, 2)));
+  return zxv_number(start + (end - start) * part);
+}
+
+static zx_value own_curve_new(zx_value unused, zx_value args) {
+  zx_value self = zxv_record("apply", zxv_bind(own_curve_apply, u_at(args, 0)));
+  return gdx_identify(self, "com.badlogic.gdx.math.Interpolation");
+}
+
 static zx_value interpolation_curves(void) {
-  zx_value curves = zxv_object();
+  zx_value curves = zxv_bind(own_curve_new, zxv_null());
   const char *simple[] = {"linear",        "smooth",        "smooth2",
                           "smoother",      "pow2InInverse", "pow2OutInverse",
                           "pow3InInverse", "pow3OutInverse"};

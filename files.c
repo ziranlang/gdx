@@ -90,7 +90,7 @@ static void zx_module_init(void) {
       "deleteDirectory(): boolean; emptyDirectory(preserveTree?: boolean): void; "
       "copyTo(target: FileHandle): void; moveTo(target: FileHandle): void; length(): "
       "number; lastModified(): number; equals(other: unknown): boolean; hashCode(): "
-      "number; toString(): string; }\n"
+      "number; toString(): string; map(): any; }\n"
       "export declare const FileHandle: { new(file: string | {getPath(): string}): "
       "FileHandle; tempFile(prefix: string): FileHandle; tempDirectory(prefix: "
       "string): FileHandle; };\n"

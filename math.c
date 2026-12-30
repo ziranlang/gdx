@@ -507,6 +507,8 @@ static void zx_module_init(void) {
       "export interface Interpolation { apply(alpha: number): number; apply(start: "
       "number, end: number, alpha: number): number; }\n"
       "export declare const Interpolation: { "
+      "/** Your own curve from 0 to 1. */ "
+      "new (shape: (alpha: number) => number): Interpolation; "
       "readonly linear: Interpolation; "
       "readonly smooth: Interpolation; "
       "readonly smooth2: Interpolation; "

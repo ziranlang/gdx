@@ -72,6 +72,10 @@
       "source": "controllers.c",
       "kind": "library"
     },
+    "devices": {
+      "source": "devices.c",
+      "kind": "library"
+    },
     "maps": {
       "source": "maps.c",
       "kind": "library"

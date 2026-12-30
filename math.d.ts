@@ -499,6 +499,7 @@ export declare const PowOut: { new (arg0: number): Interpolation };
 export declare const PowIn: { new (arg0: number): Interpolation };
 export declare const Pow: { new (arg0: number): Interpolation };
 export declare const Interpolation: {
+  new (arg0: (arg0: number) => number): Interpolation;
   readonly linear: Interpolation;
   readonly smooth: Interpolation;
   readonly smooth2: Interpolation;

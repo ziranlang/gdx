@@ -398,6 +398,7 @@ enum {
   HANDLE_MODIFIED,
   HANDLE_EQUALS,
   HANDLE_HASH,
+  HANDLE_MAP,
   HANDLE_COUNT
 };
 
@@ -432,7 +433,28 @@ static const char *file_handle_methods[] = {"path",
                                             "length",
                                             "lastModified",
                                             "equals",
-                                            "hashCode"};
+                                            "hashCode",
+                                            "map"};
+
+/* A direct buffer that holds what the file has now. */
+static zx_value file_map(zx_value self) {
+  zx_value path = file_real(self);
+  if (file_type(self) == FILES_CLASSPATH) {
+    file_gdx("Cannot map a classpath file: ", file_slashes(file_text(self)),
+             zxv_null());
+  }
+  if (!file_exists(path) || file_is_directory(path)) {
+    file_gdx("Error memory mapping file: ", file_label(self), zxv_null());
+  }
+  zx_value bytes = file_contents(self);
+  zx_value buffer = zxv_method1(zxv_import("./buffers.c", "BufferUtils"),
+                                "newByteBuffer", zxv_number(zxv_length(bytes)));
+  for (int i = 0; i < zxv_length(bytes); i++) {
+    zxv_method2(buffer, "put", zxv_number(i),
+                zxv_number((int8_t)zxv_char_code(bytes, i)));
+  }
+  return buffer;
+}
 
 static zx_value file_read_string(zx_value self, zx_value charset) {
   zx_value bytes = file_bytes(self, FILE_LAYOUT);
@@ -577,6 +599,8 @@ static zx_value file_handle_call(zx_value binding, zx_value args) {
     return zxv_number(
         gdx_i32((37.0 + file_type(self)) * 67 +
                 (double)gdx_java_string_hash(file_slashes(file_text(self)))));
+  case HANDLE_MAP:
+    return file_map(self);
   }
   return file_handle_change(self, op, args);
 }

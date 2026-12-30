@@ -44,6 +44,7 @@ static void graphics_size(int width, int height, int buffer_width, int buffer_he
 #include "game_timer.h"
 #include "game_gesture.h"
 #include "frame_tools.h"
+#include "game_device.h"
 
 enum { FRAME, POINTER, PAUSE, RESUME, DISPOSE, KEY };
 
@@ -82,23 +83,24 @@ static zx_value host_event(zx_value binding, zx_value args) {
     if (code >= 0 && code < 256 && down != zxv_truth(u_at(keys, code))) {
       zxv_set(keys, zxv_number(code), zxv_boolean(down));
       u_number(state, "keyCount", u_num(state, "keyCount") + (down ? 1 : -1));
+      device_key(code, down);
     }
   } else if (action == POINTER) {
     u_number(state, "eventTime", nano_time());
     int down = zxv_truth(u_at(args, 2));
     int code = zxv_length(args) > 3 ? u_int(args, 3) : 0;
-    int buttons = u_num(state, "buttons");
+    int buttons = u_num(state, "buttons"), change = 0;
     if (!paused && code >= 0 && code < 5) {
       int bit = 1 << code;
       if (down && !(buttons & bit)) {
         u_set(state, "just", zxv_boolean(1));
       }
+      change = !!down - !!(buttons & bit);
       buttons = down ? buttons | bit : buttons & ~bit;
       u_number(state, "buttons", buttons);
       u_set(state, "down", zxv_boolean(buttons != 0));
     }
-    u_number(state, "x", u_int(args, 0));
-    u_number(state, "y", u_int(args, 1));
+    device_pointer(u_int(args, 0), u_int(args, 1), code, change);
   } else if (action == PAUSE || action == DISPOSE) {
     clear_input();
     u_set(host, "paused", zxv_boolean(1));
@@ -141,16 +143,18 @@ static zx_value host_event(zx_value binding, zx_value args) {
                  : u_max(0, now - u_num(host, "last")) / 1000);
     u_number(host, "last", now);
     if (!running) {
+      device_first_frame();
       u_set(host, "created", zxv_boolean(1));
       zxv_method0(listener, "create");
     }
+    device_count_frame(now);
     if (resize) {
       zxv_method2(listener, "resize", zxv_number(width), zxv_number(height));
     }
     timer_tick(app);
     app_run_posted(app);
     zxv_method0(listener, "render");
-    u_set(state, "just", zxv_boolean(0));
+    device_frame_done();
     if (flag(host, "exiting")) {
       zxv_method0(host, "dispose");
       return zxv_boolean(0);
@@ -441,6 +445,20 @@ static void zx_module_init(void) {
       "value:GL31Calls|null):"
       "void;setGL32(value:GL32Calls|null):void;"
       "isGL30Available():boolean;isGL31Available():boolean;isGL32Available():boolean; "
+      "getSafeInsetLeft():number;getSafeInsetTop():number;getSafeInsetBottom():number;"
+      "getSafeInsetRight():number;getFrameId():number;getFramesPerSecond():number;"
+      "getType():any;getGLVersion():any;getPpiX():number;getPpiY():number;"
+      "getPpcX():number;getPpcY():number;getDensity():number;"
+      "supportsDisplayModeChange():boolean;getPrimaryMonitor():any;getMonitor():any;"
+      "getMonitors():any;getDisplayModes(monitor?:any):any;getDisplayMode(monitor?:any)"
+      ":"
+      "any;setFullscreenMode(mode:any):boolean;setWindowedMode(width:number,height:"
+      "number):boolean;setTitle(title:string):void;setUndecorated(value:boolean):void;"
+      "setResizable(value:boolean):void;setVSync(value:boolean):void;setForegroundFPS("
+      "fps:number):void;getBufferFormat():any;setContinuousRendering(value:boolean):"
+      "void;isContinuousRendering():boolean;requestRendering():void;isFullscreen():"
+      "boolean;newCursor(pixmap:any,x:number,y:number):any;setCursor(cursor:any):void;"
+      "setSystemCursor(cursor:any):void; "
       "} export type EnumValue=object; "
       "export interface FPSLogger {log():void;setBound(bound:number):void;} "
       "export declare const FPSLogger:{new(bound?:number):FPSLogger;}; "
@@ -454,6 +472,8 @@ static void zx_module_init(void) {
       "{new():GdxNativesLoader;disableNativesLoading:boolean;load():void;}; "
       "export declare const Clipboard:object; "
       "export declare const ApplicationLogger:object; "
+      "export declare const Graphics:object; "
+      "export declare const LifecycleListener:object; "
       "export interface Runnable {run():void;} export interface LifecycleListener "
       "{pause():void;resume():void;dispose():void;} export interface ApplicationLogger "
       "{log(tag:string,message:string,exception?:unknown):void;error(tag:string,"
@@ -462,23 +482,41 @@ static void zx_module_init(void) {
       "getContents():string|null;setContents(text:string|null):void;} "
       "export interface Application extends ApplicationLogger "
       "{getType():any;getVersion():number;getApplicationListener():"
-      "ApplicationListener;getGraphics():Graphics;getInput():Services[\"input\"];"
+      "ApplicationListener;getGraphics():Graphics;getInput():Input;"
       "getClipboard():Clipboard;getFiles():any;getPreferences(name:string):any;"
       "postRunnable(task:Runnable|(()=>void)):void;exit():"
       "void;addLifecycleListener(listener:LifecycleListener):void;"
       "removeLifecycleListener(listener:LifecycleListener):void;setLogLevel(level:"
       "number):void;getLogLevel():number;setApplicationLogger(logger:"
       "ApplicationLogger):void;getApplicationLogger():ApplicationLogger;"
-      "} export interface Services {graphics:Graphics;files:any;audio:any; "
-      "gl:GL20Calls;gl20:GL20Calls;gl30:GL30Calls;gl31:GL31Calls;gl32:GL32Calls;app:"
-      "Application; "
-      "input: { getX(): number; getY(): number; isTouched(pointer?:number): boolean; "
+      "getAudio():any;getNet():any;"
+      "} export interface Input { "
+      "getX(pointer?:number): number; getY(pointer?:number): number; "
+      "isTouched(pointer?:number): boolean; "
+      "getDeltaX(pointer?:number):number;getDeltaY(pointer?:number):number;"
+      "getPressure(pointer?:number):number;getMaxPointers():number;"
+      "getAccelerometerX():number;getAccelerometerY():number;getAccelerometerZ():"
+      "number;getGyroscopeX():number;getGyroscopeY():number;getGyroscopeZ():number;"
+      "getAzimuth():number;getPitch():number;getRoll():number;getRotationMatrix("
+      "matrix:number[]):void;getRotation():number;getNativeOrientation():any;"
+      "isPeripheralAvailable(peripheral:any):boolean;isButtonJustPressed(button:"
+      "number):boolean;isKeyJustPressed(code:number):boolean;getTextInput(listener:"
+      "any,title:string,text:string,hint:string,type?:any):void;"
+      "setKeyboardHeightObserver(observer:any):void;vibrate(kind:any,second?:any,"
+      "fallback?:boolean):void;setCatchKey(code:number,catching:boolean):void;"
+      "isCatchKey(code:number):boolean;setInputProcessor(processor:any):void;"
+      "getInputProcessor():any;setCursorCatched(caught:boolean):void;"
+      "isCursorCatched():boolean;setCursorPosition(x:number,y:number):void;"
       "getCurrentEventTime():number; "
       "setOnscreenKeyboardVisible(visible:boolean,type?:unknown):void;"
       "openTextInputField(configuration:unknown):void;closeTextInputField(confirm:"
       "boolean,callback?:unknown):void;isTextInputFieldOpened():boolean; "
       "justTouched(): boolean; isKeyPressed(code: number): boolean; "
-      "isButtonPressed(button:number):boolean; }; } export "
+      "isButtonPressed(button:number):boolean; } export interface Services "
+      "{graphics:Graphics;files:any;audio:any; "
+      "gl:GL20Calls;gl20:GL20Calls;gl30:GL30Calls;gl31:GL31Calls;gl32:GL32Calls;app:"
+      "Application; "
+      "input: Input; net: any; } export "
       "interface Host { frame(timeMillis: "
       "number, width: number, height: number): boolean; "
       "frame(timeMillis:number,width:number,height:number,backBufferWidth:number,"
@@ -561,6 +599,7 @@ static void zx_module_init(void) {
   u_set(input, "closeTextInputField", zxv_bind(adapter_ignore, zxv_null()));
   u_set(input, "isTextInputFieldOpened", zxv_bind(constant_value, zxv_boolean(0)));
   services = zxv_import("./services.c", "services");
+  device_services(graphics, input);
   u_set(services, "graphics", graphics);
   u_set(services, "input", input);
   u_set(services, "app", zxv_null());
@@ -583,6 +622,10 @@ static void zx_module_init(void) {
              gdx_register(zxv_bind(thread_new, zxv_null()), PAUSEABLE, 0, NULL));
   zxv_export("GdxNativesLoader", natives_type());
   zxv_export("Clipboard", gdx_register(zxv_object(), GDX_CLIPBOARD, 0, NULL));
+  zxv_export("Graphics",
+             gdx_register(zxv_object(), "com.badlogic.gdx.Graphics", 0, NULL));
+  zxv_export("LifecycleListener",
+             gdx_register(zxv_object(), "com.badlogic.gdx.LifecycleListener", 0, NULL));
   zxv_export("ApplicationLogger",
              gdx_register(zxv_object(), "com.badlogic.gdx.ApplicationLogger", 0, NULL));
   zxv_export("createApplication", zxv_bind(application, zxv_null()));
