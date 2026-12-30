@@ -160,6 +160,8 @@ class to a module source relative to this directory. Entries ending in `.d.ts`
 provide interfaces such as `ApplicationListener` for type checking only.
 
 `game.c` connects an application listener to the host frame and pointer events.
+`getJavaHeap()` and `getNativeHeap()` both return the ZX collector’s heap
+estimate in bytes, following the headless backend’s single-heap convention.
 Its `Game` delegates to a `Screen`. `Host.frame` accepts logical dimensions
 and an optional pair of physical back-buffer dimensions. `FitViewport`,
 `FillViewport`, `StretchViewport`, `ScalingViewport`, `ScreenViewport` and

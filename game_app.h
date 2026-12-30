@@ -159,6 +159,11 @@ static zx_value app_preferences(zx_value unused, zx_value args) {
   return zxv_call1(open, u_at(args, 0));
 }
 
+/* Like HeadlessApplication, both heap calls measure the managed runtime. */
+static zx_value app_heap(zx_value unused, zx_value args) {
+  return zxv_number(zxv_gc_count() * 1024);
+}
+
 static zx_value app_new(zx_value host, zx_value type) {
   if (u_is_undefined(type)) {
     type = u_get(zxv_import("./contracts.c", "ApplicationType"), "Desktop");
@@ -188,6 +193,8 @@ static zx_value app_new(zx_value host, zx_value type) {
   u_set(app, "getNet", getter(services, "net"));
   u_set(app, "getPreferences", zxv_bind(app_preferences, zxv_null()));
   u_set(app, "getClipboard", zxv_bind(constant_value, clipboard_new()));
+  u_set(app, "getJavaHeap", zxv_bind(app_heap, zxv_null()));
+  u_set(app, "getNativeHeap", zxv_bind(app_heap, zxv_null()));
   u_set(app, "getVersion", zxv_bind(constant_value, zxv_number(0)));
   return app;
 }

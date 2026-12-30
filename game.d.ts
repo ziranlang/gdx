@@ -305,6 +305,8 @@ export interface Application {
   debug: (arg0: string, arg1: string, arg2?: unknown) => void;
   getType: () => any;
   getVersion: () => number;
+  getJavaHeap: () => number;
+  getNativeHeap: () => number;
   getApplicationListener: () => ApplicationListener;
   getGraphics: () => Graphics;
   getInput: () => Input;
