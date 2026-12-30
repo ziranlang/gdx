@@ -24,7 +24,7 @@ static void xs_seed(zx_value state, uint64_t seed) {
   xs_store(state, a, xs_mix(a));
 }
 
-static uint64_t xs_next(zx_value state) {
+static void xs_initialize(zx_value state) {
   if (u_is_undefined(u_get(state, "ah"))) {
     zx_value id = zxv_random_id();
     uint64_t seed = 0;
@@ -34,8 +34,16 @@ static uint64_t xs_next(zx_value state) {
     }
     xs_seed(state, seed);
   }
-  uint64_t a = ((uint64_t)u_num(state, "ah") << 32) | (uint32_t)u_num(state, "al");
-  uint64_t b = ((uint64_t)u_num(state, "bh") << 32) | (uint32_t)u_num(state, "bl");
+}
+
+static uint64_t xs_word(zx_value state, int second) {
+  return ((uint64_t)u_num(state, second ? "bh" : "ah") << 32) |
+         (uint32_t)u_num(state, second ? "bl" : "al");
+}
+
+static uint64_t xs_next(zx_value state) {
+  xs_initialize(state);
+  uint64_t a = xs_word(state, 0), b = xs_word(state, 1);
   a ^= a << 23;
   a ^= b ^ (a >> 17) ^ (b >> 26);
   xs_store(state, b, a);
@@ -67,7 +75,55 @@ static zx_value xs_bounded(zx_value state, int64_t bound) {
   }
 }
 
-enum { XS_SEED, XS_STATE, XS_FLOAT, XS_DOUBLE, XS_BOOLEAN, XS_INT, XS_BOUND, XS_BYTES };
+static zx_value xs_result(uint64_t bits) {
+  int negative = bits >> 63;
+  uint64_t magnitude = negative ? 0 - bits : bits;
+  if (magnitude > UINT64_C(9007199254740991)) {
+    xs_error("ArithmeticException", "long outside exact numeric range");
+  }
+  return zxv_number(negative ? -(double)magnitude : (double)magnitude);
+}
+
+/* MathUtils.java, libGDX 1.14.2. Numeric calls carry no primitive tags.
+ * Fractional bounds select float, wide integers select long. */
+static zx_value xs_range(zx_value state, zx_value args) {
+  int n = zxv_length(args);
+  double low = n == 2 ? u_at_number(args, 0) : 0;
+  double high = n ? u_at_number(args, n - 1) : 1;
+  if (!n || trunc(low) != low || trunc(high) != high) {
+    float draw = (float)(xs_next(state) >> 40) / 16777216.0f;
+    return zxv_number((float)low + draw * ((float)high - (float)low));
+  }
+  if (low >= INT32_MIN && low <= INT32_MAX && high >= INT32_MIN && high <= INT32_MAX) {
+    int32_t bound = gdx_i32(high - low + 1);
+    return zxv_number(gdx_i32(low + zxv_as_number(xs_bounded(state, bound))));
+  }
+  int64_t a = n == 2 ? xs_integer(args, 0) : 0, b = xs_integer(args, n - 1);
+  if (a > b) {
+    int64_t swap = a;
+    a = b;
+    b = swap;
+  }
+  /* Upstream truncates the two cross products independently. */
+  uint64_t word = xs_next(state), width = b - a + 1;
+  uint64_t x = word >> 32, y = width >> 32;
+  uint64_t offset =
+      x * y + ((x * (uint32_t)width) >> 32) + ((y * (uint32_t)word) >> 32);
+  return zxv_number((double)(a + (int64_t)offset));
+}
+
+enum {
+  XS_SEED,
+  XS_STATE,
+  XS_FLOAT,
+  XS_DOUBLE,
+  XS_BOOLEAN,
+  XS_INT,
+  XS_BOUND,
+  XS_BYTES,
+  XS_GET,
+  XS_RANGE
+};
 
 static zx_value xs_method(zx_value binding, zx_value args) {
   zx_value state = u_at(binding, 0);
@@ -78,11 +134,12 @@ static zx_value xs_method(zx_value binding, zx_value args) {
   case XS_STATE:
     xs_store(state, (uint64_t)xs_integer(args, 0), (uint64_t)xs_integer(args, 1));
     break;
+  case XS_GET:
+    xs_initialize(state);
+    return xs_result(xs_word(state, u_int(args, 0)));
+  case XS_RANGE:
+    return xs_range(state, args);
   case XS_FLOAT:
-    if (zxv_length(args)) {
-      xs_error("UnsupportedOperationException",
-               "Range overload requires a primitive type");
-    }
     return zxv_number((double)(xs_next(state) >> 40) / 16777216.0);
   case XS_DOUBLE:
     return zxv_number((double)(xs_next(state) >> 11) / 9007199254740992.0);
@@ -93,8 +150,7 @@ static zx_value xs_method(zx_value binding, zx_value args) {
                             : zxv_number((int32_t)xs_next(state));
   case XS_BOUND:
     if (!zxv_length(args)) {
-      xs_error("UnsupportedOperationException",
-               "A full 64-bit result requires a Java long");
+      return xs_result(xs_next(state));
     }
     return xs_bounded(state, xs_integer(args, 0));
   case XS_BYTES: {
@@ -118,10 +174,11 @@ static zx_value xs_method(zx_value binding, zx_value args) {
 static zx_value xs_new(zx_value context, zx_value args) {
   zx_value state = zxv_object();
   zx_value self =
-      u_is_undefined(context) ? zxv_object() : u_bind(xs_method, state, XS_FLOAT, 0);
-  const char *methods[] = {"setSeed",     "setState", "nextFloat", "nextDouble",
-                           "nextBoolean", "nextInt",  "nextLong",  "nextBytes"};
-  for (int i = 0; i <= XS_BYTES; ++i) {
+      u_is_undefined(context) ? zxv_object() : u_bind(xs_method, state, XS_RANGE, 0);
+  const char *methods[] = {"setSeed",    "setState",    "nextFloat",
+                           "nextDouble", "nextBoolean", "nextInt",
+                           "nextLong",   "nextBytes",   "getState"};
+  for (int i = 0; i <= XS_GET; ++i) {
     u_set(self, methods[i], u_bind(xs_method, state, i, 0));
   }
   /* Typed callers may supply undefined for omitted optional arguments. */

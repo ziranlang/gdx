@@ -391,7 +391,7 @@ export interface TextOutput {
 export interface TimeUtils {}
 
 export interface MathUtils {
-  random: RandomXS128 & (() => number);
+  random: RandomXS128 & ((arg0?: number, arg1?: number) => number);
   randomBoolean: (arg0?: number) => boolean;
   randomSign: () => number;
   randomTriangular: (arg0?: number, arg1?: number, arg2?: number) => number;
@@ -449,7 +449,8 @@ export interface RandomXS128 {
   nextDouble: () => number;
   nextBoolean: () => boolean;
   nextInt: (arg0?: number) => number;
-  nextLong: (arg0: number) => number;
+  nextLong: (arg0?: number) => number;
+  getState: (arg0: number) => number;
   nextBytes: (arg0: number[]) => void;
 }
 

@@ -35,8 +35,13 @@ subsequent calls. `contain` caps the scale at one.
 `setToRandomDirection()` methods and the boolean, sign and triangular draws.
 Construct `RandomXS128` for an independent stream. Seeds and bounds must be
 exact integers in the ZX number range (up to 2⁵³ − 1 in magnitude). The stream
-retains all 128 state bits between draws. Unbounded `nextLong()`, `getState()`
-and the primitive range overloads of `MathUtils.random` remain unsupported.
+retains all 128 state bits between draws. `getState(index)` and unbounded
+`nextLong()` reject results outside the exact integer range. A draw advances the
+stream even when its result is too large. Use bounded `nextLong(n)` for a
+representable result on every draw. `MathUtils.random` takes one or two bounds.
+ZX numbers carry no primitive tags, so fractional bounds select float arithmetic,
+integers outside the signed 32-bit range select long arithmetic and other
+integers select the inclusive int overload.
 
 `vector3.c` also exports `Vector4`, `Plane`, `Sphere`, `Segment`, `Ray`,
 `BoundingBox`, `OrientedBoundingBox` and `Frustum`. `Frustum.update()` accepts
