@@ -226,7 +226,9 @@ static zx_value json_edit(zx_value binding, zx_value args) {
   if (op <= JT_REMOVE) {
     zx_value v = json_find(node, first, op == JT_IGNORE);
     if (op == JT_REQUIRE && u_is_null(v)) {
-      json_error("IllegalArgumentException");
+      json_missing(zxv_is_number(first) ? "Child not found with index: "
+                                        : "Child not found with name: ",
+                   first);
     }
     if (op == JT_REMOVE && !u_is_null(v)) {
       json_splice(node, v, zxv_null());
@@ -320,7 +322,9 @@ static zx_value json_read(zx_value binding, zx_value args) {
     return u_at(args, 1);
   }
   if (u_is_null(member)) {
-    json_error("IllegalArgumentException");
+    json_missing(zxv_is_number(u_at(args, 0)) ? "Indexed value not found: "
+                                              : "Named value not found: ",
+                 u_at(args, 0));
   }
   return json_convert(member, target, zxv_null());
 }

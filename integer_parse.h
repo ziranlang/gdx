@@ -9,6 +9,11 @@ static void json_error(const char *name) {
   zxv_throw(zxv_record("name", zxv_string(name)));
 }
 
+static void json_missing(const char *what, zx_value name) {
+  zxv_throw(zxv_record("name", zxv_string("IllegalArgumentException"), "message",
+                       zxv_concat(zxv_string(what), zxv_to_string(name))));
+}
+
 static int json_same_case(zx_value a, zx_value b) {
   if (u_is_null(a) || u_is_null(b)) {
     return 0;

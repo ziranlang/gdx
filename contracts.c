@@ -656,13 +656,6 @@ static zx_value constants_Batch(void) {
   return result;
 }
 
-static zx_value constants_G3dModelLoader(void) {
-  zx_value result = zxv_object();
-  u_set(result, "VERSION_HI", zxv_number(0));
-  u_set(result, "VERSION_LO", zxv_number(1));
-  return result;
-}
-
 #define PARTICLE_CHANNELS_CLASS                                                        \
   "com.badlogic.gdx.graphics.g3d.particles.ParticleChannels"
 
@@ -1437,8 +1430,6 @@ static void zx_module_init(void) {
       "readonly U4: number; readonly V4: number; }\n"
       "export interface DecalMaterialConstructor {new():DecalMaterial; readonly "
       "NO_BLEND: number; }\n"
-      "export interface G3dModelLoader { readonly VERSION_HI: number; readonly "
-      "VERSION_LO: number; }\n"
       "export interface ParticleChannelDescriptor {id:number;count:number;}\n"
       "export interface ParticleChannels {newId():number;}\n"
       "export interface ParticleChannelInitializer "
@@ -2170,7 +2161,6 @@ static void zx_module_init(void) {
       "export declare const NinePatch: NinePatchConstructor;\n"
       "export declare const Decal: DecalConstructor;\n"
       "export declare const DecalMaterial: DecalMaterialConstructor;\n"
-      "export declare const G3dModelLoader: G3dModelLoader;\n"
       "export declare const ParticleChannels: ParticleChannelsConstructor;\n"
       "export declare const MeshBuilder: MeshBuilder;\n"
       "export declare const ShaderProgram: ShaderProgramConstructor;\n"
@@ -2261,10 +2251,6 @@ static void zx_module_init(void) {
   zxv_export("NinePatch", constants_NinePatch());
   zxv_export("Decal", constants_Decal());
   zxv_export("DecalMaterial", constants_DecalMaterial());
-  zxv_export("G3dModelLoader",
-             gdx_register(constants_G3dModelLoader(),
-                          "com.badlogic.gdx.graphics.g3d.loader.G3dModelLoader", 0,
-                          "com.badlogic.gdx.assets.loaders.ModelLoader"));
   zxv_export("ParticleChannels",
              gdx_register(constants_ParticleChannels(),
                           "com.badlogic.gdx.graphics.g3d.particles.ParticleChannels",

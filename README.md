@@ -488,8 +488,10 @@ that comes with libGDX. `DistanceFieldFont` stays sharp at any size. Import
 `ziran/gdx/assets` loads and counts shared assets with `AssetManager`: `load` a
 file with its class, call `update()` each frame or `finishLoading()`, then `get`
 it and `unload` it. Loaders cover textures, cubemaps, pixmaps, fonts, atlases,
-2D particles, polygon regions, shaders, sounds, music and translations, and
-`setLoader` adds your own. Work that libGDX moves to another thread runs in the
+2D particles, polygon regions, shaders, sounds, music, translations and 3D models
+(`.g3dj`, `.g3db` and `.obj` with its `.mtl`), and `setLoader` adds your own.
+`new G3dModelLoader(new JsonReader()).loadModel(file)` and `new ObjLoader()` read a
+model without a manager. Work that libGDX moves to another thread runs in the
 `update()` call here. An asset loads from a file, so import `ziran/gdx/files`.
 
 `ziran/gdx/i18n` reads translations: `I18NBundle.createBundle(file, locale)`

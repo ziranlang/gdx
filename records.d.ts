@@ -4407,7 +4407,7 @@ export declare const ModelInstance: {
   ): ModelInstance;
   defaultShareKeyframes: boolean;
 };
-export declare const Model: { new (): Model };
+export declare const Model: { new (): Model; new (arg0: ModelData, arg1?: any): Model };
 export declare const Node: {
   new (): Node;
   getNode: (

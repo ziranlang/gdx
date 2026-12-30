@@ -359,6 +359,8 @@ static zx_value model_method(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
+static void model_build(zx_value self, zx_value data, zx_value provider);
+
 static zx_value model_new(zx_value binding, zx_value args) {
   zx_value self = zxv_object();
   const char *arrays[] = {"materials", "nodes",     "animations",
@@ -373,6 +375,10 @@ static zx_value model_new(zx_value binding, zx_value args) {
   for (int i = 0; i < u_count(methods); i++) {
     u_set(self, methods[i], u_bind(model_method, self, i, 0));
   }
-  return gdx_identify(self, "com.badlogic.gdx.graphics.g3d.Model");
+  gdx_identify(self, "com.badlogic.gdx.graphics.g3d.Model");
+  if (gdx_count(args)) {
+    model_build(self, u_at(args, 0), u_at(args, 1));
+  }
+  return self;
 }
 #endif

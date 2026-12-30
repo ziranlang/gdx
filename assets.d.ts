@@ -17,12 +17,27 @@ export interface PixmapParameter {
   loadedCallback: any;
 }
 
-export interface PolygonRegionLoader {
+export type ObjLoader = ModelLoader<any> & {
+  loadModel: ((arg0: any, arg1: TextureSource, arg2?: any | null) => any) &
+    ((arg0: any, arg1?: any | boolean | null) => any);
+};
+
+export interface TextureSource {
+  load: (arg0: string) => any;
+}
+
+export type ModelLoader<P = any> = AsynchronousAssetLoader<any> & {
+  loadModelData: (arg0: any, arg1?: P | null) => any;
+  loadModel: ((arg0: any, arg1: TextureSource, arg2?: P | null) => any) &
+    ((arg0: any, arg1?: P | null) => any);
+};
+export type AsynchronousAssetLoader<T = any> = {
   resolve: (arg0: string) => any;
   getDependencies: (arg0: string, arg1: any, arg2: any) => any;
-  load: ((arg0: AssetManager, arg1: string, arg2: any, arg3: any) => any) &
-    ((arg0: any, arg1: any) => any);
-}
+  loadAsync: (arg0: AssetManager, arg1: string, arg2: any, arg3: any) => void;
+  loadSync: (arg0: AssetManager, arg1: string, arg2: any, arg3: any) => T;
+  unloadAsync: (arg0: AssetManager, arg1: string, arg2: any, arg3: any) => void;
+};
 
 export interface AssetManager {
   load: ((arg0: string, arg1: any, arg2?: any) => void) &
@@ -74,6 +89,15 @@ export type AssetDescriptor<T = any> = {
   toString: () => string;
 };
 export type AssetClass<T> = { new (...arg0: any[]): T };
+export type G3dModelLoader = ModelLoader & { parseModel: (arg0: any) => any };
+
+export interface PolygonRegionLoader {
+  resolve: (arg0: string) => any;
+  getDependencies: (arg0: string, arg1: any, arg2: any) => any;
+  load: ((arg0: AssetManager, arg1: string, arg2: any, arg3: any) => any) &
+    ((arg0: any, arg1: any) => any);
+}
+
 export type ParticleEffectLoader = SynchronousAssetLoader<any> & {};
 export type SynchronousAssetLoader<T = any> = {
   resolve: (arg0: string) => any;
@@ -82,13 +106,6 @@ export type SynchronousAssetLoader<T = any> = {
 };
 export type TextureAtlasLoader = SynchronousAssetLoader<any> & {};
 export type I18NBundleLoader = AsynchronousAssetLoader<any> & {};
-export type AsynchronousAssetLoader<T = any> = {
-  resolve: (arg0: string) => any;
-  getDependencies: (arg0: string, arg1: any, arg2: any) => any;
-  loadAsync: (arg0: AssetManager, arg1: string, arg2: any, arg3: any) => void;
-  loadSync: (arg0: AssetManager, arg1: string, arg2: any, arg3: any) => T;
-  unloadAsync: (arg0: AssetManager, arg1: string, arg2: any, arg3: any) => void;
-};
 export type MusicLoader = AsynchronousAssetLoader & {};
 export type SoundLoader = AsynchronousAssetLoader & {};
 export type SkinLoader = AsynchronousAssetLoader<any> & {};
@@ -131,6 +148,16 @@ export declare const SoundParameter: { new (): SoundParameter };
 export declare const PixmapParameter: { new (): PixmapParameter };
 export declare const CubemapLoaderInfo: { new (): object };
 export declare const TextureLoaderInfo: { new (): object };
+export declare const ObjLoader: {
+  new (arg0?: any | null): ObjLoader;
+  logWarning: boolean;
+};
+export declare const G3dModelLoader: {
+  new (arg0: { parse: (arg0: any) => any }, arg1?: any | null): G3dModelLoader;
+  readonly VERSION_HI: number;
+  readonly VERSION_LO: number;
+};
+export declare const ModelLoader: { new <P = any>(arg0: any | null): ModelLoader<P> };
 export declare const PolygonRegionLoader: {
   new (arg0?: any | null): PolygonRegionLoader;
 };

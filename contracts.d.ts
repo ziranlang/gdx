@@ -2424,11 +2424,6 @@ export interface ParticleChannelDescriptor {
   count: number;
 }
 
-export interface G3dModelLoader {
-  readonly VERSION_HI: number;
-  readonly VERSION_LO: number;
-}
-
 export interface DecalMaterialConstructor {
   new (): DecalMaterial;
   readonly NO_BLEND: number;
@@ -3332,7 +3327,6 @@ export declare const RemoteSender: RemoteSender;
 export declare const ShaderProgram: ShaderProgramConstructor;
 export declare const MeshBuilder: MeshBuilder;
 export declare const ParticleChannels: ParticleChannelsConstructor;
-export declare const G3dModelLoader: G3dModelLoader;
 export declare const DecalMaterial: DecalMaterialConstructor;
 export declare const Decal: DecalConstructor;
 export declare const NinePatch: NinePatchConstructor;

@@ -94,7 +94,9 @@ com.badlogic.gdx.graphics.g2d.PolygonBatch contracts.c
 com.badlogic.gdx.graphics.g2d.NinePatch contracts.c
 com.badlogic.gdx.graphics.g3d.decals.Decal contracts.c
 com.badlogic.gdx.graphics.g3d.decals.DecalMaterial contracts.c
-com.badlogic.gdx.graphics.g3d.loader.G3dModelLoader contracts.c
+com.badlogic.gdx.graphics.g3d.loader.G3dModelLoader assets.c
+com.badlogic.gdx.graphics.g3d.loader.ObjLoader assets.c
+com.badlogic.gdx.assets.loaders.ModelLoader assets.c
 com.badlogic.gdx.graphics.g3d.particles.ParticleChannels contracts.c
 com.badlogic.gdx.graphics.glutils.ShaderProgram contracts.c
 com.badlogic.gdx.graphics.glutils.ImmediateModeRenderer shapes.c

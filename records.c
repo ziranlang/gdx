@@ -745,6 +745,7 @@ static zx_value drawable_constructor(zx_value binding, zx_value args) {
 #include "glyph_runs.h"
 #include "bitmap_font.h"
 #include "font_file.h"
+#include "model_build.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
@@ -1509,7 +1510,8 @@ static void zx_module_init(void) {
       "getAnimation(id:string,ignoreCase?:boolean):Animation|null; "
       "getMaterial(id:string,ignoreCase?:boolean):Material|null; "
       "getNode(id:string,recursive?:boolean,ignoreCase?:boolean):Node|null; } "
-      "export declare const Model:{ new():Model; }; "
+      "export declare const Model:{ new():Model; "
+      "new(data:ModelData,provider?:any):Model; }; "
       "interface VertexPoint extends LightVector { "
       "set(x:number,y:number,z:number):VertexPoint; "
       "set(value:LightVector):VertexPoint; } interface VertexUV { x:number; "

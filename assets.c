@@ -1,9 +1,11 @@
+#include <stdio.h>
 #include <string.h>
 #include "value.h"
 #include "type_registry.h"
 #include "charset_text.h"
 #include "message_text.h"
 #include "asset_loaders.h"
+#include "model_loaders.h"
 
 /* Loading files in the background of a game, one after another and once each. */
 static zx_value manager_new(zx_value context, zx_value args) {
@@ -112,7 +114,8 @@ static void zx_module_init(void) {
       "import type { Pixmap } from \"./pixmaps.c\";\n"
       "import type { Cubemap } from \"./textures.c\";\n"
       "import type { BitmapFont, ParticleEffect, TextureParameter, CubemapParameter, "
-      "BitmapFontParameter, TextureAtlasParameter, ParticleEffectParameter, "
+      "BitmapFontParameter, Model, ModelData, ModelParameters, ObjLoaderParameters, "
+      "JsonValue, TextureAtlasParameter, ParticleEffectParameter, "
       "ShaderProgramParameter, SkinParameter, PolygonRegionParameters } from "
       "\"./records.c\";\n"
       "import type { Skin } from \"./scene.c\";\n"
@@ -220,6 +223,29 @@ static void zx_module_init(void) {
       "load(region: TextureRegion, file: FileHandle): PolygonRegion; }\n"
       "export declare const PolygonRegionLoader: { new(resolver?: FileHandleResolver | "
       "null): PolygonRegionLoader };\n"
+      "interface TextureSource { load(name: string): any; }\n"
+      "/** Loads 3D models. Assign loadModelData to read another format. */\n"
+      "export interface ModelLoader<P = ModelParameters> extends "
+      "AsynchronousAssetLoader<Model> { loadModelData(file: FileHandle, params?: P | "
+      "null): ModelData; "
+      "loadModel(file: FileHandle, textures: TextureSource, params?: P | null): Model; "
+      "loadModel(file: FileHandle, params?: P | null): Model; }\n"
+      "export declare const ModelLoader: { new<P = ModelParameters>(resolver: "
+      "FileHandleResolver | null): "
+      "ModelLoader<P> };\n"
+      "export interface G3dModelLoader extends ModelLoader { parseModel(file: "
+      "FileHandle): ModelData; }\n"
+      "export declare const G3dModelLoader: { new(reader: { parse(file: any): "
+      "JsonValue }, "
+      "resolver?: FileHandleResolver | null): G3dModelLoader; readonly VERSION_HI: "
+      "number; readonly VERSION_LO: number; };\n"
+      "export interface ObjLoader extends ModelLoader<ObjLoaderParameters> { "
+      "loadModel(file: FileHandle, textures: TextureSource, params?: "
+      "ObjLoaderParameters | null): Model; "
+      "loadModel(file: FileHandle, params?: ObjLoaderParameters | boolean | null): "
+      "Model; }\n"
+      "export declare const ObjLoader: { new(resolver?: FileHandleResolver | null): "
+      "ObjLoader; logWarning: boolean; };\n"
       "export declare const TextureLoaderInfo: { new(): object };\n"
       "export declare const CubemapLoaderInfo: { new(): object };\n"
       "export interface PixmapParameter extends AssetLoaderParameters {}\n"
@@ -277,6 +303,9 @@ static void zx_module_init(void) {
   zxv_export("TextureAtlasLoader", loader_class(LOAD_ATLAS));
   zxv_export("ParticleEffectLoader", loader_class(LOAD_EFFECT));
   zxv_export("PolygonRegionLoader", loader_class(LOAD_POLYGON));
+  zxv_export("ModelLoader", model_loader_class(MODEL_ANY));
+  zxv_export("G3dModelLoader", model_loader_class(MODEL_JSON));
+  zxv_export("ObjLoader", model_loader_class(MODEL_OBJ));
   zxv_export("TextureLoaderInfo",
              holder_class(ASSET_LOADERS "TextureLoader.TextureLoaderInfo"));
   zxv_export("CubemapLoaderInfo",

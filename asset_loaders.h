@@ -472,11 +472,10 @@ static int loader_is_sync(int kind) {
 
 /* Only the names of the sound classes matter here, so an app without sound does not
  * need a sound provider. */
-static zx_value loader_type_token(int kind) {
-  zx_value key = zxv_string(loader_types[kind].type),
-           info = zxv_get(gdx_class_table(), key);
+static zx_value loader_token(const char *name) {
+  zx_value key = zxv_string(name), info = zxv_get(gdx_class_table(), key);
   if (u_is_undefined(info)) {
-    gdx_register(zxv_object(), loader_types[kind].type, 0, NULL);
+    gdx_register(zxv_object(), name, 0, NULL);
     info = zxv_get(gdx_class_table(), key);
   }
   return u_get(info, "class");
@@ -521,11 +520,14 @@ static zx_value loader_class(int kind) {
                       0, parent);
 }
 
+static void model_loader_defaults(zx_value manager, zx_value resolver);
+
 static void loader_defaults(zx_value manager, zx_value resolver) {
   for (int kind = LOAD_TEXTURE; kind <= LOAD_POLYGON; kind++) {
     manager_set_loader(manager,
-                       zxv_list(loader_type_token(kind),
+                       zxv_list(loader_token(loader_types[kind].type),
                                 loader_build(zxv_number(kind), zxv_list(resolver))));
   }
+  model_loader_defaults(manager, resolver);
 }
 #endif
