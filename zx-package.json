@@ -99,6 +99,14 @@
     "textures": {
       "source": "textures.c",
       "kind": "library"
+    },
+    "framebuffers": {
+      "source": "framebuffers.c",
+      "kind": "library"
+    },
+    "pixmap_packer": {
+      "source": "pixmap_packer.c",
+      "kind": "library"
     }
   },
   "dependencies": {
