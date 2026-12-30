@@ -4,7 +4,8 @@
 /* SortedIntList, libGDX 1.14.2 (Apache-2.0). The index and value on each
  * returned node are mutable. Lookup must read those same records. */
 static zx_value sorted_node_new(zx_value binding, zx_value args) {
-  return zxv_record("index", zxv_number(0), "value", zxv_null());
+  return gdx_identify(zxv_record("index", zxv_number(0), "value", zxv_null()),
+                      GDX_UTIL "SortedIntList.Node");
 }
 
 enum { SORTED_HAS, SORTED_NEXT, SORTED_REMOVE, SORTED_RESET };

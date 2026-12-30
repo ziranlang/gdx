@@ -8,6 +8,9 @@
 
 static zx_value pool_create(zx_value self) {
   zx_value factory = u_get(self, "__factory");
+  if (u_is_undefined(factory)) {
+    return gdx_invoke(self, "newObject", zxv_array());
+  }
   if (u_is_null(factory)) {
     map_error("NullPointerException");
   }
@@ -88,11 +91,76 @@ static zx_value pool_count(zx_value self, zx_value args) {
   return zxv_number(zxv_length(u_get(self, "__free")));
 }
 
-static zx_value pool_new(zx_value reflect, zx_value args) {
-  zx_value factory = u_at(args, 0);
-  if (u_int(args, 1) < 0) {
+static zx_value pool_new_object(zx_value self, zx_value args) {
+  return pool_create(self);
+}
+
+/* A subclass of Pool overrides newObject() and has no factory. */
+static zx_value pool_init(zx_value factory, zx_value capacity, zx_value max) {
+  if (!u_is_undefined(capacity) && gdx_i32(u_value_number(capacity)) < 0) {
     map_error("NegativeArraySizeException");
   }
+  zx_value self =
+      zxv_record("__factory", factory, "__free", zxv_array(), "peak", zxv_number(0));
+  u_number(self, "max",
+           u_is_undefined(max) ? 2147483647 : gdx_i32(u_value_number(max)));
+  if (!u_is_undefined(factory)) {
+    u_set(self, "newObject", zxv_bind(pool_new_object, self));
+  }
+  u_set(self, "obtain", zxv_bind(pool_obtain, self));
+  u_set(self, "fill", zxv_bind(pool_fill, self));
+  u_set(self, "free", zxv_bind(pool_free, self));
+  u_set(self, "freeAll", zxv_bind(pool_free_all, self));
+  u_set(self, "clear", zxv_bind(pool_clear, self));
+  u_set(self, "getFree", zxv_bind(pool_count, self));
+  return gdx_identify(self, POOL_NAME);
+}
+
+static zx_value pool_base_new(zx_value binding, zx_value args) {
+  return pool_init(zxv_undefined(), u_at(args, 0), u_at(args, 1));
+}
+
+#define FLUSHABLE_POOL "com.badlogic.gdx.utils.FlushablePool"
+
+enum { FLUSH_OBTAIN, FLUSH_FREE, FLUSH_FREE_ALL, FLUSH_ALL };
+
+/* Remembers what obtain() handed out until it is freed or flushed. */
+static zx_value flushable_call(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), used = u_get(self, "obtained"),
+           first = u_at(args, 0);
+  switch (u_int(binding, 1)) {
+  case FLUSH_OBTAIN: {
+    zx_value item = pool_obtain(self, args);
+    zxv_method1(used, "add", item);
+    return item;
+  }
+  case FLUSH_FREE:
+    zxv_method2(used, "removeValue", first, zxv_boolean(1));
+    return pool_free(self, args);
+  case FLUSH_FREE_ALL:
+    if (u_is_null(first)) {
+      map_error("NullPointerException");
+    }
+    zxv_method2(used, "removeAll", first, zxv_boolean(1));
+    return pool_free_all(self, args);
+  default:
+    pool_free_all(self, zxv_list(used));
+    return zxv_method0(used, "clear");
+  }
+}
+
+static zx_value flushable_new(zx_value binding, zx_value args) {
+  zx_value self = pool_base_new(binding, args);
+  u_set(self, "obtained", object_array_new(zxv_array()));
+  const char *names[] = {"obtain", "free", "freeAll", "flush"};
+  for (int i = 0; i <= FLUSH_ALL; i++) {
+    u_set(self, names[i], u_bind(flushable_call, self, i, 0));
+  }
+  return gdx_identify(self, FLUSHABLE_POOL);
+}
+
+static zx_value pool_new(zx_value reflect, zx_value args) {
+  zx_value factory = u_at(args, 0);
   if (zxv_truth(reflect)) {
     if (u_is_null(factory)) {
       map_error("NullPointerException");
@@ -103,16 +171,7 @@ static zx_value pool_new(zx_value reflect, zx_value args) {
     }
     factory = u_get(info, "class");
   }
-  zx_value self =
-      zxv_record("__factory", factory, "__free", zxv_array(), "peak", zxv_number(0));
-  u_number(self, "max", u_is_undefined(u_at(args, 2)) ? 2147483647 : u_int(args, 2));
-  u_set(self, "obtain", zxv_bind(pool_obtain, self));
-  u_set(self, "fill", zxv_bind(pool_fill, self));
-  u_set(self, "free", zxv_bind(pool_free, self));
-  u_set(self, "freeAll", zxv_bind(pool_free_all, self));
-  u_set(self, "clear", zxv_bind(pool_clear, self));
-  u_set(self, "getFree", zxv_bind(pool_count, self));
-  gdx_identify(self, POOL_NAME);
+  zx_value self = pool_init(factory, u_at(args, 1), u_at(args, 2));
   return gdx_identify(self, zxv_truth(reflect) ? REFLECT_POOL : SUPPLIER_POOL);
 }
 

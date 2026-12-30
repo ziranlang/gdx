@@ -101,7 +101,7 @@ static zx_value map_key(zx_value self, zx_value key) {
   if (u_is_null(key) || u_is_undefined(key)) {
     map_error("IllegalArgumentException");
   }
-  if (u_is_object(key)) {
+  if (u_is_object(key) && !zxv_truth(u_get(self, "__identity"))) {
     zx_value pairs = map_pairs(u_get(self, "__storage"));
     for (int i = 0; i < zxv_length(pairs); i++) {
       zx_value current = u_at(u_at(pairs, i), 0);
@@ -126,6 +126,16 @@ static zx_value map_value(int kind, zx_value value) {
   return value;
 }
 
+static uint32_t map_identity_hash(zx_value value) {
+  /* Identity hash values have no numerical contract. Store a stable per-object
+   * token only when the caller requests a hash, as for Java Object.hashCode. */
+  if (u_is_undefined(u_get(value, "__gdxIdentityHash"))) {
+    static unsigned next = 0;
+    u_number(value, "__gdxIdentityHash", ++next);
+  }
+  return (uint32_t)u_num(value, "__gdxIdentityHash");
+}
+
 static uint32_t map_hash(zx_value value) {
   if (u_is_null(value) || u_is_undefined(value)) {
     return 0;
@@ -145,19 +155,22 @@ static uint32_t map_hash(zx_value value) {
   if (u_is_function(u_get(value, "hashCode"))) {
     return (uint32_t)gdx_i32(u_value_number(zxv_call0(u_get(value, "hashCode"))));
   }
-  /* Identity hash values have no numerical contract. Store a stable per-object
-   * token only when the caller requests a hash, as for Java Object.hashCode. */
-  if (u_is_undefined(u_get(value, "__gdxIdentityHash"))) {
-    static unsigned next = 0;
-    u_number(value, "__gdxIdentityHash", ++next);
-  }
-  return (uint32_t)u_num(value, "__gdxIdentityHash");
+  return map_identity_hash(value);
 }
 
+static uint32_t map_key_hash(zx_value self, zx_value key) {
+  return u_is_object(key) && zxv_truth(u_get(self, "__identity"))
+             ? map_identity_hash(key)
+             : map_hash(key);
+}
+
+#include "capacity.h"
 #include "indexed_iterator.h"
+#include "array_supply.h"
 #include "sorted_list.h"
 #include "pooled_list.h"
 #include "collections_array.h"
+#include "predicates.h"
 #include "array_iteration.h"
 
 static zx_value collection_pairs(zx_value owner);
@@ -213,7 +226,7 @@ static zx_value map_method(zx_value binding, zx_value args) {
     zx_value pairs = map_pairs(storage);
     for (int i = 0; i < zxv_length(pairs); i++) {
       zx_value pair = u_at(pairs, i);
-      uint32_t key = map_hash(u_at(pair, 0));
+      uint32_t key = map_key_hash(self, u_at(pair, 0));
       uint32_t value = (kind == M_OBJECT_FLOAT || kind == M_INT_FLOAT)
                            ? gdx_float_bits(u_value_number(u_at(pair, 1)))
                            : map_hash(u_at(pair, 1));
@@ -300,8 +313,8 @@ static zx_value collection_pairs(zx_value owner) {
     return pairs;
   }
   zx_value pairs = map_pairs(u_get(owner, "__storage"));
-  /* Primitive sets keep zero outside the hash table and visit it first. */
-  if (u_num(owner, "__gdxSetKind") >= M_INT_OBJECT) {
+  /* Primitive collections keep zero outside the hash table and visit it first. */
+  if (collection_key_kind(owner) >= M_INT_OBJECT) {
     for (int i = 1; i < zxv_length(pairs); i++) {
       zx_value pair = u_at(pairs, i);
       if (u_at_number(pair, 0) == 0) {
@@ -421,6 +434,19 @@ static zx_value collection_cursor(zx_value self, int mode, zx_value iterator) {
     for (int i = 0; i < 6; i++) {
       u_set(iterator, methods[i], u_bind(map_iterator_method, iterator, i, 0));
     }
+    zx_value set = u_get(self, "__gdxSetKind");
+    if (u_is_undefined(set)) {
+      const char *views[] = {".Entries", ".Keys", ".Values"};
+      cursor_identify(iterator, map_type_name(u_num(self, "__gdxMapKind")),
+                      views[mode]);
+    } else {
+      int kind = u_value_number(set);
+      cursor_identify(iterator,
+                      kind == M_OBJECT       ? GDX_UTIL "ObjectSet.ObjectSet"
+                      : kind == M_INT_OBJECT ? GDX_UTIL "IntSet.IntSet"
+                                             : GDX_UTIL "LongSet.LongSet",
+                      "Iterator");
+    }
   }
   u_set(iterator, "__pairs", collection_pairs(self));
   u_number(iterator, "__index", 0);
@@ -441,18 +467,22 @@ static zx_value map_iteration(zx_value self, int mode) {
              : ordered_cursor(self, mode, iterator);
 }
 
-static zx_value object_map_text(zx_value self, zx_value args) {
+static zx_value map_text(zx_value self, zx_value args) {
   zx_value pairs = collection_pairs(self), parts = zxv_array(),
            separator = u_at(args, 0);
+  int kind = u_num(self, "__gdxMapKind");
   for (int i = 0; i < zxv_length(pairs); i++) {
     zx_value key = u_at(u_at(pairs, i), 0), value = u_at(u_at(pairs, i), 1);
     zx_value left = zxv_equal(self, key) ? zxv_string("(this)") : gdx_element_text(key);
-    zx_value right =
-        zxv_equal(self, value) ? zxv_string("(this)") : gdx_element_text(value);
+    zx_value right = zxv_equal(self, value) ? zxv_string("(this)")
+                     : kind == M_OBJECT_FLOAT || kind == M_INT_FLOAT
+                         ? gdx_float_text(u_value_number(value))
+                         : gdx_element_text(value);
     u_push(parts, zxv_concat(zxv_concat(left, zxv_string("=")), right));
   }
-  if (!u_is_undefined(separator)) {
-    return gdx_join_elements(parts, separator);
+  /* Maps with primitive keys print brackets and take no separator. */
+  if (kind >= M_INT_OBJECT || !u_is_undefined(separator)) {
+    return gdx_join_elements(parts, kind >= M_INT_OBJECT ? zxv_undefined() : separator);
   }
   zx_value body = gdx_join_elements(parts, zxv_string(", "));
   return zxv_concat(zxv_concat(zxv_string("{"), body), zxv_string("}"));
@@ -479,9 +509,7 @@ static zx_value new_map_value(int kind, zx_value source) {
     }
     u_set(self, names[i], u_bind(map_method, self, i, 0));
   }
-  if (kind == M_OBJECT) {
-    u_set(self, "toString", zxv_bind(object_map_text, self));
-  }
+  u_set(self, "toString", zxv_bind(map_text, self));
   if (u_is_object(source)) {
     zxv_call1(u_get(self, "putAll"), source);
   }
@@ -489,7 +517,20 @@ static zx_value new_map_value(int kind, zx_value source) {
 }
 
 static zx_value map_constructor(zx_value binding, zx_value args) {
-  return new_map_value(zxv_as_number(binding), u_at(args, 0));
+  float load = table_load(args);
+  zx_value self = new_map_value(zxv_as_number(binding), u_at(args, 0));
+  capacity_bind(self, load);
+  return self;
+}
+
+static zx_value identity_map_new(zx_value binding, zx_value args) {
+  zx_value config = u_is_object(u_at(args, 0)) ? zxv_array() : args,
+           self = map_constructor(zxv_number(M_OBJECT), config);
+  identity_mark(self, GDX_UTIL "IdentityMap");
+  if (u_is_object(u_at(args, 0))) {
+    zxv_method1(self, "putAll", u_at(args, 0));
+  }
+  return self;
 }
 
 static zx_value map_class(int kind) {
@@ -503,181 +544,263 @@ static zx_value map_class(int kind) {
 #include "bits.h"
 #include "queue.h"
 #include "pools.h"
+#include "pools_shared.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
       "export interface Poolable {reset():void;}\n"
       "export declare const Poolable:object;\n"
       "export interface PoolSupplier<T> {get():T;}\n"
-      "export interface Pool<T> {readonly "
-      "max:number;peak:number;obtain():T;fill(count:number):void;free(item:T|null):"
-      "void;freeAll(items:GdxArray<T>|null):void;getFree():number;clear():void;}\n"
-      "export declare const Pool:object;\n"
+      "export declare const PoolSupplier:object;\n"
+      "export interface Pool<T> {readonly max:number;peak:number;newObject:()=>T;"
+      "obtain():T;fill(count:number):void;free(item:T|null):void;"
+      "freeAll(items:GdxArray<T>|null):void;getFree():number;clear():void;"
+      "}\n"
+      "export declare const "
+      "Pool:{new<T>(initialCapacity?:number,max?:number):Pool<T>;};\n"
+      "export interface FlushablePool<T> extends Pool<T> {flush():void;}\n"
+      "export declare const "
+      "FlushablePool:{new<T>(initialCapacity?:number,max?:number):FlushablePool<T>;"
+      "};\n"
       "export interface DefaultPool<T> extends Pool<T> {}\n"
       "export declare const "
-      "DefaultPool:{new<T>(supplier:PoolSupplier<T>|(()=>T),initialCapacity?:number,"
-      "max?:number):DefaultPool<T>;};\n"
+      "DefaultPool:{new<T>(supplier:PoolSupplier<T>|(()=>T),initialCapacity?:number"
+      ",max?:number):DefaultPool<T>;};\n"
       "interface PoolClass<T>{new (...args:any[]):T;}\n"
       "interface JavaPoolClass{getName():string;}\n"
       "export interface ReflectionPool<T> extends Pool<T> {}\n"
       "export declare const "
-      "ReflectionPool:{new<T>(type:PoolClass<T>|JavaPoolClass,initialCapacity?:number,"
-      "max?:number):ReflectionPool<T>;};\n"
-      "export interface PoolManager {\n"
-      "addPool<T>(type:PoolClass<T>|JavaPoolClass,pool:Pool<T>|PoolSupplier<T>|(()=>T))"
-      ":void;\n"
-      "getPool<T>(type:PoolClass<T>|JavaPoolClass):Pool<T>;\n"
-      "getPoolOrNull<T>(type:PoolClass<T>|JavaPoolClass):Pool<T>|null;\n"
-      "hasPool(type:PoolClass<unknown>|JavaPoolClass):boolean;\n"
-      "obtain<T>(type:PoolClass<T>|JavaPoolClass):T;\n"
-      "obtainOrNull<T>(type:PoolClass<T>|JavaPoolClass):T|null;\n"
+      "ReflectionPool:{new<T>(type:PoolClass<T>|JavaPoolClass,initialCapacity?:numb"
+      "er,max?:number):ReflectionPool<T>;};\n"
+      "export interface PoolManager "
+      "{\n"
+      "addPool<T>(type:PoolClass<T>|JavaPoolClass,pool:Pool<T>|PoolSupplier<T>|(()="
+      ">T)):void;\n"
+      "getPool<T>(type:PoolClass<T>|JavaPoolClass):Pool<T>;"
+      "\n"
+      "getPoolOrNull<T>(type:PoolClass<T>|JavaPoolClass):Pool<T>|null;"
+      "\n"
+      "hasPool(type:PoolClass<unknown>|JavaPoolClass):boolean;"
+      "\n"
+      "obtain<T>(type:PoolClass<T>|JavaPoolClass):T;"
+      "\n"
+      "obtainOrNull<T>(type:PoolClass<T>|JavaPoolClass):T|null;"
+      "\n"
       "free<T>(object:T):void;clear():void;}\n"
       "export declare const PoolManager:{new():PoolManager;};\n"
+      "export declare const Pools:{WARN_ON_REFLECTION_POOL_CREATION:boolean;"
+      "THROW_ON_REFLECTION_POOL_CREATION:boolean;"
+      "get<T>(type:PoolClass<T>,max?:number):Pool<T>;"
+      "get(type:JavaPoolClass,max?:number):Pool<any>;"
+      "set<T>(type:PoolClass<T>|JavaPoolClass,pool:Pool<T>):void;"
+      "set<T>(supplier:PoolSupplier<T>|(()=>T),max?:number):void;"
+      "obtain<T>(type:PoolClass<T>):T;obtain(type:JavaPoolClass):any;"
+      "free(object:unknown):void;"
+      "freeAll(objects:GdxArray<any>|null,samePool?:boolean):void;};\n"
+      "export interface ArraySupplier<T> {get(size:number):T;}\n"
+      "export type ArrayType<T>=PoolClass<any>|JavaPoolClass|ArraySupplier<T[]>|((s"
+      "ize:number)=>T[]);\n"
+      "export declare const ArraySupplier:{readonly ANY:ArraySupplier<any>;"
+      "object<T>():ArraySupplier<T>;};\n"
+      "export interface Predicate<T> {evaluate(item:T):boolean;}\n"
+      "export declare const Predicate:object;\n"
+      "type Accepts<T>=Predicate<T>|((item:T)=>boolean);\n"
+      "interface Cursor<T>{hasNext():boolean;next():T|null;remove():void;"
+      "}\n"
+      "interface Source<T>{iterator():Cursor<T>;}\n"
+      "export interface PredicateIterator<T> {iterator:Cursor<T>;"
+      "predicate:Accepts<any>;end:boolean;peeked:boolean;hasNext():boolean;"
+      "next():T|null;remove():void;"
+      "set(source:Cursor<any>|Source<any>,predicate:Accepts<any>):void;}\n"
+      "export declare const "
+      "PredicateIterator:{new<T>(source:Cursor<T>|Source<T>,predicate:Accepts<T>):P"
+      "redicateIterator<T>;};\n"
+      "export interface PredicateIterable<T> {iterable:Source<T>;"
+      "predicate:Accepts<any>;iterator():PredicateIterator<T>;"
+      "set(source:Source<any>,predicate:Accepts<any>):void;}\n"
+      "export declare const "
+      "PredicateIterable:{new<T>(source:Source<T>,predicate:Accepts<T>):PredicateIt"
+      "erable<T>;};\n"
+      "export interface AtomicQueue<T> {put(value:T|null):boolean;poll():T|null;"
+      "}\n"
+      "export declare const AtomicQueue:{new<T>(capacity:number):AtomicQueue<T>;};"
+      "\n"
+      "export interface IdentityMap<K = unknown, V = unknown> extends "
+      "ObjectMap<K,V> {}\n"
+      "export declare const "
+      "IdentityMap:{new<K,V>(capacity?:number,loadFactor?:number):IdentityMap<K,V>;"
+      "new<K,V>(source:IdentityMap<K,V>):IdentityMap<K,V>;};\n"
+      "export interface IdentitySet<T = unknown> extends ObjectSet<T> {}\n"
+      "export declare const "
+      "IdentitySet:{new<T>(capacity?:number,loadFactor?:number):IdentitySet<T>;"
+      "new<T>(source:IdentitySet<T>):IdentitySet<T>;"
+      "with<T>(source:T[]):IdentitySet<T>;};\n"
       "export interface ArrayMap<K = unknown, V = unknown> {\n"
       " keys: K[]; values: V[]; size: number; ordered: boolean;\n"
-      " put(key: K, value: V, index?: number): number; putMissing(key: K, value: V): V "
-      "| null;\n"
+      " put(key: K, value: V, index?: number): number; putMissing(key: K, value: "
+      "V): V | null;\n"
       " insert(index: number, key: K, value: V): void;\n"
-      " putAll(map: ArrayMap<K, V>): void; putAll(map: ArrayMap<K, V>, offset: number, "
-      "count: number): void;\n"
-      " get(key: K, defaultValue?: V): V | null; getKey(value: V, identity: boolean): "
-      "K | null;\n"
+      " putAll(map: ArrayMap<K, V>): void; putAll(map: ArrayMap<K, V>, offset: "
+      "number, count: number): void;\n"
+      " get(key: K, defaultValue?: V): V | null; getKey(value: V, identity: "
+      "boolean): K | null;\n"
       " getKeyAt(index: number): K; getValueAt(index: number): V;\n"
       " firstKey(): K; firstValue(): V; peekKey(): K; peekValue(): V;\n"
-      " setKey(index: number, key: K): void; setValue(index: number, value: V): void;\n"
+      " setKey(index: number, key: K): void; setValue(index: number, value: V): "
+      "void;\n"
       " containsKey(key: K): boolean; containsValue(value: V, identity: boolean): "
       "boolean;\n"
       " indexOfKey(key: K): number; indexOfValue(value: V, identity: boolean): "
       "number;\n"
       " removeKey(key: K): V | null; removeValue(value: V, identity: boolean): "
       "boolean;\n"
-      " removeIndex(index: number): void; isEmpty(): boolean; notEmpty(): boolean;\n"
+      " removeIndex(index: number): void; isEmpty(): boolean; notEmpty(): boolean;"
+      "\n"
       " clear(maximumCapacity?: number): void; shrink(): void; "
       "ensureCapacity(additional: number): void;\n"
-      " reverse(): void; shuffle(): void; truncate(size: number): void; hashCode(): "
-      "number;\n"
+      " reverse(): void; shuffle(): void; truncate(size: number): void; "
+      "hashCode(): number;\n"
       " equals(other: unknown): boolean; equalsIdentity(other: unknown): boolean; "
       "toString(): string;\n"
       " entries(): MapEntries<K,V>; iterator(): MapEntries<K,V>; }\n"
       "export declare const ArrayMap: { new <K, V>(capacity?: number): ArrayMap<K, "
       "V>;\n"
       " new <K, V>(ordered: boolean, capacity: number): ArrayMap<K, V>;\n"
+      " new <K, V>(keys: ArrayType<K>, values: ArrayType<V>): ArrayMap<K, V>;\n"
+      " new <K, V>(ordered: boolean, capacity: number, keys: ArrayType<K>, values: "
+      "ArrayType<V>): ArrayMap<K, V>;\n"
       " new <K, V>(other: ArrayMap<K, V>): ArrayMap<K, V>; };\n"
       "export interface Keys<K = unknown> extends MapValues<K> {}\n"
       "export interface Values<V = unknown> extends MapValues<V> {}\n"
-      "export interface Entries<K = unknown, V = unknown> extends MapEntries<K,V> {}\n"
-      "export declare const Keys: { new <K>(map: ArrayMap<K, any>): Keys<K> };\n"
-      "export declare const Values: { new <V>(map: ArrayMap<any, V>): Values<V> };\n"
-      "export declare const Entries: { new <K,V>(map: ArrayMap<K,V>): Entries<K,V> };\n"
-      "export interface PooledLinkedList<T = unknown> { add(value: T | null): void; "
-      "addFirst(value: T | null): void; size(): number; iter(): void; iterReverse(): "
-      "void; "
-      "next(): T | null; previous(): T | null; remove(): void; removeLast(): T | null; "
-      "clear(): void; }\n"
+      "export interface Entries<K = unknown, V = unknown> extends MapEntries<K,V> "
+      "{}\n"
+      "export declare const Keys: { new <K>(map: ArrayMap<K, any>): Keys<K> };"
+      "\n"
+      "export declare const Values: { new <V>(map: ArrayMap<any, V>): Values<V> };"
+      "\n"
+      "export declare const Entries: { new <K,V>(map: ArrayMap<K,V>): Entries<K,V> "
+      "};\n"
+      "export interface PooledLinkedList<T = unknown> { add(value: T | null): void;"
+      " addFirst(value: T | null): void; size(): number; iter(): void; "
+      "iterReverse(): void; next(): T | null; previous(): T | null; remove(): void;"
+      " removeLast(): T | null; clear(): void; }\n"
       "export declare const PooledLinkedList: { new <T>(maxPoolSize: number): "
       "PooledLinkedList<T> };\n"
       "export interface OrderedSet<T = unknown> extends ObjectSet<T> { add(key: T, "
       "index?: number): boolean; orderedItems(): GdxArray<T>; removeIndex(index: "
       "number): T; alter(before: T, after: T): boolean; alterIndex(index: number, "
       "after: T): boolean; }\n"
-      "export interface OrderedMap<K = unknown, V = unknown> extends ObjectMap<K, V> { "
-      "orderedKeys(): GdxArray<K>; removeIndex(index: number): V | null; alter(before: "
-      "K, after: K): boolean; alterIndex(index: number, after: K): boolean; }\n"
-      "export declare const OrderedSet: { new <T>(): OrderedSet<T>; new <T>(capacity: "
-      "number, loadFactor?: number): OrderedSet<T>; new <T>(source: OrderedSet<T>): "
-      "OrderedSet<T>; with<T>(source: T[]): OrderedSet<T> };\n"
+      "export interface OrderedMap<K = unknown, V = unknown> extends ObjectMap<K, "
+      "V> { orderedKeys(): GdxArray<K>; removeIndex(index: number): V | null; "
+      "alter(before: K, after: K): boolean; alterIndex(index: number, after: K): "
+      "boolean; }\n"
+      "export declare const OrderedSet: { new <T>(): OrderedSet<T>; new "
+      "<T>(capacity: number, loadFactor?: number): OrderedSet<T>; new <T>(source: "
+      "OrderedSet<T>): OrderedSet<T>; with<T>(source: T[]): OrderedSet<T> };"
+      "\n"
       "export declare const OrderedMap: { new <K, V>(): OrderedMap<K, V>; new <K, "
-      "V>(capacity: number, loadFactor?: number): OrderedMap<K, V>; new <K, V>(source: "
-      "OrderedMap<K, V>): OrderedMap<K, V> };\n"
+      "V>(capacity: number, loadFactor?: number): OrderedMap<K, V>; new <K, "
+      "V>(source: OrderedMap<K, V>): OrderedMap<K, V> };\n"
       "export declare const OrderedSetIterator: { new <T>(set: OrderedSet<T>): "
       "ObjectSetIterator<T> };\n"
       "export declare const OrderedMapKeys: { new <K>(map: OrderedMap<K, any>): "
       "MapValues<K> };\n"
       "export declare const OrderedMapValues: { new <V>(map: OrderedMap<any, V>): "
       "MapValues<V> };\n"
-      "export declare const OrderedMapEntries: { new <K, V>(map: OrderedMap<K, V>): "
-      "MapEntries<K, V> };\n"
-      "export interface ObjectSet<T = unknown> { size: number; add(value: T): boolean; "
-      "contains(value: T): boolean; remove(value: T): boolean; first(): T; clear(): "
-      "void; isEmpty(): boolean; notEmpty(): boolean; equals(other: unknown): boolean; "
-      "hashCode(): number; iterator(): ObjectSetIterator<T>; get(value: T): T | null; "
+      "export declare const OrderedMapEntries: { new <K, V>(map: OrderedMap<K, "
+      "V>): MapEntries<K, V> };\n"
+      "export interface ObjectSet<T = unknown> { size: number; "
+      "ensureCapacity(additional: number): void; shrink(maximumCapacity: number): "
+      "void; add(value: T): boolean; contains(value: T): boolean; remove(value: "
+      "T): boolean; first(): T; clear(maximumCapacity?: number): void; isEmpty(): "
+      "boolean; notEmpty(): boolean; equals(other: unknown): boolean; hashCode(): "
+      "number; iterator(): ObjectSetIterator<T>; get(value: T): T | null; "
       "toString(separator?: string): string; addAll(source: T[], offset?: number, "
-      "count?: number): boolean; addAll(source: GdxArray<T>, offset?: number, count?: "
-      "number): void; addAll(source: ObjectSet<T>): void; }\n"
+      "count?: number): boolean; addAll(source: GdxArray<T>, offset?: number, "
+      "count?: number): void; addAll(source: ObjectSet<T>): void; }\n"
       "export interface ObjectSetIterator<T> { next(): T; remove(): void; reset(): "
-      "void; hasNext(): boolean; iterator(): ObjectSetIterator<T>; toArray(target?: "
-      "GdxArray<T>): GdxArray<T>; }\n"
-      "export declare const ObjectSet: { new <T>(): ObjectSet<T>; new <T>(capacity: "
-      "number, loadFactor?: number): ObjectSet<T>; new <T>(source: ObjectSet<T>): "
-      "ObjectSet<T>; with<T>(source: T[]): ObjectSet<T> };\n"
+      "void; hasNext(): boolean; iterator(): ObjectSetIterator<T>; "
+      "toArray(target?: GdxArray<T>): GdxArray<T>; }\n"
+      "export declare const ObjectSet: { new <T>(): ObjectSet<T>; new "
+      "<T>(capacity: number, loadFactor?: number): ObjectSet<T>; new <T>(source: "
+      "ObjectSet<T>): ObjectSet<T>; with<T>(source: T[]): ObjectSet<T> };\n"
       "export declare const ObjectSetIterator: { new <T>(set: ObjectSet<T>): "
       "ObjectSetIterator<T> };\n"
-      "export interface IntSet { size: number; add(value: number): boolean; "
+      "export interface IntSet { size: number; ensureCapacity(additional: number): "
+      "void; shrink(maximumCapacity: number): void; add(value: number): boolean; "
       "contains(value: number): boolean; remove(value: number): boolean; first(): "
-      "number; clear(): void; isEmpty(): boolean; notEmpty(): boolean; equals(other: "
-      "unknown): boolean; hashCode(): number; iterator(): IntSetIterator; toString(): "
-      "string; addAll(source: number[] | { items: number[]; size: number }, offset?: "
-      "number, count?: number): void; addAll(source: IntSet): void; }\n"
+      "number; clear(maximumCapacity?: number): void; isEmpty(): boolean; "
+      "notEmpty(): boolean; equals(other: unknown): boolean; hashCode(): number; "
+      "iterator(): IntSetIterator; toString(): string; addAll(source: number[] | { "
+      "items: number[]; size: number }, offset?: number, count?: number): void; "
+      "addAll(source: IntSet): void; }\n"
       "export interface IntSetIterator { next(): number; remove(): void; reset(): "
-      "void; hasNext: boolean; toArray(): { items: number[]; size: number; get(index: "
-      "number): number; sort(): void; contains(value: number): boolean }; }\n"
+      "void; hasNext: boolean; toArray(): { items: number[]; size: number; "
+      "get(index: number): number; sort(): void; contains(value: number): boolean "
+      "}; }\n"
       "export declare const IntSet: { new (): IntSet; new (capacity: number, "
       "loadFactor?: number): IntSet; new (source: IntSet): IntSet; with(source: "
       "number[]): IntSet };\n"
-      "export declare const IntSetIterator: { new (set: IntSet): IntSetIterator };\n"
-      "export interface LongSet { size: number; add(value: number): boolean; "
-      "contains(value: number): boolean; remove(value: number): boolean; first(): "
-      "number; clear(): void; isEmpty(): boolean; notEmpty(): boolean; equals(other: "
-      "unknown): boolean; hashCode(): number; iterator(): LongSetIterator; toString(): "
-      "string; addAll(source: number[] | { items: number[]; size: number }, offset?: "
-      "number, count?: number): boolean; addAll(source: LongSet): boolean; }\n"
+      "export declare const IntSetIterator: { new (set: IntSet): IntSetIterator };"
+      "\n"
+      "export interface LongSet { size: number; ensureCapacity(additional: "
+      "number): void; shrink(maximumCapacity: number): void; add(value: number): "
+      "boolean; contains(value: number): boolean; remove(value: number): boolean; "
+      "first(): number; clear(maximumCapacity?: number): void; isEmpty(): boolean; "
+      "notEmpty(): boolean; equals(other: unknown): boolean; hashCode(): number; "
+      "iterator(): LongSetIterator; toString(): string; addAll(source: number[] | "
+      "{ items: number[]; size: number }, offset?: number, count?: number): "
+      "boolean; addAll(source: LongSet): boolean; }\n"
       "export interface LongSetIterator { next(): number; remove(): void; reset(): "
-      "void; hasNext: boolean; toArray(): { items: number[]; size: number; get(index: "
-      "number): number; sort(): void; contains(value: number): boolean }; }\n"
+      "void; hasNext: boolean; toArray(): { items: number[]; size: number; "
+      "get(index: number): number; sort(): void; contains(value: number): boolean "
+      "}; }\n"
       "export declare const LongSet: { new (): LongSet; new (capacity: number, "
       "loadFactor?: number): LongSet; new (source: LongSet): LongSet; with(source: "
       "number[]): LongSet };\n"
-      "export declare const LongSetIterator: { new (set: LongSet): LongSetIterator };\n"
+      "export declare const LongSetIterator: { new (set: LongSet): LongSetIterator "
+      "};\n"
       "export interface LongQueue { size: number; addFirst(value: number): void; "
       "addLast(value: number): void; ensureCapacity(additional: number): void; "
-      "removeFirst(): number; removeLast(): number; indexOf(value: number): number; "
-      "removeValue(value: number): boolean; removeIndex(index: number): number; "
+      "removeFirst(): number; removeLast(): number; indexOf(value: number): number;"
+      " removeValue(value: number): boolean; removeIndex(index: number): number; "
       "notEmpty(): boolean; isEmpty(): boolean; first(): number; last(): number; "
       "get(index: number): number; clear(): void; toString(separator?: string): "
-      "string; "
-      "hashCode(): number; equals(other: unknown): boolean; }\n"
-      "export declare const LongQueue: { new (initialSize?: number): LongQueue };\n"
-      "export interface Queue<T = unknown> { size: number; addFirst(value: T | null): "
-      "void; addLast(value: T | null): void; ensureCapacity(additional: number): void; "
-      "removeFirst(): T | null; removeLast(): T | null; indexOf(value: T | null, "
-      "identity: boolean): "
-      "number; removeValue(value: T | null, identity: boolean): boolean; "
-      "removeIndex(index: number): T | null; notEmpty(): boolean; isEmpty(): boolean; "
-      "first(): T | null; last(): T | null; get(index: number): T | null; clear(): "
-      "void; iterator(): "
+      "string; hashCode(): number; equals(other: unknown): boolean; }\n"
+      "export declare const LongQueue: { new (initialSize?: number): LongQueue };"
+      "\n"
+      "export interface Queue<T = unknown> { size: number; addFirst(value: T | "
+      "null): void; addLast(value: T | null): void; ensureCapacity(additional: "
+      "number): void; removeFirst(): T | null; removeLast(): T | null; "
+      "indexOf(value: T | null, identity: boolean): number; removeValue(value: T | "
+      "null, identity: boolean): boolean; removeIndex(index: number): T | null; "
+      "notEmpty(): boolean; isEmpty(): boolean; first(): T | null; last(): T | "
+      "null; get(index: number): T | null; clear(): void; iterator(): "
       "QueueIterator<T>; toString(separator?: string): string; hashCode(): number; "
-      "equals(other: unknown): boolean; equalsIdentity(other: unknown): boolean; }\n"
-      "export interface QueueIterator<T = unknown> { hasNext(): boolean; next(): T | "
-      "null; "
-      "remove(): void; reset(): void; iterator(): QueueIterator<T>; }\n"
-      "export interface QueueIterable<T = unknown> { iterator(): QueueIterator<T>; }\n"
-      "export declare const Queue: { new <T>(initialSize?: number): Queue<T> };\n"
-      "export declare const QueueIterator: { new <T>(queue: Queue<T>, allowRemove?: "
-      "boolean): QueueIterator<T> };\n"
-      "export declare const QueueIterable: { new <T>(queue: Queue<T>, allowRemove?: "
-      "boolean): QueueIterable<T> };\n"
+      "equals(other: unknown): boolean; equalsIdentity(other: unknown): boolean; "
+      "}\n"
+      "export interface QueueIterator<T = unknown> { hasNext(): boolean; next(): T "
+      "| null; remove(): void; reset(): void; iterator(): QueueIterator<T>; "
+      "}\n"
+      "export interface QueueIterable<T = unknown> { iterator(): QueueIterator<T>; "
+      "}\n"
+      "export declare const Queue: { new <T>(initialSize?: number, type?: "
+      "ArrayType<T>): Queue<T> };\n"
+      "export declare const QueueIterator: { new <T>(queue: Queue<T>, "
+      "allowRemove?: boolean): QueueIterator<T> };\n"
+      "export declare const QueueIterable: { new <T>(queue: Queue<T>, "
+      "allowRemove?: boolean): QueueIterable<T> };\n"
       "export interface Bits { get(index: number): boolean; getAndClear(index: "
-      "number): boolean; getAndSet(index: number): boolean; set(index: number): void; "
-      "flip(index: number): void; clear(index?: number): void; numBits(): number; "
-      "length(): number; notEmpty(): boolean; isEmpty(): boolean; nextSetBit(from: "
-      "number): number; nextClearBit(from: number): number; and(other: Bits | null): "
-      "void; "
-      "andNot(other: Bits | null): void; or(other: Bits | null): void; xor(other: Bits "
-      "| null): void; "
-      "intersects(other: Bits | null): boolean; containsAll(other: Bits | null): "
-      "boolean; "
-      "hashCode(): number; equals(other: unknown): boolean; }\n"
-      "export declare const Bits: { new (source?: number | Bits | null): Bits };\n"
+      "number): boolean; getAndSet(index: number): boolean; set(index: number): "
+      "void; flip(index: number): void; clear(index?: number): void; numBits(): "
+      "number; length(): number; notEmpty(): boolean; isEmpty(): boolean; "
+      "nextSetBit(from: number): number; nextClearBit(from: number): number; "
+      "and(other: Bits | null): void; andNot(other: Bits | null): void; or(other: "
+      "Bits | null): void; xor(other: Bits | null): void; intersects(other: Bits | "
+      "null): boolean; containsAll(other: Bits | null): boolean; hashCode(): "
+      "number; equals(other: unknown): boolean; }\n"
+      "export declare const Bits: { new (source?: number | Bits | null): Bits };"
+      "\n"
       "export interface MapEntry<K = unknown, V = unknown> { key: K; value: V; "
       "toString(): string; }\n"
       "export interface MapEntries<K = unknown, V = unknown> { next(): MapEntry<K, "
@@ -688,209 +811,245 @@ static void zx_module_init(void) {
       "GdxArray<T>; toArray(target: GdxArray<T>): GdxArray<T>; }\n"
       "export interface PrimitiveMapValues<T = number> { next(): T; hasNext(): "
       "boolean; iterator(): PrimitiveMapValues<T>; remove(): void; reset(): void; "
-      "toArray(): { items: T[]; size: number; sort(): void; get(index: number): T }; "
-      "toArray(target: { add(value: T): void }): unknown; }\n"
+      "toArray(): { items: T[]; size: number; sort(): void; get(index: number): T "
+      "}; toArray(target: { add(value: T): void }): unknown; }\n"
       "export interface ObjectMap<K = unknown, V = unknown> { size: number; "
-      "toString(separator?: string): string; "
-      "put(key: K, value: V | null): V | null; putMissing(key: K, value: V | null): "
-      "V | null; get(key: K, defaultValue?: V | null): V | null; remove(key: K): V "
-      "| null; containsValue(value: V | null, identity: boolean): boolean; "
+      "ensureCapacity(additional: number): void; shrink(maximumCapacity: number): "
+      "void; toString(separator?: string): string; put(key: K, value: V | null): V "
+      "| null; putMissing(key: K, value: V | null): V | null; get(key: K, "
+      "defaultValue?: V | null): V | null; remove(key: K): V | null; "
+      "containsValue(value: V | null, identity: boolean): boolean; "
       "equalsIdentity(other: unknown): boolean; putAll(other: ObjectMap<K, V>): "
       "void; containsKey(key: K): boolean; findKey(value: V | null, identity: "
-      "boolean): K | null; isEmpty(): boolean; notEmpty(): boolean; clear(): void; "
-      "equals(other: unknown): boolean; hashCode(): number; entries(): "
-      "MapEntries<K, V>; iterator(): MapEntries<K, V>; keys(): MapValues<K>; "
-      "values(): MapValues<V>; }\n"
-      "export interface ObjectMapConstructor { new <K, V>(): ObjectMap<K, V>; new "
+      "boolean): K | null; isEmpty(): boolean; notEmpty(): boolean; "
+      "clear(maximumCapacity?: number): void; equals(other: unknown): boolean; "
+      "hashCode(): number; entries(): MapEntries<K, V>; iterator(): MapEntries<K, "
+      "V>; keys(): MapValues<K>; values(): MapValues<V>; }\n"
+      "export interface ObjectMapConstructor { new <K, V>(capacity: number, "
+      "loadFactor?: number): ObjectMap<K, V>; new <K, V>(): ObjectMap<K, V>; new "
       "<K, V>(source: ObjectMap<K, V>): ObjectMap<K, V>; }\n"
-      "export interface ObjectIntMap<K = unknown> { size: number; put(key: K, "
-      "value: number): void; put(key: K, value: number, defaultValue: number): "
-      "number; putMissing(key: K, value: number): void; putMissing(key: K, value: "
-      "number, defaultValue: number): number; get(key: K, defaultValue: number): "
-      "number; getAndIncrement(key: K, defaultValue: number, increment: number): "
-      "number; remove(key: K, defaultValue: number): number; containsValue(value: "
-      "number, epsilon?: number): boolean; putAll(other: ObjectIntMap<K>): void; "
+      "export interface ObjectIntMap<K = unknown> { size: number; "
+      "ensureCapacity(additional: number): void; shrink(maximumCapacity: number): "
+      "void; toString(separator?: string): string; put(key: K, value: number): "
+      "void; put(key: K, value: number, defaultValue: number): number; "
+      "putMissing(key: K, value: number): void; putMissing(key: K, value: number, "
+      "defaultValue: number): number; get(key: K, defaultValue: number): number; "
+      "getAndIncrement(key: K, defaultValue: number, increment: number): number; "
+      "remove(key: K, defaultValue: number): number; containsValue(value: number, "
+      "epsilon?: number): boolean; putAll(other: ObjectIntMap<K>): void; "
       "containsKey(key: K): boolean; findKey(value: number, epsilon?: number): K | "
-      "null; isEmpty(): boolean; notEmpty(): boolean; clear(): void; equals(other: "
-      "unknown): boolean; hashCode(): number; entries(): MapEntries<K, number>; "
-      "iterator(): MapEntries<K, number>; keys(): MapValues<K>; values(): "
-      "PrimitiveMapValues<number>; }\n"
-      "export interface ObjectIntMapConstructor { new <K>(): ObjectIntMap<K>; new "
+      "null; isEmpty(): boolean; notEmpty(): boolean; clear(maximumCapacity?: "
+      "number): void; equals(other: unknown): boolean; hashCode(): number; "
+      "entries(): MapEntries<K, number>; iterator(): MapEntries<K, number>; "
+      "keys(): MapValues<K>; values(): PrimitiveMapValues<number>; }\n"
+      "export interface ObjectIntMapConstructor { new <K>(capacity: number, "
+      "loadFactor?: number): ObjectIntMap<K>; new <K>(): ObjectIntMap<K>; new "
       "<K>(source: ObjectIntMap<K>): ObjectIntMap<K>; }\n"
-      "export interface ObjectLongMap<K = unknown> { size: number; put(key: K, "
-      "value: number): void; put(key: K, value: number, defaultValue: number): "
-      "number; putMissing(key: K, value: number): void; putMissing(key: K, value: "
-      "number, defaultValue: number): number; get(key: K, defaultValue: number): "
-      "number; getAndIncrement(key: K, defaultValue: number, increment: number): "
-      "number; remove(key: K, defaultValue: number): number; containsValue(value: "
-      "number): boolean; putAll(other: ObjectLongMap<K>): void; "
-      "containsKey(key: K): boolean; findKey(value: number): K | "
-      "null; isEmpty(): boolean; notEmpty(): boolean; clear(): void; equals(other: "
-      "unknown): boolean; hashCode(): number; entries(): MapEntries<K, number>; "
-      "iterator(): MapEntries<K, number>; keys(): MapValues<K>; values(): "
+      "export interface ObjectLongMap<K = unknown> { size: number; "
+      "ensureCapacity(additional: number): void; shrink(maximumCapacity: number): "
+      "void; toString(separator?: string): string; put(key: K, value: number): "
+      "void; put(key: K, value: number, defaultValue: number): number; "
+      "putMissing(key: K, value: number): void; putMissing(key: K, value: number, "
+      "defaultValue: number): number; get(key: K, defaultValue: number): number; "
+      "getAndIncrement(key: K, defaultValue: number, increment: number): number; "
+      "remove(key: K, defaultValue: number): number; containsValue(value: number): "
+      "boolean; putAll(other: ObjectLongMap<K>): void; containsKey(key: K): "
+      "boolean; findKey(value: number): K | null; isEmpty(): boolean; notEmpty(): "
+      "boolean; clear(maximumCapacity?: number): void; equals(other: unknown): "
+      "boolean; hashCode(): number; entries(): MapEntries<K, number>; iterator(): "
+      "MapEntries<K, number>; keys(): MapValues<K>; values(): "
       "PrimitiveMapValues<number>; }\n"
-      "export interface ObjectLongMapConstructor { new <K>(): ObjectLongMap<K>; new "
+      "export interface ObjectLongMapConstructor { new <K>(capacity: number, "
+      "loadFactor?: number): ObjectLongMap<K>; new <K>(): ObjectLongMap<K>; new "
       "<K>(source: ObjectLongMap<K>): ObjectLongMap<K>; }\n"
-      "export interface ObjectFloatMap<K = unknown> { size: number; put(key: K, "
-      "value: number): void; put(key: K, value: number, defaultValue: number): "
-      "number; putMissing(key: K, value: number): void; putMissing(key: K, value: "
-      "number, defaultValue: number): number; get(key: K, defaultValue: number): "
-      "number; getAndIncrement(key: K, defaultValue: number, increment: number): "
-      "number; remove(key: K, defaultValue: number): number; containsValue(value: "
-      "number, epsilon?: number): boolean; putAll(other: ObjectFloatMap<K>): void; "
+      "export interface ObjectFloatMap<K = unknown> { size: number; "
+      "ensureCapacity(additional: number): void; shrink(maximumCapacity: number): "
+      "void; toString(separator?: string): string; put(key: K, value: number): "
+      "void; put(key: K, value: number, defaultValue: number): number; "
+      "putMissing(key: K, value: number): void; putMissing(key: K, value: number, "
+      "defaultValue: number): number; get(key: K, defaultValue: number): number; "
+      "getAndIncrement(key: K, defaultValue: number, increment: number): number; "
+      "remove(key: K, defaultValue: number): number; containsValue(value: number, "
+      "epsilon?: number): boolean; putAll(other: ObjectFloatMap<K>): void; "
       "containsKey(key: K): boolean; findKey(value: number, epsilon?: number): K | "
-      "null; isEmpty(): boolean; notEmpty(): boolean; clear(): void; equals(other: "
-      "unknown): boolean; hashCode(): number; entries(): MapEntries<K, number>; "
-      "iterator(): MapEntries<K, number>; keys(): MapValues<K>; values(): "
-      "PrimitiveMapValues<number>; }\n"
-      "export interface ObjectFloatMapConstructor { new <K>(): ObjectFloatMap<K>; "
-      "new <K>(source: ObjectFloatMap<K>): ObjectFloatMap<K>; }\n"
-      "export interface IntMap<V = unknown> { size: number; put(key: number, value: "
-      "V | null): V | null; putMissing(key: number, value: V | null): V | null; "
-      "get(key: number, defaultValue?: V | null): V | null; remove(key: number): V "
-      "| null; containsValue(value: V | null, identity: boolean): boolean; "
+      "null; isEmpty(): boolean; notEmpty(): boolean; clear(maximumCapacity?: "
+      "number): void; equals(other: unknown): boolean; hashCode(): number; "
+      "entries(): MapEntries<K, number>; iterator(): MapEntries<K, number>; "
+      "keys(): MapValues<K>; values(): PrimitiveMapValues<number>; }\n"
+      "export interface ObjectFloatMapConstructor { new <K>(capacity: number, "
+      "loadFactor?: number): ObjectFloatMap<K>; new <K>(): ObjectFloatMap<K>; new "
+      "<K>(source: ObjectFloatMap<K>): ObjectFloatMap<K>; }\n"
+      "export interface IntMap<V = unknown> { size: number; "
+      "ensureCapacity(additional: number): void; shrink(maximumCapacity: number): "
+      "void; toString(): string; put(key: number, value: V | null): V | null; "
+      "putMissing(key: number, value: V | null): V | null; get(key: number, "
+      "defaultValue?: V | null): V | null; remove(key: number): V | null; "
+      "containsValue(value: V | null, identity: boolean): boolean; "
       "equalsIdentity(other: unknown): boolean; putAll(other: IntMap<V>): void; "
       "containsKey(key: number): boolean; findKey(value: V | null, identity: "
-      "boolean, notFound: number): number; isEmpty(): boolean; notEmpty(): boolean; "
-      "clear(): void; equals(other: unknown): boolean; hashCode(): number; "
-      "entries(): MapEntries<number, V>; iterator(): MapEntries<number, V>; keys(): "
-      "PrimitiveMapKeys; values(): MapValues<V>; }\n"
-      "export interface IntMapConstructor { new <V>(): IntMap<V>; new <V>(source: "
-      "IntMap<V>): IntMap<V>; }\n"
-      "export interface LongMap<V = unknown> { size: number; put(key: number, value: "
-      "V | null): V | null; putMissing(key: number, value: V | null): V | null; "
-      "get(key: number, defaultValue?: V | null): V | null; remove(key: number): V "
-      "| null; containsValue(value: V | null, identity: boolean): boolean; "
+      "boolean, notFound: number): number; isEmpty(): boolean; notEmpty(): boolean;"
+      " clear(maximumCapacity?: number): void; equals(other: unknown): boolean; "
+      "hashCode(): number; entries(): MapEntries<number, V>; iterator(): "
+      "MapEntries<number, V>; keys(): PrimitiveMapKeys; values(): MapValues<V>; "
+      "}\n"
+      "export interface IntMapConstructor { new <V>(capacity: number, loadFactor?: "
+      "number): IntMap<V>; new <V>(): IntMap<V>; new <V>(source: IntMap<V>): "
+      "IntMap<V>; }\n"
+      "export interface LongMap<V = unknown> { size: number; "
+      "ensureCapacity(additional: number): void; shrink(maximumCapacity: number): "
+      "void; toString(): string; put(key: number, value: V | null): V | null; "
+      "putMissing(key: number, value: V | null): V | null; get(key: number, "
+      "defaultValue?: V | null): V | null; remove(key: number): V | null; "
+      "containsValue(value: V | null, identity: boolean): boolean; "
       "equalsIdentity(other: unknown): boolean; putAll(other: LongMap<V>): void; "
       "containsKey(key: number): boolean; findKey(value: V | null, identity: "
-      "boolean, notFound: number): number; isEmpty(): boolean; notEmpty(): boolean; "
-      "clear(): void; equals(other: unknown): boolean; hashCode(): number; "
-      "entries(): MapEntries<number, V | null>; iterator(): MapEntries<number, V | "
-      "null>; keys(): "
-      "PrimitiveMapKeys; values(): MapValues<V | null>; }\n"
-      "export interface LongMapConstructor { new <V>(): LongMap<V>; new <V>(source: "
+      "boolean, notFound: number): number; isEmpty(): boolean; notEmpty(): boolean;"
+      " clear(maximumCapacity?: number): void; equals(other: unknown): boolean; "
+      "hashCode(): number; entries(): MapEntries<number, V | null>; iterator(): "
+      "MapEntries<number, V | null>; keys(): PrimitiveMapKeys; values(): "
+      "MapValues<V | null>; }\n"
+      "export interface LongMapConstructor { new <V>(capacity: number, "
+      "loadFactor?: number): LongMap<V>; new <V>(): LongMap<V>; new <V>(source: "
       "LongMap<V>): LongMap<V>; }\n"
-      "export interface IntIntMap { size: number; put(key: number, value: number): "
-      "void; put(key: number, value: number, defaultValue: number): number; "
-      "putMissing(key: number, value: number): void; putMissing(key: number, value: "
-      "number, defaultValue: number): number; get(key: number, defaultValue: "
-      "number): number; getAndIncrement(key: number, defaultValue: number, "
-      "increment: number): number; remove(key: number, defaultValue: number): "
-      "number; containsValue(value: number, epsilon?: number): boolean; "
-      "putAll(other: IntIntMap): void; containsKey(key: number): boolean; "
-      "findKey(value: number, notFound: number): number; findKey(value: number, "
-      "epsilon: number, notFound: number): number; isEmpty(): boolean; notEmpty(): "
-      "boolean; clear(): void; equals(other: unknown): boolean; hashCode(): number; "
+      "export interface IntIntMap { size: number; ensureCapacity(additional: "
+      "number): void; shrink(maximumCapacity: number): void; toString(): string; "
+      "put(key: number, value: number): void; put(key: number, value: number, "
+      "defaultValue: number): number; putMissing(key: number, value: number): void;"
+      " putMissing(key: number, value: number, defaultValue: number): number; "
+      "get(key: number, defaultValue: number): number; getAndIncrement(key: "
+      "number, defaultValue: number, increment: number): number; remove(key: "
+      "number, defaultValue: number): number; containsValue(value: number, "
+      "epsilon?: number): boolean; putAll(other: IntIntMap): void; "
+      "containsKey(key: number): boolean; findKey(value: number, notFound: "
+      "number): number; findKey(value: number, epsilon: number, notFound: number): "
+      "number; isEmpty(): boolean; notEmpty(): boolean; clear(maximumCapacity?: "
+      "number): void; equals(other: unknown): boolean; hashCode(): number; "
       "entries(): MapEntries<number, number>; iterator(): MapEntries<number, "
-      "number>; keys(): PrimitiveMapKeys; values(): PrimitiveMapValues<number>; }\n"
-      "export interface IntIntMapConstructor { new (): IntIntMap; new (source: "
-      "IntIntMap): IntIntMap; }\n"
-      "export interface IntFloatMap { size: number; put(key: number, value: "
-      "number): void; put(key: number, value: number, defaultValue: number): "
-      "number; putMissing(key: number, value: number): void; putMissing(key: "
-      "number, value: number, defaultValue: number): number; get(key: number, "
-      "defaultValue: number): number; getAndIncrement(key: number, defaultValue: "
-      "number, increment: number): number; remove(key: number, defaultValue: "
-      "number): number; containsValue(value: number, epsilon?: number): boolean; "
-      "putAll(other: IntFloatMap): void; containsKey(key: number): boolean; "
-      "findKey(value: number, notFound: number): number; findKey(value: number, "
-      "epsilon: number, notFound: number): number; isEmpty(): boolean; notEmpty(): "
-      "boolean; clear(): void; equals(other: unknown): boolean; hashCode(): number; "
-      "entries(): MapEntries<number, number>; iterator(): MapEntries<number, "
-      "number>; keys(): PrimitiveMapKeys; values(): PrimitiveMapValues<number>; }\n"
-      "export interface IntFloatMapConstructor { new (): IntFloatMap; new (source: "
-      "IntFloatMap): IntFloatMap; }\n"
-      "export interface Node<T = unknown> { index: number; value: T | null; }\n"
-      "export interface SortedIntListIterator<T> { hasNext(): boolean; next(): "
-      "Node<T>; "
-      "remove(): void; reset(): SortedIntListIterator<T>; }\n"
-      "export interface SortedIntList<T = unknown> { insert(index: number, value: T | "
-      "null): T | null; get(index: number): T | null; clear(): void; size(): number; "
-      "isEmpty(): boolean; notEmpty(): boolean; iterator(): SortedIntListIterator<T>; "
+      "number>; keys(): PrimitiveMapKeys; values(): PrimitiveMapValues<number>; "
       "}\n"
+      "export interface IntIntMapConstructor { new (capacity: number, loadFactor?: "
+      "number): IntIntMap; new (): IntIntMap; new (source: IntIntMap): IntIntMap; "
+      "}\n"
+      "export interface IntFloatMap { size: number; ensureCapacity(additional: "
+      "number): void; shrink(maximumCapacity: number): void; toString(): string; "
+      "put(key: number, value: number): void; put(key: number, value: number, "
+      "defaultValue: number): number; putMissing(key: number, value: number): void;"
+      " putMissing(key: number, value: number, defaultValue: number): number; "
+      "get(key: number, defaultValue: number): number; getAndIncrement(key: "
+      "number, defaultValue: number, increment: number): number; remove(key: "
+      "number, defaultValue: number): number; containsValue(value: number, "
+      "epsilon?: number): boolean; putAll(other: IntFloatMap): void; "
+      "containsKey(key: number): boolean; findKey(value: number, notFound: "
+      "number): number; findKey(value: number, epsilon: number, notFound: number): "
+      "number; isEmpty(): boolean; notEmpty(): boolean; clear(maximumCapacity?: "
+      "number): void; equals(other: unknown): boolean; hashCode(): number; "
+      "entries(): MapEntries<number, number>; iterator(): MapEntries<number, "
+      "number>; keys(): PrimitiveMapKeys; values(): PrimitiveMapValues<number>; "
+      "}\n"
+      "export interface IntFloatMapConstructor { new (capacity: number, "
+      "loadFactor?: number): IntFloatMap; new (): IntFloatMap; new (source: "
+      "IntFloatMap): IntFloatMap; }\n"
+      "export interface Node<T = unknown> { index: number; value: T | null; "
+      "}\n"
+      "export interface SortedIntListIterator<T> { hasNext(): boolean; next(): "
+      "Node<T>; remove(): void; reset(): SortedIntListIterator<T>; }\n"
+      "export interface SortedIntList<T = unknown> { insert(index: number, value: "
+      "T | null): T | null; get(index: number): T | null; clear(): void; size(): "
+      "number; isEmpty(): boolean; notEmpty(): boolean; iterator(): "
+      "SortedIntListIterator<T>; }\n"
       "export declare const Node: { new <T>(): Node<T> };\n"
-      "export declare const SortedIntList: { new <T>(): SortedIntList<T> };\n"
+      "export declare const SortedIntList: { new <T>(): SortedIntList<T> };"
+      "\n"
       "export type GdxComparator<T> = ((left: T, right: T) => number) | { "
       "compare(left: T, right: T): number };\n"
       "export interface Sort { sort<T>(items: GdxArray<T> | T[], comparator?: "
-      "GdxComparator<T>): void; "
-      "sort<T>(items: T[], start: number, end: number): void; sort<T>(items: T[], "
-      "comparator: GdxComparator<T>, start: number, end: number): void; }\n"
-      "export interface Select { select<T>(items: T[], comparator: GdxComparator<T>, "
-      "rank: number, size: number): T; "
-      "selectIndex<T>(items: T[], comparator: GdxComparator<T>, rank: number, size: "
-      "number): number; }\n"
+      "GdxComparator<T>): void; sort<T>(items: T[], start: number, end: number): "
+      "void; sort<T>(items: T[], comparator: GdxComparator<T>, start: number, end: "
+      "number): void; }\n"
+      "export interface Select { select<T>(items: T[], comparator: "
+      "GdxComparator<T>, rank: number, size: number): T; selectIndex<T>(items: "
+      "T[], comparator: GdxComparator<T>, rank: number, size: number): number; "
+      "}\n"
       "export interface QuickSelect<T = unknown> { select(items: T[], comparator: "
       "GdxComparator<T>, rank: number, size: number): number; }\n"
       "export declare const Sort: { new (): Sort; instance(): Sort };\n"
-      "export declare const Select: { new (): Select; instance(): Select };\n"
+      "export declare const Select: { new (): Select; instance(): Select };"
+      "\n"
       "export declare const QuickSelect: { new <T>(): QuickSelect<T> };\n"
-      "export declare const Collections: { new (): object; allocateIterators: boolean "
-      "};\n"
-      "export interface ArrayIterator<T = unknown> { hasNext(): boolean; next(): T | "
-      "null; "
-      "remove(): void; reset(): void; iterator(): ArrayIterator<T>; }\n"
-      "export interface ArrayIterable<T = unknown> { iterator(): ArrayIterator<T>; }\n"
-      "export declare const ArrayIterator: { new <T>(array: GdxArray<T>, allowRemove?: "
-      "boolean): ArrayIterator<T> };\n"
-      "export declare const ArrayIterable: { new <T>(array: GdxArray<T>, allowRemove?: "
-      "boolean): ArrayIterable<T> };\n"
+      "export declare const Collections: { new (): object; allocateIterators: "
+      "boolean };\n"
+      "export interface ArrayIterator<T = unknown> { hasNext(): boolean; next(): T "
+      "| null; remove(): void; reset(): void; iterator(): ArrayIterator<T>; "
+      "}\n"
+      "export interface ArrayIterable<T = unknown> { iterator(): ArrayIterator<T>; "
+      "}\n"
+      "export declare const ArrayIterator: { new <T>(array: GdxArray<T>, "
+      "allowRemove?: boolean): ArrayIterator<T> };\n"
+      "export declare const ArrayIterable: { new <T>(array: GdxArray<T>, "
+      "allowRemove?: boolean): ArrayIterable<T> };\n"
       "export interface GdxArray<T = unknown> { iterator(): ArrayIterator<T>; "
-      "toString(separator?: string | null): "
-      "string; shuffle(): void; random(): T | null; "
-      "items: T[]; size: number; ordered: "
-      "boolean; add(a: T | null, b?: T | null, c?: T | null, d?: T | null): void; "
-      "addAll(source: GdxArray<T> | "
-      "T[], offset?: number, length?: number): void; get(index: number): T; "
-      "set(index: number, value: T): void; insert(index: number, value: T): void; "
-      "insertRange(index: number, count: number): void; swap(first: number, second: "
-      "number): void; contains(value: T | null, identity: boolean): boolean; "
-      "indexOf(value: T | null, identity: boolean): number; lastIndexOf(value: T | "
-      "null, identity: boolean): number; removeValue(value: T | null, identity: "
-      "boolean): boolean; removeIndex(index: number): T; removeRange(start: number, "
-      "end: number): void; removeAll(source: GdxArray<T>, identity: boolean): "
-      "boolean; pop(): T; peek(): T; first(): T; isEmpty(): boolean; notEmpty(): "
-      "boolean; clear(): void; shrink(): T[]; ensureCapacity(additional: number): "
-      "T[]; setSize(size: number): T[]; reverse(): void; truncate(size: number): "
-      "void; toArray(): T[]; equals(other: unknown): boolean; equalsIdentity(other: "
-      "unknown): boolean; hashCode(): number; sort(comparator?: GdxComparator<T>): "
-      "void; "
+      "toString(separator?: string | null): string; shuffle(): void; random(): T | "
+      "null; items: T[]; size: number; ordered: boolean; add(a: T | null, b?: T | "
+      "null, c?: T | null, d?: T | null): void; addAll(source: GdxArray<T> | T[], "
+      "offset?: number, length?: number): void; get(index: number): T; set(index: "
+      "number, value: T): void; insert(index: number, value: T): void; "
+      "insertRange(index: number, count: number): void; swap(first: number, "
+      "second: number): void; contains(value: T | null, identity: boolean): "
+      "boolean; indexOf(value: T | null, identity: boolean): number; "
+      "lastIndexOf(value: T | null, identity: boolean): number; removeValue(value: "
+      "T | null, identity: boolean): boolean; removeIndex(index: number): T; "
+      "removeRange(start: number, end: number): void; removeAll(source: "
+      "GdxArray<T>, identity: boolean): boolean; pop(): T; peek(): T; first(): T; "
+      "isEmpty(): boolean; notEmpty(): boolean; clear(): void; shrink(): T[]; "
+      "ensureCapacity(additional: number): T[]; setSize(size: number): T[]; "
+      "reverse(): void; truncate(size: number): void; toArray(type?: "
+      "ArrayType<any>): T[]; select(predicate: Accepts<any>): PredicateIterable<T>;"
+      " equals(other: unknown): boolean; equalsIdentity(other: unknown): boolean; "
+      "hashCode(): number; sort(comparator?: GdxComparator<T>): void; "
       "selectRanked(comparator: GdxComparator<T>, rank: number): T; "
       "selectRankedIndex(comparator: GdxComparator<T>, rank: number): number; "
       "containsAll(source: GdxArray<T>, identity: boolean): boolean; "
       "containsAny(source: GdxArray<T>, identity: boolean): boolean; "
       "replaceFirst(value: T | null, identity: boolean, replacement: T): boolean; "
-      "replaceAll(value: T | null, identity: boolean, replacement: T): number; }\n"
+      "replaceAll(value: T | null, identity: boolean, replacement: T): number; "
+      "}\n"
       "export interface GdxArrayConstructor { new <T>(): GdxArray<T>; new "
       "<T>(capacity: number): GdxArray<T>; new <T>(ordered: boolean, capacity: "
       "number): GdxArray<T>; new <T>(source: GdxArray<T> | T[]): GdxArray<T>; new "
       "<T>(ordered: boolean, source: T[], offset: number, count: number): "
-      "GdxArray<T>; with<T>(source: T[]): GdxArray<T>; }\n"
-      "export interface SnapshotArray<T = unknown> extends GdxArray<T> { begin(): (T | "
-      "null)[]; end(): void; }\n"
-      "export interface SnapshotArrayConstructor { new <T>(): SnapshotArray<T>; new "
-      "<T>(capacity: number): SnapshotArray<T>; new <T>(ordered: boolean, capacity: "
-      "number): SnapshotArray<T>; new <T>(source: GdxArray<T> | T[]): "
-      "SnapshotArray<T>; new "
-      "<T>(ordered: boolean, source: T[], offset: number, count: number): "
-      "SnapshotArray<T>; with<T>(source: T[]): SnapshotArray<T>; }\n"
+      "GdxArray<T>; new <T>(type: ArrayType<T>): GdxArray<T>; new <T>(ordered: "
+      "boolean, capacity: number, type: ArrayType<T>): GdxArray<T>; "
+      "with<T>(source: T[]): GdxArray<T>; of<T>(type: ArrayType<T>): GdxArray<T>; "
+      "of<T>(ordered: boolean, capacity: number, type: ArrayType<T>): GdxArray<T>; "
+      "}\n"
+      "export interface SnapshotArray<T = unknown> extends GdxArray<T> { begin(): "
+      "(T | null)[]; end(): void; }\n"
+      "export interface SnapshotArrayConstructor { new <T>(): SnapshotArray<T>; "
+      "new <T>(capacity: number): SnapshotArray<T>; new <T>(ordered: boolean, "
+      "capacity: number): SnapshotArray<T>; new <T>(source: GdxArray<T> | T[]): "
+      "SnapshotArray<T>; new <T>(ordered: boolean, source: T[], offset: number, "
+      "count: number): SnapshotArray<T>; new <T>(type: ArrayType<T>): "
+      "SnapshotArray<T>; new <T>(ordered: boolean, capacity: number, type: "
+      "ArrayType<T>): SnapshotArray<T>; with<T>(source: T[]): SnapshotArray<T>; "
+      "}\n"
       "export declare const SnapshotArray: SnapshotArrayConstructor;\n"
       "export interface DelayedRemovalArray<T = unknown> extends GdxArray<T> { "
       "begin(): void; end(): void; }\n"
       "export interface DelayedRemovalArrayConstructor { new <T>(): "
-      "DelayedRemovalArray<T>; new "
-      "<T>(capacity: number): DelayedRemovalArray<T>; new <T>(ordered: boolean, "
-      "capacity: "
-      "number): DelayedRemovalArray<T>; new <T>(source: GdxArray<T> | T[]): "
-      "DelayedRemovalArray<T>; new "
-      "<T>(ordered: boolean, source: T[], offset: number, count: number): "
-      "DelayedRemovalArray<T>; with<T>(source: T[]): DelayedRemovalArray<T>; }\n"
-      "export declare const DelayedRemovalArray: DelayedRemovalArrayConstructor;\n"
+      "DelayedRemovalArray<T>; new <T>(capacity: number): DelayedRemovalArray<T>; "
+      "new <T>(ordered: boolean, capacity: number): DelayedRemovalArray<T>; new "
+      "<T>(source: GdxArray<T> | T[]): DelayedRemovalArray<T>; new <T>(ordered: "
+      "boolean, source: T[], offset: number, count: number): "
+      "DelayedRemovalArray<T>; new <T>(type: ArrayType<T>): DelayedRemovalArray<T>;"
+      " new <T>(ordered: boolean, capacity: number, type: ArrayType<T>): "
+      "DelayedRemovalArray<T>; with<T>(source: T[]): DelayedRemovalArray<T>; "
+      "}\n"
+      "export declare const DelayedRemovalArray: DelayedRemovalArrayConstructor;"
+      "\n"
       "export interface PrimitiveMapKeys { hasNext: boolean; next(): number; "
       "remove(): void; reset(): void; toArray(): { items: number[]; size: number; "
       "sort(): void; get(index: number): number }; toArray(target: { add(value: "
-      "number): void }): "
-      "unknown; }\n"
+      "number): void }): unknown; }\n"
       "export type Array<T = unknown> = GdxArray<T>;\n"
       "export declare const Array: GdxArrayConstructor;\n"
       "export declare const LongMap: LongMapConstructor;\n"
@@ -901,8 +1060,10 @@ static void zx_module_init(void) {
       "export declare const IntMap: IntMapConstructor;\n"
       "export declare const IntIntMap: IntIntMapConstructor;\n"
       "export declare const IntFloatMap: IntFloatMapConstructor;\n");
+
   zx_value array = zxv_bind(object_array_constructor, zxv_undefined());
   u_set(array, "with", zxv_bind(object_array_with, zxv_undefined()));
+  u_set(array, "of", zxv_bind(object_array_constructor, zxv_undefined()));
   collections_settings = zxv_bind(collections_new, zxv_undefined());
   u_set(collections_settings, "allocateIterators", zxv_boolean(0));
   zxv_export("SnapshotArray",
@@ -915,9 +1076,15 @@ static void zx_module_init(void) {
   u_set(ordered_set, "with", zxv_bind(ordered_with, zxv_undefined()));
   zxv_export("ArrayMap", gdx_register(zxv_bind(array_map_new, zxv_undefined()),
                                       GDX_UTIL "ArrayMap", GDX_DEFAULT_CTOR, NULL));
-  zxv_export("Keys", zxv_bind(array_map_cursor_new, zxv_number(1)));
-  zxv_export("Values", zxv_bind(array_map_cursor_new, zxv_number(2)));
-  zxv_export("Entries", zxv_bind(array_map_cursor_new, zxv_number(0)));
+  zxv_export("Keys",
+             gdx_register(zxv_bind(array_map_cursor_new, zxv_number(1)),
+                          GDX_UTIL "ArrayMap.Keys", GDX_STATIC | GDX_MEMBER, NULL));
+  zxv_export("Values",
+             gdx_register(zxv_bind(array_map_cursor_new, zxv_number(2)),
+                          GDX_UTIL "ArrayMap.Values", GDX_STATIC | GDX_MEMBER, NULL));
+  zxv_export("Entries",
+             gdx_register(zxv_bind(array_map_cursor_new, zxv_number(0)),
+                          GDX_UTIL "ArrayMap.Entries", GDX_STATIC | GDX_MEMBER, NULL));
   zxv_export("PooledLinkedList",
              gdx_register(zxv_bind(pooled_list_new, zxv_undefined()),
                           GDX_UTIL "PooledLinkedList", 0, NULL));
@@ -926,35 +1093,93 @@ static void zx_module_init(void) {
   zxv_export("OrderedMap",
              gdx_register(zxv_bind(ordered_new, zxv_boolean(0)), GDX_UTIL "OrderedMap",
                           GDX_DEFAULT_CTOR, GDX_UTIL "ObjectMap"));
-  zxv_export("OrderedSetIterator", zxv_bind(ordered_cursor_new, zxv_number(1)));
-  zxv_export("OrderedMapEntries", zxv_bind(ordered_cursor_new, zxv_number(0)));
-  zxv_export("OrderedMapKeys", zxv_bind(ordered_cursor_new, zxv_number(1)));
-  zxv_export("OrderedMapValues", zxv_bind(ordered_cursor_new, zxv_number(2)));
+  zxv_export("OrderedSetIterator",
+             gdx_register(zxv_bind(ordered_cursor_new, zxv_number(1)),
+                          GDX_UTIL "OrderedSet.OrderedSetIterator",
+                          GDX_STATIC | GDX_MEMBER,
+                          GDX_UTIL "ObjectSet.ObjectSetIterator"));
+  zxv_export("OrderedMapEntries",
+             gdx_register(zxv_bind(ordered_cursor_new, zxv_number(0)),
+                          GDX_UTIL "OrderedMap.OrderedMapEntries",
+                          GDX_STATIC | GDX_MEMBER, GDX_UTIL "ObjectMap.Entries"));
+  zxv_export("OrderedMapKeys",
+             gdx_register(zxv_bind(ordered_cursor_new, zxv_number(1)),
+                          GDX_UTIL "OrderedMap.OrderedMapKeys", GDX_STATIC | GDX_MEMBER,
+                          GDX_UTIL "ObjectMap.Keys"));
+  zxv_export("OrderedMapValues",
+             gdx_register(zxv_bind(ordered_cursor_new, zxv_number(2)),
+                          GDX_UTIL "OrderedMap.OrderedMapValues",
+                          GDX_STATIC | GDX_MEMBER, GDX_UTIL "ObjectMap.Values"));
   zxv_export("ObjectSet", set_constructor(M_OBJECT));
-  zxv_export("ObjectSetIterator", zxv_bind(set_cursor_new, zxv_undefined()));
+  zxv_export("ObjectSetIterator",
+             gdx_register(zxv_bind(set_cursor_new, zxv_undefined()),
+                          GDX_UTIL "ObjectSet.ObjectSetIterator",
+                          GDX_STATIC | GDX_MEMBER, NULL));
   zxv_export("IntSet", set_constructor(M_INT_OBJECT));
-  zxv_export("IntSetIterator", zxv_bind(set_cursor_new, zxv_undefined()));
+  zxv_export("IntSetIterator", gdx_register(zxv_bind(set_cursor_new, zxv_undefined()),
+                                            GDX_UTIL "IntSet.IntSetIterator",
+                                            GDX_STATIC | GDX_MEMBER, NULL));
   zxv_export("LongSet", set_constructor(M_LONG_OBJECT));
-  zxv_export("LongSetIterator", zxv_bind(set_cursor_new, zxv_undefined()));
+  zxv_export("LongSetIterator", gdx_register(zxv_bind(set_cursor_new, zxv_undefined()),
+                                             GDX_UTIL "LongSet.LongSetIterator",
+                                             GDX_STATIC | GDX_MEMBER, NULL));
   zxv_export("SortedIntList",
              gdx_register(zxv_bind(sorted_list_new, zxv_undefined()),
                           GDX_UTIL "SortedIntList", GDX_DEFAULT_CTOR, NULL));
-  zxv_export("Node", zxv_bind(sorted_node_new, zxv_undefined()));
+  zxv_export("Node", gdx_register(zxv_bind(sorted_node_new, zxv_undefined()),
+                                  GDX_UTIL "SortedIntList.Node",
+                                  GDX_STATIC | GDX_MEMBER | GDX_DEFAULT_CTOR, NULL));
   zxv_export("Sort", ranking_constructor(RANK_SORT));
   zxv_export("QuickSelect", ranking_constructor(RANK_QUICK));
   zxv_export("Select", ranking_constructor(RANK_SELECT));
-  zxv_export("Collections", collections_settings);
-  zxv_export("ArrayIterator", zxv_bind(indexed_iterator_new, zxv_undefined()));
-  zxv_export("ArrayIterable", zxv_bind(indexed_iterable_new, zxv_undefined()));
+  zxv_export("Collections", gdx_register(collections_settings, GDX_UTIL "Collections",
+                                         GDX_DEFAULT_CTOR, NULL));
+  zxv_export("ArrayIterator",
+             gdx_register(zxv_bind(indexed_iterator_new, zxv_undefined()),
+                          GDX_UTIL "Array.ArrayIterator", GDX_STATIC | GDX_MEMBER,
+                          NULL));
+  zxv_export("ArrayIterable",
+             gdx_register(zxv_bind(indexed_iterable_new, zxv_undefined()),
+                          GDX_UTIL "Array.ArrayIterable", GDX_STATIC | GDX_MEMBER,
+                          NULL));
   zxv_export("LongQueue", gdx_register(zxv_bind(queue_new, zxv_boolean(1)),
                                        GDX_UTIL "LongQueue", GDX_DEFAULT_CTOR, NULL));
   zxv_export("Queue", gdx_register(zxv_bind(queue_new, zxv_boolean(0)),
                                    GDX_UTIL "Queue", GDX_DEFAULT_CTOR, NULL));
-  zxv_export("QueueIterator", zxv_bind(indexed_iterator_new, zxv_undefined()));
-  zxv_export("QueueIterable", zxv_bind(indexed_iterable_new, zxv_undefined()));
+  zxv_export("QueueIterator",
+             gdx_register(zxv_bind(indexed_iterator_new, zxv_undefined()),
+                          GDX_UTIL "Queue.QueueIterator", GDX_STATIC | GDX_MEMBER,
+                          NULL));
+  zxv_export("QueueIterable",
+             gdx_register(zxv_bind(indexed_iterable_new, zxv_undefined()),
+                          GDX_UTIL "Queue.QueueIterable", GDX_STATIC | GDX_MEMBER,
+                          NULL));
   zxv_export("Bits", gdx_register(zxv_bind(bits_new, zxv_undefined()), GDX_UTIL "Bits",
                                   GDX_DEFAULT_CTOR, NULL));
-  zxv_export("Pool", gdx_register(zxv_object(), POOL_NAME, 0, NULL));
+  zxv_export("Pool",
+             gdx_register(zxv_bind(pool_base_new, zxv_null()), POOL_NAME, 0, NULL));
+  zxv_export("PoolSupplier", gdx_register(zxv_object(), SUPPLIER_POOL ".PoolSupplier",
+                                          GDX_STATIC | GDX_MEMBER, NULL));
+  zxv_export("FlushablePool", gdx_register(zxv_bind(flushable_new, zxv_null()),
+                                           FLUSHABLE_POOL, 0, POOL_NAME));
+  zxv_export("Pools", pools_class());
+  zxv_export("ArraySupplier", array_supplier_class());
+  zxv_export("Predicate", gdx_register(zxv_object(), PREDICATE_NAME, 0, NULL));
+  zxv_export("PredicateIterator",
+             gdx_register(zxv_bind(predicate_iterator_new, zxv_null()),
+                          PREDICATE_ITERATOR, GDX_STATIC | GDX_MEMBER, NULL));
+  zxv_export("PredicateIterable",
+             gdx_register(zxv_bind(predicate_iterable_new, zxv_null()),
+                          PREDICATE_ITERABLE, GDX_STATIC | GDX_MEMBER, NULL));
+  zxv_export("AtomicQueue", gdx_register(zxv_bind(atomic_queue_new, zxv_null()),
+                                         GDX_UTIL "AtomicQueue", 0, NULL));
+  zxv_export("IdentityMap", gdx_register(zxv_bind(identity_map_new, zxv_null()),
+                                         GDX_UTIL "IdentityMap", GDX_DEFAULT_CTOR,
+                                         GDX_UTIL "ObjectMap"));
+  zx_value identities = zxv_bind(identity_set_new, zxv_null());
+  u_set(identities, "with", zxv_bind(identity_set_with, zxv_null()));
+  zxv_export("IdentitySet", gdx_register(identities, GDX_UTIL "IdentitySet",
+                                         GDX_DEFAULT_CTOR, GDX_UTIL "ObjectSet"));
   zxv_export("Poolable",
              gdx_register(zxv_object(), GDX_POOLABLE, GDX_STATIC | GDX_MEMBER, NULL));
   zxv_export("DefaultPool", gdx_register(zxv_bind(pool_new, zxv_boolean(0)),

@@ -6,7 +6,7 @@
 static zx_value collections_settings;
 
 static zx_value collections_new(zx_value binding, zx_value args) {
-  return zxv_object();
+  return gdx_identify(zxv_object(), GDX_UTIL "Collections");
 }
 
 static zx_value iterator_acquire(zx_value owner, const char *slot) {
@@ -23,6 +23,14 @@ static zx_value iterator_acquire(zx_value owner, const char *slot) {
   u_set(first, "__valid", zxv_boolean(!use_second));
   u_set(second, "__valid", zxv_boolean(use_second));
   return use_second ? second : first;
+}
+
+/* Names a view after its owner, as "Queue.QueueIterator" or "IntMap.Keys". */
+static zx_value cursor_identify(zx_value cursor, const char *owner, const char *view) {
+  zx_value key = zxv_concat(zxv_string(owner), zxv_string(view));
+  zxv_set(cursor, gdx_marker(key), zxv_boolean(1));
+  u_set(cursor, "__gdxConcreteClass", key);
+  return cursor;
 }
 
 enum { INDEXED_HAS, INDEXED_NEXT, INDEXED_REMOVE, INDEXED_RESET, INDEXED_SELF };
@@ -68,6 +76,9 @@ static zx_value indexed_init(zx_value self, zx_value source, zx_value allow) {
     for (int i = 0; i <= INDEXED_SELF; i++) {
       u_set(self, names[i], u_bind(indexed_method, self, i, 0));
     }
+    int queue = zxv_is_array(u_get(source, "__queueItems"));
+    cursor_identify(self, queue ? GDX_UTIL "Queue.Queue" : GDX_UTIL "Array.Array",
+                    "Iterator");
   }
   return self;
 }
@@ -87,6 +98,8 @@ static zx_value indexed_acquire(zx_value self, zx_value args) {
 static zx_value indexed_iterable_new(zx_value binding, zx_value args) {
   zx_value self = zxv_record("source", u_at(args, 0), "allowRemove", u_at(args, 1));
   u_set(self, "iterator", zxv_bind(indexed_acquire, self));
-  return self;
+  int queue = zxv_is_array(u_get(u_at(args, 0), "__queueItems"));
+  return cursor_identify(self, queue ? GDX_UTIL "Queue.Queue" : GDX_UTIL "Array.Array",
+                         "Iterable");
 }
 #endif

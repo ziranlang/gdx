@@ -1,11 +1,15 @@
 // Generated from the ZX01 image descriptor table.
 export interface IntFloatMapConstructor {
+  new (arg0: number, arg1?: number): IntFloatMap;
   new (): IntFloatMap;
   new (arg0: IntFloatMap): IntFloatMap;
 }
 
 export interface IntFloatMap {
   size: number;
+  ensureCapacity: (arg0: number) => void;
+  shrink: (arg0: number) => void;
+  toString: () => string;
   put: ((arg0: number, arg1: number) => void) &
     ((arg0: number, arg1: number, arg2: number) => number);
   putMissing: ((arg0: number, arg1: number) => void) &
@@ -20,7 +24,7 @@ export interface IntFloatMap {
     ((arg0: number, arg1: number, arg2: number) => number);
   isEmpty: () => boolean;
   notEmpty: () => boolean;
-  clear: () => void;
+  clear: (arg0?: number) => void;
   equals: (arg0: unknown) => boolean;
   hashCode: () => number;
   entries: () => MapEntries<number, number>;
@@ -72,12 +76,16 @@ export type MapEntry<K = unknown, V = unknown> = {
 };
 
 export interface IntIntMapConstructor {
+  new (arg0: number, arg1?: number): IntIntMap;
   new (): IntIntMap;
   new (arg0: IntIntMap): IntIntMap;
 }
 
 export interface IntIntMap {
   size: number;
+  ensureCapacity: (arg0: number) => void;
+  shrink: (arg0: number) => void;
+  toString: () => string;
   put: ((arg0: number, arg1: number) => void) &
     ((arg0: number, arg1: number, arg2: number) => number);
   putMissing: ((arg0: number, arg1: number) => void) &
@@ -92,7 +100,7 @@ export interface IntIntMap {
     ((arg0: number, arg1: number, arg2: number) => number);
   isEmpty: () => boolean;
   notEmpty: () => boolean;
-  clear: () => void;
+  clear: (arg0?: number) => void;
   equals: (arg0: unknown) => boolean;
   hashCode: () => number;
   entries: () => MapEntries<number, number>;
@@ -102,12 +110,16 @@ export interface IntIntMap {
 }
 
 export interface IntMapConstructor {
+  new <V>(arg0: number, arg1?: number): IntMap<V>;
   new <V>(): IntMap<V>;
   new <V>(arg0: IntMap<V>): IntMap<V>;
 }
 
 export type IntMap<V = unknown> = {
   size: number;
+  ensureCapacity: (arg0: number) => void;
+  shrink: (arg0: number) => void;
+  toString: () => string;
   put: (arg0: number, arg1: V | null) => V | null;
   putMissing: (arg0: number, arg1: V | null) => V | null;
   get: (arg0: number, arg1?: V | null) => V | null;
@@ -119,7 +131,7 @@ export type IntMap<V = unknown> = {
   findKey: (arg0: V | null, arg1: boolean, arg2: number) => number;
   isEmpty: () => boolean;
   notEmpty: () => boolean;
-  clear: () => void;
+  clear: (arg0?: number) => void;
   equals: (arg0: unknown) => boolean;
   hashCode: () => number;
   entries: () => MapEntries<number, V>;
@@ -168,7 +180,8 @@ export type GdxArray<T = unknown> = {
   setSize: (arg0: number) => T[];
   reverse: () => void;
   truncate: (arg0: number) => void;
-  toArray: () => T[];
+  toArray: (arg0?: ArrayType<any>) => T[];
+  select: (arg0: Accepts<any>) => PredicateIterable<T>;
   equals: (arg0: unknown) => boolean;
   equalsIdentity: (arg0: unknown) => boolean;
   hashCode: () => number;
@@ -182,6 +195,39 @@ export type GdxArray<T = unknown> = {
 };
 export type GdxComparator<T> =
   ((arg0: T, arg1: T) => number) | { compare: (arg0: T, arg1: T) => number };
+export type PredicateIterable<T> = {
+  iterable: Source<T>;
+  predicate: Accepts<any>;
+  iterator: () => PredicateIterator<T>;
+  set: (arg0: Source<any>, arg1: Accepts<any>) => void;
+};
+export type Source<T> = { iterator: () => Cursor<T> };
+export type Cursor<T> = {
+  hasNext: () => boolean;
+  next: () => T | null;
+  remove: () => void;
+};
+export type PredicateIterator<T> = {
+  iterator: Cursor<T>;
+  predicate: Accepts<any>;
+  end: boolean;
+  peeked: boolean;
+  hasNext: () => boolean;
+  next: () => T | null;
+  remove: () => void;
+  set: (arg0: Cursor<any> | Source<any>, arg1: Accepts<any>) => void;
+};
+export type Accepts<T> = Predicate<T> | ((arg0: T) => boolean);
+export type Predicate<T> = { evaluate: (arg0: T) => boolean };
+export type ArrayType<T> =
+  PoolClass<any> | JavaPoolClass | ArraySupplier<T[]> | ((arg0: number) => T[]);
+
+export interface JavaPoolClass {
+  getName: () => string;
+}
+
+export type ArraySupplier<T> = { get: (arg0: number) => T };
+export type PoolClass<T> = { new (...arg0: any[]): T };
 export type ArrayIterator<T = unknown> = {
   hasNext: () => boolean;
   next: () => T | null;
@@ -191,12 +237,16 @@ export type ArrayIterator<T = unknown> = {
 };
 
 export interface ObjectFloatMapConstructor {
+  new <K>(arg0: number, arg1?: number): ObjectFloatMap<K>;
   new <K>(): ObjectFloatMap<K>;
   new <K>(arg0: ObjectFloatMap<K>): ObjectFloatMap<K>;
 }
 
 export type ObjectFloatMap<K = unknown> = {
   size: number;
+  ensureCapacity: (arg0: number) => void;
+  shrink: (arg0: number) => void;
+  toString: (arg0?: string) => string;
   put: ((arg0: K, arg1: number) => void) &
     ((arg0: K, arg1: number, arg2: number) => number);
   putMissing: ((arg0: K, arg1: number) => void) &
@@ -210,7 +260,7 @@ export type ObjectFloatMap<K = unknown> = {
   findKey: (arg0: number, arg1?: number) => K | null;
   isEmpty: () => boolean;
   notEmpty: () => boolean;
-  clear: () => void;
+  clear: (arg0?: number) => void;
   equals: (arg0: unknown) => boolean;
   hashCode: () => number;
   entries: () => MapEntries<K, number>;
@@ -220,12 +270,16 @@ export type ObjectFloatMap<K = unknown> = {
 };
 
 export interface ObjectIntMapConstructor {
+  new <K>(arg0: number, arg1?: number): ObjectIntMap<K>;
   new <K>(): ObjectIntMap<K>;
   new <K>(arg0: ObjectIntMap<K>): ObjectIntMap<K>;
 }
 
 export type ObjectIntMap<K = unknown> = {
   size: number;
+  ensureCapacity: (arg0: number) => void;
+  shrink: (arg0: number) => void;
+  toString: (arg0?: string) => string;
   put: ((arg0: K, arg1: number) => void) &
     ((arg0: K, arg1: number, arg2: number) => number);
   putMissing: ((arg0: K, arg1: number) => void) &
@@ -239,7 +293,7 @@ export type ObjectIntMap<K = unknown> = {
   findKey: (arg0: number, arg1?: number) => K | null;
   isEmpty: () => boolean;
   notEmpty: () => boolean;
-  clear: () => void;
+  clear: (arg0?: number) => void;
   equals: (arg0: unknown) => boolean;
   hashCode: () => number;
   entries: () => MapEntries<K, number>;
@@ -249,12 +303,15 @@ export type ObjectIntMap<K = unknown> = {
 };
 
 export interface ObjectMapConstructor {
+  new <K, V>(arg0: number, arg1?: number): ObjectMap<K, V>;
   new <K, V>(): ObjectMap<K, V>;
   new <K, V>(arg0: ObjectMap<K, V>): ObjectMap<K, V>;
 }
 
 export type ObjectMap<K = unknown, V = unknown> = {
   size: number;
+  ensureCapacity: (arg0: number) => void;
+  shrink: (arg0: number) => void;
   toString: (arg0?: string) => string;
   put: (arg0: K, arg1: V | null) => V | null;
   putMissing: (arg0: K, arg1: V | null) => V | null;
@@ -267,7 +324,7 @@ export type ObjectMap<K = unknown, V = unknown> = {
   findKey: (arg0: V | null, arg1: boolean) => K | null;
   isEmpty: () => boolean;
   notEmpty: () => boolean;
-  clear: () => void;
+  clear: (arg0?: number) => void;
   equals: (arg0: unknown) => boolean;
   hashCode: () => number;
   entries: () => MapEntries<K, V>;
@@ -277,12 +334,16 @@ export type ObjectMap<K = unknown, V = unknown> = {
 };
 
 export interface ObjectLongMapConstructor {
+  new <K>(arg0: number, arg1?: number): ObjectLongMap<K>;
   new <K>(): ObjectLongMap<K>;
   new <K>(arg0: ObjectLongMap<K>): ObjectLongMap<K>;
 }
 
 export type ObjectLongMap<K = unknown> = {
   size: number;
+  ensureCapacity: (arg0: number) => void;
+  shrink: (arg0: number) => void;
+  toString: (arg0?: string) => string;
   put: ((arg0: K, arg1: number) => void) &
     ((arg0: K, arg1: number, arg2: number) => number);
   putMissing: ((arg0: K, arg1: number) => void) &
@@ -296,7 +357,7 @@ export type ObjectLongMap<K = unknown> = {
   findKey: (arg0: number) => K | null;
   isEmpty: () => boolean;
   notEmpty: () => boolean;
-  clear: () => void;
+  clear: (arg0?: number) => void;
   equals: (arg0: unknown) => boolean;
   hashCode: () => number;
   entries: () => MapEntries<K, number>;
@@ -306,12 +367,16 @@ export type ObjectLongMap<K = unknown> = {
 };
 
 export interface LongMapConstructor {
+  new <V>(arg0: number, arg1?: number): LongMap<V>;
   new <V>(): LongMap<V>;
   new <V>(arg0: LongMap<V>): LongMap<V>;
 }
 
 export type LongMap<V = unknown> = {
   size: number;
+  ensureCapacity: (arg0: number) => void;
+  shrink: (arg0: number) => void;
+  toString: () => string;
   put: (arg0: number, arg1: V | null) => V | null;
   putMissing: (arg0: number, arg1: V | null) => V | null;
   get: (arg0: number, arg1?: V | null) => V | null;
@@ -323,7 +388,7 @@ export type LongMap<V = unknown> = {
   findKey: (arg0: V | null, arg1: boolean, arg2: number) => number;
   isEmpty: () => boolean;
   notEmpty: () => boolean;
-  clear: () => void;
+  clear: (arg0?: number) => void;
   equals: (arg0: unknown) => boolean;
   hashCode: () => number;
   entries: () => MapEntries<number, V | null>;
@@ -338,7 +403,11 @@ export interface GdxArrayConstructor {
   new <T>(arg0: boolean, arg1: number): GdxArray<T>;
   new <T>(arg0: GdxArray<T> | T[]): GdxArray<T>;
   new <T>(arg0: boolean, arg1: T[], arg2: number, arg3: number): GdxArray<T>;
+  new <T>(arg0: ArrayType<T>): GdxArray<T>;
+  new <T>(arg0: boolean, arg1: number, arg2: ArrayType<T>): GdxArray<T>;
   with: <T>(arg0: T[]) => GdxArray<T>;
+  of: (<T>(arg0: ArrayType<T>) => GdxArray<T>) &
+    (<T>(arg0: boolean, arg1: number, arg2: ArrayType<T>) => GdxArray<T>);
 }
 
 export interface PoolManager {
@@ -355,15 +424,11 @@ export interface PoolManager {
   clear: () => void;
 }
 
-export interface JavaPoolClass {
-  getName: () => string;
-}
-
-export type PoolClass<T> = { new (...arg0: any[]): T };
 export type PoolSupplier<T> = { get: () => T };
 export type Pool<T> = {
   readonly max: number;
   peak: number;
+  newObject: () => T;
   obtain: () => T;
   fill: (arg0: number) => void;
   free: (arg0: T | null) => void;
@@ -373,6 +438,38 @@ export type Pool<T> = {
 };
 export type ReflectionPool<T> = Pool<T> & {};
 export type DefaultPool<T> = Pool<T> & {};
+export type IdentitySet<T = unknown> = ObjectSet<T> & {};
+export type ObjectSet<T = unknown> = {
+  size: number;
+  ensureCapacity: (arg0: number) => void;
+  shrink: (arg0: number) => void;
+  add: (arg0: T) => boolean;
+  contains: (arg0: T) => boolean;
+  remove: (arg0: T) => boolean;
+  first: () => T;
+  clear: (arg0?: number) => void;
+  isEmpty: () => boolean;
+  notEmpty: () => boolean;
+  equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  iterator: () => ObjectSetIterator<T>;
+  get: (arg0: T) => T | null;
+  toString: (arg0?: string) => string;
+  addAll: ((arg0: T[], arg1?: number, arg2?: number) => boolean) &
+    ((arg0: GdxArray<T>, arg1?: number, arg2?: number) => void) &
+    ((arg0: ObjectSet<T>) => void);
+};
+export type ObjectSetIterator<T> = {
+  next: () => T;
+  remove: () => void;
+  reset: () => void;
+  hasNext: () => boolean;
+  iterator: () => ObjectSetIterator<T>;
+  toArray: (arg0?: GdxArray<T>) => GdxArray<T>;
+};
+export type IdentityMap<K = unknown, V = unknown> = ObjectMap<K, V> & {};
+export type AtomicQueue<T> = { put: (arg0: T | null) => boolean; poll: () => T | null };
+export type FlushablePool<T> = Pool<T> & { flush: () => void };
 
 export interface Bits {
   get: (arg0: number) => boolean;
@@ -490,11 +587,13 @@ export type SortedIntListIterator<T> = {
 
 export interface LongSet {
   size: number;
+  ensureCapacity: (arg0: number) => void;
+  shrink: (arg0: number) => void;
   add: (arg0: number) => boolean;
   contains: (arg0: number) => boolean;
   remove: (arg0: number) => boolean;
   first: () => number;
-  clear: () => void;
+  clear: (arg0?: number) => void;
   isEmpty: () => boolean;
   notEmpty: () => boolean;
   equals: (arg0: unknown) => boolean;
@@ -525,11 +624,13 @@ export interface LongSetIterator {
 
 export interface IntSet {
   size: number;
+  ensureCapacity: (arg0: number) => void;
+  shrink: (arg0: number) => void;
   add: (arg0: number) => boolean;
   contains: (arg0: number) => boolean;
   remove: (arg0: number) => boolean;
   first: () => number;
-  clear: () => void;
+  clear: (arg0?: number) => void;
   isEmpty: () => boolean;
   notEmpty: () => boolean;
   equals: (arg0: unknown) => boolean;
@@ -558,32 +659,6 @@ export interface IntSetIterator {
   };
 }
 
-export type ObjectSetIterator<T> = {
-  next: () => T;
-  remove: () => void;
-  reset: () => void;
-  hasNext: () => boolean;
-  iterator: () => ObjectSetIterator<T>;
-  toArray: (arg0?: GdxArray<T>) => GdxArray<T>;
-};
-export type ObjectSet<T = unknown> = {
-  size: number;
-  add: (arg0: T) => boolean;
-  contains: (arg0: T) => boolean;
-  remove: (arg0: T) => boolean;
-  first: () => T;
-  clear: () => void;
-  isEmpty: () => boolean;
-  notEmpty: () => boolean;
-  equals: (arg0: unknown) => boolean;
-  hashCode: () => number;
-  iterator: () => ObjectSetIterator<T>;
-  get: (arg0: T) => T | null;
-  toString: (arg0?: string) => string;
-  addAll: ((arg0: T[], arg1?: number, arg2?: number) => boolean) &
-    ((arg0: GdxArray<T>, arg1?: number, arg2?: number) => void) &
-    ((arg0: ObjectSet<T>) => void);
-};
 export type OrderedMap<K = unknown, V = unknown> = ObjectMap<K, V> & {
   orderedKeys: () => GdxArray<K>;
   removeIndex: (arg0: number) => V | null;
@@ -661,6 +736,8 @@ export interface DelayedRemovalArrayConstructor {
   new <T>(arg0: boolean, arg1: number): DelayedRemovalArray<T>;
   new <T>(arg0: GdxArray<T> | T[]): DelayedRemovalArray<T>;
   new <T>(arg0: boolean, arg1: T[], arg2: number, arg3: number): DelayedRemovalArray<T>;
+  new <T>(arg0: ArrayType<T>): DelayedRemovalArray<T>;
+  new <T>(arg0: boolean, arg1: number, arg2: ArrayType<T>): DelayedRemovalArray<T>;
   with: <T>(arg0: T[]) => DelayedRemovalArray<T>;
 }
 
@@ -675,6 +752,8 @@ export interface SnapshotArrayConstructor {
   new <T>(arg0: boolean, arg1: number): SnapshotArray<T>;
   new <T>(arg0: GdxArray<T> | T[]): SnapshotArray<T>;
   new <T>(arg0: boolean, arg1: T[], arg2: number, arg3: number): SnapshotArray<T>;
+  new <T>(arg0: ArrayType<T>): SnapshotArray<T>;
+  new <T>(arg0: boolean, arg1: number, arg2: ArrayType<T>): SnapshotArray<T>;
   with: <T>(arg0: T[]) => SnapshotArray<T>;
 }
 
@@ -713,7 +792,43 @@ export declare const DefaultPool: {
   ): DefaultPool<T>;
 };
 export declare const Poolable: object;
-export declare const Pool: object;
+export declare const IdentitySet: {
+  new <T>(arg0?: number, arg1?: number): IdentitySet<T>;
+  new <T>(arg0: IdentitySet<T>): IdentitySet<T>;
+  with: <T>(arg0: T[]) => IdentitySet<T>;
+};
+export declare const IdentityMap: {
+  new <K, V>(arg0?: number, arg1?: number): IdentityMap<K, V>;
+  new <K, V>(arg0: IdentityMap<K, V>): IdentityMap<K, V>;
+};
+export declare const AtomicQueue: { new <T>(arg0: number): AtomicQueue<T> };
+export declare const PredicateIterable: {
+  new <T>(arg0: Source<T>, arg1: Accepts<T>): PredicateIterable<T>;
+};
+export declare const PredicateIterator: {
+  new <T>(arg0: Cursor<T> | Source<T>, arg1: Accepts<T>): PredicateIterator<T>;
+};
+export declare const Predicate: object;
+export declare const ArraySupplier: {
+  readonly ANY: ArraySupplier<any>;
+  object: <T>() => ArraySupplier<T>;
+};
+export declare const Pools: {
+  WARN_ON_REFLECTION_POOL_CREATION: boolean;
+  THROW_ON_REFLECTION_POOL_CREATION: boolean;
+  get: (<T>(arg0: PoolClass<T>, arg1?: number) => Pool<T>) &
+    ((arg0: JavaPoolClass, arg1?: number) => Pool<any>);
+  set: (<T>(arg0: PoolClass<T> | JavaPoolClass, arg1: Pool<T>) => void) &
+    (<T>(arg0: PoolSupplier<T> | (() => T), arg1?: number) => void);
+  obtain: (<T>(arg0: PoolClass<T>) => T) & ((arg0: JavaPoolClass) => any);
+  free: (arg0: unknown) => void;
+  freeAll: (arg0: GdxArray<any> | null, arg1?: boolean) => void;
+};
+export declare const FlushablePool: {
+  new <T>(arg0?: number, arg1?: number): FlushablePool<T>;
+};
+export declare const PoolSupplier: object;
+export declare const Pool: { new <T>(arg0?: number, arg1?: number): Pool<T> };
 export declare const Bits: { new (arg0?: number | Bits | null): Bits };
 export declare const QueueIterable: {
   new <T>(arg0: Queue<T>, arg1?: boolean): QueueIterable<T>;
@@ -721,7 +836,7 @@ export declare const QueueIterable: {
 export declare const QueueIterator: {
   new <T>(arg0: Queue<T>, arg1?: boolean): QueueIterator<T>;
 };
-export declare const Queue: { new <T>(arg0?: number): Queue<T> };
+export declare const Queue: { new <T>(arg0?: number, arg1?: ArrayType<T>): Queue<T> };
 export declare const LongQueue: { new (arg0?: number): LongQueue };
 export declare const ArrayIterable: {
   new <T>(arg0: GdxArray<T>, arg1?: boolean): ArrayIterable<T>;
@@ -788,6 +903,13 @@ export declare const Keys: { new <K>(arg0: ArrayMap<K, any>): Keys<K> };
 export declare const ArrayMap: {
   new <K, V>(arg0?: number): ArrayMap<K, V>;
   new <K, V>(arg0: boolean, arg1: number): ArrayMap<K, V>;
+  new <K, V>(arg0: ArrayType<K>, arg1: ArrayType<V>): ArrayMap<K, V>;
+  new <K, V>(
+    arg0: boolean,
+    arg1: number,
+    arg2: ArrayType<K>,
+    arg3: ArrayType<V>
+  ): ArrayMap<K, V>;
   new <K, V>(arg0: ArrayMap<K, V>): ArrayMap<K, V>;
 };
 export declare const DelayedRemovalArray: DelayedRemovalArrayConstructor;

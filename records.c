@@ -1330,7 +1330,8 @@ static void zx_module_init(void) {
       "const Node:{ new():Node; "
       "getNode(nodes:GdxArray<Node>,id:string,recursive:boolean,ignoreCase:boolean):"
       "Node|null; "
-      "}; export interface Disposable { dispose():void; } interface "
+      "}; export interface Disposable { dispose():void; } "
+      "export declare const Disposable:object; interface "
       "ManagedObjects { iterator():ManagedCursor; } interface ManagedCursor { "
       "hasNext():boolean; next():Disposable; } export interface Model { readonly "
       "materials:GdxArray<Material>; readonly nodes:GdxArray<Node>; readonly "
@@ -2245,6 +2246,8 @@ static void zx_module_init(void) {
   zxv_export("InputAdapter", zxv_bind(ip_new, zxv_number(IP_ADAPTER)));
   zxv_export("InputMultiplexer", zxv_bind(ip_new, zxv_number(IP_MULTIPLEXER)));
   zxv_export("InputEventQueue", zxv_bind(ip_new, zxv_number(IP_QUEUE)));
+  zxv_export("Disposable",
+             gdx_register(zxv_object(), "com.badlogic.gdx.utils.Disposable", 0, NULL));
   zxv_export("Base64Coder", coder_type());
   zxv_export("CharMap", zxv_bind(coder_map, zxv_null()));
   zxv_export("JsonWriter", zxv_bind(json_output_new, zxv_boolean(1)));

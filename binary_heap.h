@@ -12,13 +12,15 @@ static zx_value heap_node_method(zx_value binding, zx_value args) {
   return node;
 }
 
+#define HEAP_NAME "com.badlogic.gdx.utils.BinaryHeap"
+
 static zx_value heap_node_new(zx_value binding, zx_value args) {
   zx_value self = zxv_record("priority", zxv_number((float)u_at_number(args, 0)),
                              "index", zxv_number(0));
   u_set(self, "getValue", u_bind(heap_node_method, self, 0, 0));
   u_set(self, "toString", u_bind(heap_node_method, self, 1, 0));
   u_set(self, "_heapRef", u_bind(heap_node_method, self, 2, 0));
-  return self;
+  return gdx_identify(self, HEAP_NAME ".Node");
 }
 
 static void heap_place(zx_value nodes, int index, zx_value node) {
@@ -209,6 +211,6 @@ static zx_value heap_new(zx_value binding, zx_value args) {
   for (int i = 0; i < u_count(methods); i++) {
     u_set(self, methods[i], u_bind(heap_method, self, i, 0));
   }
-  return self;
+  return gdx_identify(self, HEAP_NAME);
 }
 #endif

@@ -260,6 +260,8 @@ static zx_value array_map_cursor(zx_value map, int mode, zx_value cursor) {
     for (int i = 0; i <= (mode ? I_ARRAY : I_RESET); i++) {
       u_set(cursor, methods[i], u_bind(array_map_cursor_method, cursor, i, 0));
     }
+    const char *views[] = {".Entries", ".Keys", ".Values"};
+    cursor_identify(cursor, GDX_UTIL "ArrayMap", views[mode]);
   }
   u_number(cursor, "__index", 0);
   return cursor;
@@ -413,9 +415,15 @@ static zx_value array_map_new(zx_value binding, zx_value args) {
     u_set(map, "size", u_get(source, "size"));
     u_set(map, "keys", zxv_method0(u_get(source, "keys"), "slice"));
     u_set(map, "values", zxv_method0(u_get(source, "values"), "slice"));
+  } else if (array_type(source) || array_type(u_at(args, 2))) {
+    /* The short form is unordered, unlike every other constructor. */
+    int full = !array_type(source), capacity = full ? u_int(args, 1) : 16;
+    u_set(map, "ordered", zxv_boolean(full && zxv_truth(source)));
+    u_set(map, "keys", array_supply(u_at(args, full ? 2 : 0), capacity));
+    u_set(map, "values", array_supply(u_at(args, full ? 3 : 1), capacity));
   } else {
-    int explicit_order = zxv_length(args) == 2;
-    int capacity = zxv_length(args) ? u_int(args, explicit_order ? 1 : 0) : 16;
+    int explicit_order = !u_is_undefined(u_at(args, 1));
+    int capacity = u_is_undefined(source) ? 16 : u_int(args, explicit_order ? 1 : 0);
     u_set(map, "ordered", explicit_order ? source : zxv_boolean(1));
     u_set(map, "keys", zxv_array());
     u_set(map, "values", zxv_array());

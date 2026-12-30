@@ -1449,6 +1449,7 @@ export interface Logger {
 }
 
 export interface Align {
+  new (): object;
   readonly center: number;
   readonly top: number;
   readonly bottom: number;

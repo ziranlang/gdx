@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add `ArraySupplier`, `Predicate`, `AtomicQueue`, `FlushablePool`, `IdentityMap`, `IdentitySet` and `Pools`. Pass capacities, suppliers and classes to the containers that take them, and subclass `Pool` and `Scaling`.
 - Simulate and draw 2D particles with `ParticleEmitter`, `ParticleEffect` and `ParticleEffectPool`, read and write their effect files, and play effects on a stage with `ParticleEffectActor`.
 - Compile and link shader sources through GL20, inspect uniforms and attributes, update shader parameters and validate default shader uniform masks.
 - Extend `ClassReflection` to math, color, camera, array, collection, enum, tiled map, model, socket, glyph and Scene2D styles, actions, actors, widgets, events and pointer listeners.

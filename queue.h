@@ -174,12 +174,16 @@ static zx_value queue_method(zx_value binding, zx_value args) {
 
 static zx_value queue_new(zx_value binding, zx_value args) {
   int capacity = u_is_undefined(u_at(args, 0)) ? 16 : u_int(args, 0);
-  if (capacity < 0) {
+  int typed = array_type(u_at(args, 1));
+  if (capacity < 0 && !typed) {
     map_error("NegativeArraySizeException");
   }
   int longs = zxv_truth(binding);
   zx_value self = zxv_record("size", zxv_number(0), "__longQueue", zxv_boolean(longs));
   queue_resize(self, capacity);
+  if (typed) {
+    u_set(self, "__queueItems", array_supply(u_at(args, 1), capacity));
+  }
   const char *names[] = {"addFirst",   "addLast", "ensureCapacity", "removeFirst",
                          "removeLast", "indexOf", "removeValue",    "removeIndex",
                          "notEmpty",   "isEmpty", "first",          "last",

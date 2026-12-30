@@ -326,6 +326,7 @@ export declare const Rectangle: {
   readonly tmp2: Rectangle;
 };
 export declare const Scaling: {
+  new (): Scaling;
   readonly fit: Scaling;
   readonly contain: Scaling;
   readonly fill: Scaling;

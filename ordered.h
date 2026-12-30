@@ -92,6 +92,14 @@ static zx_value ordered_cursor(zx_value owner, int mode, zx_value cursor) {
     for (int i = 0; i <= (mode ? I_ARRAY : I_RESET); i++) {
       u_set(cursor, methods[i], u_bind(ordered_cursor_method, cursor, i, 0));
     }
+    if (u_is_undefined(u_get(owner, "__gdxSetKind"))) {
+      const char *views[] = {".Entries", ".Keys", ".Values"};
+      cursor_identify(cursor, GDX_UTIL "ObjectMap", views[mode]);
+      cursor_identify(cursor, GDX_UTIL "OrderedMap.OrderedMap", views[mode] + 1);
+    } else {
+      cursor_identify(cursor, GDX_UTIL "ObjectSet.ObjectSet", "Iterator");
+      cursor_identify(cursor, GDX_UTIL "OrderedSet.OrderedSet", "Iterator");
+    }
   }
   zxv_method0(cursor, "reset");
   return cursor;
@@ -182,11 +190,8 @@ static zx_value ordered_new(zx_value binding, zx_value args) {
   zx_value first = u_at(args, 0);
   int copy = u_is_object(first);
   zx_value config = copy ? zxv_array() : args;
-  if (!set) {
-    validate_set_capacity(config);
-  }
   zx_value self = set ? set_new(zxv_number(M_OBJECT), config)
-                      : new_map_value(M_OBJECT, zxv_undefined());
+                      : map_constructor(zxv_number(M_OBJECT), config);
   zx_value order = object_array_new(copy ? zxv_list(zxv_number(u_num(first, "size")))
                                          : zxv_list(first));
   u_set(self, "__order", order);

@@ -1,6 +1,7 @@
 #ifndef GDX_COLLECTIONS_ARRAY_H
 #define GDX_COLLECTIONS_ARRAY_H
 static zx_value object_array_new(zx_value args);
+static zx_value array_select(zx_value self, zx_value args);
 
 static zx_value object_array_reserve(zx_value self, int needed) {
   zx_value items = u_get(self, "items");
@@ -252,6 +253,16 @@ static zx_value object_array_method(zx_value binding, zx_value args) {
     return object_array_reserve(self, size + index);
   }
   if (op == O_TO_ARRAY) {
+    if (array_type(first)) {
+      zx_value result = array_supply(first, size);
+      if (zxv_length(result) < size) {
+        map_error("ArrayIndexOutOfBoundsException");
+      }
+      for (int i = 0; i < size; i++) {
+        zxv_set(result, zxv_number(i), u_at(items, i));
+      }
+      return result;
+    }
     return zxv_method2(items, "slice", zxv_number(0), zxv_number(size));
   }
   if (op == O_REVERSE || op == O_SORT) {
@@ -364,9 +375,17 @@ static zx_value object_array_method(zx_value binding, zx_value args) {
 static zx_value object_array_new(zx_value args) {
   static unsigned identity = 0;
   zx_value self = zxv_object(), first = u_at(args, 0), items = zxv_array(),
-           source = zxv_undefined();
+           source = zxv_undefined(), type = array_type(first) ? first : u_at(args, 2);
   int capacity = 16, size = 0, ordered = 1;
-  if (zxv_is_array(first)) {
+  if (array_type(type)) {
+    /* new Array(type) or new Array(ordered, capacity, type) */
+    if (!zxv_equal(type, first)) {
+      ordered = zxv_truth(first);
+      capacity = u_int(args, 1);
+    }
+    items = array_supply(type, capacity);
+    capacity = 0;
+  } else if (zxv_is_array(first)) {
     source = first;
     size = capacity = zxv_length(first);
   } else if (u_is_object(first)) {
@@ -402,6 +421,7 @@ static zx_value object_array_new(zx_value args) {
   u_number(self, "size", size);
   u_set(self, "ordered", zxv_boolean(ordered));
   gdx_array_random_bind(self, zxv_null());
+  u_set(self, "select", zxv_bind(array_select, self));
   u_set(self, "toString", u_bind(gdx_array_string, self, 0, 0));
   u_set(self, "iterator", zxv_bind(indexed_acquire, self));
   u_set(self, "__gdxObjectArray", zxv_boolean(1));

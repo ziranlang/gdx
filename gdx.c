@@ -502,21 +502,30 @@ static zx_value scale_size(zx_value binding, zx_value args) {
   return position(out, (ZpVec){w * scale, h * scale});
 }
 
+#define SCALING_NAME "com.badlogic.gdx.utils.Scaling"
+
+/* Scaling is open to other strategies, which provide their own apply(). */
+static zx_value scaling_new(zx_value binding, zx_value args) {
+  return gdx_identify(zxv_object(), SCALING_NAME);
+}
+
 static zx_value scaling_modes(void) {
-  zx_value modes = zxv_object(), out = vector((ZpVec){0, 0});
+  zx_value modes = zxv_bind(scaling_new, zxv_null()), out = vector((ZpVec){0, 0});
   const char *names[] = {"fit",     "contain",  "fill",     "fillX", "fillY",
                          "stretch", "stretchX", "stretchY", "none"};
   for (int i = 0; i <= SCALE_NONE; i++) {
-    u_set(modes, names[i], zxv_record("apply", u_bind(scale_size, out, i, 0)));
+    zx_value mode = zxv_record("apply", u_bind(scale_size, out, i, 0));
+    u_set(modes, names[i], gdx_identify(mode, SCALING_NAME));
   }
-  return modes;
+  return gdx_register(modes, SCALING_NAME, 0, NULL);
 }
 
 static void zx_module_init(void) {
   zxv_type_source(
       "export interface Scaling { apply(sourceWidth: number, sourceHeight: number, "
       "targetWidth: number, targetHeight: number): Vector2; }\n"
-      "export declare const Scaling: { readonly fit: Scaling; readonly contain: "
+      "export declare const Scaling: { new (): Scaling; readonly fit: Scaling; "
+      "readonly contain: "
       "Scaling; readonly fill: Scaling; readonly fillX: Scaling; readonly fillY: "
       "Scaling; readonly stretch: Scaling; readonly stretchX: Scaling; readonly "
       "stretchY: Scaling; readonly none: Scaling; };\n"

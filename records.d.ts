@@ -3795,6 +3795,7 @@ export declare const Base64Coder: {
     ) => string);
   decodeLines: (arg0: string, arg1?: number[] | CharMap) => number[];
 };
+export declare const Disposable: object;
 export declare const InputEventQueue: { new (): InputEventQueue };
 export declare const InputMultiplexer: {
   new (...arg0: InputProcessor[]): InputMultiplexer;

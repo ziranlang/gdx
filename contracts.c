@@ -1072,8 +1072,13 @@ static zx_value constants_RepeatAction(void) {
   return result;
 }
 
+static zx_value align_new(zx_value binding, zx_value args) {
+  return gdx_identify(zxv_object(), "com.badlogic.gdx.utils.Align");
+}
+
 static zx_value constants_Align(void) {
-  zx_value result = zxv_object();
+  zx_value result = zxv_bind(align_new, zxv_null());
+  gdx_register(result, "com.badlogic.gdx.utils.Align", GDX_DEFAULT_CTOR, NULL);
   u_set(result, "center", zxv_number(1));
   u_set(result, "top", zxv_number(2));
   u_set(result, "bottom", zxv_number(4));
@@ -1903,7 +1908,8 @@ static void zx_module_init(void) {
       "readonly SC_GATEWAY_TIMEOUT: number; readonly SC_HTTP_VERSION_NOT_SUPPORTED: "
       "number; readonly SC_INSUFFICIENT_STORAGE: number; }\n"
       "export interface RepeatAction { readonly FOREVER: number; }\n"
-      "export interface Align { readonly center: number; readonly top: number; "
+      "export interface Align { new (): object; readonly center: number; readonly top: "
+      "number; "
       "readonly bottom: number; readonly left: number; readonly right: number; "
       "readonly topLeft: number; readonly topRight: number; readonly bottomLeft: "
       "number; readonly bottomRight: number; isLeft(align: number): boolean; "

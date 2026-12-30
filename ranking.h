@@ -118,6 +118,12 @@ static zx_value ranking_method(zx_value binding, zx_value args) {
   return op == RANK_SELECT ? u_at(list, index) : zxv_number(index);
 }
 
+static const char *ranking_name(int kind) {
+  return kind == RANK_SORT    ? GDX_UTIL "Sort"
+         : kind == RANK_QUICK ? GDX_UTIL "QuickSelect"
+                              : GDX_UTIL "Select";
+}
+
 static zx_value ranking_new(zx_value binding, zx_value args) {
   int kind = zxv_as_number(binding);
   zx_value self = zxv_object();
@@ -125,7 +131,7 @@ static zx_value ranking_new(zx_value binding, zx_value args) {
   if (kind == RANK_SELECT) {
     u_set(self, "selectIndex", zxv_bind(ranking_method, zxv_number(RANK_INDEX)));
   }
-  return self;
+  return gdx_identify(self, ranking_name(kind));
 }
 
 static zx_value ranking_instance(zx_value self, zx_value args) {
@@ -137,6 +143,6 @@ static zx_value ranking_constructor(int kind) {
   if (kind != RANK_QUICK) {
     u_set(ctor, "instance", zxv_bind(ranking_instance, ranking_new(type, zxv_array())));
   }
-  return ctor;
+  return gdx_register(ctor, ranking_name(kind), GDX_DEFAULT_CTOR, NULL);
 }
 #endif

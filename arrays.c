@@ -778,8 +778,10 @@ static void zx_module_init(void) {
   zxv_export("CharArray", char_constructor);
   zxv_export("LongArray", array_constructor(A_LONG));
   zxv_export("IntArray", array_constructor(A_INT));
-  zxv_export("BinaryHeap", zxv_bind(heap_new, zxv_null()));
-  zxv_export("Node", zxv_bind(heap_node_new, zxv_null()));
+  zxv_export("BinaryHeap", gdx_register(zxv_bind(heap_new, zxv_null()), HEAP_NAME,
+                                        GDX_DEFAULT_CTOR, NULL));
+  zxv_export("Node", gdx_register(zxv_bind(heap_node_new, zxv_null()),
+                                  HEAP_NAME ".Node", GDX_STATIC | GDX_MEMBER, NULL));
   zxv_export("FloatArray", array_constructor(A_FLOAT));
   zxv_export("ByteArray", array_constructor(A_BYTE));
   zxv_export("ShortArray", array_constructor(A_SHORT));

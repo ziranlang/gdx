@@ -518,3 +518,12 @@ com.badlogic.gdx.graphics.g3d.particles.values.CylinderSpawnShapeValue contracts
 com.badlogic.gdx.graphics.g3d.particles.values.EllipseSpawnShapeValue contracts.c
 com.badlogic.gdx.graphics.g3d.particles.values.MeshSpawnShapeValue.Triangle contracts.c
 com.badlogic.gdx.utils.reflect.ClassReflection contracts.c
+com.badlogic.gdx.utils.ArraySupplier collections.c
+com.badlogic.gdx.utils.AtomicQueue collections.c
+com.badlogic.gdx.utils.FlushablePool collections.c
+com.badlogic.gdx.utils.IdentityMap collections.c
+com.badlogic.gdx.utils.IdentitySet collections.c
+com.badlogic.gdx.utils.Pools collections.c
+com.badlogic.gdx.utils.Predicate collections.c
+com.badlogic.gdx.utils.Predicate.PredicateIterable collections.c
+com.badlogic.gdx.utils.Predicate.PredicateIterator collections.c

@@ -62,7 +62,7 @@ static zx_value set_hash(zx_value self) {
   uint64_t sum = zxv_length(pairs);
   for (int i = 0; i < zxv_length(pairs); i++) {
     zx_value key = u_at(u_at(pairs, i), 0);
-    sum += wide ? (uint64_t)gdx_long(u_value_number(key)) : map_hash(key);
+    sum += wide ? (uint64_t)gdx_long(u_value_number(key)) : map_key_hash(self, key);
   }
   if (wide) {
     sum ^= sum >> 32;
@@ -143,18 +143,6 @@ static zx_value set_method(zx_value binding, zx_value args) {
   return op == SET_GET ? (present ? key : zxv_null()) : zxv_boolean(present);
 }
 
-static void validate_set_capacity(zx_value args) {
-  zx_value first = u_at(args, 0);
-  int copy = u_is_object(first);
-  int capacity = copy                    ? u_num(first, "size")
-                 : u_is_undefined(first) ? 51
-                                         : u_int(args, 0);
-  float load = u_is_undefined(u_at(args, 1)) ? 0.8f : (float)u_at_number(args, 1);
-  if (capacity < 0 || load <= 0 || load >= 1 || capacity / load > 1073741824.0f) {
-    map_error("IllegalArgumentException");
-  }
-}
-
 static const char *set_type_name(int kind) {
   return kind == M_OBJECT       ? GDX_UTIL "ObjectSet"
          : kind == M_INT_OBJECT ? GDX_UTIL "IntSet"
@@ -164,7 +152,7 @@ static const char *set_type_name(int kind) {
 static zx_value set_new(zx_value kind, zx_value args) {
   zx_value first = u_at(args, 0), self = zxv_object();
   int copy = u_is_object(first);
-  validate_set_capacity(args);
+  float load = table_load(args);
   u_set(self, "__gdxSetKind", kind);
   u_set(self, "__storage", zxv_new_set(zxv_array()));
   u_number(self, "size", 0);
@@ -176,6 +164,7 @@ static zx_value set_new(zx_value kind, zx_value args) {
       u_set(self, names[i], u_bind(set_method, self, i, 0));
     }
   }
+  capacity_bind(self, load);
   if (copy) {
     set_bulk(self, args);
   }
@@ -184,6 +173,22 @@ static zx_value set_new(zx_value kind, zx_value args) {
 
 static zx_value set_with(zx_value kind, zx_value args) {
   zx_value self = set_new(kind, zxv_list(zxv_number(zxv_length(u_at(args, 0)))));
+  set_bulk(self, args);
+  return self;
+}
+
+static zx_value identity_set_new(zx_value binding, zx_value args) {
+  int copy = u_is_object(u_at(args, 0));
+  zx_value self = set_new(zxv_number(M_OBJECT), copy ? zxv_array() : args);
+  identity_mark(self, GDX_UTIL "IdentitySet");
+  if (copy) {
+    set_bulk(self, args);
+  }
+  return self;
+}
+
+static zx_value identity_set_with(zx_value binding, zx_value args) {
+  zx_value self = identity_set_new(binding, zxv_array());
   set_bulk(self, args);
   return self;
 }
