@@ -59,7 +59,11 @@ static zx_value particle_actor_method(zx_value binding, zx_value args) {
   } else if (op == PA_SET_RESETS || op == PA_SET_REMOVES) {
     u_set(self, op == PA_SET_RESETS ? "_resets" : "_removes", u_at(args, 0));
     return self;
-  } else if (op != PA_DISPOSE) {
+  } else if (op == PA_DISPOSE) {
+    if (zxv_truth(u_get(self, "_owns"))) {
+      zxv_method0(effect, "dispose");
+    }
+  } else {
     return u_get(self, op == PA_RUNNING  ? "_running"
                        : op == PA_EFFECT ? "_effect"
                        : op == PA_RESETS ? "_resets"
@@ -83,8 +87,16 @@ static zx_value particle_actor_scale(zx_value binding, zx_value args) {
 
 static zx_value particle_actor_new(zx_value binding, zx_value args) {
   zx_value self = scene_actor_new(binding, zxv_array());
-  u_set(self, "_effect", u_at(args, 0));
-  u_set(self, "_resets", u_at(args, 1));
+  zx_value effect = u_at(args, 0);
+  int file =
+      u_is_object(effect) && u_is_function(u_get(effect, "nameWithoutExtension"));
+  if (file) {
+    effect = zxv_call0(zxv_import("./records.c", "ParticleEffect"));
+    zxv_method2(effect, "load", u_at(args, 0), u_at(args, 1));
+  }
+  u_set(self, "_effect", effect);
+  u_set(self, "_owns", zxv_boolean(file));
+  u_set(self, "_resets", file ? zxv_boolean(0) : u_at(args, 1));
   u_set(self, "_removes", zxv_boolean(0));
   u_set(self, "_running", zxv_boolean(0));
   u_number(self, "_lastDelta", 0);

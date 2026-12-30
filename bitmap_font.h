@@ -3,6 +3,7 @@
 
 #define BITMAP_NAME "com.badlogic.gdx.graphics.g2d.BitmapFont"
 #define FONT_CACHE_NAME BITMAP_NAME "Cache"
+#define DISTANCE_NAME "com.badlogic.gdx.graphics.g2d.DistanceFieldFont"
 
 static zx_value bitmap_region(zx_value data, zx_value args) {
   zx_value glyph = u_at(args, 0), region = u_at(args, 1);
@@ -340,7 +341,15 @@ static void cache_colors(zx_value self, zx_value args, int alpha) {
   }
 }
 
+/* Tells the shader of a distance field font how blurred the edges are. */
+static void cache_smooth(zx_value batch, float smoothing) {
+  zxv_method0(batch, "flush");
+  zxv_method2(zxv_method0(batch, "getShader"), "setUniformf", zxv_string("u_smoothing"),
+              zxv_number(smoothing));
+}
+
 static void cache_draw(zx_value self, zx_value args) {
+  zx_value font = u_get(self, "_font"), smoothing = u_get(font, "_smoothing");
   zx_value batch = u_at(args, 0), pages = u_get(self, "_pages"),
            regions = u_get(u_get(self, "_font"), "_regions"),
            color = u_get(self, "_color");
@@ -350,6 +359,10 @@ static void cache_draw(zx_value self, zx_value args) {
   if (modulate) {
     u_number(color, "a", old * (float)u_at_number(args, 1));
     cache_colors(self, zxv_list(color), 0);
+  }
+  if (!u_is_undefined(smoothing)) {
+    cache_smooth(batch, (float)zxv_as_number(smoothing) *
+                            (float)u_num(u_get(font, "_data"), "scaleX"));
   }
   for (int i = 0; i < zxv_length(pages); i++) {
     zx_value page = u_at(pages, i);
@@ -366,6 +379,9 @@ static void cache_draw(zx_value self, zx_value args) {
                                u_get(page, "vertices"),
                                zxv_number(gdx_i32((double)lo * 20)),
                                zxv_number(gdx_i32(((double)hi - lo) * 20))));
+  }
+  if (!u_is_undefined(smoothing)) {
+    cache_smooth(batch, 0);
   }
   if (modulate) {
     u_number(color, "a", old);
@@ -633,30 +649,35 @@ static void bitmap_load_glyph(zx_value data, zx_value regions, zx_value glyph) {
   }
 }
 
+static zx_value font_arguments(zx_value args);
+
+/* Distance field fonts look sharp at any size, but only with smooth textures. */
+static void font_smooth(zx_value regions) {
+  zx_value linear = u_get(zxv_import("./contracts.c", "TextureFilter"), "Linear");
+  for (int i = 0; i < u_num(regions, "size"); i++) {
+    zx_value texture =
+        zxv_method0(zxv_method1(regions, "get", zxv_number(i)), "getTexture");
+    zxv_method2(texture, "setFilter", linear, linear);
+  }
+}
+
+static zx_value font_smoothing(zx_value binding, zx_value args) {
+  if (!zxv_truth(u_at(binding, 1))) {
+    return u_get(u_at(binding, 0), "_smoothing");
+  }
+  u_number(u_at(binding, 0), "_smoothing", (float)u_at_number(args, 0));
+  return zxv_undefined();
+}
+
 static zx_value bitmap_new(zx_value context, zx_value args) {
+  int distance = zxv_truth(context);
+  args = font_arguments(args);
   zx_value self = zxv_object(), data = u_at(args, 0), regions = u_at(args, 1);
-  if (zxv_length(args) != 3 || u_is_undefined(u_get(data, "glyphs"))) {
-    font_error("IllegalArgumentException", "Expected font data and texture regions");
-  }
-  if (!u_is_null(regions) && u_is_undefined(u_get(regions, "items"))) {
-    zx_value single = regions;
-    regions = model_list(1);
-    zxv_method1(regions, "add", single);
-  }
-  if (u_is_null(regions) || !u_num(regions, "size")) {
-    if (u_is_null(u_get(data, "imagePaths"))) {
-      font_error(
-          "IllegalArgumentException",
-          "If no regions are specified, the font data must have an images path.");
-    }
-    font_error("UnsupportedOperationException",
-               "Loading font images from files is not supported");
-  }
   u_set(self, "_data", data);
   u_set(self, "_regions", regions);
   u_set(self, "_flipped", u_get(data, "flipped"));
   u_set(self, "_integer", u_at(args, 2));
-  u_set(self, "_owns", zxv_boolean(0));
+  u_set(self, "_owns", u_at(args, 3));
   u_set(self, "_cache", font_cache_new(zxv_null(), zxv_list(self)));
   zx_value pages = u_get(data, "glyphs");
   for (int i = 0; i < zxv_length(pages); i++) {
@@ -669,6 +690,12 @@ static zx_value bitmap_new(zx_value context, zx_value args) {
     }
   }
   bitmap_load_glyph(data, regions, u_get(data, "missingGlyph"));
+  if (distance) {
+    font_smooth(regions);
+    u_number(self, "_smoothing", 0);
+    u_set(self, "getDistanceFieldSmoothing", u_bind(font_smoothing, self, 0, 0));
+    u_set(self, "setDistanceFieldSmoothing", u_bind(font_smoothing, self, 1, 0));
+  }
   const char *names[] = {"getData",
                          "getRegion",
                          "getRegions",
@@ -696,6 +723,62 @@ static zx_value bitmap_new(zx_value context, zx_value args) {
   for (int i = 0; i < u_count(names); i++) {
     u_set(self, names[i], u_bind(bitmap_method, self, i, 0));
   }
-  return gdx_identify(self, BITMAP_NAME);
+  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
+  if (distance) {
+    gdx_implement(self, BITMAP_NAME);
+  }
+  return gdx_identify(self, distance ? DISTANCE_NAME : BITMAP_NAME);
+}
+
+static zx_value font_shader(zx_value context, zx_value args) {
+  zx_value shader = zxv_call2(
+      zxv_import("./contracts.c", "ShaderProgram"),
+      zxv_string("attribute vec4 a_position;\n"
+                 "attribute vec4 a_color;\n"
+                 "attribute vec2 a_texCoord0;\n"
+                 "uniform mat4 u_projTrans;\n"
+                 "varying vec4 v_color;\n"
+                 "varying vec2 v_texCoords;\n"
+                 "\n"
+                 "void main() {\n"
+                 "\tv_color = a_color;\n"
+                 "\tv_color.a = v_color.a * (255.0/254.0);\n"
+                 "\tv_texCoords = a_texCoord0;\n"
+                 "\tgl_Position =  u_projTrans * a_position;\n"
+                 "}\n"),
+      zxv_string("#ifdef GL_ES\n"
+                 "\tprecision mediump float;\n"
+                 "\tprecision mediump int;\n"
+                 "#endif\n"
+                 "\n"
+                 "uniform sampler2D u_texture;\n"
+                 "uniform float u_smoothing;\n"
+                 "varying vec4 v_color;\n"
+                 "varying vec2 v_texCoords;\n"
+                 "\n"
+                 "void main() {\n"
+                 "\tif (u_smoothing > 0.0) {\n"
+                 "\t\tfloat smoothing = 0.25 / u_smoothing;\n"
+                 "\t\tfloat distance = texture2D(u_texture, v_texCoords).a;\n"
+                 "\t\tfloat alpha = smoothstep(0.5 - smoothing, 0.5 + smoothing, "
+                 "distance);\n"
+                 "\t\tgl_FragColor = vec4(v_color.rgb, alpha * v_color.a);\n"
+                 "\t} else {\n"
+                 "\t\tgl_FragColor = v_color * texture2D(u_texture, v_texCoords);\n"
+                 "\t}\n"
+                 "}\n"));
+  if (!zxv_truth(zxv_method0(shader, "isCompiled"))) {
+    zxv_throw(
+        zxv_record("name", zxv_string("IllegalArgumentException"), "message",
+                   zxv_concat(zxv_string("Error compiling distance field shader: "),
+                              zxv_method0(shader, "getLog"))));
+  }
+  return shader;
+}
+
+static zx_value distance_class(void) {
+  zx_value type = zxv_bind(bitmap_new, zxv_boolean(1));
+  u_set(type, "createDistanceFieldShader", zxv_bind(font_shader, zxv_null()));
+  return gdx_register(type, DISTANCE_NAME, 0, BITMAP_NAME);
 }
 #endif

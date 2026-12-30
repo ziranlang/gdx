@@ -252,6 +252,7 @@ static zx_value texture_new(zx_value resource, double width, double height) {
 }
 
 #include "texture_only.h"
+#include "atlas_file.h"
 
 /* Texture takes an image file by path or handle, a pixmap, a size for a blank image, or
  * texture data. An image resource and its size make a picture for the UI batch. */
@@ -634,8 +635,11 @@ static void zx_module_init(void) {
   const char *managed[] = {"clearAllTextures", "invalidateAllTextures",
                            "setAssetManager", "getManagedStatus",
                            "getNumManagedTextures"};
-  zxv_export("Texture", gdx_register(texture_class(texture_construct, 3553,
-                                                   "Managed textures/app: { ", managed),
-                                     TEXTURE_NAME, 0, GL_TEXTURE_NAME));
+  zx_value texture =
+      texture_class(texture_construct, 3553, "Managed textures/app: { ", managed);
+  zxv_export("Texture", gdx_register(texture, TEXTURE_NAME, 0, GL_TEXTURE_NAME));
+  /* The lower modules make textures and read atlases with these. */
+  u_set(services, "loadTexture", texture);
+  u_set(services, "readAtlas", zxv_bind(atlas_read, zxv_null()));
   zxv_export("SpriteBatch", zxv_callback(batch_new));
 }

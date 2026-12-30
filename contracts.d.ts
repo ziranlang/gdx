@@ -611,21 +611,54 @@ export interface AtlasSprite {
 export interface TextureAtlasData {
   getPages: () => AtlasList<AtlasPageData>;
   getRegions: () => AtlasList<AtlasEntryData>;
+  load: (arg0: AtlasFile, arg1: AtlasFile, arg2: boolean) => void;
 }
 
 export interface AtlasPageData {
   texture: unknown;
+  textureFile: unknown;
   name: string | null;
   width: number;
   height: number;
+  useMipMaps: boolean;
+  pma: boolean;
+  format: AtlasValue | null;
+  minFilter: AtlasValue | null;
+  magFilter: AtlasValue | null;
+  uWrap: AtlasValue | null;
+  vWrap: AtlasValue | null;
+}
+
+export interface AtlasValue {
+  name: () => string;
+  ordinal: () => number;
 }
 
 export interface AtlasEntryData {
   page: AtlasPageData | null;
   name: string | null;
+  left: number;
+  top: number;
   width: number;
   height: number;
+  offsetX: number;
+  offsetY: number;
+  originalWidth: number;
+  originalHeight: number;
+  degrees: number;
+  rotate: boolean;
   index: number;
+  flip: boolean;
+  names: string[] | null;
+  values: number[][] | null;
+}
+
+export interface AtlasFile {
+  nameWithoutExtension: () => string;
+  path: () => string;
+  parent: () => AtlasFile;
+  child: (arg0: string) => AtlasFile;
+  readString: () => string;
 }
 
 export type AtlasList<T> = {
@@ -3129,8 +3162,16 @@ export declare const AtlasRegion: {
     arg4: number
   ): AtlasRegion;
 };
-export declare const TextureAtlasData: { new (): TextureAtlasData };
-export declare const TextureAtlas: { new (arg0?: TextureAtlasData): TextureAtlas };
+export declare const TextureAtlasData: {
+  new (): TextureAtlasData;
+  new (arg0: AtlasFile, arg1: AtlasFile, arg2: boolean): TextureAtlasData;
+};
+export declare const TextureAtlas: {
+  new (arg0?: TextureAtlasData): TextureAtlas;
+  new (arg0: string): TextureAtlas;
+  new (arg0: AtlasFile, arg1?: boolean): TextureAtlas;
+  new (arg0: AtlasFile, arg1: AtlasFile, arg2?: boolean): TextureAtlas;
+};
 export declare const PolygonSprite: {
   new (arg0: PolygonRegion | PolygonSprite): PolygonSprite;
 };

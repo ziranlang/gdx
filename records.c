@@ -744,9 +744,13 @@ static zx_value drawable_constructor(zx_value binding, zx_value args) {
 #include "mesh_data.h"
 #include "glyph_runs.h"
 #include "bitmap_font.h"
+#include "font_file.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "import type { ShaderProgram } from \"./contracts.c\"; import type { FileHandle "
+      "} "
+      "from \"./files.c\";\n"
       "interface CounterValues {readonly mean:{getWindowSize():number;"
       "getMean():number;}|null;readonly count:number;readonly total:number;"
       "readonly latest:number;readonly value:number;readonly average:number;"
@@ -770,7 +774,9 @@ static void zx_module_init(void) {
       "export declare const "
       "Colors:{getColors():FontColorMap;get(key:string):Color|null;put(key:string,"
       "color:Color|null):Color|null;reset():void;};\n"
-      "interface FontRegion extends RegionSource {getU():number;getV():number;}\n"
+      "interface FontTexture {getWidth():number;getHeight():number;dispose():void;}\n"
+      "interface FontRegion extends RegionSource {getU():number;getV():number;"
+      "getTexture():FontTexture;}\n"
       "interface ReadonlyFontPages "
       "{size:number;get(i:number):FontRegion;first():FontRegion;} interface FontPages "
       "extends ReadonlyFontPages {add(region:FontRegion):void;}\n"
@@ -800,8 +806,25 @@ static void zx_module_init(void) {
       " draw(batch:FontBatch,layout:GlyphLayout,x:number,y:number):void;\n"
       "}\n"
       "export declare const "
-      "BitmapFont:{new(data:BitmapFontData,regions:FontRegion|ReadonlyFontPages,"
-      "integer:boolean):BitmapFont;};\n"
+      "BitmapFont:{new(data:BitmapFontData,regions:FontRegion|ReadonlyFontPages|null,"
+      "integer:boolean):BitmapFont;new(flip?:boolean):BitmapFont;"
+      "new(fontFile:FileHandle,flip?:boolean):BitmapFont;"
+      "new(fontFile:FileHandle,region:FontRegion|null,flip?:boolean):BitmapFont;"
+      "new(fontFile:FileHandle,imageFile:FileHandle,flip:boolean,integer?:boolean):"
+      "BitmapFont;};\n"
+      "/** A font whose letters stay sharp at any size. Draw it with the shader of "
+      "createDistanceFieldShader. */\n"
+      "export interface DistanceFieldFont extends BitmapFont { "
+      "getDistanceFieldSmoothing():number; setDistanceFieldSmoothing(smoothing:number):"
+      "void; }\n"
+      "export declare const DistanceFieldFont: { "
+      "new(data:BitmapFontData,regions:FontRegion|ReadonlyFontPages|null,"
+      "integer:boolean):DistanceFieldFont; "
+      "new(fontFile:FileHandle,flip?:boolean):DistanceFieldFont; "
+      "new(fontFile:FileHandle,region:FontRegion|null,flip?:boolean):"
+      "DistanceFieldFont; "
+      "new(fontFile:FileHandle,imageFile:FileHandle,flip:boolean,integer?:boolean):"
+      "DistanceFieldFont; createDistanceFieldShader():ShaderProgram; };\n"
       "export interface BitmapFontCache extends FontColor {\n"
       " getFont():BitmapFont;getLayouts():GdxArray<GlyphLayout>;getPageCount():number;"
       "\n"
@@ -857,7 +880,7 @@ static void zx_module_init(void) {
       "number,align:number,wrap:boolean,truncate:string|null):GlyphLayout;\n"
       "};\n"
       "export interface BitmapFontData {\n"
-      " name:string|null;imagePaths:string[]|null;fontFile:unknown;flipped:boolean;"
+      " name:string|null;imagePaths:string[]|null;fontFile:FileHandle;flipped:boolean;"
       "markupEnabled:boolean;\n"
       " padTop:number;padRight:number;padBottom:number;padLeft:number;lineHeight:"
       "number;capHeight:number;ascent:number;descent:number;down:number;\n"
@@ -876,9 +899,10 @@ static void zx_module_init(void) {
       " setScale(scale:number):void;setScale(x:number,y:number):void;scale(amount:"
       "number):void;setLineHeight(height:number):void;\n"
       " getImagePath(index:number):string;getImagePaths():string[]|null;getFontFile():"
-      "unknown;toString():string;\n"
+      "FileHandle;load(fontFile:FileHandle,flip:boolean):void;toString():string;\n"
       "}\n"
-      "export declare const BitmapFontData:{new():BitmapFontData;};\n"
+      "export declare const BitmapFontData:{new():BitmapFontData;"
+      "new(fontFile:FileHandle,flip:boolean):BitmapFontData;};\n"
       "interface MeshBounds {min:LightVector; max:LightVector;}\n"
       "interface MeshMatrix {readonly val:number[];}\n"
       "export interface Mesh {\n"
@@ -1862,8 +1886,10 @@ static void zx_module_init(void) {
       "number): void; setFlip(flipX: boolean, flipY: boolean): void; flipY(): "
       "void; getEmitters(): GdxArray<ParticleEmitter>; findEmitter(name: string | "
       "null): any; preAllocateParticles(): void; save(output: "
-      "TextWriter): void; loadEmitterImages(atlas: any, prefix?: string | null): "
-      "void; dispose(): void; getBoundingBox(): any; scaleEffect(size: number, "
+      "TextWriter): void; loadEmitterImages(source: any, prefix?: string | null): "
+      "void; loadEmitters(effectFile: FileHandle): void; load(effectFile: "
+      "FileHandle, images: any, atlasPrefix?: string | null): void; dispose(): void; "
+      "getBoundingBox(): any; scaleEffect(size: number, "
       "motion?: number): void; scaleEffect(x: number, y: number, motion: number): "
       "void; setEmittersCleanUpBlendFunction(enabled: boolean): void; } export "
       "declare const ParticleEffect: { new(source?: ParticleEffect): "
@@ -1920,8 +1946,9 @@ static void zx_module_init(void) {
       "number): Color; premultiplyAlpha(): Color; equals(other: unknown): "
       "boolean; hashCode(): number; toFloatBits(): number; toIntBits(): "
       "number; toString(): string; cpy(): Color; } interface GdxArray<T = "
-      "unknown> { items: T[]; size: number; ordered: boolean; add(a: T, b?: "
-      "T, c?: T, d?: T): void; addAll(source: GdxArray<T> | T[], offset?: "
+      "unknown> { items: T[]; size: number; ordered: boolean; add(a: T | null, "
+      "b?: T | null, c?: T | null, d?: T | null): void; addAll(source: GdxArray<T> | "
+      "T[], offset?: "
       "number, length?: number): void; get(index: number): T; set(index: "
       "number, value: T): void; insert(index: number, value: T): void; "
       "insertRange(index: number, count: number): void; swap(first: number, "
@@ -2724,8 +2751,9 @@ static void zx_module_init(void) {
   zxv_export("Glyph", ctor_Glyph);
   glyph_free_runs = zxv_array();
   zxv_export("Colors", glyph_colors_type());
-  zxv_export("BitmapFont",
-             gdx_register(zxv_bind(bitmap_new, zxv_null()), BITMAP_NAME, 0, NULL));
+  zxv_export("BitmapFont", gdx_register(zxv_bind(bitmap_new, zxv_boolean(0)),
+                                        BITMAP_NAME, GDX_DEFAULT_CTOR, NULL));
+  zxv_export("DistanceFieldFont", distance_class());
   zxv_export("BitmapFontCache", gdx_register(zxv_bind(font_cache_new, zxv_null()),
                                              FONT_CACHE_NAME, 0, NULL));
   zxv_export("GlyphLayout", glyph_poolable_class(zxv_bind(glyph_layout_new, zxv_null()),
@@ -2734,7 +2762,7 @@ static void zx_module_init(void) {
              glyph_poolable_class(zxv_bind(glyph_run_new, zxv_null()), GLYPH_RUN_NAME,
                                   GDX_DEFAULT_CTOR | GDX_STATIC | GDX_MEMBER));
   zxv_export("BitmapFontData",
-             gdx_register(zxv_bind(font_new, zxv_null()), FONT_DATA_NAME,
+             gdx_register(zxv_bind(font_from_file, zxv_null()), FONT_DATA_NAME,
                           GDX_DEFAULT_CTOR | GDX_STATIC | GDX_MEMBER, NULL));
   zx_value ctor_ModelAnimation = record_class(1);
   zxv_export("ModelAnimation", ctor_ModelAnimation);

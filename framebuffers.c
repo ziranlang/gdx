@@ -3,10 +3,11 @@
 #include "type_registry.h"
 #include "value.h"
 
-static zx_value services;
+static zx_value services, frame_type;
 
 #include "frame_buffer.h"
 #include "screen_utils.h"
+#include "shadow_light.h"
 
 #define PROVIDER_NAME "com.badlogic.gdx.graphics.g3d.utils.TextureProvider"
 
@@ -52,6 +53,10 @@ static void zx_module_init(void) {
                   "import type { GLTexture, Texture, Application } from \"./game.c\";\n"
                   "import type { Pixmap } from \"./pixmaps.c\";\n"
                   "import type { Cubemap } from \"./textures.c\";\n"
+                  "import type { TextureDescriptor } from \"./records.c\";\n"
+                  "import type { Matrix4 } from \"./math.c\";\n"
+                  "import type { Camera, DirectionalLight, Vector3 } from "
+                  "\"./vector3.c\";\n"
                   "interface FrameTextureSpec { internalFormat: number; format: "
                   "number; type: number; isFloat: boolean; isGpuOnly: boolean; "
                   "isDepth: boolean; isStencil: boolean; }\n"
@@ -156,7 +161,22 @@ static void zx_module_init(void) {
                   "export interface AssetTextureProvider extends TextureProvider { "
                   "readonly assetManager: any; }\n"
                   "export declare const AssetTextureProvider: { new(assetManager: "
-                  "any): AssetTextureProvider; };\n");
+                  "any): AssetTextureProvider; };\n"
+                  "/** What a shader needs to draw shadows. */\n"
+                  "export interface ShadowMap { getProjViewTrans(): Matrix4; "
+                  "getDepthMap(): TextureDescriptor; }\n"
+                  "export declare const ShadowMap: object;\n"
+                  "/** Between begin and end, draw the things that cast shadows. */\n"
+                  "export interface DirectionalShadowLight extends DirectionalLight, "
+                  "ShadowMap { update(camera: Camera): void; update(center: Vector3, "
+                  "forward: Vector3): void; begin(): void; begin(camera: Camera): "
+                  "void; begin(center: Vector3, forward: Vector3): void; end(): void; "
+                  "getFrameBuffer(): FrameBuffer; getCamera(): Camera; dispose(): "
+                  "void; }\n"
+                  "export declare const DirectionalShadowLight: { new(shadowMapWidth: "
+                  "number, shadowMapHeight: number, shadowViewportWidth: number, "
+                  "shadowViewportHeight: number, shadowNear: number, shadowFar: "
+                  "number): DirectionalShadowLight; };\n");
   services = zxv_import("./services.c", "services");
   frame_groups = zxv_array();
   int nested = GDX_MEMBER | GDX_STATIC;
@@ -168,8 +188,14 @@ static void zx_module_init(void) {
   zxv_export("FrameBufferCubemapBuilder", builder_class(FRAME_CUBE));
   zxv_export("GLFrameBuffer",
              gdx_register(frame_class(FRAME_PLAIN), FRAME_NAME, 0, NULL));
-  zxv_export("FrameBuffer", gdx_register(frame_class(FRAME_PLAIN),
-                                         frame_names[FRAME_PLAIN], 0, FRAME_NAME));
+  frame_type =
+      gdx_register(frame_class(FRAME_PLAIN), frame_names[FRAME_PLAIN], 0, FRAME_NAME);
+  zxv_export("FrameBuffer", frame_type);
+  zxv_export("ShadowMap", gdx_register(zxv_object(), ENVIRONMENT "ShadowMap", 0, NULL));
+  zxv_export("DirectionalShadowLight",
+             gdx_register(zxv_bind(shadow_new, zxv_null()),
+                          ENVIRONMENT "DirectionalShadowLight", 0,
+                          ENVIRONMENT "DirectionalLight"));
   zxv_export("FloatFrameBuffer",
              gdx_register(frame_class(FRAME_FLOAT), frame_names[FRAME_FLOAT], 0,
                           frame_names[FRAME_PLAIN]));

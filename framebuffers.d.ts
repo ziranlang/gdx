@@ -39,6 +39,16 @@ export type GLFrameBuffer<T = any> = {
 };
 export type FloatFrameBuffer = FrameBuffer & {};
 export type FrameBuffer = GLFrameBuffer<any> & {};
+export type DirectionalShadowLight = any & {
+  getProjViewTrans: () => any;
+  getDepthMap: () => any;
+  update: ((arg0: any) => void) & ((arg0: any, arg1: any) => void);
+  begin: (() => void) & ((arg0: any) => void) & ((arg0: any, arg1: any) => void);
+  end: () => void;
+  getFrameBuffer: () => FrameBuffer;
+  getCamera: () => any;
+  dispose: () => void;
+};
 
 export interface TextBuilder {
   append: (arg0: any) => any;
@@ -102,6 +112,11 @@ export interface TextureProvider {
   load: (arg0: string) => any;
 }
 
+export interface ShadowMap {
+  getProjViewTrans: () => any;
+  getDepthMap: () => any;
+}
+
 export declare const AssetTextureProvider: { new (arg0: any): AssetTextureProvider };
 export declare const FileTextureProvider: {
   new (): FileTextureProvider;
@@ -143,6 +158,17 @@ export declare const FrameBufferCubemap: {
 export declare const FloatFrameBuffer: {
   new (arg0: number, arg1: number, arg2: boolean): FloatFrameBuffer;
 };
+export declare const DirectionalShadowLight: {
+  new (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number
+  ): DirectionalShadowLight;
+};
+export declare const ShadowMap: object;
 export declare const FrameBuffer: {
   new (
     arg0: any,

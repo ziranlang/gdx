@@ -437,6 +437,15 @@ export interface SpriteBatch {
   maxSpritesInBatch: number;
 }
 
+export interface RepeatablePolygonSprite {
+  x: number;
+  y: number;
+  setPolygon: (arg0: any, arg1: number[], arg2?: number) => void;
+  draw: (arg0: PolygonSpriteBatch) => void;
+  setColor: (arg0: any) => void;
+  setPosition: (arg0: number, arg1: number) => void;
+}
+
 export interface Batch {
   draw: ((arg0: any, arg1: number, arg2: number) => void) &
     ((arg0: any, arg1: number[], arg2: number, arg3: number) => void) &
@@ -691,3 +700,4 @@ export declare const SpriteBatch: {
   defaultVertexDataType: any;
   overrideVertexType: any;
 };
+export declare const RepeatablePolygonSprite: { new (): RepeatablePolygonSprite };

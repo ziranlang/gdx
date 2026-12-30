@@ -1,9 +1,10 @@
 #ifndef GDX_FILE_HANDLE_H
 #define GDX_FILE_HANDLE_H
 #include "file_paths.h"
+#include "default_font.h"
 
-/* libGDX 1.14.2 FileHandle (Apache-2.0). A program has no classpath, so a classpath
- * file is never found and a missing internal file has nowhere else to come from. */
+/* libGDX 1.14.2 FileHandle (Apache-2.0). A program has no classpath: only the font of
+ * libGDX itself is found there, also when an internal file is missing. */
 #define FILE_HANDLE_NAME "com.badlogic.gdx.files.FileHandle"
 #define FILE_STREAM_NAME "com.badlogic.gdx.files.FileHandleStream"
 #define FILE_LAYOUT "Error reading layout file: "
@@ -86,6 +87,10 @@ static zx_value file_contents(zx_value self) {
   zx_value path = file_real(self);
   if (type == FILES_CLASSPATH ||
       ((type == FILES_INTERNAL || type == FILES_LOCAL) && !file_exists(path))) {
+    zx_value own = type == FILES_LOCAL ? zxv_null() : default_font_file(path);
+    if (!u_is_null(own)) {
+      return own;
+    }
     file_gdx("File not found: ", file_label(self), zxv_null());
   }
   zx_value result = file_try(zxv_list(zxv_import("ziran/process/fs", "readFileSync"),
@@ -555,8 +560,9 @@ static zx_value file_handle_call(zx_value binding, zx_value args) {
     return file_handle(parent, u_get(self, "__type"));
   }
   case HANDLE_EXISTS:
-    return zxv_boolean(file_type(self) != FILES_CLASSPATH &&
-                       file_exists(file_real(self)));
+    return zxv_boolean(
+        (file_type(self) != FILES_CLASSPATH && file_exists(file_real(self))) ||
+        (file_type(self) <= FILES_INTERNAL && !u_is_null(default_font_file(path))));
   case HANDLE_LENGTH:
     if (file_type(self) == FILES_CLASSPATH ||
         (file_type(self) == FILES_INTERNAL && !file_exists(path))) {

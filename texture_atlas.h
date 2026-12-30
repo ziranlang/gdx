@@ -263,14 +263,47 @@ static zx_value atlas_list_get(zx_value list, zx_value args) {
   return list;
 }
 
-static zx_value atlas_data_new(zx_value context, zx_value args) {
-  if (zxv_length(args)) {
-    contract_error("UnsupportedOperationException");
+/* ziran/gdx/game reads atlas files and images. */
+static zx_value atlas_service(const char *name, zx_value args) {
+  zx_value run = u_get(zxv_import("./services.c", "services"), name);
+  if (!u_is_function(run)) {
+    zxv_throw(zxv_record("name", zxv_string("GdxRuntimeException"), "message",
+                         zxv_string("Import ziran/gdx/game to load atlas files.")));
   }
+  return zxv_call(run, args);
+}
+
+static zx_value atlas_data_read(zx_value self, zx_value args) {
+  return atlas_service("readAtlas", zxv_list(self, u_at(args, 0), u_at(args, 1),
+                                             zxv_boolean(zxv_truth(u_at(args, 2)))));
+}
+
+static zx_value atlas_data_new(zx_value context, zx_value args) {
   zx_value data = zxv_object();
   u_set(data, "getPages", zxv_bind(atlas_list_get, atlas_list()));
   u_set(data, "getRegions", zxv_bind(atlas_list_get, atlas_list()));
-  return gdx_identify(data, ATLAS_DATA_CLASS);
+  u_set(data, "load", zxv_bind(atlas_data_read, data));
+  gdx_identify(data, ATLAS_DATA_CLASS);
+  if (zxv_length(args)) {
+    atlas_data_read(data, args);
+  }
+  return data;
+}
+
+/* The data of an atlas file. The images are in its folder unless told otherwise. */
+static zx_value atlas_data_from(zx_value args) {
+  zx_value file = u_at(args, 0), second = u_at(args, 1), flip = u_at(args, 2), images;
+  if (zxv_is_string(file)) {
+    file = gdx_invoke(u_get(zxv_import("./services.c", "services"), "files"),
+                      "internal", zxv_list(file));
+  }
+  if (is_file_handle(second)) {
+    images = second;
+  } else {
+    images = gdx_invoke(file, "parent", zxv_array());
+    flip = second;
+  }
+  return atlas_data_new(zxv_null(), zxv_list(file, images, flip));
 }
 
 static void atlas_load(zx_value self, zx_value data) {
@@ -286,7 +319,10 @@ static void atlas_load(zx_value self, zx_value data) {
   for (int i = 0; i < u_num(pages, "size"); i++) {
     zx_value page = u_at(u_get(pages, "items"), i), texture = u_get(page, "texture");
     if (u_is_null(texture)) {
-      contract_error("UnsupportedOperationException");
+      texture = atlas_service("loadTexture", zxv_list(u_get(page, "textureFile"),
+                                                      u_get(page, "format"),
+                                                      u_get(page, "useMipMaps")));
+      u_set(page, "texture", texture);
     }
     zxv_method2(texture, "setFilter", u_get(page, "minFilter"),
                 u_get(page, "magFilter"));
@@ -435,8 +471,11 @@ static zx_value atlas_new(zx_value context, zx_value args) {
   for (int i = 0; i < u_count(names); i++) {
     u_set(self, names[i], u_bind(atlas_method, self, i, 0));
   }
-  if (!u_is_undefined(u_at(args, 0))) {
-    atlas_load(self, u_at(args, 0));
+  zx_value first = u_at(args, 0);
+  if (!u_is_undefined(first)) {
+    atlas_load(self, is_file_handle(first) || zxv_is_string(first)
+                         ? atlas_data_from(args)
+                         : first);
   }
   return gdx_identify(self, ATLAS_CLASS);
 }

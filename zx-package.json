@@ -107,6 +107,10 @@
     "pixmap_packer": {
       "source": "pixmap_packer.c",
       "kind": "library"
+    },
+    "decals": {
+      "source": "decals.c",
+      "kind": "library"
     }
   },
   "dependencies": {

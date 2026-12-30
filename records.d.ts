@@ -784,7 +784,7 @@ export type GdxArray<T = unknown> = {
   items: T[];
   size: number;
   ordered: boolean;
-  add: (arg0: T, arg1?: T, arg2?: T, arg3?: T) => void;
+  add: (arg0: T | null, arg1?: T | null, arg2?: T | null, arg3?: T | null) => void;
   addAll: (arg0: GdxArray<T> | T[], arg1?: number, arg2?: number) => void;
   get: (arg0: number) => T;
   set: (arg0: number, arg1: T) => void;
@@ -898,7 +898,7 @@ export interface ModelAnimation {
 export interface BitmapFontData {
   name: string | null;
   imagePaths: string[] | null;
-  fontFile: unknown;
+  fontFile: any;
   flipped: boolean;
   markupEnabled: boolean;
   padTop: number;
@@ -941,16 +941,23 @@ export interface BitmapFontData {
   setLineHeight: (arg0: number) => void;
   getImagePath: (arg0: number) => string;
   getImagePaths: () => string[] | null;
-  getFontFile: () => unknown;
+  getFontFile: () => any;
+  load: (arg0: any, arg1: boolean) => void;
   toString: () => string;
 }
 
 export interface FontRegion {
   getRegionWidth: () => number;
   getRegionHeight: () => number;
-  getTexture: () => unknown;
   getU: () => number;
   getV: () => number;
+  getTexture: () => FontTexture;
+}
+
+export interface FontTexture {
+  getWidth: () => number;
+  getHeight: () => number;
+  dispose: () => void;
 }
 
 export interface GlyphRun {
@@ -1167,6 +1174,58 @@ export interface ReadonlyFontPages {
   size: number;
   get: (arg0: number) => FontRegion;
   first: () => FontRegion;
+}
+
+export interface DistanceFieldFont {
+  getColor: () => Color;
+  setColor: ((arg0: Color) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
+  usesIntegerPositions: () => boolean;
+  setUseIntegerPositions: (arg0: boolean) => void;
+  getData: () => BitmapFontData;
+  getRegion: (arg0?: number) => FontRegion;
+  getRegions: () => FontPages;
+  getCache: () => BitmapFontCache;
+  newFontCache: () => BitmapFontCache;
+  isFlipped: () => boolean;
+  ownsTexture: () => boolean;
+  setOwnsTexture: (arg0: boolean) => void;
+  dispose: () => void;
+  setFixedWidthGlyphs: (arg0: string) => void;
+  toString: () => string;
+  getScaleX: () => number;
+  getScaleY: () => number;
+  getLineHeight: () => number;
+  getSpaceXadvance: () => number;
+  getXHeight: () => number;
+  getCapHeight: () => number;
+  getAscent: () => number;
+  getDescent: () => number;
+  draw: ((arg0: FontBatch, arg1: string, arg2: number, arg3: number) => GlyphLayout) &
+    ((
+      arg0: FontBatch,
+      arg1: string,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: boolean
+    ) => GlyphLayout) &
+    ((
+      arg0: FontBatch,
+      arg1: string,
+      arg2: number,
+      arg3: number,
+      arg4: number,
+      arg5: number,
+      arg6: number,
+      arg7: number,
+      arg8: boolean,
+      arg9?: string | null
+    ) => GlyphLayout) &
+    ((arg0: FontBatch, arg1: GlyphLayout, arg2: number, arg3: number) => void);
+  getDistanceFieldSmoothing: () => number;
+  setDistanceFieldSmoothing: (arg0: number) => void;
 }
 
 export interface FontColorMap {
@@ -3791,6 +3850,8 @@ export interface ParticleEffect {
   preAllocateParticles: () => void;
   save: (arg0: TextWriter) => void;
   loadEmitterImages: (arg0: any, arg1?: string | null) => void;
+  loadEmitters: (arg0: any) => void;
+  load: (arg0: any, arg1: any, arg2?: string | null) => void;
   dispose: () => void;
   getBoundingBox: () => any;
   scaleEffect: ((arg0: number, arg1?: number) => void) &
@@ -3903,6 +3964,8 @@ export interface PooledEffect {
   preAllocateParticles: () => void;
   save: (arg0: TextWriter) => void;
   loadEmitterImages: (arg0: any, arg1?: string | null) => void;
+  loadEmitters: (arg0: any) => void;
+  load: (arg0: any, arg1: any, arg2?: string | null) => void;
   dispose: () => void;
   getBoundingBox: () => any;
   scaleEffect: ((arg0: number, arg1?: number) => void) &
@@ -4112,7 +4175,10 @@ export declare const ModelMesh: ModelMeshConstructor;
 export declare const ModelMaterial: ModelMaterialConstructor;
 export declare const ModelData: ModelDataConstructor;
 export declare const ModelAnimation: ModelAnimationConstructor;
-export declare const BitmapFontData: { new (): BitmapFontData };
+export declare const BitmapFontData: {
+  new (): BitmapFontData;
+  new (arg0: any, arg1: boolean): BitmapFontData;
+};
 export declare const GlyphRun: { new (): GlyphRun };
 export declare const GlyphLayout: {
   new (): GlyphLayout;
@@ -4140,12 +4206,27 @@ export declare const GlyphLayout: {
 export declare const BitmapFontCache: {
   new (arg0: BitmapFont, arg1?: boolean): BitmapFontCache;
 };
+export declare const DistanceFieldFont: {
+  new (
+    arg0: BitmapFontData,
+    arg1: FontRegion | ReadonlyFontPages | null,
+    arg2: boolean
+  ): DistanceFieldFont;
+  new (arg0: any, arg1?: boolean): DistanceFieldFont;
+  new (arg0: any, arg1: FontRegion | null, arg2?: boolean): DistanceFieldFont;
+  new (arg0: any, arg1: any, arg2: boolean, arg3?: boolean): DistanceFieldFont;
+  createDistanceFieldShader: () => any;
+};
 export declare const BitmapFont: {
   new (
     arg0: BitmapFontData,
-    arg1: FontRegion | ReadonlyFontPages,
+    arg1: FontRegion | ReadonlyFontPages | null,
     arg2: boolean
   ): BitmapFont;
+  new (arg0?: boolean): BitmapFont;
+  new (arg0: any, arg1?: boolean): BitmapFont;
+  new (arg0: any, arg1: FontRegion | null, arg2?: boolean): BitmapFont;
+  new (arg0: any, arg1: any, arg2: boolean, arg3?: boolean): BitmapFont;
 };
 export declare const Colors: {
   getColors: () => FontColorMap;

@@ -24,7 +24,9 @@ enum {
   EF_IMAGES,
   EF_DISPOSE,
   EF_BOUNDS,
-  EF_SCALE
+  EF_SCALE,
+  EF_EMITTERS,
+  EF_LOAD
 };
 
 static const char *const effect_methods[] = {"start",
@@ -45,22 +47,28 @@ static const char *const effect_methods[] = {"start",
                                              "loadEmitterImages",
                                              "dispose",
                                              "getBoundingBox",
-                                             "scaleEffect"};
+                                             "scaleEffect",
+                                             "loadEmitters",
+                                             "load"};
 static const char *const effect_scales[] = {"xSizeScale", "ySizeScale", "motionScale"};
 
 static zx_value effect_emitter(zx_value list, int index) {
   return zxv_method1(list, "get", zxv_number(index));
 }
 
-/* The atlas name is the file name without its folder and extension. */
-static zx_value effect_region(zx_value path, zx_value prefix) {
+static zx_value effect_name(zx_value path) {
   path = zxv_replace_all(path, zxv_string("\\"), zxv_string("/"));
   int end = zxv_length(path);
   while (end > 1 && zxv_char_code(path, end - 1) == '/') {
     end--;
   }
   path = zxv_units(path, 0, end);
-  zx_value name = zxv_units_after(path, zxv_find_last(path, zxv_string("/"), end) + 1);
+  return zxv_units_after(path, zxv_find_last(path, zxv_string("/"), end) + 1);
+}
+
+/* The atlas name is the file name without its folder and extension. */
+static zx_value effect_region(zx_value path, zx_value prefix) {
+  zx_value name = effect_name(path);
   double dot = zxv_find_last(name, zxv_string("."), zxv_length(name));
   if (dot >= 0) {
     name = zxv_units(name, 0, dot);
@@ -92,6 +100,8 @@ static void effect_images(zx_value emitters, zx_value atlas, zx_value prefix) {
   }
 }
 
+#include "effect_files.h"
+
 static void effect_scale(zx_value self, zx_value emitters, float x, float y,
                          float motion) {
   float factors[] = {x, y, motion};
@@ -120,8 +130,22 @@ static zx_value effect_method(zx_value binding, zx_value args) {
     effect_scale(self, emitters, x, y, u_at_number(args, count - 1));
     return zxv_undefined();
   }
-  if (op == EF_IMAGES) {
-    effect_images(emitters, first, u_at(args, 1));
+  if (op == EF_EMITTERS || op == EF_LOAD) {
+    effect_read(self, emitters, first);
+  }
+  if (op == EF_IMAGES || op == EF_LOAD) {
+    zx_value images = u_at(args, op == EF_LOAD);
+    if (is_file_handle(images)) {
+      effect_folder(self, emitters, images);
+    } else {
+      effect_images(emitters, images, u_at(args, op == EF_LOAD ? 2 : 1));
+    }
+    return zxv_undefined();
+  }
+  if (op == EF_DISPOSE) {
+    effect_dispose(self, emitters);
+  }
+  if (op == EF_DISPOSE || op == EF_EMITTERS) {
     return zxv_undefined();
   }
   zx_value box = zxv_undefined();
@@ -133,7 +157,7 @@ static zx_value effect_method(zx_value binding, zx_value args) {
     }
     zxv_method0(box, "inf");
   }
-  for (int i = 0; i < n && op != EF_DISPOSE; i++) {
+  for (int i = 0; i < n; i++) {
     zx_value emitter = effect_emitter(emitters, i);
     if (op < EF_CLEANUP) {
       gdx_invoke(emitter, effect_methods[op], args);
@@ -196,6 +220,7 @@ static zx_value effect_new(zx_value emitter, zx_value args) {
   }
   u_set(self, "_emitters", emitters);
   u_set(self, "_bounds", zxv_null());
+  u_set(self, "_type", emitter);
   for (int i = 0; i < 3; i++) {
     u_number(self, effect_scales[i], 1);
   }

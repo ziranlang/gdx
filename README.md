@@ -479,6 +479,17 @@ call never returns for the running app. `ScreenUtils` clears the screen or reads
 `ziran/gdx/pixmap_packer` puts many small images on a few large pages with `PixmapPacker`,
 makes a `TextureAtlas` of them, and stores that with `PixmapPackerIO`.
 
+`new TextureAtlas(Gdx.files.internal("game.atlas"))` loads a packed atlas,
+`new BitmapFont(Gdx.files.internal("title.fnt"))` a font, and
+`effect.load(file, atlasOrFolder)` a particle effect. `new BitmapFont()` is the small font
+that comes with libGDX. `DistanceFieldFont` stays sharp at any size. Import
+`ziran/gdx/game` in programs that load images this way.
+
+`ziran/gdx/decals` draws flat images in 3D scenes. Add them to a `DecalBatch` with a
+`CameraGroupStrategy` and call `flush`. Opaque images are grouped by texture, so their
+order can differ from Java. `DirectionalShadowLight` draws what a light sees, and
+`RepeatablePolygonSprite` fills a polygon with copies of an image.
+
 For a client-side `Mesh`, choose `VertexDataType.VertexArray` and pass the
 vertex and index capacities and a `VertexAttributes` layout. Whole-mesh
 bounds include every vertex. Ranged bounds follow the index order when

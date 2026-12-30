@@ -7201,6 +7201,7 @@ export declare const WidgetGroup: {
 };
 export declare const ParticleEffectActor: {
   new (arg0: any, arg1: boolean): ParticleEffectActor;
+  new (arg0: any, arg1: any): ParticleEffectActor;
 };
 export declare const Widget: { new (): Widget };
 export declare const Table: {

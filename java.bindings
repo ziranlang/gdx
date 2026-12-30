@@ -705,3 +705,13 @@ com.badlogic.gdx.graphics.g2d.PixmapPacker.PackStrategy pixmap_packer.c
 com.badlogic.gdx.graphics.g2d.PixmapPackerIO pixmap_packer.c
 com.badlogic.gdx.graphics.g2d.PixmapPacker.GuillotineStrategy pixmap_packer.c
 com.badlogic.gdx.graphics.g2d.PixmapPacker.SkylineStrategy pixmap_packer.c
+com.badlogic.gdx.graphics.g2d.DistanceFieldFont records.c
+com.badlogic.gdx.graphics.g2d.RepeatablePolygonSprite batches.c
+com.badlogic.gdx.graphics.g3d.environment.ShadowMap framebuffers.c
+com.badlogic.gdx.graphics.g3d.environment.DirectionalShadowLight framebuffers.c
+com.badlogic.gdx.graphics.g3d.decals.DecalBatch decals.c
+com.badlogic.gdx.graphics.g3d.decals.GroupStrategy decals.c
+com.badlogic.gdx.graphics.g3d.decals.GroupPlug decals.c
+com.badlogic.gdx.graphics.g3d.decals.CameraGroupStrategy decals.c
+com.badlogic.gdx.graphics.g3d.decals.SimpleOrthoGroupStrategy decals.c
+com.badlogic.gdx.graphics.g3d.decals.PluggableGroupStrategy decals.c

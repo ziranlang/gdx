@@ -1,6 +1,7 @@
 #include "../ui/components.h"
 #include "type_registry.h"
 #include "angles.h"
+#include "value.h"
 
 /* libGDX 1.14.2 sprite, polygon and cached batches over GL20 (Apache-2.0). */
 #include "gl_vertices.h"
@@ -8,6 +9,7 @@
 #include "batch_shaders.h"
 #include "sprite_batch.h"
 #include "sprite_cache.h"
+#include "repeated_polygon.h"
 
 static zx_value batch_class(zx_value statics, int kind) {
   return zxv_bind(batch_new, zxv_list(statics, zxv_number(kind)));
@@ -50,7 +52,17 @@ static void zx_module_init(void) {
       "setTransformMatrix(matrix:unknown):void;setShader(shader:any):void;"
       "getCustomShader():any;} export declare const SpriteCache:{new():SpriteCache;new("
       "size:number,useIndices:boolean):SpriteCache;new(size:number,shader:any,"
-      "useIndices:boolean):SpriteCache};");
+      "useIndices:boolean):SpriteCache};\n"
+      "/** Fills a polygon with copies of a region. */\n"
+      "export interface RepeatablePolygonSprite { x: number; y: number; "
+      "setPolygon(region: any, vertices: number[], density?: number): void; "
+      "draw(batch: PolygonSpriteBatch): void; setColor(color: any): void; "
+      "setPosition(x: number, y: number): void; }\n"
+      "export declare const RepeatablePolygonSprite: { new(): "
+      "RepeatablePolygonSprite; };\n");
+  zxv_export("RepeatablePolygonSprite",
+             gdx_register(zxv_bind(repeated_new, zxv_null()), REPEATED_NAME,
+                          GDX_DEFAULT_CTOR, NULL));
   zx_value statics = zxv_list(zxv_null(), zxv_number(BATCH_SPRITE));
   zx_value sprite = zxv_bind(batch_new, statics);
   zxv_set(statics, zxv_number(0), sprite);
