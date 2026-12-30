@@ -102,10 +102,10 @@
     }
   },
   "dependencies": {
-    "ziran/audio": "09b4f2115d962c06802b41041f521cbbd241145b",
-    "ziran/process": "8a5fb5c8c73b02bcad7fbca6c6f315acd37e2814",
+    "ziran/audio": "1e5f8ba3a0d1f89d57970a5143fabad02ae07dba",
+    "ziran/process": "078cee35219f8aa1a4e5d1c155399bb493507796",
     "ziran/math": "9ab36370161d511d4400cc8d3ff391f614d20730",
-    "ziran/ui": "602db97ed42d502603377152323ac2cbd51967c7",
+    "ziran/ui": "82b88796c1dcd7bf9ae02649d57f923f3fe01f70",
     "ziran/bytes": "e595aefbad501c9e89b75a71a11a1c70a6c44ef6",
     "ziran/text": "e5c77a173a5a6c02bd9ef217f4b972cad3242f13"
   },
