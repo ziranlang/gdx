@@ -251,7 +251,42 @@ static zx_value texture_new(zx_value resource, double width, double height) {
   return texture;
 }
 
-#include "game_texture.h"
+#include "texture_only.h"
+
+/* Texture takes an image file by path or handle, a pixmap, a size for a blank image, or
+ * texture data. An image resource and its size make a picture for the UI batch. */
+static zx_value texture_construct(zx_value state, zx_value args) {
+  zx_value first = u_at(args, 0), data = first, sources = zxv_undefined();
+  int n = gdx_count(args), number = zxv_is_number(first);
+  if (n == 3 && !number && zxv_is_number(u_at(args, 2))) {
+    return texture_new(first, u_at_number(args, 1), u_at_number(args, 2));
+  }
+  zx_value mips = n > 1 ? u_at(args, n - 1) : zxv_boolean(0),
+           format = n > 2 ? u_at(args, 1) : zxv_null();
+  if (zxv_is_string(first)) {
+    first = zxv_method1(u_get(services, "files"), "internal", first);
+  }
+  if (!number && !u_is_object(first)) {
+    texture_error("Texture requires image dimensions or TextureData");
+  }
+  if (number || !u_is_undefined(u_get(first, "_raw"))) {
+    if (number) {
+      first = zxv_call3(zxv_import("./pixmaps.c", "Pixmap"), first, u_at(args, 1),
+                        u_at(args, 2));
+      format = zxv_null();
+      mips = zxv_boolean(0);
+    }
+    sources = zxv_import("./pixmaps.c", "PixmapTextureData");
+    data =
+        zxv_invoke_values(sources, zxv_list(first, format, mips, zxv_boolean(number)));
+  } else if (u_is_function(u_get(first, "readBytes"))) {
+    sources = u_get(zxv_import("./pixmaps.c", "TextureData"), "Factory");
+    data = zxv_method3(sources, "loadFromFile", first, format, mips);
+  } else if (!u_is_function(u_get(first, "getType"))) {
+    texture_error("Texture requires image dimensions or TextureData");
+  }
+  return texture_create(state, data, TEXTURE_NAME);
+}
 
 /* A batch records ordered ZX image nodes. Both native UI and the browser use
  * the same world-to-screen transform, including letterboxing and the Y flip. */
@@ -345,6 +380,9 @@ static zx_value batch_new(zx_value view) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "import type { TextureData as ImageSource, Pixmap } from \"./pixmaps.c\"; import "
+      "type { Format } "
+      "from \"./contracts.c\"; import type { FileHandle } from \"./files.c\";\n"
 #include "gl_calls.h"
       "interface Vector2 { x: number; y: number; set(value: Vector2 | number, "
       "y?: number): Vector2; cpy(): Vector2; add(value: Vector2 | number, y?: "
@@ -580,15 +618,19 @@ static void zx_module_init(void) {
   zxv_export("HdpiUtils",
              gdx_register(hdpi, "com.badlogic.gdx.graphics.glutils.HdpiUtils",
                           GDX_DEFAULT_CTOR, NULL));
-  zx_value gl_texture = zxv_object();
+  zx_value gl_texture = zxv_bind(texture_base, zxv_null());
   u_set(gl_texture, "uploadImageData", zxv_bind(texture_upload, zxv_null()));
   u_set(gl_texture, "getMaxAnisotropicFilterLevel",
         zxv_bind(texture_max_filter, zxv_null()));
-  zxv_export("TextureData", gdx_register(zxv_object(), TEXTURE_DATA_NAME, 0, NULL));
+  zxv_export("TextureData", zxv_import("./pixmaps.c", "TextureData"));
   zxv_export("GLOnlyTextureData", gdx_register(zxv_bind(only_texture_data, zxv_null()),
                                                ONLY_DATA_NAME, 0, TEXTURE_DATA_NAME));
   zxv_export("GLTexture", gdx_register(gl_texture, GL_TEXTURE_NAME, 0, NULL));
-  zxv_export("Texture", gdx_register(zxv_bind(texture_construct, zxv_null()),
+  const char *managed[] = {"clearAllTextures", "invalidateAllTextures",
+                           "setAssetManager", "getManagedStatus",
+                           "getNumManagedTextures"};
+  zxv_export("Texture", gdx_register(texture_class(texture_construct, 3553,
+                                                   "Managed textures/app: { ", managed),
                                      TEXTURE_NAME, 0, GL_TEXTURE_NAME));
   zxv_export("SpriteBatch", zxv_callback(batch_new));
 }

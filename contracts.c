@@ -6,6 +6,7 @@
 #include "type_registry.h"
 #include "reflection.h"
 #include "text_modes.h"
+#include "pixmap_formats.h"
 
 enum { GDX_FILTER, GDX_WRAP, GDX_FACE, GDX_PRIMITIVE, GDX_IMAGE };
 
@@ -652,73 +653,6 @@ static zx_value constants_Batch(void) {
   u_set(result, "C4", zxv_number(17));
   u_set(result, "U4", zxv_number(18));
   u_set(result, "V4", zxv_number(19));
-  return result;
-}
-
-enum { PIXMAP_ENCODE, PIXMAP_DECODE, PIXMAP_LAYOUT, PIXMAP_TYPE };
-
-/* Pixmap.Format declaration order. Both Alpha and Intensity encode as 1. */
-static const int pixmap_codes[] = {1, 1, 2, 5, 6, 3, 4};
-
-static zx_value pixmap_convert(zx_value binding, zx_value args) {
-  zx_value type = u_at(binding, 0), first = u_at(args, 0);
-  int op = u_int(binding, 1), raw = u_int(binding, 2);
-  const int layouts[] = {6406, 6410, 6407, 6408, 6407, 6408};
-  const int elements[] = {5121, 5121, 5121, 5121, 33635, 32819};
-  int code = 0;
-  if (raw || op == PIXMAP_DECODE) {
-    code = gdx_i32(u_at_number(args, 0));
-  } else if (u_is_object(first) && !u_is_undefined(u_get(first, "__gdxPixmapCode"))) {
-    code = u_num(first, "__gdxPixmapCode");
-  }
-  if (code < 1 || code > u_count(layouts)) {
-    const char *prefix = raw                   ? "unknown format: "
-                         : op == PIXMAP_DECODE ? "Unknown Gdx2DPixmap Format: "
-                                               : "Unknown Format: ";
-    zxv_throw(zxv_record("name", zxv_string("GdxRuntimeException"), "message",
-                         zxv_concat(zxv_string(prefix), zxv_to_string(first))));
-  }
-  if (op == PIXMAP_DECODE) {
-    for (int i = 0; i < u_count(pixmap_codes); ++i) {
-      if (code == pixmap_codes[i]) {
-        return u_at(u_get(type, "__values"), i);
-      }
-    }
-  }
-  if (op == PIXMAP_ENCODE) {
-    return zxv_number(code);
-  }
-  return zxv_number(op == PIXMAP_LAYOUT ? layouts[code - 1] : elements[code - 1]);
-}
-
-static zx_value pixmap_methods(zx_value type, int raw) {
-  if (!raw) {
-    /* Frontends may marshal an enum value across an object boundary. */
-    zx_value values = u_get(type, "__values");
-    for (int i = 0; i < u_count(pixmap_codes); ++i) {
-      u_number(u_at(values, i), "__gdxPixmapCode", pixmap_codes[i]);
-    }
-  }
-  const char *names[] = {"toGdx2DPixmapFormat", "fromGdx2DPixmapFormat", "toGlFormat",
-                         "toGlType"};
-  for (int i = raw ? PIXMAP_LAYOUT : PIXMAP_ENCODE; i <= PIXMAP_TYPE; ++i) {
-    u_set(type, names[i], u_bind(pixmap_convert, type, i, raw));
-  }
-  return type;
-}
-
-static zx_value constants_Gdx2DPixmap(void) {
-  zx_value result = zxv_object();
-  u_set(result, "GDX2D_FORMAT_ALPHA", zxv_number(1));
-  u_set(result, "GDX2D_FORMAT_LUMINANCE_ALPHA", zxv_number(2));
-  u_set(result, "GDX2D_FORMAT_RGB888", zxv_number(3));
-  u_set(result, "GDX2D_FORMAT_RGBA8888", zxv_number(4));
-  u_set(result, "GDX2D_FORMAT_RGB565", zxv_number(5));
-  u_set(result, "GDX2D_FORMAT_RGBA4444", zxv_number(6));
-  u_set(result, "GDX2D_SCALE_NEAREST", zxv_number(0));
-  u_set(result, "GDX2D_SCALE_LINEAR", zxv_number(1));
-  u_set(result, "GDX2D_BLEND_NONE", zxv_number(0));
-  u_set(result, "GDX2D_BLEND_SRC_OVER", zxv_number(1));
   return result;
 }
 
@@ -1423,13 +1357,6 @@ static void zx_module_init(void) {
       "readonly U3: number; readonly V3: number; readonly X4: number; readonly Y4: "
       "number; readonly C4: number; readonly U4: number; readonly V4: number; }\n"
 #include "batch_types.h"
-      "export interface Gdx2DPixmap { toGlFormat(format: number): number; "
-      "toGlType(format: number): number; readonly GDX2D_FORMAT_ALPHA: number; readonly "
-      "GDX2D_FORMAT_LUMINANCE_ALPHA: number; readonly GDX2D_FORMAT_RGB888: number; "
-      "readonly GDX2D_FORMAT_RGBA8888: number; readonly GDX2D_FORMAT_RGB565: "
-      "number; readonly GDX2D_FORMAT_RGBA4444: number; readonly "
-      "GDX2D_SCALE_NEAREST: number; readonly GDX2D_SCALE_LINEAR: number; readonly "
-      "GDX2D_BLEND_NONE: number; readonly GDX2D_BLEND_SRC_OVER: number; }\n"
       "export interface VertexBatch {draw(texture:RegionTexture|null, "
       "vertices:number[],offset:number,count:number):void;} "
       "export interface PatchBatch extends VertexBatch {getColor():SpriteColor;} "
@@ -2219,7 +2146,6 @@ static void zx_module_init(void) {
       "export declare const Usage: Usage;\n"
       "export declare const Batch: BatchConstants;\n"
       "export declare const PolygonBatch: {};\n"
-      "export declare const Gdx2DPixmap: Gdx2DPixmap;\n"
       "export declare const NinePatch: NinePatchConstructor;\n"
       "export declare const Decal: DecalConstructor;\n"
       "export declare const DecalMaterial: DecalMaterialConstructor;\n"
@@ -2311,9 +2237,6 @@ static void zx_module_init(void) {
   zxv_export("Batch", gdx_register(constants_Batch(), GDX_BATCH, 0, 0));
   zxv_export("PolygonBatch",
              gdx_register(zxv_object(), GDX_POLYGON_BATCH, 0, GDX_BATCH));
-  zxv_export("Gdx2DPixmap",
-             gdx_register(pixmap_methods(constants_Gdx2DPixmap(), 1),
-                          "com.badlogic.gdx.graphics.g2d.Gdx2DPixmap", 0, NULL));
   zxv_export("NinePatch", constants_NinePatch());
   zxv_export("Decal", constants_Decal());
   zxv_export("DecalMaterial", constants_DecalMaterial());

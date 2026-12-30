@@ -2524,21 +2524,6 @@ export interface NinePatchConstructor {
   readonly BOTTOM_RIGHT: number;
 }
 
-export interface Gdx2DPixmap {
-  toGlFormat: (arg0: number) => number;
-  toGlType: (arg0: number) => number;
-  readonly GDX2D_FORMAT_ALPHA: number;
-  readonly GDX2D_FORMAT_LUMINANCE_ALPHA: number;
-  readonly GDX2D_FORMAT_RGB888: number;
-  readonly GDX2D_FORMAT_RGBA8888: number;
-  readonly GDX2D_FORMAT_RGB565: number;
-  readonly GDX2D_FORMAT_RGBA4444: number;
-  readonly GDX2D_SCALE_NEAREST: number;
-  readonly GDX2D_SCALE_LINEAR: number;
-  readonly GDX2D_BLEND_NONE: number;
-  readonly GDX2D_BLEND_SRC_OVER: number;
-}
-
 export interface BatchConstants {
   readonly X1: number;
   readonly Y1: number;
@@ -3304,7 +3289,6 @@ export declare const G3dModelLoader: G3dModelLoader;
 export declare const DecalMaterial: DecalMaterialConstructor;
 export declare const Decal: DecalConstructor;
 export declare const NinePatch: NinePatchConstructor;
-export declare const Gdx2DPixmap: Gdx2DPixmap;
 export declare const PolygonBatch: {};
 export declare const Batch: BatchConstants;
 export declare const Usage: Usage;

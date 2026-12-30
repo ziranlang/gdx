@@ -91,6 +91,14 @@
     "rendering": {
       "source": "rendering.c",
       "kind": "library"
+    },
+    "pixmaps": {
+      "source": "pixmaps.c",
+      "kind": "library"
+    },
+    "textures": {
+      "source": "textures.c",
+      "kind": "library"
     }
   },
   "dependencies": {

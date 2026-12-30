@@ -463,6 +463,14 @@ move, and `ShapeCache` for lines and simple shapes. To write a shader or a provi
 your own, create a `BaseShader` or `BaseShaderProvider` and assign its `init`,
 `canRender`, `compareTo` or `createShader`; C classes cannot be extended.
 
+`ziran/gdx/pixmaps` holds images in memory. Draw on a `Pixmap`, load one from a PNG, JPEG
+or BMP file, and store it with `PixmapIO`. `new Texture(pixmap)` and
+`new Texture(Gdx.files.internal("hero.png"))` send an image to the graphics driver, with
+mipmaps if you ask for them. `ETC1TextureData` and `KTXTextureData` load compressed
+images. `ziran/gdx/textures` has `Cubemap`, `TextureArray` and `Texture3D`.
+`Texture.invalidateAllTextures(Gdx.app)` loads every managed texture again after the
+driver lost them. TGA, GIF and PSD files do not load.
+
 For a client-side `Mesh`, choose `VertexDataType.VertexArray` and pass the
 vertex and index capacities and a `VertexAttributes` layout. Whole-mesh
 bounds include every vertex. Ranged bounds follow the index order when

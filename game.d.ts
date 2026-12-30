@@ -257,25 +257,6 @@ export type GdxArray<T = unknown> = {
   replaceAll: (arg0: T | null, arg1: boolean, arg2: T) => number;
 };
 
-export interface TextureData {
-  isPrepared: () => boolean;
-  prepare: () => void;
-  consumeCustomData: (arg0: number) => void;
-  consumePixmap: () => unknown;
-  disposePixmap: () => boolean;
-  getWidth: () => number;
-  getHeight: () => number;
-  getFormat: () => TextureToken;
-  getType: () => TextureToken;
-  useMipMaps: () => boolean;
-  isManaged: () => boolean;
-}
-
-export interface TextureToken {
-  name: () => string;
-  ordinal: () => number;
-}
-
 export interface Texture {
   getWidth: () => number;
   getHeight: () => number;
@@ -306,6 +287,8 @@ export interface Texture {
   unsafeSetAnisotropicFilter: (arg0: number, arg1?: boolean) => number;
   load: (arg0: TextureData) => void;
   getTextureData: () => TextureData;
+  draw: (arg0: any, arg1: number, arg2: number) => void;
+  toString: () => string;
 }
 
 export interface TextureParameter {
@@ -314,349 +297,28 @@ export interface TextureParameter {
   getGLEnum: () => number;
 }
 
-export interface GLOnlyTextureData {
-  isPrepared: () => boolean;
-  prepare: () => void;
-  consumeCustomData: (arg0: number) => void;
-  consumePixmap: () => unknown;
-  disposePixmap: () => boolean;
-  getWidth: () => number;
-  getHeight: () => number;
-  getFormat: () => TextureToken;
-  getType: () => TextureToken;
-  useMipMaps: () => boolean;
-  isManaged: () => boolean;
-}
+export type TextureData = any;
 
-export interface HdpiMode {
-  name: () => string;
-  ordinal: () => number;
-}
-
-export interface ScreenViewport {
-  update: (arg0: number, arg1: number, arg2?: boolean) => void;
-  apply: (arg0?: boolean) => void;
-  project: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
-  unproject: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
-  getPickRay: (arg0: number, arg1: number) => Ray;
-  calculateScissors: (arg0: Matrix4, arg1: Rectangle, arg2: Rectangle) => void;
-  toScreenCoordinates: (arg0: Vector2, arg1: Matrix4) => Vector2;
-  setWorldSize: (arg0: number, arg1: number) => void;
-  setScreenPosition: (arg0: number, arg1: number) => void;
-  setScreenSize: (arg0: number, arg1: number) => void;
-  setScreenBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
-  getCamera: () => Camera;
-  setCamera: (arg0: Camera) => void;
-  getScreenX: () => number;
-  setScreenX: (arg0: number) => void;
-  getScreenY: () => number;
-  setScreenY: (arg0: number) => void;
-  getScreenWidth: () => number;
-  setScreenWidth: (arg0: number) => void;
-  getScreenHeight: () => number;
-  setScreenHeight: (arg0: number) => void;
-  getWorldWidth: () => number;
-  setWorldWidth: (arg0: number) => void;
-  getWorldHeight: () => number;
-  setWorldHeight: (arg0: number) => void;
-  getLeftGutterWidth: () => number;
-  getRightGutterX: () => number;
-  getRightGutterWidth: () => number;
-  getBottomGutterHeight: () => number;
-  getTopGutterY: () => number;
-  getTopGutterHeight: () => number;
-  getUnitsPerPixel: () => number;
-  setUnitsPerPixel: (arg0: number) => void;
-}
-
-export interface ExtendViewport {
-  update: (arg0: number, arg1: number, arg2?: boolean) => void;
-  apply: (arg0?: boolean) => void;
-  project: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
-  unproject: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
-  getPickRay: (arg0: number, arg1: number) => Ray;
-  calculateScissors: (arg0: Matrix4, arg1: Rectangle, arg2: Rectangle) => void;
-  toScreenCoordinates: (arg0: Vector2, arg1: Matrix4) => Vector2;
-  setWorldSize: (arg0: number, arg1: number) => void;
-  setScreenPosition: (arg0: number, arg1: number) => void;
-  setScreenSize: (arg0: number, arg1: number) => void;
-  setScreenBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
-  getCamera: () => Camera;
-  setCamera: (arg0: Camera) => void;
-  getScreenX: () => number;
-  setScreenX: (arg0: number) => void;
-  getScreenY: () => number;
-  setScreenY: (arg0: number) => void;
-  getScreenWidth: () => number;
-  setScreenWidth: (arg0: number) => void;
-  getScreenHeight: () => number;
-  setScreenHeight: (arg0: number) => void;
-  getWorldWidth: () => number;
-  setWorldWidth: (arg0: number) => void;
-  getWorldHeight: () => number;
-  setWorldHeight: (arg0: number) => void;
-  getLeftGutterWidth: () => number;
-  getRightGutterX: () => number;
-  getRightGutterWidth: () => number;
-  getBottomGutterHeight: () => number;
-  getTopGutterY: () => number;
-  getTopGutterHeight: () => number;
-  setScaling: (arg0: Scaling) => void;
-  getMinWorldWidth: () => number;
-  setMinWorldWidth: (arg0: number) => void;
-  getMinWorldHeight: () => number;
-  setMinWorldHeight: (arg0: number) => void;
-  getMaxWorldWidth: () => number;
-  setMaxWorldWidth: (arg0: number) => void;
-  getMaxWorldHeight: () => number;
-  setMaxWorldHeight: (arg0: number) => void;
-}
-
-export interface Scaling {
-  apply: (arg0: number, arg1: number, arg2: number, arg3: number) => Vector2;
-}
-
-export interface ScalingViewport {
-  update: (arg0: number, arg1: number, arg2?: boolean) => void;
-  apply: (arg0?: boolean) => void;
-  project: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
-  unproject: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
-  getPickRay: (arg0: number, arg1: number) => Ray;
-  calculateScissors: (arg0: Matrix4, arg1: Rectangle, arg2: Rectangle) => void;
-  toScreenCoordinates: (arg0: Vector2, arg1: Matrix4) => Vector2;
-  setWorldSize: (arg0: number, arg1: number) => void;
-  setScreenPosition: (arg0: number, arg1: number) => void;
-  setScreenSize: (arg0: number, arg1: number) => void;
-  setScreenBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
-  getCamera: () => Camera;
-  setCamera: (arg0: Camera) => void;
-  getScreenX: () => number;
-  setScreenX: (arg0: number) => void;
-  getScreenY: () => number;
-  setScreenY: (arg0: number) => void;
-  getScreenWidth: () => number;
-  setScreenWidth: (arg0: number) => void;
-  getScreenHeight: () => number;
-  setScreenHeight: (arg0: number) => void;
-  getWorldWidth: () => number;
-  setWorldWidth: (arg0: number) => void;
-  getWorldHeight: () => number;
-  setWorldHeight: (arg0: number) => void;
-  getLeftGutterWidth: () => number;
-  getRightGutterX: () => number;
-  getRightGutterWidth: () => number;
-  getBottomGutterHeight: () => number;
-  getTopGutterY: () => number;
-  getTopGutterHeight: () => number;
-  getScaling: () => Scaling;
-  setScaling: (arg0: Scaling) => void;
-}
-
-export interface StretchViewport {
-  update: (arg0: number, arg1: number, arg2?: boolean) => void;
-  apply: (arg0?: boolean) => void;
-  project: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
-  unproject: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
-  getPickRay: (arg0: number, arg1: number) => Ray;
-  calculateScissors: (arg0: Matrix4, arg1: Rectangle, arg2: Rectangle) => void;
-  toScreenCoordinates: (arg0: Vector2, arg1: Matrix4) => Vector2;
-  setWorldSize: (arg0: number, arg1: number) => void;
-  setScreenPosition: (arg0: number, arg1: number) => void;
-  setScreenSize: (arg0: number, arg1: number) => void;
-  setScreenBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
-  getCamera: () => Camera;
-  setCamera: (arg0: Camera) => void;
-  getScreenX: () => number;
-  setScreenX: (arg0: number) => void;
-  getScreenY: () => number;
-  setScreenY: (arg0: number) => void;
-  getScreenWidth: () => number;
-  setScreenWidth: (arg0: number) => void;
-  getScreenHeight: () => number;
-  setScreenHeight: (arg0: number) => void;
-  getWorldWidth: () => number;
-  setWorldWidth: (arg0: number) => void;
-  getWorldHeight: () => number;
-  setWorldHeight: (arg0: number) => void;
-  getLeftGutterWidth: () => number;
-  getRightGutterX: () => number;
-  getRightGutterWidth: () => number;
-  getBottomGutterHeight: () => number;
-  getTopGutterY: () => number;
-  getTopGutterHeight: () => number;
-  getScaling: () => Scaling;
-  setScaling: (arg0: Scaling) => void;
-}
-
-export interface FillViewport {
-  update: (arg0: number, arg1: number, arg2?: boolean) => void;
-  apply: (arg0?: boolean) => void;
-  project: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
-  unproject: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
-  getPickRay: (arg0: number, arg1: number) => Ray;
-  calculateScissors: (arg0: Matrix4, arg1: Rectangle, arg2: Rectangle) => void;
-  toScreenCoordinates: (arg0: Vector2, arg1: Matrix4) => Vector2;
-  setWorldSize: (arg0: number, arg1: number) => void;
-  setScreenPosition: (arg0: number, arg1: number) => void;
-  setScreenSize: (arg0: number, arg1: number) => void;
-  setScreenBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
-  getCamera: () => Camera;
-  setCamera: (arg0: Camera) => void;
-  getScreenX: () => number;
-  setScreenX: (arg0: number) => void;
-  getScreenY: () => number;
-  setScreenY: (arg0: number) => void;
-  getScreenWidth: () => number;
-  setScreenWidth: (arg0: number) => void;
-  getScreenHeight: () => number;
-  setScreenHeight: (arg0: number) => void;
-  getWorldWidth: () => number;
-  setWorldWidth: (arg0: number) => void;
-  getWorldHeight: () => number;
-  setWorldHeight: (arg0: number) => void;
-  getLeftGutterWidth: () => number;
-  getRightGutterX: () => number;
-  getRightGutterWidth: () => number;
-  getBottomGutterHeight: () => number;
-  getTopGutterY: () => number;
-  getTopGutterHeight: () => number;
-  getScaling: () => Scaling;
-  setScaling: (arg0: Scaling) => void;
-}
-
-export interface FitViewport {
-  update: (arg0: number, arg1: number, arg2?: boolean) => void;
-  apply: (arg0?: boolean) => void;
-  project: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
-  unproject: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
-  getPickRay: (arg0: number, arg1: number) => Ray;
-  calculateScissors: (arg0: Matrix4, arg1: Rectangle, arg2: Rectangle) => void;
-  toScreenCoordinates: (arg0: Vector2, arg1: Matrix4) => Vector2;
-  setWorldSize: (arg0: number, arg1: number) => void;
-  setScreenPosition: (arg0: number, arg1: number) => void;
-  setScreenSize: (arg0: number, arg1: number) => void;
-  setScreenBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
-  getCamera: () => Camera;
-  setCamera: (arg0: Camera) => void;
-  getScreenX: () => number;
-  setScreenX: (arg0: number) => void;
-  getScreenY: () => number;
-  setScreenY: (arg0: number) => void;
-  getScreenWidth: () => number;
-  setScreenWidth: (arg0: number) => void;
-  getScreenHeight: () => number;
-  setScreenHeight: (arg0: number) => void;
-  getWorldWidth: () => number;
-  setWorldWidth: (arg0: number) => void;
-  getWorldHeight: () => number;
-  setWorldHeight: (arg0: number) => void;
-  getLeftGutterWidth: () => number;
-  getRightGutterX: () => number;
-  getRightGutterWidth: () => number;
-  getBottomGutterHeight: () => number;
-  getTopGutterY: () => number;
-  getTopGutterHeight: () => number;
-  getScaling: () => Scaling;
-  setScaling: (arg0: Scaling) => void;
-}
-
-export interface Screen {
-  show: () => void;
-  hide: () => void;
-  render: (arg0: number) => void;
-  resize: (arg0: number, arg1: number) => void;
-  pause: () => void;
-  resume: () => void;
-  dispose: () => void;
-}
-
-export interface Game {
-  create: () => void;
-  resize: (arg0: number, arg1: number) => void;
-  render: () => void;
-  pause: () => void;
-  resume: () => void;
-  dispose: () => void;
-  setScreen: (arg0: Screen | null) => void;
-  getScreen: () => Screen | null;
-}
-
-export interface Timer {
-  scheduleTask: (arg0: Task | null, arg1: number, arg2?: number, arg3?: number) => Task;
-  postTask: (arg0: Task | null) => Task;
-  stop: () => void;
-  start: () => void;
-  clear: () => void;
-  isEmpty: () => boolean;
-  delay: (arg0: number) => void;
-}
-
-export interface Task {
-  run: () => void;
-  cancel: () => void;
-  isScheduled: () => boolean;
-  getExecuteTimeMillis: () => number;
-}
-
-export interface GestureAdapter {
-  touchDown: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
-  tap: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
-  longPress: (arg0: number, arg1: number) => boolean;
-  fling: (arg0: number, arg1: number, arg2: number) => boolean;
-  pan: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
-  panStop: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
-  zoom: (arg0: number, arg1: number) => boolean;
-  pinch: (
-    arg0: GestureVector,
-    arg1: GestureVector,
-    arg2: GestureVector,
-    arg3: GestureVector
-  ) => boolean;
-  pinchStop: () => void;
-}
-
-export interface GestureVector {
-  x: number;
-  y: number;
-}
-
-export interface GestureListener {
-  touchDown: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
-  tap: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
-  longPress: (arg0: number, arg1: number) => boolean;
-  fling: (arg0: number, arg1: number, arg2: number) => boolean;
-  pan: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
-  panStop: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
-  zoom: (arg0: number, arg1: number) => boolean;
-  pinch: (
-    arg0: GestureVector,
-    arg1: GestureVector,
-    arg2: GestureVector,
-    arg3: GestureVector
-  ) => boolean;
-  pinchStop: () => void;
-}
-
-export interface GestureDetector {
-  keyDown: (arg0: number) => boolean;
-  keyUp: (arg0: number) => boolean;
-  keyTyped: (arg0: number) => boolean;
-  mouseMoved: (arg0: number, arg1: number) => boolean;
-  scrolled: (arg0: number, arg1: number) => boolean;
-  touchDown: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
-  touchUp: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
-  touchDragged: (arg0: number, arg1: number, arg2: number) => boolean;
-  touchCancelled: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
-  cancel: () => void;
-  reset: () => void;
-  isPanning: () => boolean;
-  isLongPressed: (arg0?: number) => boolean;
-  invalidateTapSquare: () => void;
-  setTapSquareSize: (arg0: number) => void;
-  setTapRectangleSize: (arg0: number, arg1: number) => void;
-  setTapCountInterval: (arg0: number) => void;
-  setLongPressSeconds: (arg0: number) => void;
-  setMaxFlingDelay: (arg0: number) => void;
+export interface Application {
+  log: (arg0: string, arg1: string, arg2?: unknown) => void;
+  error: (arg0: string, arg1: string, arg2?: unknown) => void;
+  debug: (arg0: string, arg1: string, arg2?: unknown) => void;
+  getType: () => any;
+  getVersion: () => number;
+  getApplicationListener: () => ApplicationListener;
+  getGraphics: () => Graphics;
+  getInput: () => any;
+  getClipboard: () => Clipboard;
+  getFiles: () => any;
+  getPreferences: (arg0: string) => any;
+  postRunnable: (arg0: Runnable | (() => void)) => void;
+  exit: () => void;
+  addLifecycleListener: (arg0: LifecycleListener) => void;
+  removeLifecycleListener: (arg0: LifecycleListener) => void;
+  setLogLevel: (arg0: number) => void;
+  getLogLevel: () => number;
+  setApplicationLogger: (arg0: ApplicationLogger) => void;
+  getApplicationLogger: () => ApplicationLogger;
 }
 
 export interface ApplicationListener {
@@ -666,42 +328,6 @@ export interface ApplicationListener {
   pause: () => void;
   resume: () => void;
   dispose: () => void;
-}
-
-export type EnumValue = object;
-
-export interface Host {
-  frame: ((arg0: number, arg1: number, arg2: number) => boolean) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number, arg4: number) => boolean);
-  pointer: (arg0: number, arg1: number, arg2: boolean, arg3?: number) => void;
-  key: (arg0: number, arg1: boolean) => void;
-  pause: () => void;
-  resume: () => void;
-  dispose: () => void;
-}
-
-export interface Services {
-  graphics: Graphics;
-  files: any;
-  gl: GL20Calls;
-  gl20: GL20Calls;
-  gl30: GL30Calls;
-  gl31: GL31Calls;
-  gl32: GL32Calls;
-  app: Application;
-  input: {
-    getX: () => number;
-    getY: () => number;
-    isTouched: (arg0?: number) => boolean;
-    getCurrentEventTime: () => number;
-    setOnscreenKeyboardVisible: (arg0: boolean, arg1?: unknown) => void;
-    openTextInputField: (arg0: unknown) => void;
-    closeTextInputField: (arg0: boolean, arg1?: unknown) => void;
-    isTextInputFieldOpened: () => boolean;
-    justTouched: () => boolean;
-    isKeyPressed: (arg0: number) => boolean;
-    isButtonPressed: (arg0: number) => boolean;
-  };
 }
 
 export interface Graphics {
@@ -3494,28 +3120,6 @@ export interface GL32Calls {
   ) => void;
 }
 
-export interface Application {
-  log: (arg0: string, arg1: string, arg2?: unknown) => void;
-  error: (arg0: string, arg1: string, arg2?: unknown) => void;
-  debug: (arg0: string, arg1: string, arg2?: unknown) => void;
-  getType: () => any;
-  getVersion: () => number;
-  getApplicationListener: () => ApplicationListener;
-  getGraphics: () => Graphics;
-  getInput: () => any;
-  getClipboard: () => Clipboard;
-  getFiles: () => any;
-  getPreferences: (arg0: string) => any;
-  postRunnable: (arg0: Runnable | (() => void)) => void;
-  exit: () => void;
-  addLifecycleListener: (arg0: LifecycleListener) => void;
-  removeLifecycleListener: (arg0: LifecycleListener) => void;
-  setLogLevel: (arg0: number) => void;
-  getLogLevel: () => number;
-  setApplicationLogger: (arg0: ApplicationLogger) => void;
-  getApplicationLogger: () => ApplicationLogger;
-}
-
 export interface Clipboard {
   hasContents: () => boolean;
   getContents: () => string | null;
@@ -3568,14 +3172,398 @@ export interface GLTexture {
   unsafeSetAnisotropicFilter: (arg0: number, arg1?: boolean) => number;
 }
 
+export type GLOnlyTextureData = TextureData & {};
+
+export interface HdpiMode {
+  name: () => string;
+  ordinal: () => number;
+}
+
+export interface ScreenViewport {
+  update: (arg0: number, arg1: number, arg2?: boolean) => void;
+  apply: (arg0?: boolean) => void;
+  project: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
+  unproject: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
+  getPickRay: (arg0: number, arg1: number) => Ray;
+  calculateScissors: (arg0: Matrix4, arg1: Rectangle, arg2: Rectangle) => void;
+  toScreenCoordinates: (arg0: Vector2, arg1: Matrix4) => Vector2;
+  setWorldSize: (arg0: number, arg1: number) => void;
+  setScreenPosition: (arg0: number, arg1: number) => void;
+  setScreenSize: (arg0: number, arg1: number) => void;
+  setScreenBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  getCamera: () => Camera;
+  setCamera: (arg0: Camera) => void;
+  getScreenX: () => number;
+  setScreenX: (arg0: number) => void;
+  getScreenY: () => number;
+  setScreenY: (arg0: number) => void;
+  getScreenWidth: () => number;
+  setScreenWidth: (arg0: number) => void;
+  getScreenHeight: () => number;
+  setScreenHeight: (arg0: number) => void;
+  getWorldWidth: () => number;
+  setWorldWidth: (arg0: number) => void;
+  getWorldHeight: () => number;
+  setWorldHeight: (arg0: number) => void;
+  getLeftGutterWidth: () => number;
+  getRightGutterX: () => number;
+  getRightGutterWidth: () => number;
+  getBottomGutterHeight: () => number;
+  getTopGutterY: () => number;
+  getTopGutterHeight: () => number;
+  getUnitsPerPixel: () => number;
+  setUnitsPerPixel: (arg0: number) => void;
+}
+
+export interface ExtendViewport {
+  update: (arg0: number, arg1: number, arg2?: boolean) => void;
+  apply: (arg0?: boolean) => void;
+  project: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
+  unproject: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
+  getPickRay: (arg0: number, arg1: number) => Ray;
+  calculateScissors: (arg0: Matrix4, arg1: Rectangle, arg2: Rectangle) => void;
+  toScreenCoordinates: (arg0: Vector2, arg1: Matrix4) => Vector2;
+  setWorldSize: (arg0: number, arg1: number) => void;
+  setScreenPosition: (arg0: number, arg1: number) => void;
+  setScreenSize: (arg0: number, arg1: number) => void;
+  setScreenBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  getCamera: () => Camera;
+  setCamera: (arg0: Camera) => void;
+  getScreenX: () => number;
+  setScreenX: (arg0: number) => void;
+  getScreenY: () => number;
+  setScreenY: (arg0: number) => void;
+  getScreenWidth: () => number;
+  setScreenWidth: (arg0: number) => void;
+  getScreenHeight: () => number;
+  setScreenHeight: (arg0: number) => void;
+  getWorldWidth: () => number;
+  setWorldWidth: (arg0: number) => void;
+  getWorldHeight: () => number;
+  setWorldHeight: (arg0: number) => void;
+  getLeftGutterWidth: () => number;
+  getRightGutterX: () => number;
+  getRightGutterWidth: () => number;
+  getBottomGutterHeight: () => number;
+  getTopGutterY: () => number;
+  getTopGutterHeight: () => number;
+  setScaling: (arg0: Scaling) => void;
+  getMinWorldWidth: () => number;
+  setMinWorldWidth: (arg0: number) => void;
+  getMinWorldHeight: () => number;
+  setMinWorldHeight: (arg0: number) => void;
+  getMaxWorldWidth: () => number;
+  setMaxWorldWidth: (arg0: number) => void;
+  getMaxWorldHeight: () => number;
+  setMaxWorldHeight: (arg0: number) => void;
+}
+
+export interface Scaling {
+  apply: (arg0: number, arg1: number, arg2: number, arg3: number) => Vector2;
+}
+
+export interface ScalingViewport {
+  update: (arg0: number, arg1: number, arg2?: boolean) => void;
+  apply: (arg0?: boolean) => void;
+  project: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
+  unproject: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
+  getPickRay: (arg0: number, arg1: number) => Ray;
+  calculateScissors: (arg0: Matrix4, arg1: Rectangle, arg2: Rectangle) => void;
+  toScreenCoordinates: (arg0: Vector2, arg1: Matrix4) => Vector2;
+  setWorldSize: (arg0: number, arg1: number) => void;
+  setScreenPosition: (arg0: number, arg1: number) => void;
+  setScreenSize: (arg0: number, arg1: number) => void;
+  setScreenBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  getCamera: () => Camera;
+  setCamera: (arg0: Camera) => void;
+  getScreenX: () => number;
+  setScreenX: (arg0: number) => void;
+  getScreenY: () => number;
+  setScreenY: (arg0: number) => void;
+  getScreenWidth: () => number;
+  setScreenWidth: (arg0: number) => void;
+  getScreenHeight: () => number;
+  setScreenHeight: (arg0: number) => void;
+  getWorldWidth: () => number;
+  setWorldWidth: (arg0: number) => void;
+  getWorldHeight: () => number;
+  setWorldHeight: (arg0: number) => void;
+  getLeftGutterWidth: () => number;
+  getRightGutterX: () => number;
+  getRightGutterWidth: () => number;
+  getBottomGutterHeight: () => number;
+  getTopGutterY: () => number;
+  getTopGutterHeight: () => number;
+  getScaling: () => Scaling;
+  setScaling: (arg0: Scaling) => void;
+}
+
+export interface StretchViewport {
+  update: (arg0: number, arg1: number, arg2?: boolean) => void;
+  apply: (arg0?: boolean) => void;
+  project: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
+  unproject: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
+  getPickRay: (arg0: number, arg1: number) => Ray;
+  calculateScissors: (arg0: Matrix4, arg1: Rectangle, arg2: Rectangle) => void;
+  toScreenCoordinates: (arg0: Vector2, arg1: Matrix4) => Vector2;
+  setWorldSize: (arg0: number, arg1: number) => void;
+  setScreenPosition: (arg0: number, arg1: number) => void;
+  setScreenSize: (arg0: number, arg1: number) => void;
+  setScreenBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  getCamera: () => Camera;
+  setCamera: (arg0: Camera) => void;
+  getScreenX: () => number;
+  setScreenX: (arg0: number) => void;
+  getScreenY: () => number;
+  setScreenY: (arg0: number) => void;
+  getScreenWidth: () => number;
+  setScreenWidth: (arg0: number) => void;
+  getScreenHeight: () => number;
+  setScreenHeight: (arg0: number) => void;
+  getWorldWidth: () => number;
+  setWorldWidth: (arg0: number) => void;
+  getWorldHeight: () => number;
+  setWorldHeight: (arg0: number) => void;
+  getLeftGutterWidth: () => number;
+  getRightGutterX: () => number;
+  getRightGutterWidth: () => number;
+  getBottomGutterHeight: () => number;
+  getTopGutterY: () => number;
+  getTopGutterHeight: () => number;
+  getScaling: () => Scaling;
+  setScaling: (arg0: Scaling) => void;
+}
+
+export interface FillViewport {
+  update: (arg0: number, arg1: number, arg2?: boolean) => void;
+  apply: (arg0?: boolean) => void;
+  project: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
+  unproject: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
+  getPickRay: (arg0: number, arg1: number) => Ray;
+  calculateScissors: (arg0: Matrix4, arg1: Rectangle, arg2: Rectangle) => void;
+  toScreenCoordinates: (arg0: Vector2, arg1: Matrix4) => Vector2;
+  setWorldSize: (arg0: number, arg1: number) => void;
+  setScreenPosition: (arg0: number, arg1: number) => void;
+  setScreenSize: (arg0: number, arg1: number) => void;
+  setScreenBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  getCamera: () => Camera;
+  setCamera: (arg0: Camera) => void;
+  getScreenX: () => number;
+  setScreenX: (arg0: number) => void;
+  getScreenY: () => number;
+  setScreenY: (arg0: number) => void;
+  getScreenWidth: () => number;
+  setScreenWidth: (arg0: number) => void;
+  getScreenHeight: () => number;
+  setScreenHeight: (arg0: number) => void;
+  getWorldWidth: () => number;
+  setWorldWidth: (arg0: number) => void;
+  getWorldHeight: () => number;
+  setWorldHeight: (arg0: number) => void;
+  getLeftGutterWidth: () => number;
+  getRightGutterX: () => number;
+  getRightGutterWidth: () => number;
+  getBottomGutterHeight: () => number;
+  getTopGutterY: () => number;
+  getTopGutterHeight: () => number;
+  getScaling: () => Scaling;
+  setScaling: (arg0: Scaling) => void;
+}
+
+export interface FitViewport {
+  update: (arg0: number, arg1: number, arg2?: boolean) => void;
+  apply: (arg0?: boolean) => void;
+  project: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
+  unproject: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
+  getPickRay: (arg0: number, arg1: number) => Ray;
+  calculateScissors: (arg0: Matrix4, arg1: Rectangle, arg2: Rectangle) => void;
+  toScreenCoordinates: (arg0: Vector2, arg1: Matrix4) => Vector2;
+  setWorldSize: (arg0: number, arg1: number) => void;
+  setScreenPosition: (arg0: number, arg1: number) => void;
+  setScreenSize: (arg0: number, arg1: number) => void;
+  setScreenBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  getCamera: () => Camera;
+  setCamera: (arg0: Camera) => void;
+  getScreenX: () => number;
+  setScreenX: (arg0: number) => void;
+  getScreenY: () => number;
+  setScreenY: (arg0: number) => void;
+  getScreenWidth: () => number;
+  setScreenWidth: (arg0: number) => void;
+  getScreenHeight: () => number;
+  setScreenHeight: (arg0: number) => void;
+  getWorldWidth: () => number;
+  setWorldWidth: (arg0: number) => void;
+  getWorldHeight: () => number;
+  setWorldHeight: (arg0: number) => void;
+  getLeftGutterWidth: () => number;
+  getRightGutterX: () => number;
+  getRightGutterWidth: () => number;
+  getBottomGutterHeight: () => number;
+  getTopGutterY: () => number;
+  getTopGutterHeight: () => number;
+  getScaling: () => Scaling;
+  setScaling: (arg0: Scaling) => void;
+}
+
+export interface Screen {
+  show: () => void;
+  hide: () => void;
+  render: (arg0: number) => void;
+  resize: (arg0: number, arg1: number) => void;
+  pause: () => void;
+  resume: () => void;
+  dispose: () => void;
+}
+
+export interface Game {
+  create: () => void;
+  resize: (arg0: number, arg1: number) => void;
+  render: () => void;
+  pause: () => void;
+  resume: () => void;
+  dispose: () => void;
+  setScreen: (arg0: Screen | null) => void;
+  getScreen: () => Screen | null;
+}
+
+export interface Timer {
+  scheduleTask: (arg0: Task | null, arg1: number, arg2?: number, arg3?: number) => Task;
+  postTask: (arg0: Task | null) => Task;
+  stop: () => void;
+  start: () => void;
+  clear: () => void;
+  isEmpty: () => boolean;
+  delay: (arg0: number) => void;
+}
+
+export interface Task {
+  run: () => void;
+  cancel: () => void;
+  isScheduled: () => boolean;
+  getExecuteTimeMillis: () => number;
+}
+
+export interface GestureAdapter {
+  touchDown: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  tap: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  longPress: (arg0: number, arg1: number) => boolean;
+  fling: (arg0: number, arg1: number, arg2: number) => boolean;
+  pan: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  panStop: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  zoom: (arg0: number, arg1: number) => boolean;
+  pinch: (
+    arg0: GestureVector,
+    arg1: GestureVector,
+    arg2: GestureVector,
+    arg3: GestureVector
+  ) => boolean;
+  pinchStop: () => void;
+}
+
+export interface GestureVector {
+  x: number;
+  y: number;
+}
+
+export interface GestureListener {
+  touchDown: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  tap: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  longPress: (arg0: number, arg1: number) => boolean;
+  fling: (arg0: number, arg1: number, arg2: number) => boolean;
+  pan: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  panStop: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  zoom: (arg0: number, arg1: number) => boolean;
+  pinch: (
+    arg0: GestureVector,
+    arg1: GestureVector,
+    arg2: GestureVector,
+    arg3: GestureVector
+  ) => boolean;
+  pinchStop: () => void;
+}
+
+export interface GestureDetector {
+  keyDown: (arg0: number) => boolean;
+  keyUp: (arg0: number) => boolean;
+  keyTyped: (arg0: number) => boolean;
+  mouseMoved: (arg0: number, arg1: number) => boolean;
+  scrolled: (arg0: number, arg1: number) => boolean;
+  touchDown: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  touchUp: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  touchDragged: (arg0: number, arg1: number, arg2: number) => boolean;
+  touchCancelled: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  cancel: () => void;
+  reset: () => void;
+  isPanning: () => boolean;
+  isLongPressed: (arg0?: number) => boolean;
+  invalidateTapSquare: () => void;
+  setTapSquareSize: (arg0: number) => void;
+  setTapRectangleSize: (arg0: number, arg1: number) => void;
+  setTapCountInterval: (arg0: number) => void;
+  setLongPressSeconds: (arg0: number) => void;
+  setMaxFlingDelay: (arg0: number) => void;
+}
+
+export type EnumValue = object;
+
+export interface Host {
+  frame: ((arg0: number, arg1: number, arg2: number) => boolean) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number, arg4: number) => boolean);
+  pointer: (arg0: number, arg1: number, arg2: boolean, arg3?: number) => void;
+  key: (arg0: number, arg1: boolean) => void;
+  pause: () => void;
+  resume: () => void;
+  dispose: () => void;
+}
+
+export interface Services {
+  graphics: Graphics;
+  files: any;
+  gl: GL20Calls;
+  gl20: GL20Calls;
+  gl30: GL30Calls;
+  gl31: GL31Calls;
+  gl32: GL32Calls;
+  app: Application;
+  input: {
+    getX: () => number;
+    getY: () => number;
+    isTouched: (arg0?: number) => boolean;
+    getCurrentEventTime: () => number;
+    setOnscreenKeyboardVisible: (arg0: boolean, arg1?: unknown) => void;
+    openTextInputField: (arg0: unknown) => void;
+    closeTextInputField: (arg0: boolean, arg1?: unknown) => void;
+    isTextInputFieldOpened: () => boolean;
+    justTouched: () => boolean;
+    isKeyPressed: (arg0: number) => boolean;
+    isButtonPressed: (arg0: number) => boolean;
+  };
+}
+
+export interface TextureToken {
+  name: () => string;
+  ordinal: () => number;
+}
+
 export declare const SpriteBatch: { new (arg0: Viewport): SpriteBatch };
 export declare const Texture: {
+  new (arg0: number, arg1: number, arg2: any): Texture;
+  new (arg0: string): Texture;
+  new (arg0: any, arg1?: boolean): Texture;
+  new (arg0: any, arg1: any | null, arg2: boolean): Texture;
   new (arg0: TextureData): Texture;
   new (arg0: import("ziran").Resource, arg1: number, arg2: number): ImageTexture;
+  clearAllTextures: (arg0: Application) => void;
+  invalidateAllTextures: (arg0: Application) => void;
+  setAssetManager: (arg0: any) => void;
+  getManagedStatus: () => string;
+  getNumManagedTextures: () => number;
 };
 export declare const GLTexture: {
+  new (arg0: number, arg1?: number): GLTexture;
   getMaxAnisotropicFilterLevel: () => number;
-  uploadImageData: (arg0: number, arg1: TextureData | null, arg2: number) => void;
+  uploadImageData: (arg0: number, arg1: TextureData | null, arg2?: number) => void;
 };
 export declare const GLOnlyTextureData: {
   new (
