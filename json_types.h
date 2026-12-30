@@ -8,6 +8,20 @@
   "number): number; close?(): void; }\n"                                               \
   "/** A stream or a FileHandle. */\n"                                                 \
   "export type JsonInput = JsonStream | {reader(charset?: string): JsonStream};\n"     \
+  "/** Assign open(), attribute(), entity(), text() or close() to handle events. */\n" \
+  "export interface XmlReader { parse(data: number[], offset: number, length: "        \
+  "number): Element; parse(input: string | Uint8Array | JsonInput): Element; "         \
+  "open?(name: string): void; attribute?(name: string, value: string): void; "         \
+  "entity?(name: string): string | null; text?(text: string): void; close?(): "        \
+  "void; }\n"                                                                          \
+  "export declare const XmlReader: { new(): XmlReader };\n"                            \
+  "export interface XmlTarget { write(text: any, offset?: number, length?: number): "  \
+  "unknown; flush(): void; close(): void; }\n"                                         \
+  "/** Writes names and values as they are, without escaping. */\n"                    \
+  "export interface XmlWriter extends XmlTarget { indent: number; element(name: "      \
+  "string, text?: unknown): XmlWriter; attribute(name: string, value: unknown): "      \
+  "XmlWriter; text(text: unknown): XmlWriter; pop(): XmlWriter; }\n"                   \
+  "export declare const XmlWriter: { new(writer: XmlTarget): XmlWriter };\n"           \
   "/** An empty document gives null. */\n"                                             \
   "export interface BaseJsonReader { parse(input: string | Uint8Array | JsonInput): "  \
   "JsonValue; }\n"                                                                     \

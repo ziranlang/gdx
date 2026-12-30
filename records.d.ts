@@ -1649,6 +1649,33 @@ export interface NativeInputCloseCallback {
   onClose: (arg0: boolean) => boolean;
 }
 
+export interface XmlTarget {
+  write: (arg0: any, arg1?: number, arg2?: number) => unknown;
+  flush: () => void;
+  close: () => void;
+}
+
+export interface XmlWriter {
+  write: (arg0: any, arg1?: number, arg2?: number) => unknown;
+  flush: () => void;
+  close: () => void;
+  indent: number;
+  element: (arg0: string, arg1?: unknown) => XmlWriter;
+  attribute: (arg0: string, arg1: unknown) => XmlWriter;
+  text: (arg0: unknown) => XmlWriter;
+  pop: () => XmlWriter;
+}
+
+export interface XmlReader {
+  parse: ((arg0: number[], arg1: number, arg2: number) => Element) &
+    ((arg0: string | Uint8Array | JsonInput) => Element);
+  open?: (arg0: string) => void;
+  attribute?: (arg0: string, arg1: string) => void;
+  entity?: (arg0: string) => string | null;
+  text?: (arg0: string) => void;
+  close?: () => void;
+}
+
 export interface Element {
   getName: () => string;
   getParent: () => Element | null;
@@ -1690,6 +1717,13 @@ export interface ElementAttributes {
   containsKey: (arg0: string) => boolean;
   remove: (arg0: string) => string | null;
   clear: () => void;
+}
+
+export type JsonInput = JsonStream | { reader: (arg0?: string) => JsonStream };
+
+export interface JsonStream {
+  read: (arg0: number[], arg1: number, arg2: number) => number;
+  close?: () => void;
 }
 
 export interface JsonProcessor {
@@ -1813,13 +1847,6 @@ export interface JsonMatcher {
   parseStart?: () => void;
   parseEnd?: () => void;
   process?: (arg0: JsonValue) => void;
-}
-
-export type JsonInput = JsonStream | { reader: (arg0?: string) => JsonStream };
-
-export interface JsonStream {
-  read: (arg0: number[], arg1: number, arg2: number) => number;
-  close?: () => void;
 }
 
 export interface JsonToken {
@@ -3953,6 +3980,8 @@ export declare const HttpRequestBuilder: {
 };
 export declare const HttpRequest: { new (arg0?: string): HttpRequest };
 export declare const NativeInputConfiguration: { new (): NativeInputConfiguration };
+export declare const XmlWriter: { new (arg0: XmlTarget): XmlWriter };
+export declare const XmlReader: { new (): XmlReader };
 export declare const Element: { new (arg0: string, arg1: Element | null): Element };
 export declare const Processor: { readonly prototype: JsonProcessor };
 export declare const JsonMatcher: { new (...arg0: string[]): JsonMatcher };

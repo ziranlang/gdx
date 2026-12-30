@@ -112,11 +112,15 @@ static zx_value json_parse_opened(zx_value context, zx_value args) {
   return gdx_invoke(u_at(context, 0), "parse", zxv_list(u_at(context, 1)));
 }
 
+static int json_is_file(zx_value value) {
+  return u_is_object(value) &&
+         zxv_truth(u_get(value, "[[java:com.badlogic.gdx.files.FileHandle]]"));
+}
+
 /* A list with the answer for a FileHandle, or null for any other source. */
 static zx_value json_from_file(zx_value self, zx_value args) {
   zx_value file = u_at(args, 0);
-  if (!u_is_object(file) ||
-      !zxv_truth(u_get(file, "[[java:com.badlogic.gdx.files.FileHandle]]"))) {
+  if (!json_is_file(file)) {
     return zxv_null();
   }
   zx_value result = zxv_protect(zxv_bind(json_open_file, file));

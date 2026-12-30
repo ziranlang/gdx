@@ -48,6 +48,8 @@ static void record_null(void) {
 #include "model_nodes.h"
 #include "model_instance.h"
 #include "xml_element.h"
+#include "xml_reader.h"
+#include "xml_writer.h"
 #include "performance_group.h"
 #include "screen_utils.h"
 
@@ -2286,6 +2288,10 @@ static void zx_module_init(void) {
   zxv_export("Processor", gdx_register(zxv_object(), JSON_PROCESSOR_NAME,
                                        GDX_MEMBER | GDX_STATIC, NULL));
   zxv_export("Element", zxv_bind(xml_new, zxv_null()));
+  zxv_export("XmlReader", gdx_register(zxv_bind(xml_reader_new, zxv_null()),
+                                       XML_READER_NAME, 0, NULL));
+  zxv_export("XmlWriter", gdx_register(zxv_bind(xml_writer_new, zxv_null()),
+                                       XML_WRITER_NAME, 0, NULL));
   zxv_export("NativeInputConfiguration", zxv_bind(input_config_new, zxv_null()));
   zxv_export("HttpRequest", zxv_bind(http_request_new, zxv_null()));
   zxv_export("HttpRequestBuilder", http_builder_type());
