@@ -823,14 +823,6 @@ static zx_value constants_ParticleChannels(void) {
   return gdx_register(result, PARTICLE_CHANNELS_CLASS, GDX_DEFAULT_CTOR, NULL);
 }
 
-static zx_value constants_DefaultTextureBinder(void) {
-  zx_value result = zxv_object();
-  u_set(result, "ROUNDROBIN", zxv_number(0));
-  u_set(result, "LRU", zxv_number(1));
-  u_set(result, "MAX_GLES_UNITS", zxv_number(32));
-  return result;
-}
-
 static zx_value constants_MeshBuilder(void) {
   zx_value result = zxv_object();
   u_set(result, "MAX_VERTICES", zxv_number(65536));
@@ -1560,8 +1552,6 @@ static void zx_module_init(void) {
       "VOffset: number; readonly U2Offset: number; readonly V2Offset: number; "
       "readonly HalfWidthOffset: number; readonly HalfHeightOffset: number; "
       "readonly CosineOffset: number; readonly SineOffset: number; }\n"
-      "export interface DefaultTextureBinder { readonly ROUNDROBIN: number; "
-      "readonly LRU: number; readonly MAX_GLES_UNITS: number; }\n"
       "export interface MeshBuilder { readonly MAX_VERTICES: number; readonly "
       "MAX_INDEX: number; }\n"
       "interface ShaderVector {x:number;y:number;} interface ShaderMatrix "
@@ -2235,7 +2225,6 @@ static void zx_module_init(void) {
       "export declare const DecalMaterial: DecalMaterialConstructor;\n"
       "export declare const G3dModelLoader: G3dModelLoader;\n"
       "export declare const ParticleChannels: ParticleChannelsConstructor;\n"
-      "export declare const DefaultTextureBinder: DefaultTextureBinder;\n"
       "export declare const MeshBuilder: MeshBuilder;\n"
       "export declare const ShaderProgram: ShaderProgramConstructor;\n"
       "export declare const RemoteSender: RemoteSender;\n"
@@ -2336,10 +2325,6 @@ static void zx_module_init(void) {
              gdx_register(constants_ParticleChannels(),
                           "com.badlogic.gdx.graphics.g3d.particles.ParticleChannels",
                           GDX_DEFAULT_CTOR, NULL));
-  zxv_export("DefaultTextureBinder",
-             gdx_register(constants_DefaultTextureBinder(),
-                          "com.badlogic.gdx.graphics.g3d.utils.DefaultTextureBinder", 0,
-                          NULL));
   zxv_export("MeshBuilder", constants_MeshBuilder());
   zxv_export("ShaderProgram", constants_ShaderProgram());
   zxv_export("RemoteSender",

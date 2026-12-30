@@ -66,6 +66,19 @@ static zx_value mesh_part_update(zx_value self, zx_value args) {
   return zxv_undefined();
 }
 
+static zx_value mesh_part_render(zx_value self, zx_value args) {
+  zx_value mesh = u_get(self, "mesh"),
+           call = zxv_list(u_at(args, 0), u_get(self, "primitiveType"),
+                           u_get(self, "offset"), u_get(self, "size"));
+  if (u_is_null(mesh)) {
+    record_null();
+  }
+  if (gdx_count(args) > 1) {
+    u_push(call, u_at(args, 1));
+  }
+  return zxv_call_receiver(u_get(mesh, "render"), mesh, call);
+}
+
 static zx_value mesh_part_new(zx_value binding, zx_value args) {
   zx_value self = zxv_record("__meshPart", zxv_boolean(1), "id", zxv_null(), "mesh",
                              zxv_null(), "center", model_vec3(), "halfExtents",
@@ -77,6 +90,7 @@ static zx_value mesh_part_new(zx_value binding, zx_value args) {
   gdx_number_field(self, storage, "radius", 0, zxv_number(-1));
   u_set(self, "update", zxv_bind(mesh_part_update, self));
   u_set(self, "set", zxv_bind(mesh_set, self));
+  u_set(self, "render", zxv_bind(mesh_part_render, self));
   u_set(self, "equals", zxv_bind(mesh_equals, self));
   if (!u_is_undefined(u_at(args, 0))) {
     mesh_set(self, args);

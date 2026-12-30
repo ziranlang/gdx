@@ -2314,12 +2314,6 @@ export interface MeshBuilder {
   readonly MAX_INDEX: number;
 }
 
-export interface DefaultTextureBinder {
-  readonly ROUNDROBIN: number;
-  readonly LRU: number;
-  readonly MAX_GLES_UNITS: number;
-}
-
 export interface ParticleChannelsConstructor {
   new (): ParticleChannels;
   readonly TextureRegionInitializer: ParticleChannelInitializerClass;
@@ -3305,7 +3299,6 @@ export declare const MapProperties: MapPropertiesConstructor;
 export declare const RemoteSender: RemoteSender;
 export declare const ShaderProgram: ShaderProgramConstructor;
 export declare const MeshBuilder: MeshBuilder;
-export declare const DefaultTextureBinder: DefaultTextureBinder;
 export declare const ParticleChannels: ParticleChannelsConstructor;
 export declare const G3dModelLoader: G3dModelLoader;
 export declare const DecalMaterial: DecalMaterialConstructor;

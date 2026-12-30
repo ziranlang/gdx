@@ -87,6 +87,10 @@
     "buffers": {
       "source": "buffers.c",
       "kind": "library"
+    },
+    "rendering": {
+      "source": "rendering.c",
+      "kind": "library"
     }
   },
   "dependencies": {

@@ -254,7 +254,17 @@ static zx_value shape_build(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
-static zx_value shape_class(int op) {
-  return zxv_record("build", u_bind(shape_build, zxv_null(), op, 0));
+static zx_value shape_new(zx_value name, zx_value args) {
+  zx_value self = zxv_object();
+  gdx_implement(self, BUILDER_PACKAGE "shapebuilders.BaseShapeBuilder");
+  zxv_set(self, gdx_marker(name), zxv_boolean(1));
+  u_set(self, "__gdxConcreteClass", name);
+  return self;
+}
+
+static zx_value shape_class(int op, const char *name) {
+  zx_value type = zxv_bind(shape_new, zxv_string(name));
+  u_set(type, "build", u_bind(shape_build, zxv_null(), op, 0));
+  return type;
 }
 #endif

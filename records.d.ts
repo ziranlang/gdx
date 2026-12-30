@@ -1947,7 +1947,7 @@ export interface NodePart {
   meshPart: MeshPart | null;
   material: Material | null;
   enabled: boolean;
-  bones: WorldMatrix[] | null;
+  bones: (WorldMatrix | null)[] | null;
   invBoneBindTransforms: any;
   copy: () => NodePart;
   setRenderable: (arg0: Renderable) => Renderable;
@@ -1963,6 +1963,7 @@ export interface MeshPart {
   readonly center: VertexPoint;
   readonly halfExtents: VertexPoint;
   update: () => void;
+  render: (arg0: MeshShader, arg1?: boolean) => void;
   set: ((arg0: MeshPart) => MeshPart) &
     ((
       arg0: string | null,
@@ -1982,9 +1983,28 @@ export interface VertexPoint {
     ((arg0: LightVector) => VertexPoint);
 }
 
+export interface MeshShader {
+  getAttributeLocation: (arg0: string) => number;
+  enableVertexAttribute: (arg0: string | number) => void;
+  disableVertexAttribute: (arg0: string | number) => void;
+  setVertexAttribute: (
+    arg0: string | number,
+    arg1: number,
+    arg2: number,
+    arg3: boolean,
+    arg4: number,
+    arg5: any
+  ) => void;
+}
+
 export interface WorldMatrix {
   readonly val: number[];
   setTranslation: (arg0: number, arg1: number, arg2: number) => WorldMatrix;
+  set: (arg0: any) => WorldMatrix;
+  mul: (arg0: any) => WorldMatrix;
+  idt: () => WorldMatrix;
+  scl: (arg0: number, arg1?: number, arg2?: number) => WorldMatrix;
+  rotate: (arg0: number, arg1: number, arg2: number, arg3: number) => WorldMatrix;
 }
 
 export interface Renderable {
@@ -1992,7 +2012,7 @@ export interface Renderable {
   readonly worldTransform: WorldMatrix;
   material: Material | null;
   environment: Environment | null;
-  bones: WorldMatrix[] | null;
+  bones: (WorldMatrix | null)[] | null;
   shader: unknown;
   userData: unknown;
   set: (arg0: Renderable) => Renderable;
@@ -2169,7 +2189,7 @@ export interface Model {
   readonly materials: GdxArray<Material>;
   readonly nodes: GdxArray<Node>;
   readonly animations: GdxArray<Animation>;
-  readonly meshes: GdxArray<unknown>;
+  readonly meshes: GdxArray<Mesh>;
   readonly meshParts: GdxArray<MeshPart>;
   manageDisposable: (arg0: Disposable) => void;
   getManagedDisposables: () => ManagedObjects;
@@ -2180,6 +2200,106 @@ export interface Model {
   getAnimation: (arg0: string, arg1?: boolean) => Animation | null;
   getMaterial: (arg0: string, arg1?: boolean) => Material | null;
   getNode: (arg0: string, arg1?: boolean, arg2?: boolean) => Node | null;
+}
+
+export interface Mesh {
+  getNumVertices: () => number;
+  getMaxVertices: () => number;
+  getNumIndices: () => number;
+  getMaxIndices: () => number;
+  getVertexSize: () => number;
+  isInstanced: () => boolean;
+  getVertexAttributes: () => VertexAttributes;
+  getVertexAttribute: (arg0: number) => VertexAttribute | null;
+  setVertices: (arg0: number[], arg1?: number, arg2?: number) => Mesh;
+  setIndices: (arg0: number[], arg1?: number, arg2?: number) => Mesh;
+  updateVertices: (arg0: number, arg1: number[], arg2?: number, arg3?: number) => Mesh;
+  getVertices: ((arg0: number[]) => number[]) &
+    ((arg0: number, arg1: number[]) => number[]) &
+    ((arg0: number, arg1: number, arg2: number[], arg3?: number) => number[]);
+  getIndices: ((arg0: number[], arg1?: number) => void) &
+    ((arg0: number, arg1: number[], arg2: number) => void) &
+    ((arg0: number, arg1: number, arg2: number[], arg3: number) => void);
+  calculateBoundingBox: (() => MeshBounds) &
+    ((arg0: MeshBounds) => void) &
+    (<T extends MeshBounds>(
+      arg0: T,
+      arg1: number,
+      arg2: number,
+      arg3?: WorldMatrix | null
+    ) => T);
+  extendBoundingBox: <T extends MeshBounds>(
+    arg0: T,
+    arg1: number,
+    arg2: number,
+    arg3?: WorldMatrix | null
+  ) => T;
+  calculateRadius: ((
+    arg0: LightVector,
+    arg1?: number,
+    arg2?: number,
+    arg3?: WorldMatrix | null
+  ) => number) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3?: number,
+      arg4?: number,
+      arg5?: WorldMatrix | null
+    ) => number);
+  calculateRadiusSquared: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: WorldMatrix | null
+  ) => number;
+  scale: (arg0: number, arg1: number, arg2: number) => void;
+  transform: (arg0: WorldMatrix, arg1?: number, arg2?: number) => void;
+  transformUV: (arg0: MeshMatrix) => void;
+  dispose: () => void;
+  enableInstancedRendering: ((
+    arg0: boolean,
+    arg1: number,
+    arg2: VertexAttributes
+  ) => Mesh) &
+    ((arg0: boolean, arg1: number, ...arg2: VertexAttribute[]) => Mesh);
+  disableInstancedRendering: () => Mesh;
+  setInstanceData: ((arg0: number[], arg1?: number, arg2?: number) => Mesh) &
+    ((arg0: MeshBuffer, arg1?: number) => Mesh);
+  updateInstanceData: (
+    arg0: number,
+    arg1: number[] | MeshBuffer,
+    arg2?: number,
+    arg3?: number
+  ) => Mesh;
+  getInstancedAttributes: () => VertexAttributes | null;
+  getIndexData: () => IndexData;
+  setAutoBind: (arg0: boolean) => void;
+  bind: (arg0: MeshShader, arg1?: number[] | null, arg2?: number[] | null) => void;
+  unbind: (arg0: MeshShader, arg1?: number[] | null, arg2?: number[] | null) => void;
+  render: ((arg0: MeshShader, arg1: number) => void) &
+    ((
+      arg0: MeshShader,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4?: boolean
+    ) => void);
+  getVerticesBuffer: (arg0?: boolean) => MeshBuffer;
+  getIndicesBuffer: (arg0?: boolean) => MeshBuffer;
+  copy: (arg0: boolean, arg1?: boolean, arg2?: number[] | null) => Mesh;
+}
+
+export interface MeshBounds {
+  min: LightVector;
+  max: LightVector;
+}
+
+export interface MeshMatrix {
+  readonly val: number[];
 }
 
 export interface Disposable {
@@ -2193,6 +2313,38 @@ export interface ManagedObjects {
 export interface ManagedCursor {
   hasNext: () => boolean;
   next: () => Disposable;
+}
+
+export interface IndexData {
+  dispose: () => void;
+  getBuffer: (arg0?: boolean) => MeshBuffer;
+  invalidate: () => void;
+  getNumIndices: () => number;
+  getNumMaxIndices: () => number;
+  setIndices: ((arg0: number[], arg1: number, arg2: number) => void) &
+    ((arg0: MeshBuffer) => void);
+  updateIndices: (arg0: number, arg1: number[], arg2: number, arg3: number) => void;
+  bind: () => void;
+  unbind: () => void;
+}
+
+export interface MeshBuffer {
+  capacity: () => number;
+  position: (() => number) & ((arg0: number) => any);
+  limit: (() => number) & ((arg0: number) => any);
+  mark: () => any;
+  reset: () => any;
+  clear: () => any;
+  flip: () => any;
+  rewind: () => any;
+  remaining: () => number;
+  hasRemaining: () => boolean;
+  get: (() => number) &
+    ((arg0: number) => number) &
+    ((arg0: number[], arg1?: number, arg2?: number) => any);
+  put: ((arg0: number) => any) &
+    ((arg0: number, arg1: number) => any) &
+    ((arg0: number[], arg1?: number, arg2?: number) => any);
 }
 
 export interface VertexInfo {
@@ -2691,152 +2843,6 @@ export interface BuilderUV {
   getV: () => number;
   getU2: () => number;
   getV2: () => number;
-}
-
-export interface Mesh {
-  getNumVertices: () => number;
-  getMaxVertices: () => number;
-  getNumIndices: () => number;
-  getMaxIndices: () => number;
-  getVertexSize: () => number;
-  isInstanced: () => boolean;
-  getVertexAttributes: () => VertexAttributes;
-  getVertexAttribute: (arg0: number) => VertexAttribute | null;
-  setVertices: (arg0: number[], arg1?: number, arg2?: number) => Mesh;
-  setIndices: (arg0: number[], arg1?: number, arg2?: number) => Mesh;
-  updateVertices: (arg0: number, arg1: number[], arg2?: number, arg3?: number) => Mesh;
-  getVertices: ((arg0: number[]) => number[]) &
-    ((arg0: number, arg1: number[]) => number[]) &
-    ((arg0: number, arg1: number, arg2: number[], arg3?: number) => number[]);
-  getIndices: ((arg0: number[], arg1?: number) => void) &
-    ((arg0: number, arg1: number[], arg2: number) => void) &
-    ((arg0: number, arg1: number, arg2: number[], arg3: number) => void);
-  calculateBoundingBox: (() => MeshBounds) &
-    ((arg0: MeshBounds) => void) &
-    (<T extends MeshBounds>(
-      arg0: T,
-      arg1: number,
-      arg2: number,
-      arg3?: WorldMatrix | null
-    ) => T);
-  extendBoundingBox: <T extends MeshBounds>(
-    arg0: T,
-    arg1: number,
-    arg2: number,
-    arg3?: WorldMatrix | null
-  ) => T;
-  calculateRadius: ((
-    arg0: LightVector,
-    arg1?: number,
-    arg2?: number,
-    arg3?: WorldMatrix | null
-  ) => number) &
-    ((
-      arg0: number,
-      arg1: number,
-      arg2: number,
-      arg3?: number,
-      arg4?: number,
-      arg5?: WorldMatrix | null
-    ) => number);
-  calculateRadiusSquared: (
-    arg0: number,
-    arg1: number,
-    arg2: number,
-    arg3: number,
-    arg4: number,
-    arg5: WorldMatrix | null
-  ) => number;
-  scale: (arg0: number, arg1: number, arg2: number) => void;
-  transform: (arg0: WorldMatrix, arg1?: number, arg2?: number) => void;
-  transformUV: (arg0: MeshMatrix) => void;
-  dispose: () => void;
-  enableInstancedRendering: ((
-    arg0: boolean,
-    arg1: number,
-    arg2: VertexAttributes
-  ) => Mesh) &
-    ((arg0: boolean, arg1: number, ...arg2: VertexAttribute[]) => Mesh);
-  disableInstancedRendering: () => Mesh;
-  setInstanceData: ((arg0: number[], arg1?: number, arg2?: number) => Mesh) &
-    ((arg0: MeshBuffer, arg1?: number) => Mesh);
-  updateInstanceData: (
-    arg0: number,
-    arg1: number[] | MeshBuffer,
-    arg2?: number,
-    arg3?: number
-  ) => Mesh;
-  getInstancedAttributes: () => VertexAttributes | null;
-  getIndexData: () => IndexData;
-  setAutoBind: (arg0: boolean) => void;
-  bind: (arg0: MeshShader, arg1?: number[] | null, arg2?: number[] | null) => void;
-  unbind: (arg0: MeshShader, arg1?: number[] | null, arg2?: number[] | null) => void;
-  render: ((arg0: MeshShader, arg1: number) => void) &
-    ((
-      arg0: MeshShader,
-      arg1: number,
-      arg2: number,
-      arg3: number,
-      arg4?: boolean
-    ) => void);
-  getVerticesBuffer: (arg0?: boolean) => MeshBuffer;
-  getIndicesBuffer: (arg0?: boolean) => MeshBuffer;
-  copy: (arg0: boolean, arg1?: boolean, arg2?: number[] | null) => Mesh;
-}
-
-export interface MeshBounds {
-  min: LightVector;
-  max: LightVector;
-}
-
-export interface MeshMatrix {
-  readonly val: number[];
-}
-
-export interface MeshShader {
-  getAttributeLocation: (arg0: string) => number;
-  enableVertexAttribute: (arg0: string | number) => void;
-  disableVertexAttribute: (arg0: string | number) => void;
-  setVertexAttribute: (
-    arg0: string | number,
-    arg1: number,
-    arg2: number,
-    arg3: boolean,
-    arg4: number,
-    arg5: any
-  ) => void;
-}
-
-export interface IndexData {
-  dispose: () => void;
-  getBuffer: (arg0?: boolean) => MeshBuffer;
-  invalidate: () => void;
-  getNumIndices: () => number;
-  getNumMaxIndices: () => number;
-  setIndices: ((arg0: number[], arg1: number, arg2: number) => void) &
-    ((arg0: MeshBuffer) => void);
-  updateIndices: (arg0: number, arg1: number[], arg2: number, arg3: number) => void;
-  bind: () => void;
-  unbind: () => void;
-}
-
-export interface MeshBuffer {
-  capacity: () => number;
-  position: (() => number) & ((arg0: number) => any);
-  limit: (() => number) & ((arg0: number) => any);
-  mark: () => any;
-  reset: () => any;
-  clear: () => any;
-  flip: () => any;
-  rewind: () => any;
-  remaining: () => number;
-  hasRemaining: () => boolean;
-  get: (() => number) &
-    ((arg0: number) => number) &
-    ((arg0: number[], arg1?: number, arg2?: number) => any);
-  put: ((arg0: number) => any) &
-    ((arg0: number, arg1: number) => any) &
-    ((arg0: number[], arg1?: number, arg2?: number) => any);
 }
 
 export interface BuilderBounds {
@@ -4353,9 +4359,11 @@ export declare const Node: {
 };
 export declare const VertexInfo: { new (): VertexInfo };
 export declare const CapsuleShapeBuilder: {
+  new (): object;
   build: (arg0: MeshPartBuilder, arg1: number, arg2: number, arg3: number) => void;
 };
 export declare const ArrowShapeBuilder: {
+  new (): object;
   build: (
     arg0: MeshPartBuilder,
     arg1: number,
@@ -4370,6 +4378,7 @@ export declare const ArrowShapeBuilder: {
   ) => void;
 };
 export declare const ConeShapeBuilder: {
+  new (): object;
   build: ((
     arg0: MeshPartBuilder,
     arg1: number,
@@ -4398,6 +4407,7 @@ export declare const ConeShapeBuilder: {
     ) => void);
 };
 export declare const CylinderShapeBuilder: {
+  new (): object;
   build: ((
     arg0: MeshPartBuilder,
     arg1: number,
@@ -4426,6 +4436,7 @@ export declare const CylinderShapeBuilder: {
     ) => void);
 };
 export declare const EllipseShapeBuilder: {
+  new (): object;
   build: ((
     arg0: MeshPartBuilder,
     arg1: number,
@@ -4662,6 +4673,7 @@ export declare const EllipseShapeBuilder: {
     ) => void);
 };
 export declare const SphereShapeBuilder: {
+  new (): object;
   build: ((
     arg0: MeshPartBuilder,
     arg1: number,
@@ -4706,6 +4718,7 @@ export declare const SphereShapeBuilder: {
     ) => void);
 };
 export declare const BoxShapeBuilder: {
+  new (): object;
   build: ((
     arg0: MeshPartBuilder,
     arg1: LightVector,
@@ -4742,6 +4755,7 @@ export declare const BoxShapeBuilder: {
     ((arg0: MeshPartBuilder, arg1: BuilderBounds) => void);
 };
 export declare const PatchShapeBuilder: {
+  new (): object;
   build: ((
     arg0: MeshPartBuilder,
     arg1: VertexInfo,

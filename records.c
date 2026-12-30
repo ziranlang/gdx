@@ -1068,7 +1068,7 @@ static void zx_module_init(void) {
       "ambientCube:Uniform; readonly dirLights:Uniform; readonly pointLights:Uniform; "
       "readonly spotLights:Uniform; readonly environmentCubemap:Uniform; };\n"
       "interface BuilderBounds {getCorner000(out:VertexPoint):LightVector;} "
-      "export declare const PatchShapeBuilder:{ "
+      "export declare const PatchShapeBuilder:{ new():object; "
       "build(target:MeshPartBuilder, v0:VertexInfo, v1:VertexInfo, "
       "v2:VertexInfo, v3:VertexInfo, v4:number, v5:number):void; "
       "build(target:MeshPartBuilder, v0:LightVector, v1:LightVector, "
@@ -1079,7 +1079,7 @@ static void zx_module_init(void) {
       "v10:number, v11:number, v12:number, v13:number, v14:number, v15:number, "
       "v16:number):void; "
       "}; "
-      "export declare const BoxShapeBuilder:{ "
+      "export declare const BoxShapeBuilder:{ new():object; "
       "build(target:MeshPartBuilder, v0:LightVector, v1:LightVector, "
       "v2:LightVector, v3:LightVector, v4:LightVector, v5:LightVector, "
       "v6:LightVector, v7:LightVector):void; "
@@ -1092,7 +1092,7 @@ static void zx_module_init(void) {
       "v4:number, v5:number):void; "
       "build(target:MeshPartBuilder, v0:BuilderBounds):void; "
       "}; "
-      "export declare const SphereShapeBuilder:{ "
+      "export declare const SphereShapeBuilder:{ new():object; "
       "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, v3:number, "
       "v4:number):void; "
       "build(target:MeshPartBuilder, v0:WorldMatrix, v1:number, v2:number, "
@@ -1103,7 +1103,7 @@ static void zx_module_init(void) {
       "v3:number, v4:number, v5:number, v6:number, v7:number, v8:number, "
       "v9:number):void; "
       "}; "
-      "export declare const EllipseShapeBuilder:{ "
+      "export declare const EllipseShapeBuilder:{ new():object; "
       "build(target:MeshPartBuilder, v0:number, v1:number, v2:LightVector, "
       "v3:LightVector):void; "
       "build(target:MeshPartBuilder, v0:number, v1:number, v2:LightVector, "
@@ -1152,7 +1152,7 @@ static void zx_module_init(void) {
       "v10:number, v11:number, v12:number, v13:number, v14:number, v15:number, "
       "v16:number, v17:number, v18:number):void; "
       "}; "
-      "export declare const CylinderShapeBuilder:{ "
+      "export declare const CylinderShapeBuilder:{ new():object; "
       "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, "
       "v3:number):void; "
       "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, v3:number, "
@@ -1160,7 +1160,7 @@ static void zx_module_init(void) {
       "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, v3:number, "
       "v4:number, v5:number, v6:boolean):void; "
       "}; "
-      "export declare const ConeShapeBuilder:{ "
+      "export declare const ConeShapeBuilder:{ new():object; "
       "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, "
       "v3:number):void; "
       "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, v3:number, "
@@ -1168,10 +1168,11 @@ static void zx_module_init(void) {
       "build(target:MeshPartBuilder, v0:number, v1:number, v2:number, v3:number, "
       "v4:number, v5:number, v6:boolean):void; "
       "}; "
-      "export declare const ArrowShapeBuilder:{ build(target:MeshPartBuilder,"
+      "export declare const ArrowShapeBuilder:{ new():object; "
+      "build(target:MeshPartBuilder,"
       "x1:number,y1:number,z1:number,x2:number,y2:number,z2:number,capLength:number,"
       "stemThickness:number,divisions:number):void; }; "
-      "export declare const CapsuleShapeBuilder:{ "
+      "export declare const CapsuleShapeBuilder:{ new():object; "
       "build(target:MeshPartBuilder, v0:number, v1:number, v2:number):void; "
       "}; "
       "interface BuilderUV "
@@ -1482,7 +1483,7 @@ static void zx_module_init(void) {
       "ManagedObjects { iterator():ManagedCursor; } interface ManagedCursor { "
       "hasNext():boolean; next():Disposable; } export interface Model { readonly "
       "materials:GdxArray<Material>; readonly nodes:GdxArray<Node>; readonly "
-      "animations:GdxArray<Animation>; readonly meshes:GdxArray<unknown>; "
+      "animations:GdxArray<Animation>; readonly meshes:GdxArray<Mesh>; "
       "readonly meshParts:GdxArray<MeshPart>; "
       "manageDisposable(item:Disposable):void; "
       "getManagedDisposables():ManagedObjects; dispose():void; "
@@ -1497,10 +1498,16 @@ static void zx_module_init(void) {
       "set(x:number,y:number,z:number):VertexPoint; "
       "set(value:LightVector):VertexPoint; } interface VertexUV { x:number; "
       "y:number; } interface WorldMatrix { readonly val:number[]; "
-      "setTranslation(x:number,y:number,z:number):WorldMatrix; } export interface "
+      "setTranslation(x:number,y:number,z:number):WorldMatrix; "
+      "set(source:any):WorldMatrix; mul(other:any):WorldMatrix; idt():WorldMatrix; "
+      "scl(x:number,y?:number,z?:number):WorldMatrix; "
+      "rotate(x:number,y:number,z:number,degrees:number):WorldMatrix; } export "
+      "interface "
       "MeshPart { id:string|null; mesh:unknown; offset:number; size:number; "
       "primitiveType:number; radius:number; readonly center:VertexPoint; readonly "
-      "halfExtents:VertexPoint; update():void; set(source:MeshPart):MeshPart; "
+      "halfExtents:VertexPoint; update():void; "
+      "render(shader:MeshShader,autoBind?:boolean):void; "
+      "set(source:MeshPart):MeshPart; "
       "set(id:string|null,mesh:unknown,offset:number,size:number,type:number):MeshPart;"
       " "
       "equals(other:unknown):boolean; } export declare const MeshPart:{ "
@@ -1509,10 +1516,10 @@ static void zx_module_init(void) {
       " "
       "}; export interface Renderable { readonly meshPart:MeshPart; readonly "
       "worldTransform:WorldMatrix; material:Material|null; "
-      "environment:Environment|null; bones:WorldMatrix[]|null; shader:unknown; "
+      "environment:Environment|null; bones:(WorldMatrix|null)[]|null; shader:unknown; "
       "userData:unknown; set(source:Renderable):Renderable; } export interface "
       "NodePart { meshPart:MeshPart|null; material:Material|null; "
-      "enabled:boolean; bones:WorldMatrix[]|null; invBoneBindTransforms:any; "
+      "enabled:boolean; bones:(WorldMatrix|null)[]|null; invBoneBindTransforms:any; "
       "copy():NodePart; setRenderable(out:Renderable):Renderable; } export "
       "declare const NodePart:{ new():NodePart; "
       "new(meshPart:MeshPart|null,material:Material|null):NodePart; }; export "
@@ -2458,54 +2465,75 @@ static void zx_module_init(void) {
              index_data_class(DATA_OBJECT, GLUTILS_NAME "IndexBufferObject"));
   zxv_export("IndexBufferObjectSubData",
              index_data_class(DATA_SUB, GLUTILS_NAME "IndexBufferObjectSubData"));
-  zxv_export("PatchShapeBuilder",
-             gdx_register(
-                 shape_class(SHAPE_PATCH),
-                 "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.PatchShapeBuilder",
-                 GDX_DEFAULT_CTOR,
-                 "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.BaseShapeBuilder"));
-  zxv_export("BoxShapeBuilder",
-             gdx_register(
-                 shape_class(SHAPE_BOX),
-                 "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.BoxShapeBuilder",
-                 GDX_DEFAULT_CTOR,
-                 "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.BaseShapeBuilder"));
-  zxv_export("SphereShapeBuilder",
-             gdx_register(
-                 shape_class(SHAPE_SPHERE),
-                 "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.SphereShapeBuilder",
-                 GDX_DEFAULT_CTOR,
-                 "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.BaseShapeBuilder"));
+  zxv_export(
+      "PatchShapeBuilder",
+      gdx_register(
+          shape_class(
+              SHAPE_PATCH,
+              "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.PatchShapeBuilder"),
+          "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.PatchShapeBuilder",
+          GDX_DEFAULT_CTOR,
+          "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.BaseShapeBuilder"));
+  zxv_export(
+      "BoxShapeBuilder",
+      gdx_register(
+          shape_class(
+              SHAPE_BOX,
+              "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.BoxShapeBuilder"),
+          "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.BoxShapeBuilder",
+          GDX_DEFAULT_CTOR,
+          "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.BaseShapeBuilder"));
+  zxv_export(
+      "SphereShapeBuilder",
+      gdx_register(
+          shape_class(
+              SHAPE_SPHERE,
+              "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.SphereShapeBuilder"),
+          "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.SphereShapeBuilder",
+          GDX_DEFAULT_CTOR,
+          "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.BaseShapeBuilder"));
   zxv_export(
       "EllipseShapeBuilder",
       gdx_register(
-          shape_class(SHAPE_ELLIPSE),
+          shape_class(
+              SHAPE_ELLIPSE,
+              "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.EllipseShapeBuilder"),
           "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.EllipseShapeBuilder",
           GDX_DEFAULT_CTOR,
           "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.BaseShapeBuilder"));
   zxv_export(
       "CylinderShapeBuilder",
       gdx_register(
-          shape_class(SHAPE_CYLINDER),
+          shape_class(
+              SHAPE_CYLINDER,
+              "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.CylinderShapeBuilder"),
           "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.CylinderShapeBuilder",
           GDX_DEFAULT_CTOR,
           "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.BaseShapeBuilder"));
-  zxv_export("ConeShapeBuilder",
-             gdx_register(
-                 shape_class(SHAPE_CONE),
-                 "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.ConeShapeBuilder",
-                 GDX_DEFAULT_CTOR,
-                 "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.BaseShapeBuilder"));
-  zxv_export("ArrowShapeBuilder",
-             gdx_register(
-                 shape_class(SHAPE_ARROW),
-                 "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.ArrowShapeBuilder",
-                 GDX_DEFAULT_CTOR,
-                 "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.BaseShapeBuilder"));
+  zxv_export(
+      "ConeShapeBuilder",
+      gdx_register(
+          shape_class(
+              SHAPE_CONE,
+              "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.ConeShapeBuilder"),
+          "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.ConeShapeBuilder",
+          GDX_DEFAULT_CTOR,
+          "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.BaseShapeBuilder"));
+  zxv_export(
+      "ArrowShapeBuilder",
+      gdx_register(
+          shape_class(
+              SHAPE_ARROW,
+              "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.ArrowShapeBuilder"),
+          "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.ArrowShapeBuilder",
+          GDX_DEFAULT_CTOR,
+          "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.BaseShapeBuilder"));
   zxv_export(
       "CapsuleShapeBuilder",
       gdx_register(
-          shape_class(SHAPE_CAPSULE),
+          shape_class(
+              SHAPE_CAPSULE,
+              "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.CapsuleShapeBuilder"),
           "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.CapsuleShapeBuilder",
           GDX_DEFAULT_CTOR,
           "com.badlogic.gdx.graphics.g3d.utils.shapebuilders.BaseShapeBuilder"));

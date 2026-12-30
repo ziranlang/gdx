@@ -455,6 +455,14 @@ installed driver, with a vertex array object when `Gdx.gl30` is set. Call `rende
 a shader, and `enableInstancedRendering` to draw many copies. `ziran/gdx/buffers` has
 `BufferUtils` and the direct buffers that a driver receives.
 
+`ziran/gdx/rendering` draws 3D models. Make a `Model` with `ModelBuilder`, place it with
+`ModelInstance`, and pass it to `ModelBatch.render` between `begin(camera)` and `end()`.
+`DefaultShader` reads colors, textures, fog and lights from the material and the
+`Environment`, and `DepthShader` writes depth. Use `ModelCache` to join parts that do not
+move, and `ShapeCache` for lines and simple shapes. To write a shader or a provider of
+your own, create a `BaseShader` or `BaseShaderProvider` and assign its `init`,
+`canRender`, `compareTo` or `createShader`; C classes cannot be extended.
+
 For a client-side `Mesh`, choose `VertexDataType.VertexArray` and pass the
 vertex and index capacities and a `VertexAttributes` layout. Whole-mesh
 bounds include every vertex. Ranged bounds follow the index order when
