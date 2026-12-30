@@ -36,7 +36,7 @@ export interface FileHandle {
   equals: (arg0: unknown) => boolean;
   hashCode: () => number;
   toString: () => string;
-  map: () => any;
+  map: (arg0?: string) => any;
 }
 
 export type FileKind = {
@@ -314,7 +314,7 @@ export interface FileHandleStream {
   equals: (arg0: unknown) => boolean;
   hashCode: () => number;
   toString: () => string;
-  map: () => any;
+  map: (arg0?: string) => any;
 }
 
 export declare const Preferences: { new (arg0: FileHandle): Preferences };
@@ -338,3 +338,4 @@ export declare const FileHandle: {
   tempFile: (arg0: string) => FileHandle;
   tempDirectory: (arg0: string) => FileHandle;
 };
+export declare const MapMode: { readonly READ_ONLY: string; readonly PRIVATE: string };

@@ -437,7 +437,11 @@ static const char *file_handle_methods[] = {"path",
                                             "map"};
 
 /* A direct buffer that holds what the file has now. */
-static zx_value file_map(zx_value self) {
+static zx_value file_map(zx_value self, zx_value mode) {
+  int readonly = u_is_undefined(mode) || u_is(mode, "READ_ONLY");
+  if (!readonly && !u_is(mode, "PRIVATE")) {
+    file_gdx("Unsupported mapping mode: ", mode, zxv_null());
+  }
   zx_value path = file_real(self);
   if (file_type(self) == FILES_CLASSPATH) {
     file_gdx("Cannot map a classpath file: ", file_slashes(file_text(self)),
@@ -453,6 +457,7 @@ static zx_value file_map(zx_value self) {
     zxv_method2(buffer, "put", zxv_number(i),
                 zxv_number((int8_t)zxv_char_code(bytes, i)));
   }
+  u_set(u_get(buffer, "_storage"), "readOnly", zxv_boolean(readonly));
   return buffer;
 }
 
@@ -600,7 +605,7 @@ static zx_value file_handle_call(zx_value binding, zx_value args) {
         gdx_i32((37.0 + file_type(self)) * 67 +
                 (double)gdx_java_string_hash(file_slashes(file_text(self)))));
   case HANDLE_MAP:
-    return file_map(self);
+    return file_map(self, first);
   }
   return file_handle_change(self, op, args);
 }

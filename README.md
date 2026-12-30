@@ -473,6 +473,10 @@ contribute no bits. These checks run before any shader is compiled.
 installed driver, with a vertex array object when `Gdx.gl30` is set. Call `render` with
 a shader, and `enableInstancedRendering` to draw many copies. `ziran/gdx/buffers` has
 `BufferUtils` and the direct buffers that a driver receives.
+`FileHandle.map()` and `map(MapMode.READ_ONLY)` return read-only snapshots.
+Slices, duplicates and typed views share the same protection. `MapMode.PRIVATE`
+allows local writes to a snapshot of an existing file. Shared writable mappings
+are unavailable.
 
 `ziran/gdx/rendering` draws 3D models. Make a `Model` with `ModelBuilder`, place it with
 `ModelInstance`, and pass it to `ModelBatch.render` between `begin(camera)` and `end()`.

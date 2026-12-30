@@ -90,7 +90,7 @@ static void zx_module_init(void) {
       "deleteDirectory(): boolean; emptyDirectory(preserveTree?: boolean): void; "
       "copyTo(target: FileHandle): void; moveTo(target: FileHandle): void; length(): "
       "number; lastModified(): number; equals(other: unknown): boolean; hashCode(): "
-      "number; toString(): string; map(): any; }\n"
+      "number; toString(): string; map(mode?:string): any; }\n"
       "export declare const FileHandle: { new(file: string | {getPath(): string}): "
       "FileHandle; tempFile(prefix: string): FileHandle; tempDirectory(prefix: "
       "string): FileHandle; };\n"
@@ -140,7 +140,11 @@ static void zx_module_init(void) {
       "number): number; getString(key: string, other?: string): string; get(): "
       "Map<string, string>; contains(key: string): boolean; clear(): void; remove(key: "
       "string): void; flush(): void; }\n"
-      "export declare const Preferences: { new(file: FileHandle): Preferences };\n");
+      "export declare const Preferences: { new(file: FileHandle): Preferences };\n"
+      "export declare const MapMode:{readonly READ_ONLY:string; readonly "
+      "PRIVATE:string;};");
+  zxv_export("MapMode", zxv_record("READ_ONLY", zxv_string("READ_ONLY"), "PRIVATE",
+                                   zxv_string("PRIVATE")));
   zxv_export("FileHandle", file_handle_class());
   zxv_export("FileHandleStream", gdx_register(zxv_bind(file_stream_new, zxv_null()),
                                               FILE_STREAM_NAME, 0, FILE_HANDLE_NAME));

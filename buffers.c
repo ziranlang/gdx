@@ -61,6 +61,7 @@ static zx_value buffer_copy(zx_value source, zx_value args) {
   if (nio_is(u_at(args, 1)) && n == 3) {
     zx_value target = u_at(args, 1);
     buffer_need(first);
+    nio_check_writable(target);
     int bytes = u_int(args, 2) * nio_sizes[nio_kind(first)];
     int from = (int)u_num(first, "_base") + buffer_position(first);
     buffer_extend(target, bytes);
@@ -110,6 +111,9 @@ static zx_value buffer_transform(zx_value context, zx_value args) {
   int wide = zxv_length(matrix) == 16 ? 4 : 3;
   if (size < 2 || size > wide) {
     nio_error("IllegalArgumentException", zxv_null());
+  }
+  if (nio_is(data)) {
+    nio_check_writable(data);
   }
   int start = nio_is(data) ? buffer_position(data) : 0;
   int offset = (start + (gdx_count(args) > 5 ? u_int(args, 5) : 0)) / 4;

@@ -187,6 +187,9 @@ static zx_value nio_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0);
   int op = u_int(binding, 1), extra = u_int(binding, 2);
   int position = nio_position(self), limit = nio_limit(self);
+  if (op == NIO_PUT || op == NIO_PUT_AS || op == NIO_COMPACT) {
+    nio_check_writable(self);
+  }
   switch (op) {
   case NIO_CAPACITY:
     return u_get(self, "_capacity");
@@ -227,6 +230,7 @@ static zx_value nio_method(zx_value binding, zx_value args) {
   case NIO_DIRECT:
     return zxv_boolean(1);
   case NIO_READ_ONLY:
+    return zxv_boolean(nio_read_only(self));
   case NIO_HAS_ARRAY:
     return zxv_boolean(0);
   case NIO_DUPLICATE:

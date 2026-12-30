@@ -102,7 +102,18 @@ static zx_value nio_load(zx_value self, int index) {
                   u_get(self, "_little"));
 }
 
+static int nio_read_only(zx_value self) {
+  return zxv_truth(u_get(u_get(self, "_storage"), "readOnly"));
+}
+
+static void nio_check_writable(zx_value self) {
+  if (nio_read_only(self)) {
+    nio_error("ReadOnlyBufferException", zxv_null());
+  }
+}
+
 static void nio_store(zx_value self, int index, zx_value value) {
+  nio_check_writable(self);
   nio_write(nio_view(self), nio_kind(self), nio_place(self, index), value,
             u_get(self, "_little"));
 }
@@ -163,6 +174,7 @@ static void nio_flip(zx_value self) {
  * original writes past a short buffer; here the storage ends at the capacity. */
 static void nio_copy(zx_value source, int from, zx_value target, int byte, int count,
                      int kind) {
+  nio_check_writable(target);
   int size = nio_sizes[kind], base = u_num(target, "_base");
   int room = (int)u_num(target, "_capacity") * nio_sizes[nio_kind(target)];
   if (from < 0 || count < 0 || byte < 0 || count > (int)zxv_length(source) - from ||
