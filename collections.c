@@ -99,7 +99,8 @@ static zx_value map_key(zx_value self, zx_value key) {
     return zxv_number(gdx_i32(u_value_number(key)));
   }
   if (u_is_null(key) || u_is_undefined(key)) {
-    map_error("IllegalArgumentException");
+    zxv_throw(zxv_record("name", zxv_string("IllegalArgumentException"), "message",
+                         zxv_string("key cannot be null.")));
   }
   if (u_is_object(key) && !zxv_truth(u_get(self, "__identity"))) {
     zx_value pairs = map_pairs(u_get(self, "__storage"));

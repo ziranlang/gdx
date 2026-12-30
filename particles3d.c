@@ -10,6 +10,14 @@
 #include "particle_controller.h"
 #include "particle_system.h"
 
+/* How a BillboardParticleBatch was set up, for a saved effect. */
+static zx_value billboard_config_new(zx_value context, zx_value args) {
+  int given = gdx_count(args) > 0;
+  zx_value self = zxv_record("useGPU", given ? u_at(args, 0) : zxv_boolean(0), "mode",
+                             given ? u_at(args, 1) : zxv_null());
+  return gdx_identify(self, BATCHES "BillboardParticleBatch.Config");
+}
+
 static void zx_module_init(void) {
   zxv_type_source(
       "import type { Vector3, BoundingBox } from \"./vector3.c\";\n"
@@ -176,6 +184,9 @@ static void zx_module_init(void) {
       "getBufferedCount(): number; }\n"
       "export declare const ModelInstanceParticleBatch: { new(): "
       "ModelInstanceParticleBatch;  };\n"
+      "export interface Config { useGPU: boolean; mode: any; }\n"
+      "export declare const Config: { new(useGPU?: boolean, mode?: unknown): Config "
+      "};\n"
       "export interface ParticleControllerRenderer extends ParticleControllerComponent "
       "{ batch: any; renderData: any; setBatch(batch: unknown): boolean; "
       "isCompatible(batch: unknown): boolean; }\n"
@@ -298,6 +309,9 @@ static void zx_module_init(void) {
              gdx_register(zxv_bind(model_batch_new, zxv_null()),
                           BATCHES "ModelInstanceParticleBatch", GDX_DEFAULT_CTOR,
                           NULL));
+  zxv_export("Config", gdx_register(zxv_bind(billboard_config_new, zxv_null()),
+                                    BATCHES "BillboardParticleBatch.Config",
+                                    GDX_MEMBER | GDX_STATIC | GDX_DEFAULT_CTOR, NULL));
   zxv_export("ParticleController",
              gdx_register(zxv_bind(controller_new, zxv_null()),
                           PARTICLES "ParticleController", GDX_DEFAULT_CTOR, NULL));

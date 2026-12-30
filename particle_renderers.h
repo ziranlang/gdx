@@ -180,6 +180,7 @@ static zx_value model_batch_new(zx_value unused, zx_value args) {
     u_set(self, names[i], u_bind(model_batch_method, self, i, 0));
   }
   gdx_implement(self, BATCHES "ParticleBatch");
+  gdx_implement(self, CONFIGURABLE);
   gdx_implement(self, "com.badlogic.gdx.graphics.g3d.RenderableProvider");
   return gdx_identify(self, BATCHES "ModelInstanceParticleBatch");
 }

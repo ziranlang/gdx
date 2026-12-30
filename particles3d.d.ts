@@ -85,6 +85,11 @@ export interface ParticleBatch {
   getRenderables: (arg0: any, arg1: any) => void;
 }
 
+export interface Config {
+  useGPU: boolean;
+  mode: any;
+}
+
 export interface ModelInstanceParticleBatch {
   begin: () => void;
   draw: (arg0: any) => void;
@@ -819,6 +824,7 @@ export declare const ParticleController: {
     ...arg3: unknown[]
   ): ParticleController;
 };
+export declare const Config: { new (arg0?: boolean, arg1?: unknown): Config };
 export declare const ModelInstanceParticleBatch: { new (): ModelInstanceParticleBatch };
 export declare const ParticleBatch: {};
 export declare const ParticleControllerInfluencer: {

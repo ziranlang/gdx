@@ -96,6 +96,7 @@ static zx_value effect_new(zx_value unused, zx_value args) {
     u_set(self, names[i], u_bind(effect_method, self, i, 0));
   }
   gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
+  gdx_implement(self, CONFIGURABLE);
   return gdx_identify(self, PARTICLES "ParticleEffect");
 }
 

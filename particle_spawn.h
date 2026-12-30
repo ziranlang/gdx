@@ -264,6 +264,8 @@ static zx_value spawn_new(zx_value binding, zx_value args) {
       "com.badlogic.gdx.graphics.g3d.particles.values.CylinderSpawnShapeValue",
       "com.badlogic.gdx.graphics.g3d.particles.values.EllipseSpawnShapeValue"};
   gdx_implement(self, SPATIAL_VALUES "SpawnShapeValue");
+  gdx_implement(self,
+                "com.badlogic.gdx.graphics.g3d.particles.ResourceData.Configurable");
   gdx_implement(self, SPATIAL_VALUES "PrimitiveSpawnShapeValue");
   return gdx_identify(self, classes[(int)zxv_as_number(kind)]);
 }

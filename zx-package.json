@@ -72,6 +72,10 @@
       "source": "controllers.c",
       "kind": "library"
     },
+    "particlebatches": {
+      "source": "particlebatches.c",
+      "kind": "library"
+    },
     "particles3d": {
       "source": "particles3d.c",
       "kind": "library"

@@ -165,6 +165,8 @@ static zx_value component_new(zx_value number, zx_value args) {
     u_set(self, hooks[i], u_bind(component_hook, self, i, kind));
   }
   gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
+  gdx_implement(self, CONFIGURABLE);
+  gdx_implement(self, "com.badlogic.gdx.utils.Json.Serializable");
   for (int up = component_parents[kind]; up >= 0; up = component_parents[up]) {
     gdx_implement(self, component_names[up]);
   }
@@ -489,6 +491,8 @@ static zx_value controller_new(zx_value unused, zx_value args) {
     }
     u_set(self, names[i], method);
   }
+  gdx_implement(self, CONFIGURABLE);
+  gdx_implement(self, "com.badlogic.gdx.utils.Json.Serializable");
   return gdx_identify(self, PARTICLES "ParticleController");
 }
 #endif

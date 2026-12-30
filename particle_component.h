@@ -1,6 +1,7 @@
 #ifndef GDX_PARTICLE_COMPONENT_H
 #define GDX_PARTICLE_COMPONENT_H
 #include "random_values.h"
+#define CONFIGURABLE PARTICLES "ResourceData.Configurable"
 
 /* The parts of a 3D particle controller, from libGDX 1.14.2 (Apache-2.0). Every
  * part has the same hooks, and a controller calls them by name. */

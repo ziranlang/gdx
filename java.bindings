@@ -748,3 +748,15 @@ com.badlogic.gdx.utils.async.AsyncResult assets.c
 com.badlogic.gdx.utils.async.AsyncTask assets.c
 com.badlogic.gdx.utils.async.ThreadUtils assets.c
 com.badlogic.gdx.utils.I18NBundle i18n.c
+com.badlogic.gdx.graphics.g3d.particles.ParticleShader particlebatches.c
+com.badlogic.gdx.graphics.g3d.particles.ParticleShader.Config particlebatches.c
+com.badlogic.gdx.graphics.g3d.particles.ParticleShader.Inputs particlebatches.c
+com.badlogic.gdx.graphics.g3d.particles.ParticleShader.Setters particlebatches.c
+com.badlogic.gdx.graphics.g3d.particles.batches.BufferedParticleBatch particlebatches.c
+com.badlogic.gdx.graphics.g3d.particles.batches.BillboardParticleBatch particlebatches.c
+com.badlogic.gdx.graphics.g3d.particles.batches.PointSpriteParticleBatch particlebatches.c
+com.badlogic.gdx.graphics.g3d.particles.batches.BillboardParticleBatch.Config particles3d.c
+com.badlogic.gdx.graphics.g3d.particles.ResourceData particlebatches.c
+com.badlogic.gdx.graphics.g3d.particles.ResourceData.SaveData particlebatches.c
+com.badlogic.gdx.graphics.g3d.particles.ResourceData.AssetData particlebatches.c
+com.badlogic.gdx.graphics.g3d.particles.ResourceData.Configurable particlebatches.c
