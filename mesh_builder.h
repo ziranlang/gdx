@@ -123,6 +123,14 @@ static void builder_capacity(zx_value capacity, zx_value size, int stride) {
 static zx_value builder_end(zx_value self, zx_value args) {
   builder_end_part(self);
   zx_value mesh = u_at(args, 0);
+  if (u_is_undefined(mesh) && !u_is_null(u_get(self, "layout"))) {
+    /* Without a target the builder makes a static mesh of the size that it needs. */
+    int size = (int)u_num(u_get(self, "vertices"), "size") / (int)u_num(self, "stride");
+    mesh = zxv_call(u_get(self, "_mesh"),
+                    zxv_list(zxv_boolean(1), zxv_number(size > 65536 ? 65536 : size),
+                             u_get(u_get(self, "indices"), "size"),
+                             u_get(self, "layout")));
+  }
   builder_match_layout(self, mesh, 1);
   zx_value vertices = u_get(self, "vertices"), indices = u_get(self, "indices"),
            parts = u_get(self, "parts");
@@ -439,8 +447,16 @@ static void builder_add_mesh(zx_value self, zx_value args) {
     if (start < 0 || count > total - start) {
       builder_error("IllegalArgumentException", "Invalid index range");
     }
-    values = u_get(mesh, "vertices");
-    indices = u_get(mesh, "indices");
+    zx_value source = u_get(u_get(mesh, "_vertices"), "_view"),
+             order = u_get(u_get(mesh, "_indices"), "_view");
+    values = zxv_array();
+    indices = zxv_array();
+    for (int i = 0; i < nio_limit(source); i++) {
+      u_push(values, nio_load(source, i));
+    }
+    for (int i = 0; i < total; i++) {
+      u_push(indices, nio_load(order, i));
+    }
     args = zxv_list(values, indices, zxv_number(start), zxv_number(count));
   }
   if (u_is_null(values) || u_is_null(indices)) {
@@ -586,7 +602,7 @@ static zx_value builder_method(zx_value binding, zx_value args) {
 #include "mesh_shapes.h"
 
 static zx_value builder_new(zx_value context, zx_value args) {
-  zx_value self = zxv_object();
+  zx_value self = zxv_record("_mesh", context);
   u_set(self, "layout", zxv_null());
   u_number(self, "primitive", 0);
   u_number(self, "stride", 0);
@@ -645,8 +661,8 @@ static zx_value builder_new(zx_value context, zx_value args) {
   return gdx_identify(self, BUILDER_PACKAGE "MeshBuilder");
 }
 
-static zx_value builder_class(void) {
-  zx_value type = zxv_bind(builder_new, zxv_undefined()),
+static zx_value builder_class(zx_value mesh) {
+  zx_value type = zxv_bind(builder_new, mesh),
            constants = zxv_import("./contracts.c", "MeshBuilder");
   u_set(type, "MAX_VERTICES", u_get(constants, "MAX_VERTICES"));
   u_set(type, "MAX_INDEX", u_get(constants, "MAX_INDEX"));

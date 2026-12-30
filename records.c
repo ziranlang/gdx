@@ -740,6 +740,7 @@ static zx_value drawable_constructor(zx_value binding, zx_value args) {
 
 #include "records_drawable.h"
 #include "records_tiled_drawable.h"
+#include "vertex_data.h"
 #include "mesh_builder.h"
 #include "mesh_data.h"
 #include "glyph_runs.h"
@@ -916,8 +917,117 @@ static void zx_module_init(void) {
       " scale(x:number,y:number,z:number):void; "
       "transform(matrix:WorldMatrix,start?:number,count?:number):void;\n"
       " transformUV(matrix:MeshMatrix):void; dispose():void;\n"
+      " enableInstancedRendering(isStatic:boolean,maxInstances:number,"
+      "layout:VertexAttributes):Mesh;\n"
+      " enableInstancedRendering(isStatic:boolean,maxInstances:number,"
+      "...attributes:VertexAttribute[]):Mesh; disableInstancedRendering():Mesh;\n"
+      " setInstanceData(src:number[],offset?:number,count?:number):Mesh; "
+      "setInstanceData(src:MeshBuffer,count?:number):Mesh;\n"
+      " updateInstanceData(dst:number,src:number[]|MeshBuffer,offset?:number,"
+      "count?:number):Mesh;\n"
+      " getInstancedAttributes():VertexAttributes|null; getIndexData():IndexData;\n"
+      " setAutoBind(autoBind:boolean):void; bind(shader:MeshShader,locations?:"
+      "number[]|null,instanceLocations?:number[]|null):void;\n"
+      " unbind(shader:MeshShader,locations?:number[]|null,instanceLocations?:"
+      "number[]|null):void;\n"
+      " render(shader:MeshShader,primitiveType:number):void; "
+      "render(shader:MeshShader,primitiveType:number,offset:number,count:number,"
+      "autoBind?:boolean):void;\n"
+      " getVerticesBuffer(forWriting?:boolean):MeshBuffer; "
+      "getIndicesBuffer(forWriting?:boolean):MeshBuffer;\n"
+      " copy(isStatic:boolean,removeDuplicates?:boolean,usage?:number[]|null):Mesh;\n"
       "}\n"
+      "export interface MeshBuffer { capacity():number; position():number; "
+      "position(value:number):this; limit():number; limit(value:number):this; "
+      "mark():this; reset():this; clear():this; flip():this; rewind():this; "
+      "remaining():number; hasRemaining():boolean; get():number; "
+      "get(index:number):number; "
+      "get(target:number[],offset?:number,count?:number):this; "
+      "put(value:number):this; put(index:number,value:number):this; "
+      "put(source:number[],offset?:number,count?:number):this; }\n"
+      "export interface MeshBytes extends MeshBuffer { "
+      "asFloatBuffer():MeshBuffer; asShortBuffer():MeshBuffer; }\n"
+      "export interface MeshShader { getAttributeLocation(name:string):number; "
+      "enableVertexAttribute(key:string|number):void; "
+      "disableVertexAttribute(key:string|number):void; "
+      "setVertexAttribute(key:string|number,size:number,type:number,"
+      "normalize:boolean,stride:number,offset:any):void; }\n"
+      "export interface MeshStorage extends Disposable { "
+      "getBuffer(forWriting?:boolean):MeshBuffer; invalidate():void; }\n"
+      "export interface VertexData extends MeshStorage { getNumVertices():number; "
+      "getNumMaxVertices():number; getAttributes():VertexAttributes; "
+      "setVertices(src:number[],offset:number,count:number):void; "
+      "updateVertices(dst:number,src:number[],offset:number,count:number):void; "
+      "bind(shader:MeshShader,locations?:number[]|null):void; "
+      "unbind(shader:MeshShader,locations?:number[]|null):void; }\n"
+      "export interface InstanceData extends MeshStorage { getNumInstances():number; "
+      "getNumMaxInstances():number; getAttributes():VertexAttributes; "
+      "setInstanceData(src:number[],offset:number,count:number):void; "
+      "setInstanceData(src:MeshBuffer,count:number):void; "
+      "updateInstanceData(dst:number,src:number[]|MeshBuffer,offset:number,"
+      "count:number):void; "
+      "bind(shader:MeshShader,locations?:number[]|null):void; "
+      "unbind(shader:MeshShader,locations?:number[]|null):void; }\n"
+      "export interface IndexData extends MeshStorage { getNumIndices():number; "
+      "getNumMaxIndices():number; "
+      "setIndices(src:number[],offset:number,count:number):void; "
+      "setIndices(src:MeshBuffer):void; "
+      "updateIndices(dst:number,src:number[],offset:number,count:number):void; "
+      "bind():void; unbind():void; }\n"
+      "export declare const VertexData:object; export declare const IndexData:object; "
+      "export declare const InstanceData:object;\n"
+      "export interface VertexArray extends VertexData {} "
+      "export declare const VertexArray:{ "
+      "new(count:number,layout:VertexAttributes):VertexArray; "
+      "new(count:number,...attributes:VertexAttribute[]):VertexArray; };\n"
+      "export interface VertexBufferObject extends VertexData {} "
+      "export declare const VertexBufferObject:{ "
+      "new(isStatic:boolean,count:number,layout:VertexAttributes):VertexBufferObject; "
+      "new(isStatic:boolean,count:number,...attributes:VertexAttribute[]):"
+      "VertexBufferObject; };\n"
+      "export interface VertexBufferObjectSubData extends VertexData { "
+      "getBufferHandle():number; } "
+      "export declare const VertexBufferObjectSubData:{ "
+      "new(isStatic:boolean,count:number,layout:VertexAttributes):"
+      "VertexBufferObjectSubData; "
+      "new(isStatic:boolean,count:number,...attributes:VertexAttribute[]):"
+      "VertexBufferObjectSubData; };\n"
+      "export interface VertexBufferObjectWithVAO extends VertexData {} "
+      "export declare const VertexBufferObjectWithVAO:{ "
+      "new(isStatic:boolean,size:number|MeshBytes,layout:VertexAttributes):"
+      "VertexBufferObjectWithVAO; "
+      "new(isStatic:boolean,count:number,...attributes:VertexAttribute[]):"
+      "VertexBufferObjectWithVAO; };\n"
+      "export interface InstanceBufferObject extends InstanceData {} "
+      "export declare const InstanceBufferObject:{ "
+      "new(isStatic:boolean,count:number,layout:VertexAttributes):"
+      "InstanceBufferObject; "
+      "new(isStatic:boolean,count:number,...attributes:VertexAttribute[]):"
+      "InstanceBufferObject; };\n"
+      "export interface InstanceBufferObjectSubData extends InstanceData { "
+      "getBufferHandle():number; } "
+      "export declare const InstanceBufferObjectSubData:{ "
+      "new(isStatic:boolean,count:number,layout:VertexAttributes):"
+      "InstanceBufferObjectSubData; "
+      "new(isStatic:boolean,count:number,...attributes:VertexAttribute[]):"
+      "InstanceBufferObjectSubData; };\n"
+      "export interface IndexArray extends IndexData {} "
+      "export declare const IndexArray:{ new(count:number):IndexArray; };\n"
+      "export interface IndexBufferObject extends IndexData {} "
+      "export declare const IndexBufferObject:{ new(count:number):IndexBufferObject; "
+      "new(isStatic:boolean,size:number|MeshBytes):IndexBufferObject; };\n"
+      "export interface IndexBufferObjectSubData extends IndexData {} "
+      "export declare const IndexBufferObjectSubData:{ "
+      "new(count:number):IndexBufferObjectSubData; "
+      "new(isStatic:boolean,count:number):IndexBufferObjectSubData; };\n"
       "export declare const Mesh:{\n"
+      " new(isStatic:boolean,maxVertices:number,maxIndices:number,layout:"
+      "VertexAttributes):Mesh;\n"
+      " new(isStatic:boolean,maxVertices:number,maxIndices:number,...attributes:"
+      "VertexAttribute[]):Mesh;\n"
+      " new(staticVertices:boolean,staticIndices:boolean,maxVertices:number,"
+      "maxIndices:number,layout:VertexAttributes):Mesh;\n"
+      " invalidateAllMeshes(app:unknown):void;\n"
       " new(kind:unknown,isStatic:boolean,maxVertices:number,maxIndices:number,layout:"
       "VertexAttributes):Mesh;\n"
       " new(kind:unknown,isStatic:boolean,maxVertices:number,maxIndices:number,..."
@@ -1186,7 +1296,7 @@ static void zx_module_init(void) {
       "} export declare const MeshPartBuilder:object; export interface MeshBuilder "
       "extends MeshPartBuilder { "
       "begin(layout:VertexAttributes|number,primitive?:number):void; clear():void; "
-      "end(mesh:Mesh):Mesh; "
+      "end(mesh?:Mesh):Mesh; "
       "part(id:string,primitive:number,part?:MeshPart):MeshPart; "
       "getFloatsPerVertex():number; getNumVertices():number; "
       "getNumIndices():number; getVertices(out:number[],offset:number):void; "
@@ -2324,8 +2434,30 @@ static void zx_module_init(void) {
                                         GDX_DEFAULT_CTOR, NULL));
   zxv_export("MeshPartBuilder",
              gdx_register(zxv_object(), BUILDER_PACKAGE "MeshPartBuilder", 0, NULL));
-  zxv_export("Mesh", mesh_data_class());
-  zxv_export("MeshBuilder", builder_class());
+  zx_value mesh = mesh_data_class();
+  zxv_export("Mesh", mesh);
+  zxv_export("MeshBuilder", builder_class(mesh));
+  zxv_export("VertexData", data_interface(GLUTILS_NAME "VertexData"));
+  zxv_export("IndexData", data_interface(GLUTILS_NAME "IndexData"));
+  zxv_export("InstanceData", data_interface(GLUTILS_NAME "InstanceData"));
+  zxv_export("VertexArray",
+             vertex_data_class(DATA_ARRAY, 0, GLUTILS_NAME "VertexArray"));
+  zxv_export("VertexBufferObject",
+             vertex_data_class(DATA_OBJECT, 0, GLUTILS_NAME "VertexBufferObject"));
+  zxv_export("VertexBufferObjectSubData",
+             vertex_data_class(DATA_SUB, 0, GLUTILS_NAME "VertexBufferObjectSubData"));
+  zxv_export("VertexBufferObjectWithVAO",
+             vertex_data_class(DATA_VAO, 0, GLUTILS_NAME "VertexBufferObjectWithVAO"));
+  zxv_export("InstanceBufferObject",
+             vertex_data_class(DATA_OBJECT, 1, GLUTILS_NAME "InstanceBufferObject"));
+  zxv_export(
+      "InstanceBufferObjectSubData",
+      vertex_data_class(DATA_SUB, 1, GLUTILS_NAME "InstanceBufferObjectSubData"));
+  zxv_export("IndexArray", index_data_class(DATA_ARRAY, GLUTILS_NAME "IndexArray"));
+  zxv_export("IndexBufferObject",
+             index_data_class(DATA_OBJECT, GLUTILS_NAME "IndexBufferObject"));
+  zxv_export("IndexBufferObjectSubData",
+             index_data_class(DATA_SUB, GLUTILS_NAME "IndexBufferObjectSubData"));
   zxv_export("PatchShapeBuilder",
              gdx_register(
                  shape_class(SHAPE_PATCH),

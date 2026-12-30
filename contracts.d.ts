@@ -2213,7 +2213,7 @@ export interface ShaderProgram {
     arg2: number,
     arg3: boolean,
     arg4: number,
-    arg5: number
+    arg5: any
   ) => void;
   setAttributef: (
     arg0: string,

@@ -617,3 +617,16 @@ com.badlogic.gdx.graphics.g3d.particles.batches.ModelInstanceParticleBatch parti
 com.badlogic.gdx.graphics.g3d.particles.ParticleController particles3d.c
 com.badlogic.gdx.graphics.g3d.particles.ParticleEffect particles3d.c
 com.badlogic.gdx.graphics.g3d.particles.ParticleSystem particles3d.c
+com.badlogic.gdx.utils.BufferUtils buffers.c
+com.badlogic.gdx.graphics.glutils.VertexData records.c
+com.badlogic.gdx.graphics.glutils.IndexData records.c
+com.badlogic.gdx.graphics.glutils.InstanceData records.c
+com.badlogic.gdx.graphics.glutils.VertexArray records.c
+com.badlogic.gdx.graphics.glutils.VertexBufferObject records.c
+com.badlogic.gdx.graphics.glutils.VertexBufferObjectSubData records.c
+com.badlogic.gdx.graphics.glutils.VertexBufferObjectWithVAO records.c
+com.badlogic.gdx.graphics.glutils.InstanceBufferObject records.c
+com.badlogic.gdx.graphics.glutils.InstanceBufferObjectSubData records.c
+com.badlogic.gdx.graphics.glutils.IndexArray records.c
+com.badlogic.gdx.graphics.glutils.IndexBufferObject records.c
+com.badlogic.gdx.graphics.glutils.IndexBufferObjectSubData records.c

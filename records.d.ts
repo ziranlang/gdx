@@ -2751,6 +2751,37 @@ export interface Mesh {
   transform: (arg0: WorldMatrix, arg1?: number, arg2?: number) => void;
   transformUV: (arg0: MeshMatrix) => void;
   dispose: () => void;
+  enableInstancedRendering: ((
+    arg0: boolean,
+    arg1: number,
+    arg2: VertexAttributes
+  ) => Mesh) &
+    ((arg0: boolean, arg1: number, ...arg2: VertexAttribute[]) => Mesh);
+  disableInstancedRendering: () => Mesh;
+  setInstanceData: ((arg0: number[], arg1?: number, arg2?: number) => Mesh) &
+    ((arg0: MeshBuffer, arg1?: number) => Mesh);
+  updateInstanceData: (
+    arg0: number,
+    arg1: number[] | MeshBuffer,
+    arg2?: number,
+    arg3?: number
+  ) => Mesh;
+  getInstancedAttributes: () => VertexAttributes | null;
+  getIndexData: () => IndexData;
+  setAutoBind: (arg0: boolean) => void;
+  bind: (arg0: MeshShader, arg1?: number[] | null, arg2?: number[] | null) => void;
+  unbind: (arg0: MeshShader, arg1?: number[] | null, arg2?: number[] | null) => void;
+  render: ((arg0: MeshShader, arg1: number) => void) &
+    ((
+      arg0: MeshShader,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4?: boolean
+    ) => void);
+  getVerticesBuffer: (arg0?: boolean) => MeshBuffer;
+  getIndicesBuffer: (arg0?: boolean) => MeshBuffer;
+  copy: (arg0: boolean, arg1?: boolean, arg2?: number[] | null) => Mesh;
 }
 
 export interface MeshBounds {
@@ -2762,8 +2793,206 @@ export interface MeshMatrix {
   readonly val: number[];
 }
 
+export interface MeshShader {
+  getAttributeLocation: (arg0: string) => number;
+  enableVertexAttribute: (arg0: string | number) => void;
+  disableVertexAttribute: (arg0: string | number) => void;
+  setVertexAttribute: (
+    arg0: string | number,
+    arg1: number,
+    arg2: number,
+    arg3: boolean,
+    arg4: number,
+    arg5: any
+  ) => void;
+}
+
+export interface IndexData {
+  dispose: () => void;
+  getBuffer: (arg0?: boolean) => MeshBuffer;
+  invalidate: () => void;
+  getNumIndices: () => number;
+  getNumMaxIndices: () => number;
+  setIndices: ((arg0: number[], arg1: number, arg2: number) => void) &
+    ((arg0: MeshBuffer) => void);
+  updateIndices: (arg0: number, arg1: number[], arg2: number, arg3: number) => void;
+  bind: () => void;
+  unbind: () => void;
+}
+
+export interface MeshBuffer {
+  capacity: () => number;
+  position: (() => number) & ((arg0: number) => any);
+  limit: (() => number) & ((arg0: number) => any);
+  mark: () => any;
+  reset: () => any;
+  clear: () => any;
+  flip: () => any;
+  rewind: () => any;
+  remaining: () => number;
+  hasRemaining: () => boolean;
+  get: (() => number) &
+    ((arg0: number) => number) &
+    ((arg0: number[], arg1?: number, arg2?: number) => any);
+  put: ((arg0: number) => any) &
+    ((arg0: number, arg1: number) => any) &
+    ((arg0: number[], arg1?: number, arg2?: number) => any);
+}
+
 export interface BuilderBounds {
   getCorner000: (arg0: VertexPoint) => LightVector;
+}
+
+export interface IndexBufferObjectSubData {
+  dispose: () => void;
+  getBuffer: (arg0?: boolean) => MeshBuffer;
+  invalidate: () => void;
+  getNumIndices: () => number;
+  getNumMaxIndices: () => number;
+  setIndices: ((arg0: number[], arg1: number, arg2: number) => void) &
+    ((arg0: MeshBuffer) => void);
+  updateIndices: (arg0: number, arg1: number[], arg2: number, arg3: number) => void;
+  bind: () => void;
+  unbind: () => void;
+}
+
+export interface IndexBufferObject {
+  dispose: () => void;
+  getBuffer: (arg0?: boolean) => MeshBuffer;
+  invalidate: () => void;
+  getNumIndices: () => number;
+  getNumMaxIndices: () => number;
+  setIndices: ((arg0: number[], arg1: number, arg2: number) => void) &
+    ((arg0: MeshBuffer) => void);
+  updateIndices: (arg0: number, arg1: number[], arg2: number, arg3: number) => void;
+  bind: () => void;
+  unbind: () => void;
+}
+
+export interface MeshBytes {
+  capacity: () => number;
+  position: (() => number) & ((arg0: number) => any);
+  limit: (() => number) & ((arg0: number) => any);
+  mark: () => any;
+  reset: () => any;
+  clear: () => any;
+  flip: () => any;
+  rewind: () => any;
+  remaining: () => number;
+  hasRemaining: () => boolean;
+  get: (() => number) &
+    ((arg0: number) => number) &
+    ((arg0: number[], arg1?: number, arg2?: number) => any);
+  put: ((arg0: number) => any) &
+    ((arg0: number, arg1: number) => any) &
+    ((arg0: number[], arg1?: number, arg2?: number) => any);
+  asFloatBuffer: () => MeshBuffer;
+  asShortBuffer: () => MeshBuffer;
+}
+
+export interface IndexArray {
+  dispose: () => void;
+  getBuffer: (arg0?: boolean) => MeshBuffer;
+  invalidate: () => void;
+  getNumIndices: () => number;
+  getNumMaxIndices: () => number;
+  setIndices: ((arg0: number[], arg1: number, arg2: number) => void) &
+    ((arg0: MeshBuffer) => void);
+  updateIndices: (arg0: number, arg1: number[], arg2: number, arg3: number) => void;
+  bind: () => void;
+  unbind: () => void;
+}
+
+export interface InstanceBufferObjectSubData {
+  dispose: () => void;
+  getBuffer: (arg0?: boolean) => MeshBuffer;
+  invalidate: () => void;
+  getNumInstances: () => number;
+  getNumMaxInstances: () => number;
+  getAttributes: () => VertexAttributes;
+  setInstanceData: ((arg0: number[], arg1: number, arg2: number) => void) &
+    ((arg0: MeshBuffer, arg1: number) => void);
+  updateInstanceData: (
+    arg0: number,
+    arg1: number[] | MeshBuffer,
+    arg2: number,
+    arg3: number
+  ) => void;
+  bind: (arg0: MeshShader, arg1?: number[] | null) => void;
+  unbind: (arg0: MeshShader, arg1?: number[] | null) => void;
+  getBufferHandle: () => number;
+}
+
+export interface InstanceBufferObject {
+  dispose: () => void;
+  getBuffer: (arg0?: boolean) => MeshBuffer;
+  invalidate: () => void;
+  getNumInstances: () => number;
+  getNumMaxInstances: () => number;
+  getAttributes: () => VertexAttributes;
+  setInstanceData: ((arg0: number[], arg1: number, arg2: number) => void) &
+    ((arg0: MeshBuffer, arg1: number) => void);
+  updateInstanceData: (
+    arg0: number,
+    arg1: number[] | MeshBuffer,
+    arg2: number,
+    arg3: number
+  ) => void;
+  bind: (arg0: MeshShader, arg1?: number[] | null) => void;
+  unbind: (arg0: MeshShader, arg1?: number[] | null) => void;
+}
+
+export interface VertexBufferObjectWithVAO {
+  dispose: () => void;
+  getBuffer: (arg0?: boolean) => MeshBuffer;
+  invalidate: () => void;
+  getNumVertices: () => number;
+  getNumMaxVertices: () => number;
+  getAttributes: () => VertexAttributes;
+  setVertices: (arg0: number[], arg1: number, arg2: number) => void;
+  updateVertices: (arg0: number, arg1: number[], arg2: number, arg3: number) => void;
+  bind: (arg0: MeshShader, arg1?: number[] | null) => void;
+  unbind: (arg0: MeshShader, arg1?: number[] | null) => void;
+}
+
+export interface VertexBufferObjectSubData {
+  dispose: () => void;
+  getBuffer: (arg0?: boolean) => MeshBuffer;
+  invalidate: () => void;
+  getNumVertices: () => number;
+  getNumMaxVertices: () => number;
+  getAttributes: () => VertexAttributes;
+  setVertices: (arg0: number[], arg1: number, arg2: number) => void;
+  updateVertices: (arg0: number, arg1: number[], arg2: number, arg3: number) => void;
+  bind: (arg0: MeshShader, arg1?: number[] | null) => void;
+  unbind: (arg0: MeshShader, arg1?: number[] | null) => void;
+  getBufferHandle: () => number;
+}
+
+export interface VertexBufferObject {
+  dispose: () => void;
+  getBuffer: (arg0?: boolean) => MeshBuffer;
+  invalidate: () => void;
+  getNumVertices: () => number;
+  getNumMaxVertices: () => number;
+  getAttributes: () => VertexAttributes;
+  setVertices: (arg0: number[], arg1: number, arg2: number) => void;
+  updateVertices: (arg0: number, arg1: number[], arg2: number, arg3: number) => void;
+  bind: (arg0: MeshShader, arg1?: number[] | null) => void;
+  unbind: (arg0: MeshShader, arg1?: number[] | null) => void;
+}
+
+export interface VertexArray {
+  dispose: () => void;
+  getBuffer: (arg0?: boolean) => MeshBuffer;
+  invalidate: () => void;
+  getNumVertices: () => number;
+  getNumMaxVertices: () => number;
+  getAttributes: () => VertexAttributes;
+  setVertices: (arg0: number[], arg1: number, arg2: number) => void;
+  updateVertices: (arg0: number, arg1: number[], arg2: number, arg3: number) => void;
+  bind: (arg0: MeshShader, arg1?: number[] | null) => void;
+  unbind: (arg0: MeshShader, arg1?: number[] | null) => void;
 }
 
 export interface MeshBuilder {
@@ -3224,7 +3453,7 @@ export interface MeshBuilder {
   capsule: (arg0: number, arg1: number, arg2: number) => void;
   begin: (arg0: VertexAttributes | number, arg1?: number) => void;
   clear: () => void;
-  end: (arg0: Mesh) => Mesh;
+  end: (arg0?: Mesh) => Mesh;
   part: (arg0: string, arg1: number, arg2?: MeshPart) => MeshPart;
   getFloatsPerVertex: () => number;
   getNumVertices: () => number;
@@ -3691,6 +3920,44 @@ export interface FontColor {
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
   usesIntegerPositions: () => boolean;
   setUseIntegerPositions: (arg0: boolean) => void;
+}
+
+export interface MeshStorage {
+  dispose: () => void;
+  getBuffer: (arg0?: boolean) => MeshBuffer;
+  invalidate: () => void;
+}
+
+export interface VertexData {
+  dispose: () => void;
+  getBuffer: (arg0?: boolean) => MeshBuffer;
+  invalidate: () => void;
+  getNumVertices: () => number;
+  getNumMaxVertices: () => number;
+  getAttributes: () => VertexAttributes;
+  setVertices: (arg0: number[], arg1: number, arg2: number) => void;
+  updateVertices: (arg0: number, arg1: number[], arg2: number, arg3: number) => void;
+  bind: (arg0: MeshShader, arg1?: number[] | null) => void;
+  unbind: (arg0: MeshShader, arg1?: number[] | null) => void;
+}
+
+export interface InstanceData {
+  dispose: () => void;
+  getBuffer: (arg0?: boolean) => MeshBuffer;
+  invalidate: () => void;
+  getNumInstances: () => number;
+  getNumMaxInstances: () => number;
+  getAttributes: () => VertexAttributes;
+  setInstanceData: ((arg0: number[], arg1: number, arg2: number) => void) &
+    ((arg0: MeshBuffer, arg1: number) => void);
+  updateInstanceData: (
+    arg0: number,
+    arg1: number[] | MeshBuffer,
+    arg2: number,
+    arg3: number
+  ) => void;
+  bind: (arg0: MeshShader, arg1?: number[] | null) => void;
+  unbind: (arg0: MeshShader, arg1?: number[] | null) => void;
 }
 
 export interface Validator {
@@ -4515,6 +4782,62 @@ export declare const PatchShapeBuilder: {
       arg17: number
     ) => void);
 };
+export declare const IndexBufferObjectSubData: {
+  new (arg0: number): IndexBufferObjectSubData;
+  new (arg0: boolean, arg1: number): IndexBufferObjectSubData;
+};
+export declare const IndexBufferObject: {
+  new (arg0: number): IndexBufferObject;
+  new (arg0: boolean, arg1: number | MeshBytes): IndexBufferObject;
+};
+export declare const IndexArray: { new (arg0: number): IndexArray };
+export declare const InstanceBufferObjectSubData: {
+  new (
+    arg0: boolean,
+    arg1: number,
+    arg2: VertexAttributes
+  ): InstanceBufferObjectSubData;
+  new (
+    arg0: boolean,
+    arg1: number,
+    ...arg2: VertexAttribute[]
+  ): InstanceBufferObjectSubData;
+};
+export declare const InstanceBufferObject: {
+  new (arg0: boolean, arg1: number, arg2: VertexAttributes): InstanceBufferObject;
+  new (arg0: boolean, arg1: number, ...arg2: VertexAttribute[]): InstanceBufferObject;
+};
+export declare const VertexBufferObjectWithVAO: {
+  new (
+    arg0: boolean,
+    arg1: number | MeshBytes,
+    arg2: VertexAttributes
+  ): VertexBufferObjectWithVAO;
+  new (
+    arg0: boolean,
+    arg1: number,
+    ...arg2: VertexAttribute[]
+  ): VertexBufferObjectWithVAO;
+};
+export declare const VertexBufferObjectSubData: {
+  new (arg0: boolean, arg1: number, arg2: VertexAttributes): VertexBufferObjectSubData;
+  new (
+    arg0: boolean,
+    arg1: number,
+    ...arg2: VertexAttribute[]
+  ): VertexBufferObjectSubData;
+};
+export declare const VertexBufferObject: {
+  new (arg0: boolean, arg1: number, arg2: VertexAttributes): VertexBufferObject;
+  new (arg0: boolean, arg1: number, ...arg2: VertexAttribute[]): VertexBufferObject;
+};
+export declare const VertexArray: {
+  new (arg0: number, arg1: VertexAttributes): VertexArray;
+  new (arg0: number, ...arg1: VertexAttribute[]): VertexArray;
+};
+export declare const InstanceData: object;
+export declare const IndexData: object;
+export declare const VertexData: object;
 export declare const MeshBuilder: {
   new (): MeshBuilder;
   readonly MAX_VERTICES: number;
@@ -4522,6 +4845,15 @@ export declare const MeshBuilder: {
   createAttributes: (arg0: number) => VertexAttributes;
 };
 export declare const Mesh: {
+  new (arg0: boolean, arg1: number, arg2: number, arg3: VertexAttributes): Mesh;
+  new (arg0: boolean, arg1: number, arg2: number, ...arg3: VertexAttribute[]): Mesh;
+  new (
+    arg0: boolean,
+    arg1: boolean,
+    arg2: number,
+    arg3: number,
+    arg4: VertexAttributes
+  ): Mesh;
   new (
     arg0: unknown,
     arg1: boolean,
@@ -4536,6 +4868,7 @@ export declare const Mesh: {
     arg3: number,
     ...arg4: VertexAttribute[]
   ): Mesh;
+  invalidateAllMeshes: (arg0: unknown) => void;
   transform: (
     arg0: WorldMatrix,
     arg1: number[],

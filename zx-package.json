@@ -83,6 +83,10 @@
     "rangecoder": {
       "source": "rangecoder.c",
       "kind": "library"
+    },
+    "buffers": {
+      "source": "buffers.c",
+      "kind": "library"
     }
   },
   "dependencies": {

@@ -450,11 +450,16 @@ can require separate material and environment masks and a combined mask.
 `validate` checks all three against the renderable. Missing attribute sets
 contribute no bits. These checks run before any shader is compiled.
 
+`new Mesh(true, vertices, indices, attributes)` keeps its data in buffer objects of the
+installed driver, with a vertex array object when `Gdx.gl30` is set. Call `render` with
+a shader, and `enableInstancedRendering` to draw many copies. `ziran/gdx/buffers` has
+`BufferUtils` and the direct buffers that a driver receives.
+
 For a client-side `Mesh`, choose `VertexDataType.VertexArray` and pass the
 vertex and index capacities and a `VertexAttributes` layout. Whole-mesh
 bounds include every vertex. Ranged bounds follow the index order when
 indices exist. Position and UV transforms preserve other interleaved data.
-Call `dispose()` when finished. This path does not upload buffers or draw.
+Drawing sends these arrays to the driver on each call. Call `dispose()` when finished.
 
 `MeshBuilder` in `records.c` stages interleaved vertices and indices for
 lines, triangles and rectangles. Call `begin` with a usage mask or vertex
@@ -467,7 +472,7 @@ center and normal for the two ambiguous 11-number ellipse overloads.
 vertices in order of first use. `end(mesh)` checks the destination layout and
 capacity before writing the staged data and assigning the mesh to each part.
 Call `MeshPart.update()` to recalculate bounds after changing the mesh.
-The no-argument `end()` requires GPU buffer allocation and is unavailable.
+Without an argument, `end()` makes a static mesh of the size that it needs.
 
 Use `VertexInfo` to interpolate position, normal, color and texture coordinates
 that are present on both vertices. `MeshPart`, `NodePart` and `Renderable`

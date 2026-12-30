@@ -1582,7 +1582,7 @@ static void zx_module_init(void) {
       "enableVertexAttribute(key:string|number):void;disableVertexAttribute(key:string|"
       "number):void; "
       "setVertexAttribute(key:string|number,size:number,type:number,normalize:boolean,"
-      "stride:number,offset:number):void; "
+      "stride:number,offset:any):void; "
       "setAttributef(name:string,x:number,y:number,z:number,w:number):void; "
       "setUniformf(key:string|number,value:ShaderVector|SpriteColor):void; "
       "setUniformi(key:string|number,v0:number):void; "
