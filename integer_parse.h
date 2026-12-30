@@ -21,6 +21,12 @@ static int json_same_case(zx_value a, zx_value b) {
   return zxv_equal(zxv_method0(a, "toLowerCase"), zxv_method0(b, "toLowerCase"));
 }
 
+static void json_not_number(zx_value text) {
+  zxv_throw(zxv_record("name", zxv_string("NumberFormatException"), "message",
+                       zxv_concat(zxv_concat(zxv_string("For input string: \""), text),
+                                  zxv_string("\""))));
+}
+
 static double json_integer(zx_value text, int type) {
   int n = zxv_length(text), first = n ? zxv_char_code(text, 0) : 0;
   int i = first == '+' || first == '-', negative = first == '-';
@@ -32,17 +38,20 @@ static double json_integer(zx_value text, int type) {
     limit--;
   }
   if (i == n) {
-    json_error("NumberFormatException");
+    json_not_number(text);
   }
   double v = 0;
   for (; i < n; i++) {
     int digit = zxv_char_code(text, i) - '0';
     if (digit < 0 || digit > 9) {
-      json_error("NumberFormatException");
+      json_not_number(text);
     }
     v = v * 10 + digit;
     if (v > limit) {
-      json_error(type == J_LONG ? "ArithmeticException" : "NumberFormatException");
+      if (type == J_LONG) {
+        json_error("ArithmeticException");
+      }
+      json_not_number(text);
     }
   }
   return negative ? -v : v;

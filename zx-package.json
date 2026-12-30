@@ -72,6 +72,14 @@
       "source": "controllers.c",
       "kind": "library"
     },
+    "maps": {
+      "source": "maps.c",
+      "kind": "library"
+    },
+    "maprenderers": {
+      "source": "maprenderers.c",
+      "kind": "library"
+    },
     "particlebatches": {
       "source": "particlebatches.c",
       "kind": "library"

@@ -39,7 +39,12 @@ static zx_value xml_read(zx_value binding, zx_value args) {
     if (zxv_length(args) > 1) {
       return u_at(args, 1);
     }
-    json_error("GdxRuntimeException");
+    zx_value text = zxv_concat(zxv_concat(zxv_string("Element "), u_get(self, "name")),
+                               u_int(binding, 2)
+                                   ? zxv_string(" doesn't have attribute: ")
+                                   : zxv_string(" doesn't have attribute or child: "));
+    zxv_throw(zxv_record("name", zxv_string("GdxRuntimeException"), "message",
+                         zxv_concat(text, zxv_to_string(name))));
   }
   int type = u_int(binding, 1);
   if (type == J_INT) {
