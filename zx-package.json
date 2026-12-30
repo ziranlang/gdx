@@ -76,6 +76,10 @@
       "source": "devices.c",
       "kind": "library"
     },
+    "network": {
+      "source": "network.c",
+      "kind": "library"
+    },
     "maps": {
       "source": "maps.c",
       "kind": "library"
@@ -147,6 +151,8 @@
     "ziran/math": "9ab36370161d511d4400cc8d3ff391f614d20730",
     "ziran/ui": "02b87561ab4c83d1f1d6953881c078c5908f454a",
     "ziran/bytes": "e595aefbad501c9e89b75a71a11a1c70a6c44ef6",
+    "ziran/http": "174c75183435a4894afbed4877efe37d0de0c54f",
+    "ziran/tcpip": "b6489b5102be17485f999ad2bfe66085c5db0792",
     "ziran/text": "e5c77a173a5a6c02bd9ef217f4b972cad3242f13"
   },
   "assets": [

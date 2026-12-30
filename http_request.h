@@ -17,6 +17,7 @@ static zx_value http_headers(void) {
     u_set(headers, ops[i], u_get(map, ops[i]));
   }
   u_set(headers, "size", zxv_bind(http_size, map));
+  u_set(headers, "__map", map);
   return headers;
 }
 
