@@ -519,8 +519,11 @@ lines, triangles and rectangles. Call `begin` with a usage mask or vertex
 layout, then read the staging arrays with `getVertices` and `getIndices`.
 Starting a new part finalizes the previous part's bounds and index range.
 Use `MeshPartBuilder` or the static shape builders for patches, boxes,
-spheres, circles, ellipses, cylinders, cones, arrows and capsules. Pass a vector
-center and normal for the two ambiguous 11-number ellipse overloads.
+spheres, circles, ellipses, cylinders, cones, arrows and capsules. For 11-number ellipse calls, a fractional
+inner width selects a ring and a fractional center Y selects an arc. Use a vector
+center and normal when both numbers are integral. For `ShapeRenderer.ellipse`,
+a fractional fifth argument rotates the ellipse with automatic tessellation.
+Supply a segment count as the sixth argument for whole-degree rotations.
 `addMesh` accepts a mesh, an indexed slice or a matching `MeshPart`. It copies
 vertices in order of first use. `end(mesh)` checks the destination layout and
 capacity before writing the staged data and assigning the mesh to each part.

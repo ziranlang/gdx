@@ -68,14 +68,18 @@ static void ring_build(zx_value target, float w, float h, float iw, float ih, in
 
 static void shape_ellipse(zx_value target, zx_value args) {
   int count = zxv_length(args);
-  /* Two Java overloads erase to eleven scalar numbers, with the division
-   * count at different positions. Do not guess which one was intended. */
-  if (count == 11) {
-    builder_error("IllegalArgumentException", "Ambiguous ellipse arguments");
-  }
   int circle = count % 2 == 0;
   int ring = !circle && (count == 13 || count == 19 ||
                          (count == 7 && zxv_is_number(u_at(args, 3))));
+  if (count == 11) {
+    /* The division count is the only int. A fractional inner width or
+     * center Y rules out one of the two scalar signatures. */
+    double width = u_at_number(args, 2), y = u_at_number(args, 4);
+    ring = width != trunc(width);
+    if (ring == (y != trunc(y))) {
+      builder_error("IllegalArgumentException", "Ambiguous ellipse arguments");
+    }
+  }
   int at = circle ? 2 : ring ? 5 : 3;
   float w = u_at_number(args, 0), h = u_at_number(args, 1);
   if (circle) {

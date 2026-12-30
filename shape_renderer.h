@@ -491,12 +491,13 @@ static void shape_draw(zx_value self, int op, zx_value args, int n) {
     shape_round(self, p[0], p[1], p[2], 2 * GDX_PI / segments, p[2], 0, segments, 0,
                 bits);
   } else if (op == SH_ELLIPSE) {
-    /* Five numbers mean a segment count; a rotation needs its count too, since
-     * a number does not tell an int from a float. */
+    /* A fractional fifth argument can only be a rotation. */
+    int rotated = n > 5 || (n == 5 && p[4] != truncf(p[4]));
     float wide = p[2] * 0.5f, tall = p[3] * 0.5f;
-    int segments = n > 4 ? u_int(args, n - 1)
-                         : shape_segments(12 * (float)cbrt(wide > tall ? wide : tall));
-    shape_ellipse(self, p, p[4], n > 5, segments, bits);
+    int segments = n == 5 + rotated
+                       ? u_int(args, n - 1)
+                       : shape_segments(12 * (float)cbrt(wide > tall ? wide : tall));
+    shape_ellipse(self, p, p[4], rotated, segments, bits);
   } else if (op == SH_CONE) {
     shape_cone(self, p, n > 5 ? u_int(args, 5) : shape_segments(4 * (float)sqrt(p[3])),
                bits);
