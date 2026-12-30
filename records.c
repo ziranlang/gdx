@@ -35,6 +35,8 @@ static void record_null(void) {
 #include "json_tree.h"
 #include "vertex_layout.h"
 #include "json_output.h"
+#include "json_matcher.h"
+#include "json_types.h"
 #include "base64_coder.h"
 #include "input_processors.h"
 #include "http_request.h"
@@ -1662,10 +1664,12 @@ static void zx_module_init(void) {
       "null): void; setNull(): void; type(): AssetEnum; setType(type: "
       "AssetEnum | null): void; nameEquals(value: string | null): boolean; "
       "equalsString(value: string | null): boolean; isEmpty(): boolean; "
-      "prettyPrint(output: AssetEnum, columns: number): string; prettyPrint(settings: "
+      "prettyPrint(output: AssetEnum, columns: number): string; prettyPrint(output: "
+      "AssetEnum, writer: JsonSink): void; prettyPrint(settings: "
       "PrettyPrintSettings): string; toString(): string | null; "
       "notEmpty(): boolean; trace(): string; toJson(output: AssetEnum): string "
-      "| null; isObject(): boolean; isArray(): boolean; isString(): boolean; "
+      "| null; toJson(output: AssetEnum, writer: JsonSink): void; isObject(): boolean; "
+      "isArray(): boolean; isString(): boolean; "
       "isDouble(): boolean; isLong(): boolean; isBoolean(): boolean; isNull(): "
       "boolean; isNumber(): boolean; isValue(): boolean; asString(): string | "
       "null; asStringArray(): (string | null)[]; getString(key: string | "
@@ -1689,7 +1693,8 @@ static void zx_module_init(void) {
       "getChar(name: string, defaultValue: number): number; } export declare "
       "const JsonValue: { new(value: JsonValue | AssetEnum | string | null | "
       "boolean | number): JsonValue; new(value: number, spelling: string | "
-      "null): JsonValue; }; "
+      "null): JsonValue; }; export declare const JsonIterator: {new(value: "
+      "JsonValue): JsonIterator}; " JSON_READER_TYPES
       "export interface ParticleEmitter { duration: number; durationTimer: "
       "number; getX(): number; getY(): number; setPosition(x: number, y: "
       "number): void; isComplete(): boolean; getPercentComplete(): number; "
@@ -2264,7 +2269,22 @@ static void zx_module_init(void) {
   zxv_export("Node", model_node_class());
   zxv_export("Model", zxv_bind(model_new, zxv_null()));
   zxv_export("ModelInstance", instance_class());
-  zxv_export("JsonValue", zxv_bind(json_new, zxv_null()));
+  zxv_export("JsonValue",
+             gdx_register(zxv_bind(json_new, zxv_null()), JSON_VALUE_NAME, 0, NULL));
+  zxv_export("JsonIterator", gdx_register(zxv_bind(json_iterator_new, zxv_null()),
+                                          JSON_ITERATOR_NAME, GDX_MEMBER, NULL));
+  zxv_export("BaseJsonReader", gdx_register(zxv_object(), JSON_BASE_NAME, 0, NULL));
+  zxv_export("JsonReader", gdx_register(zxv_bind(json_reader_new, zxv_null()),
+                                        JSON_READER_NAME, GDX_DEFAULT_CTOR, NULL));
+  zxv_export("JsonToken", gdx_register(zxv_object(), JSON_TOKEN_NAME,
+                                       GDX_MEMBER | GDX_STATIC, NULL));
+  zxv_export("JsonSkimmer", gdx_register(zxv_bind(json_skimmer_new, zxv_null()),
+                                         JSON_SKIMMER_NAME, GDX_DEFAULT_CTOR, NULL));
+  zxv_export("JsonMatcher",
+             gdx_register(zxv_bind(json_matcher_new, zxv_null()), JSON_MATCHER_NAME,
+                          GDX_DEFAULT_CTOR, JSON_SKIMMER_NAME));
+  zxv_export("Processor", gdx_register(zxv_object(), JSON_PROCESSOR_NAME,
+                                       GDX_MEMBER | GDX_STATIC, NULL));
   zxv_export("Element", zxv_bind(xml_new, zxv_null()));
   zxv_export("NativeInputConfiguration", zxv_bind(input_config_new, zxv_null()));
   zxv_export("HttpRequest", zxv_bind(http_request_new, zxv_null()));
@@ -2309,7 +2329,9 @@ static void zx_module_init(void) {
   zxv_export("Resolution", zxv_bind(asset_constructor, zxv_number(ASSET_RESOLUTION)));
   zxv_export("BufferFormat", zxv_bind(asset_constructor, zxv_number(ASSET_BUFFER)));
   zxv_export("PrettyPrintSettings",
-             zxv_bind(asset_constructor, zxv_number(ASSET_PRETTY)));
+             gdx_register(zxv_bind(asset_constructor, zxv_number(ASSET_PRETTY)),
+                          JSON_SETTINGS_NAME,
+                          GDX_DEFAULT_CTOR | GDX_MEMBER | GDX_STATIC, NULL));
   zxv_export("Config", zxv_bind(asset_constructor, zxv_number(ASSET_CONFIG)));
   zxv_export("VertexAttribute", vertex_class());
 

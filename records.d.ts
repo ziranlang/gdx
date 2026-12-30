@@ -1692,6 +1692,10 @@ export interface ElementAttributes {
   clear: () => void;
 }
 
+export interface JsonProcessor {
+  process: (arg0: JsonValue) => void;
+}
+
 export interface JsonValue {
   name: string | null;
   parent: JsonValue | null;
@@ -1724,11 +1728,13 @@ export interface JsonValue {
   equalsString: (arg0: string | null) => boolean;
   isEmpty: () => boolean;
   prettyPrint: ((arg0: AssetEnum, arg1: number) => string) &
+    ((arg0: AssetEnum, arg1: JsonSink) => void) &
     ((arg0: PrettyPrintSettings) => string);
   toString: () => string | null;
   notEmpty: () => boolean;
   trace: () => string;
-  toJson: (arg0: AssetEnum) => string | null;
+  toJson: ((arg0: AssetEnum) => string | null) &
+    ((arg0: AssetEnum, arg1: JsonSink) => void);
   isObject: () => boolean;
   isArray: () => boolean;
   isString: () => boolean;
@@ -1781,6 +1787,78 @@ export interface JsonIterator {
   next: () => JsonValue;
   remove: () => void;
   iterator: () => JsonIterator;
+}
+
+export interface JsonMatcher {
+  parse: ((arg0: number[], arg1: number, arg2: number) => void) &
+    ((arg0: string | Uint8Array | JsonInput) => void);
+  stop: () => void;
+  isStopped: () => boolean;
+  push?: (arg0: JsonToken | null, arg1: boolean) => void;
+  pop?: () => void;
+  value?: (arg0: JsonToken | null, arg1: JsonToken) => void;
+  addPattern: (arg0: string, arg1?: JsonHandler) => number;
+  setProcessor: (arg0: JsonHandler) => void;
+  parseValue: ((arg0: number[], arg1: number, arg2: number) => JsonValue) &
+    ((arg0: string | Uint8Array | JsonInput) => JsonValue);
+  depth: () => number;
+  pattern: () => number;
+  path: () => string;
+  parent: (arg0?: number) => string;
+  end: () => void;
+  reject: (arg0?: number) => void;
+  rejectAll: () => void;
+  clear: (arg0?: number) => void;
+  clearAll: () => void;
+  parseStart?: () => void;
+  parseEnd?: () => void;
+  process?: (arg0: JsonValue) => void;
+}
+
+export interface JsonInput {
+  read: (arg0: number[], arg1: number, arg2: number) => number;
+  close?: () => void;
+}
+
+export interface JsonToken {
+  chars: number[];
+  start: number;
+  length: number;
+  unescape: boolean;
+  type: AssetEnum;
+  equalsString: (arg0: string | null) => boolean;
+  toString: () => string;
+  value: () => JsonValue;
+}
+
+export type JsonHandler = JsonProcessor | ((arg0: JsonValue) => void) | null;
+
+export interface JsonSkimmer {
+  parse: ((arg0: number[], arg1: number, arg2: number) => void) &
+    ((arg0: string | Uint8Array | JsonInput) => void);
+  stop: () => void;
+  isStopped: () => boolean;
+  push?: (arg0: JsonToken | null, arg1: boolean) => void;
+  pop?: () => void;
+  value?: (arg0: JsonToken | null, arg1: JsonToken) => void;
+}
+
+export interface JsonReader {
+  parse: ((arg0: number[], arg1: number, arg2: number) => JsonValue) &
+    ((arg0: string | Uint8Array | JsonInput) => JsonValue);
+  stop: () => void;
+  isStopped: () => boolean;
+  startObject?: (arg0: string | null) => void;
+  startArray?: (arg0: string | null) => void;
+  pop?: () => void;
+  string?: (arg0: string | null, arg1: string | null) => void;
+  bool?: (arg0: string | null, arg1: boolean) => void;
+  number?: (arg0: string | null, arg1: number, arg2: string) => void;
+  unescape?: (arg0: string) => string;
+}
+
+export interface BaseJsonReader {
+  parse: (arg0: string | Uint8Array | JsonInput) => JsonValue;
 }
 
 export interface ModelInstance {
@@ -3874,6 +3952,13 @@ export declare const HttpRequestBuilder: {
 export declare const HttpRequest: { new (arg0?: string): HttpRequest };
 export declare const NativeInputConfiguration: { new (): NativeInputConfiguration };
 export declare const Element: { new (arg0: string, arg1: Element | null): Element };
+export declare const Processor: { readonly prototype: JsonProcessor };
+export declare const JsonMatcher: { new (...arg0: string[]): JsonMatcher };
+export declare const JsonSkimmer: { new (): JsonSkimmer };
+export declare const JsonToken: { readonly prototype: JsonToken };
+export declare const JsonReader: { new (): JsonReader };
+export declare const BaseJsonReader: { readonly prototype: BaseJsonReader };
+export declare const JsonIterator: { new (arg0: JsonValue): JsonIterator };
 export declare const JsonValue: {
   new (arg0: JsonValue | AssetEnum | string | null | boolean | number): JsonValue;
   new (arg0: number, arg1: string | null): JsonValue;

@@ -2,7 +2,8 @@
 #define GDX_JSON_PRETTY_H
 
 /* A flat container is eligible for a single line. Its limit counts the
- * opening delimiter and separators, but excludes the closing delimiter. */
+ * opening delimiter and separators, but excludes the closing delimiter. Written
+ * to a stream (COLUMNS < 0), a flat object with up to six entries takes one line. */
 static zx_value json_indent(zx_value text, int depth) {
   for (int i = 0; i < depth; i++) {
     text = zxv_concat(text, zxv_string("\t"));
@@ -44,6 +45,10 @@ static zx_value json_pretty_node(zx_value node, zx_value output, int depth, int 
       wrap = 1;
     }
   }
+  if (columns < 0) {
+    wrap = 0;
+    multiline |= object && u_num(node, "size") > 6;
+  }
   int minimal =
       zxv_equal(output, u_get(zxv_import("./contracts.c", "OutputType"), "minimal"));
   for (;;) {
@@ -82,6 +87,10 @@ static zx_value json_pretty_node(zx_value node, zx_value output, int depth, int 
 
 static zx_value json_pretty(zx_value self, zx_value args) {
   zx_value first = u_at(args, 0);
+  if (u_is_object(u_at(args, 1))) {
+    zxv_method1(u_at(args, 1), "write", json_pretty_node(self, first, 0, -1, 0));
+    return zxv_undefined();
+  }
   if (zxv_length(args) == 2) {
     return json_pretty_node(self, first, 0, u_int(args, 1), 0);
   }

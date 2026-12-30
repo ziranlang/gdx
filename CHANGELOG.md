@@ -4,6 +4,7 @@
 
 - Add `ArraySupplier`, `Predicate`, `AtomicQueue`, `FlushablePool`, `IdentityMap`, `IdentitySet` and `Pools`. Pass capacities, suppliers and classes to the containers that take them, and subclass `Pool` and `Scaling`.
 - Triangulate points with `DelaunayTriangulator`, test orientation exactly with `ShewchukExactPredicates`, search 3D space with `Octree`, step through `Animation` frames, and use `Logger`, `TimeUtils`, `PerformanceCounters` and `ScreenUtils.clear`.
+- Read JSON with `JsonReader`, stream it with `JsonSkimmer`, and capture parts of it with `JsonMatcher` patterns; write a `JsonValue` to a writer.
 - Simulate and draw 2D particles with `ParticleEmitter`, `ParticleEffect` and `ParticleEffectPool`, read and write their effect files, and play effects on a stage with `ParticleEffectActor`.
 - Compile and link shader sources through GL20, inspect uniforms and attributes, update shader parameters and validate default shader uniform masks.
 - Extend `ClassReflection` to math, color, camera, array, collection, enum, tiled map, model, socket, glyph and Scene2D styles, actions, actors, widgets, events and pointer listeners.
@@ -46,8 +47,7 @@
   This entry implements enum values, with graphics entry points still unsupported.
 - Check Java and TypeScript against pinned libGDX core 1.14.2 on ZX, native,
   portable C and Chromium; add six-frontend examples for each new entry.
-- Extend portable vectors with length limiting, clamping, angle queries and
-  setters, pivot rotation, tolerance comparisons, direction predicates and
+- Extend portable vectors with length limiting, clamping, angle queries and setters, pivot rotation, tolerance comparisons, direction predicates and
   componentwise multiply-add. Extend rectangles with output-vector getters,
   aspect ratio, point/rectangle merging and inside/outside fitting.
 - Use `ziran/gdx` for the module repository and package name.

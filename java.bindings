@@ -418,6 +418,13 @@ com.badlogic.gdx.input.GestureDetector.GestureAdapter game.c
 com.badlogic.gdx.input.GestureDetector.GestureListener game.c
 com.badlogic.gdx.utils.XmlReader.Element records.c
 com.badlogic.gdx.utils.JsonValue records.c
+com.badlogic.gdx.utils.JsonValue.JsonIterator records.c
+com.badlogic.gdx.utils.BaseJsonReader records.c
+com.badlogic.gdx.utils.JsonReader records.c
+com.badlogic.gdx.utils.JsonSkimmer records.c
+com.badlogic.gdx.utils.JsonSkimmer.JsonToken records.c
+com.badlogic.gdx.utils.JsonMatcher records.c
+com.badlogic.gdx.utils.JsonMatcher.Processor records.c
 com.badlogic.gdx.math.Vector gdx.c
 com.badlogic.gdx.scenes.scene2d.utils.Drawable records.c
 com.badlogic.gdx.scenes.scene2d.utils.Layout scene.c

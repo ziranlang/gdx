@@ -107,7 +107,11 @@ static zx_value json_iterator(zx_value self) {
   for (int i = 0; i < u_count(methods); i++) {
     u_set(iter, methods[i], u_bind(json_iterator_method, iter, i, 0));
   }
-  return iter;
+  return gdx_identify(iter, JSON_ITERATOR_NAME);
+}
+
+static zx_value json_iterator_new(zx_value context, zx_value args) {
+  return json_iterator(u_at(args, 0));
 }
 
 static zx_value json_trace(zx_value self) {
@@ -286,7 +290,10 @@ static zx_value json_edit(zx_value binding, zx_value args) {
   } else if (op == JT_TRACE) {
     return json_trace(node);
   } else if (op == JT_JSON) {
-    return json_render(node, first, 0);
+    if (!u_is_object(u_at(args, 1))) {
+      return json_render(node, first, 0);
+    }
+    zxv_method1(u_at(args, 1), "write", json_render(node, first, 1));
   }
   return zxv_undefined();
 }
@@ -375,6 +382,6 @@ static zx_value json_new(zx_value binding, zx_value args) {
     u_set(self, arrays[i], u_bind(json_read, self, 1, i));
     u_set(self, get[i], u_bind(json_read, self, 2, i));
   }
-  return self;
+  return gdx_identify(self, JSON_VALUE_NAME);
 }
 #endif

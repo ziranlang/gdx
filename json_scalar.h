@@ -5,6 +5,9 @@
 
 /* Keep the enum values shared with contracts.c. The ordinal order is the
  * public JsonValue.ValueType order from the 1.14.2 core library. */
+#define JSON_VALUE_NAME "com.badlogic.gdx.utils.JsonValue"
+#define JSON_ITERATOR_NAME "com.badlogic.gdx.utils.JsonValue.JsonIterator"
+
 enum { JV_OBJECT, JV_ARRAY, JV_STRING, JV_DOUBLE, JV_LONG, JV_BOOLEAN, JV_NULL };
 
 enum { J_STRING, J_FLOAT, J_DOUBLE, J_LONG, J_INT, J_BOOLEAN, J_BYTE, J_SHORT, J_CHAR };

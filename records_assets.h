@@ -74,6 +74,8 @@ static void asset_texture(zx_value self, zx_value storage, int kind) {
   }
 }
 
+#define JSON_SETTINGS_NAME "com.badlogic.gdx.utils.JsonValue.PrettyPrintSettings"
+
 static zx_value asset_constructor(zx_value binding, zx_value args) {
   int kind = zxv_as_number(binding), n = zxv_length(args);
   zx_value self = zxv_object(), storage = zxv_object(), first = u_at(args, 0);
@@ -184,6 +186,7 @@ static zx_value asset_constructor(zx_value binding, zx_value args) {
     }
     u_set(self, "textureExtensions", extensions);
   } else if (kind == ASSET_PRETTY) {
+    gdx_identify(self, JSON_SETTINGS_NAME);
     u_set(self, "outputType", zxv_null());
     gdx_number_field(self, storage, "singleLineColumns", 1, zxv_number(0));
     gdx_number_field(self, storage, "wrapNumericArrays", 4, zxv_boolean(0));
