@@ -42,11 +42,8 @@ static uint64_t xs_next(zx_value state) {
   return a + b;
 }
 
-/* Java typed catches use the exception class in message. Keep upstream
- * diagnostic text separately from the dispatch key. */
-static void xs_error(const char *name, const char *detail) {
-  zxv_throw(zxv_record("name", zxv_string(name), "message", zxv_string(name), "detail",
-                       zxv_string(detail)));
+static void xs_error(const char *name, const char *message) {
+  zxv_throw(zxv_record("name", zxv_string(name), "message", zxv_string(message)));
 }
 
 static int64_t xs_integer(zx_value args, int index) {

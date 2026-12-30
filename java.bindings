@@ -522,6 +522,9 @@ com.badlogic.gdx.graphics.g3d.particles.values.LineSpawnShapeValue contracts.c
 com.badlogic.gdx.graphics.g3d.particles.values.RectangleSpawnShapeValue contracts.c
 com.badlogic.gdx.graphics.g3d.particles.values.CylinderSpawnShapeValue contracts.c
 com.badlogic.gdx.graphics.g3d.particles.values.EllipseSpawnShapeValue contracts.c
+com.badlogic.gdx.graphics.g3d.particles.values.MeshSpawnShapeValue contracts.c
+com.badlogic.gdx.graphics.g3d.particles.values.UnweightedMeshSpawnShapeValue contracts.c
+com.badlogic.gdx.graphics.g3d.particles.values.WeightMeshSpawnShapeValue contracts.c
 com.badlogic.gdx.graphics.g3d.particles.values.MeshSpawnShapeValue.Triangle contracts.c
 com.badlogic.gdx.utils.reflect.ClassReflection contracts.c
 com.badlogic.gdx.utils.ArraySupplier collections.c
@@ -764,3 +767,6 @@ com.badlogic.gdx.utils.Json json.c
 com.badlogic.gdx.utils.Json.Serializer json.c
 com.badlogic.gdx.utils.Json.ReadOnlySerializer json.c
 com.badlogic.gdx.utils.Json.Serializable json.c
+com.badlogic.gdx.graphics.g3d.particles.ParticleEffectLoader particlebatches.c
+com.badlogic.gdx.graphics.g3d.particles.ParticleEffectLoader.ParticleEffectLoadParameter particlebatches.c
+com.badlogic.gdx.graphics.g3d.particles.ParticleEffectLoader.ParticleEffectSaveParameter particlebatches.c

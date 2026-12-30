@@ -203,13 +203,17 @@ static zx_value json_named_type(zx_value self, zx_value name) {
   return type;
 }
 
+static zx_value json_plain_call(zx_value type, zx_value args) {
+  return u_is_function(type) ? zxv_call0(type) : zxv_null();
+}
+
 /* An array, a text or a number in place of an object still goes to read(). */
 static int json_type_serial(zx_value self, JsonType type) {
-  if (!u_is_undefined(type.info) &&
-      !((int)u_num(type.info, "flags") & GDX_DEFAULT_CTOR)) {
-    return 0;
-  }
   zx_value sample = json_prototype(self, type);
+  if (u_is_null(sample) && !u_is_undefined(type.info)) {
+    sample = zxv_protect(zxv_bind(json_plain_call, u_get(type.info, "class")));
+    sample = zxv_truth(u_at(sample, 0)) ? u_at(sample, 1) : zxv_null();
+  }
   return !u_is_null(sample) && json_serializable(sample);
 }
 
@@ -280,6 +284,10 @@ static zx_value json_load(zx_value self, zx_value token, zx_value element,
 static zx_value json_load_type(zx_value object, zx_value field, zx_value child) {
   zx_value now = zxv_get(object, field);
   JsonType type = json_type_of(now);
+  zx_value known = json_declares(json_type_of(object), field, 0);
+  if (!u_is_null(known)) {
+    return known;
+  }
   int own = u_is_undefined(u_get(object, "__gdxConcreteClass")) &&
             u_is_undefined(u_get(object, "$javaClass"));
   if (zxv_is_number(now) || (type.kind == TY_ANY && json_test_is(child, "isNumber"))) {

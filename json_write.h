@@ -106,9 +106,31 @@ static int json_ignored(zx_value self, JsonType type, zx_value field) {
   return !u_is_null(notes) && zxv_truth(u_get(notes, "deprecated"));
 }
 
+/* Fields of this package whose first value does not show the class that Java declares
+ * for them or for their items. */
+#define JSON_PARTICLES "com.badlogic.gdx.graphics.g3d.particles."
+
+static const struct {
+  const char *owner, *field, *type, *element;
+} json_declared[] = {{JSON_PARTICLES "ParticleEffect", "controllers", UTIL "Array",
+                      JSON_PARTICLES "ParticleController"},
+                     {JSON_PARTICLES "batches.BillboardParticleBatch.Config", "mode",
+                      JSON_PARTICLES "ParticleShader.AlignMode", NULL}};
+
+static zx_value json_declares(JsonType type, zx_value field, int element) {
+  for (int i = 0; i < u_count(json_declared); i++) {
+    const char *name = element ? json_declared[i].element : json_declared[i].type;
+    if (name && zxv_equal(field, zxv_string(json_declared[i].field)) &&
+        json_type_is(type, json_declared[i].owner)) {
+      return zxv_string(name);
+    }
+  }
+  return zxv_null();
+}
+
 static zx_value json_element(zx_value self, JsonType type, zx_value field) {
   zx_value notes = json_notes(self, type, field, 0);
-  return u_is_null(notes) ? notes : u_get(notes, "element");
+  return u_is_null(notes) ? json_declares(type, field, 1) : u_get(notes, "element");
 }
 
 /* Fields of this package that start with an underscore are its own state. */
@@ -404,7 +426,10 @@ static zx_value json_field_type(zx_value start, zx_value value) {
 static zx_value json_field_body(zx_value list, zx_value args) {
   zx_value self = u_at(list, 0), value = zxv_get(u_at(list, 1), u_at(list, 2));
   json_name(self, u_at(list, 3));
-  json_write(self, value, json_field_type(u_at(list, 5), value), u_at(list, 4));
+  zx_value known = json_declares(json_type_of(u_at(list, 1)), u_at(list, 2), 0);
+  json_write(self, value,
+             u_is_null(known) ? json_field_type(u_at(list, 5), value) : known,
+             u_at(list, 4));
   return zxv_undefined();
 }
 

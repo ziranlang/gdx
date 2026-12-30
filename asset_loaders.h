@@ -529,5 +529,12 @@ static void loader_defaults(zx_value manager, zx_value resolver) {
                                 loader_build(zxv_number(kind), zxv_list(resolver))));
   }
   model_loader_defaults(manager, resolver);
+  zx_value effects =
+      u_get(zxv_import("./services.c", "services"), "particleEffectLoader");
+  if (!u_is_undefined(effects)) {
+    zx_value type =
+        loader_token("com.badlogic.gdx.graphics.g3d.particles.ParticleEffect");
+    manager_set_loader(manager, zxv_list(type, zxv_call1(effects, resolver)));
+  }
 }
 #endif

@@ -154,10 +154,11 @@ static zx_value aspect_update(zx_value self, zx_value args) {
 }
 
 static zx_value aspect_new(zx_value unused, zx_value args) {
-  zx_value self = zxv_record("imageName", zxv_null()), held = zxv_object();
+  zx_value self = zxv_object(), held = zxv_object();
   for (int i = 0; i < u_count(aspect_fields); i++) {
     gdx_number_field(self, held, aspect_fields[i], 0, zxv_number(0));
   }
+  u_set(self, "imageName", zxv_null());
   u_set(self, "set", zxv_bind(aspect_set, self));
   u_set(self, "updateUV", zxv_bind(aspect_update, self));
   if (gdx_count(args)) {

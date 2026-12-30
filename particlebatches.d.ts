@@ -1,7 +1,25 @@
 // Generated from the ZX01 image descriptor table.
-export type AssetData<T = any> = { filename: string | null; type: any };
+export interface ParticleEffectSaveParameter {
+  loadedCallback: any;
+}
+
+export interface ParticleEffectLoadParameter {
+  loadedCallback: any;
+}
+
+export type ParticleEffectLoader = any & {
+  save: (arg0: any, arg1: ParticleEffectSaveParameter) => void;
+};
+export type AssetData<T = any> = {
+  write: (arg0: any) => void;
+  read: (arg0: any, arg1: any) => void;
+  filename: string | null;
+  type: any;
+};
 
 export interface SaveData {
+  write: (arg0: any) => void;
+  read: (arg0: any, arg1: any) => void;
   saveAsset: (arg0: string, arg1: any) => void;
   save: (arg0: string | null, arg1: unknown) => void;
   loadAsset: () => any;
@@ -9,6 +27,8 @@ export interface SaveData {
 }
 
 export type ResourceData<T = any> = {
+  write: (arg0: any) => void;
+  read: (arg0: any, arg1: any) => void;
   resource: any;
   getAssetDescriptors: () => any;
   getAssets: () => any;
@@ -93,6 +113,23 @@ export interface Configurable {
   load: (arg0: any, arg1: ResourceData) => void;
 }
 
+export declare const ParticleEffectSaveParameter: {
+  new (
+    arg0: any,
+    arg1: any,
+    arg2: any,
+    arg3?: any,
+    arg4?: boolean
+  ): ParticleEffectSaveParameter;
+};
+export declare const ParticleEffectLoadParameter: {
+  new (arg0: any): ParticleEffectLoadParameter;
+};
+export declare const ParticleEffectLoader: {
+  new (arg0: any): ParticleEffectLoader;
+  readonly ParticleEffectLoadParameter: any;
+  readonly ParticleEffectSaveParameter: any;
+};
 export declare const Configurable: object;
 export declare const AssetData: {
   new <T = any>(arg0?: string | null, arg1?: any): AssetData<T>;

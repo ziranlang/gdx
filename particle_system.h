@@ -28,7 +28,7 @@ static zx_value effect_batches(zx_value list, zx_value batches) {
 }
 
 static zx_value effect_method(zx_value binding, zx_value args) {
-  zx_value self = u_at(binding, 0), list = u_get(self, "__controllers");
+  zx_value self = u_at(binding, 0), list = u_get(self, "controllers");
   int op = u_int(binding, 1), count = u_num(list, "size");
   switch (op) {
   case EF_COMPLETE:
@@ -84,9 +84,9 @@ static zx_value effect_new(zx_value unused, zx_value args) {
   }
   if (gdx_count(args) == 1 && !zxv_is_array(first) &&
       component_is(first, PARTICLES "ParticleEffect")) {
-    items = pc_copies(u_get(first, "__controllers"));
+    items = pc_copies(u_get(first, "controllers"));
   }
-  u_set(self, "__controllers", pc_list(items));
+  u_set(self, "controllers", pc_list(items));
   const char *names[] = {
       "init",           "start",          "end",      "reset",      "update",
       "draw",           "setTransform",   "rotate",   "translate",  "scale",

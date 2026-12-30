@@ -30,6 +30,8 @@ export interface ParticleEffect {
   getBoundingBox: () => any;
   setBatch: (arg0: any) => void;
   copy: () => ParticleEffect;
+  save: (arg0: any, arg1: any) => void;
+  load: (arg0: any, arg1: any) => void;
 }
 
 export interface ParticleController {
@@ -70,6 +72,10 @@ export interface ParticleController {
   draw: () => void;
   copy: () => ParticleController;
   dispose: () => void;
+  write: (arg0: any) => void;
+  read: (arg0: any, arg1: any) => void;
+  save: (arg0: any, arg1: any) => void;
+  load: (arg0: any, arg1: any) => void;
   getBoundingBox: () => any;
   findInfluencer: (arg0: unknown) => any;
   removeInfluencer: (arg0: unknown) => void;

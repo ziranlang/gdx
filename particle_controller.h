@@ -11,6 +11,10 @@ static zx_value component_hook(zx_value binding, zx_value args) {
     return component_new(zxv_number(kind),
                          zxv_list(kind > K_RENDERER ? u_get(self, "batch") : self));
   }
+  if (op >= PC_SAVE && op <= PC_READ) {
+    component_keep(self, kind, op, args);
+    return zxv_undefined();
+  }
   if (op == PC_SET) {
     zx_value first = u_at(args, 0);
     if (kind == K_REGULAR || kind == K_EMITTER) {
@@ -140,6 +144,13 @@ static void component_make(zx_value self, int kind, zx_value args) {
   }
 }
 
+static int component_abstract(int kind) {
+  return kind == K_COMPONENT || kind == K_EMITTER || kind == K_INFLUENCER ||
+         kind == K_SIMPLE || kind == K_COLOR || kind == K_MODIFIER ||
+         kind == K_STRENGTH || kind == K_ANGULAR || kind == K_REGION ||
+         kind == K_MODEL || kind == K_CHILD || kind == K_RENDERER;
+}
+
 static zx_value component_new(zx_value number, zx_value args) {
   static const char *const hooks[] = {"activateParticles",
                                       "killParticles",
@@ -157,10 +168,7 @@ static zx_value component_new(zx_value number, zx_value args) {
                                       "copy"};
   int kind = zxv_as_number(number);
   zx_value self = zxv_record("controller", zxv_null());
-  int base = kind == K_COMPONENT || kind == K_EMITTER || kind == K_INFLUENCER ||
-             kind == K_SIMPLE || kind == K_COLOR || kind == K_MODIFIER ||
-             kind == K_STRENGTH || kind == K_ANGULAR || kind == K_REGION ||
-             kind == K_MODEL || kind == K_CHILD || kind == K_RENDERER;
+  int base = component_abstract(kind);
   for (int i = 0; i < u_count(hooks) - base; i++) {
     u_set(self, hooks[i], u_bind(component_hook, self, i, kind));
   }
@@ -186,7 +194,8 @@ static zx_value component_class(int kind) {
     }
   }
   return gdx_register(zxv_bind(component_new, zxv_number(kind)), name,
-                      GDX_DEFAULT_CTOR | (nested ? GDX_MEMBER | GDX_STATIC : 0),
+                      (component_abstract(kind) ? 0 : GDX_DEFAULT_CTOR) |
+                          (nested ? GDX_MEMBER | GDX_STATIC : 0),
                       parent < 0 ? NULL : component_names[parent]);
 }
 
@@ -212,7 +221,11 @@ enum {
   CT_MOVE,
   CT_SCALE,
   CT_MUL,
-  CT_READ_TRANSFORM
+  CT_READ_TRANSFORM,
+  CT_WRITE,
+  CT_READ,
+  CT_SAVE,
+  CT_LOAD
 };
 
 static zx_value controller_new(zx_value unused, zx_value args);
@@ -386,6 +399,20 @@ static zx_value controller_method(zx_value binding, zx_value args) {
     return zxv_method0(pc_present(u_get(self, "emitter")), "isComplete");
   case CT_BOUNDS:
     return controller_bounds(self);
+  case CT_WRITE:
+  case CT_READ:
+    saved_io(self, op == CT_READ, args);
+    break;
+  case CT_SAVE:
+  case CT_LOAD: {
+    const char *name = op == CT_SAVE ? "save" : "load";
+    gdx_invoke(pc_present(u_get(self, "emitter")), name, args);
+    for (int i = 0; i < u_num(parts, "size"); i++) {
+      gdx_invoke(pc_present(pc_item(parts, i)), name, args);
+    }
+    gdx_invoke(pc_present(u_get(self, "renderer")), name, args);
+    break;
+  }
   case CT_FIND: {
     int at = controller_find(self, u_at(args, 0));
     return at < 0 ? zxv_null() : pc_item(parts, at);
@@ -482,7 +509,11 @@ static zx_value controller_new(zx_value unused, zx_value args) {
                          "setTranslation",
                          "scale",
                          "mul",
-                         "getTransform"};
+                         "getTransform",
+                         "write",
+                         "read",
+                         "save",
+                         "load"};
   for (int i = 0; i < u_count(names); i++) {
     zx_value method = u_bind(controller_method, self, i, 0);
     if (i == CT_SCALE) {

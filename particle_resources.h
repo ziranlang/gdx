@@ -7,14 +7,73 @@
 
 enum { SAVED_ASSET, SAVED_PUT, SAVED_NEXT, SAVED_GET };
 
+static zx_value asset_data_io(zx_value binding, zx_value args);
+
 static zx_value asset_data_new(zx_value context, zx_value args) {
   zx_value self = zxv_record("filename", zxv_null(), "type", zxv_null());
   if (gdx_count(args)) {
     u_set(self, "filename", u_at(args, 0));
     u_set(self, "type", u_at(args, 1));
   }
+  u_set(self, "write", u_bind(asset_data_io, self, 0, 0));
+  u_set(self, "read", u_bind(asset_data_io, self, 1, 0));
   gdx_implement(self, JSON_SERIAL);
   return gdx_identify(self, RESOURCES ".AssetData");
+}
+
+/* A nested class follows its owner with a "$" in a file, as Class.getName has it. */
+static zx_value asset_class_name(zx_value type) {
+  zx_value info = gdx_class_info(px_need(type)), name, out = zxv_string("");
+  if (u_is_undefined(info)) {
+    return u_is_function(u_get(type, "getName")) ? zxv_method0(type, "getName")
+                                                 : u_get(type, "name");
+  }
+  name = u_get(info, "name");
+  for (int i = 0, inner = 0; i < zxv_length(name); i++) {
+    int c = zxv_char_code(name, i), capital = c >= 'A' && c <= 'Z';
+    if (i && capital && zxv_char_code(name, i - 1) == '.') {
+      inner = 1;
+    }
+    out = zxv_concat(out, c == '.' && inner ? zxv_string("$") : zxv_units(name, i, 1));
+  }
+  return out;
+}
+
+static zx_value asset_class(zx_value name) {
+  zx_value key = zxv_string("");
+  for (int i = 0; i < zxv_length(px_need(name)); i++) {
+    key = zxv_concat(key, zxv_char_code(name, i) == '$' ? zxv_string(".")
+                                                        : zxv_units(name, i, 1));
+  }
+  zx_value info = zxv_get(gdx_class_table(), key);
+  if (u_is_undefined(info) || u_is_undefined(u_get(info, "class"))) {
+    px_fail("GdxRuntimeException", zxv_concat(zxv_string("Class not found: "), name));
+  }
+  return u_get(info, "class");
+}
+
+static zx_value saved_read(zx_value json, const char *key, zx_value type, zx_value part,
+                           zx_value data) {
+  return gdx_invoke(json, "readValue", zxv_list(zxv_string(key), type, part, data));
+}
+
+static void saved_write(zx_value json, const char *key, zx_value value, zx_value type,
+                        zx_value part) {
+  gdx_invoke(json, "writeValue", zxv_list(zxv_string(key), value, type, part));
+}
+
+static zx_value asset_data_io(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), json = u_at(args, 0), text = zxv_string("String");
+  if (!u_int(binding, 1)) {
+    saved_write(json, "filename", u_get(self, "filename"), text, zxv_null());
+    saved_write(json, "type", asset_class_name(u_get(self, "type")), text, zxv_null());
+    return zxv_undefined();
+  }
+  u_set(self, "filename",
+        saved_read(json, "filename", text, zxv_null(), u_at(args, 1)));
+  u_set(self, "type",
+        asset_class(saved_read(json, "type", text, zxv_null(), u_at(args, 1))));
+  return zxv_undefined();
 }
 
 static zx_value asset_descriptor(zx_value data) {
@@ -67,6 +126,24 @@ static zx_value saved_call(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
+static zx_value save_data_io(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), json = u_at(args, 0), list = u_get(self, "assets"),
+           whole = zxv_string("int"), map = zxv_import("./collections.c", "ObjectMap"),
+           held;
+  if (!u_int(binding, 1)) {
+    saved_write(json, "data", u_get(self, "data"), map, zxv_null());
+    saved_write(json, "indices", zxv_method0(list, "toArray"), zxv_null(), whole);
+    return zxv_undefined();
+  }
+  u_set(self, "data", saved_read(json, "data", map, zxv_null(), u_at(args, 1)));
+  held =
+      px_need(saved_read(json, "indices", zxv_string("int[]"), whole, u_at(args, 1)));
+  for (int i = 0; i < zxv_length(held); i++) {
+    zxv_method1(list, "add", u_at(held, i));
+  }
+  return zxv_undefined();
+}
+
 static zx_value save_data_new(zx_value context, zx_value args) {
   static const char *names[] = {"saveAsset", "save", "loadAsset", "load"};
   zx_value self = zxv_record(
@@ -76,6 +153,8 @@ static zx_value save_data_new(zx_value context, zx_value args) {
   for (int i = 0; i < u_count(names); i++) {
     u_set(self, names[i], u_bind(saved_call, self, i, 0));
   }
+  u_set(self, "write", u_bind(save_data_io, self, 0, 0));
+  u_set(self, "read", u_bind(save_data_io, self, 1, 0));
   gdx_implement(self, JSON_SERIAL);
   return gdx_identify(self, RESOURCES ".SaveData");
 }
@@ -118,6 +197,41 @@ static zx_value resources_call(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
+static zx_value resources_class_of(const char *name) {
+  return u_get(zxv_get(gdx_class_table(), zxv_string(name)), "class");
+}
+
+static zx_value resources_io(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), json = u_at(args, 0), data = u_at(args, 1),
+           map = zxv_import("./collections.c", "ObjectMap"),
+           list = zxv_import("./collections.c", "Array"),
+           saved = resources_class_of(RESOURCES ".SaveData"),
+           asset = resources_class_of(RESOURCES ".AssetData"), held, entry;
+  if (!u_int(binding, 1)) {
+    saved_write(json, "unique", u_get(self, "_unique"), map, zxv_null());
+    saved_write(json, "data", u_get(self, "_data"), list, saved);
+    saved_write(json, "assets", zxv_method0(u_get(self, "sharedAssets"), "toArray"),
+                zxv_null(), asset);
+    saved_write(json, "resource", u_get(self, "resource"), zxv_null(), zxv_null());
+    return zxv_undefined();
+  }
+  u_set(self, "_unique", px_need(saved_read(json, "unique", map, zxv_null(), data)));
+  held = zxv_method0(u_get(self, "_unique"), "entries");
+  while (zxv_truth(zxv_method0(held, "hasNext"))) {
+    entry = zxv_method0(held, "next");
+    u_set(u_get(entry, "value"), "resources", self);
+  }
+  held = px_need(saved_read(json, "data", list, saved, data));
+  u_set(self, "_data", held);
+  for (int i = 0; i < u_num(held, "size"); i++) {
+    u_set(u_at(u_get(held, "items"), i), "resources", self);
+  }
+  zxv_method1(u_get(self, "sharedAssets"), "addAll",
+              px_need(saved_read(json, "assets", list, asset, data)));
+  u_set(self, "resource", saved_read(json, "resource", zxv_null(), zxv_null(), data));
+  return zxv_undefined();
+}
+
 static zx_value resources_new(zx_value context, zx_value args) {
   static const char *names[] = {"getAssetDescriptors", "getAssets", "createSaveData",
                                 "getSaveData"};
@@ -130,6 +244,8 @@ static zx_value resources_new(zx_value context, zx_value args) {
   for (int i = 0; i < u_count(names); i++) {
     u_set(self, names[i], u_bind(resources_call, self, i, 0));
   }
+  u_set(self, "write", u_bind(resources_io, self, 0, 0));
+  u_set(self, "read", u_bind(resources_io, self, 1, 0));
   gdx_implement(self, JSON_SERIAL);
   return gdx_identify(self, RESOURCES);
 }

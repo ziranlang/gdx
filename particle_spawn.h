@@ -2,20 +2,72 @@
 #define GDX_PARTICLE_SPAWN_H
 #include "particle_values.h"
 
+#define SPATIAL_VALUES "com.badlogic.gdx.graphics.g3d.particles.values."
+#define SPAWN_SIDE SPATIAL_VALUES "PrimitiveSpawnShapeValue.SpawnSide"
+#define SPAWN_RANGE SPATIAL_VALUES "RangedNumericValue"
+#define SPAWN_SCALED SPATIAL_VALUES "ScaledNumericValue"
+#include "saved_field.h"
+
+static const SavedField saved_fields[] = {
+    {SPATIAL_VALUES "ParticleValue", "active", "active", "boolean", NULL, SAVED_PLAIN},
+    {SPATIAL_VALUES "NumericValue", "value", "value", "float", NULL, SAVED_PLAIN},
+    {SPAWN_RANGE, "lowMin", "lowMin", "float", NULL, SAVED_PLAIN},
+    {SPAWN_RANGE, "lowMax", "lowMax", "float", NULL, SAVED_PLAIN},
+    {SPAWN_SCALED, "highMin", "highMin", "float", NULL, SAVED_PLAIN},
+    {SPAWN_SCALED, "highMax", "highMax", "float", NULL, SAVED_PLAIN},
+    {SPAWN_SCALED, "relative", "relative", "boolean", NULL, SAVED_PLAIN},
+    {SPAWN_SCALED, "scaling", "scaling", "float[]", NULL, 0},
+    {SPAWN_SCALED, "timeline", "timeline", "float[]", NULL, 0},
+    {SPATIAL_VALUES "GradientColorValue", "colors", "colors", "float[]", NULL, 0},
+    {SPATIAL_VALUES "GradientColorValue", "timeline", "timeline", "float[]", NULL, 0},
+    {SPATIAL_VALUES "SpawnShapeValue", "xOffsetValue", "xOffsetValue", SPAWN_RANGE,
+     NULL, 0},
+    {SPATIAL_VALUES "SpawnShapeValue", "yOffsetValue", "yOffsetValue", SPAWN_RANGE,
+     NULL, 0},
+    {SPATIAL_VALUES "SpawnShapeValue", "zOffsetValue", "zOffsetValue", SPAWN_RANGE,
+     NULL, 0},
+    {SPATIAL_VALUES "PrimitiveSpawnShapeValue", "spawnWidthValue", "spawnWidthValue",
+     SPAWN_SCALED, NULL, 0},
+    {SPATIAL_VALUES "PrimitiveSpawnShapeValue", "spawnHeightValue", "spawnHeightValue",
+     SPAWN_SCALED, NULL, 0},
+    {SPATIAL_VALUES "PrimitiveSpawnShapeValue", "spawnDepthValue", "spawnDepthValue",
+     SPAWN_SCALED, NULL, 0},
+    {SPATIAL_VALUES "PrimitiveSpawnShapeValue", "edges", "edges", "boolean", NULL,
+     SAVED_PLAIN},
+    {SPATIAL_VALUES "EllipseSpawnShapeValue", "side", "side", SPAWN_SIDE, NULL, 0}};
+#include "saved_fields.h"
+
 /* The order and type of the random draws are observable through MathUtils.random.
  * Match the libGDX 1.14.2 primitive spawn shapes (Apache-2.0). */
-enum { SPAWN_POINT, SPAWN_LINE, SPAWN_RECT, SPAWN_CYLINDER, SPAWN_ELLIPSE };
+enum {
+  SPAWN_POINT,
+  SPAWN_LINE,
+  SPAWN_RECT,
+  SPAWN_CYLINDER,
+  SPAWN_ELLIPSE,
+  SPAWN_PRIMITIVE,
+  SPAWN_ANY,
+  SPAWN_MESH,
+  SPAWN_UNWEIGHTED,
+  SPAWN_WEIGHT
+};
 
 static const char *spawn_sizes[] = {"spawnWidthValue", "spawnHeightValue",
                                     "spawnDepthValue"};
 static const char *spawn_offsets[] = {"xOffsetValue", "yOffsetValue", "zOffsetValue"};
 static const char *spawn_axes[] = {"x", "y", "z"};
 
-#define SPATIAL_VALUES "com.badlogic.gdx.graphics.g3d.particles.values."
+static zx_value spatial_io(zx_value binding, zx_value args) {
+  saved_io(u_at(binding, 0), u_int(binding, 1), args);
+  return zxv_undefined();
+}
 
 static zx_value spatial_value(int kind, zx_value scratch) {
   zx_value self = particle_curve_value(kind, scratch, 1);
   gdx_implement(self, SPATIAL_VALUES "ParticleValue");
+  gdx_implement(self, SAVED_SERIAL);
+  u_set(self, "write", u_bind(spatial_io, self, 0, 0));
+  u_set(self, "read", u_bind(spatial_io, self, 1, 0));
   if (kind == PV_SCALED) {
     gdx_implement(self, SPATIAL_VALUES "RangedNumericValue");
   }
@@ -157,7 +209,9 @@ static zx_value spawn_new(zx_value kind, zx_value args);
 enum {
   SPAWN_START,
   SPAWN_LOAD,
+  SPAWN_SAVE,
   SPAWN_COPY,
+  SPAWN_INIT,
   SPAWN_ACTIVE,
   SPAWN_DIMENSIONS,
   SPAWN_GET,
@@ -165,43 +219,70 @@ enum {
   SPAWN_SET_SIDE
 };
 
+#include "particle_mesh_shapes.h"
+
+static void spawn_load(zx_value self, int kind, zx_value from) {
+  if (u_is_null(from)) {
+    particle_null();
+  }
+  u_set(self, "active", u_get(from, "active"));
+  for (int i = 0; i < 3; i++) {
+    zxv_method1(u_get(self, spawn_offsets[i]), "load", u_get(from, spawn_offsets[i]));
+  }
+  if (kind == SPAWN_ANY) {
+    return;
+  }
+  if (kind >= SPAWN_MESH) {
+    gdx_invoke(self, "setMesh", zxv_list(u_get(from, "mesh"), u_get(from, "model")));
+    return;
+  }
+  u_set(self, "edges", u_get(from, "edges"));
+  for (int i = 0; i < 3; i++) {
+    zxv_method1(u_get(self, spawn_sizes[i]), "load", u_get(from, spawn_sizes[i]));
+  }
+  if (kind == SPAWN_ELLIPSE) {
+    u_set(self, "side", u_get(from, "side"));
+  }
+}
+
 static zx_value spawn_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), first = u_at(args, 0);
-  int op = u_int(binding, 1);
-  if (op == SPAWN_COPY) {
+  int op = u_int(binding, 1), kind = u_num(self, "shapeKind");
+  switch (op) {
+  case SPAWN_COPY:
     return spawn_new(u_get(self, "shapeBinding"), zxv_list(self));
-  }
-  if (op == SPAWN_GET) {
+  case SPAWN_GET: {
     int index = u_int(binding, 2);
     return u_get(self, index < 3 ? spawn_sizes[index] : index == 3 ? "edges" : "side");
   }
-  if (op == SPAWN_SET_EDGE || op == SPAWN_SET_SIDE) {
+  case SPAWN_SET_EDGE:
+  case SPAWN_SET_SIDE:
     u_set(self, op == SPAWN_SET_EDGE ? "edges" : "side", first);
     return zxv_undefined();
-  }
-  if (op == SPAWN_LOAD) {
-    if (zxv_length(args) == 2) {
-      return zxv_undefined();
+  case SPAWN_SAVE:
+    if (kind >= SPAWN_MESH) {
+      mesh_save(self, first, u_at(args, 1));
     }
-    if (u_is_null(first)) {
-      particle_null();
+    return zxv_undefined();
+  case SPAWN_LOAD:
+    if (zxv_length(args) != 2) {
+      spawn_load(self, kind, first);
+    } else if (kind >= SPAWN_MESH) {
+      mesh_load(self, first, u_at(args, 1));
     }
-    u_set(self, "active", u_get(first, "active"));
-    u_set(self, "edges", u_get(first, "edges"));
-    if (u_num(self, "shapeKind") == SPAWN_ELLIPSE) {
-      u_set(self, "side", u_get(first, "side"));
+    return zxv_undefined();
+  case SPAWN_INIT:
+    if (kind == SPAWN_WEIGHT) {
+      zxv_method0(self, "calculateWeights");
     }
-  }
-  if (op == SPAWN_ACTIVE) {
+    return zxv_undefined();
+  case SPAWN_ACTIVE:
     u_set(self, "active", first);
+    break;
   }
-  for (int i = 0; i < 3; i++) {
+  for (int i = 0; i < 3 && kind < SPAWN_ANY; i++) {
     zx_value size = u_get(self, spawn_sizes[i]);
-    if (op == SPAWN_LOAD) {
-      zxv_method1(u_get(self, spawn_offsets[i]), "load",
-                  u_get(first, spawn_offsets[i]));
-      zxv_method1(size, "load", u_get(first, spawn_sizes[i]));
-    } else if (op == SPAWN_ACTIVE) {
+    if (op == SPAWN_ACTIVE) {
       zxv_method1(size, "setActive", zxv_boolean(1));
     } else if (op == SPAWN_DIMENSIONS) {
       zxv_method1(size, "setHigh", u_at(args, i));
@@ -218,56 +299,84 @@ static zx_value spawn_method(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
-static zx_value spawn_init(zx_value self, zx_value args) {
-  return zxv_undefined();
-}
-
-static zx_value spawn_new(zx_value binding, zx_value args) {
-  zx_value kind = u_at(binding, 1);
-  zx_value self = spatial_value(PV_BASE, zxv_null());
-  u_set(self, "shapeKind", kind);
-  u_set(self, "shapeBinding", binding);
-  u_set(self, "edges", zxv_boolean(0));
+static void spawn_primitive(zx_value self, zx_value side, int kind) {
+  static const char *getters[] = {"getSpawnWidth", "getSpawnHeight", "getSpawnDepth",
+                                  "isEdges", "getSide"};
   zx_value zero = zxv_number(0);
+  int ellipse = kind == SPAWN_ELLIPSE;
+  u_set(self, "edges", zxv_boolean(0));
   u_set(self, "low", zxv_list(zero, zero, zero));
   u_set(self, "diff", zxv_list(zero, zero, zero));
-  const char *getters[] = {"getSpawnWidth", "getSpawnHeight", "getSpawnDepth",
-                           "isEdges", "getSide"};
-  int ellipse = zxv_as_number(kind) == SPAWN_ELLIPSE;
   for (int i = 0; i < 3; i++) {
-    u_set(self, spawn_offsets[i], spatial_value(PV_RANGE, zxv_null()));
     u_set(self, spawn_sizes[i], spatial_value(PV_SCALED, zxv_null()));
   }
   for (int i = 0; i < (ellipse ? 5 : 4); i++) {
     u_set(self, getters[i], u_bind(spawn_method, self, SPAWN_GET, i));
   }
   if (ellipse) {
-    u_set(self, "side", u_at(binding, 0));
+    u_set(self, "side", side);
     u_set(self, "setSide", u_bind(spawn_method, self, SPAWN_SET_SIDE, 0));
   }
   u_set(self, "setEdges", u_bind(spawn_method, self, SPAWN_SET_EDGE, 0));
-  u_set(self, "setActive", u_bind(spawn_method, self, SPAWN_ACTIVE, 0));
   u_set(self, "setDimensions", u_bind(spawn_method, self, SPAWN_DIMENSIONS, 0));
-  u_set(self, "copy", u_bind(spawn_method, self, SPAWN_COPY, 0));
-  u_set(self, "load", u_bind(spawn_method, self, SPAWN_LOAD, 0));
-  u_set(self, "init", zxv_bind(spawn_init, self));
-  u_set(self, "start", u_bind(spawn_method, self, SPAWN_START, 0));
-  u_set(self, "spawnAux", zxv_bind(spawn_aux, self));
-  u_set(self, "spawn", zxv_bind(spawn_position, self));
-  if (!u_is_undefined(u_at(args, 0))) {
-    zxv_method1(self, "load", u_at(args, 0));
+  gdx_implement(self, SPATIAL_VALUES "PrimitiveSpawnShapeValue");
+}
+
+static const char *spawn_classes[] = {SPATIAL_VALUES "PointSpawnShapeValue",
+                                      SPATIAL_VALUES "LineSpawnShapeValue",
+                                      SPATIAL_VALUES "RectangleSpawnShapeValue",
+                                      SPATIAL_VALUES "CylinderSpawnShapeValue",
+                                      SPATIAL_VALUES "EllipseSpawnShapeValue",
+                                      SPATIAL_VALUES "PrimitiveSpawnShapeValue",
+                                      SPATIAL_VALUES "SpawnShapeValue",
+                                      SPATIAL_VALUES "MeshSpawnShapeValue",
+                                      SPATIAL_VALUES "UnweightedMeshSpawnShapeValue",
+                                      SPATIAL_VALUES "WeightMeshSpawnShapeValue"};
+
+/* An app gives a plain shape its own spawnAux and copy. */
+static zx_value spawn_new(zx_value binding, zx_value args) {
+  int kind = u_int(binding, 1), plain = kind >= SPAWN_PRIMITIVE && kind <= SPAWN_MESH;
+  zx_value self = spatial_value(PV_BASE, zxv_null());
+  u_set(self, "shapeKind", zxv_number(kind));
+  u_set(self, "shapeBinding", binding);
+  for (int i = 0; i < 3; i++) {
+    u_set(self, spawn_offsets[i], spatial_value(PV_RANGE, zxv_null()));
   }
-  const char *classes[] = {
-      "com.badlogic.gdx.graphics.g3d.particles.values.PointSpawnShapeValue",
-      "com.badlogic.gdx.graphics.g3d.particles.values.LineSpawnShapeValue",
-      "com.badlogic.gdx.graphics.g3d.particles.values.RectangleSpawnShapeValue",
-      "com.badlogic.gdx.graphics.g3d.particles.values.CylinderSpawnShapeValue",
-      "com.badlogic.gdx.graphics.g3d.particles.values.EllipseSpawnShapeValue"};
+  static const char *names[] = {"start", "load", "save", "copy", "init", "setActive"};
+  for (int i = 0; i < u_count(names); i++) {
+    if (i != SPAWN_COPY || !plain) {
+      u_set(self, names[i], u_bind(spawn_method, self, i, 0));
+    }
+  }
+  u_set(self, "spawn", zxv_bind(spawn_position, self));
   gdx_implement(self, SPATIAL_VALUES "SpawnShapeValue");
   gdx_implement(self,
                 "com.badlogic.gdx.graphics.g3d.particles.ResourceData.Configurable");
-  gdx_implement(self, SPATIAL_VALUES "PrimitiveSpawnShapeValue");
-  return gdx_identify(self, classes[(int)zxv_as_number(kind)]);
+  if (kind < SPAWN_ANY) {
+    spawn_primitive(self, u_at(binding, 0), kind);
+  }
+  if (kind < SPAWN_PRIMITIVE) {
+    u_set(self, "spawnAux", zxv_bind(spawn_aux, self));
+  }
+  if (kind >= SPAWN_MESH) {
+    mesh_shape(self, kind);
+  }
+  gdx_identify(self, spawn_classes[kind]);
+  if (!plain && !u_is_undefined(u_at(args, 0))) {
+    zxv_method1(self, "load", u_at(args, 0));
+  }
+  return self;
+}
+
+static zx_value spawn_class(zx_value side, int kind) {
+  int plain = kind >= SPAWN_PRIMITIVE && kind <= SPAWN_MESH;
+  const char *parent = kind == SPAWN_ANY         ? SPATIAL_VALUES "ParticleValue"
+                       : kind > SPAWN_MESH       ? SPATIAL_VALUES "MeshSpawnShapeValue"
+                       : kind >= SPAWN_PRIMITIVE ? SPATIAL_VALUES "SpawnShapeValue"
+                                                 : SPATIAL_VALUES
+                           "PrimitiveSpawnShapeValue";
+  return gdx_register(u_bind(spawn_new, side, kind, 0), spawn_classes[kind],
+                      plain ? 0 : GDX_DEFAULT_CTOR, parent);
 }
 
 static zx_value spawn_triangle_pick(zx_value coordinates, zx_value args) {

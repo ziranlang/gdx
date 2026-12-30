@@ -904,16 +904,125 @@ export interface Vector3 {
   mul4x3: (arg0: number[]) => Vector3;
 }
 
-export interface EllipseSpawnShapeValue {
+export interface MeshSpawnShapeValue {
   active: boolean;
+  write: (arg0: any) => void;
+  read: (arg0: any, arg1: any) => void;
   isActive: () => boolean;
   setActive: (arg0: boolean) => void;
-  load: (arg0: ParticleValue) => void;
   xOffsetValue: RangedNumericValue;
   yOffsetValue: RangedNumericValue;
   zOffsetValue: RangedNumericValue;
   copy: () => SpawnShapeValue;
   init: () => void;
+  save: (arg0: any, arg1: any) => void;
+  load: (arg0: any, arg1?: any) => void;
+  start: () => void;
+  spawnAux: (arg0: Vector3, arg1: number) => void;
+  spawn: (arg0: Vector3, arg1: number) => Vector3;
+  setMesh: (arg0: any, arg1?: any) => void;
+  mesh: any;
+  model: any;
+}
+
+export interface RangedNumericValue {
+  active: boolean;
+  write: (arg0: any) => void;
+  read: (arg0: any, arg1: any) => void;
+  isActive: () => boolean;
+  setActive: (arg0: boolean) => void;
+  load: (arg0: ParticleValue) => void;
+  newLowValue: () => number;
+  setLow: (arg0: number, arg1?: number) => void;
+  getLowMin: () => number;
+  getLowMax: () => number;
+  setLowMin: (arg0: number) => void;
+  setLowMax: (arg0: number) => void;
+}
+
+export interface SpawnShapeValue {
+  active: boolean;
+  write: (arg0: any) => void;
+  read: (arg0: any, arg1: any) => void;
+  isActive: () => boolean;
+  setActive: (arg0: boolean) => void;
+  xOffsetValue: RangedNumericValue;
+  yOffsetValue: RangedNumericValue;
+  zOffsetValue: RangedNumericValue;
+  copy: () => SpawnShapeValue;
+  init: () => void;
+  save: (arg0: any, arg1: any) => void;
+  load: (arg0: any, arg1?: any) => void;
+  start: () => void;
+  spawnAux: (arg0: Vector3, arg1: number) => void;
+  spawn: (arg0: Vector3, arg1: number) => Vector3;
+}
+
+export interface ParticleValue {
+  active: boolean;
+  write: (arg0: any) => void;
+  read: (arg0: any, arg1: any) => void;
+  isActive: () => boolean;
+  setActive: (arg0: boolean) => void;
+  load: (arg0: ParticleValue) => void;
+}
+
+export interface WeightMeshSpawnShapeValue {
+  active: boolean;
+  write: (arg0: any) => void;
+  read: (arg0: any, arg1: any) => void;
+  isActive: () => boolean;
+  setActive: (arg0: boolean) => void;
+  xOffsetValue: RangedNumericValue;
+  yOffsetValue: RangedNumericValue;
+  zOffsetValue: RangedNumericValue;
+  copy: () => SpawnShapeValue;
+  init: () => void;
+  save: (arg0: any, arg1: any) => void;
+  load: (arg0: any, arg1?: any) => void;
+  start: () => void;
+  spawnAux: (arg0: Vector3, arg1: number) => void;
+  spawn: (arg0: Vector3, arg1: number) => Vector3;
+  setMesh: (arg0: any, arg1?: any) => void;
+  mesh: any;
+  model: any;
+  calculateWeights: () => void;
+}
+
+export interface UnweightedMeshSpawnShapeValue {
+  active: boolean;
+  write: (arg0: any) => void;
+  read: (arg0: any, arg1: any) => void;
+  isActive: () => boolean;
+  setActive: (arg0: boolean) => void;
+  xOffsetValue: RangedNumericValue;
+  yOffsetValue: RangedNumericValue;
+  zOffsetValue: RangedNumericValue;
+  copy: () => SpawnShapeValue;
+  init: () => void;
+  save: (arg0: any, arg1: any) => void;
+  load: (arg0: any, arg1?: any) => void;
+  start: () => void;
+  spawnAux: (arg0: Vector3, arg1: number) => void;
+  spawn: (arg0: Vector3, arg1: number) => Vector3;
+  setMesh: (arg0: any, arg1?: any) => void;
+  mesh: any;
+  model: any;
+}
+
+export interface PrimitiveSpawnShapeValue {
+  active: boolean;
+  write: (arg0: any) => void;
+  read: (arg0: any, arg1: any) => void;
+  isActive: () => boolean;
+  setActive: (arg0: boolean) => void;
+  xOffsetValue: RangedNumericValue;
+  yOffsetValue: RangedNumericValue;
+  zOffsetValue: RangedNumericValue;
+  copy: () => SpawnShapeValue;
+  init: () => void;
+  save: (arg0: any, arg1: any) => void;
+  load: (arg0: any, arg1?: any) => void;
   start: () => void;
   spawnAux: (arg0: Vector3, arg1: number) => void;
   spawn: (arg0: Vector3, arg1: number) => Vector3;
@@ -926,25 +1035,12 @@ export interface EllipseSpawnShapeValue {
   setDimensions: (arg0: number, arg1: number, arg2: number) => void;
   setEdges: (arg0: boolean) => void;
   isEdges: () => boolean;
-  getSide: () => SpawnSide;
-  setSide: (arg0: SpawnSide) => void;
-}
-
-export interface RangedNumericValue {
-  active: boolean;
-  isActive: () => boolean;
-  setActive: (arg0: boolean) => void;
-  load: (arg0: ParticleValue) => void;
-  newLowValue: () => number;
-  setLow: (arg0: number, arg1?: number) => void;
-  getLowMin: () => number;
-  getLowMax: () => number;
-  setLowMin: (arg0: number) => void;
-  setLowMax: (arg0: number) => void;
 }
 
 export interface ScaledNumericValue {
   active: boolean;
+  write: (arg0: any) => void;
+  read: (arg0: any, arg1: any) => void;
   isActive: () => boolean;
   setActive: (arg0: boolean) => void;
   load: (arg0: ParticleValue) => void;
@@ -970,40 +1066,50 @@ export interface ScaledNumericValue {
   getScale: (arg0: number) => number;
 }
 
-export type SpawnSide = EnumValue;
-
-export interface SpawnShapeValue {
+export interface EllipseSpawnShapeValue {
   active: boolean;
+  write: (arg0: any) => void;
+  read: (arg0: any, arg1: any) => void;
   isActive: () => boolean;
   setActive: (arg0: boolean) => void;
-  load: (arg0: ParticleValue) => void;
   xOffsetValue: RangedNumericValue;
   yOffsetValue: RangedNumericValue;
   zOffsetValue: RangedNumericValue;
   copy: () => SpawnShapeValue;
   init: () => void;
+  save: (arg0: any, arg1: any) => void;
+  load: (arg0: any, arg1?: any) => void;
   start: () => void;
   spawnAux: (arg0: Vector3, arg1: number) => void;
   spawn: (arg0: Vector3, arg1: number) => Vector3;
+  spawnWidthValue: ScaledNumericValue;
+  spawnHeightValue: ScaledNumericValue;
+  spawnDepthValue: ScaledNumericValue;
+  getSpawnWidth: () => ScaledNumericValue;
+  getSpawnHeight: () => ScaledNumericValue;
+  getSpawnDepth: () => ScaledNumericValue;
+  setDimensions: (arg0: number, arg1: number, arg2: number) => void;
+  setEdges: (arg0: boolean) => void;
+  isEdges: () => boolean;
+  getSide: () => SpawnSide;
+  setSide: (arg0: SpawnSide) => void;
 }
 
-export interface ParticleValue {
-  active: boolean;
-  isActive: () => boolean;
-  setActive: (arg0: boolean) => void;
-  load: (arg0: ParticleValue) => void;
-}
+export type SpawnSide = EnumValue;
 
 export interface CylinderSpawnShapeValue {
   active: boolean;
+  write: (arg0: any) => void;
+  read: (arg0: any, arg1: any) => void;
   isActive: () => boolean;
   setActive: (arg0: boolean) => void;
-  load: (arg0: ParticleValue) => void;
   xOffsetValue: RangedNumericValue;
   yOffsetValue: RangedNumericValue;
   zOffsetValue: RangedNumericValue;
   copy: () => SpawnShapeValue;
   init: () => void;
+  save: (arg0: any, arg1: any) => void;
+  load: (arg0: any, arg1?: any) => void;
   start: () => void;
   spawnAux: (arg0: Vector3, arg1: number) => void;
   spawn: (arg0: Vector3, arg1: number) => Vector3;
@@ -1020,14 +1126,17 @@ export interface CylinderSpawnShapeValue {
 
 export interface RectangleSpawnShapeValue {
   active: boolean;
+  write: (arg0: any) => void;
+  read: (arg0: any, arg1: any) => void;
   isActive: () => boolean;
   setActive: (arg0: boolean) => void;
-  load: (arg0: ParticleValue) => void;
   xOffsetValue: RangedNumericValue;
   yOffsetValue: RangedNumericValue;
   zOffsetValue: RangedNumericValue;
   copy: () => SpawnShapeValue;
   init: () => void;
+  save: (arg0: any, arg1: any) => void;
+  load: (arg0: any, arg1?: any) => void;
   start: () => void;
   spawnAux: (arg0: Vector3, arg1: number) => void;
   spawn: (arg0: Vector3, arg1: number) => Vector3;
@@ -1044,14 +1153,17 @@ export interface RectangleSpawnShapeValue {
 
 export interface LineSpawnShapeValue {
   active: boolean;
+  write: (arg0: any) => void;
+  read: (arg0: any, arg1: any) => void;
   isActive: () => boolean;
   setActive: (arg0: boolean) => void;
-  load: (arg0: ParticleValue) => void;
   xOffsetValue: RangedNumericValue;
   yOffsetValue: RangedNumericValue;
   zOffsetValue: RangedNumericValue;
   copy: () => SpawnShapeValue;
   init: () => void;
+  save: (arg0: any, arg1: any) => void;
+  load: (arg0: any, arg1?: any) => void;
   start: () => void;
   spawnAux: (arg0: Vector3, arg1: number) => void;
   spawn: (arg0: Vector3, arg1: number) => Vector3;
@@ -1068,14 +1180,17 @@ export interface LineSpawnShapeValue {
 
 export interface PointSpawnShapeValue {
   active: boolean;
+  write: (arg0: any) => void;
+  read: (arg0: any, arg1: any) => void;
   isActive: () => boolean;
   setActive: (arg0: boolean) => void;
-  load: (arg0: ParticleValue) => void;
   xOffsetValue: RangedNumericValue;
   yOffsetValue: RangedNumericValue;
   zOffsetValue: RangedNumericValue;
   copy: () => SpawnShapeValue;
   init: () => void;
+  save: (arg0: any, arg1: any) => void;
+  load: (arg0: any, arg1?: any) => void;
   start: () => void;
   spawnAux: (arg0: Vector3, arg1: number) => void;
   spawn: (arg0: Vector3, arg1: number) => Vector3;
@@ -1092,6 +1207,8 @@ export interface PointSpawnShapeValue {
 
 export interface GradientColorValue {
   active: boolean;
+  write: (arg0: any) => void;
+  read: (arg0: any, arg1: any) => void;
   isActive: () => boolean;
   setActive: (arg0: boolean) => void;
   load: (arg0: ParticleValue) => void;
@@ -1106,6 +1223,8 @@ export interface GradientColorValue {
 
 export interface NumericValue {
   active: boolean;
+  write: (arg0: any) => void;
+  read: (arg0: any, arg1: any) => void;
   isActive: () => boolean;
   setActive: (arg0: boolean) => void;
   load: (arg0: ParticleValue) => void;
@@ -2818,30 +2937,6 @@ export interface Application {
   readonly LOG_ERROR: number;
 }
 
-export interface PrimitiveSpawnShapeValue {
-  active: boolean;
-  isActive: () => boolean;
-  setActive: (arg0: boolean) => void;
-  load: (arg0: ParticleValue) => void;
-  xOffsetValue: RangedNumericValue;
-  yOffsetValue: RangedNumericValue;
-  zOffsetValue: RangedNumericValue;
-  copy: () => SpawnShapeValue;
-  init: () => void;
-  start: () => void;
-  spawnAux: (arg0: Vector3, arg1: number) => void;
-  spawn: (arg0: Vector3, arg1: number) => Vector3;
-  spawnWidthValue: ScaledNumericValue;
-  spawnHeightValue: ScaledNumericValue;
-  spawnDepthValue: ScaledNumericValue;
-  getSpawnWidth: () => ScaledNumericValue;
-  getSpawnHeight: () => ScaledNumericValue;
-  getSpawnDepth: () => ScaledNumericValue;
-  setDimensions: (arg0: number, arg1: number, arg2: number) => void;
-  setEdges: (arg0: boolean) => void;
-  isEdges: () => boolean;
-}
-
 export interface Batch {
   draw: ((arg0: any, arg1: number, arg2: number) => void) &
     ((arg0: any, arg1: number[], arg2: number, arg3: number) => void) &
@@ -3201,6 +3296,20 @@ export declare const Triangle: {
     arg9: Vector3
   ) => Vector3;
 };
+export declare const MeshSpawnShapeValue: {
+  new (arg0?: MeshSpawnShapeValue): any;
+  readonly Triangle: any;
+};
+export declare const WeightMeshSpawnShapeValue: {
+  new (arg0?: WeightMeshSpawnShapeValue): WeightMeshSpawnShapeValue;
+};
+export declare const UnweightedMeshSpawnShapeValue: {
+  new (arg0?: UnweightedMeshSpawnShapeValue): UnweightedMeshSpawnShapeValue;
+};
+export declare const SpawnShapeValue: { new (arg0?: SpawnShapeValue): any };
+export declare const PrimitiveSpawnShapeValue: {
+  new (arg0?: PrimitiveSpawnShapeValue): any;
+};
 export declare const EllipseSpawnShapeValue: {
   new (arg0?: EllipseSpawnShapeValue): EllipseSpawnShapeValue;
 };
@@ -3221,8 +3330,6 @@ export declare const ScaledNumericValue: { new (): ScaledNumericValue };
 export declare const RangedNumericValue: { new (): RangedNumericValue };
 export declare const NumericValue: { new (): NumericValue };
 export declare const ParticleValue: { new (arg0?: ParticleValue): ParticleValue };
-export declare const PrimitiveSpawnShapeValue: {};
-export declare const SpawnShapeValue: {};
 export declare const SpawnSide: SpawnSideEnum;
 export declare const EmissionMode: EmissionModeEnum;
 export declare const ParticleType: ParticleTypeEnum;

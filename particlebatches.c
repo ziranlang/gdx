@@ -4,15 +4,17 @@
 #include "particle_batches.h"
 #define JSON_SERIAL "com.badlogic.gdx.utils.Json.Serializable"
 #include "particle_resources.h"
+#include "particle_effect_loader.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
       "import type { Renderable, Uniform, BlendingAttribute, DepthTestAttribute } from "
       "\"./records.c\";\n"
-      "import type { ShaderProgram, AlignMode, ParticleType } from \"./contracts.c\";\n"
+      "import type { ShaderProgram, AlignMode, ParticleType, OutputType } from "
+      "\"./contracts.c\";\n"
       "import type { BaseShader } from \"./rendering.c\";\n"
       "import type { Texture } from \"./game.c\";\n"
-      "import type { AssetDescriptor } from \"./assets.c\";\n"
+      "import type { AssetDescriptor, AssetLoader } from \"./assets.c\";\n"
       "import type { Array as GdxArray } from \"./collections.c\";\n"
       "import type { ParticleBatch, ParticleSorter } from \"./particles3d.c\";\n"
       "export interface Config { vertexShader: string | null; fragmentShader: string | "
@@ -74,11 +76,13 @@ static void zx_module_init(void) {
       "config?: Config, blending?: BlendingAttribute | null, depthTest?: "
       "DepthTestAttribute | null): PointSpriteParticleBatch };\n"
       "/** A file that a saved effect uses. */\n"
-      "export interface AssetData<T = any> { filename: string | null; type: any; }\n"
+      "export interface AssetData<T = any> { write(json: any): void; read(json: any, "
+      "data: any): void; filename: string | null; type: any; }\n"
       "export declare const AssetData: { new<T = any>(filename?: string | null, type?: "
       "any): AssetData<T> };\n"
       "/** What one part of an effect stored. */\n"
-      "export interface SaveData { saveAsset(filename: string, type: any): void; "
+      "export interface SaveData { write(json: any): void; read(json: any, data: any): "
+      "void; saveAsset(filename: string, type: any): void; "
       "save(key: string | null, value: unknown): void; loadAsset(): any; load(key: "
       "string): any; }\n"
       "export declare const SaveData: { new(resources?: ResourceData): SaveData };\n"
@@ -86,12 +90,28 @@ static void zx_module_init(void) {
       "void; load(manager: any, resources: ResourceData): void; }\n"
       "export declare const Configurable: object;\n"
       "/** A saved particle effect, with the files that it uses. */\n"
-      "export interface ResourceData<T = any> { resource: any; getAssetDescriptors(): "
+      "export interface ResourceData<T = any> { write(json: any): void; read(json: "
+      "any, data: any): void; resource: any; getAssetDescriptors(): "
       "GdxArray<AssetDescriptor>; getAssets(): GdxArray<AssetData>; "
       "createSaveData(key?: string): SaveData; getSaveData(key?: string): SaveData; }\n"
       "export declare const ResourceData: { new<T = any>(resource?: T): "
       "ResourceData<T>; readonly SaveData: typeof SaveData; readonly AssetData: typeof "
       "AssetData; readonly Configurable: typeof Configurable; };\n"
+      "/** Loads effects through an AssetManager and saves them to files. */\n"
+      "export interface ParticleEffectLoader extends AssetLoader { save(effect: any, "
+      "parameter: ParticleEffectSaveParameter): void; }\n"
+      "export declare const ParticleEffectLoader: { new(resolver: any): "
+      "ParticleEffectLoader; readonly ParticleEffectLoadParameter: typeof "
+      "ParticleEffectLoadParameter; readonly ParticleEffectSaveParameter: typeof "
+      "ParticleEffectSaveParameter; };\n"
+      "export interface ParticleEffectLoadParameter { loadedCallback: any; }\n"
+      "export declare const ParticleEffectLoadParameter: { new(batches: any): "
+      "ParticleEffectLoadParameter };\n"
+      "export interface ParticleEffectSaveParameter { loadedCallback: any; }\n"
+      "export declare const ParticleEffectSaveParameter: { new(file: any, manager: "
+      "any, "
+      "batches: any, outputType?: OutputType, prettyPrint?: boolean): "
+      "ParticleEffectSaveParameter };\n"
       "");
   zx_value shader = particle_shader_class(), shared = zxv_object();
   u_set(shared, "shaders", shader);
@@ -110,4 +130,10 @@ static void zx_module_init(void) {
   zxv_export("SaveData", u_get(resources, "SaveData"));
   zxv_export("AssetData", u_get(resources, "AssetData"));
   zxv_export("Configurable", u_get(resources, "Configurable"));
+  zx_value loader = effect_loader_class();
+  zxv_export("ParticleEffectLoader", loader);
+  zxv_export("ParticleEffectLoadParameter",
+             u_get(loader, "ParticleEffectLoadParameter"));
+  zxv_export("ParticleEffectSaveParameter",
+             u_get(loader, "ParticleEffectSaveParameter"));
 }

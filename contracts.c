@@ -1143,7 +1143,8 @@ static void zx_module_init(void) {
       "isInstance(type:unknown,value:unknown):boolean;"
       "isAssignableFrom(type:unknown,other:unknown):boolean; "
       "newInstance(type:unknown):unknown;}; "
-      "export interface ParticleValue { active:boolean; isActive():boolean; "
+      "export interface ParticleValue { active:boolean; write(json:any):void; "
+      "read(json:any,data:any):void; isActive():boolean; "
       "setActive(value:boolean):void; load(other:ParticleValue):void; } export "
       "interface NumericValue extends ParticleValue { getValue():number; "
       "setValue(value:number):void; } export interface RangedNumericValue "
@@ -1166,6 +1167,7 @@ static void zx_module_init(void) {
       "interface SpawnShapeValue extends ParticleValue { "
       "xOffsetValue:RangedNumericValue; yOffsetValue:RangedNumericValue; "
       "zOffsetValue:RangedNumericValue; copy():SpawnShapeValue; init():void; "
+      "save(manager:any,data:any):void; load(source:any,data?:any):void; "
       "start():void; "
       "spawnAux(vector:Vector3,percent:number):void; "
       "spawn(vector:Vector3,percent:number):Vector3; } export interface "
@@ -2228,8 +2230,22 @@ static void zx_module_init(void) {
       "export declare const ValueType: ValueTypeEnum;\n"
       "export declare const OutputType: OutputTypeEnum;\n"
       "export declare const Justify: JustifyEnum;\n"
-      "export declare const SpawnShapeValue: {}; export declare const "
-      "PrimitiveSpawnShapeValue: {};\n");
+      "export declare const SpawnShapeValue: {new(source?:SpawnShapeValue):any;}; "
+      "export declare const PrimitiveSpawnShapeValue: "
+      "{new(source?:PrimitiveSpawnShapeValue):any;};\n"
+      "/** Starts particles on the triangles of a mesh. */\n"
+      "export interface MeshSpawnShapeValue extends SpawnShapeValue { "
+      "setMesh(mesh:any,model?:any):void; mesh:any; model:any; }\n"
+      "export declare const MeshSpawnShapeValue: "
+      "{new(source?:MeshSpawnShapeValue):any; readonly Triangle: typeof Triangle;};\n"
+      "export interface UnweightedMeshSpawnShapeValue extends MeshSpawnShapeValue {}\n"
+      "export declare const UnweightedMeshSpawnShapeValue: "
+      "{new(source?:UnweightedMeshSpawnShapeValue):UnweightedMeshSpawnShapeValue;};\n"
+      "/** Larger triangles start more particles. */\n"
+      "export interface WeightMeshSpawnShapeValue extends MeshSpawnShapeValue { "
+      "calculateWeights():void; }\n"
+      "export declare const WeightMeshSpawnShapeValue: "
+      "{new(source?:WeightMeshSpawnShapeValue):WeightMeshSpawnShapeValue;};\n");
   zxv_export("Application", gdx_register(constants_Application(),
                                          "com.badlogic.gdx.Application", 0, NULL));
   zxv_export("Buttons",
@@ -2576,17 +2592,6 @@ static void zx_module_init(void) {
                                        GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
   zx_value gradient = zxv_list(zxv_number(0), zxv_number(0), zxv_number(0));
   zxv_export(
-      "SpawnShapeValue",
-      gdx_register(zxv_object(),
-                   "com.badlogic.gdx.graphics.g3d.particles.values.SpawnShapeValue", 0,
-                   "com.badlogic.gdx.graphics.g3d.particles.values.ParticleValue"));
-  zxv_export(
-      "PrimitiveSpawnShapeValue",
-      gdx_register(
-          zxv_object(),
-          "com.badlogic.gdx.graphics.g3d.particles.values.PrimitiveSpawnShapeValue", 0,
-          "com.badlogic.gdx.graphics.g3d.particles.values.SpawnShapeValue"));
-  zxv_export(
       "ParticleValue",
       gdx_register(u_bind(spatial_value_new, gradient, PV_BASE, 0),
                    "com.badlogic.gdx.graphics.g3d.particles.values.ParticleValue",
@@ -2615,43 +2620,21 @@ static void zx_module_init(void) {
                    "com.badlogic.gdx.graphics.g3d.particles.values.GradientColorValue",
                    GDX_DEFAULT_CTOR,
                    "com.badlogic.gdx.graphics.g3d.particles.values.ParticleValue"));
-  zxv_export(
-      "PointSpawnShapeValue",
-      gdx_register(
-          u_bind(spawn_new, u_get(spawn_side, "both"), SPAWN_POINT, 0),
-          "com.badlogic.gdx.graphics.g3d.particles.values.PointSpawnShapeValue",
-          GDX_DEFAULT_CTOR,
-          "com.badlogic.gdx.graphics.g3d.particles.values.PrimitiveSpawnShapeValue"));
-  zxv_export(
-      "LineSpawnShapeValue",
-      gdx_register(
-          u_bind(spawn_new, u_get(spawn_side, "both"), SPAWN_LINE, 0),
-          "com.badlogic.gdx.graphics.g3d.particles.values.LineSpawnShapeValue",
-          GDX_DEFAULT_CTOR,
-          "com.badlogic.gdx.graphics.g3d.particles.values.PrimitiveSpawnShapeValue"));
-  zxv_export(
-      "RectangleSpawnShapeValue",
-      gdx_register(
-          u_bind(spawn_new, u_get(spawn_side, "both"), SPAWN_RECT, 0),
-          "com.badlogic.gdx.graphics.g3d.particles.values.RectangleSpawnShapeValue",
-          GDX_DEFAULT_CTOR,
-          "com.badlogic.gdx.graphics.g3d.particles.values.PrimitiveSpawnShapeValue"));
-  zxv_export(
-      "CylinderSpawnShapeValue",
-      gdx_register(
-          u_bind(spawn_new, u_get(spawn_side, "both"), SPAWN_CYLINDER, 0),
-          "com.badlogic.gdx.graphics.g3d.particles.values.CylinderSpawnShapeValue",
-          GDX_DEFAULT_CTOR,
-          "com.badlogic.gdx.graphics.g3d.particles.values.PrimitiveSpawnShapeValue"));
-  zxv_export(
-      "EllipseSpawnShapeValue",
-      gdx_register(
-          u_bind(spawn_new, u_get(spawn_side, "both"), SPAWN_ELLIPSE, 0),
-          "com.badlogic.gdx.graphics.g3d.particles.values.EllipseSpawnShapeValue",
-          GDX_DEFAULT_CTOR,
-          "com.badlogic.gdx.graphics.g3d.particles.values.PrimitiveSpawnShapeValue"));
+  zx_value both = u_get(spawn_side, "both");
+  zxv_export("PointSpawnShapeValue", spawn_class(both, SPAWN_POINT));
+  zxv_export("LineSpawnShapeValue", spawn_class(both, SPAWN_LINE));
+  zxv_export("RectangleSpawnShapeValue", spawn_class(both, SPAWN_RECT));
+  zxv_export("CylinderSpawnShapeValue", spawn_class(both, SPAWN_CYLINDER));
+  zxv_export("EllipseSpawnShapeValue", spawn_class(both, SPAWN_ELLIPSE));
+  zxv_export("PrimitiveSpawnShapeValue", spawn_class(both, SPAWN_PRIMITIVE));
+  zxv_export("SpawnShapeValue", spawn_class(both, SPAWN_ANY));
+  zxv_export("UnweightedMeshSpawnShapeValue", spawn_class(both, SPAWN_UNWEIGHTED));
+  zxv_export("WeightMeshSpawnShapeValue", spawn_class(both, SPAWN_WEIGHT));
   zx_value triangle = zxv_bind(spawn_triangle, zxv_null());
   u_set(triangle, "pick", zxv_bind(spawn_triangle_pick, zxv_null()));
+  zx_value mesh_shapes = spawn_class(both, SPAWN_MESH);
+  u_set(mesh_shapes, "Triangle", triangle);
+  zxv_export("MeshSpawnShapeValue", mesh_shapes);
   zxv_export(
       "Triangle",
       gdx_register(
