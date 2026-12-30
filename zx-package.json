@@ -120,6 +120,10 @@
       "source": "i18n.c",
       "kind": "library"
     },
+    "json": {
+      "source": "json.c",
+      "kind": "library"
+    },
     "assets": {
       "source": "assets.c",
       "kind": "library"

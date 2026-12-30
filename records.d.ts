@@ -1492,6 +1492,7 @@ export interface JsonString {
   value: (arg0: unknown) => any;
   json: ((arg0: string) => any) & ((arg0: string, arg1: string) => any);
   pop: () => any;
+  setQuoteLongValues: (arg0: boolean) => void;
   setOutputType: (arg0: {
     quoteName: (arg0: string) => string;
     quoteValue: (arg0: unknown) => string;
@@ -1523,6 +1524,7 @@ export interface JsonWriter {
   value: (arg0: unknown) => any;
   json: ((arg0: string) => any) & ((arg0: string, arg1: string) => any);
   pop: () => any;
+  setQuoteLongValues: (arg0: boolean) => void;
   setOutputType: (arg0: {
     quoteName: (arg0: string) => string;
     quoteValue: (arg0: unknown) => string;
@@ -4032,6 +4034,7 @@ export interface JsonOutput {
   value: (arg0: unknown) => any;
   json: ((arg0: string) => any) & ((arg0: string, arg1: string) => any);
   pop: () => any;
+  setQuoteLongValues: (arg0: boolean) => void;
   setOutputType: (arg0: {
     quoteName: (arg0: string) => string;
     quoteValue: (arg0: unknown) => string;

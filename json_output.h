@@ -115,10 +115,20 @@ enum {
   JO_SINK,
   JO_TEXT,
   JO_RESET,
+  JO_QUOTE,
   JO_SET_WRITER,
   JO_WRITE,
   JO_FLUSH
 };
+
+/* A number that fits neither an int nor a float counts as a long or a double. */
+static int jo_is_long(zx_value value) {
+  double number = zxv_is_number(value) ? zxv_as_number(value) : 0;
+  if (number == trunc(number)) {
+    return fabs(number) > 2147483647.0;
+  }
+  return number == number && (double)(float)number != number;
+}
 
 static zx_value jo_operation(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), a = u_at(args, 0), sink = u_get(self, "_sink"),
@@ -145,6 +155,9 @@ static zx_value jo_operation(zx_value binding, zx_value args) {
     if (op == JO_RAW) {
       jo_emit(self, zxv_to_string(v));
     } else {
+      if (zxv_truth(u_get(self, "_quoteLong")) && jo_is_long(v)) {
+        v = zxv_to_string(v);
+      }
       jo_emit(self, zxv_method1(u_get(self, "_output"), "quoteValue", v));
     }
     break;
@@ -176,6 +189,9 @@ static zx_value jo_operation(zx_value binding, zx_value args) {
     u_set(self, "_stack", zxv_array());
     u_set(self, "_named", zxv_boolean(0));
     return zxv_undefined();
+  case JO_QUOTE:
+    u_set(self, "_quoteLong", a);
+    return zxv_undefined();
   case JO_SET_WRITER:
     u_set(self, "_sink", a);
     return zxv_undefined();
@@ -197,13 +213,22 @@ static zx_value json_output_new(zx_value context, zx_value args) {
                              "_stream", context, "_stack", zxv_array(), "_output",
                              u_get(zxv_import("./contracts.c", "OutputType"), "json"));
   u_set(self, "_named", zxv_boolean(0));
-  const char *ops[] = {"object",        "array",
-                       "name",          "set",
-                       "value",         "json",
-                       "pop",           "close",
-                       "setOutputType", stream ? "getWriter" : "getBuffer",
-                       "toString",      "reset",
-                       "setWriter",     "write",
+  u_set(self, "_quoteLong", zxv_boolean(0));
+  const char *ops[] = {"object",
+                       "array",
+                       "name",
+                       "set",
+                       "value",
+                       "json",
+                       "pop",
+                       "close",
+                       "setOutputType",
+                       stream ? "getWriter" : "getBuffer",
+                       "toString",
+                       "reset",
+                       "setQuoteLongValues",
+                       "setWriter",
+                       "write",
                        "flush"};
   for (int i = 0; i < u_count(ops); i++) {
     if (stream ? (i == JO_TEXT || i == JO_RESET) : i >= JO_SET_WRITER) {

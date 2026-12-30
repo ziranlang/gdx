@@ -760,3 +760,7 @@ com.badlogic.gdx.graphics.g3d.particles.ResourceData particlebatches.c
 com.badlogic.gdx.graphics.g3d.particles.ResourceData.SaveData particlebatches.c
 com.badlogic.gdx.graphics.g3d.particles.ResourceData.AssetData particlebatches.c
 com.badlogic.gdx.graphics.g3d.particles.ResourceData.Configurable particlebatches.c
+com.badlogic.gdx.utils.Json json.c
+com.badlogic.gdx.utils.Json.Serializer json.c
+com.badlogic.gdx.utils.Json.ReadOnlySerializer json.c
+com.badlogic.gdx.utils.Json.Serializable json.c
