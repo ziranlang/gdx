@@ -1,23 +1,49 @@
 #ifndef GDX_PARTICLE_EMITTER_H
 #define GDX_PARTICLE_EMITTER_H
 #include "particle_values.h"
+#include "particle_text.h"
+
+#define EMITTER_CLASS "com.badlogic.gdx.graphics.g2d.ParticleEmitter"
+
+static const char *const particle_classes[] = {EMITTER_CLASS ".ParticleValue",
+                                               EMITTER_CLASS ".NumericValue",
+                                               EMITTER_CLASS ".RangedNumericValue",
+                                               EMITTER_CLASS ".ScaledNumericValue",
+                                               EMITTER_CLASS
+                                               ".IndependentScaledNumericValue",
+                                               EMITTER_CLASS ".GradientColorValue",
+                                               EMITTER_CLASS ".SpawnShapeValue"};
 
 static zx_value particle_value(int kind, zx_value scratch) {
-  zx_value self = particle_curve_value(kind, scratch, 0);
+  zx_value self = particle_curve_value(kind, scratch, 0),
+           data = u_get(self, "__particleValue");
+  u_set(self, "save", zxv_bind(particle_value_save, data));
+  u_set(self, "load", zxv_bind(particle_value_load, data));
   if (kind == PV_SHAPE) {
-    zx_value data = u_get(self, "__particleValue");
     u_set(data, "shape", u_get(zxv_import("./contracts.c", "SpawnShape"), "point"));
     u_set(data, "side", u_get(zxv_import("./contracts.c", "SpawnEllipseSide"), "both"));
   }
-  return self;
+  int range = kind == PV_SCALED || kind == PV_INDEPENDENT;
+  gdx_identify(self, particle_classes[PV_BASE]);
+  for (int i = PV_RANGE; range && i < kind; i++) {
+    gdx_identify(self, particle_classes[i]);
+  }
+  return gdx_identify(self, particle_classes[kind]);
 }
 
 static zx_value particle_value_new(zx_value binding, zx_value args) {
   return particle_value(u_int(binding, 1), u_at(binding, 0));
 }
 
-/* Headless configuration of a 2D emitter. The particle simulation and drawing
- * APIs are separate from these editor operations. */
+static zx_value particle_class(zx_value scratch, int kind) {
+  int parent = kind == PV_SCALED || kind == PV_INDEPENDENT ? kind - 1 : PV_BASE;
+  return gdx_register(u_bind(particle_value_new, scratch, kind, 0),
+                      particle_classes[kind],
+                      GDX_STATIC | GDX_MEMBER | GDX_DEFAULT_CTOR,
+                      kind == PV_BASE ? 0 : particle_classes[parent]);
+}
+
+/* Configuration of a 2D emitter. particle_motion.h simulates and draws it. */
 typedef struct {
   const char *getter;
   int kind;
@@ -110,6 +136,8 @@ enum {
   EM_MATCH_MOTION
 };
 
+#include "particle_motion.h"
+
 static zx_value emitter_config(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), first = u_at(args, 0),
            data = u_get(self, "__emitter");
@@ -126,22 +154,34 @@ static zx_value emitter_config(zx_value binding, zx_value args) {
       if (zxv_as_number(first) < 0) {
         zxv_throw(zxv_record("name", zxv_string("NegativeArraySizeException")));
       }
-      u_set(data, "allocated", zxv_boolean(1));
+      emitter_allocate(data, zxv_as_number(first));
     }
   } else if (op == EM_POSITION) {
-    if (zxv_truth(u_get(data, "isAttached")) && !zxv_truth(u_get(data, "allocated"))) {
-      record_null();
+    float x = u_at_number(args, 0), y = u_at_number(args, 1);
+    zx_value active = zxv_truth(u_get(data, "isAttached")) ? emitter_slots(data)
+                                                           : zxv_array(),
+             moved[] = {zxv_number(x - (float)u_num(data, "getX")),
+                        zxv_number(y - (float)u_num(data, "getY"))};
+    for (int i = 0; i < zxv_length(active); i++) {
+      if (zxv_truth(u_at(active, i))) {
+        zxv_method2(u_at(u_get(data, "particles"), i), "translate", moved[0], moved[1]);
+      }
     }
-    u_set(data, "getX", gdx_field_number(first, 0));
-    u_set(data, "getY", gdx_field_number(u_at(args, 1), 0));
+    u_number(data, "getX", x);
+    u_number(data, "getY", y);
   } else if (op == EM_ALLOW) {
     u_set(data, "getAllowCompletion", zxv_boolean(1));
     u_set(self, "durationTimer", u_get(self, "duration"));
   } else if (op == EM_COMPLETE) {
     return zxv_boolean((!zxv_truth(u_get(data, "isContinuous")) ||
                         zxv_truth(u_get(data, "getAllowCompletion"))) &&
+                       u_num(data, "delayTimer") >= u_num(data, "delay") &&
+                       !u_num(data, "activeCount") &&
                        u_num(self, "durationTimer") >= u_num(self, "duration"));
   } else if (op == EM_PERCENT) {
+    if (u_num(data, "delayTimer") < u_num(data, "delay")) {
+      return zxv_number(0);
+    }
     float fraction =
         (float)u_num(self, "durationTimer") / (float)u_num(self, "duration");
     return zxv_number(fraction > 1 ? 1 : fraction);
@@ -195,14 +235,15 @@ static zx_value particle_channel(zx_value value, zx_value args) {
 static zx_value emitter_new(zx_value scratch, zx_value args) {
   zx_value self = zxv_object(), data = zxv_object(), storage = zxv_object(),
            source = u_at(args, 0);
-  int copy = zxv_length(args) > 0;
+  int copy = !u_is_undefined(source);
   if (copy && u_is_null(source)) {
     record_null();
   }
+  int reads = copy && u_is_undefined(u_get(source, "__emitter"));
+  copy = copy && !reads;
   u_set(self, "__emitter", data);
   gdx_number_field(self, storage, "duration", 0, zxv_number(1));
   gdx_number_field(self, storage, "durationTimer", 0, zxv_number(0));
-  u_set(data, "allocated", zxv_boolean(copy));
   for (int i = 0; i < u_count(emitter_getters); i++) {
     const char *key = emitter_getters[i];
     zx_value value = zxv_boolean(i == EM_ADDITIVE || i == EM_CLEAN);
@@ -230,6 +271,7 @@ static zx_value emitter_new(zx_value scratch, zx_value args) {
       u_set(self, emitter_setters[i], u_bind(emitter_config, self, EM_PUT, i));
     }
   }
+  emitter_motion_init(self, data, copy ? source : zxv_undefined());
   const char *ops[] = {"setPosition",        "allowCompletion", "isComplete",
                        "getPercentComplete", "flipY",           "scaleSize",
                        "scaleMotion",        "matchSize",       "matchXSize",
@@ -264,6 +306,10 @@ static zx_value emitter_new(zx_value scratch, zx_value args) {
       zxv_method1(value, "setAlwaysActive", zxv_boolean(1));
     }
     u_set(self, channel->getter, zxv_bind(particle_channel, value));
+  }
+  gdx_identify(self, EMITTER_CLASS);
+  if (reads) {
+    zxv_method1(self, "load", source);
   }
   return self;
 }

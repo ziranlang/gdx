@@ -3238,11 +3238,12 @@ export interface ColorAttribute {
 }
 
 export interface SpawnShapeValue {
+  save: (arg0: TextWriter) => void;
+  load: ((arg0: LineReader) => void) & ((arg0: ParticleValue) => void);
   isActive: () => boolean;
   isAlwaysActive: () => boolean;
   setActive: (arg0: boolean) => void;
   setAlwaysActive: (arg0: boolean) => void;
-  load: (arg0: ParticleValue) => void;
   isEdges: () => boolean;
   setEdges: (arg0: boolean) => void;
   getShape: () => AssetEnum;
@@ -3251,20 +3252,30 @@ export interface SpawnShapeValue {
   setSide: (arg0: AssetEnum) => void;
 }
 
+export interface TextWriter {
+  write: (arg0: string) => unknown;
+}
+
+export interface LineReader {
+  readLine: () => any;
+}
+
 export interface ParticleValue {
+  save: (arg0: TextWriter) => void;
+  load: ((arg0: LineReader) => void) & ((arg0: ParticleValue) => void);
   isActive: () => boolean;
   isAlwaysActive: () => boolean;
   setActive: (arg0: boolean) => void;
   setAlwaysActive: (arg0: boolean) => void;
-  load: (arg0: ParticleValue) => void;
 }
 
 export interface GradientColorValue {
+  save: (arg0: TextWriter) => void;
+  load: ((arg0: LineReader) => void) & ((arg0: ParticleValue) => void);
   isActive: () => boolean;
   isAlwaysActive: () => boolean;
   setActive: (arg0: boolean) => void;
   setAlwaysActive: (arg0: boolean) => void;
-  load: (arg0: ParticleValue) => void;
   getColor: (arg0: number) => number[];
   getColors: () => number[];
   setColors: (arg0: number[]) => void;
@@ -3273,11 +3284,12 @@ export interface GradientColorValue {
 }
 
 export interface IndependentScaledNumericValue {
+  save: (arg0: TextWriter) => void;
+  load: ((arg0: LineReader) => void) & ((arg0: ParticleValue) => void);
   isActive: () => boolean;
   isAlwaysActive: () => boolean;
   setActive: (arg0: boolean) => void;
   setAlwaysActive: (arg0: boolean) => void;
-  load: (arg0: ParticleValue) => void;
   set: (arg0: RangedNumericValue) => void;
   scale: (arg0: number) => void;
   newLowValue: () => number;
@@ -3304,11 +3316,12 @@ export interface IndependentScaledNumericValue {
 }
 
 export interface RangedNumericValue {
+  save: (arg0: TextWriter) => void;
+  load: ((arg0: LineReader) => void) & ((arg0: ParticleValue) => void);
   isActive: () => boolean;
   isAlwaysActive: () => boolean;
   setActive: (arg0: boolean) => void;
   setAlwaysActive: (arg0: boolean) => void;
-  load: (arg0: ParticleValue) => void;
   set: (arg0: RangedNumericValue) => void;
   scale: (arg0: number) => void;
   newLowValue: () => number;
@@ -3320,11 +3333,12 @@ export interface RangedNumericValue {
 }
 
 export interface ScaledNumericValue {
+  save: (arg0: TextWriter) => void;
+  load: ((arg0: LineReader) => void) & ((arg0: ParticleValue) => void);
   isActive: () => boolean;
   isAlwaysActive: () => boolean;
   setActive: (arg0: boolean) => void;
   setAlwaysActive: (arg0: boolean) => void;
-  load: (arg0: ParticleValue) => void;
   set: (arg0: RangedNumericValue) => void;
   scale: (arg0: number) => void;
   newLowValue: () => number;
@@ -3349,13 +3363,37 @@ export interface ScaledNumericValue {
 }
 
 export interface NumericValue {
+  save: (arg0: TextWriter) => void;
+  load: ((arg0: LineReader) => void) & ((arg0: ParticleValue) => void);
   isActive: () => boolean;
   isAlwaysActive: () => boolean;
   setActive: (arg0: boolean) => void;
   setAlwaysActive: (arg0: boolean) => void;
-  load: (arg0: ParticleValue) => void;
   getValue: () => number;
   setValue: (arg0: number) => void;
+}
+
+export interface ParticleEffect {
+  start: () => void;
+  update: (arg0: number) => void;
+  draw: (arg0: any, arg1?: number) => void;
+  allowCompletion: () => void;
+  isComplete: () => boolean;
+  reset: (arg0?: boolean, arg1?: boolean) => void;
+  setDuration: (arg0: number) => void;
+  setPosition: (arg0: number, arg1: number) => void;
+  setFlip: (arg0: boolean, arg1: boolean) => void;
+  flipY: () => void;
+  getEmitters: () => GdxArray<ParticleEmitter>;
+  findEmitter: (arg0: string | null) => any;
+  preAllocateParticles: () => void;
+  save: (arg0: TextWriter) => void;
+  loadEmitterImages: (arg0: any, arg1?: string | null) => void;
+  dispose: () => void;
+  getBoundingBox: () => any;
+  scaleEffect: ((arg0: number, arg1?: number) => void) &
+    ((arg0: number, arg1: number, arg2: number) => void);
+  setEmittersCleanUpBlendFunction: (arg0: boolean) => void;
 }
 
 export interface ParticleEmitter {
@@ -3418,6 +3456,57 @@ export interface ParticleEmitter {
   getSpawnWidth: () => ScaledNumericValue;
   getSpawnHeight: () => ScaledNumericValue;
   getSpawnShape: () => SpawnShapeValue;
+  addParticle: () => void;
+  addParticles: (arg0: number) => void;
+  update: (arg0: number) => void;
+  draw: (arg0: any, arg1?: number) => void;
+  start: () => void;
+  reset: (arg0?: boolean) => void;
+  getSprites: () => GdxArray<any>;
+  setSprites: (arg0: GdxArray<any>) => void;
+  preAllocateParticles: () => void;
+  setFlip: (arg0: boolean, arg1: boolean) => void;
+  getBoundingBox: () => any;
+  getActiveCount: () => number;
+  newParticle: (arg0: any) => any;
+  getParticles: () => any[];
+  save: (arg0: TextWriter) => void;
+  load: (arg0: LineReader) => void;
+}
+
+export interface ParticleEffectPool {
+  readonly max: number;
+  peak: number;
+  obtain: () => PooledEffect;
+  free: (arg0: PooledEffect) => void;
+  fill: (arg0: number) => void;
+  freeAll: (arg0: GdxArray<PooledEffect>) => void;
+  clear: () => void;
+  getFree: () => number;
+}
+
+export interface PooledEffect {
+  start: () => void;
+  update: (arg0: number) => void;
+  draw: (arg0: any, arg1?: number) => void;
+  allowCompletion: () => void;
+  isComplete: () => boolean;
+  reset: (arg0?: boolean, arg1?: boolean) => void;
+  setDuration: (arg0: number) => void;
+  setPosition: (arg0: number, arg1: number) => void;
+  setFlip: (arg0: boolean, arg1: boolean) => void;
+  flipY: () => void;
+  getEmitters: () => GdxArray<ParticleEmitter>;
+  findEmitter: (arg0: string | null) => any;
+  preAllocateParticles: () => void;
+  save: (arg0: TextWriter) => void;
+  loadEmitterImages: (arg0: any, arg1?: string | null) => void;
+  dispose: () => void;
+  getBoundingBox: () => any;
+  scaleEffect: ((arg0: number, arg1?: number) => void) &
+    ((arg0: number, arg1: number, arg2: number) => void);
+  setEmittersCleanUpBlendFunction: (arg0: boolean) => void;
+  free: () => void;
 }
 
 export interface FontColor {
@@ -4511,4 +4600,12 @@ export declare const ScaledNumericValue: { new (): ScaledNumericValue };
 export declare const RangedNumericValue: { new (): RangedNumericValue };
 export declare const NumericValue: { new (): NumericValue };
 export declare const ParticleValue: { new (): ParticleValue };
-export declare const ParticleEmitter: { new (arg0?: ParticleEmitter): ParticleEmitter };
+export declare const PooledEffect: object;
+export declare const ParticleEffectPool: {
+  new (arg0: ParticleEffect, arg1: number, arg2: number): ParticleEffectPool;
+};
+export declare const ParticleEffect: { new (arg0?: ParticleEffect): ParticleEffect };
+export declare const Particle: { new (arg0: any): any };
+export declare const ParticleEmitter: {
+  new (arg0?: ParticleEmitter | LineReader): ParticleEmitter;
+};

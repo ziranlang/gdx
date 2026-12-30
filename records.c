@@ -31,6 +31,7 @@ static void record_null(void) {
 #include "records_vertex.h"
 #include "records_assets.h"
 #include "particle_emitter.h"
+#include "particle_effect.h"
 #include "json_tree.h"
 #include "vertex_layout.h"
 #include "json_output.h"
@@ -1693,9 +1694,39 @@ static void zx_module_init(void) {
       "getXOffsetValue(): RangedNumericValue; getYOffsetValue(): "
       "RangedNumericValue; getSpawnWidth(): ScaledNumericValue; "
       "getSpawnHeight(): ScaledNumericValue; getSpawnShape(): "
-      "SpawnShapeValue; } export declare const ParticleEmitter: { "
-      "new(source?: ParticleEmitter): ParticleEmitter; }; export interface "
-      "ParticleValue { isActive(): boolean; isAlwaysActive(): boolean; "
+      "SpawnShapeValue; addParticle(): void; addParticles(count: number): void; "
+      "update(delta: number): void; draw(batch: any, delta?: number): void; "
+      "start(): void; reset(start?: boolean): void; getSprites(): GdxArray<any>; "
+      "setSprites(sprites: GdxArray<any>): void; preAllocateParticles(): void; "
+      "setFlip(flipX: boolean, flipY: boolean): void; getBoundingBox(): any; "
+      "getActiveCount(): number; newParticle(sprite: any): any; getParticles(): "
+      "any[]; save(output: TextWriter): void; load(reader: LineReader): void; } "
+      "export declare const ParticleEmitter: { new(source?: ParticleEmitter | "
+      "LineReader): ParticleEmitter; }; export declare const Particle: { "
+      "new(sprite: any): any; }; export interface LineReader { readLine(): any; } "
+      "export interface TextWriter { write(text: string): unknown; } "
+      "export interface ParticleEffect { start(): void; update(delta: number): "
+      "void; draw(batch: any, delta?: number): void; allowCompletion(): void; "
+      "isComplete(): boolean; reset(resetScaling?: boolean, start?: boolean): "
+      "void; setDuration(duration: number): void; setPosition(x: number, y: "
+      "number): void; setFlip(flipX: boolean, flipY: boolean): void; flipY(): "
+      "void; getEmitters(): GdxArray<ParticleEmitter>; findEmitter(name: string | "
+      "null): any; preAllocateParticles(): void; save(output: "
+      "TextWriter): void; loadEmitterImages(atlas: any, prefix?: string | null): "
+      "void; dispose(): void; getBoundingBox(): any; scaleEffect(size: number, "
+      "motion?: number): void; scaleEffect(x: number, y: number, motion: number): "
+      "void; setEmittersCleanUpBlendFunction(enabled: boolean): void; } export "
+      "declare const ParticleEffect: { new(source?: ParticleEffect): "
+      "ParticleEffect; }; export interface PooledEffect extends ParticleEffect { "
+      "free(): void; } export declare const PooledEffect: object; export interface "
+      "ParticleEffectPool { readonly max: number; peak: number; obtain(): "
+      "PooledEffect; free(effect: PooledEffect): void; fill(count: number): void; "
+      "freeAll(effects: GdxArray<PooledEffect>): void; clear(): void; getFree(): "
+      "number; } export declare const ParticleEffectPool: { new(effect: "
+      "ParticleEffect, initialCapacity: number, max: number): ParticleEffectPool; "
+      "}; export interface "
+      "ParticleValue { save(output: TextWriter): void; load(reader: LineReader): "
+      "void; isActive(): boolean; isAlwaysActive(): boolean; "
       "setActive(value: boolean): void; setAlwaysActive(value: boolean): "
       "void; load(other: ParticleValue): void; } export declare const "
       "ParticleValue: { new(): ParticleValue; }; export interface "
@@ -2133,20 +2164,28 @@ static void zx_module_init(void) {
       "string | null, fragmentShader: string | null): Config; };");
   zx_value particle_scratch =
       zxv_list(zxv_number(0), zxv_number(0), zxv_number(0), zxv_number(0));
-  zxv_export("ParticleEmitter", zxv_bind(emitter_new, particle_scratch));
-  zxv_export("ParticleValue", u_bind(particle_value_new, particle_scratch, PV_BASE, 0));
-  zxv_export("NumericValue",
-             u_bind(particle_value_new, particle_scratch, PV_NUMERIC, 0));
-  zxv_export("RangedNumericValue",
-             u_bind(particle_value_new, particle_scratch, PV_RANGE, 0));
-  zxv_export("ScaledNumericValue",
-             u_bind(particle_value_new, particle_scratch, PV_SCALED, 0));
+  zx_value emitter = gdx_register(zxv_bind(emitter_new, particle_scratch),
+                                  EMITTER_CLASS, GDX_DEFAULT_CTOR, 0);
+  zxv_export("ParticleEmitter", emitter);
+  zxv_export("Particle",
+             gdx_register(zxv_bind(particle_new, zxv_null()), EMITTER_CLASS ".Particle",
+                          GDX_STATIC | GDX_MEMBER,
+                          "com.badlogic.gdx.graphics.g2d.Sprite"));
+  zxv_export("ParticleEffect", gdx_register(zxv_bind(effect_new, emitter), EFFECT_CLASS,
+                                            GDX_DEFAULT_CTOR, 0));
+  zxv_export("ParticleEffectPool",
+             gdx_register(zxv_bind(effect_pool_new, emitter), EFFECT_POOL, 0,
+                          "com.badlogic.gdx.utils.Pool"));
+  zxv_export("PooledEffect", gdx_register(zxv_object(), EFFECT_POOL ".PooledEffect",
+                                          GDX_MEMBER, EFFECT_CLASS));
+  zxv_export("ParticleValue", particle_class(particle_scratch, PV_BASE));
+  zxv_export("NumericValue", particle_class(particle_scratch, PV_NUMERIC));
+  zxv_export("RangedNumericValue", particle_class(particle_scratch, PV_RANGE));
+  zxv_export("ScaledNumericValue", particle_class(particle_scratch, PV_SCALED));
   zxv_export("IndependentScaledNumericValue",
-             u_bind(particle_value_new, particle_scratch, PV_INDEPENDENT, 0));
-  zxv_export("GradientColorValue",
-             u_bind(particle_value_new, particle_scratch, PV_GRADIENT, 0));
-  zxv_export("SpawnShapeValue",
-             u_bind(particle_value_new, particle_scratch, PV_SHAPE, 0));
+             particle_class(particle_scratch, PV_INDEPENDENT));
+  zxv_export("GradientColorValue", particle_class(particle_scratch, PV_GRADIENT));
+  zxv_export("SpawnShapeValue", particle_class(particle_scratch, PV_SHAPE));
   zx_value registry = material_registry();
   zxv_export("Attribute", registry);
   zx_value shaderColor = material_class(registry, MA_COLOR);

@@ -392,6 +392,11 @@ com.badlogic.gdx.graphics.g3d.environment.SpotLight vector3.c
 com.badlogic.gdx.graphics.g3d.environment.AmbientCubemap vector3.c
 com.badlogic.gdx.graphics.g3d.environment.SphericalHarmonics vector3.c
 com.badlogic.gdx.graphics.g2d.ParticleEmitter records.c
+com.badlogic.gdx.graphics.g2d.ParticleEmitter.Particle records.c
+com.badlogic.gdx.graphics.g2d.ParticleEffect records.c
+com.badlogic.gdx.graphics.g2d.ParticleEffectPool records.c
+com.badlogic.gdx.graphics.g2d.ParticleEffectPool.PooledEffect records.c
+com.badlogic.gdx.scenes.scene2d.ui.ParticleEffectActor scene.c
 com.badlogic.gdx.graphics.g2d.ParticleEmitter.ParticleValue records.c
 com.badlogic.gdx.graphics.g2d.ParticleEmitter.NumericValue records.c
 com.badlogic.gdx.graphics.g2d.ParticleEmitter.RangedNumericValue records.c

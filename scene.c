@@ -114,6 +114,7 @@ static zx_value scene_change(zx_value actor) {
 #include "scene_tooltip.h"
 #include "scene_gesture.h"
 #include "scene_drag_drop.h"
+#include "scene_particle.h"
 #include "scene_interfaces.h"
 
 static void zx_module_init(void) {
@@ -966,6 +967,12 @@ static void zx_module_init(void) {
       "export interface Widget extends Actor, Layout { needsLayout(): boolean; }\n"
       "export interface WidgetGroup extends Group, Layout { needsLayout(): boolean; }\n"
       "export declare const Widget: { new(): Widget; };\n"
+      "export interface ParticleEffectActor extends Actor { start():void; "
+      "cancel():void; allowCompletion():void; dispose():void; isRunning():boolean; "
+      "getEffect():any; isResetOnStart():boolean; setResetOnStart(reset:boolean):"
+      "ParticleEffectActor; isAutoRemove():boolean; setAutoRemove(remove:boolean):"
+      "ParticleEffectActor; } export declare const ParticleEffectActor:{new(effect:"
+      "any,resetOnStart:boolean):ParticleEffectActor;};\n"
       "export declare const WidgetGroup: { new(): WidgetGroup; new(actors: "
       "Actor[]): WidgetGroup; new(...actors: Actor[]): WidgetGroup; };\n"
       "export interface SceneDrawable { getMinWidth(): number; getMinHeight(): "
@@ -1368,6 +1375,9 @@ static void zx_module_init(void) {
              gdx_register(u_bind(widget_new, modes, 0, 0),
                           "com.badlogic.gdx.scenes.scene2d.ui.Widget", GDX_DEFAULT_CTOR,
                           "com.badlogic.gdx.scenes.scene2d.Actor"));
+  zxv_export("ParticleEffectActor",
+             gdx_register(u_bind(particle_actor_new, modes, 0, 0),
+                          SCENE_BASE "ui.ParticleEffectActor", 0, SCENE_BASE "Actor"));
   zxv_export("WidgetGroup",
              gdx_register(u_bind(widget_new, modes, 1, 0),
                           "com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup",
