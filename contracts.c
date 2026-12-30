@@ -1107,7 +1107,8 @@ static zx_value constants_QuadTreeFloat(void) {
   return result;
 }
 
-#include "stream_utils.h"
+#include "data_streams.h"
+#include "exceptions.h"
 
 enum {
   LZMA_LITERAL,
@@ -1950,6 +1951,36 @@ static void zx_module_init(void) {
       "reset(): void; close(): void; }\n"
       "export declare const LittleEndianInputStream: { new(input: unknown): "
       "LittleEndianInputStream };\n"
+      "export interface DataInput extends LittleEndianInputStream { readInt(positive?: "
+      "boolean): number; /** Null when null was written. */ readString(): string; }\n"
+      "export declare const DataInput: { new(input: unknown): DataInput };\n"
+      "export interface DataOutput { write(data: number | number[], offset?: number, "
+      "length?: number): void; writeByte(value: number): void; writeBoolean(value: "
+      "boolean): void; writeShort(value: number): void; writeChar(value: number | "
+      "string): void; writeInt(value: number, positive?: boolean): number; "
+      "writeLong(value: number): void; writeFloat(value: number): void; "
+      "writeDouble(value: number): void; writeChars(text: string): void; "
+      "writeBytes(text: string): void; writeUTF(text: string): void; "
+      "writeString(text: string | null): void; size(): number; flush(): void; close(): "
+      "void; }\n"
+      "export declare const DataOutput: { new(output: unknown): DataOutput };\n"
+      "export interface DataBuffer extends DataOutput { getBuffer(): number[]; "
+      "toArray(): number[]; }\n"
+      "export declare const DataBuffer: { new(size?: number): DataBuffer };\n"
+      "export interface CRC { Init(): void; Update(data: number[], offset?: number, "
+      "size?: number): void; UpdateByte(value: number): void; GetDigest(): number; }\n"
+      "export declare const CRC: { new(): CRC; readonly Table: number[] };\n"
+      "export interface GdxRuntimeException { readonly name: string; readonly message: "
+      "string; getMessage(): string | null; getCause(): any; toString(): string; }\n"
+      "export declare const GdxRuntimeException: { new(message: unknown, cause?: "
+      "unknown): GdxRuntimeException };\n"
+      "export interface ReflectionException extends GdxRuntimeException {}\n"
+      "export declare const ReflectionException: { new(message?: unknown, cause?: "
+      "unknown): ReflectionException };\n"
+      "export interface SerializationException extends GdxRuntimeException { "
+      "causedBy(type: unknown): boolean; addTrace(info: string | null): void; }\n"
+      "export declare const SerializationException: { new(message?: unknown, cause?: "
+      "unknown): SerializationException };\n"
       "export interface Base { readonly kNumRepDistances: number; readonly "
       "kNumStates: number; readonly kNumPosSlotBits: number; readonly "
       "kDicLogSizeMin: number; readonly kNumLenToPosStatesBits: number; readonly "
@@ -2321,6 +2352,17 @@ static void zx_module_init(void) {
                           GDX_MEMBER | GDX_STATIC, NULL));
   zxv_export("LittleEndianInputStream",
              gdx_register(zxv_bind(little_new, zxv_null()), LITTLE_NAME, 0, NULL));
+  zxv_export("DataInput", gdx_register(zxv_bind(data_input_new, zxv_null()),
+                                       DATA_NAME "Input", 0, NULL));
+  zxv_export("DataOutput", gdx_register(zxv_bind(data_output_new, zxv_null()),
+                                        DATA_NAME "Output", 0, NULL));
+  zxv_export("DataBuffer",
+             gdx_register(zxv_bind(data_buffer_new, zxv_null()), DATA_NAME "Buffer",
+                          GDX_DEFAULT_CTOR, DATA_NAME "Output"));
+  zxv_export("CRC", crc_class());
+  zxv_export("GdxRuntimeException", exception_class(EXCEPTION_GDX));
+  zxv_export("SerializationException", exception_class(EXCEPTION_SERIALIZATION));
+  zxv_export("ReflectionException", exception_class(EXCEPTION_REFLECTION));
   zxv_export("Base", constants_Base());
   zxv_export("ClassReflection", class_reflection());
   zxv_export(

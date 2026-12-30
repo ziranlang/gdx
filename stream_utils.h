@@ -339,14 +339,15 @@ static zx_value little_pass(zx_value binding, zx_value args) {
   return zxv_call_receiver(zxv_get(in, u_at(binding, 1)), in, args);
 }
 
+static const char *little_names[] = {
+    "readFully", "skipBytes",         "readBoolean", "readByte", "readUnsignedByte",
+    "readShort", "readUnsignedShort", "readChar",    "readInt",  "readLong",
+    "readFloat", "readDouble",        "readLine",    "readUTF"};
+
 static zx_value little_new(zx_value context, zx_value args) {
   zx_value self = zxv_record("in", u_at(args, 0), "__held", zxv_null());
-  const char *names[] = {
-      "readFully", "skipBytes",         "readBoolean", "readByte", "readUnsignedByte",
-      "readShort", "readUnsignedShort", "readChar",    "readInt",  "readLong",
-      "readFloat", "readDouble",        "readLine",    "readUTF"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(little_call, self, i, 0));
+  for (int i = 0; i < u_count(little_names); i++) {
+    u_set(self, little_names[i], u_bind(little_call, self, i, 0));
   }
   const char *passed[] = {"read", "skip",  "available", "markSupported",
                           "mark", "reset", "close"};

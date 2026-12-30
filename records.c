@@ -50,6 +50,8 @@ static void record_null(void) {
 #include "xml_element.h"
 #include "xml_reader.h"
 #include "xml_writer.h"
+#include "ubjson.h"
+#include "properties_text.h"
 #include "performance_group.h"
 #include "screen_utils.h"
 
@@ -2292,6 +2294,12 @@ static void zx_module_init(void) {
                                        XML_READER_NAME, 0, NULL));
   zxv_export("XmlWriter", gdx_register(zxv_bind(xml_writer_new, zxv_null()),
                                        XML_WRITER_NAME, 0, NULL));
+  zxv_export("UBJsonReader",
+             gdx_register(zxv_bind(ub_reader_new, zxv_null()), UBJSON_NAME "Reader",
+                          GDX_DEFAULT_CTOR, NULL));
+  zxv_export("UBJsonWriter", gdx_register(zxv_bind(ub_writer_new, zxv_null()),
+                                          UBJSON_NAME "Writer", 0, NULL));
+  zxv_export("PropertiesUtils", properties_class());
   zxv_export("NativeInputConfiguration", zxv_bind(input_config_new, zxv_null()));
   zxv_export("HttpRequest", zxv_bind(http_request_new, zxv_null()));
   zxv_export("HttpRequestBuilder", http_builder_type());

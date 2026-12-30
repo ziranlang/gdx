@@ -1417,6 +1417,104 @@ export interface Base {
   GetLenToPosState: (arg0: number) => number;
 }
 
+export interface ReflectionException {
+  readonly name: string;
+  readonly message: string;
+  getMessage: () => string | null;
+  getCause: () => any;
+  toString: () => string;
+}
+
+export interface SerializationException {
+  readonly name: string;
+  readonly message: string;
+  getMessage: () => string | null;
+  getCause: () => any;
+  toString: () => string;
+  causedBy: (arg0: unknown) => boolean;
+  addTrace: (arg0: string | null) => void;
+}
+
+export interface GdxRuntimeException {
+  readonly name: string;
+  readonly message: string;
+  getMessage: () => string | null;
+  getCause: () => any;
+  toString: () => string;
+}
+
+export interface CRC {
+  Init: () => void;
+  Update: (arg0: number[], arg1?: number, arg2?: number) => void;
+  UpdateByte: (arg0: number) => void;
+  GetDigest: () => number;
+}
+
+export interface DataBuffer {
+  write: (arg0: number | number[], arg1?: number, arg2?: number) => void;
+  writeByte: (arg0: number) => void;
+  writeBoolean: (arg0: boolean) => void;
+  writeShort: (arg0: number) => void;
+  writeChar: (arg0: number | string) => void;
+  writeInt: (arg0: number, arg1?: boolean) => number;
+  writeLong: (arg0: number) => void;
+  writeFloat: (arg0: number) => void;
+  writeDouble: (arg0: number) => void;
+  writeChars: (arg0: string) => void;
+  writeBytes: (arg0: string) => void;
+  writeUTF: (arg0: string) => void;
+  writeString: (arg0: string | null) => void;
+  size: () => number;
+  flush: () => void;
+  close: () => void;
+  getBuffer: () => number[];
+  toArray: () => number[];
+}
+
+export interface DataOutput {
+  write: (arg0: number | number[], arg1?: number, arg2?: number) => void;
+  writeByte: (arg0: number) => void;
+  writeBoolean: (arg0: boolean) => void;
+  writeShort: (arg0: number) => void;
+  writeChar: (arg0: number | string) => void;
+  writeInt: (arg0: number, arg1?: boolean) => number;
+  writeLong: (arg0: number) => void;
+  writeFloat: (arg0: number) => void;
+  writeDouble: (arg0: number) => void;
+  writeChars: (arg0: string) => void;
+  writeBytes: (arg0: string) => void;
+  writeUTF: (arg0: string) => void;
+  writeString: (arg0: string | null) => void;
+  size: () => number;
+  flush: () => void;
+  close: () => void;
+}
+
+export interface DataInput {
+  readFully: (arg0: number[], arg1?: number, arg2?: number) => void;
+  skipBytes: (arg0: number) => number;
+  readBoolean: () => boolean;
+  readByte: () => number;
+  readUnsignedByte: () => number;
+  readShort: () => number;
+  readUnsignedShort: () => number;
+  readChar: () => number;
+  readLong: () => number;
+  readFloat: () => number;
+  readDouble: () => number;
+  readLine: () => string | null;
+  readUTF: () => string;
+  read: (arg0?: number[], arg1?: number, arg2?: number) => number;
+  skip: (arg0: number) => number;
+  available: () => number;
+  markSupported: () => boolean;
+  mark: (arg0: number) => void;
+  reset: () => void;
+  close: () => void;
+  readInt: (arg0?: boolean) => number;
+  readString: () => string;
+}
+
 export interface LittleEndianInputStream {
   readFully: (arg0: number[], arg1?: number, arg2?: number) => void;
   skipBytes: (arg0: number) => number;
@@ -3120,6 +3218,19 @@ export declare const ClassReflection: {
   newInstance: (arg0: unknown) => unknown;
 };
 export declare const Base: Base;
+export declare const ReflectionException: {
+  new (arg0?: unknown, arg1?: unknown): ReflectionException;
+};
+export declare const SerializationException: {
+  new (arg0?: unknown, arg1?: unknown): SerializationException;
+};
+export declare const GdxRuntimeException: {
+  new (arg0: unknown, arg1?: unknown): GdxRuntimeException;
+};
+export declare const CRC: { new (): CRC; readonly Table: number[] };
+export declare const DataBuffer: { new (arg0?: number): DataBuffer };
+export declare const DataOutput: { new (arg0: unknown): DataOutput };
+export declare const DataInput: { new (arg0: unknown): DataInput };
 export declare const LittleEndianInputStream: {
   new (arg0: unknown): LittleEndianInputStream;
 };

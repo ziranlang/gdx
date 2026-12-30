@@ -94,7 +94,9 @@ static int json_is_io_error(zx_value error) {
     return 0;
   }
   zx_value message = u_get(error, "message");
-  return zxv_equal(u_get(error, "name"), zxv_string("IOException")) ||
+  zx_value name = u_get(error, "name");
+  return u_is(name, "IOException") || u_is(name, "EOFException") ||
+         u_is(name, "UTFDataFormatException") ||
          (zxv_is_string(message) &&
           zxv_starts_with(message, zxv_string("IOException")));
 }

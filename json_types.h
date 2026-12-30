@@ -36,6 +36,25 @@
   "number?(name: string | null, value: number, text: string): void; unescape?(text: "  \
   "string): string; }\n"                                                               \
   "export declare const JsonReader: {new(): JsonReader};\n"                            \
+  "/** A stream of signed bytes, a DataInput or a FileHandle. */\n"                    \
+  "export interface UBJsonReader { oldFormat: boolean; parse(input: "                  \
+  "unknown): JsonValue; }\n"                                                           \
+  "export declare const UBJsonReader: {new(): UBJsonReader};\n"                        \
+  "/** A whole number is written as an int, or as a long when it needs one."           \
+  " Any other number is written as a float when that keeps it, and as a "              \
+  "double otherwise. */\n"                                                             \
+  "export interface UBJsonWriter { object(name?: string): UBJsonWriter; "              \
+  "array(name?: string): UBJsonWriter; name(name: string): UBJsonWriter; "             \
+  "value(value?: unknown): UBJsonWriter; set(name: string, value?: "                   \
+  "unknown): UBJsonWriter; pop(): UBJsonWriter; flush(): void; close(): "              \
+  "void; }\n"                                                                          \
+  "export declare const UBJsonWriter: {new(output: unknown): "                         \
+  "UBJsonWriter};\n"                                                                   \
+  "/** The java.util.Properties text format, for an ObjectMap of strings. "            \
+  "*/\n"                                                                               \
+  "export declare const PropertiesUtils: { load(properties: unknown, "                 \
+  "reader: unknown): void; store(properties: unknown, writer: unknown, "               \
+  "comment?: string | null): void };\n"                                                \
   "export interface JsonToken { chars: number[]; start: number; length: number; "      \
   "unescape: boolean; type: AssetEnum; equalsString(text: string | null): boolean; "   \
   "toString(): string; value(): JsonValue; }\n"                                        \

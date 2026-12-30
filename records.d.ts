@@ -1649,85 +1649,20 @@ export interface NativeInputCloseCallback {
   onClose: (arg0: boolean) => boolean;
 }
 
-export interface XmlTarget {
-  write: (arg0: any, arg1?: number, arg2?: number) => unknown;
+export interface UBJsonWriter {
+  object: (arg0?: string) => UBJsonWriter;
+  array: (arg0?: string) => UBJsonWriter;
+  name: (arg0: string) => UBJsonWriter;
+  value: (arg0?: unknown) => UBJsonWriter;
+  set: (arg0: string, arg1?: unknown) => UBJsonWriter;
+  pop: () => UBJsonWriter;
   flush: () => void;
   close: () => void;
 }
 
-export interface XmlWriter {
-  write: (arg0: any, arg1?: number, arg2?: number) => unknown;
-  flush: () => void;
-  close: () => void;
-  indent: number;
-  element: (arg0: string, arg1?: unknown) => XmlWriter;
-  attribute: (arg0: string, arg1: unknown) => XmlWriter;
-  text: (arg0: unknown) => XmlWriter;
-  pop: () => XmlWriter;
-}
-
-export interface XmlReader {
-  parse: ((arg0: number[], arg1: number, arg2: number) => Element) &
-    ((arg0: string | Uint8Array | JsonInput) => Element);
-  open?: (arg0: string) => void;
-  attribute?: (arg0: string, arg1: string) => void;
-  entity?: (arg0: string) => string | null;
-  text?: (arg0: string) => void;
-  close?: () => void;
-}
-
-export interface Element {
-  getName: () => string;
-  getParent: () => Element | null;
-  getChildren: () => GdxArray<Element> | null;
-  getChild: (arg0: number) => Element;
-  getChildCount: () => number;
-  addChild: (arg0: Element) => void;
-  removeChild: (arg0: number | Element) => void;
-  replaceChild: (arg0: Element, arg1: Element) => void;
-  remove: () => void;
-  getChildByName: (arg0: string) => Element | null;
-  getChildByNameRecursive: (arg0: string) => Element | null;
-  hasChild: (arg0: string) => boolean;
-  hasChildRecursive: (arg0: string) => boolean;
-  getChildrenByName: (arg0: string) => GdxArray<Element>;
-  getChildrenByNameRecursively: (arg0: string) => GdxArray<Element>;
-  getText: () => string | null;
-  setText: (arg0: string | null) => void;
-  getAttributes: () => ElementAttributes | null;
-  hasAttribute: (arg0: string) => boolean;
-  setAttribute: (arg0: string, arg1: string) => void;
-  getAttribute: ((arg0: string, arg1?: string) => string) &
-    ((arg0: string, arg1: string | null) => string | null);
-  get: ((arg0: string, arg1?: string) => string) &
-    ((arg0: string, arg1: string | null) => string | null);
-  getBoolean: (arg0: string, arg1?: boolean) => boolean;
-  getBooleanAttribute: (arg0: string, arg1?: boolean) => boolean;
-  getFloat: (arg0: string, arg1?: number) => number;
-  getFloatAttribute: (arg0: string, arg1?: number) => number;
-  getInt: (arg0: string, arg1?: number) => number;
-  getIntAttribute: (arg0: string, arg1?: number) => number;
-  toString: (arg0?: string) => string;
-}
-
-export interface ElementAttributes {
-  size: number;
-  get: (arg0: string) => string | null;
-  put: (arg0: string, arg1: string) => string | null;
-  containsKey: (arg0: string) => boolean;
-  remove: (arg0: string) => string | null;
-  clear: () => void;
-}
-
-export type JsonInput = JsonStream | { reader: (arg0?: string) => JsonStream };
-
-export interface JsonStream {
-  read: (arg0: number[], arg1: number, arg2: number) => number;
-  close?: () => void;
-}
-
-export interface JsonProcessor {
-  process: (arg0: JsonValue) => void;
+export interface UBJsonReader {
+  oldFormat: boolean;
+  parse: (arg0: unknown) => JsonValue;
 }
 
 export interface JsonValue {
@@ -1821,6 +1756,87 @@ export interface JsonIterator {
   next: () => JsonValue;
   remove: () => void;
   iterator: () => JsonIterator;
+}
+
+export interface XmlTarget {
+  write: (arg0: any, arg1?: number, arg2?: number) => unknown;
+  flush: () => void;
+  close: () => void;
+}
+
+export interface XmlWriter {
+  write: (arg0: any, arg1?: number, arg2?: number) => unknown;
+  flush: () => void;
+  close: () => void;
+  indent: number;
+  element: (arg0: string, arg1?: unknown) => XmlWriter;
+  attribute: (arg0: string, arg1: unknown) => XmlWriter;
+  text: (arg0: unknown) => XmlWriter;
+  pop: () => XmlWriter;
+}
+
+export interface XmlReader {
+  parse: ((arg0: number[], arg1: number, arg2: number) => Element) &
+    ((arg0: string | Uint8Array | JsonInput) => Element);
+  open?: (arg0: string) => void;
+  attribute?: (arg0: string, arg1: string) => void;
+  entity?: (arg0: string) => string | null;
+  text?: (arg0: string) => void;
+  close?: () => void;
+}
+
+export interface Element {
+  getName: () => string;
+  getParent: () => Element | null;
+  getChildren: () => GdxArray<Element> | null;
+  getChild: (arg0: number) => Element;
+  getChildCount: () => number;
+  addChild: (arg0: Element) => void;
+  removeChild: (arg0: number | Element) => void;
+  replaceChild: (arg0: Element, arg1: Element) => void;
+  remove: () => void;
+  getChildByName: (arg0: string) => Element | null;
+  getChildByNameRecursive: (arg0: string) => Element | null;
+  hasChild: (arg0: string) => boolean;
+  hasChildRecursive: (arg0: string) => boolean;
+  getChildrenByName: (arg0: string) => GdxArray<Element>;
+  getChildrenByNameRecursively: (arg0: string) => GdxArray<Element>;
+  getText: () => string | null;
+  setText: (arg0: string | null) => void;
+  getAttributes: () => ElementAttributes | null;
+  hasAttribute: (arg0: string) => boolean;
+  setAttribute: (arg0: string, arg1: string) => void;
+  getAttribute: ((arg0: string, arg1?: string) => string) &
+    ((arg0: string, arg1: string | null) => string | null);
+  get: ((arg0: string, arg1?: string) => string) &
+    ((arg0: string, arg1: string | null) => string | null);
+  getBoolean: (arg0: string, arg1?: boolean) => boolean;
+  getBooleanAttribute: (arg0: string, arg1?: boolean) => boolean;
+  getFloat: (arg0: string, arg1?: number) => number;
+  getFloatAttribute: (arg0: string, arg1?: number) => number;
+  getInt: (arg0: string, arg1?: number) => number;
+  getIntAttribute: (arg0: string, arg1?: number) => number;
+  toString: (arg0?: string) => string;
+}
+
+export interface ElementAttributes {
+  size: number;
+  get: (arg0: string) => string | null;
+  put: (arg0: string, arg1: string) => string | null;
+  containsKey: (arg0: string) => boolean;
+  remove: (arg0: string) => string | null;
+  clear: () => void;
+}
+
+export type JsonInput = JsonStream | { reader: (arg0?: string) => JsonStream };
+
+export interface JsonStream {
+  read: (arg0: number[], arg1: number, arg2: number) => number;
+  close?: () => void;
+}
+
+export interface JsonProcessor {
+  process: (arg0: JsonValue) => void;
 }
 
 export interface JsonMatcher {
@@ -3980,6 +3996,12 @@ export declare const HttpRequestBuilder: {
 };
 export declare const HttpRequest: { new (arg0?: string): HttpRequest };
 export declare const NativeInputConfiguration: { new (): NativeInputConfiguration };
+export declare const PropertiesUtils: {
+  load: (arg0: unknown, arg1: unknown) => void;
+  store: (arg0: unknown, arg1: unknown, arg2?: string | null) => void;
+};
+export declare const UBJsonWriter: { new (arg0: unknown): UBJsonWriter };
+export declare const UBJsonReader: { new (): UBJsonReader };
 export declare const XmlWriter: { new (arg0: XmlTarget): XmlWriter };
 export declare const XmlReader: { new (): XmlReader };
 export declare const Element: { new (arg0: string, arg1: Element | null): Element };
