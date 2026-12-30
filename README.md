@@ -471,6 +471,14 @@ images. `ziran/gdx/textures` has `Cubemap`, `TextureArray` and `Texture3D`.
 `Texture.invalidateAllTextures(Gdx.app)` loads every managed texture again after the
 driver lost them. TGA, GIF and PSD files do not load.
 
+`ziran/gdx/framebuffers` draws to textures instead of the screen. Call `begin` on a
+`FrameBuffer`, draw, call `end`, and use `getColorBufferTexture()` like any other image.
+`FrameBufferBuilder` adds more textures, depth, stencil and multisample buffers.
+`FrameBuffer.invalidateAllFrameBuffers(app)` builds each buffer again once; in Java this
+call never returns for the running app. `ScreenUtils` clears the screen or reads it back.
+`ziran/gdx/pixmap_packer` puts many small images on a few large pages with `PixmapPacker`,
+makes a `TextureAtlas` of them, and stores that with `PixmapPackerIO`.
+
 For a client-side `Mesh`, choose `VertexDataType.VertexArray` and pass the
 vertex and index capacities and a `VertexAttributes` layout. Whole-mesh
 bounds include every vertex. Ranged bounds follow the index order when

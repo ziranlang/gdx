@@ -206,7 +206,7 @@ export interface TextureRegion {
     ) => void);
   scroll: (arg0: number, arg1: number) => void;
   split: (arg0: number, arg1: number) => TextureRegion[][];
-  getTexture: () => RegionTexture | null;
+  getTexture: () => RegionTexture;
   setTexture: (arg0: RegionTexture | null) => void;
   getU: () => number;
   getV: () => number;
@@ -381,7 +381,7 @@ export interface Sprite {
     ) => void);
   scroll: (arg0: number, arg1: number) => void;
   split: (arg0: number, arg1: number) => TextureRegion[][];
-  getTexture: () => RegionTexture | null;
+  getTexture: () => RegionTexture;
   setTexture: (arg0: RegionTexture | null) => void;
   getU: () => number;
   getV: () => number;
@@ -497,7 +497,7 @@ export interface AtlasRegion {
     ) => void);
   scroll: (arg0: number, arg1: number) => void;
   split: (arg0: number, arg1: number) => TextureRegion[][];
-  getTexture: () => RegionTexture | null;
+  getTexture: () => RegionTexture;
   setTexture: (arg0: RegionTexture | null) => void;
   getU: () => number;
   getV: () => number;
@@ -548,7 +548,7 @@ export interface AtlasSprite {
     ) => void);
   scroll: (arg0: number, arg1: number) => void;
   split: (arg0: number, arg1: number) => TextureRegion[][];
-  getTexture: () => RegionTexture | null;
+  getTexture: () => RegionTexture;
   setTexture: (arg0: RegionTexture | null) => void;
   getU: () => number;
   getV: () => number;
@@ -2168,6 +2168,10 @@ export interface RemoteSender {
 
 export interface ShaderProgramConstructor {
   new (arg0: string | null, arg1: string | null): ShaderProgram;
+  new (
+    arg0: { readString: (arg0?: string | null) => string },
+    arg1: { readString: (arg0?: string | null) => string }
+  ): ShaderProgram;
   pedantic: boolean;
   prependVertexCode: string | null;
   prependFragmentCode: string | null;
@@ -2292,12 +2296,14 @@ export interface ShaderProgram {
     arg3: number
   ) => void;
   setUniformMatrix: (arg0: string | number, arg1: ShaderMatrix, arg2?: boolean) => void;
-  setUniformMatrix4fv: (
+  setUniformMatrix4fv: ((
     arg0: string | number,
     arg1: number[],
     arg2: number,
     arg3: number
-  ) => void;
+  ) => void) &
+    ((arg0: string, arg1: any, arg2: number, arg3: boolean) => void);
+  setUniformMatrix3fv: (arg0: string, arg1: any, arg2: number, arg3: boolean) => void;
 }
 
 export interface ShaderVector {

@@ -308,6 +308,10 @@ static zx_value shader_uniform(zx_value binding, zx_value args) {
              transpose = zxv_boolean(zxv_truth(u_at(args, 2)));
     shader_gl(zxv_length(values) == 9 ? "glUniformMatrix3fv" : "glUniformMatrix4fv",
               zxv_list(location, zxv_number(1), transpose, values, zxv_number(0)));
+  } else if (u_is_object(data) && u_is_function(u_get(data, "position"))) {
+    zxv_method1(data, "position", zxv_number(0));
+    shader_gl(op == 12 ? "glUniformMatrix3fv" : "glUniformMatrix4fv",
+              zxv_list(location, u_at(args, 2), u_at(args, 3), data));
   } else {
     shader_gl("glUniformMatrix4fv", zxv_list(location, zxv_number(u_int(args, 3) / 16),
                                              zxv_boolean(0), data, u_at(args, 2)));
@@ -316,6 +320,9 @@ static zx_value shader_uniform(zx_value binding, zx_value args) {
 }
 
 static zx_value shader_source(zx_value type, zx_value text, int vertex) {
+  if (u_is_object(text)) {
+    text = gdx_invoke(text, "readString", zxv_array());
+  }
   if (u_is_null(text)) {
     shader_throw("IllegalArgumentException",
                  zxv_string(vertex ? "vertex shader must not be null"
@@ -361,10 +368,11 @@ static zx_value shader_new(zx_value context, zx_value args) {
   const char *usage[] = {"begin", "bind", "end", "dispose"};
   const char *attributes[] = {"enableVertexAttribute", "disableVertexAttribute",
                               "setVertexAttribute", "setAttributef"};
-  const char *uniforms[] = {"setUniformi",   "setUniformf",      "setUniform1iv",
-                            "setUniform2iv", "setUniform3iv",    "setUniform4iv",
-                            "setUniform1fv", "setUniform2fv",    "setUniform3fv",
-                            "setUniform4fv", "setUniformMatrix", "setUniformMatrix4fv"};
+  const char *uniforms[] = {
+      "setUniformi",        "setUniformf",   "setUniform1iv",    "setUniform2iv",
+      "setUniform3iv",      "setUniform4iv", "setUniform1fv",    "setUniform2fv",
+      "setUniform3fv",      "setUniform4fv", "setUniformMatrix", "setUniformMatrix4fv",
+      "setUniformMatrix3fv"};
   for (int i = 0; i < u_count(info); i++) {
     u_set(self, info[i], u_bind(shader_info, self, i, 0));
   }

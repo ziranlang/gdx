@@ -3174,6 +3174,8 @@ export interface GLTexture {
 
 export type GLOnlyTextureData = TextureData & {};
 
+export interface HdpiUtils {}
+
 export interface HdpiMode {
   name: () => string;
   ordinal: () => number;
@@ -3577,6 +3579,7 @@ export declare const GLOnlyTextureData: {
 };
 export declare const TextureData: object;
 export declare const HdpiUtils: {
+  new (): HdpiUtils;
   setMode: (arg0: HdpiMode) => void;
   toLogicalX: (arg0: number) => number;
   toLogicalY: (arg0: number) => number;

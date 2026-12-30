@@ -53,7 +53,6 @@ static void record_null(void) {
 #include "ubjson.h"
 #include "properties_text.h"
 #include "performance_group.h"
-#include "screen_utils.h"
 
 static zx_value constants_ModelTexture(void) {
   zx_value result = zxv_object();
@@ -765,13 +764,6 @@ static void zx_module_init(void) {
       "add(name:string,windowSize?:number):TimedCounter; "
       "tick(delta?:number):void; toString<T extends CounterText>(out:T):T; }\n"
       "export declare const PerformanceCounters:{new():PerformanceCounters;};\n"
-      "interface ScreenColor {readonly r:number;readonly g:number;readonly "
-      "b:number;readonly a:number;}\n"
-      "export interface ScreenUtils {}\n"
-      "export declare const ScreenUtils:{new():ScreenUtils;"
-      "clear(color:ScreenColor,clearDepth?:boolean):void;clear(r:number,"
-      "g:number,b:number,a:number,clearDepth?:boolean,"
-      "applyAntialiasing?:boolean):void;};\n"
       "interface FontColorMap "
       "{size:number;get(key:string):Color|null;put(key:string,color:Color|null):Color|"
       "null;remove(key:string):Color|null;clear():void;}\n"
@@ -2830,5 +2822,4 @@ static void zx_module_init(void) {
   zxv_export("PerformanceCounters",
              gdx_register(zxv_bind(counters_new, zxv_null()), COUNTERS_NAME,
                           GDX_DEFAULT_CTOR, NULL));
-  zxv_export("ScreenUtils", screen_type());
 }

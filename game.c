@@ -378,6 +378,10 @@ static zx_value batch_new(zx_value view) {
   return self;
 }
 
+static zx_value hdpi_new(zx_value context, zx_value args) {
+  return gdx_identify(zxv_object(), "com.badlogic.gdx.graphics.glutils.HdpiUtils");
+}
+
 static void zx_module_init(void) {
   zxv_type_source(
       "import type { TextureData as ImageSource, Pixmap } from \"./pixmaps.c\"; import "
@@ -612,7 +616,8 @@ static void zx_module_init(void) {
                           "com.badlogic.gdx.utils.viewport.ScreenViewport",
                           GDX_DEFAULT_CTOR,
                           "com.badlogic.gdx.utils.viewport.Viewport"));
-  zx_value stack = zxv_bind(scissors_new, zxv_null()), hdpi = zxv_object();
+  zx_value stack = zxv_bind(scissors_new, zxv_null()),
+           hdpi = zxv_bind(hdpi_new, zxv_null());
   scissors_init(stack, hdpi);
   zxv_export("ScissorStack", gdx_register(stack, SCISSOR_STACK, GDX_DEFAULT_CTOR, 0));
   zxv_export("HdpiUtils",

@@ -79,11 +79,32 @@ static void region_pixels(zx_value self, int x, int y, int width, int height) {
                                : height);
 }
 
+/* Four numbers of which one is a fraction are texture coordinates, not pixels. */
+static int region_fraction(zx_value args, int at) {
+  for (int i = at; i < at + 4; i++) {
+    double value = u_at_number(args, i);
+    if (value != floor(value)) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
+static void region_area(zx_value self, zx_value args, int at) {
+  if (region_fraction(args, at)) {
+    region_coordinates(self, u_at_number(args, at), u_at_number(args, at + 1),
+                       u_at_number(args, at + 2), u_at_number(args, at + 3));
+  } else {
+    region_pixels(self, u_int(args, at), u_int(args, at + 1), u_int(args, at + 2),
+                  u_int(args, at + 3));
+  }
+}
+
 static zx_value region_set(zx_value self, zx_value args) {
   zx_value first = u_at(args, 0);
   int n = zxv_length(args);
   if (n == 4) {
-    region_pixels(self, u_int(args, 0), u_int(args, 1), u_int(args, 2), u_int(args, 3));
+    region_area(self, args, 0);
   } else if (u_is_null(first)) {
     contract_error("NullPointerException");
   } else if (u_is_function(u_get(first, "getRegionWidth"))) {
@@ -103,8 +124,7 @@ static zx_value region_set(zx_value self, zx_value args) {
     } else if (n == 3) {
       region_pixels(self, 0, 0, u_int(args, 1), u_int(args, 2));
     } else {
-      region_pixels(self, u_int(args, 1), u_int(args, 2), u_int(args, 3),
-                    u_int(args, 4));
+      region_area(self, args, 1);
     }
   }
   return zxv_undefined();
