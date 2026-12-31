@@ -69,6 +69,12 @@ static zx_value lz_encoder_run(zx_value streams, zx_value args) {
   tree->offset = -1;
   tree->pos = 1;
   tree->end = size + 1;
+  /* The complete input is resident. No match can refer to a position beyond
+     it, even when the stream advertises a much larger dictionary. Keep the
+     dictionary's hash mask so collision order and encoded bytes do not change. */
+  if (tree->cycle_size > size + 1) {
+    tree->cycle_size = size + 1;
+  }
   tree->son = calloc((size_t)tree->cycle_size * 2, sizeof(int));
   tree->hash = calloc((size_t)tree->hash_count, sizeof(int));
   e->literals = malloc(((size_t)0x300 << (e->lc + e->lp)) * sizeof(short));
