@@ -161,7 +161,7 @@ static zx_value app_preferences(zx_value unused, zx_value args) {
 
 /* Like HeadlessApplication, both heap calls measure the managed runtime. */
 static zx_value app_heap(zx_value unused, zx_value args) {
-  return zxv_number(zxv_gc_count() * 1024);
+  return zxv_call0(zxv_native("process.heapBytes"));
 }
 
 static zx_value app_new(zx_value host, zx_value type) {

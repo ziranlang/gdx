@@ -147,7 +147,7 @@
   },
   "dependencies": {
     "ziran/audio": "6ffd36efc6d54828555ecf2806673a04d2f0a19e",
-    "ziran/process": "b26c1648111adc08fbfb3571d51258f171784891",
+    "ziran/process": "6289667327a60980743c05b2400c927f92122d1b",
     "ziran/math": "9ab36370161d511d4400cc8d3ff391f614d20730",
     "ziran/ui": "55809d7fb0bc9028bd2b1f13b0d5ed4b582a762e",
     "ziran/bytes": "e595aefbad501c9e89b75a71a11a1c70a6c44ef6",
