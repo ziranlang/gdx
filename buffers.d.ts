@@ -1,4 +1,21 @@
 // Generated from the ZX01 image descriptor table.
+export type DoubleBuffer = Uint8Array & {};
+export type BufferClass<T> = {
+  allocate: (arg0: number) => T;
+  wrap: (arg0: number[], arg1?: number, arg2?: number) => T;
+};
+export type FloatBuffer = Uint8Array & {};
+export type LongBuffer = Uint8Array & {};
+export type IntBuffer = Uint8Array & {};
+export type ShortBuffer = Uint8Array & {};
+export type CharBuffer = Uint8Array & {
+  put: ((arg0: number) => any) &
+    ((arg0: number, arg1: number) => any) &
+    ((arg0: number[], arg1?: number, arg2?: number) => any) &
+    ((arg0: Uint8Array | string) => any);
+  length: () => number;
+  charAt: (arg0: number) => number;
+};
 export type ByteBuffer = Uint8Array & {
   asCharBuffer: () => CharBuffer;
   asShortBuffer: () => ShortBuffer;
@@ -19,12 +36,6 @@ export type ByteBuffer = Uint8Array & {
   putFloat: ((arg0: number) => any) & ((arg0: number, arg1: number) => any);
   putDouble: ((arg0: number) => any) & ((arg0: number, arg1: number) => any);
 };
-export type CharBuffer = Uint8Array & {};
-export type ShortBuffer = Uint8Array & {};
-export type IntBuffer = Uint8Array & {};
-export type LongBuffer = Uint8Array & {};
-export type FloatBuffer = Uint8Array & {};
-export type DoubleBuffer = Uint8Array & {};
 export type BufferItems =
   number[] | unknown | unknown | unknown | unknown | unknown | unknown;
 
@@ -61,6 +72,11 @@ export interface Buffer {
     ((arg0: Uint8Array) => any);
   equals: (arg0: unknown) => boolean;
   toString: () => string;
+  array: () => number[];
+  arrayOffset: () => number;
+  asReadOnlyBuffer: () => any;
+  compareTo: (arg0: Uint8Array) => number;
+  hashCode: () => number;
 }
 
 export type Int8Array = unknown;
@@ -69,13 +85,17 @@ export type Int16Array = unknown;
 export type Int32Array = unknown;
 export type Float32Array = unknown;
 export type Float64Array = unknown;
-export declare const DoubleBuffer: object;
-export declare const FloatBuffer: object;
-export declare const LongBuffer: object;
-export declare const IntBuffer: object;
-export declare const ShortBuffer: object;
-export declare const CharBuffer: object;
-export declare const ByteBuffer: object;
+export declare const DoubleBuffer: BufferClass<DoubleBuffer>;
+export declare const FloatBuffer: BufferClass<FloatBuffer>;
+export declare const LongBuffer: BufferClass<LongBuffer>;
+export declare const IntBuffer: BufferClass<IntBuffer>;
+export declare const ShortBuffer: BufferClass<ShortBuffer>;
+export declare const CharBuffer: BufferClass<CharBuffer> & {
+  wrap: (arg0: string, arg1?: number, arg2?: number) => CharBuffer;
+};
+export declare const ByteBuffer: BufferClass<ByteBuffer> & {
+  allocateDirect: (arg0: number) => ByteBuffer;
+};
 export declare const Buffer: object;
 export declare const BufferUtils: {
   newByteBuffer: (arg0: number) => ByteBuffer;

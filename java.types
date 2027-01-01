@@ -13576,3 +13576,351 @@ unproject(~math.Vector2)  ~math.Vector2
 unproject(~math.Vector3)  ~math.Vector3
 update(int,int)  void
 update(int,int,boolean)  void
+@ca java.nio.Buffer|
+array() a java.lang.Object
+arrayOffset() a int
+capacity()  int
+clear()  .
+duplicate() a .
+flip()  .
+hasArray() a boolean
+hasRemaining()  boolean
+isDirect() a boolean
+isReadOnly() a boolean
+limit()  int
+limit(int)  .
+mark()  .
+position()  int
+position(int)  .
+remaining()  int
+reset()  .
+rewind()  .
+slice() a .
+slice(int,int) a .
+@ca java.nio.ByteBuffer|java.nio.Buffer|java.lang.Comparable<java.nio.ByteBuffer>
+alignedSlice(int)  .
+alignmentOffset(int,int)  int
+allocate(int) s .
+allocateDirect(int) s .
+array()  byte[]
+arrayOffset()  int
+asCharBuffer() a java.nio.CharBuffer
+asDoubleBuffer() a java.nio.DoubleBuffer
+asFloatBuffer() a java.nio.FloatBuffer
+asIntBuffer() a java.nio.IntBuffer
+asLongBuffer() a java.nio.LongBuffer
+asReadOnlyBuffer() a .
+asShortBuffer() a java.nio.ShortBuffer
+clear()  .
+compact() a .
+compareTo(java.nio.ByteBuffer)  int
+duplicate() a .
+equals(java.lang.Object)  boolean
+flip()  .
+get() a byte
+get(byte[])  .
+get(byte[],int,int)  .
+get(int) a byte
+get(int,byte[])  .
+get(int,byte[],int,int)  .
+getChar() a char
+getChar(int) a char
+getDouble() a double
+getDouble(int) a double
+getFloat() a float
+getFloat(int) a float
+getInt() a int
+getInt(int) a int
+getLong() a long
+getLong(int) a long
+getShort() a short
+getShort(int) a short
+hasArray()  boolean
+hashCode()  int
+isDirect() a boolean
+limit(int)  .
+mark()  .
+mismatch(java.nio.ByteBuffer)  int
+order()  java.nio.ByteOrder
+order(java.nio.ByteOrder)  .
+position(int)  .
+put(byte) a .
+put(byte[])  .
+put(byte[],int,int)  .
+put(int,byte) a .
+put(int,byte[])  .
+put(int,byte[],int,int)  .
+put(int,java.nio.ByteBuffer,int,int)  .
+put(java.nio.ByteBuffer)  .
+putChar(char) a .
+putChar(int,char) a .
+putDouble(double) a .
+putDouble(int,double) a .
+putFloat(float) a .
+putFloat(int,float) a .
+putInt(int) a .
+putInt(int,int) a .
+putLong(int,long) a .
+putLong(long) a .
+putShort(int,short) a .
+putShort(short) a .
+reset()  .
+rewind()  .
+slice() a .
+slice(int,int) a .
+toString()  java.lang.String
+wrap(byte[]) s .
+wrap(byte[],int,int) s .
+@ca java.nio.CharBuffer|java.nio.Buffer|java.lang.Comparable<java.nio.CharBuffer>|java.lang.Appendable|java.lang.CharSequence|java.lang.Readable
+allocate(int) s .
+append(char)  .
+append(java.lang.CharSequence)  .
+append(java.lang.CharSequence,int,int)  .
+array()  char[]
+arrayOffset()  int
+asReadOnlyBuffer() a .
+charAt(int)  char
+chars()  java.util.stream.IntStream
+clear()  .
+compact() a .
+compareTo(java.nio.CharBuffer)  int
+duplicate() a .
+equals(java.lang.Object)  boolean
+flip()  .
+get() a char
+get(char[])  .
+get(char[],int,int)  .
+get(int) a char
+get(int,char[])  .
+get(int,char[],int,int)  .
+hasArray()  boolean
+hashCode()  int
+isDirect() a boolean
+isEmpty()  boolean
+length()  int
+limit(int)  .
+mark()  .
+mismatch(java.nio.CharBuffer)  int
+order() a java.nio.ByteOrder
+position(int)  .
+put(char) a .
+put(char[])  .
+put(char[],int,int)  .
+put(int,char) a .
+put(int,char[])  .
+put(int,char[],int,int)  .
+put(int,java.nio.CharBuffer,int,int)  .
+put(java.lang.String)  .
+put(java.lang.String,int,int)  .
+put(java.nio.CharBuffer)  .
+read(java.nio.CharBuffer)  int
+reset()  .
+rewind()  .
+slice() a .
+slice(int,int) a .
+subSequence(int,int) a .
+toString()  java.lang.String
+wrap(char[]) s .
+wrap(char[],int,int) s .
+wrap(java.lang.CharSequence) s .
+wrap(java.lang.CharSequence,int,int) s .
+@ca java.nio.DoubleBuffer|java.nio.Buffer|java.lang.Comparable<java.nio.DoubleBuffer>
+allocate(int) s .
+array()  double[]
+arrayOffset()  int
+asReadOnlyBuffer() a .
+clear()  .
+compact() a .
+compareTo(java.nio.DoubleBuffer)  int
+duplicate() a .
+equals(java.lang.Object)  boolean
+flip()  .
+get() a double
+get(double[])  .
+get(double[],int,int)  .
+get(int) a double
+get(int,double[])  .
+get(int,double[],int,int)  .
+hasArray()  boolean
+hashCode()  int
+isDirect() a boolean
+limit(int)  .
+mark()  .
+mismatch(java.nio.DoubleBuffer)  int
+order() a java.nio.ByteOrder
+position(int)  .
+put(double) a .
+put(double[])  .
+put(double[],int,int)  .
+put(int,double) a .
+put(int,double[])  .
+put(int,double[],int,int)  .
+put(int,java.nio.DoubleBuffer,int,int)  .
+put(java.nio.DoubleBuffer)  .
+reset()  .
+rewind()  .
+slice() a .
+slice(int,int) a .
+toString()  java.lang.String
+wrap(double[]) s .
+wrap(double[],int,int) s .
+@ca java.nio.FloatBuffer|java.nio.Buffer|java.lang.Comparable<java.nio.FloatBuffer>
+allocate(int) s .
+array()  float[]
+arrayOffset()  int
+asReadOnlyBuffer() a .
+clear()  .
+compact() a .
+compareTo(java.nio.FloatBuffer)  int
+duplicate() a .
+equals(java.lang.Object)  boolean
+flip()  .
+get() a float
+get(float[])  .
+get(float[],int,int)  .
+get(int) a float
+get(int,float[])  .
+get(int,float[],int,int)  .
+hasArray()  boolean
+hashCode()  int
+isDirect() a boolean
+limit(int)  .
+mark()  .
+mismatch(java.nio.FloatBuffer)  int
+order() a java.nio.ByteOrder
+position(int)  .
+put(float) a .
+put(float[])  .
+put(float[],int,int)  .
+put(int,float) a .
+put(int,float[])  .
+put(int,float[],int,int)  .
+put(int,java.nio.FloatBuffer,int,int)  .
+put(java.nio.FloatBuffer)  .
+reset()  .
+rewind()  .
+slice() a .
+slice(int,int) a .
+toString()  java.lang.String
+wrap(float[]) s .
+wrap(float[],int,int) s .
+@ca java.nio.IntBuffer|java.nio.Buffer|java.lang.Comparable<java.nio.IntBuffer>
+allocate(int) s .
+array()  int[]
+arrayOffset()  int
+asReadOnlyBuffer() a .
+clear()  .
+compact() a .
+compareTo(java.nio.IntBuffer)  int
+duplicate() a .
+equals(java.lang.Object)  boolean
+flip()  .
+get() a int
+get(int) a int
+get(int,int[])  .
+get(int,int[],int,int)  .
+get(int[])  .
+get(int[],int,int)  .
+hasArray()  boolean
+hashCode()  int
+isDirect() a boolean
+limit(int)  .
+mark()  .
+mismatch(java.nio.IntBuffer)  int
+order() a java.nio.ByteOrder
+position(int)  .
+put(int) a .
+put(int,int) a .
+put(int,int[])  .
+put(int,int[],int,int)  .
+put(int,java.nio.IntBuffer,int,int)  .
+put(int[])  .
+put(int[],int,int)  .
+put(java.nio.IntBuffer)  .
+reset()  .
+rewind()  .
+slice() a .
+slice(int,int) a .
+toString()  java.lang.String
+wrap(int[]) s .
+wrap(int[],int,int) s .
+@ca java.nio.LongBuffer|java.nio.Buffer|java.lang.Comparable<java.nio.LongBuffer>
+allocate(int) s .
+array()  long[]
+arrayOffset()  int
+asReadOnlyBuffer() a .
+clear()  .
+compact() a .
+compareTo(java.nio.LongBuffer)  int
+duplicate() a .
+equals(java.lang.Object)  boolean
+flip()  .
+get() a long
+get(int) a long
+get(int,long[])  .
+get(int,long[],int,int)  .
+get(long[])  .
+get(long[],int,int)  .
+hasArray()  boolean
+hashCode()  int
+isDirect() a boolean
+limit(int)  .
+mark()  .
+mismatch(java.nio.LongBuffer)  int
+order() a java.nio.ByteOrder
+position(int)  .
+put(int,java.nio.LongBuffer,int,int)  .
+put(int,long) a .
+put(int,long[])  .
+put(int,long[],int,int)  .
+put(java.nio.LongBuffer)  .
+put(long) a .
+put(long[])  .
+put(long[],int,int)  .
+reset()  .
+rewind()  .
+slice() a .
+slice(int,int) a .
+toString()  java.lang.String
+wrap(long[]) s .
+wrap(long[],int,int) s .
+@ca java.nio.ShortBuffer|java.nio.Buffer|java.lang.Comparable<java.nio.ShortBuffer>
+allocate(int) s .
+array()  short[]
+arrayOffset()  int
+asReadOnlyBuffer() a .
+clear()  .
+compact() a .
+compareTo(java.nio.ShortBuffer)  int
+duplicate() a .
+equals(java.lang.Object)  boolean
+flip()  .
+get() a short
+get(int) a short
+get(int,short[])  .
+get(int,short[],int,int)  .
+get(short[])  .
+get(short[],int,int)  .
+hasArray()  boolean
+hashCode()  int
+isDirect() a boolean
+limit(int)  .
+mark()  .
+mismatch(java.nio.ShortBuffer)  int
+order() a java.nio.ByteOrder
+position(int)  .
+put(int,java.nio.ShortBuffer,int,int)  .
+put(int,short) a .
+put(int,short[])  .
+put(int,short[],int,int)  .
+put(java.nio.ShortBuffer)  .
+put(short) a .
+put(short[])  .
+put(short[],int,int)  .
+reset()  .
+rewind()  .
+slice() a .
+slice(int,int) a .
+toString()  java.lang.String
+wrap(short[]) s .
+wrap(short[],int,int) s .

@@ -24,11 +24,61 @@ static zx_value buffer_create(zx_value binding, zx_value args) {
   return nio_new(storage, kind, 0, count, zxv_boolean(1));
 }
 
+static zx_value heap_buffer(zx_value items, int kind) {
+  zx_value data = u_get(zxv_new_bytes(zxv_number(8)), "buffer");
+  zx_value storage = zxv_record("items", items, "size", zxv_number(nio_sizes[kind]),
+                                "view", zxv_new_data_view(data));
+  return nio_new(storage, kind | NIO_HEAP, 0, zxv_length(items),
+                 zxv_boolean(kind != NIO_BYTE));
+}
+
+enum { HEAP_ALLOCATE, HEAP_WRAP, HEAP_DIRECT };
+
+/* FloatBuffer.allocate(4), FloatBuffer.wrap(numbers) and ByteBuffer.allocateDirect(4).
+ */
+static zx_value buffer_make(zx_value binding, zx_value args) {
+  int op = u_int(binding, 1), kind = u_int(binding, 2), n = gdx_count(args);
+  zx_value items = u_at(args, 0);
+  if (op != HEAP_WRAP && u_int(args, 0) < 0) {
+    nio_error("IllegalArgumentException",
+              nio_range_text("capacity < 0: (", u_int(args, 0), " < ", 0));
+  }
+  if (op == HEAP_DIRECT) {
+    zx_value made = buffer_create(zxv_list(u_at(binding, 0), zxv_number(kind)), args);
+    u_set(made, "_little", zxv_boolean(0));
+    return made;
+  }
+  if (op == HEAP_ALLOCATE) {
+    items = zxv_array();
+    for (int i = 0; i < u_int(args, 0); i++) {
+      u_push(items, zxv_number(0));
+    }
+    return heap_buffer(items, kind);
+  }
+  int text = zxv_is_string(items), length = zxv_length(items);
+  if (text) {
+    zx_value codes = zxv_array();
+    for (int i = 0; i < length; i++) {
+      u_push(codes, zxv_number(zxv_char_code(items, i)));
+    }
+    items = codes;
+  }
+  zx_value made = heap_buffer(items, kind);
+  if (n == 3) {
+    int from = u_int(args, 1), count = text ? u_int(args, 2) - from : u_int(args, 2);
+    nio_check(from, count, length);
+    u_number(made, "_limit", from + count);
+    u_number(made, "_position", from);
+  }
+  u_set(made, "_readOnly", zxv_boolean(text));
+  return made;
+}
+
 static void buffer_need(zx_value buffer) {
   if (u_is_null(buffer)) {
     nio_error("NullPointerException", zxv_null());
   }
-  if (!nio_is(buffer)) {
+  if (!nio_is(buffer) || nio_heap(buffer)) {
     nio_error("GdxRuntimeException",
               zxv_string("Can't copy to a buffer that is not direct"));
   }
@@ -223,10 +273,8 @@ static zx_value buffer_unsafe(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
-static zx_value buffer_utils(void) {
+static zx_value buffer_utils(zx_value state) {
   zx_value type = zxv_object();
-  zx_value state = zxv_record("address", zxv_number(4096), "allocated", zxv_number(0),
-                              "unsafe", zxv_array());
   const char *creators[] = {"newByteBuffer",  "newCharBuffer", "newShortBuffer",
                             "newIntBuffer",   "newLongBuffer", "newFloatBuffer",
                             "newDoubleBuffer"};
@@ -245,8 +293,14 @@ static zx_value buffer_utils(void) {
   return gdx_register(type, BUFFER_UTILS, GDX_STATIC, 0);
 }
 
-static zx_value buffer_class(int kind) {
-  return gdx_register(zxv_object(), nio_classes[kind], 0, "java.nio.Buffer");
+static zx_value buffer_class(zx_value state, int kind) {
+  zx_value type = zxv_object();
+  u_set(type, "allocate", u_bind(buffer_make, state, HEAP_ALLOCATE, kind));
+  u_set(type, "wrap", u_bind(buffer_make, state, HEAP_WRAP, kind));
+  if (kind == NIO_BYTE) {
+    u_set(type, "allocateDirect", u_bind(buffer_make, state, HEAP_DIRECT, kind));
+  }
+  return gdx_register(type, nio_classes[kind], 0, "java.nio.Buffer");
 }
 
 static void zx_module_init(void) {
@@ -263,8 +317,14 @@ static void zx_module_init(void) {
       "get(target:number[],offset?:number,count?:number):this; "
       "put(value:number):this; put(index:number,value:number):this; "
       "put(source:number[],offset?:number,count?:number):this; "
-      "put(source:Buffer):this; equals(other:unknown):boolean; toString():string; } "
-      "export interface CharBuffer extends Buffer {} "
+      "put(source:Buffer):this; equals(other:unknown):boolean; toString():string; "
+      "array():number[]; arrayOffset():number; asReadOnlyBuffer():this; "
+      "compareTo(other:Buffer):number; hashCode():number; } "
+      "export interface CharBuffer extends Buffer { put(value:number):this; "
+      "put(index:number,value:number):this; "
+      "put(source:number[],offset?:number,count?:number):this; "
+      "put(source:Buffer|string):this; "
+      "length():number; charAt(index:number):number; } "
       "export interface ShortBuffer extends Buffer {} "
       "export interface IntBuffer extends Buffer {} "
       "export interface LongBuffer extends Buffer {} "
@@ -306,20 +366,28 @@ static void zx_module_init(void) {
       "matrix:BufferMatrix,offset?:number):void; "
       "findFloats(vertex:Buffer|number[],stride:number,vertices:Buffer|number[],"
       "count:number,epsilon?:number):number; }; "
-      "export declare const Buffer:object; export declare const ByteBuffer:object; "
-      "export declare const CharBuffer:object; export declare const "
-      "ShortBuffer:object; "
-      "export declare const IntBuffer:object; export declare const LongBuffer:object; "
-      "export declare const FloatBuffer:object; "
-      "export declare const DoubleBuffer:object;");
-  zxv_export("BufferUtils", buffer_utils());
+      "export interface BufferClass<T> { allocate(size:number):T; "
+      "wrap(items:number[],offset?:number,count?:number):T; } "
+      "export declare const Buffer:object; "
+      "export declare const ByteBuffer:BufferClass<ByteBuffer>&{ "
+      "allocateDirect(size:number):ByteBuffer }; "
+      "export declare const CharBuffer:BufferClass<CharBuffer>&{ "
+      "wrap(text:string,from?:number,to?:number):CharBuffer }; "
+      "export declare const ShortBuffer:BufferClass<ShortBuffer>; "
+      "export declare const IntBuffer:BufferClass<IntBuffer>; "
+      "export declare const LongBuffer:BufferClass<LongBuffer>; "
+      "export declare const FloatBuffer:BufferClass<FloatBuffer>; "
+      "export declare const DoubleBuffer:BufferClass<DoubleBuffer>;");
+  zx_value state = zxv_record("address", zxv_number(4096), "allocated", zxv_number(0),
+                              "unsafe", zxv_array());
+  zxv_export("BufferUtils", buffer_utils(state));
   /* A Java program can bind the java.nio names to these and declare them. */
   zxv_export("Buffer", gdx_register(zxv_object(), "java.nio.Buffer", 0, 0));
-  zxv_export("ByteBuffer", buffer_class(NIO_BYTE));
-  zxv_export("CharBuffer", buffer_class(NIO_CHAR));
-  zxv_export("ShortBuffer", buffer_class(NIO_SHORT));
-  zxv_export("IntBuffer", buffer_class(NIO_INT));
-  zxv_export("LongBuffer", buffer_class(NIO_LONG));
-  zxv_export("FloatBuffer", buffer_class(NIO_FLOAT));
-  zxv_export("DoubleBuffer", buffer_class(NIO_DOUBLE));
+  zxv_export("ByteBuffer", buffer_class(state, NIO_BYTE));
+  zxv_export("CharBuffer", buffer_class(state, NIO_CHAR));
+  zxv_export("ShortBuffer", buffer_class(state, NIO_SHORT));
+  zxv_export("IntBuffer", buffer_class(state, NIO_INT));
+  zxv_export("LongBuffer", buffer_class(state, NIO_LONG));
+  zxv_export("FloatBuffer", buffer_class(state, NIO_FLOAT));
+  zxv_export("DoubleBuffer", buffer_class(state, NIO_DOUBLE));
 }

@@ -1,6 +1,10 @@
 #ifndef GDX_CONTRACT_ENUM_H
 #define GDX_CONTRACT_ENUM_H
 
+static void contract_error_with(const char *name, zx_value message) {
+  zxv_throw(zxv_record("name", zxv_string(name), "message", message));
+}
+
 static void contract_error(const char *name) {
   zx_value error = zxv_record("name", zxv_string(name));
   zxv_throw(error);
@@ -35,7 +39,7 @@ static zx_value contract_method(zx_value binding, zx_value args) {
   }
   if (op == E_VALUE_OF) {
     if (u_is_null(first)) {
-      contract_error("NullPointerException");
+      contract_error_with("NullPointerException", zxv_string("Name is null"));
     }
     for (int i = 0; i < zxv_length(values); i++) {
       zx_value value = u_at(values, i);
@@ -43,7 +47,11 @@ static zx_value contract_method(zx_value binding, zx_value args) {
         return value;
       }
     }
-    contract_error("IllegalArgumentException");
+    zx_value class =
+        zxv_concat(u_get(u_get(self, "__gdxClass"), "name"), zxv_string("."));
+    contract_error_with(
+        "IllegalArgumentException",
+        zxv_concat(zxv_string("No enum constant "), zxv_concat(class, first)));
   }
   return zxv_undefined();
 }

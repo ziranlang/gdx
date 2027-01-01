@@ -3,8 +3,9 @@
 #include "long_value.h"
 #include "type_registry.h"
 
-/* The java.nio direct buffers that libGDX hands to its graphics driver. Views of one
- * allocation share its bytes. Each view has its own position, limit, mark and order. */
+/* The java.nio buffers. Direct ones, which libGDX hands to its graphics driver, share
+ * the bytes of one allocation; heap buffers share an array of the program. Each view
+ * has its own position, limit, mark and order. */
 enum {
   NIO_BYTE,
   NIO_CHAR,
@@ -13,7 +14,8 @@ enum {
   NIO_LONG,
   NIO_FLOAT,
   NIO_DOUBLE,
-  NIO_KINDS
+  NIO_KINDS,
+  NIO_HEAP = 8 /* Added to the kind of a buffer on an array. */
 };
 
 static const int nio_sizes[] = {1, 2, 2, 4, 8, 4, 8};
@@ -29,7 +31,11 @@ static int nio_is(zx_value value) {
 }
 
 static int nio_kind(zx_value self) {
-  return (int)u_num(self, "_kind");
+  return (int)u_num(self, "_kind") & (NIO_HEAP - 1);
+}
+
+static int nio_heap(zx_value self) {
+  return (int)u_num(self, "_kind") & NIO_HEAP;
 }
 
 static zx_value nio_read(zx_value view, int kind, int at, zx_value little) {
@@ -93,17 +99,53 @@ static zx_value nio_view(zx_value self) {
   return u_get(u_get(self, "_storage"), "view");
 }
 
-/* Elements without a bounds check. A heap buffer of the program answers for itself. */
+/* The value of KIND at a byte place. Other kinds than bytes in an array of bytes are
+ * put together in the eight bytes of the view. */
+static zx_value nio_fetch(zx_value self, int kind, int place) {
+  zx_value view = nio_view(self), little = u_get(self, "_little");
+  if (!nio_heap(self)) {
+    return nio_read(view, kind, place, little);
+  }
+  zx_value items = u_get(u_get(self, "_storage"), "items");
+  int size = (int)u_num(u_get(self, "_storage"), "size");
+  if (size > 1 || kind == NIO_BYTE) {
+    return u_at(items, place / size);
+  }
+  for (int i = 0; i < nio_sizes[kind]; i++) {
+    nio_write(view, NIO_BYTE, i, u_at(items, place + i), little);
+  }
+  return nio_read(view, kind, 0, little);
+}
+
+static void nio_keep(zx_value self, int kind, int place, zx_value value) {
+  zx_value view = nio_view(self), little = u_get(self, "_little");
+  if (!nio_heap(self)) {
+    nio_write(view, kind, place, value, little);
+    return;
+  }
+  zx_value items = u_get(u_get(self, "_storage"), "items");
+  int size = (int)u_num(u_get(self, "_storage"), "size");
+  if (size > 1 || kind == NIO_BYTE) {
+    zxv_set(items, zxv_number(place / size), value);
+    return;
+  }
+  nio_write(view, kind, 0, value, little);
+  for (int i = 0; i < nio_sizes[kind]; i++) {
+    zxv_set(items, zxv_number(place + i), nio_read(view, NIO_BYTE, i, little));
+  }
+}
+
+/* Elements without a bounds check. A buffer of the program answers for itself. */
 static zx_value nio_load(zx_value self, int index) {
   if (!nio_is(self)) {
     return gdx_invoke(self, "get", zxv_list(zxv_number(index)));
   }
-  return nio_read(nio_view(self), nio_kind(self), nio_place(self, index),
-                  u_get(self, "_little"));
+  return nio_fetch(self, nio_kind(self), nio_place(self, index));
 }
 
 static int nio_read_only(zx_value self) {
-  return zxv_truth(u_get(u_get(self, "_storage"), "readOnly"));
+  return zxv_truth(u_get(u_get(self, "_storage"), "readOnly")) ||
+         zxv_truth(u_get(self, "_readOnly"));
 }
 
 static void nio_check_writable(zx_value self) {
@@ -114,8 +156,7 @@ static void nio_check_writable(zx_value self) {
 
 static void nio_store(zx_value self, int index, zx_value value) {
   nio_check_writable(self);
-  nio_write(nio_view(self), nio_kind(self), nio_place(self, index), value,
-            u_get(self, "_little"));
+  nio_keep(self, nio_kind(self), nio_place(self, index), value);
 }
 
 static int nio_limit(zx_value self) {

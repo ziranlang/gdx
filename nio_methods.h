@@ -1,5 +1,6 @@
 #ifndef GDX_NIO_METHODS_H
 #define GDX_NIO_METHODS_H
+#include "angles.h"
 #include "nio_buffer.h"
 
 enum {
@@ -24,6 +25,13 @@ enum {
   NIO_PUT,
   NIO_EQUALS,
   NIO_TEXT,
+  NIO_ARRAY,
+  NIO_ARRAY_OFFSET,
+  NIO_AS_READ_ONLY,
+  NIO_COMPARE,
+  NIO_HASH,
+  NIO_LENGTH,
+  NIO_CHAR_AT,
   NIO_AS,
   NIO_GET_AS,
   NIO_PUT_AS
@@ -96,6 +104,13 @@ static zx_value nio_transfer(zx_value self, zx_value args, int write) {
     gdx_invoke(first, "position", zxv_list(zxv_number(from + count)));
     return self;
   }
+  if (write && zxv_is_string(first)) {
+    zx_value codes = zxv_array();
+    for (int i = 0; i < zxv_length(first); i++) {
+      u_push(codes, zxv_number(zxv_char_code(first, i)));
+    }
+    first = codes;
+  }
   int length = zxv_length(first), from = n == 3 ? u_int(args, 1) : 0;
   int count = n == 3 ? u_int(args, 2) : length;
   nio_check(from, count, length);
@@ -119,10 +134,24 @@ static zx_value nio_text(zx_value self) {
     }
     return text;
   }
-  text = zxv_concat(zxv_string("java.nio.Direct"), zxv_string(nio_names[kind]));
-  text = zxv_concat(text, zxv_string(kind == NIO_BYTE                    ? "Buffer"
-                                     : zxv_truth(u_get(self, "_little")) ? "BufferU"
-                                                                         : "BufferS"));
+  int heap = nio_heap(self), little = zxv_truth(u_get(self, "_little"));
+  int view = heap && kind != NIO_BYTE && u_num(u_get(self, "_storage"), "size") == 1;
+  const char *order = view                       ? (little ? "L" : "B")
+                      : heap || kind == NIO_BYTE ? ""
+                      : little                   ? "U"
+                                                 : "S";
+  const char *parts[] = {"java.nio.",
+                         view   ? "ByteBufferAs"
+                         : heap ? "Heap"
+                                : "Direct",
+                         nio_names[kind],
+                         "Buffer",
+                         heap && nio_read_only(self) ? "R" : "",
+                         order,
+                         !heap && nio_read_only(self) ? "R" : ""};
+  for (int i = 0; i < u_count(parts); i++) {
+    text = zxv_concat(text, zxv_string(parts[i]));
+  }
   const char *labels[] = {"[pos=", " lim=", " cap="};
   const char *fields[] = {"_position", "_limit", "_capacity"};
   for (int i = 0; i < 3; i++) {
@@ -150,6 +179,35 @@ static zx_value nio_equal(zx_value self, zx_value other) {
   return zxv_boolean(1);
 }
 
+/* Like compareTo of the numbers, or their difference for the small kinds. */
+static double nio_order(double a, double b, int kind) {
+  if (kind == NIO_BYTE || kind == NIO_CHAR || kind == NIO_SHORT) {
+    return a - b;
+  }
+  return a < b ? -1 : a > b ? 1 : a == b ? 0 : a == a ? -1 : b == b ? 1 : 0;
+}
+
+static zx_value nio_compare(zx_value self, zx_value other) {
+  int a = nio_position(self), b = nio_position(other), kind = nio_kind(self);
+  int mine = nio_limit(self) - a, yours = nio_limit(other) - b;
+  for (int i = 0; i < mine && i < yours; i++) {
+    double order = nio_order(u_value_number(nio_load(self, a + i)),
+                             u_value_number(nio_load(other, b + i)), kind);
+    if (order != 0) {
+      return zxv_number(order);
+    }
+  }
+  return zxv_number(mine - yours);
+}
+
+static zx_value nio_hash(zx_value self) {
+  int from = nio_position(self), hash = 1;
+  for (int i = nio_limit(self) - 1; i >= from; i--) {
+    hash = gdx_i32(31.0 * hash + gdx_to_int(u_value_number(nio_load(self, i))));
+  }
+  return zxv_number(hash);
+}
+
 static zx_value nio_part(zx_value self, int kind, int whole) {
   int size = nio_sizes[nio_kind(self)], from = whole ? 0 : nio_position(self);
   int count = (whole ? (int)u_num(self, "_capacity") : nio_limit(self)) - from;
@@ -158,8 +216,10 @@ static zx_value nio_part(zx_value self, int kind, int whole) {
   if (kind == NIO_BYTE) {
     little = zxv_boolean(0);
   }
-  zx_value part = nio_new(u_get(self, "_storage"), kind, nio_place(self, from),
-                          count * size / nio_sizes[kind], little);
+  zx_value part =
+      nio_new(u_get(self, "_storage"), kind | nio_heap(self), nio_place(self, from),
+              count * size / nio_sizes[kind], little);
+  u_set(part, "_readOnly", u_get(self, "_readOnly"));
   if (whole) {
     u_set(part, "_limit", u_get(self, "_limit"));
     u_set(part, "_position", u_get(self, "_position"));
@@ -175,12 +235,22 @@ static zx_value nio_scalar(zx_value self, zx_value args, int kind, int write) {
   } else {
     at = nio_claim(self, size, write);
   }
-  zx_value view = nio_view(self), little = u_get(self, "_little");
   if (!write) {
-    return nio_read(view, kind, nio_place(self, at), little);
+    return nio_fetch(self, kind, nio_place(self, at));
   }
-  nio_write(view, kind, nio_place(self, at), u_at(args, n - 1), little);
+  nio_keep(self, kind, nio_place(self, at), u_at(args, n - 1));
   return self;
+}
+
+/* Whether the program may have the array of this buffer. */
+static int nio_array(zx_value self, int needed) {
+  int own = nio_heap(self) &&
+            u_num(u_get(self, "_storage"), "size") == nio_sizes[nio_kind(self)];
+  if (needed && (!own || nio_read_only(self))) {
+    nio_error(own ? "ReadOnlyBufferException" : "UnsupportedOperationException",
+              zxv_null());
+  }
+  return own && !nio_read_only(self);
 }
 
 static zx_value nio_method(zx_value binding, zx_value args) {
@@ -228,11 +298,31 @@ static zx_value nio_method(zx_value binding, zx_value args) {
   case NIO_HAS_REMAINING:
     return zxv_boolean(position < limit);
   case NIO_DIRECT:
-    return zxv_boolean(1);
+    return zxv_boolean(!nio_heap(self));
   case NIO_READ_ONLY:
     return zxv_boolean(nio_read_only(self));
   case NIO_HAS_ARRAY:
-    return zxv_boolean(0);
+    return zxv_boolean(nio_array(self, 0));
+  case NIO_ARRAY:
+    nio_array(self, 1);
+    return u_get(u_get(self, "_storage"), "items");
+  case NIO_ARRAY_OFFSET:
+    nio_array(self, 1);
+    return zxv_number(u_num(self, "_base") / nio_sizes[nio_kind(self)]);
+  case NIO_AS_READ_ONLY: {
+    zx_value part = nio_part(self, nio_kind(self), 1);
+    u_set(part, "_readOnly", zxv_boolean(1));
+    return part;
+  }
+  case NIO_COMPARE:
+    return nio_compare(self, u_at(args, 0));
+  case NIO_HASH:
+    return nio_hash(self);
+  case NIO_LENGTH:
+    return zxv_number(limit - position);
+  case NIO_CHAR_AT:
+    nio_check(u_int(args, 0), 1, limit - position);
+    return nio_load(self, position + u_int(args, 0));
   case NIO_DUPLICATE:
     return nio_part(self, nio_kind(self), 1);
   case NIO_SLICE:
@@ -276,12 +366,15 @@ static zx_value nio_new(zx_value storage, int kind, int base, int capacity,
   u_number(self, "_position", 0);
   u_number(self, "_limit", capacity);
   u_number(self, "_mark", -1);
-  const char *names[] = {
-      "capacity", "position",  "limit",     "mark",         "reset",    "clear",
-      "flip",     "rewind",    "remaining", "hasRemaining", "isDirect", "isReadOnly",
-      "hasArray", "duplicate", "slice",     "compact",      "order",    "get",
-      "put",      "equals",    "toString"};
-  for (int i = 0; i < u_count(names); i++) {
+  const char *names[] = {"capacity",  "position",     "limit",       "mark",
+                         "reset",     "clear",        "flip",        "rewind",
+                         "remaining", "hasRemaining", "isDirect",    "isReadOnly",
+                         "hasArray",  "duplicate",    "slice",       "compact",
+                         "order",     "get",          "put",         "equals",
+                         "toString",  "array",        "arrayOffset", "asReadOnlyBuffer",
+                         "compareTo", "hashCode",     "length",      "charAt"};
+  kind &= NIO_HEAP - 1;
+  for (int i = 0; i < u_count(names) - (kind == NIO_CHAR ? 0 : 2); i++) {
     u_set(self, names[i], u_bind(nio_method, self, i, 0));
   }
   if (kind == NIO_BYTE) {

@@ -626,6 +626,14 @@ com.badlogic.gdx.graphics.g3d.particles.ParticleController particles3d.c
 com.badlogic.gdx.graphics.g3d.particles.ParticleEffect particles3d.c
 com.badlogic.gdx.graphics.g3d.particles.ParticleSystem particles3d.c
 com.badlogic.gdx.utils.BufferUtils buffers.c
+java.nio.Buffer buffers.c
+java.nio.ByteBuffer buffers.c
+java.nio.CharBuffer buffers.c
+java.nio.DoubleBuffer buffers.c
+java.nio.FloatBuffer buffers.c
+java.nio.IntBuffer buffers.c
+java.nio.LongBuffer buffers.c
+java.nio.ShortBuffer buffers.c
 com.badlogic.gdx.graphics.glutils.VertexData records.c
 com.badlogic.gdx.graphics.glutils.IndexData records.c
 com.badlogic.gdx.graphics.glutils.InstanceData records.c
