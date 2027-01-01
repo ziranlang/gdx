@@ -19,6 +19,10 @@ static zx_value gdx_double_text(double value) {
     return zxv_string(signbit(value) ? "-0.0" : "0.0");
   }
   zx_value text = zxv_to_string(zxv_number(fabs(value)));
+  if (fabs(value) < 1e-321 && zxv_length(text) == 6) {
+    /* Java writes two digits where the second one still brings the text nearer. */
+    text = zxv_method1(zxv_number(fabs(value)), "toExponential", zxv_number(1));
+  }
   char digits[32];
   int count = 0, point = -1, exponent = 0, length = zxv_length(text);
   for (int i = 0; i < length; i++) {

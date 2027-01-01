@@ -422,6 +422,17 @@ static void ub_list(zx_value self, zx_value values, int forced) {
 }
 
 static void ub_write(zx_value self, zx_value value) {
+  static const char *const classes[] = {"Byte", "Short", "Character", "Integer",
+                                        "Long", "Float", "Double"};
+  zx_value box = gdx_box_class(value);
+  for (int i = 0; !u_is_undefined(box) && i < u_count(classes); i++) {
+    if (u_is(box, classes[i])) {
+      ub_check_name(self);
+      ub_type(self, "iIClLdD"[i] == 'C' ? 'I' : "iIClLdD"[i]);
+      ub_number(self, "iIClLdD"[i], gdx_unbox(value));
+      return;
+    }
+  }
   if (zxv_is_array(value)) {
     ub_list(self, value, 0);
     return;

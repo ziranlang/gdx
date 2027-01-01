@@ -175,6 +175,8 @@ static JsonType json_type(zx_value token) {
   if (kind >= 0 && (java || zxv_same(token, json_native(kind)))) {
     out.kind = kind;
     out.primitive = java && json_primitive(name, kind);
+  } else if (gdx_from_program(token)) {
+    out.info = gdx_program_class(token);
   }
   return out;
 }
@@ -182,6 +184,9 @@ static JsonType json_type(zx_value token) {
 static int json_same_type(JsonType a, JsonType b) {
   if (a.kind != b.kind) {
     return 0;
+  }
+  if (a.kind == TY_MAP && gdx_from_program(a.token) && gdx_from_program(b.token)) {
+    return zxv_equal(zxv_method0(a.token, "getName"), zxv_method0(b.token, "getName"));
   }
   if (a.kind != TY_CLASS) {
     return a.kind != TY_ANY && a.primitive == b.primitive;
@@ -211,7 +216,30 @@ static int json_is_map(zx_value value) {
 }
 
 static int json_is_list(zx_value value) {
-  return u_is_function(u_get(value, "listIterator"));
+  return zxv_truth(u_get(value, "[[java:java.util.Collection]]")) ||
+         u_is_function(u_get(value, "listIterator"));
+}
+
+/* What a hook of a Java program answers about VALUE, or null without one. */
+static zx_value json_ask(const char *hook, zx_value value) {
+  zx_value ask = u_get(zxv_import("./services.c", "hooks"), hook),
+           answer = u_is_function(ask) ? zxv_call1(ask, value) : zxv_null();
+  return u_is_undefined(answer) ? zxv_null() : answer;
+}
+
+/* Whether TYPE is a class that the program declares. */
+static int json_own_class(JsonType type) {
+  return !u_is_undefined(type.info) && !u_is_undefined(u_get(type.info, "program"));
+}
+
+/* Whether the class object of a Java program is a collection of java.util. */
+static int json_is_collection(JsonType type) {
+  zx_value parents =
+      gdx_from_program(type.token) ? u_get(type.token, "parents") : zxv_null();
+  return type.kind == TY_LIST ||
+         (zxv_is_array(parents) &&
+          zxv_truth(
+              zxv_method1(parents, "includes", zxv_string("java.util.Collection"))));
 }
 
 static JsonType json_type_of(zx_value value) {
@@ -227,8 +255,9 @@ static JsonType json_type_of(zx_value value) {
     out.token = json_kind_token(out.kind);
     return out;
   }
-  if (gdx_is_long(value)) {
-    out.kind = TY_LONG;
+  zx_value box = gdx_box_class(value);
+  if (gdx_is_long(value) || !u_is_undefined(box)) {
+    out.kind = u_is_undefined(box) ? TY_LONG : json_plain_kind(box);
     out.token = json_kind_token(out.kind);
     return out;
   }
@@ -238,6 +267,9 @@ static JsonType json_type_of(zx_value value) {
   zx_value name = u_get(value, "__gdxConcreteClass"), java = u_get(value, "$javaClass");
   if (zxv_is_string(name)) {
     return json_type(name);
+  }
+  if (!u_is_object(java) && !zxv_is_array(value)) {
+    java = json_ask("classOf", value);
   }
   if (u_is_object(java)) {
     return json_type(java);
@@ -261,7 +293,7 @@ static zx_value json_type_name(JsonType type) {
     return (first >= 'a' && first <= 'z') || first == '[' ? name
                                                           : json_kind_token(type.kind);
   }
-  if (u_is_undefined(type.info)) {
+  if (u_is_undefined(type.info) || json_own_class(type)) {
     return u_is_function(u_get(type.token, "getName"))
                ? gdx_invoke(type.token, "getName", zxv_array())
                : u_get(type.token, "name");
@@ -285,14 +317,20 @@ static zx_value json_type_named(zx_value name) {
   zx_value out = zxv_string("");
   int kind = json_plain_kind(name);
   if (kind >= 0) {
-    return json_kind_token(kind);
+    zx_value token =
+        kind == TY_LIST || kind == TY_MAP ? json_ask("find", name) : zxv_null();
+    return u_is_null(token) ? json_kind_token(kind) : token;
   }
   for (int i = 0; i < zxv_length(name); i++) {
     out = zxv_concat(out, zxv_char_code(name, i) == '$' ? zxv_string(".")
                                                         : zxv_units(name, i, 1));
   }
   zx_value info = json_table(out);
-  return u_is_undefined(info) ? info : u_get(info, "class");
+  if (u_is_undefined(info)) {
+    zx_value token = json_ask("find", name);
+    return u_is_null(token) ? zxv_undefined() : token;
+  }
+  return u_get(info, "class");
 }
 
 static int json_type_is(JsonType type, const char *name) {
@@ -313,6 +351,11 @@ static int json_type_is(JsonType type, const char *name) {
 static int json_is_enum(JsonType type) {
   return type.kind == TY_ENUM || (type.kind == TY_CLASS && !u_is_undefined(type.info) &&
                                   ((int)u_num(type.info, "flags") & GDX_ENUM));
+}
+
+static zx_value json_enum_values(JsonType type) {
+  return json_own_class(type) ? zxv_method0(type.token, "constants")
+                              : zxv_method0(u_get(type.info, "class"), "values");
 }
 
 static int json_value_is(zx_value value, const char *name) {
@@ -339,14 +382,18 @@ static zx_value json_make(JsonType type) {
                    json_type_name(type)));
   }
   if (type.kind == TY_CLASS && json_is_enum(type)) {
-    return u_at(zxv_method0(u_get(type.info, "class"), "values"), 0);
+    return u_at(json_enum_values(type), 0);
   }
-  if (flags & GDX_DEFAULT_CTOR) {
+  if ((flags & GDX_DEFAULT_CTOR) && !json_own_class(type)) {
     return zxv_call0(u_get(type.info, "class"));
   }
-  if (type.kind == TY_CLASS && u_is_function(u_get(type.token, "create"))) {
+  if ((type.kind == TY_CLASS || gdx_from_program(type.token)) &&
+      u_is_function(u_get(type.token, "create"))) {
     /* A Java class literal knows the constructor without arguments. */
     return zxv_call0(u_get(type.token, "create"));
+  }
+  if (u_is(json_type_name(type), "java.lang.Object")) {
+    return zxv_object();
   }
   if (type.kind == TY_CLASS && u_is_undefined(type.info) &&
       zxv_is_constructor(type.token)) {

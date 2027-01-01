@@ -93,12 +93,18 @@ static zx_value output_quote(zx_value binding, zx_value args) {
     }
     return zxv_string("null");
   }
+  /* Java quotes a character in every mode. */
+  int character = gdx_is_character(value);
+  value = gdx_unbox(value);
+  if (character) {
+    value = zxv_char((unsigned)zxv_as_number(value));
+  }
   if (!name && (gdx_is_long(value) || zxv_value_type(value) == ZXV_BOOLEAN)) {
     return zxv_to_string(value);
   }
   zx_value text = u_is_object(value) ? zxv_method0(value, "toString") : value;
   text = output_escape(text, 0);
-  if (output_bare(text, mode, name)) {
+  if (!character && output_bare(text, mode, name)) {
     return text;
   }
   return zxv_concat(zxv_concat(zxv_string("\""), output_escape(text, 1)),

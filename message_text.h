@@ -230,6 +230,7 @@ static zx_value message_value(zx_value locale, zx_value part, zx_value values) {
   if (file_absent(value)) {
     return zxv_string("null");
   }
+  value = gdx_is_character(value) ? value : gdx_unbox(value);
   if (date && !zxv_is_number(value) && !message_is_date(value)) {
     message_wrong("Cannot format given Object as a Date");
   }

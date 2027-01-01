@@ -431,7 +431,16 @@ static void json_write_object(zx_value self, zx_value value, JsonType actual,
   } else if (zxv_is_array(value)) {
     json_write_array(self, value, u_is_null(element) ? json_type(known).part : element);
   } else if (json_is_list(value)) {
-    json_write_items(self, gdx_invoke(value, "iterator", zxv_array()), element);
+    zx_value each = gdx_invoke(value, "iterator", zxv_array());
+    if (actual.kind != TY_LIST && !u_is_null(u_get(self, "_typeName")) &&
+        !json_same_type(json_type(known), actual)) {
+      json_open(self, actual, json_type(known));
+      json_name(self, zxv_string("items"));
+      json_write_items(self, each, element);
+      json_shut(self);
+    } else {
+      json_write_items(self, each, element);
+    }
   } else if (map || json_is_map(value)) {
     json_write_map(self, value, actual, known, element, map);
   } else if (json_enum_value(value)) {
@@ -444,7 +453,19 @@ static void json_write_object(zx_value self, zx_value value, JsonType actual,
 }
 
 /* A float is written with the digits that Java gives it. */
-static void json_write_plain(zx_value writer, zx_value value) {
+static void json_write_plain(zx_value writer, zx_value value, JsonKind kind) {
+  zx_value box = gdx_box_class(value);
+  int character = gdx_is_character(value);
+  if (kind == TY_CHAR && zxv_is_number(value)) {
+    value = zxv_record("$box", zxv_string("Character"), "v", value);
+    character = 1;
+  }
+  if (character ||
+      (!u_is_undefined(box) && (u_is(box, "Double") || u_is(box, "Float")))) {
+    zxv_method1(writer, "value", value);
+    return;
+  }
+  value = gdx_unbox(value);
   double number = zxv_is_number(value) ? zxv_as_number(value) : 0;
   if (number != trunc(number) && json_number_kind(number) == TY_FLOAT) {
     zxv_method1(writer, "json", gdx_float_text((float)number));
@@ -462,8 +483,9 @@ static void json_write(zx_value self, zx_value value, zx_value known,
   }
   known = u_is_undefined(known) ? zxv_null() : known;
   element = u_is_undefined(element) ? zxv_null() : element;
-  if (json_scalar_type(json_type(known))) {
-    json_write_plain(writer, value);
+  JsonType declared = json_type(known);
+  if (json_scalar_type(declared)) {
+    json_write_plain(writer, value, declared.kind);
     return;
   }
   JsonType actual = json_type_of(value);

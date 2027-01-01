@@ -290,7 +290,7 @@ static zx_value skin_method(zx_value binding, zx_value args) {
       zxv_method1(map, "remove", name);
     } else {
       zx_value item = skin_lookup(self, name, key, op != SK_OPTIONAL && op != SK_HAS);
-      return op == SK_HAS ? zxv_boolean(!u_is_null(item)) : item;
+      return op == SK_HAS ? zxv_boolean(!u_is_null(item)) : gdx_unbox(item);
     }
   }
   return zxv_undefined();

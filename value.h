@@ -96,4 +96,48 @@ static int gdx_count(zx_value args) {
   }
   return n;
 }
+
+/* A Java program keeps a number or a character as an Object in a box, which knows the
+ * class. Gives the simple name of that class, or undefined for any other value. */
+static zx_value gdx_box_class(zx_value value) {
+  zx_value name = u_is_object(value) ? u_get(value, "$box") : zxv_undefined();
+  return zxv_is_string(name) ? name : zxv_undefined();
+}
+
+static zx_value gdx_unbox(zx_value value) {
+  return u_is_undefined(gdx_box_class(value)) ? value : u_get(value, "v");
+}
+
+/* A number of the class or the primitive type NAME as an Object of a Java program,
+ * which says with a hook how it makes one. */
+static zx_value gdx_boxed(zx_value name, zx_value value) {
+  static const struct {
+    const char *primitive, *type, *box;
+  } kinds[] = {{"float", "java.lang.Float", "Float"},
+               {"double", "java.lang.Double", "Double"},
+               {"long", "java.lang.Long", "Long"},
+               {"char", "java.lang.Character", "Character"},
+               {"byte", "java.lang.Byte", "Byte"},
+               {"short", "java.lang.Short", "Short"}};
+
+  zx_value make = u_get(zxv_import("./services.c", "hooks"), "box");
+  for (int i = 0; u_is_function(make) && i < u_count(kinds); i++) {
+    if (u_is_undefined(gdx_box_class(value)) && !u_is_null(value) &&
+        (u_is(name, kinds[i].primitive) || u_is(name, kinds[i].type))) {
+      return zxv_call2(make, zxv_string(kinds[i].box), value);
+    }
+  }
+  return value;
+}
+
+/* ITEMS as an array of the class TYPE, which is a class object or its name in Java. */
+static zx_value gdx_typed_array(zx_value type, zx_value items) {
+  zx_value make = u_get(zxv_import("./services.c", "hooks"), "array");
+  return u_is_function(make) ? zxv_call2(make, type, items) : items;
+}
+
+static int gdx_is_character(zx_value value) {
+  zx_value name = gdx_box_class(value);
+  return !u_is_undefined(name) && u_is(name, "Character");
+}
 #endif

@@ -22,7 +22,8 @@ static zx_value property_method(zx_value binding, zx_value args) {
   }
   if (op == PROP_GET) {
     zx_value value = zxv_call1(u_get(map, "get"), first);
-    return u_is_null(value) && zxv_length(args) == 3 ? u_at(args, 1) : value;
+    value = u_is_null(value) && zxv_length(args) == 3 ? u_at(args, 1) : value;
+    return zxv_length(args) > 1 ? gdx_unbox(value) : value;
   }
   if (op == PROP_EQUALS) {
     if (!u_is_object(first) || !u_is_function(u_get(first, "__propertyMap"))) {

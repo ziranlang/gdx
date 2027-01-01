@@ -126,6 +126,12 @@ static zx_value class_annotations(zx_value token) {
   return out;
 }
 
+/* VALUE as a field or a parameter of the type NAME holds it. */
+static zx_value member_value(zx_value value, zx_value name) {
+  return reflect_plain(name) >= 0 && !u_is(name, "java.lang.Object") ? gdx_unbox(value)
+                                                                     : value;
+}
+
 static zx_value member_arguments(zx_value args, int start) {
   if (gdx_count(args) == start + 1 && zxv_is_array(u_at(args, start))) {
     return u_at(args, start);
@@ -226,7 +232,7 @@ static zx_value member_call(zx_value binding, zx_value args) {
     if (flags & 16) {
       reflect_fail("Illegal access to field: ", u_at(row, 1), "IllegalAccessException");
     }
-    zx_value given = u_at(args, 1);
+    zx_value given = member_value(u_at(args, 1), u_at(row, 2));
     int plain = reflect_plain(u_at(row, 2));
     if (plain >= 0 && plain < REFLECT_PRIMITIVES &&
         (plain ? !zxv_is_number(given)
@@ -242,7 +248,7 @@ static zx_value member_call(zx_value binding, zx_value args) {
     reflect_fail("Unavailable member: ", name, "IllegalAccessException");
   }
   if (op == RM_GET) {
-    return value;
+    return gdx_boxed(u_at(row, 2), value);
   }
   zx_value values = member_arguments(args, op == RM_NEW ? 0 : 1);
   if (zxv_length(values) != zxv_length(member_types(u_at(row, 4), owner))) {
@@ -251,8 +257,14 @@ static zx_value member_call(zx_value binding, zx_value args) {
                      : "Illegal argument(s) supplied to method: ",
                  op == RM_NEW ? class : u_at(row, 1), "IllegalArgumentException");
   }
+  zx_value types = zxv_method1(u_at(row, 4), "split", zxv_string(",")),
+           plain = zxv_array();
+  for (int i = 0; i < zxv_length(values); i++) {
+    u_push(plain, member_value(u_at(values, i), u_at(types, i)));
+  }
+  values = plain;
   if (op != RM_NEW) {
-    return zxv_call_receiver(value, receiver, values);
+    return gdx_boxed(u_at(row, 2), zxv_call_receiver(value, receiver, values));
   }
   if (own && !u_is_function(u_get(program, "build"))) {
     reflect_fail("Could not instantiate instance of class: ", class,

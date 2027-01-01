@@ -21,23 +21,27 @@ static void json_no_value(zx_value data, JsonType type) {
 
 static zx_value json_new_object(zx_value self, JsonType type) {
   zx_value token = type.token;
-  if (type.kind == TY_MAP) {
+  if (type.kind == TY_MAP && !gdx_from_program(token)) {
     return zxv_object();
   }
   return zxv_method1(self, "newInstance", token);
 }
 
+static zx_value json_parse_number(JsonType type, zx_value text);
+
 static zx_value json_map_key(zx_value name, const JsonMap *map) {
-  if (!u_is(zxv_string(map->name), UTIL "IntMap") &&
-      !u_is(zxv_string(map->name), UTIL "LongMap")) {
+  int whole = !strcmp(map->name, UTIL "IntMap");
+  if (!whole && strcmp(map->name, UTIL "LongMap")) {
     return name;
   }
-  double number = 0;
-  if (!gdx_parse_real(name, 0, zxv_length(name), 0, &number)) {
+  JsonType type = {whole ? TY_INT : TY_LONG, zxv_null(), zxv_undefined(), zxv_null(),
+                   1};
+  zx_value number = json_parse_number(type, name);
+  if (u_is_undefined(number)) {
     zxv_throw(zxv_record("name", zxv_string("NumberFormatException"), "message",
                          json_join("For input string: \"", name, "\"")));
   }
-  return zxv_number(number);
+  return number;
 }
 
 static void json_load_map(zx_value self, zx_value map, zx_value element, zx_value data,
@@ -80,17 +84,47 @@ static zx_value json_load_object(zx_value self, JsonType type, zx_value element,
     json_load_map(self, object, element, data, map);
     return object;
   }
-  if (type.kind == TY_MAP) {
+  if (type.kind == TY_MAP || json_is_map(object)) {
+    int java = json_is_map(object);
     for (child = json_child(data); !u_is_null(child); child = u_get(child, "next")) {
-      if (!zxv_equal(u_get(child, "name"), u_get(self, "_typeName"))) {
-        zxv_set(object, u_get(child, "name"),
-                json_load(self, element, zxv_null(), child));
+      zx_value name = u_get(child, "name");
+      if (zxv_equal(name, u_get(self, "_typeName"))) {
+        continue;
+      }
+      zx_value held = json_load(self, element, zxv_null(), child);
+      if (java) {
+        gdx_invoke(object, "put", zxv_list(name, held));
+      } else {
+        zxv_set(object, name, held);
       }
     }
     return object;
   }
   zxv_method2(self, "readFields", object, data);
   return object;
+}
+
+/* A field tells its array class as byte[] or String[], and Java calls it [B. */
+static zx_value json_array_class(zx_value token) {
+  static const char *const names[] = {"int",   "float", "long", "double",
+                                      "short", "byte",  "char", "boolean"};
+  int count = zxv_is_string(token) ? zxv_length(token) : 0;
+  if (count < 3 || zxv_char_code(token, count - 1) != ']') {
+    return token;
+  }
+  zx_value part = json_array_class(zxv_units(token, 0, count - 2));
+  for (int i = 0; i < u_count(names); i++) {
+    if (u_is(part, names[i])) {
+      return zxv_concat(zxv_string("["), zxv_units(zxv_string("IFJDSBCZ"), i, 1));
+    }
+  }
+  if (zxv_char_code(part, 0) == '[') {
+    return zxv_concat(zxv_string("["), part);
+  }
+  int kind = json_plain_kind(part);
+  return zxv_concat(
+      zxv_concat(zxv_string("[L"), kind < 0 ? part : json_kind_token(kind)),
+      zxv_string(";"));
 }
 
 static zx_value json_load_list(zx_value self, JsonType type, zx_value element,
@@ -101,13 +135,20 @@ static zx_value json_load_list(zx_value self, JsonType type, zx_value element,
     out = zxv_call0(zxv_import("./collections.c", "Array"));
   } else if (queue || json_type_is(type, UTIL "Array")) {
     out = json_new_object(self, type);
+  } else if (gdx_from_program(type.token) && json_is_collection(type)) {
+    zx_value made = type.token;
+    if (!u_is_function(u_get(made, "create"))) {
+      made = json_ask("find", zxv_string("java.util.ArrayList")); /* An interface. */
+    }
+    out = json_new_object(self, json_type(made));
   } else if (type.kind == TY_ARRAY || type.kind == TY_LIST) {
     out = zxv_array();
     element = u_is_null(element) ? type.part : element;
     for (; !u_is_null(child); child = u_get(child, "next")) {
       u_push(out, json_load(self, element, zxv_null(), child));
     }
-    return out;
+    return type.kind == TY_ARRAY ? gdx_typed_array(json_array_class(type.token), out)
+                                 : out;
   } else {
     json_no_value(data, type);
     return zxv_null();
@@ -176,7 +217,7 @@ static zx_value json_load_text(zx_value self, JsonType type, zx_value text,
   if (json_scalar_type(type)) {
     out = json_parse_number(type, text);
   } else if (type.kind == TY_CLASS && json_is_enum(type)) {
-    zx_value values = zxv_method0(u_get(type.info, "class"), "values");
+    zx_value values = json_enum_values(type);
     for (int i = 0; i < zxv_length(values); i++) {
       if (zxv_equal(json_enum_text(self, u_at(values, i)), text)) {
         return u_at(values, i);
@@ -245,7 +286,7 @@ static zx_value json_load(zx_value self, zx_value token, zx_value element,
                  ? data
                  : gdx_invoke(held, "read", zxv_list(self, data, zxv_null()));
     }
-    if (u_is_null(tag) || type.kind != TY_LIST) {
+    if (u_is_null(tag) || !json_is_collection(type)) {
       return json_load_object(self, type, element, data);
     }
     data = zxv_method1(data, "get", zxv_string("items"));
@@ -307,10 +348,15 @@ static zx_value json_load_type(zx_value object, zx_value field, zx_value child) 
 }
 
 static zx_value json_load_body(zx_value list, zx_value args) {
-  zx_value object = u_at(list, 1), field = u_at(list, 2), child = u_at(list, 4);
-  zxv_set(object, field,
-          json_load(u_at(list, 0), json_load_type(object, field, child), u_at(list, 3),
-                    child));
+  zx_value self = u_at(list, 0), object = u_at(list, 1), field = u_at(list, 2),
+           child = u_at(list, 4), type = json_load_type(object, field, child),
+           tag = u_get(self, "_typeName"),
+           value = json_load(self, type, u_at(list, 3), child);
+  if (gdx_is_long(value) && !u_is_null(tag) && json_test_is(child, "isObject") &&
+      json_type(type).kind == TY_OBJECT) {
+    value = gdx_boxed(zxv_method2(child, "getString", tag, zxv_null()), value);
+  }
+  zxv_set(object, field, value);
   return zxv_undefined();
 }
 

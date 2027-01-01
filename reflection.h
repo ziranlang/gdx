@@ -321,7 +321,9 @@ static zx_value reflect_elements(zx_value context, zx_value args) {
   if (op == ELEMENT_GET) {
     return u_at(array, at);
   }
-  zxv_set(array, zxv_number(at), u_at(args, 2));
+  /* An array of a primitive type has a value in every place. */
+  zx_value held = u_at(array, at), given = u_at(args, 2);
+  zxv_set(array, zxv_number(at), zxv_is_number(held) ? gdx_unbox(given) : given);
   return zxv_undefined();
 }
 

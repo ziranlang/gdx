@@ -1,5 +1,6 @@
 #ifndef GDX_TYPE_REGISTRY_H
 #define GDX_TYPE_REGISTRY_H
+#include "value.h"
 
 /* Java imports and class literals carry the source-qualified name. The same
  * descriptor is attached to the constructor used by other frontends. */
@@ -38,8 +39,9 @@ static zx_value gdx_program_class(zx_value token) {
   zx_value name = zxv_method0(token, "getName"),
            dotted = zxv_method2(name, "replaceAll", zxv_string("$"), zxv_string(".")),
            info = zxv_get(gdx_class_table(), dotted), form = u_get(token, "form");
-  if (!u_is_undefined(info) && !u_is_undefined(u_get(info, "program"))) {
-    return info;
+  if (!u_is_undefined(info) && (!u_is_undefined(u_get(info, "program")) ||
+                                !zxv_is_string(u_get(token, "members")))) {
+    return info; /* Also a class of libGDX that the program names. */
   }
   if (u_is_undefined(info)) {
     info = zxv_record("name", dotted, "parent", zxv_null());
@@ -71,6 +73,16 @@ static zx_value gdx_known_class(zx_value token) {
 
 /* The name of the class of an object. */
 static zx_value gdx_class_name(zx_value value) {
+  zx_value box = gdx_box_class(value);
+  if (!u_is_undefined(box)) {
+    return zxv_concat(zxv_string("java.lang."), box);
+  }
+  if (zxv_is_string(value) || zxv_is_number(value) ||
+      zxv_value_type(value) == ZXV_BOOLEAN) {
+    return zxv_string(zxv_is_string(value)   ? "java.lang.String"
+                      : zxv_is_number(value) ? "java.lang.Integer"
+                                             : "java.lang.Boolean");
+  }
   zx_value program = u_get(value, "$javaClass");
   return gdx_from_program(program) ? u_get(gdx_program_class(program), "name")
                                    : u_get(value, "__gdxConcreteClass");

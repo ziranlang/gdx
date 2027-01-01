@@ -52,6 +52,7 @@ static zx_value channel_add(zx_value binding, zx_value args) {
     channel_check(values, from + k);
     zx_value value = u_at(values, from + k);
     if (kind != CH_OBJECT) {
+      value = gdx_unbox(value);
       if (u_is_null(value)) {
         px_throw("NullPointerException", zxv_null());
       }

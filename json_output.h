@@ -153,6 +153,22 @@ static int jo_is_long(zx_value value) {
   return number == number && (double)(float)number != number;
 }
 
+/* A number as libGDX writes it: whole ones like a long, others like their class does.
+ * Undefined for any other value. */
+static zx_value jo_number_text(zx_value value) {
+  zx_value box = gdx_box_class(value), plain = gdx_unbox(value);
+  if (!zxv_is_number(plain) || gdx_is_character(value)) {
+    return zxv_undefined();
+  }
+  double number = zxv_as_number(plain);
+  if (number == trunc(number) && fabs(number) <= 0x1p63) {
+    int64_t whole = number == 0x1p63 ? INT64_MAX : (int64_t)number;
+    return zxv_to_string(gdx_long_value((uint64_t)whole));
+  }
+  return !u_is_undefined(box) && u_is(box, "Float") ? gdx_float_text((float)number)
+                                                    : gdx_double_text(number);
+}
+
 static zx_value jo_operation(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), a = u_at(args, 0), sink = u_get(self, "_sink"),
            stack = u_get(self, "_stack");
@@ -176,12 +192,17 @@ static zx_value jo_operation(zx_value binding, zx_value args) {
     jo_prefix(self, n == 2, a);
     zx_value v = u_at(args, n - 1);
     if (op == JO_RAW) {
-      jo_emit(self, zxv_to_string(v));
+      jo_emit(self, zxv_to_string(gdx_is_character(v) ? v : gdx_unbox(v)));
     } else {
-      if (zxv_truth(u_get(self, "_quoteLong")) && jo_is_long(v)) {
-        v = zxv_to_string(v);
+      int quoted = zxv_truth(u_get(self, "_quoteLong")) && jo_is_long(gdx_unbox(v));
+      zx_value number = quoted ? zxv_undefined() : jo_number_text(v);
+      if (!u_is_undefined(number)) {
+        jo_emit(self, number);
+        break;
       }
-      jo_emit(self, zxv_method1(u_get(self, "_output"), "quoteValue", v));
+      v = gdx_is_character(v) ? v : gdx_unbox(v);
+      jo_emit(self, zxv_method1(u_get(self, "_output"), "quoteValue",
+                                quoted ? zxv_to_string(v) : v));
     }
     break;
   }
