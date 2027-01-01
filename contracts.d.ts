@@ -168,7 +168,7 @@ export interface MapObject {
   setVisible: (arg0: boolean) => void;
   getOpacity: () => number;
   setOpacity: (arg0: number) => void;
-  getColor: () => MapTint | null;
+  getColor: () => any | null;
   setColor: (arg0: MapTint | null) => void;
   getProperties: () => MapProperties;
 }
@@ -206,7 +206,7 @@ export interface TextureRegion {
     ) => void);
   scroll: (arg0: number, arg1: number) => void;
   split: (arg0: number, arg1: number) => TextureRegion[][];
-  getTexture: () => RegionTexture;
+  getTexture: () => any;
   setTexture: (arg0: RegionTexture | null) => void;
   getU: () => number;
   getV: () => number;
@@ -230,7 +230,7 @@ export interface TiledMapTileMapObject {
   setVisible: (arg0: boolean) => void;
   getOpacity: () => number;
   setOpacity: (arg0: number) => void;
-  getColor: () => MapTint | null;
+  getColor: () => any | null;
   setColor: (arg0: MapTint | null) => void;
   getProperties: () => MapProperties;
   getX: () => number;
@@ -290,9 +290,9 @@ export interface TiledMapImageLayer {
   setOpacity: (arg0: number) => void;
   getParent: () => MapLayer | null;
   setParent: (arg0: MapLayer | null) => void;
-  getTintColor: () => MapTint;
+  getTintColor: () => any;
   setTintColor: (arg0: MapTint) => void;
-  getCombinedTintColor: () => MapTint;
+  getCombinedTintColor: () => any;
   getOffsetX: () => number;
   setOffsetX: (arg0: number) => void;
   getOffsetY: () => number;
@@ -328,9 +328,9 @@ export interface MapLayer {
   setOpacity: (arg0: number) => void;
   getParent: () => MapLayer | null;
   setParent: (arg0: MapLayer | null) => void;
-  getTintColor: () => MapTint;
+  getTintColor: () => any;
   setTintColor: (arg0: MapTint) => void;
-  getCombinedTintColor: () => MapTint;
+  getCombinedTintColor: () => any;
   getOffsetX: () => number;
   setOffsetX: (arg0: number) => void;
   getOffsetY: () => number;
@@ -381,7 +381,7 @@ export interface Sprite {
     ) => void);
   scroll: (arg0: number, arg1: number) => void;
   split: (arg0: number, arg1: number) => TextureRegion[][];
-  getTexture: () => RegionTexture;
+  getTexture: () => any;
   setTexture: (arg0: RegionTexture | null) => void;
   getU: () => number;
   getV: () => number;
@@ -406,10 +406,10 @@ export interface Sprite {
   getRotation: () => number;
   getScaleX: () => number;
   getScaleY: () => number;
-  getColor: () => SpriteColor;
+  getColor: () => any;
   getPackedColor: () => number;
   getVertices: () => number[];
-  getBoundingRectangle: () => MapBounds;
+  getBoundingRectangle: () => any;
   set: (arg0: Sprite | null) => void;
   setBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
   setSize: (arg0: number, arg1: number) => void;
@@ -447,13 +447,6 @@ export interface SpriteColor {
   cpy: () => MapTint;
   toFloatBits: () => number;
   toString: () => string;
-}
-
-export interface MapBounds {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
 }
 
 export interface VertexBatch {
@@ -497,7 +490,7 @@ export interface AtlasRegion {
     ) => void);
   scroll: (arg0: number, arg1: number) => void;
   split: (arg0: number, arg1: number) => TextureRegion[][];
-  getTexture: () => RegionTexture;
+  getTexture: () => any;
   setTexture: (arg0: RegionTexture | null) => void;
   getU: () => number;
   getV: () => number;
@@ -548,7 +541,7 @@ export interface AtlasSprite {
     ) => void);
   scroll: (arg0: number, arg1: number) => void;
   split: (arg0: number, arg1: number) => TextureRegion[][];
-  getTexture: () => RegionTexture;
+  getTexture: () => any;
   setTexture: (arg0: RegionTexture | null) => void;
   getU: () => number;
   getV: () => number;
@@ -573,10 +566,10 @@ export interface AtlasSprite {
   getRotation: () => number;
   getScaleX: () => number;
   getScaleY: () => number;
-  getColor: () => SpriteColor;
+  getColor: () => any;
   getPackedColor: () => number;
   getVertices: () => number[];
-  getBoundingRectangle: () => MapBounds;
+  getBoundingRectangle: () => any;
   set: (arg0: Sprite | null) => void;
   setBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
   setSize: (arg0: number, arg1: number) => void;
@@ -609,9 +602,28 @@ export interface AtlasSprite {
 }
 
 export interface TextureAtlasData {
-  getPages: () => AtlasList<AtlasPageData>;
+  getPages: () => any;
   getRegions: () => AtlasList<AtlasEntryData>;
   load: (arg0: AtlasFile, arg1: AtlasFile, arg2: boolean) => void;
+}
+
+export interface AtlasEntryData {
+  page: AtlasPageData | null;
+  name: string | null;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  offsetX: number;
+  offsetY: number;
+  originalWidth: number;
+  originalHeight: number;
+  degrees: number;
+  rotate: boolean;
+  index: number;
+  flip: boolean;
+  names: string[] | null;
+  values: number[][] | null;
 }
 
 export interface AtlasPageData {
@@ -632,25 +644,6 @@ export interface AtlasPageData {
 export interface AtlasValue {
   name: () => string;
   ordinal: () => number;
-}
-
-export interface AtlasEntryData {
-  page: AtlasPageData | null;
-  name: string | null;
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-  offsetX: number;
-  offsetY: number;
-  originalWidth: number;
-  originalHeight: number;
-  degrees: number;
-  rotate: boolean;
-  index: number;
-  flip: boolean;
-  names: string[] | null;
-  values: number[][] | null;
 }
 
 export interface AtlasFile {
@@ -682,28 +675,20 @@ export interface TextureAtlas {
   ) => AtlasRegion) &
     ((arg0: string, arg1: TextureRegion) => AtlasRegion);
   getRegions: () => AtlasList<AtlasRegion>;
-  getTextures: () => AtlasTextures;
+  getTextures: () => any;
   findRegion: (arg0: string, arg1?: number) => AtlasRegion | null;
-  findRegions: (arg0: string) => AtlasList<AtlasRegion>;
+  findRegions: (arg0: string) => any;
   createSprite: (arg0: string, arg1?: number) => Sprite | null;
-  createSprites: (arg0?: string) => AtlasList<Sprite>;
+  createSprites: (arg0?: string) => any;
   createPatch: (arg0: string) => NinePatch | null;
   load: (arg0: TextureAtlasData) => void;
   dispose: () => void;
 }
 
-export interface AtlasTextures {
-  size: number;
-  contains: (arg0: RegionTexture) => boolean;
-  add: (arg0: RegionTexture) => boolean;
-  remove: (arg0: RegionTexture) => boolean;
-  first: () => RegionTexture;
-}
-
 export interface NinePatch {
-  getColor: () => SpriteColor;
+  getColor: () => any;
   setColor: (arg0: SpriteColor) => void;
-  getTexture: () => RegionTexture | null;
+  getTexture: () => any | null;
   getLeftWidth: () => number;
   setLeftWidth: (arg0: number) => void;
   getRightWidth: () => number;
@@ -756,7 +741,7 @@ export interface PatchBatch {
     arg2: number,
     arg3: number
   ) => void;
-  getColor: () => SpriteColor;
+  getColor: () => any;
 }
 
 export interface PolygonRegion {
@@ -771,9 +756,9 @@ export interface PolygonSprite {
   setRegion: (arg0: PolygonRegion) => void;
   set: (arg0: PolygonSprite) => void;
   getVertices: () => number[];
-  getBoundingRectangle: () => MapBounds;
-  getColor: () => SpriteColor;
-  getPackedColor: () => SpriteColor;
+  getBoundingRectangle: () => any;
+  getColor: () => any;
+  getPackedColor: () => any;
   setColor: ((arg0: SpriteColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
   getX: () => number;
@@ -1810,6 +1795,13 @@ export interface QuadResults {
   get: (arg0: number) => number;
 }
 
+export interface MapBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface Logger {
   error: (arg0: string, arg1?: unknown) => void;
   info: (arg0: string, arg1?: unknown) => void;
@@ -2033,9 +2025,9 @@ export interface TiledMapTileLayer {
   setOpacity: (arg0: number) => void;
   getParent: () => MapLayer | null;
   setParent: (arg0: MapLayer | null) => void;
-  getTintColor: () => MapTint;
+  getTintColor: () => any;
   setTintColor: (arg0: MapTint) => void;
-  getCombinedTintColor: () => MapTint;
+  getCombinedTintColor: () => any;
   getOffsetX: () => number;
   setOffsetX: (arg0: number) => void;
   getOffsetY: () => number;
@@ -2074,9 +2066,9 @@ export interface MapGroupLayer {
   setOpacity: (arg0: number) => void;
   getParent: () => MapLayer | null;
   setParent: (arg0: MapLayer | null) => void;
-  getTintColor: () => MapTint;
+  getTintColor: () => any;
   setTintColor: (arg0: MapTint) => void;
-  getCombinedTintColor: () => MapTint;
+  getCombinedTintColor: () => any;
   getOffsetX: () => number;
   setOffsetX: (arg0: number) => void;
   getOffsetY: () => number;
@@ -2117,7 +2109,7 @@ export interface TextureMapObject {
   setVisible: (arg0: boolean) => void;
   getOpacity: () => number;
   setOpacity: (arg0: number) => void;
-  getColor: () => MapTint | null;
+  getColor: () => any | null;
   setColor: (arg0: MapTint | null) => void;
   getProperties: () => MapProperties;
   getX: () => number;
@@ -2156,10 +2148,10 @@ export interface TextMapObject {
   setVisible: (arg0: boolean) => void;
   getOpacity: () => number;
   setOpacity: (arg0: number) => void;
-  getColor: () => MapTint | null;
+  getColor: () => any | null;
   setColor: (arg0: MapTint | null) => void;
   getProperties: () => MapProperties;
-  getRectangle: () => MapBounds;
+  getRectangle: () => any;
   getX: () => number;
   getY: () => number;
   getWidth: () => number;
@@ -2203,10 +2195,10 @@ export interface PolylineMapObject {
   setVisible: (arg0: boolean) => void;
   getOpacity: () => number;
   setOpacity: (arg0: number) => void;
-  getColor: () => MapTint | null;
+  getColor: () => any | null;
   setColor: (arg0: MapTint | null) => void;
   getProperties: () => MapProperties;
-  getPolyline: () => MapPolyline | null;
+  getPolyline: () => any | null;
   setPolyline: (arg0: MapPolyline | null) => void;
 }
 
@@ -2228,10 +2220,10 @@ export interface PolygonMapObject {
   setVisible: (arg0: boolean) => void;
   getOpacity: () => number;
   setOpacity: (arg0: number) => void;
-  getColor: () => MapTint | null;
+  getColor: () => any | null;
   setColor: (arg0: MapTint | null) => void;
   getProperties: () => MapProperties;
-  getPolygon: () => MapPolygon | null;
+  getPolygon: () => any | null;
   setPolygon: (arg0: MapPolygon | null) => void;
 }
 
@@ -2252,15 +2244,10 @@ export interface PointMapObject {
   setVisible: (arg0: boolean) => void;
   getOpacity: () => number;
   setOpacity: (arg0: number) => void;
-  getColor: () => MapTint | null;
+  getColor: () => any | null;
   setColor: (arg0: MapTint | null) => void;
   getProperties: () => MapProperties;
-  getPoint: () => MapPoint;
-}
-
-export interface MapPoint {
-  x: number;
-  y: number;
+  getPoint: () => any;
 }
 
 export interface EllipseMapObjectConstructor {
@@ -2275,10 +2262,10 @@ export interface EllipseMapObject {
   setVisible: (arg0: boolean) => void;
   getOpacity: () => number;
   setOpacity: (arg0: number) => void;
-  getColor: () => MapTint | null;
+  getColor: () => any | null;
   setColor: (arg0: MapTint | null) => void;
   getProperties: () => MapProperties;
-  getEllipse: () => MapBounds;
+  getEllipse: () => any;
 }
 
 export interface CircleMapObjectConstructor {
@@ -2293,16 +2280,10 @@ export interface CircleMapObject {
   setVisible: (arg0: boolean) => void;
   getOpacity: () => number;
   setOpacity: (arg0: number) => void;
-  getColor: () => MapTint | null;
+  getColor: () => any | null;
   setColor: (arg0: MapTint | null) => void;
   getProperties: () => MapProperties;
-  getCircle: () => MapCircle;
-}
-
-export interface MapCircle {
-  x: number;
-  y: number;
-  radius: number;
+  getCircle: () => any;
 }
 
 export interface RectangleMapObjectConstructor {
@@ -2317,10 +2298,10 @@ export interface RectangleMapObject {
   setVisible: (arg0: boolean) => void;
   getOpacity: () => number;
   setOpacity: (arg0: number) => void;
-  getColor: () => MapTint | null;
+  getColor: () => any | null;
   setColor: (arg0: MapTint | null) => void;
   getProperties: () => MapProperties;
-  getRectangle: () => MapBounds;
+  getRectangle: () => any;
 }
 
 export interface MapLayersConstructor {
@@ -2656,7 +2637,7 @@ export interface DecalConstructor {
 
 export interface Decal {
   value: number;
-  transformationOffset: MapPoint | null;
+  transformationOffset: any | null;
   getX: () => number;
   getY: () => number;
   getZ: () => number;
@@ -2681,7 +2662,7 @@ export interface Decal {
   translateX: (arg0: number) => void;
   translateY: (arg0: number) => void;
   translateZ: (arg0: number) => void;
-  getRotation: () => DecalRotation;
+  getRotation: () => any;
   setRotation: ((arg0: DecalRotation) => void) &
     ((arg0: number, arg1: number, arg2: number) => void) &
     ((arg0: Vector3, arg1: Vector3) => void);
@@ -2692,7 +2673,7 @@ export interface Decal {
   rotateX: (arg0: number) => void;
   rotateY: (arg0: number) => void;
   rotateZ: (arg0: number) => void;
-  getColor: () => SpriteColor;
+  getColor: () => any;
   setColor: ((arg0: SpriteColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
   setPackedColor: (arg0: number) => void;
@@ -2988,7 +2969,7 @@ export interface Buttons {
   readonly FORWARD: number;
 }
 
-export interface Application {
+export interface ApplicationLevels {
   readonly LOG_NONE: number;
   readonly LOG_DEBUG: number;
   readonly LOG_INFO: number;
@@ -3246,6 +3227,25 @@ export interface PolygonBatch {
     ) => void);
 }
 
+export interface MapPoint {
+  x: number;
+  y: number;
+}
+
+export interface MapCircle {
+  x: number;
+  y: number;
+  radius: number;
+}
+
+export interface AtlasTextures {
+  size: number;
+  contains: (arg0: RegionTexture) => boolean;
+  add: (arg0: RegionTexture) => boolean;
+  remove: (arg0: RegionTexture) => boolean;
+  first: () => RegionTexture;
+}
+
 export type Map = GdxMap;
 export type ApplicationType = EnumValue;
 export type FileType = EnumValue;
@@ -3275,6 +3275,10 @@ export type Touchable = EnumValue;
 export type Debug = EnumValue;
 export type TokenType = EnumValue;
 export type ValueType = EnumValue;
+export type Application = any;
+export type ClassReflection = object;
+export type ArrayReflection = object;
+export type Null = object;
 
 export interface Cursor {
   dispose: () => void;
@@ -3562,4 +3566,4 @@ export declare const HttpMethods: HttpMethods;
 export declare const Keys: Keys & { new (): object };
 export declare const Buttons: Buttons & { new (): object };
 export declare const Cursor: object;
-export declare const Application: Application;
+export declare const Application: ApplicationLevels;

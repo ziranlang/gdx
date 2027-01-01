@@ -3701,7 +3701,7 @@ export interface GL32Interceptor {
   getTextureBindings: () => number;
   getDrawCalls: () => number;
   getShaderSwitches: () => number;
-  getVertexCount: () => GLVertexCount;
+  getVertexCount: () => any;
   reset: () => void;
   glActiveTexture: (arg0: number) => void;
   glAttachShader: (arg0: number, arg1: number) => void;
@@ -4678,18 +4678,6 @@ export interface GL32Interceptor {
   ) => void;
 }
 
-export interface GLVertexCount {
-  count: number;
-  total: number;
-  min: number;
-  max: number;
-  latest: number;
-  average: number;
-  value: number;
-  put: (arg0: number) => void;
-  reset: () => void;
-}
-
 export interface GL31Calls {
   glActiveTexture: (arg0: number) => void;
   glAttachShader: (arg0: number, arg1: number) => void;
@@ -5525,7 +5513,7 @@ export interface GL31Interceptor {
   getTextureBindings: () => number;
   getDrawCalls: () => number;
   getShaderSwitches: () => number;
-  getVertexCount: () => GLVertexCount;
+  getVertexCount: () => any;
   reset: () => void;
   glActiveTexture: (arg0: number) => void;
   glAttachShader: (arg0: number, arg1: number) => void;
@@ -6991,7 +6979,7 @@ export interface GL30Interceptor {
   getTextureBindings: () => number;
   getDrawCalls: () => number;
   getShaderSwitches: () => number;
-  getVertexCount: () => GLVertexCount;
+  getVertexCount: () => any;
   reset: () => void;
   glActiveTexture: (arg0: number) => void;
   glAttachShader: (arg0: number, arg1: number) => void;
@@ -7959,7 +7947,7 @@ export interface GL20Interceptor {
   getTextureBindings: () => number;
   getDrawCalls: () => number;
   getShaderSwitches: () => number;
-  getVertexCount: () => GLVertexCount;
+  getVertexCount: () => any;
   reset: () => void;
   glActiveTexture: (arg0: number) => void;
   glAttachShader: (arg0: number, arg1: number) => void;
@@ -8308,7 +8296,7 @@ export interface GLProfiler {
   getTextureBindings: () => number;
   getDrawCalls: () => number;
   getShaderSwitches: () => number;
-  getVertexCount: () => GLVertexCount;
+  getVertexCount: () => any;
   reset: () => void;
   getListener: () => GLProfileListener | null;
   enable: () => void;
@@ -8336,7 +8324,19 @@ export interface GLInterceptor {
   getTextureBindings: () => number;
   getDrawCalls: () => number;
   getShaderSwitches: () => number;
-  getVertexCount: () => GLVertexCount;
+  getVertexCount: () => any;
+  reset: () => void;
+}
+
+export interface GLVertexCount {
+  count: number;
+  total: number;
+  min: number;
+  max: number;
+  latest: number;
+  average: number;
+  value: number;
+  put: (arg0: number) => void;
   reset: () => void;
 }
 

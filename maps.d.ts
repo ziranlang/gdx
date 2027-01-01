@@ -49,6 +49,9 @@ export type AnimatedTiledMapTile = any & {
   setAnimationIntervals: (arg0: number[]) => void;
   getFrameTiles: () => any[];
 };
+export type DirectImageResolver = ImageResolver;
+export type AssetManagerImageResolver = ImageResolver;
+export type TextureAtlasImageResolver = ImageResolver;
 
 export interface MapFiles {
   load: (arg0: string, arg1?: any) => any;

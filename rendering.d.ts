@@ -315,7 +315,7 @@ export interface ShaderProvider {
 export interface ModelBatch {
   begin: (arg0: ShaderCamera) => void;
   setCamera: (arg0: ShaderCamera) => void;
-  getCamera: () => ShaderCamera | null;
+  getCamera: () => any | null;
   ownsRenderContext: () => boolean;
   getRenderContext: () => RenderContext;
   getShaderProvider: () => ShaderProvider;
@@ -372,7 +372,7 @@ export interface BaseShaderProvider {
 export interface DepthShader {
   program: any;
   context: RenderContext;
-  camera: ShaderCamera;
+  camera: any;
   canRender: (arg0: any) => boolean;
   compareTo: (arg0: any) => number;
   register: ((arg0: string | any) => number) &
@@ -451,7 +451,7 @@ export interface Setter {
 export interface BaseShader {
   program: any;
   context: RenderContext;
-  camera: ShaderCamera;
+  camera: any;
   canRender: (arg0: any) => boolean;
   compareTo: (arg0: any) => number;
   register: ((arg0: string | any) => number) &
@@ -482,7 +482,7 @@ export interface BaseShader {
 export interface DefaultShader {
   program: any;
   context: RenderContext;
-  camera: ShaderCamera;
+  camera: any;
   canRender: (arg0: any) => boolean;
   compareTo: (arg0: any) => number;
   register: ((arg0: string | any) => number) &
@@ -601,6 +601,9 @@ export interface DefaultTextureBinder {
   resetCounts: () => void;
 }
 
+export type BaseShapeBuilder = object;
+export type FrustumShapeBuilder = object;
+export type RenderableShapeBuilder = object;
 export declare const RenderableShapeBuilder: {
   new (): ShapeBuilder;
   buildNormals: ((arg0: any, arg1: any | RenderableProvider, arg2: number) => void) &

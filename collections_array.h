@@ -449,6 +449,6 @@ static zx_value object_array_constructor(zx_value binding, zx_value args) {
 }
 
 static zx_value object_array_with(zx_value binding, zx_value args) {
-  return object_array_new(zxv_list(u_at(args, 0)));
+  return object_array_new(zxv_list(gdx_items(args)));
 }
 #endif

@@ -215,7 +215,7 @@ static zx_value ordered_new(zx_value binding, zx_value args) {
 
 static zx_value ordered_with(zx_value binding, zx_value args) {
   zx_value self = ordered_new(zxv_boolean(1), zxv_array());
-  set_bulk(self, args);
+  set_bulk(self, zxv_list(gdx_items(args)));
   return self;
 }
 #endif

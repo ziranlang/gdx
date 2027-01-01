@@ -29,8 +29,8 @@ export interface GridPoint2 {
 }
 
 export interface DelaunayTriangulator {
-  computeTriangles: ((arg0: number[] | FloatPolygon, arg1: boolean) => PointResult) &
-    ((arg0: number[], arg1: number, arg2: number, arg3: boolean) => PointResult);
+  computeTriangles: ((arg0: number[] | FloatPolygon, arg1: boolean) => any) &
+    ((arg0: number[], arg1: number, arg2: number, arg3: boolean) => any);
   trim: (
     arg0: MeshIndices,
     arg1: number[],
@@ -38,19 +38,6 @@ export interface DelaunayTriangulator {
     arg3: number,
     arg4: number
   ) => void;
-}
-
-export interface PointResult {
-  items: number[];
-  size: number;
-  get: (arg0: number) => number;
-  first: () => number;
-  peek: () => number;
-  clear: () => void;
-  toArray: () => number[];
-  toString: () => string;
-  readonly ordered: boolean;
-  removeIndex: (arg0: number) => number;
 }
 
 export interface MeshIndices {
@@ -166,30 +153,24 @@ export interface ShewchukExactPredicates {
 }
 
 export interface EarClippingTriangulator {
-  computeTriangles: ((arg0: number[] | FloatPolygon) => PointResult) &
-    ((arg0: number[], arg1: number, arg2: number) => PointResult);
+  computeTriangles: ((arg0: number[] | FloatPolygon) => any) &
+    ((arg0: number[], arg1: number, arg2: number) => any);
 }
 
 export interface ConvexHull {
-  computePolygon: ((arg0: number[] | FloatPolygon, arg1: boolean) => PointResult) &
-    ((arg0: number[], arg1: number, arg2: number, arg3: boolean) => PointResult);
+  computePolygon: ((arg0: number[] | FloatPolygon, arg1: boolean) => any) &
+    ((arg0: number[], arg1: number, arg2: number, arg3: boolean) => any);
   computeIndices: ((
     arg0: number[] | FloatPolygon,
     arg1: boolean,
     arg2: boolean
-  ) => PointResult) &
-    ((
-      arg0: number[],
-      arg1: number,
-      arg2: number,
-      arg3: boolean,
-      arg4: boolean
-    ) => PointResult);
+  ) => any) &
+    ((arg0: number[], arg1: number, arg2: number, arg3: boolean, arg4: boolean) => any);
 }
 
 export interface Bresenham2 {
-  line: ((arg0: GridPoint2, arg1: GridPoint2) => LinePoints) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => LinePoints) &
+  line: ((arg0: GridPoint2, arg1: GridPoint2) => any) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => any) &
     ((
       arg0: number,
       arg1: number,
@@ -197,7 +178,7 @@ export interface Bresenham2 {
       arg3: number,
       arg4: { obtain: () => GridPoint2 },
       arg5: LinePoints
-    ) => LinePoints);
+    ) => any);
 }
 
 export interface LinePoints {
@@ -460,6 +441,21 @@ export interface Rectangle {
   setY: (arg0: number) => Rectangle;
   setWidth: (arg0: number) => Rectangle;
   setHeight: (arg0: number) => Rectangle;
+}
+
+export type Intersector = object;
+
+export interface PointResult {
+  items: number[];
+  size: number;
+  get: (arg0: number) => number;
+  first: () => number;
+  peek: () => number;
+  clear: () => void;
+  toArray: () => number[];
+  toString: () => string;
+  readonly ordered: boolean;
+  removeIndex: (arg0: number) => number;
 }
 
 export declare const GridPoint3: {

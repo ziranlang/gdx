@@ -5,7 +5,7 @@ export interface FileHandle {
   extension: () => string;
   nameWithoutExtension: () => string;
   pathWithoutExtension: () => string;
-  type: () => FileKind;
+  type: () => any;
   file: () => FilePath;
   read: (arg0?: number) => FileInput;
   reader: ((arg0?: string) => FileReader) &
@@ -38,12 +38,6 @@ export interface FileHandle {
   toString: () => string;
   map: (arg0?: string) => any;
 }
-
-export type FileKind = {
-  ordinal: () => number;
-  name: () => string;
-  toString: () => string;
-};
 
 export interface FilePath {
   getPath: () => string;
@@ -195,9 +189,9 @@ export interface MapLayer {
   setOpacity: (arg0: number) => void;
   getParent: () => MapLayer | null;
   setParent: (arg0: MapLayer | null) => void;
-  getTintColor: () => MapTint;
+  getTintColor: () => any;
   setTintColor: (arg0: MapTint) => void;
-  getCombinedTintColor: () => MapTint;
+  getCombinedTintColor: () => any;
   getOffsetX: () => number;
   setOffsetX: (arg0: number) => void;
   getOffsetY: () => number;
@@ -231,7 +225,7 @@ export interface MapObject {
   setVisible: (arg0: boolean) => void;
   getOpacity: () => number;
   setOpacity: (arg0: number) => void;
-  getColor: () => MapTint | null;
+  getColor: () => any | null;
   setColor: (arg0: MapTint | null) => void;
   getProperties: () => MapProperties;
 }
@@ -277,13 +271,19 @@ export interface Files {
   isLocalStorageAvailable: () => boolean;
 }
 
+export type FileKind = {
+  ordinal: () => number;
+  name: () => string;
+  toString: () => string;
+};
+
 export interface FileHandleStream {
   path: () => string;
   name: () => string;
   extension: () => string;
   nameWithoutExtension: () => string;
   pathWithoutExtension: () => string;
-  type: () => FileKind;
+  type: () => any;
   file: () => FilePath;
   read: (arg0?: number) => FileInput;
   reader: ((arg0?: string) => FileReader) &
@@ -317,10 +317,16 @@ export interface FileHandleStream {
   map: (arg0?: string) => any;
 }
 
+export type ClasspathFileHandleResolver = FileHandleResolver;
+export type InternalFileHandleResolver = FileHandleResolver;
+export type ExternalFileHandleResolver = FileHandleResolver;
+export type AbsoluteFileHandleResolver = FileHandleResolver;
+export type LocalFileHandleResolver = FileHandleResolver;
+export type ResolutionFileResolver = FileHandleResolver;
 export declare const Preferences: { new (arg0: FileHandle): Preferences };
 export declare const ResolutionFileResolver: {
   new (arg0: FileHandleResolver | null, ...arg1: Resolution[]): FileHandleResolver;
-  choose: (...arg0: Resolution[]) => Resolution;
+  choose: (...arg0: Resolution[]) => any;
 };
 export declare const PrefixFileHandleResolver: {
   new (arg0: FileHandleResolver | null, arg1: string): PrefixFileHandleResolver;

@@ -11,7 +11,9 @@ static zx_value services;
 /* Images in memory, the files that hold them, and the ways in which a texture takes
  * its image from them. */
 static void zx_module_init(void) {
-  zxv_type_source("import type { ByteBuffer, FloatBuffer } from \"./buffers.c\";\n"
+  zxv_type_source("export type MipMapGenerator = object;\n"
+                  "export type Type = GLVersionType;\n"
+                  "import type { ByteBuffer, FloatBuffer } from \"./buffers.c\";\n"
                   "import type { FileHandle } from \"./files.c\";\n"
                   "import type { Format, Blending, Filter, TextureDataType, "
                   "CubemapSide, ApplicationType } from \"./contracts.c\";\n"

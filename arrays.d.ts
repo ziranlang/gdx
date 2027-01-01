@@ -5,7 +5,7 @@ export interface PrimitiveArrayConstructor {
   new (arg0: boolean, arg1: number): PrimitiveArray;
   new (arg0: PrimitiveArray | number[]): PrimitiveArray;
   new (arg0: boolean, arg1: number[], arg2: number, arg3: number): PrimitiveArray;
-  with: (arg0: number[]) => PrimitiveArray;
+  with: ((arg0: number[]) => PrimitiveArray) & ((...arg0: number[]) => PrimitiveArray);
 }
 
 export interface PrimitiveArray {
@@ -80,7 +80,7 @@ export interface CharArrayConstructor {
   new (arg0: boolean, arg1: number[], arg2: number, arg3: number): CharArray;
   numChars: (arg0: number, arg1: number) => number;
   wrap: (arg0: number[], arg1?: number) => CharArray;
-  with: (arg0: number[]) => CharArray;
+  with: ((arg0: number[]) => CharArray) & ((...arg0: number[]) => CharArray);
 }
 
 export interface CharArray {
@@ -245,7 +245,7 @@ export interface BooleanArrayConstructor {
   new (arg0: boolean, arg1: number): BooleanArray;
   new (arg0: BooleanArray | boolean[]): BooleanArray;
   new (arg0: boolean, arg1: boolean[], arg2: number, arg3: number): BooleanArray;
-  with: (arg0: boolean[]) => BooleanArray;
+  with: ((arg0: boolean[]) => BooleanArray) & ((...arg0: boolean[]) => BooleanArray);
 }
 
 export interface BooleanArray {

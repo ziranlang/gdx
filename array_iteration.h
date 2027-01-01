@@ -194,7 +194,7 @@ static zx_value iteration_array_new(zx_value delayed, zx_value args) {
 }
 
 static zx_value iteration_array_with(zx_value delayed, zx_value args) {
-  return iteration_array_new(delayed, zxv_list(u_at(args, 0)));
+  return iteration_array_new(delayed, zxv_list(gdx_items(args)));
 }
 
 static zx_value iteration_array_constructor(int delayed) {

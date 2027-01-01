@@ -4,15 +4,15 @@ export interface Viewport {
   apply: (arg0?: boolean) => void;
   project: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
   unproject: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
-  getPickRay: (arg0: number, arg1: number) => Ray;
-  calculateScissors: (arg0: Matrix4, arg1: Rectangle, arg2: Rectangle) => void;
+  getPickRay: (arg0: number, arg1: number) => any;
+  calculateScissors: (arg0: Matrix4, arg1: any, arg2: any) => void;
   toScreenCoordinates: (arg0: Vector2, arg1: Matrix4) => Vector2;
   setWorldSize: (arg0: number, arg1: number) => void;
   setScreenPosition: (arg0: number, arg1: number) => void;
   setScreenSize: (arg0: number, arg1: number) => void;
   setScreenBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
-  getCamera: () => Camera;
-  setCamera: (arg0: Camera) => void;
+  getCamera: () => any;
+  setCamera: (arg0: any) => void;
   getScreenX: () => number;
   setScreenX: (arg0: number) => void;
   getScreenY: () => number;
@@ -103,53 +103,8 @@ export interface Vector3 {
   set: (arg0: number, arg1: number, arg2: number) => Vector3;
 }
 
-export interface Ray {
-  readonly origin: Vector3;
-  readonly direction: Vector3;
-}
-
 export interface Matrix4 {
   readonly val: number[];
-}
-
-export interface Rectangle {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-export interface Camera {
-  viewportWidth: number;
-  viewportHeight: number;
-  readonly position: Vector3;
-  readonly direction: Vector3;
-  readonly up: Vector3;
-  readonly combined: Matrix4;
-  readonly invProjectionView: Matrix4;
-  update: (arg0?: boolean) => void;
-  project: (
-    arg0: Vector3,
-    arg1: number,
-    arg2: number,
-    arg3: number,
-    arg4: number
-  ) => Vector3;
-  unproject: (
-    arg0: Vector3,
-    arg1: number,
-    arg2: number,
-    arg3: number,
-    arg4: number
-  ) => Vector3;
-  getPickRay: (
-    arg0: number,
-    arg1: number,
-    arg2: number,
-    arg3: number,
-    arg4: number,
-    arg5: number
-  ) => Ray;
 }
 
 export interface SpriteBatch {
@@ -177,7 +132,7 @@ export interface ImageTexture {
 export interface Element {
   getName: () => string;
   getParent: () => Element | null;
-  getChildren: () => GdxArray<Element> | null;
+  getChildren: () => any | null;
   getChild: (arg0: number) => Element;
   getChildCount: () => number;
   addChild: (arg0: Element) => void;
@@ -188,11 +143,11 @@ export interface Element {
   getChildByNameRecursive: (arg0: string) => Element | null;
   hasChild: (arg0: string) => boolean;
   hasChildRecursive: (arg0: string) => boolean;
-  getChildrenByName: (arg0: string) => GdxArray<Element>;
-  getChildrenByNameRecursively: (arg0: string) => GdxArray<Element>;
+  getChildrenByName: (arg0: string) => any;
+  getChildrenByNameRecursively: (arg0: string) => any;
   getText: () => string | null;
   setText: (arg0: string | null) => void;
-  getAttributes: () => ElementAttributes | null;
+  getAttributes: () => any | null;
   hasAttribute: (arg0: string) => boolean;
   setAttribute: (arg0: string, arg1: string) => void;
   getAttribute: ((arg0: string, arg1?: string) => string) &
@@ -208,55 +163,6 @@ export interface Element {
   toString: (arg0?: string) => string;
 }
 
-export interface ElementAttributes {
-  size: number;
-  get: (arg0: string) => string | null;
-  put: (arg0: string, arg1: string) => string | null;
-  containsKey: (arg0: string) => boolean;
-  remove: (arg0: string) => string | null;
-  clear: () => void;
-}
-
-export type GdxArray<T = unknown> = {
-  items: T[];
-  size: number;
-  ordered: boolean;
-  add: (arg0: T | null, arg1?: T | null, arg2?: T | null, arg3?: T | null) => void;
-  addAll: (arg0: GdxArray<T> | T[], arg1?: number, arg2?: number) => void;
-  get: (arg0: number) => T;
-  set: (arg0: number, arg1: T) => void;
-  insert: (arg0: number, arg1: T) => void;
-  insertRange: (arg0: number, arg1: number) => void;
-  swap: (arg0: number, arg1: number) => void;
-  contains: (arg0: T | null, arg1: boolean) => boolean;
-  indexOf: (arg0: T | null, arg1: boolean) => number;
-  lastIndexOf: (arg0: T | null, arg1: boolean) => number;
-  removeValue: (arg0: T | null, arg1: boolean) => boolean;
-  removeIndex: (arg0: number) => T;
-  removeRange: (arg0: number, arg1: number) => void;
-  removeAll: (arg0: GdxArray<T>, arg1: boolean) => boolean;
-  pop: () => T;
-  peek: () => T;
-  first: () => T;
-  isEmpty: () => boolean;
-  notEmpty: () => boolean;
-  clear: () => void;
-  shrink: () => T[];
-  ensureCapacity: (arg0: number) => T[];
-  setSize: (arg0: number) => T[];
-  reverse: () => void;
-  truncate: (arg0: number) => void;
-  toArray: () => T[];
-  equals: (arg0: unknown) => boolean;
-  equalsIdentity: (arg0: unknown) => boolean;
-  hashCode: () => number;
-  sort: (arg0?: unknown) => void;
-  containsAll: (arg0: GdxArray<T>, arg1: boolean) => boolean;
-  containsAny: (arg0: GdxArray<T>, arg1: boolean) => boolean;
-  replaceFirst: (arg0: T | null, arg1: boolean, arg2: T) => boolean;
-  replaceAll: (arg0: T | null, arg1: boolean, arg2: T) => number;
-};
-
 export interface Texture {
   getWidth: () => number;
   getHeight: () => number;
@@ -266,10 +172,10 @@ export interface Texture {
   getDepth: () => number;
   isManaged: () => boolean;
   getTextureObjectHandle: () => number;
-  getMinFilter: () => TextureParameter;
-  getMagFilter: () => TextureParameter;
-  getUWrap: () => TextureParameter;
-  getVWrap: () => TextureParameter;
+  getMinFilter: () => any;
+  getMagFilter: () => any;
+  getUWrap: () => any;
+  getVWrap: () => any;
   setFilter: (arg0: TextureParameter, arg1: TextureParameter) => void;
   unsafeSetFilter: (
     arg0: TextureParameter | null,
@@ -3238,10 +3144,10 @@ export interface GLTexture {
   getDepth: () => number;
   isManaged: () => boolean;
   getTextureObjectHandle: () => number;
-  getMinFilter: () => TextureParameter;
-  getMagFilter: () => TextureParameter;
-  getUWrap: () => TextureParameter;
-  getVWrap: () => TextureParameter;
+  getMinFilter: () => any;
+  getMagFilter: () => any;
+  getUWrap: () => any;
+  getVWrap: () => any;
   setFilter: (arg0: TextureParameter, arg1: TextureParameter) => void;
   unsafeSetFilter: (
     arg0: TextureParameter | null,
@@ -3273,15 +3179,15 @@ export interface ScreenViewport {
   apply: (arg0?: boolean) => void;
   project: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
   unproject: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
-  getPickRay: (arg0: number, arg1: number) => Ray;
-  calculateScissors: (arg0: Matrix4, arg1: Rectangle, arg2: Rectangle) => void;
+  getPickRay: (arg0: number, arg1: number) => any;
+  calculateScissors: (arg0: Matrix4, arg1: any, arg2: any) => void;
   toScreenCoordinates: (arg0: Vector2, arg1: Matrix4) => Vector2;
   setWorldSize: (arg0: number, arg1: number) => void;
   setScreenPosition: (arg0: number, arg1: number) => void;
   setScreenSize: (arg0: number, arg1: number) => void;
   setScreenBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
-  getCamera: () => Camera;
-  setCamera: (arg0: Camera) => void;
+  getCamera: () => any;
+  setCamera: (arg0: any) => void;
   getScreenX: () => number;
   setScreenX: (arg0: number) => void;
   getScreenY: () => number;
@@ -3309,15 +3215,15 @@ export interface ExtendViewport {
   apply: (arg0?: boolean) => void;
   project: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
   unproject: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
-  getPickRay: (arg0: number, arg1: number) => Ray;
-  calculateScissors: (arg0: Matrix4, arg1: Rectangle, arg2: Rectangle) => void;
+  getPickRay: (arg0: number, arg1: number) => any;
+  calculateScissors: (arg0: Matrix4, arg1: any, arg2: any) => void;
   toScreenCoordinates: (arg0: Vector2, arg1: Matrix4) => Vector2;
   setWorldSize: (arg0: number, arg1: number) => void;
   setScreenPosition: (arg0: number, arg1: number) => void;
   setScreenSize: (arg0: number, arg1: number) => void;
   setScreenBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
-  getCamera: () => Camera;
-  setCamera: (arg0: Camera) => void;
+  getCamera: () => any;
+  setCamera: (arg0: any) => void;
   getScreenX: () => number;
   setScreenX: (arg0: number) => void;
   getScreenY: () => number;
@@ -3356,15 +3262,15 @@ export interface ScalingViewport {
   apply: (arg0?: boolean) => void;
   project: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
   unproject: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
-  getPickRay: (arg0: number, arg1: number) => Ray;
-  calculateScissors: (arg0: Matrix4, arg1: Rectangle, arg2: Rectangle) => void;
+  getPickRay: (arg0: number, arg1: number) => any;
+  calculateScissors: (arg0: Matrix4, arg1: any, arg2: any) => void;
   toScreenCoordinates: (arg0: Vector2, arg1: Matrix4) => Vector2;
   setWorldSize: (arg0: number, arg1: number) => void;
   setScreenPosition: (arg0: number, arg1: number) => void;
   setScreenSize: (arg0: number, arg1: number) => void;
   setScreenBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
-  getCamera: () => Camera;
-  setCamera: (arg0: Camera) => void;
+  getCamera: () => any;
+  setCamera: (arg0: any) => void;
   getScreenX: () => number;
   setScreenX: (arg0: number) => void;
   getScreenY: () => number;
@@ -3392,15 +3298,15 @@ export interface StretchViewport {
   apply: (arg0?: boolean) => void;
   project: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
   unproject: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
-  getPickRay: (arg0: number, arg1: number) => Ray;
-  calculateScissors: (arg0: Matrix4, arg1: Rectangle, arg2: Rectangle) => void;
+  getPickRay: (arg0: number, arg1: number) => any;
+  calculateScissors: (arg0: Matrix4, arg1: any, arg2: any) => void;
   toScreenCoordinates: (arg0: Vector2, arg1: Matrix4) => Vector2;
   setWorldSize: (arg0: number, arg1: number) => void;
   setScreenPosition: (arg0: number, arg1: number) => void;
   setScreenSize: (arg0: number, arg1: number) => void;
   setScreenBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
-  getCamera: () => Camera;
-  setCamera: (arg0: Camera) => void;
+  getCamera: () => any;
+  setCamera: (arg0: any) => void;
   getScreenX: () => number;
   setScreenX: (arg0: number) => void;
   getScreenY: () => number;
@@ -3428,15 +3334,15 @@ export interface FillViewport {
   apply: (arg0?: boolean) => void;
   project: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
   unproject: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
-  getPickRay: (arg0: number, arg1: number) => Ray;
-  calculateScissors: (arg0: Matrix4, arg1: Rectangle, arg2: Rectangle) => void;
+  getPickRay: (arg0: number, arg1: number) => any;
+  calculateScissors: (arg0: Matrix4, arg1: any, arg2: any) => void;
   toScreenCoordinates: (arg0: Vector2, arg1: Matrix4) => Vector2;
   setWorldSize: (arg0: number, arg1: number) => void;
   setScreenPosition: (arg0: number, arg1: number) => void;
   setScreenSize: (arg0: number, arg1: number) => void;
   setScreenBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
-  getCamera: () => Camera;
-  setCamera: (arg0: Camera) => void;
+  getCamera: () => any;
+  setCamera: (arg0: any) => void;
   getScreenX: () => number;
   setScreenX: (arg0: number) => void;
   getScreenY: () => number;
@@ -3464,15 +3370,15 @@ export interface FitViewport {
   apply: (arg0?: boolean) => void;
   project: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
   unproject: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
-  getPickRay: (arg0: number, arg1: number) => Ray;
-  calculateScissors: (arg0: Matrix4, arg1: Rectangle, arg2: Rectangle) => void;
+  getPickRay: (arg0: number, arg1: number) => any;
+  calculateScissors: (arg0: Matrix4, arg1: any, arg2: any) => void;
   toScreenCoordinates: (arg0: Vector2, arg1: Matrix4) => Vector2;
   setWorldSize: (arg0: number, arg1: number) => void;
   setScreenPosition: (arg0: number, arg1: number) => void;
   setScreenSize: (arg0: number, arg1: number) => void;
   setScreenBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
-  getCamera: () => Camera;
-  setCamera: (arg0: Camera) => void;
+  getCamera: () => any;
+  setCamera: (arg0: any) => void;
   getScreenX: () => number;
   setScreenX: (arg0: number) => void;
   getScreenY: () => number;
@@ -3656,6 +3562,9 @@ export interface Services {
   net: any;
 }
 
+export type Gdx = object;
+export type ScissorStack = object;
+
 export interface TextureToken {
   name: () => string;
   ordinal: () => number;
@@ -3703,49 +3612,44 @@ export declare const HdpiUtils: {
 };
 export declare const ScissorStack: {
   new (): unknown;
-  peekScissors: () => Rectangle | null;
-  popScissors: () => Rectangle;
-  pushScissors: (arg0: Rectangle) => boolean;
-  getViewport: () => Rectangle;
-  calculateScissors: ((
-    arg0: Camera,
-    arg1: Matrix4,
-    arg2: Rectangle,
-    arg3: Rectangle
-  ) => void) &
+  peekScissors: () => any | null;
+  popScissors: () => any;
+  pushScissors: (arg0: any) => boolean;
+  getViewport: () => any;
+  calculateScissors: ((arg0: any, arg1: Matrix4, arg2: any, arg3: any) => void) &
     ((
-      arg0: Camera,
+      arg0: any,
       arg1: number,
       arg2: number,
       arg3: number,
       arg4: number,
       arg5: Matrix4,
-      arg6: Rectangle,
-      arg7: Rectangle
+      arg6: any,
+      arg7: any
     ) => void);
 };
-export declare const ScreenViewport: { new (arg0?: Camera): ScreenViewport };
+export declare const ScreenViewport: { new (arg0?: any): ScreenViewport };
 export declare const ExtendViewport: {
-  new (arg0: number, arg1: number, arg2?: Camera): ExtendViewport;
+  new (arg0: number, arg1: number, arg2?: any): ExtendViewport;
   new (
     arg0: number,
     arg1: number,
     arg2: number,
     arg3: number,
-    arg4?: Camera
+    arg4?: any
   ): ExtendViewport;
 };
 export declare const ScalingViewport: {
-  new (arg0: Scaling, arg1: number, arg2: number, arg3?: Camera): ScalingViewport;
+  new (arg0: Scaling, arg1: number, arg2: number, arg3?: any): ScalingViewport;
 };
 export declare const StretchViewport: {
-  new (arg0: number, arg1: number, arg2?: Camera): StretchViewport;
+  new (arg0: number, arg1: number, arg2?: any): StretchViewport;
 };
 export declare const FillViewport: {
-  new (arg0: number, arg1: number, arg2?: Camera): FillViewport;
+  new (arg0: number, arg1: number, arg2?: any): FillViewport;
 };
 export declare const FitViewport: {
-  new (arg0: number, arg1: number, arg2?: Camera): FitViewport;
+  new (arg0: number, arg1: number, arg2?: any): FitViewport;
 };
 export declare const Viewport: { new (): Viewport };
 export declare const ScreenAdapter: { new (): ScreenAdapter };

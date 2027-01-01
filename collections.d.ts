@@ -435,7 +435,7 @@ export interface GdxArrayConstructor {
   new <T>(arg0: boolean, arg1: T[], arg2: number, arg3: number): GdxArray<T>;
   new <T>(arg0: ArrayType<T>): GdxArray<T>;
   new <T>(arg0: boolean, arg1: number, arg2: ArrayType<T>): GdxArray<T>;
-  with: <T>(arg0: T[]) => GdxArray<T>;
+  with: (<T>(arg0: T[]) => GdxArray<T>) & (<T>(...arg0: T[]) => GdxArray<T>);
   of: (<T>(arg0: ArrayType<T>) => GdxArray<T>) &
     (<T>(arg0: boolean, arg1: number, arg2: ArrayType<T>) => GdxArray<T>);
 }
@@ -771,7 +771,8 @@ export interface DelayedRemovalArrayConstructor {
   new <T>(arg0: boolean, arg1: T[], arg2: number, arg3: number): DelayedRemovalArray<T>;
   new <T>(arg0: ArrayType<T>): DelayedRemovalArray<T>;
   new <T>(arg0: boolean, arg1: number, arg2: ArrayType<T>): DelayedRemovalArray<T>;
-  with: <T>(arg0: T[]) => DelayedRemovalArray<T>;
+  with: (<T>(arg0: T[]) => DelayedRemovalArray<T>) &
+    (<T>(...arg0: T[]) => DelayedRemovalArray<T>);
 }
 
 export type DelayedRemovalArray<T = unknown> = GdxArray<T> & {
@@ -787,13 +788,15 @@ export interface SnapshotArrayConstructor {
   new <T>(arg0: boolean, arg1: T[], arg2: number, arg3: number): SnapshotArray<T>;
   new <T>(arg0: ArrayType<T>): SnapshotArray<T>;
   new <T>(arg0: boolean, arg1: number, arg2: ArrayType<T>): SnapshotArray<T>;
-  with: <T>(arg0: T[]) => SnapshotArray<T>;
+  with: (<T>(arg0: T[]) => SnapshotArray<T>) & (<T>(...arg0: T[]) => SnapshotArray<T>);
 }
 
 export type SnapshotArray<T = unknown> = GdxArray<T> & {
   begin: () => (T | null)[];
   end: () => void;
 };
+export type Collections = object;
+export type Pools = object;
 
 export interface Poolable {
   reset: () => void;
@@ -832,7 +835,7 @@ export declare const Poolable: object;
 export declare const IdentitySet: {
   new <T>(arg0?: number, arg1?: number): IdentitySet<T>;
   new <T>(arg0: IdentitySet<T>): IdentitySet<T>;
-  with: <T>(arg0: T[]) => IdentitySet<T>;
+  with: (<T>(arg0: T[]) => IdentitySet<T>) & (<T>(...arg0: T[]) => IdentitySet<T>);
 };
 export declare const IdentityMap: {
   new <K, V>(arg0?: number, arg1?: number): IdentityMap<K, V>;
@@ -895,14 +898,14 @@ export declare const LongSet: {
   new (): LongSet;
   new (arg0: number, arg1?: number): LongSet;
   new (arg0: LongSet): LongSet;
-  with: (arg0: number[]) => LongSet;
+  with: ((arg0: number[]) => LongSet) & ((...arg0: number[]) => LongSet);
 };
 export declare const IntSetIterator: { new (arg0: IntSet): IntSetIterator };
 export declare const IntSet: {
   new (): IntSet;
   new (arg0: number, arg1?: number): IntSet;
   new (arg0: IntSet): IntSet;
-  with: (arg0: number[]) => IntSet;
+  with: ((arg0: number[]) => IntSet) & ((...arg0: number[]) => IntSet);
 };
 export declare const ObjectSetIterator: {
   new <T>(arg0: ObjectSet<T>): ObjectSetIterator<T>;
@@ -911,7 +914,7 @@ export declare const ObjectSet: {
   new <T>(): ObjectSet<T>;
   new <T>(arg0: number, arg1?: number): ObjectSet<T>;
   new <T>(arg0: ObjectSet<T>): ObjectSet<T>;
-  with: <T>(arg0: T[]) => ObjectSet<T>;
+  with: (<T>(arg0: T[]) => ObjectSet<T>) & (<T>(...arg0: T[]) => ObjectSet<T>);
 };
 export declare const OrderedMapValues: {
   new <V>(arg0: OrderedMap<any, V>): MapValues<V>;
@@ -934,7 +937,7 @@ export declare const OrderedSet: {
   new <T>(): OrderedSet<T>;
   new <T>(arg0: number, arg1?: number): OrderedSet<T>;
   new <T>(arg0: OrderedSet<T>): OrderedSet<T>;
-  with: <T>(arg0: T[]) => OrderedSet<T>;
+  with: (<T>(arg0: T[]) => OrderedSet<T>) & (<T>(...arg0: T[]) => OrderedSet<T>);
 };
 export declare const PooledLinkedList: { new <T>(arg0: number): PooledLinkedList<T> };
 export declare const Entries: { new <K, V>(arg0: ArrayMap<K, V>): Entries<K, V> };

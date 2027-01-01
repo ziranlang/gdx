@@ -522,6 +522,8 @@ static zx_value scaling_modes(void) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export type GeometryUtils = object;\n"
+
       "export interface Scaling { apply(sourceWidth: number, sourceHeight: number, "
       "targetWidth: number, targetHeight: number): Vector2; }\n"
       "export declare const Scaling: { new (): Scaling; readonly fit: Scaling; "

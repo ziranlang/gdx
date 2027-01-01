@@ -17,14 +17,14 @@ export interface VerticalGroup {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -45,7 +45,7 @@ export interface VerticalGroup {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -110,7 +110,7 @@ export interface VerticalGroup {
     ((arg0: Actor, arg1: Actor) => boolean);
   setTransform: (arg0: boolean) => void;
   isTransform: () => boolean;
-  getCullingArea: () => SceneBounds | null;
+  getCullingArea: () => any | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   debugAll: () => Group;
@@ -186,14 +186,14 @@ export interface Actor {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -214,7 +214,7 @@ export interface Actor {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -293,7 +293,7 @@ export interface Stage {
   setDebugUnderMouse: (arg0: boolean) => void;
   setDebugParentUnderMouse: (arg0: boolean) => void;
   setDebugTableUnderMouse: (arg0: boolean | SceneEnum | null) => void;
-  getDebugColor: () => DebugColor;
+  getDebugColor: () => any;
   calculateScissors: (arg0: SceneBounds, arg1: SceneBounds) => void;
   touchDown: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
   touchUp: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
@@ -322,7 +322,7 @@ export interface Stage {
   cancelTouchFocusExcept: (arg0: EventListener | null, arg1: Actor | null) => void;
   getRoot: () => Group;
   setRoot: (arg0: Group) => void;
-  getActors: () => SceneChildren;
+  getActors: () => any;
   addActor: (arg0: Actor) => void;
   addAction: (arg0: SceneAction) => void;
   getKeyboardFocus: () => Actor | null;
@@ -356,22 +356,6 @@ export interface SceneEnum {
   compareTo: (arg0: SceneEnum) => number;
 }
 
-export interface DebugColor {
-  r: number;
-  g: number;
-  b: number;
-  a: number;
-  set: ((arg0: SceneColor) => SceneColor) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => SceneColor);
-}
-
-export interface SceneColor {
-  r: number;
-  g: number;
-  b: number;
-  a: number;
-}
-
 export interface EventListener {
   handle: (arg0: Event) => boolean;
 }
@@ -394,14 +378,14 @@ export interface Group {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -422,7 +406,7 @@ export interface Group {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -487,7 +471,7 @@ export interface Group {
     ((arg0: Actor, arg1: Actor) => boolean);
   setTransform: (arg0: boolean) => void;
   isTransform: () => boolean;
-  getCullingArea: () => SceneBounds | null;
+  getCullingArea: () => any | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   debugAll: () => Group;
@@ -499,9 +483,11 @@ export interface SceneVector {
   set: (arg0: number, arg1: number) => SceneVector;
 }
 
-export interface SceneActionList {
-  readonly size: number;
-  get: (arg0: number) => SceneAction;
+export interface SceneColor {
+  r: number;
+  g: number;
+  b: number;
+  a: number;
 }
 
 export interface SceneAction {
@@ -537,14 +523,6 @@ export interface Event {
   setStage: (arg0: Stage | null) => void;
 }
 
-export interface ListenerList {
-  readonly size: number;
-  get: (arg0: number) => EventListener;
-  add: (arg0: EventListener) => void;
-  removeValue: (arg0: EventListener, arg1: boolean) => boolean;
-  clear: () => void;
-}
-
 export interface HorizontalGroup {
   clear: (arg0?: boolean) => void;
   firstAscendant: (arg0: unknown) => any;
@@ -563,14 +541,14 @@ export interface HorizontalGroup {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -591,7 +569,7 @@ export interface HorizontalGroup {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -656,7 +634,7 @@ export interface HorizontalGroup {
     ((arg0: Actor, arg1: Actor) => boolean);
   setTransform: (arg0: boolean) => void;
   isTransform: () => boolean;
-  getCullingArea: () => SceneBounds | null;
+  getCullingArea: () => any | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   debugAll: () => Group;
@@ -732,7 +710,7 @@ export type Node<N = any, V = any, A extends Actor = Actor> = {
   updateChildren: () => void;
   getParent: () => N | null;
   setIcon: (arg0: SceneDrawable | null) => void;
-  getIcon: () => SceneDrawable | null;
+  getIcon: () => any | null;
   getValue: () => V | null;
   setValue: (arg0: V | null) => void;
   getLevel: () => number;
@@ -784,14 +762,14 @@ export type Tree<N = any, V = any> = {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -812,7 +790,7 @@ export type Tree<N = any, V = any> = {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -876,7 +854,7 @@ export type Tree<N = any, V = any> = {
     ((arg0: Actor, arg1: Actor) => boolean);
   setTransform: (arg0: boolean) => void;
   isTransform: () => boolean;
-  getCullingArea: () => SceneBounds | null;
+  getCullingArea: () => any | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   debugAll: () => Group;
@@ -903,8 +881,8 @@ export type Tree<N = any, V = any> = {
   getSelection: () => Selection<N>;
   getSelectedNode: () => N | null;
   getSelectedValue: () => V | null;
-  getRootNodes: () => SelectionArray<N>;
-  getNodes: () => SelectionArray<N>;
+  getRootNodes: () => any;
+  getNodes: () => any;
   updateRootNodes: () => void;
   getOverNode: () => N | null;
   getOverValue: () => V | null;
@@ -1091,7 +1069,7 @@ export type SelectionItems<T> = {
 };
 
 export interface Skin {
-  getDrawable: (arg0: string) => SceneDrawable;
+  getDrawable: (arg0: string) => any;
   dispose: () => void;
   getJsonClassTags: () => any;
   add: (arg0: string, arg1: unknown, arg2?: unknown) => void;
@@ -1101,18 +1079,18 @@ export interface Skin {
   has: (arg0: string, arg1: unknown) => boolean;
   getAll: (arg0: unknown) => any;
   find: (arg0: unknown) => string | null;
-  getColor: (arg0: string) => SceneColor;
-  getTiledDrawable: (arg0: string) => SkinTile;
-  getPatch: (arg0: string) => ImagePatch;
-  getSprite: (arg0: string) => SkinSprite;
-  newDrawable: ((arg0: string | SceneDrawable, arg1?: SceneColor) => SceneDrawable) &
+  getColor: (arg0: string) => any;
+  getTiledDrawable: (arg0: string) => any;
+  getPatch: (arg0: string) => any;
+  getSprite: (arg0: string) => any;
+  newDrawable: ((arg0: string | SceneDrawable, arg1?: SceneColor) => any) &
     ((
       arg0: string | SceneDrawable,
       arg1: number,
       arg2: number,
       arg3: number,
       arg4: number
-    ) => SceneDrawable);
+    ) => any);
   getFont: (arg0: string) => any;
   scale: (arg0: SceneDrawable) => void;
   setScale: (arg0: number) => void;
@@ -1121,36 +1099,8 @@ export interface Skin {
   getAtlas: () => unknown;
   addRegions: (arg0: unknown) => void;
   load: (arg0: unknown) => void;
-  getRegion: (arg0: string) => SkinRegion;
-  getRegions: (arg0: string) => SelectionArray<SkinRegion> | null;
-}
-
-export interface SkinRegion {
-  getRegionWidth: () => number;
-  getRegionHeight: () => number;
-  getTexture: () => unknown;
-}
-
-export interface SkinSprite {
-  getWidth: () => number;
-  getHeight: () => number;
-}
-
-export interface ImagePatch {
-  getTotalWidth: () => number;
-  getTotalHeight: () => number;
-}
-
-export interface SkinTile {
-  getMinWidth: () => number;
-  getMinHeight: () => number;
-  getTopHeight: () => number;
-  getBottomHeight: () => number;
-  getLeftWidth: () => number;
-  getRightWidth: () => number;
-  getScale: () => number;
-  getAlign: () => number;
-  getName: () => string | null;
+  getRegion: (arg0: string) => any;
+  getRegions: (arg0: string) => any | null;
 }
 
 export interface SceneTooltipStyle {
@@ -1181,14 +1131,14 @@ export interface Label {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -1209,7 +1159,7 @@ export interface Label {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -1275,10 +1225,10 @@ export interface Label {
   needsLayout: () => boolean;
   setStyle: (arg0: SceneLabelStyle | null) => void;
   getStyle: () => SceneLabelStyle;
-  getText: () => LabelText;
+  getText: () => any;
   setText: ((arg0: number) => boolean) & ((arg0: string | LabelText | null) => void);
   textEquals: (arg0: string | LabelText) => boolean;
-  getGlyphLayout: () => LabelGlyphs;
+  getGlyphLayout: () => any;
   getFontScaleX: () => number;
   getFontScaleY: () => number;
   setFontScale: (arg0: number, arg1?: number) => void;
@@ -1290,7 +1240,7 @@ export interface Label {
   getWrap: () => boolean;
   setWrap: (arg0: boolean) => void;
   setEllipsis: (arg0: string | boolean | null) => void;
-  getJustify: () => SceneEnum;
+  getJustify: () => any;
   setJustify: (arg0: SceneEnum | null) => void;
   draw: (arg0: unknown, arg1: number) => void;
 }
@@ -1306,13 +1256,6 @@ export interface LabelText {
   append: (arg0: unknown) => LabelText;
   clear: () => void;
   toString: () => string;
-}
-
-export interface LabelGlyphs {
-  width: number;
-  height: number;
-  glyphCount: number;
-  runs: SelectionArray<any>;
 }
 
 export interface TooltipManager {
@@ -1403,14 +1346,14 @@ export type Container<T = Actor> = {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -1431,7 +1374,7 @@ export type Container<T = Actor> = {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -1496,7 +1439,7 @@ export type Container<T = Actor> = {
     ((arg0: Actor, arg1: Actor) => boolean);
   setTransform: (arg0: boolean) => void;
   isTransform: () => boolean;
-  getCullingArea: () => SceneBounds | null;
+  getCullingArea: () => any | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   debugAll: () => Group;
@@ -1516,7 +1459,7 @@ export type Container<T = Actor> = {
   needsLayout: () => boolean;
   getActor: () => T | null;
   setActor: (arg0: T | null) => void;
-  getBackground: () => SceneDrawable | null;
+  getBackground: () => any | null;
   setBackground: ((arg0: SceneDrawable | null) => void) &
     ((arg0: SceneDrawable | null, arg1: boolean) => void);
   background: (arg0: SceneDrawable | null) => Container<T>;
@@ -1661,14 +1604,14 @@ export interface ScrollPane {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -1689,7 +1632,7 @@ export interface ScrollPane {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -1754,7 +1697,7 @@ export interface ScrollPane {
     ((arg0: Actor, arg1: Actor) => boolean);
   setTransform: (arg0: boolean) => void;
   isTransform: () => boolean;
-  getCullingArea: () => SceneBounds | null;
+  getCullingArea: () => any | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   debugAll: () => Group;
@@ -2017,14 +1960,14 @@ export interface Dialog {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -2045,7 +1988,7 @@ export interface Dialog {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -2109,7 +2052,7 @@ export interface Dialog {
     ((arg0: Actor, arg1: Actor) => boolean);
   setTransform: (arg0: boolean) => void;
   isTransform: () => boolean;
-  getCullingArea: () => SceneBounds | null;
+  getCullingArea: () => any | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   getMinWidth: () => number;
@@ -2132,7 +2075,7 @@ export interface Dialog {
     ((arg0: Actor, arg1: Actor, ...arg2: Actor[]) => Table);
   stack: ((...arg0: Actor[]) => Cell) & ((arg0: Actor[]) => Cell);
   getCell: (arg0: Actor) => Cell | null;
-  getCells: () => TableCells;
+  getCells: () => any;
   row: () => Cell;
   defaults: () => Cell;
   columnDefaults: (arg0: number) => Cell;
@@ -2146,9 +2089,9 @@ export interface Dialog {
   getRowHeight: (arg0: number) => number;
   getRowMinHeight: (arg0: number) => number;
   getRowPrefHeight: (arg0: number) => number;
-  getSkin: () => TableSkin | null;
+  getSkin: () => Skin | null;
   setSkin: (arg0: TableSkin | null) => void;
-  getBackground: () => SceneDrawable | null;
+  getBackground: () => any | null;
   setBackground: (arg0: SceneDrawable | string | null) => void;
   background: (arg0: SceneDrawable | string | null) => Table;
   pad: ((arg0: number | Value) => Table) &
@@ -2218,7 +2161,7 @@ export interface Dialog {
 }
 
 export interface TableSkin {
-  getDrawable: (arg0: string) => SceneDrawable;
+  getDrawable: (arg0: string) => any;
 }
 
 export interface Table {
@@ -2239,14 +2182,14 @@ export interface Table {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -2267,7 +2210,7 @@ export interface Table {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -2331,7 +2274,7 @@ export interface Table {
     ((arg0: Actor, arg1: Actor) => boolean);
   setTransform: (arg0: boolean) => void;
   isTransform: () => boolean;
-  getCullingArea: () => SceneBounds | null;
+  getCullingArea: () => any | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   getMinWidth: () => number;
@@ -2354,7 +2297,7 @@ export interface Table {
     ((arg0: Actor, arg1: Actor, ...arg2: Actor[]) => Table);
   stack: ((...arg0: Actor[]) => Cell) & ((arg0: Actor[]) => Cell);
   getCell: (arg0: Actor) => Cell | null;
-  getCells: () => TableCells;
+  getCells: () => any;
   row: () => Cell;
   defaults: () => Cell;
   columnDefaults: (arg0: number) => Cell;
@@ -2368,9 +2311,9 @@ export interface Table {
   getRowHeight: (arg0: number) => number;
   getRowMinHeight: (arg0: number) => number;
   getRowPrefHeight: (arg0: number) => number;
-  getSkin: () => TableSkin | null;
+  getSkin: () => Skin | null;
   setSkin: (arg0: TableSkin | null) => void;
-  getBackground: () => SceneDrawable | null;
+  getBackground: () => any | null;
   setBackground: (arg0: SceneDrawable | string | null) => void;
   background: (arg0: SceneDrawable | string | null) => Table;
   pad: ((arg0: number | Value) => Table) &
@@ -2431,14 +2374,14 @@ export interface Button {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -2459,7 +2402,7 @@ export interface Button {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -2523,7 +2466,7 @@ export interface Button {
     ((arg0: Actor, arg1: Actor) => boolean);
   setTransform: (arg0: boolean) => void;
   isTransform: () => boolean;
-  getCullingArea: () => SceneBounds | null;
+  getCullingArea: () => any | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   getMinWidth: () => number;
@@ -2546,7 +2489,7 @@ export interface Button {
     ((arg0: Actor, arg1: Actor, ...arg2: Actor[]) => Table);
   stack: ((...arg0: Actor[]) => Cell) & ((arg0: Actor[]) => Cell);
   getCell: (arg0: Actor) => Cell | null;
-  getCells: () => TableCells;
+  getCells: () => any;
   row: () => Cell;
   defaults: () => Cell;
   columnDefaults: (arg0: number) => Cell;
@@ -2560,9 +2503,9 @@ export interface Button {
   getRowHeight: (arg0: number) => number;
   getRowMinHeight: (arg0: number) => number;
   getRowPrefHeight: (arg0: number) => number;
-  getSkin: () => TableSkin | null;
+  getSkin: () => Skin | null;
   setSkin: (arg0: TableSkin | null) => void;
-  getBackground: () => SceneDrawable | null;
+  getBackground: () => any | null;
   setBackground: (arg0: SceneDrawable | string | null) => void;
   background: (arg0: SceneDrawable | string | null) => Table;
   pad: ((arg0: number | Value) => Table) &
@@ -2646,13 +2589,6 @@ export type ButtonGroup<T extends Button> = {
   setMaxCheckCount: (arg0: number) => void;
   setUncheckLast: (arg0: boolean) => void;
 };
-
-export interface TableCells {
-  readonly size: number;
-  get: (arg0: number) => Cell;
-  peek: () => Cell;
-}
-
 export type Cell<T = Actor> = {
   getTable: () => Table | null;
   setTable: (arg0: Table | null) => void;
@@ -2797,14 +2733,14 @@ export interface Window {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -2825,7 +2761,7 @@ export interface Window {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -2889,7 +2825,7 @@ export interface Window {
     ((arg0: Actor, arg1: Actor) => boolean);
   setTransform: (arg0: boolean) => void;
   isTransform: () => boolean;
-  getCullingArea: () => SceneBounds | null;
+  getCullingArea: () => any | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   getMinWidth: () => number;
@@ -2912,7 +2848,7 @@ export interface Window {
     ((arg0: Actor, arg1: Actor, ...arg2: Actor[]) => Table);
   stack: ((...arg0: Actor[]) => Cell) & ((arg0: Actor[]) => Cell);
   getCell: (arg0: Actor) => Cell | null;
-  getCells: () => TableCells;
+  getCells: () => any;
   row: () => Cell;
   defaults: () => Cell;
   columnDefaults: (arg0: number) => Cell;
@@ -2926,9 +2862,9 @@ export interface Window {
   getRowHeight: (arg0: number) => number;
   getRowMinHeight: (arg0: number) => number;
   getRowPrefHeight: (arg0: number) => number;
-  getSkin: () => TableSkin | null;
+  getSkin: () => Skin | null;
   setSkin: (arg0: TableSkin | null) => void;
-  getBackground: () => SceneDrawable | null;
+  getBackground: () => any | null;
   setBackground: (arg0: SceneDrawable | string | null) => void;
   background: (arg0: SceneDrawable | string | null) => Table;
   pad: ((arg0: number | Value) => Table) &
@@ -3013,14 +2949,14 @@ export interface SplitPane {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -3041,7 +2977,7 @@ export interface SplitPane {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -3106,7 +3042,7 @@ export interface SplitPane {
     ((arg0: Actor, arg1: Actor) => boolean);
   setTransform: (arg0: boolean) => void;
   isTransform: () => boolean;
-  getCullingArea: () => SceneBounds | null;
+  getCullingArea: () => any | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   debugAll: () => Group;
@@ -3156,14 +3092,14 @@ export interface Image {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -3184,7 +3120,7 @@ export interface Image {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -3249,7 +3185,7 @@ export interface Image {
   pack: () => void;
   needsLayout: () => boolean;
   draw: (arg0: unknown, arg1: number) => void;
-  getDrawable: () => SceneDrawable | null;
+  getDrawable: () => any | null;
   setDrawable: ((arg0: SceneDrawable | null) => void) &
     ((arg0: TableSkin, arg1: string) => void);
   getAlign: () => number;
@@ -3276,6 +3212,11 @@ export interface ImageTexture {
   dispose: () => void;
 }
 
+export interface ImagePatch {
+  getTotalWidth: () => number;
+  getTotalHeight: () => number;
+}
+
 export interface ImageRegion {
   getRegionWidth: () => number;
   getRegionHeight: () => number;
@@ -3299,14 +3240,14 @@ export interface Stack {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -3327,7 +3268,7 @@ export interface Stack {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -3392,7 +3333,7 @@ export interface Stack {
     ((arg0: Actor, arg1: Actor) => boolean);
   setTransform: (arg0: boolean) => void;
   isTransform: () => boolean;
-  getCullingArea: () => SceneBounds | null;
+  getCullingArea: () => any | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   debugAll: () => Group;
@@ -3442,14 +3383,14 @@ export interface ProgressBar {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -3470,7 +3411,7 @@ export interface ProgressBar {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -3596,14 +3537,14 @@ export interface Slider {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -3624,7 +3565,7 @@ export interface Slider {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -3741,14 +3682,14 @@ export interface WidgetGroup {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -3769,7 +3710,7 @@ export interface WidgetGroup {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -3834,7 +3775,7 @@ export interface WidgetGroup {
     ((arg0: Actor, arg1: Actor) => boolean);
   setTransform: (arg0: boolean) => void;
   isTransform: () => boolean;
-  getCullingArea: () => SceneBounds | null;
+  getCullingArea: () => any | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   debugAll: () => Group;
@@ -3872,14 +3813,14 @@ export interface ParticleEffectActor {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -3900,7 +3841,7 @@ export interface ParticleEffectActor {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -3980,14 +3921,14 @@ export interface Widget {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -4008,7 +3949,7 @@ export interface Widget {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -4092,14 +4033,14 @@ export interface ImageButton {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -4120,7 +4061,7 @@ export interface ImageButton {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -4184,7 +4125,7 @@ export interface ImageButton {
     ((arg0: Actor, arg1: Actor) => boolean);
   setTransform: (arg0: boolean) => void;
   isTransform: () => boolean;
-  getCullingArea: () => SceneBounds | null;
+  getCullingArea: () => any | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   getMinWidth: () => number;
@@ -4207,7 +4148,7 @@ export interface ImageButton {
     ((arg0: Actor, arg1: Actor, ...arg2: Actor[]) => Table);
   stack: ((...arg0: Actor[]) => Cell) & ((arg0: Actor[]) => Cell);
   getCell: (arg0: Actor) => Cell | null;
-  getCells: () => TableCells;
+  getCells: () => any;
   row: () => Cell;
   defaults: () => Cell;
   columnDefaults: (arg0: number) => Cell;
@@ -4221,9 +4162,9 @@ export interface ImageButton {
   getRowHeight: (arg0: number) => number;
   getRowMinHeight: (arg0: number) => number;
   getRowPrefHeight: (arg0: number) => number;
-  getSkin: () => TableSkin | null;
+  getSkin: () => Skin | null;
   setSkin: (arg0: TableSkin | null) => void;
-  getBackground: () => SceneDrawable | null;
+  getBackground: () => any | null;
   setBackground: (arg0: SceneDrawable | string | null) => void;
   background: (arg0: SceneDrawable | string | null) => Table;
   pad: ((arg0: number | Value) => Table) &
@@ -4322,14 +4263,14 @@ export interface CheckBox {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -4350,7 +4291,7 @@ export interface CheckBox {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -4414,7 +4355,7 @@ export interface CheckBox {
     ((arg0: Actor, arg1: Actor) => boolean);
   setTransform: (arg0: boolean) => void;
   isTransform: () => boolean;
-  getCullingArea: () => SceneBounds | null;
+  getCullingArea: () => any | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   getMinWidth: () => number;
@@ -4437,7 +4378,7 @@ export interface CheckBox {
     ((arg0: Actor, arg1: Actor, ...arg2: Actor[]) => Table);
   stack: ((...arg0: Actor[]) => Cell) & ((arg0: Actor[]) => Cell);
   getCell: (arg0: Actor) => Cell | null;
-  getCells: () => TableCells;
+  getCells: () => any;
   row: () => Cell;
   defaults: () => Cell;
   columnDefaults: (arg0: number) => Cell;
@@ -4451,9 +4392,9 @@ export interface CheckBox {
   getRowHeight: (arg0: number) => number;
   getRowMinHeight: (arg0: number) => number;
   getRowPrefHeight: (arg0: number) => number;
-  getSkin: () => TableSkin | null;
+  getSkin: () => Skin | null;
   setSkin: (arg0: TableSkin | null) => void;
-  getBackground: () => SceneDrawable | null;
+  getBackground: () => any | null;
   setBackground: (arg0: SceneDrawable | string | null) => void;
   background: (arg0: SceneDrawable | string | null) => Table;
   pad: ((arg0: number | Value) => Table) &
@@ -4512,7 +4453,7 @@ export interface CheckBox {
   getLabel: () => Label;
   setLabel: (arg0: Label) => void;
   getLabelCell: () => Cell;
-  getText: () => LabelText;
+  getText: () => any;
   setText: (arg0: string | null) => void;
 }
 
@@ -4549,14 +4490,14 @@ export interface ImageTextButton {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -4577,7 +4518,7 @@ export interface ImageTextButton {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -4641,7 +4582,7 @@ export interface ImageTextButton {
     ((arg0: Actor, arg1: Actor) => boolean);
   setTransform: (arg0: boolean) => void;
   isTransform: () => boolean;
-  getCullingArea: () => SceneBounds | null;
+  getCullingArea: () => any | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   getMinWidth: () => number;
@@ -4664,7 +4605,7 @@ export interface ImageTextButton {
     ((arg0: Actor, arg1: Actor, ...arg2: Actor[]) => Table);
   stack: ((...arg0: Actor[]) => Cell) & ((arg0: Actor[]) => Cell);
   getCell: (arg0: Actor) => Cell | null;
-  getCells: () => TableCells;
+  getCells: () => any;
   row: () => Cell;
   defaults: () => Cell;
   columnDefaults: (arg0: number) => Cell;
@@ -4678,9 +4619,9 @@ export interface ImageTextButton {
   getRowHeight: (arg0: number) => number;
   getRowMinHeight: (arg0: number) => number;
   getRowPrefHeight: (arg0: number) => number;
-  getSkin: () => TableSkin | null;
+  getSkin: () => Skin | null;
   setSkin: (arg0: TableSkin | null) => void;
-  getBackground: () => SceneDrawable | null;
+  getBackground: () => any | null;
   setBackground: (arg0: SceneDrawable | string | null) => void;
   background: (arg0: SceneDrawable | string | null) => Table;
   pad: ((arg0: number | Value) => Table) &
@@ -4739,7 +4680,7 @@ export interface ImageTextButton {
   getLabel: () => Label;
   setLabel: (arg0: Label) => void;
   getLabelCell: () => Cell;
-  getText: () => LabelText;
+  getText: () => any;
   setText: (arg0: string | LabelText | null) => void;
 }
 
@@ -4761,14 +4702,14 @@ export interface TextButton {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -4789,7 +4730,7 @@ export interface TextButton {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -4853,7 +4794,7 @@ export interface TextButton {
     ((arg0: Actor, arg1: Actor) => boolean);
   setTransform: (arg0: boolean) => void;
   isTransform: () => boolean;
-  getCullingArea: () => SceneBounds | null;
+  getCullingArea: () => any | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   getMinWidth: () => number;
@@ -4876,7 +4817,7 @@ export interface TextButton {
     ((arg0: Actor, arg1: Actor, ...arg2: Actor[]) => Table);
   stack: ((...arg0: Actor[]) => Cell) & ((arg0: Actor[]) => Cell);
   getCell: (arg0: Actor) => Cell | null;
-  getCells: () => TableCells;
+  getCells: () => any;
   row: () => Cell;
   defaults: () => Cell;
   columnDefaults: (arg0: number) => Cell;
@@ -4890,9 +4831,9 @@ export interface TextButton {
   getRowHeight: (arg0: number) => number;
   getRowMinHeight: (arg0: number) => number;
   getRowPrefHeight: (arg0: number) => number;
-  getSkin: () => TableSkin | null;
+  getSkin: () => Skin | null;
   setSkin: (arg0: TableSkin | null) => void;
-  getBackground: () => SceneDrawable | null;
+  getBackground: () => any | null;
   setBackground: (arg0: SceneDrawable | string | null) => void;
   background: (arg0: SceneDrawable | string | null) => Table;
   pad: ((arg0: number | Value) => Table) &
@@ -4949,7 +4890,7 @@ export interface TextButton {
   getLabel: () => Label;
   setLabel: (arg0: Label) => void;
   getLabelCell: () => Cell;
-  getText: () => LabelText;
+  getText: () => any;
   setText: (arg0: string | null) => void;
 }
 
@@ -4980,14 +4921,14 @@ export type List<T> = {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -5008,7 +4949,7 @@ export type List<T> = {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -5090,7 +5031,7 @@ export type List<T> = {
   getKeyListener: () => InputListener;
   setTypeToSelect: (arg0: boolean) => void;
   setCullingArea: (arg0: SceneBounds | null) => void;
-  getCullingArea: () => SceneBounds | null;
+  getCullingArea: () => any | null;
   getAlignment: () => number;
   setAlignment: (arg0: number) => void;
   toString: (arg0?: T) => string;
@@ -5159,14 +5100,14 @@ export type SelectBoxScrollPane<T> = {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -5187,7 +5128,7 @@ export type SelectBoxScrollPane<T> = {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -5252,7 +5193,7 @@ export type SelectBoxScrollPane<T> = {
     ((arg0: Actor, arg1: Actor) => boolean);
   setTransform: (arg0: boolean) => void;
   isTransform: () => boolean;
-  getCullingArea: () => SceneBounds | null;
+  getCullingArea: () => any | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   debugAll: () => Group;
@@ -5365,14 +5306,14 @@ export type SelectBox<T> = {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -5393,7 +5334,7 @@ export type SelectBox<T> = {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -5522,14 +5463,14 @@ export interface TextField {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -5550,7 +5491,7 @@ export interface TextField {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -5704,14 +5645,14 @@ export interface TextArea {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -5732,7 +5673,7 @@ export interface TextArea {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -5876,14 +5817,14 @@ export interface Touchpad {
   removeListener: (arg0: EventListener | null) => boolean;
   addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
-  getListeners: () => ListenerList;
-  getCaptureListeners: () => ListenerList;
+  getListeners: () => any;
+  getCaptureListeners: () => any;
   clearListeners: () => void;
   fire: (arg0: Event) => boolean;
   notify: (arg0: Event, arg1: boolean) => boolean;
   addAction: (arg0: SceneAction) => void;
   removeAction: (arg0: SceneAction | null) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   clearActions: () => void;
   hasActions: () => boolean;
   act: (arg0: number) => void;
@@ -5904,7 +5845,7 @@ export interface Touchpad {
   setOrigin: (arg0: number, arg1?: number) => void;
   setColor: ((arg0: SceneColor) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
-  getColor: () => SceneColor;
+  getColor: () => any;
   getWidth: () => number;
   getHeight: () => number;
   getOriginX: () => number;
@@ -6372,9 +6313,9 @@ export interface ColorAction {
   isReverse: () => boolean;
   setReverse: (arg0: boolean) => void;
   isComplete: () => boolean;
-  getEndColor: () => SceneColor;
+  getEndColor: () => any;
   setEndColor: (arg0: SceneColor) => void;
-  getColor: () => SceneColor | null;
+  getColor: () => any | null;
   setColor: (arg0: SceneColor | null) => void;
 }
 
@@ -6401,7 +6342,7 @@ export interface AlphaAction {
   isComplete: () => boolean;
   getAlpha: () => number;
   setAlpha: (arg0: number) => void;
-  getColor: () => SceneColor | null;
+  getColor: () => any | null;
   setColor: (arg0: SceneColor | null) => void;
 }
 
@@ -6416,7 +6357,7 @@ export interface ParallelAction {
   toString: () => string;
   getPool: () => any;
   setPool: (arg0: unknown) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   addAction: (arg0: SceneAction) => void;
 }
 
@@ -6431,7 +6372,7 @@ export interface SequenceAction {
   toString: () => string;
   getPool: () => any;
   setPool: (arg0: unknown) => void;
-  getActions: () => SceneActionList;
+  getActions: () => any;
   addAction: (arg0: SceneAction) => void;
 }
 
@@ -6976,6 +6917,29 @@ export interface TypeEnum {
   valueOf: (arg0: string) => SceneEnum;
 }
 
+export interface SkinTile {
+  getMinWidth: () => number;
+  getMinHeight: () => number;
+  getTopHeight: () => number;
+  getBottomHeight: () => number;
+  getLeftWidth: () => number;
+  getRightWidth: () => number;
+  getScale: () => number;
+  getAlign: () => number;
+  getName: () => string | null;
+}
+
+export interface SkinSprite {
+  getWidth: () => number;
+  getHeight: () => number;
+}
+
+export interface SkinRegion {
+  getRegionWidth: () => number;
+  getRegionHeight: () => number;
+  getTexture: () => unknown;
+}
+
 export interface Layout {
   getMinWidth: () => number;
   getMinHeight: () => number;
@@ -6990,6 +6954,14 @@ export interface Layout {
   invalidate: () => void;
   invalidateHierarchy: () => void;
   pack: () => void;
+}
+
+export interface ListenerList {
+  readonly size: number;
+  get: (arg0: number) => EventListener;
+  add: (arg0: EventListener) => void;
+  removeValue: (arg0: EventListener, arg1: boolean) => boolean;
+  clear: () => void;
 }
 
 export interface PointerListener {
@@ -7043,6 +7015,24 @@ export interface PointerListener {
   getTouchDownY: () => number;
 }
 
+export type Type = SceneEnum;
+export type TextFieldFilter = SceneFieldFilter;
+export type UIUtils = object;
+
+export interface DebugColor {
+  r: number;
+  g: number;
+  b: number;
+  a: number;
+  set: ((arg0: SceneColor) => SceneColor) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => SceneColor);
+}
+
+export interface SceneActionList {
+  readonly size: number;
+  get: (arg0: number) => SceneAction;
+}
+
 export interface SceneTemporal {
   act: (arg0: number) => boolean;
   restart: () => void;
@@ -7085,12 +7075,26 @@ export interface Cullable {
   setCullingArea: (arg0: any) => void;
 }
 
+export interface TableCells {
+  readonly size: number;
+  get: (arg0: number) => Cell;
+  peek: () => Cell;
+}
+
 export type DigitsOnlyFilter = SceneFieldFilter;
 export type DefaultOnscreenKeyboard = SceneKeyboard;
 export type TextFieldClickListener = ClickListener;
 export type TextAreaListener = ClickListener;
 export type OnscreenKeyboard = SceneKeyboard;
 export type NativeOnscreenKeyboard = SceneKeyboard;
+
+export interface LabelGlyphs {
+  width: number;
+  height: number;
+  glyphCount: number;
+  runs: SelectionArray<any>;
+}
+
 export declare const VerticalGroup: { new (): VerticalGroup };
 export declare const HorizontalGroup: { new (): HorizontalGroup };
 export declare const Node: {
@@ -7219,9 +7223,9 @@ export declare const Table: {
   backgroundLeft: Value;
   backgroundBottom: Value;
   backgroundRight: Value;
-  debugTableColor: SceneColor;
-  debugCellColor: SceneColor;
-  debugActorColor: SceneColor;
+  debugTableColor: any;
+  debugCellColor: any;
+  debugActorColor: any;
 };
 export declare const Button: {
   new (): Button;

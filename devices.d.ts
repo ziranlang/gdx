@@ -32,6 +32,33 @@ export interface KeyboardHeightObserver {
   onKeyboardHide: () => void;
 }
 
+export type Input = any;
+
+export interface Audio {
+  newSound: (arg0: any) => any;
+  newMusic: (arg0: any) => any;
+  newAudioDevice: (arg0: number, arg1: boolean) => AudioDevice;
+  newAudioRecorder: (arg0: number, arg1: boolean) => AudioRecorder;
+  switchOutputDevice: (arg0: string | null) => boolean;
+  getAvailableOutputDevices: () => string[];
+  dispose: () => void;
+}
+
+export interface AudioRecorder {
+  read: (arg0: number[], arg1: number, arg2: number) => void;
+  dispose: () => void;
+}
+
+export interface AudioDevice {
+  isMono: () => boolean;
+  writeSamples: (arg0: number[], arg1: number, arg2: number) => void;
+  getLatency: () => number;
+  setVolume: (arg0: number) => void;
+  pause: () => void;
+  resume: () => void;
+  dispose: () => void;
+}
+
 export interface OnCompletionListener {
   onCompletion: (arg0: any) => void;
 }

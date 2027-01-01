@@ -107,6 +107,8 @@ export type ParticleShader = any & {
   getDefaultDepthFunc: () => number;
   setDefaultDepthFunc: (arg0: number) => void;
 };
+export type Inputs = object;
+export type Setters = object;
 export type Configurable<T = any> = {
   save: (arg0: any, arg1: ResourceData) => void;
   load: (arg0: any, arg1: ResourceData) => void;

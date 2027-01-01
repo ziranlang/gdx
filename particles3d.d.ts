@@ -724,6 +724,7 @@ export interface ParticleControllerRenderData {
   positionChannel: any;
 }
 
+export type ColorInfluencer = Influencer;
 export declare const ParticleSystem: {
   new (): ParticleSystem;
   get: () => ParticleSystem;

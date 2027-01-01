@@ -70,6 +70,8 @@ export interface Net {
   openURI: (arg0: string) => boolean;
 }
 
+export type NetJavaSocketImpl = Socket;
+export type NetJavaServerSocketImpl = ServerSocket;
 export declare const RemoteSender: {
   new (arg0: string, arg1: number): RemoteSender;
   readonly KEY_DOWN: number;

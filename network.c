@@ -65,6 +65,8 @@ static void zx_module_init(void) {
       "/** Reaches the servers of the same program, at localhost. The second form "
       "takes "
       "an endpoint of ziran/tcpip. */\n"
+      "export type NetJavaSocketImpl = Socket;\n"
+      "export type NetJavaServerSocketImpl = ServerSocket;\n"
       "export declare const NetJavaSocketImpl: { new (protocol: any, host: string, "
       "port: number, hints: SocketHints | null): Socket; new (endpoint: number, hints: "
       "SocketHints | null): Socket; };\n"

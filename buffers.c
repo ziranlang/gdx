@@ -251,6 +251,8 @@ static zx_value buffer_class(int kind) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export type BufferUtils = object;\n"
+
       "export interface Buffer { capacity():number; position():number; "
       "position(value:number):this; limit():number; limit(value:number):this; "
       "mark():this; reset():this; clear():this; flip():this; rewind():this; "

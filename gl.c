@@ -1020,6 +1020,7 @@ static zx_value gl_constants(int level) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "import type { FloatCounter } from \"./math.c\";\n"
       "export interface DebugProc "
       "{onMessage(source:number,type:number,id:number,severity:number,message:string):"
       "void;} export declare const DebugProc:object; "
@@ -1042,7 +1043,7 @@ static void zx_module_init(void) {
       "value:number;put(value:number):void;reset():void;} "
       "export interface GLInterceptor { "
       "getCalls():number;getTextureBindings():number;getDrawCalls():number;"
-      "getShaderSwitches():number;getVertexCount():GLVertexCount;reset():void;} "
+      "getShaderSwitches():number;getVertexCount():FloatCounter;reset():void;} "
       "export declare const GLInterceptor: "
       "{resolveErrorNumber(error:number):string;}; "
 #include "gl_calls.h"

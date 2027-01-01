@@ -251,6 +251,8 @@ static void zx_module_init(void) {
       "Model; }\n"
       "export declare const ObjLoader: { new(resolver?: FileHandleResolver | null): "
       "ObjLoader; logWarning: boolean; };\n"
+      "export type TextureLoaderInfo = object;\n"
+      "export type CubemapLoaderInfo = object;\n"
       "export declare const TextureLoaderInfo: { new(): object };\n"
       "export declare const CubemapLoaderInfo: { new(): object };\n"
       "export interface PixmapParameter extends AssetLoaderParameters {}\n"

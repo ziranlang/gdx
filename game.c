@@ -406,6 +406,14 @@ static zx_value hdpi_new(zx_value context, zx_value args) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export type Gdx = object;\n"
+      "export type ScissorStack = object;\n"
+
+      "import type { TextureFilter } from \"./contracts.c\";\n"
+      "import type { TextureWrap } from \"./contracts.c\";\n"
+      "import type { Rectangle } from \"./gdx.c\";\n"
+      "import type { Camera } from \"./vector3.c\";\n"
+      "import type { Ray } from \"./vector3.c\";\n"
       "import type { TextureData as ImageSource, Pixmap } from \"./pixmaps.c\"; import "
       "type { Format } "
       "from \"./contracts.c\"; import type { FileHandle } from \"./files.c\";\n"

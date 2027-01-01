@@ -1,39 +1,9 @@
 // Generated from the ZX01 image descriptor table.
 export interface PerformanceCounters {
-  readonly counters: CounterList;
-  add: (arg0: string, arg1?: number) => TimedCounter;
+  readonly counters: any;
+  add: (arg0: string, arg1?: number) => any;
   tick: (arg0?: number) => void;
   toString: <T extends CounterText>(arg0: T) => T;
-}
-
-export interface CounterList {
-  readonly size: number;
-  get: (arg0: number) => TimedCounter;
-  first: () => TimedCounter;
-  peek: () => TimedCounter;
-}
-
-export interface TimedCounter {
-  readonly name: string;
-  readonly time: CounterValues;
-  readonly load: CounterValues;
-  current: number;
-  valid: boolean;
-  tick: (arg0?: number) => void;
-  start: () => void;
-  stop: () => void;
-  reset: () => void;
-}
-
-export interface CounterValues {
-  readonly mean: { getWindowSize: () => number; getMean: () => number } | null;
-  readonly count: number;
-  readonly total: number;
-  readonly latest: number;
-  readonly value: number;
-  readonly average: number;
-  readonly min: number;
-  readonly max: number;
 }
 
 export interface CounterText {
@@ -79,37 +49,15 @@ export interface TextureRegionDrawable {
   getName: () => string | null;
   setName: (arg0: string | null) => void;
   toString: () => string;
-  getRegion: () => RegionSource | null;
+  getRegion: () => any | null;
   setRegion: (arg0: RegionSource | null) => void;
-  tint: (arg0: Color) => SpriteDrawable;
+  tint: (arg0: any) => SpriteDrawable;
 }
 
 export interface RegionSource {
   getRegionWidth: () => number;
   getRegionHeight: () => number;
   getTexture: () => unknown;
-}
-
-export interface Color {
-  r: number;
-  g: number;
-  b: number;
-  a: number;
-  set: ((arg0: Color, arg1?: number) => Color) &
-    ((arg0: number, arg1?: number, arg2?: number, arg3?: number) => Color);
-  mul: (arg0: Color | number, arg1?: number, arg2?: number, arg3?: number) => Color;
-  add: (arg0: Color | number, arg1?: number, arg2?: number, arg3?: number) => Color;
-  sub: (arg0: Color | number, arg1?: number, arg2?: number, arg3?: number) => Color;
-  clamp: () => Color;
-  lerp: ((arg0: Color, arg1: number) => Color) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number, arg4: number) => Color);
-  premultiplyAlpha: () => Color;
-  equals: (arg0: unknown) => boolean;
-  hashCode: () => number;
-  toFloatBits: () => number;
-  toIntBits: () => number;
-  toString: () => string;
-  cpy: () => Color;
 }
 
 export interface SpriteDrawable {
@@ -150,26 +98,18 @@ export interface SpriteDrawable {
   getName: () => string | null;
   setName: (arg0: string | null) => void;
   toString: () => string;
-  getSprite: () => SpriteSource | null;
+  getSprite: () => any | null;
   setSprite: (arg0: SpriteSource) => void;
-  tint: (arg0: Color) => SpriteDrawable;
+  tint: (arg0: any) => SpriteDrawable;
 }
 
 export interface SpriteSource {
   getWidth: () => number;
   getHeight: () => number;
-  getColor: () => DrawableColor;
+  getColor: () => any;
   getRotation: () => number;
   getScaleX: () => number;
   getVertices: () => number[];
-}
-
-export interface DrawableColor {
-  r: number;
-  g: number;
-  b: number;
-  a: number;
-  toFloatBits: () => number;
 }
 
 export interface DrawableTexture {
@@ -235,10 +175,10 @@ export interface TiledDrawable {
   getName: () => string | null;
   setName: (arg0: string | null) => void;
   toString: () => string;
-  getRegion: () => RegionSource | null;
+  getRegion: () => any | null;
   setRegion: (arg0: RegionSource | null) => void;
-  tint: (arg0: Color) => TiledDrawable;
-  getColor: () => Color;
+  tint: (arg0: any) => TiledDrawable;
+  getColor: () => any;
   getScale: () => number;
   setScale: (arg0: number) => void;
   getAlign: () => number;
@@ -283,15 +223,15 @@ export interface NinePatchDrawable {
   getName: () => string | null;
   setName: (arg0: string | null) => void;
   toString: () => string;
-  getPatch: () => PatchSource | null;
+  getPatch: () => any | null;
   setPatch: (arg0: PatchSource | null) => void;
-  tint: (arg0: Color) => NinePatchDrawable;
+  tint: (arg0: any) => NinePatchDrawable;
 }
 
 export interface PatchSource {
   getTotalWidth: () => number;
   getTotalHeight: () => number;
-  getColor: () => DrawableColor;
+  getColor: () => any;
   getPadLeft: () => number;
 }
 
@@ -324,14 +264,14 @@ export interface BaseDrawable {
 
 export interface WindowStyleConstructor {
   new (): WindowStyle;
-  new (arg0: any, arg1: Color | null, arg2: any): WindowStyle;
+  new (arg0: any, arg1: any | null, arg2: any): WindowStyle;
   new (arg0: WindowStyle | null): WindowStyle;
 }
 
 export interface WindowStyle {
   background: any;
   titleFont: any;
-  titleFontColor: Color | null;
+  titleFontColor: any | null;
   stageBackground: any;
 }
 
@@ -376,28 +316,28 @@ export interface TextTooltipStyle {
 
 export interface LabelStyle {
   font: any;
-  fontColor: Color | null;
+  fontColor: any | null;
   background: any;
 }
 
 export interface TextFieldStyleConstructor {
   new (): TextFieldStyle;
-  new (arg0: any, arg1: Color | null, arg2: any, arg3: any, arg4: any): TextFieldStyle;
+  new (arg0: any, arg1: any | null, arg2: any, arg3: any, arg4: any): TextFieldStyle;
   new (arg0: TextFieldStyle | null): TextFieldStyle;
 }
 
 export interface TextFieldStyle {
   font: any;
-  fontColor: Color | null;
-  focusedFontColor: Color | null;
-  disabledFontColor: Color | null;
+  fontColor: any | null;
+  focusedFontColor: any | null;
+  disabledFontColor: any | null;
   background: any;
   focusedBackground: any;
   disabledBackground: any;
   cursor: any;
   selection: any;
   messageFont: any;
-  messageFontColor: Color | null;
+  messageFontColor: any | null;
 }
 
 export interface TextButtonStyleConstructor {
@@ -408,15 +348,15 @@ export interface TextButtonStyleConstructor {
 
 export interface TextButtonStyle {
   font: any;
-  fontColor: Color | null;
-  downFontColor: Color | null;
-  overFontColor: Color | null;
-  focusedFontColor: Color | null;
-  disabledFontColor: Color | null;
-  checkedFontColor: Color | null;
-  checkedDownFontColor: Color | null;
-  checkedOverFontColor: Color | null;
-  checkedFocusedFontColor: Color | null;
+  fontColor: any | null;
+  downFontColor: any | null;
+  overFontColor: any | null;
+  focusedFontColor: any | null;
+  disabledFontColor: any | null;
+  checkedFontColor: any | null;
+  checkedDownFontColor: any | null;
+  checkedOverFontColor: any | null;
+  checkedFocusedFontColor: any | null;
   up: any;
   down: any;
   over: any;
@@ -473,7 +413,7 @@ export interface SelectBoxStyleConstructor {
   new (): SelectBoxStyle;
   new (
     arg0: any,
-    arg1: Color | null,
+    arg1: any | null,
     arg2: any,
     arg3: ScrollPaneStyle | null,
     arg4: ListStyle | null
@@ -483,9 +423,9 @@ export interface SelectBoxStyleConstructor {
 
 export interface SelectBoxStyle {
   font: any;
-  fontColor: Color | null;
-  overFontColor: Color | null;
-  disabledFontColor: Color | null;
+  fontColor: any | null;
+  overFontColor: any | null;
+  disabledFontColor: any | null;
   background: any;
   scrollStyle: ScrollPaneStyle | null;
   listStyle: ListStyle | null;
@@ -505,8 +445,8 @@ export interface ScrollPaneStyle {
 
 export interface ListStyle {
   font: any;
-  fontColorSelected: Color | null;
-  fontColorUnselected: Color | null;
+  fontColorSelected: any | null;
+  fontColorUnselected: any | null;
   selection: any;
   down: any;
   over: any;
@@ -538,13 +478,13 @@ export interface ProgressBarStyle {
 
 export interface ListStyleConstructor {
   new (): ListStyle;
-  new (arg0: any, arg1: Color | null, arg2: Color | null, arg3: any): ListStyle;
+  new (arg0: any, arg1: any | null, arg2: any | null, arg3: any): ListStyle;
   new (arg0: ListStyle | null): ListStyle;
 }
 
 export interface LabelStyleConstructor {
   new (): LabelStyle;
-  new (arg0: any, arg1: Color | null): LabelStyle;
+  new (arg0: any, arg1: any | null): LabelStyle;
   new (arg0: LabelStyle | null): LabelStyle;
 }
 
@@ -564,15 +504,15 @@ export interface ImageTextButtonStyle {
   imageCheckedDown: any;
   imageCheckedOver: any;
   font: any;
-  fontColor: Color | null;
-  downFontColor: Color | null;
-  overFontColor: Color | null;
-  focusedFontColor: Color | null;
-  disabledFontColor: Color | null;
-  checkedFontColor: Color | null;
-  checkedDownFontColor: Color | null;
-  checkedOverFontColor: Color | null;
-  checkedFocusedFontColor: Color | null;
+  fontColor: any | null;
+  downFontColor: any | null;
+  overFontColor: any | null;
+  focusedFontColor: any | null;
+  disabledFontColor: any | null;
+  checkedFontColor: any | null;
+  checkedDownFontColor: any | null;
+  checkedOverFontColor: any | null;
+  checkedFocusedFontColor: any | null;
   up: any;
   down: any;
   over: any;
@@ -649,7 +589,7 @@ export interface ImageButtonStyle {
 
 export interface CheckBoxStyleConstructor {
   new (): CheckBoxStyle;
-  new (arg0: any, arg1: any, arg2: any, arg3: Color | null): CheckBoxStyle;
+  new (arg0: any, arg1: any, arg2: any, arg3: any | null): CheckBoxStyle;
   new (arg0: CheckBoxStyle | null): CheckBoxStyle;
 }
 
@@ -661,15 +601,15 @@ export interface CheckBoxStyle {
   checkboxOnDisabled: any;
   checkboxOffDisabled: any;
   font: any;
-  fontColor: Color | null;
-  downFontColor: Color | null;
-  overFontColor: Color | null;
-  focusedFontColor: Color | null;
-  disabledFontColor: Color | null;
-  checkedFontColor: Color | null;
-  checkedDownFontColor: Color | null;
-  checkedOverFontColor: Color | null;
-  checkedFocusedFontColor: Color | null;
+  fontColor: any | null;
+  downFontColor: any | null;
+  overFontColor: any | null;
+  focusedFontColor: any | null;
+  disabledFontColor: any | null;
+  checkedFontColor: any | null;
+  checkedDownFontColor: any | null;
+  checkedOverFontColor: any | null;
+  checkedFocusedFontColor: any | null;
   up: any;
   down: any;
   over: any;
@@ -772,50 +712,10 @@ export interface ModelNodeAnimationConstructor {
 
 export interface ModelNodeAnimation {
   nodeId: string | null;
-  translation: GdxArray<any> | null;
-  rotation: GdxArray<any> | null;
-  scaling: GdxArray<any> | null;
+  translation: any | null;
+  rotation: any | null;
+  scaling: any | null;
 }
-
-export type GdxArray<T = unknown> = {
-  items: T[];
-  size: number;
-  ordered: boolean;
-  add: (arg0: T | null, arg1?: T | null, arg2?: T | null, arg3?: T | null) => void;
-  addAll: (arg0: GdxArray<T> | T[], arg1?: number, arg2?: number) => void;
-  get: (arg0: number) => T;
-  set: (arg0: number, arg1: T) => void;
-  insert: (arg0: number, arg1: T) => void;
-  insertRange: (arg0: number, arg1: number) => void;
-  swap: (arg0: number, arg1: number) => void;
-  contains: (arg0: T | null, arg1: boolean) => boolean;
-  indexOf: (arg0: T | null, arg1: boolean) => number;
-  lastIndexOf: (arg0: T | null, arg1: boolean) => number;
-  removeValue: (arg0: T | null, arg1: boolean) => boolean;
-  removeIndex: (arg0: number) => T;
-  removeRange: (arg0: number, arg1: number) => void;
-  removeAll: (arg0: GdxArray<T>, arg1: boolean) => boolean;
-  pop: () => T;
-  peek: () => T;
-  first: () => T;
-  isEmpty: () => boolean;
-  notEmpty: () => boolean;
-  clear: () => void;
-  shrink: () => T[];
-  ensureCapacity: (arg0: number) => T[];
-  setSize: (arg0: number) => T[];
-  reverse: () => void;
-  truncate: (arg0: number) => void;
-  toArray: () => T[];
-  equals: (arg0: unknown) => boolean;
-  equalsIdentity: (arg0: unknown) => boolean;
-  hashCode: () => number;
-  sort: (arg0?: unknown) => void;
-  containsAll: (arg0: GdxArray<T>, arg1: boolean) => boolean;
-  containsAny: (arg0: GdxArray<T>, arg1: boolean) => boolean;
-  replaceFirst: (arg0: T | null, arg1: boolean, arg2: T) => boolean;
-  replaceAll: (arg0: T | null, arg1: boolean, arg2: T) => number;
-};
 
 export interface ModelNodeConstructor {
   new (): ModelNode;
@@ -859,14 +759,14 @@ export interface ModelMaterialConstructor {
 export interface ModelMaterial {
   id: string | null;
   type: any;
-  ambient: Color | null;
-  diffuse: Color | null;
-  specular: Color | null;
-  emissive: Color | null;
-  reflection: Color | null;
+  ambient: any | null;
+  diffuse: any | null;
+  specular: any | null;
+  emissive: any | null;
+  reflection: any | null;
   shininess: number;
   opacity: number;
-  textures: GdxArray<any> | null;
+  textures: any | null;
 }
 
 export interface ModelDataConstructor {
@@ -876,10 +776,10 @@ export interface ModelDataConstructor {
 export interface ModelData {
   id: string | null;
   version: number[];
-  meshes: GdxArray<ModelMesh | null>;
-  materials: GdxArray<any>;
-  nodes: GdxArray<any>;
-  animations: GdxArray<any>;
+  meshes: any;
+  materials: any;
+  nodes: any;
+  animations: any;
   addMesh: (arg0: ModelMesh | null) => void;
 }
 
@@ -889,7 +789,7 @@ export interface ModelAnimationConstructor {
 
 export interface ModelAnimation {
   id: string | null;
-  nodeAnimations: GdxArray<any> | null;
+  nodeAnimations: any | null;
 }
 
 export interface BitmapFontData {
@@ -925,7 +825,7 @@ export interface BitmapFontData {
   hasGlyph: (arg0: number) => boolean;
   isWhitespace: (arg0: number) => boolean;
   isBreakChar: (arg0: number) => boolean;
-  getWrapIndex: (arg0: GdxArray<Glyph>, arg1: number) => number;
+  getWrapIndex: (arg0: any, arg1: number) => number;
   getGlyphs: (
     arg0: GlyphRun,
     arg1: string,
@@ -958,22 +858,14 @@ export interface FontTexture {
 }
 
 export interface GlyphRun {
-  glyphs: GdxArray<Glyph>;
-  xAdvances: GlyphNumbers;
+  glyphs: any;
+  xAdvances: any;
   x: number;
   y: number;
   width: number;
   wrapState: { name: () => string; ordinal: () => number } | null;
   reset: () => void;
   toString: () => string;
-}
-
-export interface GlyphNumbers {
-  size: number;
-  items: number[];
-  add: (arg0: number) => void;
-  get: (arg0: number) => number;
-  clear: () => void;
 }
 
 export interface Glyph {
@@ -998,8 +890,8 @@ export interface Glyph {
 }
 
 export interface GlyphLayout {
-  readonly runs: GdxArray<GlyphRun>;
-  readonly colors: GlyphNumbers;
+  readonly runs: any;
+  readonly colors: any;
   glyphCount: number;
   width: number;
   height: number;
@@ -1009,7 +901,7 @@ export interface GlyphLayout {
     ((
       arg0: BitmapFont,
       arg1: string,
-      arg2: Color,
+      arg2: any,
       arg3: number,
       arg4: number,
       arg5: boolean
@@ -1019,7 +911,7 @@ export interface GlyphLayout {
       arg1: string,
       arg2: number,
       arg3: number,
-      arg4: Color,
+      arg4: any,
       arg5: number,
       arg6: number,
       arg7: boolean,
@@ -1030,7 +922,7 @@ export interface GlyphLayout {
       arg1: string,
       arg2: number,
       arg3: number,
-      arg4: Color,
+      arg4: any,
       arg5: number,
       arg6: number,
       arg7: boolean,
@@ -1040,14 +932,14 @@ export interface GlyphLayout {
 }
 
 export interface BitmapFont {
-  getColor: () => Color;
-  setColor: ((arg0: Color) => void) &
+  getColor: () => any;
+  setColor: ((arg0: any) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
   usesIntegerPositions: () => boolean;
   setUseIntegerPositions: (arg0: boolean) => void;
   getData: () => BitmapFontData;
-  getRegion: (arg0?: number) => FontRegion;
-  getRegions: () => FontPages;
+  getRegion: (arg0?: number) => any;
+  getRegions: () => any;
   getCache: () => BitmapFontCache;
   newFontCache: () => BitmapFontCache;
   isFlipped: () => boolean;
@@ -1089,25 +981,18 @@ export interface BitmapFont {
     ((arg0: FontBatch, arg1: GlyphLayout, arg2: number, arg3: number) => void);
 }
 
-export interface FontPages {
-  size: number;
-  get: (arg0: number) => FontRegion;
-  first: () => FontRegion;
-  add: (arg0: FontRegion) => void;
-}
-
 export interface FontBatch {
   draw: (arg0: any, arg1: number[], arg2: number, arg3: number) => void;
 }
 
 export interface BitmapFontCache {
-  getColor: () => Color;
-  setColor: ((arg0: Color) => void) &
+  getColor: () => any;
+  setColor: ((arg0: any) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
   usesIntegerPositions: () => boolean;
   setUseIntegerPositions: (arg0: boolean) => void;
   getFont: () => BitmapFont;
-  getLayouts: () => GdxArray<GlyphLayout>;
+  getLayouts: () => any;
   getPageCount: () => number;
   getVertices: (arg0?: number) => number[] | null;
   getVertexCount: (arg0: number) => number;
@@ -1115,11 +1000,11 @@ export interface BitmapFontCache {
   getY: () => number;
   setPosition: (arg0: number, arg1: number) => void;
   translate: (arg0: number, arg1: number) => void;
-  setColors: ((arg0: Color | number) => void) &
-    ((arg0: Color | number, arg1: number, arg2: number) => void) &
+  setColors: ((arg0: any | number) => void) &
+    ((arg0: any | number, arg1: number, arg2: number) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
   setAlphas: (arg0: number) => void;
-  tint: (arg0: Color) => void;
+  tint: (arg0: any) => void;
   setText: ((arg0: string, arg1: number, arg2: number) => GlyphLayout) &
     ((
       arg0: string,
@@ -1174,14 +1059,14 @@ export interface ReadonlyFontPages {
 }
 
 export interface DistanceFieldFont {
-  getColor: () => Color;
-  setColor: ((arg0: Color) => void) &
+  getColor: () => any;
+  setColor: ((arg0: any) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
   usesIntegerPositions: () => boolean;
   setUseIntegerPositions: (arg0: boolean) => void;
   getData: () => BitmapFontData;
-  getRegion: (arg0?: number) => FontRegion;
-  getRegions: () => FontPages;
+  getRegion: (arg0?: number) => any;
+  getRegions: () => any;
   getCache: () => BitmapFontCache;
   newFontCache: () => BitmapFontCache;
   isFlipped: () => boolean;
@@ -1223,14 +1108,6 @@ export interface DistanceFieldFont {
     ((arg0: FontBatch, arg1: GlyphLayout, arg2: number, arg3: number) => void);
   getDistanceFieldSmoothing: () => number;
   setDistanceFieldSmoothing: (arg0: number) => void;
-}
-
-export interface FontColorMap {
-  size: number;
-  get: (arg0: string) => Color | null;
-  put: (arg0: string, arg1: Color | null) => Color | null;
-  remove: (arg0: string) => Color | null;
-  clear: () => void;
 }
 
 export interface GlyphConstructor {
@@ -1286,15 +1163,9 @@ export interface Config {
 }
 
 export interface PrettyPrintSettings {
-  outputType: AssetEnum | null;
+  outputType: any | null;
   singleLineColumns: number;
   wrapNumericArrays: boolean;
-}
-
-export interface AssetEnum {
-  name: () => string;
-  ordinal: () => number;
-  toString: () => string;
 }
 
 export interface BufferFormat {
@@ -1346,22 +1217,28 @@ export interface Region {
 export interface Page {
   format: AssetEnum | null;
   height: number;
-  magFilter: AssetEnum | null;
-  minFilter: AssetEnum | null;
+  magFilter: any | null;
+  minFilter: any | null;
   name: string | null;
   pma: boolean;
   texture: unknown;
   textureFile: unknown;
-  uWrap: AssetEnum | null;
+  uWrap: any | null;
   useMipMaps: boolean;
-  vWrap: AssetEnum | null;
+  vWrap: any | null;
   width: number;
+}
+
+export interface AssetEnum {
+  name: () => string;
+  ordinal: () => number;
+  toString: () => string;
 }
 
 export interface SaveParameters {
   format: AssetEnum | null;
-  magFilter: AssetEnum | null;
-  minFilter: AssetEnum | null;
+  magFilter: any | null;
+  minFilter: any | null;
   useIndexes: boolean;
 }
 
@@ -1371,8 +1248,8 @@ export interface Parameters {
   forceTextureFilters: boolean;
   generateMipMaps: boolean;
   projectFilePath: string | null;
-  textureMagFilter: AssetEnum | null;
-  textureMinFilter: AssetEnum | null;
+  textureMagFilter: any | null;
+  textureMinFilter: any | null;
   loadedCallback: unknown;
 }
 
@@ -1384,7 +1261,7 @@ export interface PolygonRegionParameters {
 }
 
 export interface SkinParameter {
-  readonly resources: AssetResources | null;
+  readonly resources: any | null;
   readonly textureAtlasPath: string | null;
   loadedCallback: unknown;
 }
@@ -1402,12 +1279,12 @@ export interface ObjLoaderParameters {
 export interface TextureParameter {
   format: AssetEnum | null;
   genMipMaps: boolean;
-  magFilter: AssetEnum | null;
-  minFilter: AssetEnum | null;
+  magFilter: any | null;
+  minFilter: any | null;
   texture: unknown;
   textureData: unknown;
-  wrapU: AssetEnum | null;
-  wrapV: AssetEnum | null;
+  wrapU: any | null;
+  wrapV: any | null;
   loadedCallback: unknown;
 }
 
@@ -1442,8 +1319,8 @@ export interface BitmapFontParameter {
   bitmapFontData: unknown;
   flip: boolean;
   genMipMaps: boolean;
-  magFilter: AssetEnum | null;
-  minFilter: AssetEnum | null;
+  magFilter: any | null;
+  minFilter: any | null;
   loadedCallback: unknown;
 }
 
@@ -1451,10 +1328,10 @@ export interface CubemapParameter {
   cubemap: unknown;
   cubemapData: unknown;
   format: AssetEnum | null;
-  magFilter: AssetEnum | null;
-  minFilter: AssetEnum | null;
-  wrapU: AssetEnum | null;
-  wrapV: AssetEnum | null;
+  magFilter: any | null;
+  minFilter: any | null;
+  wrapU: any | null;
+  wrapV: any | null;
   loadedCallback: unknown;
 }
 
@@ -1592,7 +1469,7 @@ export interface InputMultiplexer {
   clear: () => void;
   setProcessors: ((arg0: ProcessorList | InputProcessor[]) => void) &
     ((...arg0: InputProcessor[]) => void);
-  getProcessors: () => ProcessorList;
+  getProcessors: () => any;
 }
 
 export interface ProcessorList {
@@ -1661,7 +1538,7 @@ export interface HttpHeaders {
 }
 
 export interface NativeInputConfiguration {
-  getType: () => AssetEnum | null;
+  getType: () => any | null;
   setType: (arg0: AssetEnum | null) => NativeInputConfiguration;
   isPreventCorrection: () => boolean;
   setPreventCorrection: (arg0: boolean) => NativeInputConfiguration;
@@ -1846,7 +1723,7 @@ export interface XmlReader {
 export interface Element {
   getName: () => string;
   getParent: () => Element | null;
-  getChildren: () => GdxArray<Element> | null;
+  getChildren: () => any | null;
   getChild: (arg0: number) => Element;
   getChildCount: () => number;
   addChild: (arg0: Element) => void;
@@ -1857,11 +1734,11 @@ export interface Element {
   getChildByNameRecursive: (arg0: string) => Element | null;
   hasChild: (arg0: string) => boolean;
   hasChildRecursive: (arg0: string) => boolean;
-  getChildrenByName: (arg0: string) => GdxArray<Element>;
-  getChildrenByNameRecursively: (arg0: string) => GdxArray<Element>;
+  getChildrenByName: (arg0: string) => any;
+  getChildrenByNameRecursively: (arg0: string) => any;
   getText: () => string | null;
   setText: (arg0: string | null) => void;
-  getAttributes: () => ElementAttributes | null;
+  getAttributes: () => any | null;
   hasAttribute: (arg0: string) => boolean;
   setAttribute: (arg0: string, arg1: string) => void;
   getAttribute: ((arg0: string, arg1?: string) => string) &
@@ -1875,15 +1752,6 @@ export interface Element {
   getInt: (arg0: string, arg1?: number) => number;
   getIntAttribute: (arg0: string, arg1?: number) => number;
   toString: (arg0?: string) => string;
-}
-
-export interface ElementAttributes {
-  size: number;
-  get: (arg0: string) => string | null;
-  put: (arg0: string, arg1: string) => string | null;
-  containsKey: (arg0: string) => boolean;
-  remove: (arg0: string) => string | null;
-  clear: () => void;
 }
 
 export type JsonInput = JsonStream | { reader: (arg0?: string) => JsonStream };
@@ -1966,19 +1834,19 @@ export interface BaseJsonReader {
 
 export interface ModelInstance {
   readonly model: Model;
-  transform: WorldMatrix | null;
+  transform: any | null;
   userData: unknown;
-  readonly nodes: GdxArray<Node>;
-  readonly materials: GdxArray<Material>;
-  readonly animations: GdxArray<Animation>;
+  readonly nodes: any;
+  readonly materials: any;
+  readonly animations: any;
   copy: () => ModelInstance;
   copyAnimation: (arg0: Animation, arg1?: boolean) => void;
-  copyAnimations: (arg0: GdxArray<Animation>, arg1?: boolean) => void;
+  copyAnimations: (arg0: any, arg1?: boolean) => void;
   getRenderable: (arg0: Renderable, arg1?: Node, arg2?: NodePart) => Renderable;
-  getRenderables: (arg0: GdxArray<Renderable>, arg1: RenderablePool) => void;
+  getRenderables: (arg0: any, arg1: RenderablePool) => void;
   calculateTransforms: () => void;
-  calculateBoundingBox: (arg0: ModelBounds) => ModelBounds;
-  extendBoundingBox: (arg0: ModelBounds) => ModelBounds;
+  calculateBoundingBox: (arg0: ModelBounds) => any;
+  extendBoundingBox: (arg0: ModelBounds) => any;
   getAnimation: (arg0: string, arg1?: boolean) => Animation | null;
   getMaterial: (arg0: string, arg1?: boolean) => Material | null;
   getNode: (arg0: string, arg1?: boolean, arg2?: boolean) => Node | null;
@@ -1992,6 +1860,85 @@ export interface LightVector {
   x: number;
   y: number;
   z: number;
+}
+
+export interface WorldMatrix {
+  readonly val: number[];
+  setTranslation: (arg0: number, arg1: number, arg2: number) => WorldMatrix;
+  set: (arg0: any) => WorldMatrix;
+  mul: (arg0: any) => WorldMatrix;
+  idt: () => WorldMatrix;
+  scl: (arg0: number, arg1?: number, arg2?: number) => WorldMatrix;
+  rotate: (arg0: number, arg1: number, arg2: number, arg3: number) => WorldMatrix;
+}
+
+export interface Material {
+  getMask: () => number;
+  get: ((arg0: number) => Attribute | null) &
+    ((arg0: any, arg1: number) => any) &
+    ((arg0: unknown, arg1: number) => Attribute | null);
+  has: (arg0: number) => boolean;
+  clear: () => void;
+  size: () => number;
+  sort: () => void;
+  remove: (arg0: number) => void;
+  set: ((
+    arg0: Attribute,
+    arg1?: Attribute,
+    arg2?: Attribute,
+    arg3?: Attribute
+  ) => void) &
+    ((arg0: Attribute[] | any | Attributes) => void);
+  same: (arg0: Attributes | null, arg1?: boolean) => boolean;
+  compare: (arg0: Attribute, arg1: Attribute) => number;
+  iterator: () => AttributeIterator;
+  attributesHash: () => number;
+  hashCode: () => number;
+  equals: (arg0: unknown) => boolean;
+  compareTo: (arg0: Attributes) => number;
+  id: string;
+  copy: () => Material;
+}
+
+export interface AttributeIterator {
+  hasNext: () => boolean;
+  next: () => Attribute;
+  remove: () => void;
+}
+
+export interface Attributes {
+  getMask: () => number;
+  get: ((arg0: number) => Attribute | null) &
+    ((arg0: any, arg1: number) => any) &
+    ((arg0: unknown, arg1: number) => Attribute | null);
+  has: (arg0: number) => boolean;
+  clear: () => void;
+  size: () => number;
+  sort: () => void;
+  remove: (arg0: number) => void;
+  set: ((
+    arg0: Attribute,
+    arg1?: Attribute,
+    arg2?: Attribute,
+    arg3?: Attribute
+  ) => void) &
+    ((arg0: Attribute[] | any | Attributes) => void);
+  same: (arg0: Attributes | null, arg1?: boolean) => boolean;
+  compare: (arg0: Attribute, arg1: Attribute) => number;
+  iterator: () => AttributeIterator;
+  attributesHash: () => number;
+  hashCode: () => number;
+  equals: (arg0: unknown) => boolean;
+  compareTo: (arg0: Attributes) => number;
+}
+
+export interface Attribute {
+  readonly type: number;
+  copy: () => Attribute;
+  hashCode: () => number;
+  compareTo: (arg0: Attribute) => number;
+  toString: () => string;
+  equals: (arg0: unknown) => boolean;
 }
 
 export interface ModelBounds {
@@ -2016,8 +1963,8 @@ export interface MeshPart {
   size: number;
   primitiveType: number;
   radius: number;
-  readonly center: VertexPoint;
-  readonly halfExtents: VertexPoint;
+  readonly center: any;
+  readonly halfExtents: any;
   update: () => void;
   render: (arg0: MeshShader, arg1?: boolean) => void;
   set: ((arg0: MeshPart) => MeshPart) &
@@ -2029,14 +1976,6 @@ export interface MeshPart {
       arg4: number
     ) => MeshPart);
   equals: (arg0: unknown) => boolean;
-}
-
-export interface VertexPoint {
-  x: number;
-  y: number;
-  z: number;
-  set: ((arg0: number, arg1: number, arg2: number) => VertexPoint) &
-    ((arg0: LightVector) => VertexPoint);
 }
 
 export interface MeshShader {
@@ -2053,19 +1992,9 @@ export interface MeshShader {
   ) => void;
 }
 
-export interface WorldMatrix {
-  readonly val: number[];
-  setTranslation: (arg0: number, arg1: number, arg2: number) => WorldMatrix;
-  set: (arg0: any) => WorldMatrix;
-  mul: (arg0: any) => WorldMatrix;
-  idt: () => WorldMatrix;
-  scl: (arg0: number, arg1?: number, arg2?: number) => WorldMatrix;
-  rotate: (arg0: number, arg1: number, arg2: number, arg3: number) => WorldMatrix;
-}
-
 export interface Renderable {
   readonly meshPart: MeshPart;
-  readonly worldTransform: WorldMatrix;
+  readonly worldTransform: any;
   material: Material | null;
   environment: Environment | null;
   bones: (WorldMatrix | null)[] | null;
@@ -2077,7 +2006,7 @@ export interface Renderable {
 export interface Environment {
   getMask: () => number;
   get: ((arg0: number) => Attribute | null) &
-    ((arg0: GdxArray<Attribute>, arg1: number) => GdxArray<Attribute>) &
+    ((arg0: any, arg1: number) => any) &
     ((arg0: unknown, arg1: number) => Attribute | null);
   has: (arg0: number) => boolean;
   clear: () => void;
@@ -2089,7 +2018,7 @@ export interface Environment {
     arg2?: Attribute,
     arg3?: Attribute
   ) => void) &
-    ((arg0: Attribute[] | GdxArray<Attribute> | Attributes) => void);
+    ((arg0: Attribute[] | any | Attributes) => void);
   same: (arg0: Attributes | null, arg1?: boolean) => boolean;
   compare: (arg0: Attribute, arg1: Attribute) => number;
   iterator: () => AttributeIterator;
@@ -2098,83 +2027,29 @@ export interface Environment {
   equals: (arg0: unknown) => boolean;
   compareTo: (arg0: Attributes) => number;
   shadowMap: unknown;
-  add: (arg0: BaseLight | BaseLight[] | GdxArray<BaseLight>) => Environment;
+  add: (arg0: BaseLight | BaseLight[] | any) => Environment;
   remove: ((arg0: number) => void) &
-    ((arg0: BaseLight | BaseLight[] | GdxArray<BaseLight>) => Environment);
+    ((arg0: BaseLight | BaseLight[] | any) => Environment);
 }
 
-export interface AttributeIterator {
-  hasNext: () => boolean;
-  next: () => Attribute;
-  remove: () => void;
-}
-
-export type BaseLight<T = any> = { readonly color: Color };
-
-export interface Attributes {
-  getMask: () => number;
-  get: ((arg0: number) => Attribute | null) &
-    ((arg0: GdxArray<Attribute>, arg1: number) => GdxArray<Attribute>) &
-    ((arg0: unknown, arg1: number) => Attribute | null);
-  has: (arg0: number) => boolean;
-  clear: () => void;
-  size: () => number;
-  sort: () => void;
-  remove: (arg0: number) => void;
-  set: ((
-    arg0: Attribute,
-    arg1?: Attribute,
-    arg2?: Attribute,
-    arg3?: Attribute
-  ) => void) &
-    ((arg0: Attribute[] | GdxArray<Attribute> | Attributes) => void);
-  same: (arg0: Attributes | null, arg1?: boolean) => boolean;
-  compare: (arg0: Attribute, arg1: Attribute) => number;
-  iterator: () => AttributeIterator;
-  attributesHash: () => number;
-  hashCode: () => number;
-  equals: (arg0: unknown) => boolean;
-  compareTo: (arg0: Attributes) => number;
-}
-
-export interface Attribute {
-  readonly type: number;
-  copy: () => Attribute;
-  hashCode: () => number;
-  compareTo: (arg0: Attribute) => number;
-  toString: () => string;
-  equals: (arg0: unknown) => boolean;
-}
-
-export interface Animation {
-  id: string | null;
-  duration: number;
-  nodeAnimations: GdxArray<NodeAnimation>;
-}
-
-export interface NodeAnimation {
-  node: Node | null;
-  translation: GdxArray<NodeKeyframe<any>> | null;
-  scaling: GdxArray<NodeKeyframe<any>> | null;
-  rotation: GdxArray<NodeKeyframe<any>> | null;
-}
+export type BaseLight<T = any> = { readonly color: any };
 
 export interface Node {
   id: string | null;
   inheritTransform: boolean;
   isAnimated: boolean;
   readonly translation: VertexPoint;
-  readonly scale: VertexPoint;
+  readonly scale: any;
   readonly rotation: NodeRotation;
-  readonly localTransform: WorldMatrix;
-  readonly globalTransform: WorldMatrix;
-  parts: GdxArray<NodePart>;
-  calculateLocalTransform: () => WorldMatrix;
-  calculateWorldTransform: () => WorldMatrix;
+  readonly localTransform: any;
+  readonly globalTransform: any;
+  parts: any;
+  calculateLocalTransform: () => any;
+  calculateWorldTransform: () => any;
   calculateTransforms: (arg0: boolean) => void;
   calculateBoneTransforms: (arg0: boolean) => void;
-  calculateBoundingBox: (arg0: ModelBounds, arg1?: boolean) => ModelBounds;
-  extendBoundingBox: (arg0: ModelBounds, arg1?: boolean) => ModelBounds;
+  calculateBoundingBox: (arg0: ModelBounds, arg1?: boolean) => any;
+  extendBoundingBox: (arg0: ModelBounds, arg1?: boolean) => any;
   attachTo: (arg0: Node) => void;
   detach: () => void;
   hasChildren: () => boolean;
@@ -2183,8 +2058,8 @@ export interface Node {
     ((arg0: string, arg1: boolean, arg2: boolean) => Node | null);
   addChild: (arg0: Node) => number;
   insertChild: (arg0: number, arg1: Node) => number;
-  addChildren: (arg0: GdxArray<Node> | NodeChildren) => number;
-  insertChildren: (arg0: number, arg1: GdxArray<Node> | NodeChildren) => number;
+  addChildren: (arg0: any | NodeChildren) => number;
+  insertChildren: (arg0: number, arg1: any | NodeChildren) => number;
   removeChild: (arg0: Node) => boolean;
   getChildren: () => NodeChildren;
   getParent: () => Node | null;
@@ -2204,156 +2079,40 @@ export interface NodeChildren {
   iterator: () => NodeCursor;
 }
 
-export type NodeKeyframe<T> = { keytime: number; readonly value: T };
-
 export interface NodeCursor {
   hasNext: () => boolean;
   next: () => Node;
 }
 
-export interface Material {
-  getMask: () => number;
-  get: ((arg0: number) => Attribute | null) &
-    ((arg0: GdxArray<Attribute>, arg1: number) => GdxArray<Attribute>) &
-    ((arg0: unknown, arg1: number) => Attribute | null);
-  has: (arg0: number) => boolean;
-  clear: () => void;
-  size: () => number;
-  sort: () => void;
-  remove: (arg0: number) => void;
-  set: ((
-    arg0: Attribute,
-    arg1?: Attribute,
-    arg2?: Attribute,
-    arg3?: Attribute
-  ) => void) &
-    ((arg0: Attribute[] | GdxArray<Attribute> | Attributes) => void);
-  same: (arg0: Attributes | null, arg1?: boolean) => boolean;
-  compare: (arg0: Attribute, arg1: Attribute) => number;
-  iterator: () => AttributeIterator;
-  attributesHash: () => number;
-  hashCode: () => number;
-  equals: (arg0: unknown) => boolean;
-  compareTo: (arg0: Attributes) => number;
-  id: string;
-  copy: () => Material;
+export interface VertexPoint {
+  x: number;
+  y: number;
+  z: number;
+  set: ((arg0: number, arg1: number, arg2: number) => VertexPoint) &
+    ((arg0: LightVector) => VertexPoint);
+}
+
+export interface Animation {
+  id: string | null;
+  duration: number;
+  nodeAnimations: any;
 }
 
 export interface Model {
-  readonly materials: GdxArray<Material>;
-  readonly nodes: GdxArray<Node>;
-  readonly animations: GdxArray<Animation>;
-  readonly meshes: GdxArray<Mesh>;
-  readonly meshParts: GdxArray<MeshPart>;
+  readonly materials: any;
+  readonly nodes: any;
+  readonly animations: any;
+  readonly meshes: any;
+  readonly meshParts: any;
   manageDisposable: (arg0: Disposable) => void;
   getManagedDisposables: () => ManagedObjects;
   dispose: () => void;
   calculateTransforms: () => void;
-  calculateBoundingBox: (arg0: ModelBounds) => ModelBounds;
-  extendBoundingBox: (arg0: ModelBounds) => ModelBounds;
+  calculateBoundingBox: (arg0: ModelBounds) => any;
+  extendBoundingBox: (arg0: ModelBounds) => any;
   getAnimation: (arg0: string, arg1?: boolean) => Animation | null;
   getMaterial: (arg0: string, arg1?: boolean) => Material | null;
   getNode: (arg0: string, arg1?: boolean, arg2?: boolean) => Node | null;
-}
-
-export interface Mesh {
-  getNumVertices: () => number;
-  getMaxVertices: () => number;
-  getNumIndices: () => number;
-  getMaxIndices: () => number;
-  getVertexSize: () => number;
-  isInstanced: () => boolean;
-  getVertexAttributes: () => VertexAttributes;
-  getVertexAttribute: (arg0: number) => VertexAttribute | null;
-  setVertices: (arg0: number[], arg1?: number, arg2?: number) => Mesh;
-  setIndices: (arg0: number[], arg1?: number, arg2?: number) => Mesh;
-  updateVertices: (arg0: number, arg1: number[], arg2?: number, arg3?: number) => Mesh;
-  getVertices: ((arg0: number[]) => number[]) &
-    ((arg0: number, arg1: number[]) => number[]) &
-    ((arg0: number, arg1: number, arg2: number[], arg3?: number) => number[]);
-  getIndices: ((arg0: number[], arg1?: number) => void) &
-    ((arg0: number, arg1: number[], arg2: number) => void) &
-    ((arg0: number, arg1: number, arg2: number[], arg3: number) => void);
-  calculateBoundingBox: (() => MeshBounds) &
-    ((arg0: MeshBounds) => void) &
-    (<T extends MeshBounds>(
-      arg0: T,
-      arg1: number,
-      arg2: number,
-      arg3?: WorldMatrix | null
-    ) => T);
-  extendBoundingBox: <T extends MeshBounds>(
-    arg0: T,
-    arg1: number,
-    arg2: number,
-    arg3?: WorldMatrix | null
-  ) => T;
-  calculateRadius: ((
-    arg0: LightVector,
-    arg1?: number,
-    arg2?: number,
-    arg3?: WorldMatrix | null
-  ) => number) &
-    ((
-      arg0: number,
-      arg1: number,
-      arg2: number,
-      arg3?: number,
-      arg4?: number,
-      arg5?: WorldMatrix | null
-    ) => number);
-  calculateRadiusSquared: (
-    arg0: number,
-    arg1: number,
-    arg2: number,
-    arg3: number,
-    arg4: number,
-    arg5: WorldMatrix | null
-  ) => number;
-  scale: (arg0: number, arg1: number, arg2: number) => void;
-  transform: (arg0: WorldMatrix, arg1?: number, arg2?: number) => void;
-  transformUV: (arg0: MeshMatrix) => void;
-  dispose: () => void;
-  enableInstancedRendering: ((
-    arg0: boolean,
-    arg1: number,
-    arg2: VertexAttributes
-  ) => Mesh) &
-    ((arg0: boolean, arg1: number, ...arg2: VertexAttribute[]) => Mesh);
-  disableInstancedRendering: () => Mesh;
-  setInstanceData: ((arg0: number[], arg1?: number, arg2?: number) => Mesh) &
-    ((arg0: MeshBuffer, arg1?: number) => Mesh);
-  updateInstanceData: (
-    arg0: number,
-    arg1: number[] | MeshBuffer,
-    arg2?: number,
-    arg3?: number
-  ) => Mesh;
-  getInstancedAttributes: () => VertexAttributes | null;
-  getIndexData: () => IndexData;
-  setAutoBind: (arg0: boolean) => void;
-  bind: (arg0: MeshShader, arg1?: number[] | null, arg2?: number[] | null) => void;
-  unbind: (arg0: MeshShader, arg1?: number[] | null, arg2?: number[] | null) => void;
-  render: ((arg0: MeshShader, arg1: number) => void) &
-    ((
-      arg0: MeshShader,
-      arg1: number,
-      arg2: number,
-      arg3: number,
-      arg4?: boolean
-    ) => void);
-  getVerticesBuffer: (arg0?: boolean) => MeshBuffer;
-  getIndicesBuffer: (arg0?: boolean) => MeshBuffer;
-  copy: (arg0: boolean, arg1?: boolean, arg2?: number[] | null) => Mesh;
-}
-
-export interface MeshBounds {
-  min: LightVector;
-  max: LightVector;
-}
-
-export interface MeshMatrix {
-  readonly val: number[];
 }
 
 export interface Disposable {
@@ -2369,43 +2128,11 @@ export interface ManagedCursor {
   next: () => Disposable;
 }
 
-export interface IndexData {
-  dispose: () => void;
-  getBuffer: (arg0?: boolean) => MeshBuffer;
-  invalidate: () => void;
-  getNumIndices: () => number;
-  getNumMaxIndices: () => number;
-  setIndices: ((arg0: number[], arg1: number, arg2: number) => void) &
-    ((arg0: MeshBuffer) => void);
-  updateIndices: (arg0: number, arg1: number[], arg2: number, arg3: number) => void;
-  bind: () => void;
-  unbind: () => void;
-}
-
-export interface MeshBuffer {
-  capacity: () => number;
-  position: (() => number) & ((arg0: number) => any);
-  limit: (() => number) & ((arg0: number) => any);
-  mark: () => any;
-  reset: () => any;
-  clear: () => any;
-  flip: () => any;
-  rewind: () => any;
-  remaining: () => number;
-  hasRemaining: () => boolean;
-  get: (() => number) &
-    ((arg0: number) => number) &
-    ((arg0: number[], arg1?: number, arg2?: number) => any);
-  put: ((arg0: number) => any) &
-    ((arg0: number, arg1: number) => any) &
-    ((arg0: number[], arg1?: number, arg2?: number) => any);
-}
-
 export interface VertexInfo {
-  readonly position: VertexPoint;
-  readonly normal: VertexPoint;
-  readonly color: Color;
-  readonly uv: VertexUV;
+  readonly position: any;
+  readonly normal: any;
+  readonly color: any;
+  readonly uv: any;
   hasPosition: boolean;
   hasNormal: boolean;
   hasColor: boolean;
@@ -2415,14 +2142,14 @@ export interface VertexInfo {
     ((
       arg0: LightVector | null,
       arg1: LightVector | null,
-      arg2: Color | null,
+      arg2: any | null,
       arg3: VertexUV | null
     ) => VertexInfo);
   setPos: ((arg0: LightVector | null) => VertexInfo) &
     ((arg0: number, arg1: number, arg2: number) => VertexInfo);
   setNor: ((arg0: LightVector | null) => VertexInfo) &
     ((arg0: number, arg1: number, arg2: number) => VertexInfo);
-  setCol: ((arg0: Color | null) => VertexInfo) &
+  setCol: ((arg0: any | null) => VertexInfo) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => VertexInfo);
   setUV: ((arg0: VertexUV | null) => VertexInfo) &
     ((arg0: number, arg1: number) => VertexInfo);
@@ -2438,7 +2165,7 @@ export interface MeshPartBuilder {
   getAttributes: () => VertexAttributes | null;
   getMeshPart: () => MeshPart | null;
   getPrimitiveType: () => number;
-  setColor: ((arg0: Color | null) => void) &
+  setColor: ((arg0: any | null) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
   setUVRange: ((arg0: BuilderUV | null) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
@@ -2455,7 +2182,7 @@ export interface MeshPartBuilder {
     ((
       arg0: LightVector,
       arg1: LightVector | null,
-      arg2: Color | null,
+      arg2: any | null,
       arg3: VertexUV | null
     ) => number) &
     ((arg0: number[]) => number) &
@@ -2468,7 +2195,7 @@ export interface MeshPartBuilder {
   line: ((arg0: number, arg1: number) => void) &
     ((arg0: VertexInfo, arg1: VertexInfo) => void) &
     ((arg0: LightVector, arg1: LightVector) => void) &
-    ((arg0: LightVector, arg1: Color, arg2: LightVector, arg3: Color) => void) &
+    ((arg0: LightVector, arg1: any, arg2: LightVector, arg3: any) => void) &
     ((
       arg0: number,
       arg1: number,
@@ -2482,11 +2209,11 @@ export interface MeshPartBuilder {
     ((arg0: LightVector, arg1: LightVector, arg2: LightVector) => void) &
     ((
       arg0: LightVector,
-      arg1: Color,
+      arg1: any,
       arg2: LightVector,
-      arg3: Color,
+      arg3: any,
       arg4: LightVector,
-      arg5: Color
+      arg5: any
     ) => void);
   rect: ((arg0: number, arg1: number, arg2: number, arg3: number) => void) &
     ((arg0: VertexInfo, arg1: VertexInfo, arg2: VertexInfo, arg3: VertexInfo) => void) &
@@ -2912,6 +2639,138 @@ export interface BuilderUV {
   getV2: () => number;
 }
 
+export interface Mesh {
+  getNumVertices: () => number;
+  getMaxVertices: () => number;
+  getNumIndices: () => number;
+  getMaxIndices: () => number;
+  getVertexSize: () => number;
+  isInstanced: () => boolean;
+  getVertexAttributes: () => VertexAttributes;
+  getVertexAttribute: (arg0: number) => VertexAttribute | null;
+  setVertices: (arg0: number[], arg1?: number, arg2?: number) => Mesh;
+  setIndices: (arg0: number[], arg1?: number, arg2?: number) => Mesh;
+  updateVertices: (arg0: number, arg1: number[], arg2?: number, arg3?: number) => Mesh;
+  getVertices: ((arg0: number[]) => number[]) &
+    ((arg0: number, arg1: number[]) => number[]) &
+    ((arg0: number, arg1: number, arg2: number[], arg3?: number) => number[]);
+  getIndices: ((arg0: number[], arg1?: number) => void) &
+    ((arg0: number, arg1: number[], arg2: number) => void) &
+    ((arg0: number, arg1: number, arg2: number[], arg3: number) => void);
+  calculateBoundingBox: (() => any) &
+    ((arg0: MeshBounds) => void) &
+    (<T extends MeshBounds>(
+      arg0: T,
+      arg1: number,
+      arg2: number,
+      arg3?: WorldMatrix | null
+    ) => T);
+  extendBoundingBox: <T extends MeshBounds>(
+    arg0: T,
+    arg1: number,
+    arg2: number,
+    arg3?: WorldMatrix | null
+  ) => T;
+  calculateRadius: ((
+    arg0: LightVector,
+    arg1?: number,
+    arg2?: number,
+    arg3?: WorldMatrix | null
+  ) => number) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3?: number,
+      arg4?: number,
+      arg5?: WorldMatrix | null
+    ) => number);
+  calculateRadiusSquared: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: WorldMatrix | null
+  ) => number;
+  scale: (arg0: number, arg1: number, arg2: number) => void;
+  transform: (arg0: WorldMatrix, arg1?: number, arg2?: number) => void;
+  transformUV: (arg0: MeshMatrix) => void;
+  dispose: () => void;
+  enableInstancedRendering: ((
+    arg0: boolean,
+    arg1: number,
+    arg2: VertexAttributes
+  ) => Mesh) &
+    ((arg0: boolean, arg1: number, ...arg2: VertexAttribute[]) => Mesh);
+  disableInstancedRendering: () => Mesh;
+  setInstanceData: ((arg0: number[], arg1?: number, arg2?: number) => Mesh) &
+    ((arg0: MeshBuffer, arg1?: number) => Mesh);
+  updateInstanceData: (
+    arg0: number,
+    arg1: number[] | MeshBuffer,
+    arg2?: number,
+    arg3?: number
+  ) => Mesh;
+  getInstancedAttributes: () => VertexAttributes | null;
+  getIndexData: () => IndexData;
+  setAutoBind: (arg0: boolean) => void;
+  bind: (arg0: MeshShader, arg1?: number[] | null, arg2?: number[] | null) => void;
+  unbind: (arg0: MeshShader, arg1?: number[] | null, arg2?: number[] | null) => void;
+  render: ((arg0: MeshShader, arg1: number) => void) &
+    ((
+      arg0: MeshShader,
+      arg1: number,
+      arg2: number,
+      arg3: number,
+      arg4?: boolean
+    ) => void);
+  getVerticesBuffer: (arg0?: boolean) => MeshBuffer;
+  getIndicesBuffer: (arg0?: boolean) => MeshBuffer;
+  copy: (arg0: boolean, arg1?: boolean, arg2?: number[] | null) => Mesh;
+}
+
+export interface MeshBounds {
+  min: LightVector;
+  max: LightVector;
+}
+
+export interface MeshMatrix {
+  readonly val: number[];
+}
+
+export interface IndexData {
+  dispose: () => void;
+  getBuffer: (arg0?: boolean) => MeshBuffer;
+  invalidate: () => void;
+  getNumIndices: () => number;
+  getNumMaxIndices: () => number;
+  setIndices: ((arg0: number[], arg1: number, arg2: number) => void) &
+    ((arg0: MeshBuffer) => void);
+  updateIndices: (arg0: number, arg1: number[], arg2: number, arg3: number) => void;
+  bind: () => void;
+  unbind: () => void;
+}
+
+export interface MeshBuffer {
+  capacity: () => number;
+  position: (() => number) & ((arg0: number) => any);
+  limit: (() => number) & ((arg0: number) => any);
+  mark: () => any;
+  reset: () => any;
+  clear: () => any;
+  flip: () => any;
+  rewind: () => any;
+  remaining: () => number;
+  hasRemaining: () => boolean;
+  get: (() => number) &
+    ((arg0: number) => number) &
+    ((arg0: number[], arg1?: number, arg2?: number) => any);
+  put: ((arg0: number) => any) &
+    ((arg0: number, arg1: number) => any) &
+    ((arg0: number[], arg1?: number, arg2?: number) => any);
+}
+
 export interface BuilderBounds {
   getCorner000: (arg0: VertexPoint) => LightVector;
 }
@@ -3072,7 +2931,7 @@ export interface MeshBuilder {
   getAttributes: () => VertexAttributes | null;
   getMeshPart: () => MeshPart | null;
   getPrimitiveType: () => number;
-  setColor: ((arg0: Color | null) => void) &
+  setColor: ((arg0: any | null) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
   setUVRange: ((arg0: BuilderUV | null) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
@@ -3089,7 +2948,7 @@ export interface MeshBuilder {
     ((
       arg0: LightVector,
       arg1: LightVector | null,
-      arg2: Color | null,
+      arg2: any | null,
       arg3: VertexUV | null
     ) => number) &
     ((arg0: number[]) => number) &
@@ -3102,7 +2961,7 @@ export interface MeshBuilder {
   line: ((arg0: number, arg1: number) => void) &
     ((arg0: VertexInfo, arg1: VertexInfo) => void) &
     ((arg0: LightVector, arg1: LightVector) => void) &
-    ((arg0: LightVector, arg1: Color, arg2: LightVector, arg3: Color) => void) &
+    ((arg0: LightVector, arg1: any, arg2: LightVector, arg3: any) => void) &
     ((
       arg0: number,
       arg1: number,
@@ -3116,11 +2975,11 @@ export interface MeshBuilder {
     ((arg0: LightVector, arg1: LightVector, arg2: LightVector) => void) &
     ((
       arg0: LightVector,
-      arg1: Color,
+      arg1: any,
       arg2: LightVector,
-      arg3: Color,
+      arg3: any,
       arg4: LightVector,
-      arg5: Color
+      arg5: any
     ) => void);
   rect: ((arg0: number, arg1: number, arg2: number, arg3: number) => void) &
     ((arg0: VertexInfo, arg1: VertexInfo, arg2: VertexInfo, arg3: VertexInfo) => void) &
@@ -3550,6 +3409,15 @@ export interface MeshBuilder {
   ensureRectangles: (arg0: number, arg1?: number) => void;
 }
 
+export type NodeKeyframe<T> = { keytime: number; readonly value: T };
+
+export interface NodeAnimation {
+  node: Node | null;
+  translation: any | null;
+  scaling: any | null;
+  rotation: any | null;
+}
+
 export interface Inputs {}
 
 export interface Uniform {
@@ -3577,10 +3445,10 @@ export interface MaterialTexture {
 
 export type TextureDescriptor<T = any> = {
   texture: MaterialTexture | null;
-  minFilter: TextureSetting | null;
-  magFilter: TextureSetting | null;
-  uWrap: TextureSetting | null;
-  vWrap: TextureSetting | null;
+  minFilter: any | null;
+  magFilter: any | null;
+  uWrap: any | null;
+  vWrap: any | null;
   set: ((arg0: TextureDescriptor) => void) &
     ((
       arg0: MaterialTexture | null,
@@ -3628,17 +3496,8 @@ export interface SpotLightsAttribute {
   compareTo: (arg0: Attribute) => number;
   toString: () => string;
   equals: (arg0: unknown) => boolean;
-  readonly lights: GdxArray<SpotSource | null>;
+  readonly lights: any;
   copy: () => SpotLightsAttribute;
-}
-
-export interface SpotSource {
-  readonly color: Color;
-  readonly position: LightVector;
-  intensity: number;
-  readonly direction: LightVector;
-  cutoffAngle: number;
-  exponent: number;
 }
 
 export interface PointLightsAttribute {
@@ -3647,14 +3506,8 @@ export interface PointLightsAttribute {
   compareTo: (arg0: Attribute) => number;
   toString: () => string;
   equals: (arg0: unknown) => boolean;
-  readonly lights: GdxArray<PointSource | null>;
+  readonly lights: any;
   copy: () => PointLightsAttribute;
-}
-
-export interface PointSource {
-  readonly color: Color;
-  readonly position: LightVector;
-  intensity: number;
 }
 
 export interface DirectionalLightsAttribute {
@@ -3663,13 +3516,8 @@ export interface DirectionalLightsAttribute {
   compareTo: (arg0: Attribute) => number;
   toString: () => string;
   equals: (arg0: unknown) => boolean;
-  readonly lights: GdxArray<DirectionalSource | null>;
+  readonly lights: any;
   copy: () => DirectionalLightsAttribute;
-}
-
-export interface DirectionalSource {
-  readonly color: Color;
-  readonly direction: LightVector;
 }
 
 export interface DepthTestAttribute {
@@ -3724,7 +3572,7 @@ export interface ColorAttribute {
   compareTo: (arg0: Attribute) => number;
   toString: () => string;
   equals: (arg0: unknown) => boolean;
-  readonly color: Color;
+  readonly color: any;
   copy: () => ColorAttribute;
 }
 
@@ -3737,9 +3585,9 @@ export interface SpawnShapeValue {
   setAlwaysActive: (arg0: boolean) => void;
   isEdges: () => boolean;
   setEdges: (arg0: boolean) => void;
-  getShape: () => AssetEnum;
+  getShape: () => any;
   setShape: (arg0: AssetEnum) => void;
-  getSide: () => AssetEnum;
+  getSide: () => any;
   setSide: (arg0: AssetEnum) => void;
 }
 
@@ -3875,7 +3723,7 @@ export interface ParticleEffect {
   setPosition: (arg0: number, arg1: number) => void;
   setFlip: (arg0: boolean, arg1: boolean) => void;
   flipY: () => void;
-  getEmitters: () => GdxArray<ParticleEmitter>;
+  getEmitters: () => any;
   findEmitter: (arg0: string | null) => any;
   preAllocateParticles: () => void;
   save: (arg0: TextWriter) => void;
@@ -3887,6 +3735,43 @@ export interface ParticleEffect {
   scaleEffect: ((arg0: number, arg1?: number) => void) &
     ((arg0: number, arg1: number, arg2: number) => void);
   setEmittersCleanUpBlendFunction: (arg0: boolean) => void;
+}
+
+export interface ParticleEffectPool {
+  readonly max: number;
+  peak: number;
+  obtain: () => PooledEffect;
+  free: (arg0: PooledEffect) => void;
+  fill: (arg0: number) => void;
+  freeAll: (arg0: any) => void;
+  clear: () => void;
+  getFree: () => number;
+}
+
+export interface PooledEffect {
+  start: () => void;
+  update: (arg0: number) => void;
+  draw: (arg0: any, arg1?: number) => void;
+  allowCompletion: () => void;
+  isComplete: () => boolean;
+  reset: (arg0?: boolean, arg1?: boolean) => void;
+  setDuration: (arg0: number) => void;
+  setPosition: (arg0: number, arg1: number) => void;
+  setFlip: (arg0: boolean, arg1: boolean) => void;
+  flipY: () => void;
+  getEmitters: () => any;
+  findEmitter: (arg0: string | null) => any;
+  preAllocateParticles: () => void;
+  save: (arg0: TextWriter) => void;
+  loadEmitterImages: (arg0: any, arg1?: string | null) => void;
+  loadEmitters: (arg0: any) => void;
+  load: (arg0: any, arg1: any, arg2?: string | null) => void;
+  dispose: () => void;
+  getBoundingBox: () => any;
+  scaleEffect: ((arg0: number, arg1?: number) => void) &
+    ((arg0: number, arg1: number, arg2: number) => void);
+  setEmittersCleanUpBlendFunction: (arg0: boolean) => void;
+  free: () => void;
 }
 
 export interface ParticleEmitter {
@@ -3926,10 +3811,10 @@ export interface ParticleEmitter {
   setMaxParticleCount: (arg0: number) => void;
   getName: () => string | null;
   setName: (arg0: string | null) => void;
-  getSpriteMode: () => AssetEnum;
+  getSpriteMode: () => any;
   setSpriteMode: (arg0: AssetEnum) => void;
-  getImagePaths: () => GdxArray<string>;
-  setImagePaths: (arg0: GdxArray<string>) => void;
+  getImagePaths: () => any;
+  setImagePaths: (arg0: any) => void;
   getDelay: () => RangedNumericValue;
   getDuration: () => RangedNumericValue;
   getLife: () => ScaledNumericValue;
@@ -3955,8 +3840,8 @@ export interface ParticleEmitter {
   draw: (arg0: any, arg1?: number) => void;
   start: () => void;
   reset: (arg0?: boolean) => void;
-  getSprites: () => GdxArray<any>;
-  setSprites: (arg0: GdxArray<any>) => void;
+  getSprites: () => any;
+  setSprites: (arg0: any) => void;
   preAllocateParticles: () => void;
   setFlip: (arg0: boolean, arg1: boolean) => void;
   getBoundingBox: () => any;
@@ -3967,49 +3852,103 @@ export interface ParticleEmitter {
   load: (arg0: LineReader) => void;
 }
 
-export interface ParticleEffectPool {
+export type Colors = object;
+export type PatchShapeBuilder = object;
+export type BoxShapeBuilder = object;
+export type SphereShapeBuilder = object;
+export type EllipseShapeBuilder = object;
+export type CylinderShapeBuilder = object;
+export type ConeShapeBuilder = object;
+export type CapsuleShapeBuilder = object;
+export type ArrowShapeBuilder = object;
+export type Base64Coder = object;
+export type PropertiesUtils = object;
+export type HttpParametersUtils = object;
+export type Processor = JsonProcessor;
+export type Particle = any & {
+  life: number;
+  currentLife: number;
+  xScale: number;
+  xScaleDiff: number;
+  yScale: number;
+  yScaleDiff: number;
+  rotation: number;
+  rotationDiff: number;
+  velocity: number;
+  velocityDiff: number;
+  angle: number;
+  angleDiff: number;
+  angleCos: number;
+  angleSin: number;
+  transparency: number;
+  transparencyDiff: number;
+  wind: number;
+  windDiff: number;
+  gravity: number;
+  gravityDiff: number;
+  frame: number;
+  tint: number[];
+};
+
+export interface CounterValues {
+  readonly mean: { getWindowSize: () => number; getMean: () => number } | null;
+  readonly count: number;
+  readonly total: number;
+  readonly latest: number;
+  readonly value: number;
+  readonly average: number;
+  readonly min: number;
   readonly max: number;
-  peak: number;
-  obtain: () => PooledEffect;
-  free: (arg0: PooledEffect) => void;
-  fill: (arg0: number) => void;
-  freeAll: (arg0: GdxArray<PooledEffect>) => void;
-  clear: () => void;
-  getFree: () => number;
 }
 
-export interface PooledEffect {
+export interface TimedCounter {
+  readonly name: string;
+  readonly time: CounterValues;
+  readonly load: CounterValues;
+  current: number;
+  valid: boolean;
+  tick: (arg0?: number) => void;
   start: () => void;
-  update: (arg0: number) => void;
-  draw: (arg0: any, arg1?: number) => void;
-  allowCompletion: () => void;
-  isComplete: () => boolean;
-  reset: (arg0?: boolean, arg1?: boolean) => void;
-  setDuration: (arg0: number) => void;
-  setPosition: (arg0: number, arg1: number) => void;
-  setFlip: (arg0: boolean, arg1: boolean) => void;
-  flipY: () => void;
-  getEmitters: () => GdxArray<ParticleEmitter>;
-  findEmitter: (arg0: string | null) => any;
-  preAllocateParticles: () => void;
-  save: (arg0: TextWriter) => void;
-  loadEmitterImages: (arg0: any, arg1?: string | null) => void;
-  loadEmitters: (arg0: any) => void;
-  load: (arg0: any, arg1: any, arg2?: string | null) => void;
-  dispose: () => void;
-  getBoundingBox: () => any;
-  scaleEffect: ((arg0: number, arg1?: number) => void) &
-    ((arg0: number, arg1: number, arg2: number) => void);
-  setEmittersCleanUpBlendFunction: (arg0: boolean) => void;
-  free: () => void;
+  stop: () => void;
+  reset: () => void;
+}
+
+export interface CounterList {
+  readonly size: number;
+  get: (arg0: number) => TimedCounter;
+  first: () => TimedCounter;
+  peek: () => TimedCounter;
+}
+
+export interface FontColorMap {
+  size: number;
+  get: (arg0: string) => any | null;
+  put: (arg0: string, arg1: any | null) => any | null;
+  remove: (arg0: string) => any | null;
+  clear: () => void;
+}
+
+export interface FontPages {
+  size: number;
+  get: (arg0: number) => FontRegion;
+  first: () => FontRegion;
+  add: (arg0: FontRegion) => void;
 }
 
 export interface FontColor {
-  getColor: () => Color;
-  setColor: ((arg0: Color) => void) &
+  getColor: () => any;
+  setColor: ((arg0: any) => void) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => void);
   usesIntegerPositions: () => boolean;
   setUseIntegerPositions: (arg0: boolean) => void;
+}
+
+export interface GlyphNumbers {
+  size: number;
+  items: number[];
+  add: (arg0: number) => void;
+  get: (arg0: number) => number;
+  clear: () => void;
 }
 
 export interface MeshStorage {
@@ -4069,6 +4008,35 @@ export interface JsonOutput {
   }) => void;
 }
 
+export interface DirectionalSource {
+  readonly color: any;
+  readonly direction: LightVector;
+}
+
+export interface PointSource {
+  readonly color: any;
+  readonly position: any;
+  intensity: number;
+}
+
+export interface SpotSource {
+  readonly color: any;
+  readonly position: any;
+  intensity: number;
+  readonly direction: LightVector;
+  cutoffAngle: number;
+  exponent: number;
+}
+
+export interface ElementAttributes {
+  size: number;
+  get: (arg0: string) => string | null;
+  put: (arg0: string, arg1: string) => string | null;
+  containsKey: (arg0: string) => boolean;
+  remove: (arg0: string) => string | null;
+  clear: () => void;
+}
+
 export interface TransformDrawable {
   getLeftWidth: () => number;
   setLeftWidth: (arg0: number) => void;
@@ -4104,6 +4072,14 @@ export interface TransformDrawable {
       arg8: number,
       arg9: number
     ) => void);
+}
+
+export interface DrawableColor {
+  r: number;
+  g: number;
+  b: number;
+  a: number;
+  toFloatBits: () => number;
 }
 
 export interface DrawableBase {
@@ -4217,7 +4193,7 @@ export declare const GlyphLayout: {
   new (
     arg0: BitmapFont,
     arg1: string,
-    arg2: Color,
+    arg2: any,
     arg3: number,
     arg4: number,
     arg5: boolean
@@ -4227,7 +4203,7 @@ export declare const GlyphLayout: {
     arg1: string,
     arg2: number,
     arg3: number,
-    arg4: Color,
+    arg4: any,
     arg5: number,
     arg6: number,
     arg7: boolean,
@@ -4260,9 +4236,9 @@ export declare const BitmapFont: {
   new (arg0: any, arg1: any, arg2: boolean, arg3?: boolean): BitmapFont;
 };
 export declare const Colors: {
-  getColors: () => FontColorMap;
-  get: (arg0: string) => Color | null;
-  put: (arg0: string, arg1: Color | null) => Color | null;
+  getColors: () => any;
+  get: (arg0: string) => any | null;
+  put: (arg0: string, arg1: any | null) => any | null;
   reset: () => void;
 };
 export declare const Glyph: GlyphConstructor;
@@ -4399,14 +4375,9 @@ export declare const ModelInstance: {
   new (arg0: Model, arg1: LightVector): ModelInstance;
   new (arg0: Model, arg1: number, arg2: number, arg3: number): ModelInstance;
   new (arg0: Model, arg1: string[]): ModelInstance;
-  new (arg0: Model, arg1: GdxArray<string>): ModelInstance;
+  new (arg0: Model, arg1: any): ModelInstance;
   new (arg0: Model, arg1: WorldMatrix | null, arg2: string[]): ModelInstance;
-  new (
-    arg0: Model,
-    arg1: WorldMatrix | null,
-    arg2: GdxArray<string>,
-    arg3?: boolean
-  ): ModelInstance;
+  new (arg0: Model, arg1: WorldMatrix | null, arg2: any, arg3?: boolean): ModelInstance;
   new (arg0: ModelInstance, arg1?: WorldMatrix | null, arg2?: boolean): ModelInstance;
   new (arg0: Model, arg1: string, arg2: boolean): ModelInstance;
   new (arg0: Model, arg1: string, arg2: boolean, arg3: boolean): ModelInstance;
@@ -4444,12 +4415,7 @@ export declare const ModelInstance: {
 export declare const Model: { new (): Model; new (arg0: ModelData, arg1?: any): Model };
 export declare const Node: {
   new (): Node;
-  getNode: (
-    arg0: GdxArray<Node>,
-    arg1: string,
-    arg2: boolean,
-    arg3: boolean
-  ) => Node | null;
+  getNode: (arg0: any, arg1: string, arg2: boolean, arg3: boolean) => Node | null;
 };
 export declare const VertexInfo: { new (): VertexInfo };
 export declare const CapsuleShapeBuilder: {
@@ -5034,8 +5000,8 @@ export declare const Environment: { new (): Environment };
 export declare const Material: {
   new (): Material;
   new (arg0: string): Material;
-  new (arg0: Attribute[] | GdxArray<Attribute> | Material): Material;
-  new (arg0: string, arg1: Attribute[] | GdxArray<Attribute> | Material): Material;
+  new (arg0: Attribute[] | any | Material): Material;
+  new (arg0: string, arg1: Attribute[] | any | Material): Material;
   new (arg0: Attribute, arg1?: Attribute, arg2?: Attribute, arg3?: Attribute): Material;
   new (
     arg0: string,
@@ -5216,7 +5182,7 @@ export declare const FloatAttribute: {
 };
 export declare const ColorAttribute: {
   new (arg0: number): ColorAttribute;
-  new (arg0: number, arg1: Color | null): ColorAttribute;
+  new (arg0: number, arg1: any | null): ColorAttribute;
   new (
     arg0: number,
     arg1: number,
@@ -5228,31 +5194,31 @@ export declare const ColorAttribute: {
   is: (arg0: number) => boolean;
   readonly Diffuse: number;
   readonly DiffuseAlias: string;
-  createDiffuse: ((arg0: Color | null) => ColorAttribute) &
+  createDiffuse: ((arg0: any | null) => ColorAttribute) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => ColorAttribute);
   readonly Specular: number;
   readonly SpecularAlias: string;
-  createSpecular: ((arg0: Color | null) => ColorAttribute) &
+  createSpecular: ((arg0: any | null) => ColorAttribute) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => ColorAttribute);
   readonly Ambient: number;
   readonly AmbientAlias: string;
-  createAmbient: ((arg0: Color | null) => ColorAttribute) &
+  createAmbient: ((arg0: any | null) => ColorAttribute) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => ColorAttribute);
   readonly Emissive: number;
   readonly EmissiveAlias: string;
-  createEmissive: ((arg0: Color | null) => ColorAttribute) &
+  createEmissive: ((arg0: any | null) => ColorAttribute) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => ColorAttribute);
   readonly Reflection: number;
   readonly ReflectionAlias: string;
-  createReflection: ((arg0: Color | null) => ColorAttribute) &
+  createReflection: ((arg0: any | null) => ColorAttribute) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => ColorAttribute);
   readonly AmbientLight: number;
   readonly AmbientLightAlias: string;
-  createAmbientLight: ((arg0: Color | null) => ColorAttribute) &
+  createAmbientLight: ((arg0: any | null) => ColorAttribute) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => ColorAttribute);
   readonly Fog: number;
   readonly FogAlias: string;
-  createFog: ((arg0: Color | null) => ColorAttribute) &
+  createFog: ((arg0: any | null) => ColorAttribute) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => ColorAttribute);
 };
 export declare const Attribute: {

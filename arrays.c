@@ -626,7 +626,7 @@ static zx_value new_primitive_array(zx_value context, zx_value args) {
 }
 
 static zx_value array_with(zx_value context, zx_value args) {
-  return new_primitive_array(context, zxv_list(u_at(args, 0)));
+  return new_primitive_array(context, zxv_list(gdx_items(args)));
 }
 
 static zx_value array_constructor(int kind) {
@@ -675,7 +675,8 @@ static void zx_module_init(void) {
       "replaceFirst(value: number, replacement: number): boolean; replaceAll(value: "
       "number, replacement: number): number; }\n"
       "export interface PrimitiveArrayConstructor { with(source: number[]): "
-      "PrimitiveArray; new (): PrimitiveArray; new (capacity: number): "
+      "PrimitiveArray; with(...items: number[]): PrimitiveArray; new (): "
+      "PrimitiveArray; new (capacity: number): "
       "PrimitiveArray; new (ordered: boolean, capacity: number): PrimitiveArray; "
       "new (source: PrimitiveArray | number[]): PrimitiveArray; new ( ordered: "
       "boolean, source: number[], offset: number, count: number ): PrimitiveArray; "
@@ -770,7 +771,8 @@ static void zx_module_init(void) {
       "number | null): CharArray; }\n"
       "export interface CharArrayConstructor { "
       "numChars(value:number,radix:number):number; wrap(source: number[], length?: "
-      "number): CharArray; with(source: number[]): CharArray; new (): CharArray; "
+      "number): CharArray; with(source: number[]): CharArray; with(...items: "
+      "number[]): CharArray; new (): CharArray; "
       "new (source: string | CharSequence): CharArray; new (capacity: number): "
       "CharArray; new (ordered: boolean, capacity: number): CharArray; new (source: "
       "CharArray | number[]): CharArray; new (ordered: boolean, source: number[], "
@@ -793,7 +795,8 @@ static void zx_module_init(void) {
       "void; toArray(): boolean[]; hashCode(): number; equals(other: unknown): "
       "boolean; }\n"
       "export interface BooleanArrayConstructor { with(source: boolean[]): "
-      "BooleanArray; new (): BooleanArray; new (capacity: number): BooleanArray; "
+      "BooleanArray; with(...items: boolean[]): BooleanArray; new (): BooleanArray; "
+      "new (capacity: number): BooleanArray; "
       "new (ordered: boolean, capacity: number): BooleanArray; new (source: "
       "BooleanArray | boolean[]): BooleanArray; new ( ordered: boolean, source: "
       "boolean[], offset: number, count: number ): BooleanArray; }\n"

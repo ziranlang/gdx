@@ -172,8 +172,9 @@ static zx_value set_new(zx_value kind, zx_value args) {
 }
 
 static zx_value set_with(zx_value kind, zx_value args) {
-  zx_value self = set_new(kind, zxv_list(zxv_number(zxv_length(u_at(args, 0)))));
-  set_bulk(self, args);
+  zx_value items = gdx_items(args),
+           self = set_new(kind, zxv_list(zxv_number(zxv_length(items))));
+  set_bulk(self, zxv_list(items));
   return self;
 }
 
@@ -189,7 +190,7 @@ static zx_value identity_set_new(zx_value binding, zx_value args) {
 
 static zx_value identity_set_with(zx_value binding, zx_value args) {
   zx_value self = identity_set_new(binding, zxv_array());
-  set_bulk(self, args);
+  set_bulk(self, zxv_list(gdx_items(args)));
   return self;
 }
 

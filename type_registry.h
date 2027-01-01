@@ -22,6 +22,12 @@ static zx_value gdx_class_info(zx_value token) {
 
 #include "type_identity.h"
 
+/* The values of a method with any number of them, which may come as one array. */
+static zx_value gdx_items(zx_value args) {
+  zx_value first = u_at(args, 0);
+  return u_length(args) == 1 && zxv_is_array(first) ? first : args;
+}
+
 static zx_value gdx_register(zx_value type, const char *name, int flags,
                              const char *parent) {
   zx_value key = zxv_string(name);

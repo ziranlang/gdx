@@ -32,6 +32,8 @@ export interface BufferMatrix {
   readonly val: number[];
 }
 
+export type BufferUtils = object;
+
 export interface Buffer {
   capacity: () => number;
   position: (() => number) & ((arg0: number) => any);

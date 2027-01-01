@@ -15,7 +15,11 @@
 /* Draws 3D models through the installed GL driver: shaders, the state that they
  * share, batches of models, and builders for models and shapes. */
 static void zx_module_init(void) {
-  zxv_type_source("import type { Renderable, Attributes, Uniform, Validator, "
+  zxv_type_source("export type BaseShapeBuilder = object;\n"
+                  "export type FrustumShapeBuilder = object;\n"
+                  "export type RenderableShapeBuilder = object;\n"
+                  "import type { Camera } from \"./vector3.c\";\n"
+                  "import type { Renderable, Attributes, Uniform, Validator, "
                   "Material, MeshPart, MeshPartBuilder, Mesh, Model, Node, "
                   "VertexAttributes, TextureDescriptor, Config as ShaderConfig, "
                   "Environment } from \"./records.c\";\n"
@@ -71,7 +75,7 @@ static void zx_module_init(void) {
                   "/** Assign init, canRender and compareTo to make a shader of your "
                   "own. */\n"
                   "export interface BaseShader { program: ShaderProgram; context: "
-                  "RenderContext; camera: ShaderCamera; canRender(renderable: "
+                  "RenderContext; camera: Camera; canRender(renderable: "
                   "Renderable): boolean; compareTo(other: any): number; "
                   "register(alias: string | Uniform): number; register(alias: string "
                   "| Uniform, rule: Validator | Setter | null): number; "
@@ -197,7 +201,7 @@ static void zx_module_init(void) {
                   "export type RenderSource = Renderable | RenderableProvider | "
                   "RenderableList | RenderableProvider[];\n"
                   "export interface ModelBatch { begin(camera: ShaderCamera): void; "
-                  "setCamera(camera: ShaderCamera): void; getCamera(): ShaderCamera "
+                  "setCamera(camera: ShaderCamera): void; getCamera(): Camera "
                   "| null; ownsRenderContext(): boolean; getRenderContext(): "
                   "RenderContext; getShaderProvider(): ShaderProvider; "
                   "getRenderableSorter(): RenderableSorter; flush(): void; end(): "

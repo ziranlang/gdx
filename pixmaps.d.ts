@@ -351,6 +351,9 @@ export interface ByteInput {
   read: (arg0: number[]) => number;
 }
 
+export type MipMapGenerator = object;
+export type Type = GLVersionType;
+
 export interface CubemapData {
   isPrepared: () => boolean;
   prepare: () => void;

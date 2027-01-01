@@ -3,7 +3,7 @@ export interface SphericalHarmonics {
   readonly data: number[];
   set: ((arg0: number[]) => SphericalHarmonics) &
     ((arg0: AmbientCubemap) => SphericalHarmonics) &
-    ((arg0: Color) => SphericalHarmonics) &
+    ((arg0: any) => SphericalHarmonics) &
     ((arg0: number, arg1: number, arg2: number) => SphericalHarmonics);
 }
 
@@ -11,15 +11,15 @@ export interface AmbientCubemap {
   readonly data: number[];
   set: ((arg0: number[]) => AmbientCubemap) &
     ((arg0: AmbientCubemap) => AmbientCubemap) &
-    ((arg0: Color) => AmbientCubemap) &
+    ((arg0: any) => AmbientCubemap) &
     ((arg0: number, arg1: number, arg2: number) => AmbientCubemap);
   clear: () => AmbientCubemap;
   clamp: () => AmbientCubemap;
-  getColor: (arg0: Color, arg1: number) => Color;
+  getColor: (arg0: any, arg1: number) => any;
   toString: () => string;
-  add: ((arg0: Color) => AmbientCubemap) &
-    ((arg0: Color, arg1: Vector3) => AmbientCubemap) &
-    ((arg0: Color, arg1: number, arg2: number, arg3: number) => AmbientCubemap) &
+  add: ((arg0: any) => AmbientCubemap) &
+    ((arg0: any, arg1: Vector3) => AmbientCubemap) &
+    ((arg0: any, arg1: number, arg2: number, arg3: number) => AmbientCubemap) &
     ((arg0: number, arg1: number, arg2: number) => AmbientCubemap) &
     ((arg0: number, arg1: number, arg2: number, arg3: Vector3) => AmbientCubemap) &
     ((
@@ -30,29 +30,7 @@ export interface AmbientCubemap {
       arg4: number,
       arg5: number
     ) => AmbientCubemap) &
-    ((arg0: Color, arg1: Vector3, arg2: Vector3, arg3?: number) => AmbientCubemap);
-}
-
-export interface Color {
-  r: number;
-  g: number;
-  b: number;
-  a: number;
-  set: ((arg0: Color, arg1?: number) => Color) &
-    ((arg0: number, arg1?: number, arg2?: number, arg3?: number) => Color);
-  mul: (arg0: Color | number, arg1?: number, arg2?: number, arg3?: number) => Color;
-  add: (arg0: Color | number, arg1?: number, arg2?: number, arg3?: number) => Color;
-  sub: (arg0: Color | number, arg1?: number, arg2?: number, arg3?: number) => Color;
-  clamp: () => Color;
-  lerp: ((arg0: Color, arg1: number) => Color) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number, arg4: number) => Color);
-  premultiplyAlpha: () => Color;
-  equals: (arg0: unknown) => boolean;
-  hashCode: () => number;
-  toFloatBits: () => number;
-  toIntBits: () => number;
-  toString: () => string;
-  cpy: () => Color;
+    ((arg0: any, arg1: Vector3, arg2: Vector3, arg3?: number) => AmbientCubemap);
 }
 
 export interface Vector3 {
@@ -125,12 +103,12 @@ export interface Vector3 {
 }
 
 export interface SpotLight {
-  readonly color: Color;
-  setColor: ((arg0: Color) => SpotLight) &
+  readonly color: any;
+  setColor: ((arg0: any) => SpotLight) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => SpotLight);
   set: ((arg0: SpotLight) => SpotLight) &
     ((
-      arg0: Color | null,
+      arg0: any | null,
       arg1: Vector3 | null,
       arg2: Vector3 | null,
       arg3: number,
@@ -138,7 +116,7 @@ export interface SpotLight {
       arg5: number
     ) => SpotLight) &
     ((
-      arg0: Color | null,
+      arg0: any | null,
       arg1: number,
       arg2: number,
       arg3: number,
@@ -190,13 +168,13 @@ export interface SpotLight {
 }
 
 export interface PointLight {
-  readonly color: Color;
-  setColor: ((arg0: Color) => PointLight) &
+  readonly color: any;
+  setColor: ((arg0: any) => PointLight) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => PointLight);
   set: ((arg0: PointLight) => PointLight) &
-    ((arg0: Color | null, arg1: Vector3 | null, arg2: number) => PointLight) &
+    ((arg0: any | null, arg1: Vector3 | null, arg2: number) => PointLight) &
     ((
-      arg0: Color | null,
+      arg0: any | null,
       arg1: number,
       arg2: number,
       arg3: number,
@@ -227,17 +205,12 @@ export interface PointLight {
 }
 
 export interface DirectionalLight {
-  readonly color: Color;
-  setColor: ((arg0: Color) => DirectionalLight) &
+  readonly color: any;
+  setColor: ((arg0: any) => DirectionalLight) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => DirectionalLight);
   set: ((arg0: DirectionalLight) => DirectionalLight) &
-    ((arg0: Color | null, arg1: Vector3 | null) => DirectionalLight) &
-    ((
-      arg0: Color | null,
-      arg1: number,
-      arg2: number,
-      arg3: number
-    ) => DirectionalLight) &
+    ((arg0: any | null, arg1: Vector3 | null) => DirectionalLight) &
+    ((arg0: any | null, arg1: number, arg2: number, arg3: number) => DirectionalLight) &
     ((
       arg0: number,
       arg1: number,
@@ -343,8 +316,8 @@ export interface Plane {
   getD: () => number;
   distance: (arg0: Vector3) => number;
   isFrontFacing: (arg0: Vector3) => boolean;
-  testPoint: ((arg0: Vector3) => PlaneSideValue) &
-    ((arg0: number, arg1: number, arg2: number) => PlaneSideValue);
+  testPoint: ((arg0: Vector3) => any) &
+    ((arg0: number, arg1: number, arg2: number) => any);
   set: ((arg0: Plane) => void) &
     ((arg0: Vector3, arg1: Vector3) => void) &
     ((arg0: Vector3, arg1: Vector3, arg2: Vector3) => void) &
@@ -357,13 +330,6 @@ export interface Plane {
       arg4: number,
       arg5: number
     ) => void);
-}
-
-export interface PlaneSideValue {
-  name: () => string;
-  ordinal: () => number;
-  equals: (arg0: unknown) => boolean;
-  toString: () => string;
 }
 
 export interface BoundingBox {
@@ -430,10 +396,10 @@ export interface PerspectiveCamera {
   readonly position: Vector3;
   readonly direction: Vector3;
   readonly up: Vector3;
-  readonly projection: CameraMatrix;
-  readonly view: CameraMatrix;
-  readonly combined: CameraMatrix;
-  readonly invProjectionView: CameraMatrix;
+  readonly projection: any;
+  readonly view: any;
+  readonly combined: any;
+  readonly invProjectionView: any;
   readonly frustum: Frustum;
   near: number;
   far: number;
@@ -494,10 +460,10 @@ export interface OrthographicCamera {
   readonly position: Vector3;
   readonly direction: Vector3;
   readonly up: Vector3;
-  readonly projection: CameraMatrix;
-  readonly view: CameraMatrix;
-  readonly combined: CameraMatrix;
-  readonly invProjectionView: CameraMatrix;
+  readonly projection: any;
+  readonly view: any;
+  readonly combined: any;
+  readonly invProjectionView: any;
   readonly frustum: Frustum;
   near: number;
   far: number;
@@ -612,10 +578,10 @@ export interface Camera {
   readonly position: Vector3;
   readonly direction: Vector3;
   readonly up: Vector3;
-  readonly projection: CameraMatrix;
-  readonly view: CameraMatrix;
-  readonly combined: CameraMatrix;
-  readonly invProjectionView: CameraMatrix;
+  readonly projection: any;
+  readonly view: any;
+  readonly combined: any;
+  readonly invProjectionView: any;
   readonly frustum: Frustum;
   near: number;
   far: number;
@@ -658,6 +624,13 @@ export interface Camera {
       arg4: number,
       arg5: number
     ) => Ray);
+}
+
+export interface PlaneSideValue {
+  name: () => string;
+  ordinal: () => number;
+  equals: (arg0: unknown) => boolean;
+  toString: () => string;
 }
 
 export declare const SphericalHarmonics: {

@@ -8,6 +8,9 @@
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export type Inputs = object;\n"
+      "export type Setters = object;\n"
+
       "import type { Renderable, Uniform, BlendingAttribute, DepthTestAttribute } from "
       "\"./records.c\";\n"
       "import type { ShaderProgram, AlignMode, ParticleType, OutputType } from "

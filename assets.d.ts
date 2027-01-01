@@ -116,6 +116,8 @@ export interface AssetErrorListener {
   error: (arg0: AssetDescriptor, arg1: any) => void;
 }
 
+export type TextureLoaderInfo = object;
+export type CubemapLoaderInfo = object;
 export type AsyncTask<T = any> = { call: () => T };
 export declare const I18NBundleParameter: {
   new (arg0?: any | null, arg1?: string | null): I18NBundleParameter;

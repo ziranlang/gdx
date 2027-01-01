@@ -121,6 +121,7 @@ static void zx_module_init(void) {
       "export interface RandomColors extends Influencer { copy(): RandomColors; }\n"
       "export interface SingleColors extends Influencer { alphaValue: "
       "ScaledNumericValue; colorValue: GradientColorValue; copy(): SingleColors; }\n"
+      "export type ColorInfluencer = Influencer;\n"
       "export declare const ColorInfluencer: { new(): Influencer; readonly Random: { "
       "new(): RandomColors }; readonly Single: { new(other?: SingleColors): "
       "SingleColors }; };\n"
