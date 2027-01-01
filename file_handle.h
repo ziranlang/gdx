@@ -21,8 +21,10 @@ static int file_type(zx_value self) {
   return zxv_as_number(zxv_method0(u_get(self, "__type"), "ordinal"));
 }
 
+/* A subclass can replace the path by a file. */
 static zx_value file_text(zx_value self) {
-  return u_get(self, "__path");
+  zx_value path = u_get(self, "__path");
+  return zxv_is_string(path) ? path : file_path_of(path);
 }
 
 static zx_value file_external_root(void) {

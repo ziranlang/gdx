@@ -554,6 +554,8 @@ com.badlogic.gdx.utils.TimeUtils math.c
 com.badlogic.gdx.utils.ScreenUtils framebuffers.c
 com.badlogic.gdx.Files files.c
 com.badlogic.gdx.files.FileHandle files.c
+com.badlogic.gdx.files.FileHandle#file __path:java.io.File
+com.badlogic.gdx.files.FileHandle#type __type:com.badlogic.gdx.Files.FileType
 com.badlogic.gdx.files.FileHandleStream files.c
 com.badlogic.gdx.utils.XmlReader records.c
 com.badlogic.gdx.utils.XmlWriter records.c
@@ -626,9 +628,6 @@ com.badlogic.gdx.graphics.g3d.particles.ParticleController particles3d.c
 com.badlogic.gdx.graphics.g3d.particles.ParticleEffect particles3d.c
 com.badlogic.gdx.graphics.g3d.particles.ParticleSystem particles3d.c
 com.badlogic.gdx.utils.BufferUtils buffers.c
-java.io.File files.c
-java.io.FileFilter files.c
-java.io.FilenameFilter files.c
 java.net.HttpURLConnection network.c
 java.net.URLConnection network.c
 java.nio.Buffer buffers.c
