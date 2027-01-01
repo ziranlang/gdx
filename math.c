@@ -223,9 +223,15 @@ static zx_value math_method(zx_value context, zx_value args) {
 #include "matrix3.h"
 #include "quaternion.h"
 #include "matrix4.h"
+#include "contract_enum.h"
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "export interface PlaneSide { name(): string; ordinal(): number; equals(other: "
+      "unknown): boolean; compareTo(other: PlaneSide): number; toString(): string; }\n"
+      "export declare const PlaneSide: { readonly OnPlane: PlaneSide; readonly Back: "
+      "PlaneSide; readonly Front: PlaneSide; values(): PlaneSide[]; valueOf(name: "
+      "string | null): PlaneSide; };\n"
       "export interface MatrixPoint3 { x: number; y: number; z: number; }\n"
       "export interface Quaternion extends MatrixPoint3 { w: number; toString(): "
       "string; "
@@ -707,6 +713,12 @@ static void zx_module_init(void) {
                                    "com.badlogic.gdx.math.Interpolation.Swing",
                                    GDX_MEMBER | GDX_STATIC,
                                    "com.badlogic.gdx.math.Interpolation"));
+  /* Plane uses it, and the module of the other enums is large. */
+  zx_value sides =
+      zxv_list(zxv_string("OnPlane"), zxv_string("Back"), zxv_string("Front"));
+  zxv_export("PlaneSide",
+             gdx_register(contract_enum(sides), "com.badlogic.gdx.math.Plane.PlaneSide",
+                          GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
   zxv_export("SwingIn", gdx_register(u_bind(curve_new, zxv_undefined(), I_SWING, I_IN),
                                      "com.badlogic.gdx.math.Interpolation.SwingIn",
                                      GDX_MEMBER | GDX_STATIC,

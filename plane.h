@@ -54,7 +54,7 @@ static zx_value plane_method(zx_value binding, zx_value args) {
   if (op == PL_DISTANCE) {
     return zxv_number(distance);
   }
-  zx_value side = zxv_import("./contracts.c", "PlaneSide");
+  zx_value side = zxv_import("./math.c", "PlaneSide");
   return u_get(side, distance == 0 ? "OnPlane" : distance < 0 ? "Back" : "Front");
 }
 

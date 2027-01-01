@@ -2790,13 +2790,7 @@ static void zx_module_init(void) {
              map_type(zxv_bind(tiled_image_new, zxv_null()), IMAGE_LAYER_NAME));
   zxv_export("TiledMapTileMapObject",
              map_type(zxv_bind(tiled_object_new, zxv_null()), TILE_OBJECT_NAME));
-  zxv_export("PlaneSide",
-             gdx_register(contract_enum(u_array((zx_value[]){zxv_string("OnPlane"),
-                                                             zxv_string("Back"),
-                                                             zxv_string("Front")},
-                                                3)),
-                          "com.badlogic.gdx.math.Plane.PlaneSide",
-                          GDX_ENUM | GDX_MEMBER | GDX_STATIC, NULL));
+  zxv_export("PlaneSide", zxv_import("./math.c", "PlaneSide"));
   zxv_export(
       "Touchable",
       gdx_register(contract_enum(u_array((zx_value[]){zxv_string("enabled"),

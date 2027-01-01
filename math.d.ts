@@ -4,6 +4,14 @@ export interface Interpolation {
     ((arg0: number, arg1: number, arg2: number) => number);
 }
 
+export interface PlaneSide {
+  name: () => string;
+  ordinal: () => number;
+  equals: (arg0: unknown) => boolean;
+  compareTo: (arg0: PlaneSide) => number;
+  toString: () => string;
+}
+
 export interface FloatCounter {
   toString: () => string;
   count: number;
@@ -482,6 +490,13 @@ export declare const Bounce: {
 };
 export declare const SwingOut: { new (arg0: number): Interpolation };
 export declare const SwingIn: { new (arg0: number): Interpolation };
+export declare const PlaneSide: {
+  readonly OnPlane: PlaneSide;
+  readonly Back: PlaneSide;
+  readonly Front: PlaneSide;
+  values: () => PlaneSide[];
+  valueOf: (arg0: string | null) => PlaneSide;
+};
 export declare const Swing: { new (arg0: number): Interpolation };
 export declare const ElasticOut: {
   new (arg0: number, arg1: number, arg2: number, arg3: number): Interpolation;

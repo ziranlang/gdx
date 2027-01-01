@@ -19,8 +19,7 @@ static zx_value new_vector3(zx_value context, zx_value args) {
 static void zx_module_init(void) {
   zxv_type_source(
       "import type { Color } from \"./color.c\";\n"
-      "import type { PlaneSide } from \"./contracts.c\";\n"
-      "import type { Matrix4 } from \"./math.c\";\n"
+      "import type { Matrix4, PlaneSide } from \"./math.c\";\n"
       "interface OctreeResult<T> {size:number;add(item:T):boolean;}\n"
       "export interface Collider<T> { intersects(shape:BoundingBox,value:T):"
       "boolean; intersects(shape:Frustum,value:T):boolean; "

@@ -239,7 +239,7 @@ com.badlogic.gdx.graphics.g3d.particles.values.PrimitiveSpawnShapeValue.SpawnSid
 com.badlogic.gdx.graphics.glutils.HdpiMode contracts.c
 com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType contracts.c
 com.badlogic.gdx.maps.tiled.TiledMapTile.BlendMode contracts.c
-com.badlogic.gdx.math.Plane.PlaneSide contracts.c
+com.badlogic.gdx.math.Plane.PlaneSide math.c
 com.badlogic.gdx.scenes.scene2d.Touchable contracts.c
 com.badlogic.gdx.scenes.scene2d.ui.Skin scene.c
 com.badlogic.gdx.scenes.scene2d.ui.Touchpad scene.c
