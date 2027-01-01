@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `Cell`, `Container`, `Styleable`, the asset and map loaders and other classes that are generic in libGDX take type arguments.
 - Java programs know the types of all libGDX members (`java.types`): fields, methods, nested classes and callbacks, also in anonymous and nested classes. `Json` reads and writes Java classes with their declared fields. Extend `ApplicationAdapter` and `ScreenAdapter` in TypeScript.
 - Access Java fields alongside same-name methods, choose character separators and preserve narrow UBJSON types. Add `ArraySupplier`, `Predicate`, `AtomicQueue`, `FlushablePool`, `IdentityMap`, `IdentitySet` and `Pools`. Pass capacities, suppliers and classes to the containers that take them, and subclass `Pool` and `Scaling`.
 - Triangulate points with `DelaunayTriangulator`, test orientation exactly with `ShewchukExactPredicates`, search 3D space with `Octree`, step through `Animation` frames, and use `Logger`, `TimeUtils`, `PerformanceCounters` and `ScreenUtils.clear`.

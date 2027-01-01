@@ -8,14 +8,6 @@ export type TiledMapLoader = any & { load: (arg0: string, arg1?: any) => any };
 export type AtlasTmjMapLoader = BaseTmjMapLoader & {
   load: (arg0: string, arg1?: any) => any;
 };
-export type BaseTmjMapLoader = BaseTiledMapLoader & {
-  loadTileSet: (arg0: any, arg1: any, arg2: ImageResolver) => any;
-};
-export type BaseTiledMapLoader = any & { getIdToObject: () => any };
-
-export interface ImageResolver {
-  getImage: (arg0: string) => any;
-}
 
 export interface AtlasResolvers {
   readonly DirectAtlasResolver: { new (arg0: any): AtlasResolver };
@@ -27,10 +19,19 @@ export interface AtlasResolver {
   getAtlas: () => any;
 }
 
+export type BaseTmjMapLoader<P = any> = BaseTiledMapLoader & {
+  loadTileSet: (arg0: any, arg1: any, arg2: ImageResolver) => any;
+};
+
+export interface ImageResolver {
+  getImage: (arg0: string) => any;
+}
+
+export type BaseTiledMapLoader<P = any> = any & { getIdToObject: () => any };
 export type AtlasTmxMapLoader = BaseTmxMapLoader & {
   load: (arg0: string, arg1?: any) => any;
 };
-export type BaseTmxMapLoader = BaseTiledMapLoader & {
+export type BaseTmxMapLoader<P = any> = BaseTiledMapLoader & {
   loadTileSet: (arg0: any, arg1: any, arg2: ImageResolver) => any;
 };
 export type TmjMapLoader = BaseTmjMapLoader & {
@@ -69,15 +70,15 @@ export declare const AtlasTmxMapLoader: {
 export declare const TmjMapLoader: { new (arg0?: any | null): TmjMapLoader };
 export declare const TmxMapLoader: { new (arg0?: any | null): TmxMapLoader };
 export declare const BaseTmjMapLoader: {
-  new (arg0: any | null): BaseTmjMapLoader;
+  new <P = any>(arg0: any | null): BaseTmjMapLoader<P>;
   getTileIds: (arg0: any, arg1: number, arg2: number) => number[];
 };
 export declare const BaseTmxMapLoader: {
-  new (arg0: any | null): BaseTmxMapLoader;
+  new <P = any>(arg0: any | null): BaseTmxMapLoader<P>;
   getTileIds: (arg0: any, arg1: number, arg2: number) => number[];
 };
 export declare const BaseTiledMapLoader: {
-  new (arg0: any | null): BaseTiledMapLoader;
+  new <P = any>(arg0: any | null): BaseTiledMapLoader<P>;
   tiledColorToLibGDXColor: (arg0: string) => string;
 };
 export declare const AnimatedTiledMapTile: {

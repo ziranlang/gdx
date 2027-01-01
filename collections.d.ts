@@ -799,6 +799,10 @@ export interface Poolable {
   reset: () => void;
 }
 
+export type OrderedSetIterator<T = unknown> = ObjectSetIterator<T>;
+export type OrderedMapKeys<K = unknown> = MapValues<K>;
+export type OrderedMapValues<V = unknown> = MapValues<V>;
+export type OrderedMapEntries<K = unknown, V = unknown> = MapEntries<K, V>;
 export type Array<T = unknown> = GdxArray<T>;
 export declare const IntFloatMap: IntFloatMapConstructor;
 export declare const IntIntMap: IntIntMapConstructor;

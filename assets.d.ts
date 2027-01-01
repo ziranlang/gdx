@@ -1,22 +1,12 @@
 // Generated from the ZX01 image descriptor table.
-export interface I18NBundleParameter {
-  loadedCallback: any;
+export type I18NBundleParameter = AssetLoaderParameters & {
   readonly locale: any;
   readonly encoding: string;
-}
-
-export interface MusicParameter {
-  loadedCallback: any;
-}
-
-export interface SoundParameter {
-  loadedCallback: any;
-}
-
-export interface PixmapParameter {
-  loadedCallback: any;
-}
-
+};
+export type AssetLoaderParameters<T = any> = { loadedCallback: any };
+export type MusicParameter = AssetLoaderParameters & {};
+export type SoundParameter = AssetLoaderParameters & {};
+export type PixmapParameter = AssetLoaderParameters & {};
 export type ObjLoader = ModelLoader<any> & {
   loadModel: ((arg0: any, arg1: TextureSource, arg2?: any | null) => any) &
     ((arg0: any, arg1?: any | boolean | null) => any);
@@ -31,9 +21,7 @@ export type ModelLoader<P = any> = AsynchronousAssetLoader<any> & {
   loadModel: ((arg0: any, arg1: TextureSource, arg2?: P | null) => any) &
     ((arg0: any, arg1?: P | null) => any);
 };
-export type AsynchronousAssetLoader<T = any> = {
-  resolve: (arg0: string) => any;
-  getDependencies: (arg0: string, arg1: any, arg2: any) => any;
+export type AsynchronousAssetLoader<T = any, P = any> = AssetLoader<T, P> & {
   loadAsync: (arg0: AssetManager, arg1: string, arg2: any, arg3: any) => void;
   loadSync: (arg0: AssetManager, arg1: string, arg2: any, arg3: any) => T;
   unloadAsync: (arg0: AssetManager, arg1: string, arg2: any, arg3: any) => void;
@@ -76,11 +64,10 @@ export interface AssetManager {
   dispose: () => void;
 }
 
-export interface AssetLoader {
+export type AssetLoader<T = any, P = any> = {
   resolve: (arg0: string) => any;
   getDependencies: (arg0: string, arg1: any, arg2: any) => any;
-}
-
+};
 export type AssetDescriptor<T = any> = {
   readonly fileName: string;
   readonly type: any;
@@ -90,18 +77,12 @@ export type AssetDescriptor<T = any> = {
 };
 export type AssetClass<T> = { new (...arg0: any[]): T };
 export type G3dModelLoader = ModelLoader & { parseModel: (arg0: any) => any };
-
-export interface PolygonRegionLoader {
-  resolve: (arg0: string) => any;
-  getDependencies: (arg0: string, arg1: any, arg2: any) => any;
+export type PolygonRegionLoader = AssetLoader & {
   load: ((arg0: AssetManager, arg1: string, arg2: any, arg3: any) => any) &
     ((arg0: any, arg1: any) => any);
-}
-
+};
 export type ParticleEffectLoader = SynchronousAssetLoader<any> & {};
-export type SynchronousAssetLoader<T = any> = {
-  resolve: (arg0: string) => any;
-  getDependencies: (arg0: string, arg1: any, arg2: any) => any;
+export type SynchronousAssetLoader<T = any, P = any> = AssetLoader<T, P> & {
   load: (arg0: AssetManager, arg1: string, arg2: any, arg3: any) => T;
 };
 export type TextureAtlasLoader = SynchronousAssetLoader<any> & {};
@@ -114,10 +95,6 @@ export type BitmapFontLoader = AsynchronousAssetLoader<any> & {};
 export type CubemapLoader = AsynchronousAssetLoader<any> & {};
 export type PixmapLoader = AsynchronousAssetLoader<any> & {};
 export type TextureLoader = AsynchronousAssetLoader<any> & {};
-
-export interface AssetLoaderParameters {
-  loadedCallback: any;
-}
 
 export interface ThreadUtils {}
 
@@ -177,14 +154,16 @@ export declare const CubemapLoader: { new (arg0: any | null): CubemapLoader };
 export declare const PixmapLoader: { new (arg0: any | null): PixmapLoader };
 export declare const TextureLoader: { new (arg0: any | null): TextureLoader };
 export declare const AsynchronousAssetLoader: {
-  new (arg0: any | null): AsynchronousAssetLoader;
+  new <T = any, P = any>(arg0: any | null): AsynchronousAssetLoader<T, P>;
 };
 export declare const SynchronousAssetLoader: {
-  new (arg0: any | null): SynchronousAssetLoader;
+  new <T = any, P = any>(arg0: any | null): SynchronousAssetLoader<T, P>;
 };
-export declare const AssetLoader: { new (arg0: any | null): AssetLoader };
+export declare const AssetLoader: {
+  new <T = any, P = any>(arg0: any | null): AssetLoader<T, P>;
+};
 export declare const AssetLoaderParameters: {
-  new <T = any>(): AssetLoaderParameters;
+  new <T = any>(): AssetLoaderParameters<T>;
   readonly LoadedCallback: {};
 };
 export declare const LoadedCallback: {};

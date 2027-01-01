@@ -761,13 +761,10 @@ export interface ModelNodePart {
 }
 
 export interface ModelNodeKeyframeConstructor {
-  new (): ModelNodeKeyframe;
+  new <T = any>(): ModelNodeKeyframe<T>;
 }
 
-export interface ModelNodeKeyframe {
-  keytime: number;
-  value: any;
-}
+export type ModelNodeKeyframe<T = any> = { keytime: number; value: any };
 
 export interface ModelNodeAnimationConstructor {
   new (): ModelNodeAnimation;
@@ -2112,9 +2109,7 @@ export interface AttributeIterator {
   remove: () => void;
 }
 
-export interface BaseLight {
-  readonly color: Color;
-}
+export type BaseLight<T = any> = { readonly color: Color };
 
 export interface Attributes {
   getMask: () => number;
@@ -3575,7 +3570,12 @@ export interface CubemapAttribute {
   copy: () => CubemapAttribute;
 }
 
-export interface TextureDescriptor {
+export interface MaterialTexture {
+  getWidth: () => number;
+  getHeight: () => number;
+}
+
+export type TextureDescriptor<T = any> = {
   texture: MaterialTexture | null;
   minFilter: TextureSetting | null;
   magFilter: TextureSetting | null;
@@ -3592,12 +3592,7 @@ export interface TextureDescriptor {
   hashCode: () => number;
   compareTo: (arg0: TextureDescriptor) => number;
   equals: (arg0: unknown) => boolean;
-}
-
-export interface MaterialTexture {
-  getWidth: () => number;
-  getHeight: () => number;
-}
+};
 
 export interface TextureSetting {
   getGLEnum: () => number;
@@ -5167,14 +5162,14 @@ export declare const DirectionalLightsAttribute: {
   readonly Alias: string;
 };
 export declare const TextureDescriptor: {
-  new <T>(arg0?: MaterialTexture | null): TextureDescriptor;
+  new <T>(arg0?: MaterialTexture | null): TextureDescriptor<T>;
   new <T>(
     arg0: MaterialTexture | null,
     arg1: TextureSetting | null,
     arg2: TextureSetting | null,
     arg3: TextureSetting | null,
     arg4: TextureSetting | null
-  ): TextureDescriptor;
+  ): TextureDescriptor<T>;
 };
 export declare const DepthTestAttribute: {
   new (): DepthTestAttribute;

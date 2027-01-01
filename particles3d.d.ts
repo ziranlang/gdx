@@ -82,29 +82,23 @@ export interface ParticleController {
   replaceInfluencer: (arg0: unknown, arg1: unknown) => boolean;
 }
 
-export interface ParticleBatch {
+export type ParticleBatch<T = any> = {
   begin: () => void;
   draw: (arg0: any) => void;
   end: () => void;
   save: (arg0: unknown, arg1: unknown) => void;
   load: (arg0: unknown, arg1: unknown) => void;
   getRenderables: (arg0: any, arg1: any) => void;
-}
+};
 
 export interface Config {
   useGPU: boolean;
   mode: any;
 }
 
-export interface ModelInstanceParticleBatch {
-  begin: () => void;
-  draw: (arg0: any) => void;
-  end: () => void;
-  save: (arg0: unknown, arg1: unknown) => void;
-  load: (arg0: unknown, arg1: unknown) => void;
-  getRenderables: (arg0: any, arg1: any) => void;
+export type ModelInstanceParticleBatch = ParticleBatch & {
   getBufferedCount: () => number;
-}
+};
 
 export interface ParticleControllerInfluencer {
   controller: any;
@@ -410,29 +404,10 @@ export interface SingleColors {
   copy: () => SingleColors;
 }
 
-export interface ParticleControllerControllerRenderer {
-  controller: any;
-  activateParticles: (arg0: number, arg1: number) => void;
-  killParticles: (arg0: number, arg1: number) => void;
-  update: () => void;
-  init: () => void;
-  start: () => void;
-  end: () => void;
-  dispose: () => void;
-  allocateChannels: () => void;
-  set: (arg0: any) => void;
-  save: (arg0: unknown, arg1: unknown) => void;
-  load: (arg0: unknown, arg1: unknown) => void;
-  write: (arg0: unknown) => void;
-  read: (arg0: unknown, arg1: unknown) => void;
-  batch: any;
-  renderData: any;
-  setBatch: (arg0: unknown) => boolean;
-  isCompatible: (arg0: unknown) => boolean;
+export type ParticleControllerControllerRenderer = ParticleControllerRenderer & {
   copy: () => ParticleControllerControllerRenderer;
-}
-
-export interface ModelInstanceRenderer {
+};
+export type ParticleControllerRenderer<D = any, T = any> = {
   controller: any;
   activateParticles: (arg0: number, arg1: number) => void;
   killParticles: (arg0: number, arg1: number) => void;
@@ -451,52 +426,16 @@ export interface ModelInstanceRenderer {
   renderData: any;
   setBatch: (arg0: unknown) => boolean;
   isCompatible: (arg0: unknown) => boolean;
+};
+export type ModelInstanceRenderer = ParticleControllerRenderer & {
   copy: () => ModelInstanceRenderer;
-}
-
-export interface PointSpriteRenderer {
-  controller: any;
-  activateParticles: (arg0: number, arg1: number) => void;
-  killParticles: (arg0: number, arg1: number) => void;
-  update: () => void;
-  init: () => void;
-  start: () => void;
-  end: () => void;
-  dispose: () => void;
-  allocateChannels: () => void;
-  set: (arg0: any) => void;
-  save: (arg0: unknown, arg1: unknown) => void;
-  load: (arg0: unknown, arg1: unknown) => void;
-  write: (arg0: unknown) => void;
-  read: (arg0: unknown, arg1: unknown) => void;
-  batch: any;
-  renderData: any;
-  setBatch: (arg0: unknown) => boolean;
-  isCompatible: (arg0: unknown) => boolean;
+};
+export type PointSpriteRenderer = ParticleControllerRenderer & {
   copy: () => PointSpriteRenderer;
-}
-
-export interface BillboardRenderer {
-  controller: any;
-  activateParticles: (arg0: number, arg1: number) => void;
-  killParticles: (arg0: number, arg1: number) => void;
-  update: () => void;
-  init: () => void;
-  start: () => void;
-  end: () => void;
-  dispose: () => void;
-  allocateChannels: () => void;
-  set: (arg0: any) => void;
-  save: (arg0: unknown, arg1: unknown) => void;
-  load: (arg0: unknown, arg1: unknown) => void;
-  write: (arg0: unknown) => void;
-  read: (arg0: unknown, arg1: unknown) => void;
-  batch: any;
-  renderData: any;
-  setBatch: (arg0: unknown) => boolean;
-  isCompatible: (arg0: unknown) => boolean;
+};
+export type BillboardRenderer = ParticleControllerRenderer & {
   copy: () => BillboardRenderer;
-}
+};
 
 export interface ParticleControllerFinalizerInfluencer {
   controller: any;
@@ -783,27 +722,6 @@ export interface ObjectChannel {
 export interface ParticleControllerRenderData {
   controller: any;
   positionChannel: any;
-}
-
-export interface ParticleControllerRenderer {
-  controller: any;
-  activateParticles: (arg0: number, arg1: number) => void;
-  killParticles: (arg0: number, arg1: number) => void;
-  update: () => void;
-  init: () => void;
-  start: () => void;
-  end: () => void;
-  dispose: () => void;
-  allocateChannels: () => void;
-  set: (arg0: any) => void;
-  save: (arg0: unknown, arg1: unknown) => void;
-  load: (arg0: unknown, arg1: unknown) => void;
-  write: (arg0: unknown) => void;
-  read: (arg0: unknown, arg1: unknown) => void;
-  batch: any;
-  renderData: any;
-  setBatch: (arg0: unknown) => boolean;
-  isCompatible: (arg0: unknown) => boolean;
 }
 
 export declare const ParticleSystem: {

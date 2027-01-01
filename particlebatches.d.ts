@@ -51,7 +51,7 @@ export type PointSpriteParticleBatch = BufferedParticleBatch & {
   getTexture: () => any;
   getBlendingAttribute: () => any;
 };
-export type BufferedParticleBatch = any & {
+export type BufferedParticleBatch<T = any> = any & {
   ensureCapacity: (arg0: number) => void;
   resetCapacity: () => void;
   setCamera: (arg0: any) => void;
@@ -107,12 +107,10 @@ export type ParticleShader = any & {
   getDefaultDepthFunc: () => number;
   setDefaultDepthFunc: (arg0: number) => void;
 };
-
-export interface Configurable {
+export type Configurable<T = any> = {
   save: (arg0: any, arg1: ResourceData) => void;
   load: (arg0: any, arg1: ResourceData) => void;
-}
-
+};
 export declare const ParticleEffectSaveParameter: {
   new (
     arg0: any,
@@ -160,7 +158,9 @@ export declare const BillboardParticleBatch: {
   ): BillboardParticleBatch;
   readonly Config: { new (arg0?: boolean, arg1?: any): object };
 };
-export declare const BufferedParticleBatch: { new (arg0?: any): BufferedParticleBatch };
+export declare const BufferedParticleBatch: {
+  new <T = any>(arg0?: any): BufferedParticleBatch<T>;
+};
 export declare const Setters: ParticleSetters & { new (): object };
 export declare const Inputs: ParticleInputs & { new (): object };
 export declare const Config: {

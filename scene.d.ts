@@ -1385,8 +1385,7 @@ export type Tooltip<T extends Actor = Actor> = {
   setTouchIndependent: (arg0: boolean) => void;
   hide: () => void;
 };
-
-export interface Container {
+export type Container<T = Actor> = {
   clear: (arg0?: boolean) => void;
   firstAscendant: (arg0: unknown) => any;
   isTouchFocusListener: () => boolean;
@@ -1515,74 +1514,74 @@ export interface Container {
   invalidateHierarchy: () => void;
   pack: () => void;
   needsLayout: () => boolean;
-  getActor: () => Actor | null;
-  setActor: (arg0: Actor | null) => void;
+  getActor: () => T | null;
+  setActor: (arg0: T | null) => void;
   getBackground: () => SceneDrawable | null;
   setBackground: ((arg0: SceneDrawable | null) => void) &
     ((arg0: SceneDrawable | null, arg1: boolean) => void);
-  background: (arg0: SceneDrawable | null) => Container;
-  clip: (() => Container) & ((arg0: boolean) => Container);
+  background: (arg0: SceneDrawable | null) => Container<T>;
+  clip: (() => Container<T>) & ((arg0: boolean) => Container<T>);
   getClip: () => boolean;
   setClip: (arg0: boolean) => void;
   setRound: (arg0: boolean) => void;
-  minWidth: (arg0: number | Value) => Container;
-  minHeight: (arg0: number | Value) => Container;
+  minWidth: (arg0: number | Value) => Container<T>;
+  minHeight: (arg0: number | Value) => Container<T>;
   getMinHeightValue: () => Value;
-  prefWidth: (arg0: number | Value) => Container;
+  prefWidth: (arg0: number | Value) => Container<T>;
   getPrefWidthValue: () => Value;
-  prefHeight: (arg0: number | Value) => Container;
+  prefHeight: (arg0: number | Value) => Container<T>;
   getPrefHeightValue: () => Value;
-  maxWidth: (arg0: number | Value) => Container;
+  maxWidth: (arg0: number | Value) => Container<T>;
   getMaxWidthValue: () => Value;
-  maxHeight: (arg0: number | Value) => Container;
+  maxHeight: (arg0: number | Value) => Container<T>;
   getMaxHeightValue: () => Value;
-  padTop: (arg0: number | Value) => Container;
+  padTop: (arg0: number | Value) => Container<T>;
   getPadTop: () => number;
   getPadTopValue: () => Value;
-  padLeft: (arg0: number | Value) => Container;
+  padLeft: (arg0: number | Value) => Container<T>;
   getPadLeft: () => number;
   getPadLeftValue: () => Value;
-  padBottom: (arg0: number | Value) => Container;
+  padBottom: (arg0: number | Value) => Container<T>;
   getPadBottom: () => number;
   getPadBottomValue: () => Value;
-  padRight: (arg0: number | Value) => Container;
+  padRight: (arg0: number | Value) => Container<T>;
   getPadRight: () => number;
   getPadRightValue: () => Value;
-  width: (arg0: number | Value) => Container;
-  height: (arg0: number | Value) => Container;
-  size: ((arg0: number | Value) => Container) &
-    ((arg0: number, arg1: number) => Container) &
-    ((arg0: Value, arg1: Value) => Container);
-  minSize: ((arg0: number | Value) => Container) &
-    ((arg0: number, arg1: number) => Container) &
-    ((arg0: Value, arg1: Value) => Container);
-  prefSize: ((arg0: number | Value) => Container) &
-    ((arg0: number, arg1: number) => Container) &
-    ((arg0: Value, arg1: Value) => Container);
-  maxSize: ((arg0: number | Value) => Container) &
-    ((arg0: number, arg1: number) => Container) &
-    ((arg0: Value, arg1: Value) => Container);
-  pad: ((arg0: number | Value) => Container) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => Container) &
-    ((arg0: Value, arg1: Value, arg2: Value, arg3: Value) => Container);
-  fill: (() => Container) &
-    ((arg0: boolean) => Container) &
-    ((arg0: number, arg1: number) => Container) &
-    ((arg0: boolean, arg1: boolean) => Container);
-  fillX: () => Container;
-  fillY: () => Container;
+  width: (arg0: number | Value) => Container<T>;
+  height: (arg0: number | Value) => Container<T>;
+  size: ((arg0: number | Value) => Container<T>) &
+    ((arg0: number, arg1: number) => Container<T>) &
+    ((arg0: Value, arg1: Value) => Container<T>);
+  minSize: ((arg0: number | Value) => Container<T>) &
+    ((arg0: number, arg1: number) => Container<T>) &
+    ((arg0: Value, arg1: Value) => Container<T>);
+  prefSize: ((arg0: number | Value) => Container<T>) &
+    ((arg0: number, arg1: number) => Container<T>) &
+    ((arg0: Value, arg1: Value) => Container<T>);
+  maxSize: ((arg0: number | Value) => Container<T>) &
+    ((arg0: number, arg1: number) => Container<T>) &
+    ((arg0: Value, arg1: Value) => Container<T>);
+  pad: ((arg0: number | Value) => Container<T>) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Container<T>) &
+    ((arg0: Value, arg1: Value, arg2: Value, arg3: Value) => Container<T>);
+  fill: (() => Container<T>) &
+    ((arg0: boolean) => Container<T>) &
+    ((arg0: number, arg1: number) => Container<T>) &
+    ((arg0: boolean, arg1: boolean) => Container<T>);
+  fillX: () => Container<T>;
+  fillY: () => Container<T>;
   getPadX: () => number;
   getFillX: () => number;
   getPadY: () => number;
   getFillY: () => number;
-  center: () => Container;
-  left: () => Container;
-  top: () => Container;
-  right: () => Container;
-  bottom: () => Container;
-  align: (arg0: number) => Container;
+  center: () => Container<T>;
+  left: () => Container<T>;
+  top: () => Container<T>;
+  right: () => Container<T>;
+  bottom: () => Container<T>;
+  align: (arg0: number) => Container<T>;
   getAlign: () => number;
-}
+};
 
 export interface Value {
   get: (() => number) & ((arg0: Actor | null) => number);
@@ -2654,12 +2653,12 @@ export interface TableCells {
   peek: () => Cell;
 }
 
-export interface Cell {
+export type Cell<T = Actor> = {
   getTable: () => Table | null;
   setTable: (arg0: Table | null) => void;
-  getActor: () => Actor | null;
-  setActor: (arg0: Actor | null) => Cell;
-  clearActor: () => Cell;
+  getActor: () => T | null;
+  setActor: <A = Actor>(arg0: A | null) => Cell<A>;
+  clearActor: () => Cell<T>;
   hasActor: () => boolean;
   row: () => void;
   getRow: () => number;
@@ -2670,87 +2669,87 @@ export interface Cell {
   getComputedPadBottom: () => number;
   getComputedPadRight: () => number;
   toString: () => string;
-  minWidth: (arg0: number | Value) => Cell;
+  minWidth: (arg0: number | Value) => Cell<T>;
   getMinWidth: () => number;
   getMinWidthValue: () => Value;
-  minHeight: (arg0: number | Value) => Cell;
+  minHeight: (arg0: number | Value) => Cell<T>;
   getMinHeight: () => number;
   getMinHeightValue: () => Value;
-  prefWidth: (arg0: number | Value) => Cell;
+  prefWidth: (arg0: number | Value) => Cell<T>;
   getPrefWidth: () => number;
   getPrefWidthValue: () => Value;
-  prefHeight: (arg0: number | Value) => Cell;
+  prefHeight: (arg0: number | Value) => Cell<T>;
   getPrefHeight: () => number;
   getPrefHeightValue: () => Value;
-  maxWidth: (arg0: number | Value) => Cell;
+  maxWidth: (arg0: number | Value) => Cell<T>;
   getMaxWidth: () => number;
   getMaxWidthValue: () => Value;
-  maxHeight: (arg0: number | Value) => Cell;
+  maxHeight: (arg0: number | Value) => Cell<T>;
   getMaxHeight: () => number;
   getMaxHeightValue: () => Value;
-  spaceTop: (arg0: number | Value) => Cell;
+  spaceTop: (arg0: number | Value) => Cell<T>;
   getSpaceTop: () => number;
   getSpaceTopValue: () => Value;
-  spaceLeft: (arg0: number | Value) => Cell;
+  spaceLeft: (arg0: number | Value) => Cell<T>;
   getSpaceLeft: () => number;
   getSpaceLeftValue: () => Value;
-  spaceBottom: (arg0: number | Value) => Cell;
+  spaceBottom: (arg0: number | Value) => Cell<T>;
   getSpaceBottom: () => number;
   getSpaceBottomValue: () => Value;
-  spaceRight: (arg0: number | Value) => Cell;
+  spaceRight: (arg0: number | Value) => Cell<T>;
   getSpaceRight: () => number;
   getSpaceRightValue: () => Value;
-  padTop: (arg0: number | Value) => Cell;
+  padTop: (arg0: number | Value) => Cell<T>;
   getPadTop: () => number;
   getPadTopValue: () => Value;
-  padLeft: (arg0: number | Value) => Cell;
+  padLeft: (arg0: number | Value) => Cell<T>;
   getPadLeft: () => number;
   getPadLeftValue: () => Value;
-  padBottom: (arg0: number | Value) => Cell;
+  padBottom: (arg0: number | Value) => Cell<T>;
   getPadBottom: () => number;
   getPadBottomValue: () => Value;
-  padRight: (arg0: number | Value) => Cell;
+  padRight: (arg0: number | Value) => Cell<T>;
   getPadRight: () => number;
   getPadRightValue: () => Value;
-  width: (arg0: number | Value) => Cell;
-  height: (arg0: number | Value) => Cell;
-  size: ((arg0: number | Value) => Cell) &
-    ((arg0: number, arg1: number) => Cell) &
-    ((arg0: Value, arg1: Value) => Cell);
-  minSize: ((arg0: number | Value) => Cell) &
-    ((arg0: number, arg1: number) => Cell) &
-    ((arg0: Value, arg1: Value) => Cell);
-  prefSize: ((arg0: number | Value) => Cell) &
-    ((arg0: number, arg1: number) => Cell) &
-    ((arg0: Value, arg1: Value) => Cell);
-  maxSize: ((arg0: number | Value) => Cell) &
-    ((arg0: number, arg1: number) => Cell) &
-    ((arg0: Value, arg1: Value) => Cell);
-  space: ((arg0: number | Value) => Cell) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => Cell) &
-    ((arg0: Value, arg1: Value, arg2: Value, arg3: Value) => Cell);
-  pad: ((arg0: number | Value) => Cell) &
-    ((arg0: number, arg1: number, arg2: number, arg3: number) => Cell) &
-    ((arg0: Value, arg1: Value, arg2: Value, arg3: Value) => Cell);
-  fill: (() => Cell) &
-    ((arg0: boolean) => Cell) &
-    ((arg0: number, arg1: number) => Cell) &
-    ((arg0: boolean, arg1: boolean) => Cell);
-  fillX: () => Cell;
-  fillY: () => Cell;
-  expand: (() => Cell) &
-    ((arg0: number, arg1: number) => Cell) &
-    ((arg0: boolean, arg1: boolean) => Cell);
-  expandX: () => Cell;
-  expandY: () => Cell;
-  grow: () => Cell;
-  growX: () => Cell;
-  growY: () => Cell;
-  uniform: (() => Cell) &
-    ((arg0: boolean) => Cell) &
-    ((arg0: boolean, arg1: boolean) => Cell);
-  uniformX: () => Cell;
-  uniformY: () => Cell;
+  width: (arg0: number | Value) => Cell<T>;
+  height: (arg0: number | Value) => Cell<T>;
+  size: ((arg0: number | Value) => Cell<T>) &
+    ((arg0: number, arg1: number) => Cell<T>) &
+    ((arg0: Value, arg1: Value) => Cell<T>);
+  minSize: ((arg0: number | Value) => Cell<T>) &
+    ((arg0: number, arg1: number) => Cell<T>) &
+    ((arg0: Value, arg1: Value) => Cell<T>);
+  prefSize: ((arg0: number | Value) => Cell<T>) &
+    ((arg0: number, arg1: number) => Cell<T>) &
+    ((arg0: Value, arg1: Value) => Cell<T>);
+  maxSize: ((arg0: number | Value) => Cell<T>) &
+    ((arg0: number, arg1: number) => Cell<T>) &
+    ((arg0: Value, arg1: Value) => Cell<T>);
+  space: ((arg0: number | Value) => Cell<T>) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Cell<T>) &
+    ((arg0: Value, arg1: Value, arg2: Value, arg3: Value) => Cell<T>);
+  pad: ((arg0: number | Value) => Cell<T>) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => Cell<T>) &
+    ((arg0: Value, arg1: Value, arg2: Value, arg3: Value) => Cell<T>);
+  fill: (() => Cell<T>) &
+    ((arg0: boolean) => Cell<T>) &
+    ((arg0: number, arg1: number) => Cell<T>) &
+    ((arg0: boolean, arg1: boolean) => Cell<T>);
+  fillX: () => Cell<T>;
+  fillY: () => Cell<T>;
+  expand: (() => Cell<T>) &
+    ((arg0: number, arg1: number) => Cell<T>) &
+    ((arg0: boolean, arg1: boolean) => Cell<T>);
+  expandX: () => Cell<T>;
+  expandY: () => Cell<T>;
+  grow: () => Cell<T>;
+  growX: () => Cell<T>;
+  growY: () => Cell<T>;
+  uniform: (() => Cell<T>) &
+    ((arg0: boolean) => Cell<T>) &
+    ((arg0: boolean, arg1: boolean) => Cell<T>);
+  uniformX: () => Cell<T>;
+  uniformY: () => Cell<T>;
   getPadX: () => number;
   getFillX: () => number;
   getExpandX: () => number;
@@ -2759,14 +2758,14 @@ export interface Cell {
   getFillY: () => number;
   getExpandY: () => number;
   getUniformY: () => boolean | null;
-  center: () => Cell;
-  left: () => Cell;
-  top: () => Cell;
-  right: () => Cell;
-  bottom: () => Cell;
-  align: (arg0: number) => Cell;
+  center: () => Cell<T>;
+  left: () => Cell<T>;
+  top: () => Cell<T>;
+  right: () => Cell<T>;
+  bottom: () => Cell<T>;
+  align: (arg0: number) => Cell<T>;
   getAlign: () => number;
-  colspan: (arg0: number) => Cell;
+  colspan: (arg0: number) => Cell<T>;
   getColspan: () => number;
   setActorBounds: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
   setActorX: (arg0: number) => void;
@@ -2778,7 +2777,7 @@ export interface Cell {
   setActorHeight: (arg0: number) => void;
   getActorHeight: () => number;
   reset: () => void;
-}
+};
 
 export interface Window {
   clear: (arg0?: boolean) => void;
@@ -6648,7 +6647,7 @@ export interface RemoveAction {
   setAction: (arg0: SceneAction | null) => void;
 }
 
-export interface CountdownEventAction {
+export type CountdownEventAction<T = any> = {
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6662,7 +6661,7 @@ export interface CountdownEventAction {
   handle: (arg0: Event) => boolean;
   setActive: (arg0: boolean) => void;
   isActive: () => boolean;
-}
+};
 
 export interface IntAction {
   act: (arg0: number) => boolean;
@@ -6738,7 +6737,7 @@ export interface DelegateAction {
   setAction: (arg0: SceneAction | null) => void;
 }
 
-export interface EventAction {
+export type EventAction<T = any> = {
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6752,7 +6751,7 @@ export interface EventAction {
   handle: (arg0: any) => boolean;
   isActive: () => boolean;
   setActive: (arg0: boolean) => void;
-}
+};
 
 export interface RelativeTemporalAction {
   act: (arg0: number) => boolean;
@@ -7075,10 +7074,7 @@ export interface TextFieldListener {
   keyTyped: (arg0: any, arg1: number) => void;
 }
 
-export interface Styleable {
-  getStyle: () => any;
-  setStyle: (arg0: any) => void;
-}
+export type Styleable<T = any> = { getStyle: () => any; setStyle: (arg0: any) => void };
 
 export interface Disableable {
   isDisabled: () => boolean;
@@ -7204,8 +7200,8 @@ export declare const Slider: {
   ): Slider;
 };
 export declare const Container: {
-  new (): Container;
-  new (arg0: Actor | null): Container;
+  new <T = Actor>(): Container<T>;
+  new <T = Actor>(arg0: T | null): Container<T>;
 };
 export declare const WidgetGroup: {
   new (): WidgetGroup;
@@ -7301,7 +7297,7 @@ export declare const Touchpad: {
 export declare const ButtonGroup: {
   new <T extends Button>(...arg0: T[]): ButtonGroup<T>;
 };
-export declare const Cell: { new (): Cell; defaults: () => Cell };
+export declare const Cell: { new <T = Actor>(): Cell<T>; defaults: () => Cell };
 export declare const Fixed: {
   new (arg0: number): Fixed;
   valueOf: (arg0: number) => Fixed;
@@ -7326,7 +7322,7 @@ export declare const Actions: Actions & {
 };
 export declare const RepeatAction: { new (): RepeatAction; readonly FOREVER: number };
 export declare const CountdownEventAction: {
-  new (arg0: unknown, arg1: number): CountdownEventAction;
+  new <T = any>(arg0: unknown, arg1: number): CountdownEventAction<T>;
 };
 export declare const LayoutAction: { new (): LayoutAction };
 export declare const RunnableAction: { new (): RunnableAction };
@@ -7406,7 +7402,7 @@ export declare const FloatAction: {
 };
 export declare const Group: { new (): Group };
 export declare const DelegateAction: { new (): DelegateAction };
-export declare const EventAction: { new (arg0: unknown): EventAction };
+export declare const EventAction: { new <T = any>(arg0: unknown): EventAction<T> };
 export declare const RelativeTemporalAction: { new (): RelativeTemporalAction };
 export declare const TemporalAction: {
   new (arg0?: number, arg1?: SceneCurve | null): TemporalAction;

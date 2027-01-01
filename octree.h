@@ -5,45 +5,18 @@
  * so an object can be in several children and results are sets. */
 #define OCTREE_NAME "com.badlogic.gdx.math.Octree"
 
-enum { SHAPE_BOX, SHAPE_FRUSTUM, SHAPE_RAY, SHAPES };
-
 typedef struct {
-  zx_value tree, collider, calls;
+  zx_value tree, collider, call;
   int limit;
 } OctreeUse;
 
 static OctreeUse octree_use(zx_value tree) {
-  return (OctreeUse){tree, u_get(tree, "__collider"), u_get(tree, "__calls"),
+  return (OctreeUse){tree, u_get(tree, "__collider"), u_get(tree, "__call"),
                      (int)u_num(tree, "__limit")};
 }
 
-/* A Java class keeps each overload under its name and parameter types, such as
- * intersects$$Ray$$Tile. Other languages have one method for all shapes. */
-static zx_value octree_calls(zx_value collider) {
-  const char *prefix[] = {"intersects$$BoundingBox$$", "intersects$$Frustum$$",
-                          "intersects$$Ray$$"};
-  zx_value one = u_get(collider, "intersects"), calls = zxv_array();
-  for (int i = 0; i < SHAPES; i++) {
-    zx_value call = one, type = collider;
-    while (!u_is_function(call) && !u_is_null(type)) {
-      zx_value keys = zxv_keys(type);
-      for (int k = 0; k < zxv_length(keys); k++) {
-        if (zxv_truth(
-                zxv_method1(u_at(keys, k), "startsWith", zxv_string(prefix[i])))) {
-          call = zxv_get(collider, u_at(keys, k));
-          break;
-        }
-      }
-      type = zxv_get_prototype(type);
-    }
-    u_push(calls, call);
-  }
-  return calls;
-}
-
-static zx_value octree_hits(OctreeUse *use, int kind, zx_value shape, zx_value object) {
-  return zxv_call_receiver(u_at(use->calls, kind), use->collider,
-                           zxv_list(shape, object));
+static zx_value octree_hits(OctreeUse *use, zx_value shape, zx_value object) {
+  return zxv_call_receiver(use->call, use->collider, zxv_list(shape, object));
 }
 
 static zx_value octree_node(ZxMathVec3 lo, ZxMathVec3 hi, int level) {
@@ -89,7 +62,7 @@ static void octree_split(OctreeUse *use, zx_value node) {
 }
 
 static void octree_add(OctreeUse *use, zx_value node, zx_value object) {
-  if (!zxv_truth(octree_hits(use, SHAPE_BOX, u_get(node, "bounds"), object))) {
+  if (!zxv_truth(octree_hits(use, u_get(node, "bounds"), object))) {
     return;
   }
   zx_value items = u_get(node, "items");
@@ -156,8 +129,7 @@ static void octree_query(OctreeUse *use, zx_value node, zx_value shape, int frus
     return;
   }
   for (int i = 0; i < zxv_length(items); i++) {
-    if (zxv_truth(octree_hits(use, frustum ? SHAPE_FRUSTUM : SHAPE_BOX, shape,
-                              u_at(items, i)))) {
+    if (zxv_truth(octree_hits(use, shape, u_at(items, i)))) {
       zxv_method1(out, "add", u_at(items, i));
     }
   }
@@ -180,7 +152,7 @@ static void octree_ray(OctreeUse *use, zx_value node, zx_value ray, zx_value hit
   }
   for (int i = 0; i < zxv_length(items); i++) {
     zx_value item = u_at(items, i);
-    float distance = zxv_as_number(octree_hits(use, SHAPE_RAY, ray, item));
+    float distance = zxv_as_number(octree_hits(use, ray, item));
     if (u_is_null(u_get(hit, "geometry")) || distance < u_num(hit, "distance")) {
       u_set(hit, "geometry", item);
       u_number(hit, "distance", distance);
@@ -237,7 +209,7 @@ static zx_value octree_new(zx_value context, zx_value args) {
   ZxMathVec3 hi = zx_vec3(fmax(a.x, b.x), fmax(a.y, b.y), fmax(a.z, b.z));
   zx_value self = zxv_record("__root", octree_node(lo, hi, u_int(args, 2)), "__limit",
                              zxv_number(u_int(args, 3)), "__collider", u_at(args, 4),
-                             "__calls", octree_calls(u_at(args, 4)));
+                             "__call", u_get(u_at(args, 4), "intersects"));
   const char *names[] = {"add",   "remove",  "update",       "getAll",
                          "query", "rayCast", "getNodesBoxes"};
   for (int i = 0; i <= OT_BOXES; i++) {

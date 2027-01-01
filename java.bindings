@@ -676,10 +676,8 @@ com.badlogic.gdx.graphics.Pixmap.DownloadPixmapResponseListener pixmaps.c
 com.badlogic.gdx.graphics.PixmapIO pixmaps.c
 com.badlogic.gdx.graphics.PixmapIO.PNG pixmaps.c
 com.badlogic.gdx.graphics.TextureData pixmaps.c
-com.badlogic.gdx.graphics.TextureData.Factory pixmaps.c
 com.badlogic.gdx.graphics.CubemapData pixmaps.c
 com.badlogic.gdx.graphics.TextureArrayData pixmaps.c
-com.badlogic.gdx.graphics.TextureArrayData.Factory pixmaps.c
 com.badlogic.gdx.graphics.Texture3DData pixmaps.c
 com.badlogic.gdx.graphics.glutils.PixmapTextureData pixmaps.c
 com.badlogic.gdx.graphics.glutils.FileTextureData pixmaps.c
