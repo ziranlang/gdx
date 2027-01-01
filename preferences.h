@@ -207,10 +207,9 @@ static zx_value preferences_read(zx_value values, int type, zx_value args) {
     }
     return zxv_number(value);
   }
-  return type == PREFERENCES_STRING
-             ? text
-             : zxv_number(
-                   json_integer(text, type == PREFERENCES_LONG ? J_LONG : J_INT));
+  return type == PREFERENCES_STRING ? text
+         : type == PREFERENCES_LONG ? json_long_value(text)
+                                    : zxv_number(json_integer(text, J_INT));
 }
 
 /* A program's number is stored as an integer when it is one. */

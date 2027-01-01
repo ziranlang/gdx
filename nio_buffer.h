@@ -56,10 +56,10 @@ static zx_value nio_read(zx_value view, int kind, int at, zx_value little) {
   }
   int swap = zxv_truth(little) ? 4 : 0;
   double high =
-      zxv_as_number(zxv_method2(view, "getInt32", zxv_number(at + swap), little));
+      zxv_as_number(zxv_method2(view, "getUint32", zxv_number(at + swap), little));
   double low =
       zxv_as_number(zxv_method2(view, "getUint32", zxv_number(at + 4 - swap), little));
-  return zxv_number((double)gdx_long(high * 4294967296.0 + low));
+  return gdx_long_value((uint64_t)(uint32_t)high << 32 | (uint32_t)low);
 }
 
 static void nio_write(zx_value view, int kind, int at, zx_value value,
@@ -83,12 +83,12 @@ static void nio_write(zx_value view, int kind, int at, zx_value value,
     zxv_method3(view, "setFloat64", offset, value, little);
     return;
   }
-  double number = (double)gdx_long(u_value_number(value));
-  double high = floor(number / 4294967296.0);
+  uint64_t bits = gdx_long_bits(value);
   int swap = zxv_truth(little) ? 4 : 0;
-  zxv_method3(view, "setInt32", zxv_number(at + swap), zxv_number(high), little);
-  zxv_method3(view, "setUint32", zxv_number(at + 4 - swap),
-              zxv_number(number - high * 4294967296.0), little);
+  zxv_method3(view, "setInt32", zxv_number(at + swap),
+              zxv_number((uint32_t)(bits >> 32)), little);
+  zxv_method3(view, "setUint32", zxv_number(at + 4 - swap), zxv_number((uint32_t)bits),
+              little);
 }
 
 static int nio_place(zx_value self, int index) {

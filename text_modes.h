@@ -93,7 +93,7 @@ static zx_value output_quote(zx_value binding, zx_value args) {
     }
     return zxv_string("null");
   }
-  if (!name && (zxv_is_number(value) || zxv_value_type(value) == ZXV_BOOLEAN)) {
+  if (!name && (gdx_is_long(value) || zxv_value_type(value) == ZXV_BOOLEAN)) {
     return zxv_to_string(value);
   }
   zx_value text = u_is_object(value) ? zxv_method0(value, "toString") : value;

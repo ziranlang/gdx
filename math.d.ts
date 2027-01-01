@@ -400,6 +400,9 @@ export interface TimeUtils {}
 
 export interface MathUtils {
   random: RandomXS128;
+  randomInt: (arg0: number, arg1?: number) => number;
+  randomLong: (arg0: number | bigint, arg1?: number | bigint) => number;
+  randomFloat: (arg0?: number, arg1?: number) => number;
   randomBoolean: (arg0?: number) => boolean;
   randomSign: () => number;
   randomTriangular: (arg0?: number, arg1?: number, arg2?: number) => number;
@@ -451,14 +454,15 @@ export interface MathUtils {
 }
 
 export type RandomXS128 = ((arg0?: number, arg1?: number) => number) & {
-  setSeed: (arg0: number) => void;
-  setState: (arg0: number, arg1: number) => void;
+  setSeed: (arg0: number | bigint) => void;
+  setState: (arg0: number | bigint, arg1: number | bigint) => void;
   nextFloat: () => number;
   nextDouble: () => number;
   nextBoolean: () => boolean;
-  nextInt: (arg0?: number) => number;
-  nextLong: (arg0?: number) => number;
-  getState: (arg0: number) => number;
+  nextInt: ((arg0?: number) => number) & ((arg0: number, arg1: number) => number);
+  nextGaussian: () => number;
+  nextLong: (() => number | bigint) & ((arg0: number) => number);
+  getState: (arg0: number) => number | bigint;
   nextBytes: (arg0: number[]) => void;
 };
 export type Pow = Interpolation;
@@ -655,4 +659,6 @@ export declare const TimeUtils: {
   timeSinceMillis: (arg0: number) => number;
 };
 export declare const MathUtils: MathUtils;
-export declare const RandomXS128: { new (arg0?: number, arg1?: number): RandomXS128 };
+export declare const RandomXS128: {
+  new (arg0?: number | bigint, arg1?: number | bigint): RandomXS128;
+};

@@ -1,5 +1,6 @@
 #ifndef GDX_ARRAY_TEXT_H
 #define GDX_ARRAY_TEXT_H
+#include "number_text.h"
 #include <stdlib.h>
 
 /* UTF-16 code-unit storage and libGDX CharArray ranges. String construction,
@@ -47,7 +48,7 @@ static zx_value char_array_wrap(zx_value binding, zx_value args) {
 }
 
 static zx_value char_num_chars(zx_value context, zx_value args) {
-  int64_t n = gdx_long(u_at_number(args, 0));
+  int64_t n = (int64_t)gdx_long_bits(u_at(args, 0));
   int radix = u_int(args, 1), digits = n < 0 ? 2 : 1;
   if (!radix) {
     array_error("ArithmeticException", "/ by zero");
@@ -62,16 +63,16 @@ static zx_value char_num_chars(zx_value context, zx_value args) {
 }
 
 static zx_value char_append_integer(zx_value self, zx_value args) {
-  int64_t n = gdx_long(u_at_number(args, 0));
+  int64_t n = (int64_t)gdx_long_bits(u_at(args, 0));
   int width = u_int(args, 1);
   if (n == -2147483648LL) {
     return zxv_method1(self, "append", zxv_string("-2147483648"));
   }
   if (n < 0) {
     zxv_method1(self, "append", zxv_number(45));
-    n = -n;
+    n = (int64_t)(0 - (uint64_t)n);
   }
-  zx_value digits = zxv_to_string(zxv_number((double)n));
+  zx_value digits = zxv_to_string(gdx_long_value((uint64_t)n));
   zx_value prefix = array_arg_count(args) > 2 ? u_at(args, 2) : zxv_number(48);
   for (int i = zxv_length(digits); i < width; i++) {
     zxv_method1(self, "append", prefix);
@@ -596,6 +597,28 @@ static zx_value char_transfer(zx_value binding, zx_value args) {
                       zxv_list(u_get(self, "items"), zxv_number(0), zxv_number(size)));
   }
   return zxv_undefined();
+}
+
+/* append, appendln and insert for the text of a number of one kind. */
+static zx_value char_number(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0);
+  int op = u_int(binding, 1);
+  zx_value text = gdx_number_text(u_at(args, op == 2), u_int(binding, 2));
+  return op == 2 ? zxv_method2(self, "insert", u_at(args, 0), text)
+         : op    ? zxv_method1(self, "appendln", text)
+                 : zxv_method1(self, "append", text);
+}
+
+static void char_bind_numbers(zx_value self) {
+  static const char *const names[3][3] = {
+      {"appendWhole", "appendFloat", "appendDouble"},
+      {"appendlnWhole", "appendlnFloat", "appendlnDouble"},
+      {"insertWhole", "insertFloat", "insertDouble"}};
+  for (int op = 0; op < 3; op++) {
+    for (int kind = NUMBER_WHOLE; kind <= NUMBER_DOUBLE; kind++) {
+      u_set(self, names[op][kind - 1], u_bind(char_number, self, op, kind));
+    }
+  }
 }
 
 static void char_bind_transfer(zx_value self) {

@@ -1,5 +1,6 @@
 #ifndef GDX_ANIMATION_H
 #define GDX_ANIMATION_H
+#include "random_next.h"
 
 /* libGDX 1.14.2 Animation (Apache-2.0). The random mode keeps a frame while the
  * time stays inside it, so the last lookup is part of the state. */
@@ -74,7 +75,7 @@ static int animation_index(zx_value self, float time, int mode) {
       at = u_num(self, "__last");
     } else {
       zx_value random = u_get(zxv_import("./math.c", "MathUtils"), "random");
-      at = zxv_as_number(zxv_method1(random, "nextInt", zxv_number(n)));
+      at = zxv_as_number(gdx_next_int(random, zxv_number(n)));
     }
     break;
   }

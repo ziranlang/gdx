@@ -69,9 +69,6 @@ static int array_arg_count(zx_value args) {
 }
 
 static zx_value array_number(int kind, double value) {
-  if (kind == A_LONG) {
-    return zxv_number((double)gdx_long(value));
-  }
   if (kind == A_BOOL) {
     return zxv_boolean(value != 0);
   }
@@ -149,6 +146,18 @@ static zx_value array_remove(zx_value self, int index) {
   return result;
 }
 
+/* Item INDEX of VALUES as an array of this KIND stores it. */
+static zx_value array_item(int kind, zx_value values, int index) {
+  return kind == A_LONG ? gdx_long_same(u_at(values, index))
+                        : array_number(kind, u_at_number(values, index));
+}
+
+static zx_value long_compare(zx_value context, zx_value args) {
+  int64_t a = (int64_t)gdx_long_bits(u_at(args, 0)),
+          b = (int64_t)gdx_long_bits(u_at(args, 1));
+  return zxv_number(a < b ? -1 : a > b);
+}
+
 static zx_value array_compare(zx_value context, zx_value args) {
   double a = u_at_number(args, 0), b = u_at_number(args, 1);
   if (isnan(a)) {
@@ -164,6 +173,7 @@ static zx_value array_compare(zx_value context, zx_value args) {
 }
 
 static zx_value char_text_method(zx_value binding, zx_value args);
+static void char_bind_numbers(zx_value self);
 static void char_bind_transfer(zx_value self);
 static void char_extra_bind(zx_value self);
 static void char_bind_edits(zx_value self);
@@ -214,7 +224,7 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
     uint32_t hash = kind == A_CHAR ? 31 + size : 1;
     for (int i = 0; i < size; i++) {
       if (kind == A_LONG) {
-        hash = hash * 31 + gdx_long_hash(u_at_number(items, i));
+        hash = hash * 31 + gdx_long_hash(u_at(items, i));
         continue;
       }
       hash = hash * 31 + (kind == A_FLOAT  ? gdx_float_bits(u_at_number(items, i))
@@ -235,6 +245,12 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
     zx_value other = u_get(first, "items");
     int epsilon = kind == A_FLOAT && !u_is_undefined(second);
     for (int i = 0; i < size; i++) {
+      if (kind == A_LONG) {
+        if (gdx_long_bits(u_at(items, i)) != gdx_long_bits(u_at(other, i))) {
+          return zxv_boolean(0);
+        }
+        continue;
+      }
       double a = u_at_number(items, i), b = u_at_number(other, i);
       if (epsilon ? fabs((float)a - (float)b) > (float)u_at_number(args, 1) : a != b) {
         return zxv_boolean(0);
@@ -244,7 +260,9 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
   }
   case A_SORT: {
     zx_value active = zxv_method2(items, "slice", zxv_number(0), zxv_number(size));
-    zxv_method1(active, "sort", zxv_bind(array_compare, zxv_undefined()));
+    zxv_method1(
+        active, "sort",
+        zxv_bind(kind == A_LONG ? long_compare : array_compare, zxv_undefined()));
     for (int i = 0; i < size; i++) {
       zxv_set(items, zxv_number(i), u_at(active, i));
     }
@@ -257,9 +275,9 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
       if (i >= (int)u_num(first, "size")) {
         gdx_check_index(source, "index", i, u_num(first, "size"), 0);
       }
-      double value = u_at_number(source, i);
+      zx_value value = u_at(source, i);
       for (int j = 0; j < size; j++) {
-        if (value == u_at_number(items, j)) {
+        if (zxv_equal(value, u_at(items, j))) {
           array_remove(self, j);
           size--;
           break;
@@ -272,7 +290,7 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
     int count = array_arg_count(args);
     items = array_reserve(self, size + count, count == 4 ? 1.8f : 1.75f);
     for (int i = 0; i < count; i++) {
-      zxv_set(items, zxv_number(size + i), array_number(kind, u_at_number(args, i)));
+      zxv_set(items, zxv_number(size + i), array_item(kind, args, i));
     }
     u_number(self, "size", size + count);
     break;
@@ -284,29 +302,33 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
   case A_SET:
     index = u_int(args, 0);
     gdx_check_index(items, "index", index, size, 0);
-    zxv_set(items, zxv_number(index), array_number(kind, u_at_number(args, 1)));
+    zxv_set(items, zxv_number(index), array_item(kind, args, 1));
     break;
   case A_INCR:
   case A_MUL: {
     int begin = 0, end = size;
-    double value = u_at_number(args, 0);
-    if (array_arg_count(args) > 1) {
+    int given = array_arg_count(args) > 1;
+    double value = kind == A_LONG ? 0 : u_at_number(args, given);
+    if (given) {
       index = u_int(args, 0);
       gdx_check_index(items, "index", index, size, 0);
       begin = index;
       end = index + 1;
-      value = u_at_number(args, 1);
     }
     if (kind == A_FLOAT) {
       value = (float)value;
     }
     for (int i = begin; i < end; i++) {
+      if (kind == A_LONG) {
+        uint64_t left = gdx_long_bits(u_at(items, i)),
+                 right = gdx_long_bits(u_at(args, given));
+        zxv_set(items, zxv_number(i),
+                gdx_long_value(op == A_INCR ? left + right : left * right));
+        continue;
+      }
       double old = u_at_number(items, i);
       double result;
-      if (kind == A_LONG) {
-        uint64_t left = (uint64_t)gdx_long(old), right = (uint64_t)gdx_long(value);
-        result = (double)(int64_t)(op == A_INCR ? left + right : left * right);
-      } else if (kind == A_FLOAT) {
+      if (kind == A_FLOAT) {
         result = op == A_INCR ? old + value : old * value;
       } else {
         uint32_t left = (uint32_t)(int32_t)old, right = (uint32_t)(int32_t)value;
@@ -329,7 +351,7 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
     } else {
       zxv_set(items, zxv_number(size), u_at(items, index));
     }
-    zxv_set(items, zxv_number(index), array_number(kind, u_at_number(args, 1)));
+    zxv_set(items, zxv_number(index), array_item(kind, args, 1));
     u_number(self, "size", size + 1);
     break;
   case A_SWAP: {
@@ -349,7 +371,7 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
   case A_REPLACE_FIRST:
   case A_REPLACE_ALL: {
     zx_value active = zxv_method2(items, "slice", zxv_number(0), zxv_number(size));
-    zx_value value = array_number(kind, u_at_number(args, 0));
+    zx_value value = array_item(kind, args, 0);
     int found =
         zxv_as_number(op == A_LAST_INDEX ? zxv_method1(active, "lastIndexOf", value)
                                          : zxv_method1(active, "indexOf", value));
@@ -368,7 +390,7 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
     int count = 0;
     for (int i = 0; i < size; i++) {
       if (zxv_equal(u_at(items, i), value)) {
-        zxv_set(items, zxv_number(i), array_number(kind, u_at_number(args, 1)));
+        zxv_set(items, zxv_number(i), array_item(kind, args, 1));
         count++;
         if (op == A_REPLACE_FIRST) {
           break;
@@ -454,8 +476,7 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
     gdx_need_part("offset + length", offset, count, available);
     items = array_reserve(self, size + count, 1.75f);
     for (int i = 0; i < count; i++) {
-      zxv_set(items, zxv_number(size + i),
-              array_number(kind, u_at_number(source, offset + i)));
+      zxv_set(items, zxv_number(size + i), array_item(kind, source, offset + i));
     }
     u_number(self, "size", size + count);
     break;
@@ -570,7 +591,7 @@ static zx_value new_primitive_array(zx_value context, zx_value args) {
   u_set(self, "ordered", zxv_boolean(ordered));
   zx_value items = array_resize(self, capacity);
   for (int i = 0; i < size; i++) {
-    zxv_set(items, zxv_number(i), array_number(kind, u_at_number(source, i)));
+    zxv_set(items, zxv_number(i), array_item(kind, source, i));
   }
   u_number(self, "size", size);
   for (int i = 0; i <= A_HASH; i++) {
@@ -618,6 +639,7 @@ static zx_value new_primitive_array(zx_value context, zx_value args) {
                              "appendAll",
                              "appendWithSeparators"};
     char_extra_bind(self);
+    char_bind_numbers(self);
     char_bind_transfer(self);
     char_bind_edits(self);
     for (int i = 0; i < u_count(methods); i++) {
@@ -700,6 +722,14 @@ static void zx_module_init(void) {
       "start?: number, end?: number): CharArrayWriter; flush(): void; close(): void; "
       "}\n"
       "export interface CharArray { "
+      "appendWhole(value:number|bigint):CharArray; "
+      "appendFloat(value:number):CharArray; "
+      "appendDouble(value:number):CharArray; "
+      "appendlnWhole(value:number|bigint):CharArray; "
+      "appendlnFloat(value:number):CharArray; appendlnDouble(value:number):CharArray; "
+      "insertWhole(index:number,value:number|bigint):CharArray; "
+      "insertFloat(index:number,value:number):CharArray; "
+      "insertDouble(index:number,value:number):CharArray; "
       "reader(): CharArrayReader; writer(): CharArrayWriter; readFrom(reader: unknown, "
       "count?: number): number; appendTo(target: unknown): void; "
       "indexOfIgnoreCase(text:string,start:number):number; "

@@ -9,6 +9,10 @@ export interface ColorConstructor {
   luminanceAlpha: (arg0: number, arg1: number) => number;
   toIntBits: (arg0: number, arg1: number, arg2: number, arg3: number) => number;
   toFloatBits: (arg0: number, arg1: number, arg2: number, arg3: number) => number;
+  toFloatBitsWhole: (arg0: number, arg1: number, arg2: number, arg3: number) => number;
+  toFloatBitsFloat: (arg0: number, arg1: number, arg2: number, arg3: number) => number;
+  abgr8888ToColorWhole: (arg0: Color, arg1: number) => void;
+  abgr8888ToColorFloat: (arg0: Color, arg1: number) => void;
   rgb565: ((arg0: Color) => number) &
     ((arg0: number, arg1: number, arg2: number) => number);
   rgba4444: ((arg0: Color) => number) &
@@ -96,7 +100,7 @@ export declare const NumberUtils: {
   floatToRawIntBits: (arg0: number) => number;
   floatToIntColor: (arg0: number) => number;
   doubleToLongBits: (arg0: number) => number;
-  longBitsToDouble: (arg0: number) => number;
+  longBitsToDouble: (arg0: number | bigint) => number;
   intToFloatColor: (arg0: number) => number;
   intBitsToFloat: (arg0: number) => number;
 };

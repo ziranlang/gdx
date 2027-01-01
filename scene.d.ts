@@ -95,6 +95,13 @@ export interface VerticalGroup {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -114,6 +121,12 @@ export interface VerticalGroup {
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   debugAll: () => Group;
+  drawChildren: (arg0: any, arg1: number) => void;
+  drawDebugChildren: (arg0: any) => void;
+  computeTransform: () => any;
+  applyTransform: (arg0: any | any, arg1: any) => void;
+  resetTransform: (arg0: any | any) => void;
+  childrenChanged: () => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -264,6 +277,13 @@ export interface Actor {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
 }
 
 export interface SceneBounds {
@@ -274,6 +294,9 @@ export interface SceneBounds {
 }
 
 export interface Stage {
+  pools: any;
+  actorRemoved: (arg0: Actor) => void;
+  isInsideViewport: (arg0: number, arg1: number) => boolean;
   act: (arg0?: number) => void;
   draw: () => void;
   dispose: () => void;
@@ -448,6 +471,13 @@ export interface Group {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -467,6 +497,12 @@ export interface Group {
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   debugAll: () => Group;
+  drawChildren: (arg0: any, arg1: number) => void;
+  drawDebugChildren: (arg0: any) => void;
+  computeTransform: () => any;
+  applyTransform: (arg0: any | any, arg1: any) => void;
+  resetTransform: (arg0: any | any) => void;
+  childrenChanged: () => void;
 }
 
 export interface SceneVector {
@@ -483,6 +519,8 @@ export interface SceneColor {
 }
 
 export interface SceneAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -611,6 +649,13 @@ export interface HorizontalGroup {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -630,6 +675,12 @@ export interface HorizontalGroup {
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   debugAll: () => Group;
+  drawChildren: (arg0: any, arg1: number) => void;
+  drawDebugChildren: (arg0: any) => void;
+  computeTransform: () => any;
+  applyTransform: (arg0: any | any, arg1: any) => void;
+  resetTransform: (arg0: any | any) => void;
+  childrenChanged: () => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -687,6 +738,8 @@ export interface HorizontalGroup {
 }
 
 export type Node<N = any, V = any, A extends Actor = Actor> = {
+  addToTree: (arg0: Tree<N, V>, arg1: number) => number;
+  removeFromTree: (arg0: Tree<N, V>, arg1: number) => void;
   setExpanded: (arg0: boolean) => void;
   isExpanded: () => boolean;
   add: (arg0: N) => void;
@@ -831,6 +884,13 @@ export type Tree<N = any, V = any> = {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -850,6 +910,12 @@ export type Tree<N = any, V = any> = {
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   debugAll: () => Group;
+  drawChildren: (arg0: any, arg1: number) => void;
+  drawDebugChildren: (arg0: any) => void;
+  computeTransform: () => any;
+  applyTransform: (arg0: any | any, arg1: any) => void;
+  resetTransform: (arg0: any | any) => void;
+  childrenChanged: () => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -864,6 +930,39 @@ export type Tree<N = any, V = any> = {
   invalidateHierarchy: () => void;
   pack: () => void;
   needsLayout: () => boolean;
+  drawBackground: (arg0: any, arg1: number) => void;
+  drawIcons: (
+    arg0: any,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: N | null,
+    arg6: any,
+    arg7: number,
+    arg8: number
+  ) => number;
+  drawSelection: (
+    arg0: N,
+    arg1: any,
+    arg2: any,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number
+  ) => void;
+  drawOver: (
+    arg0: N,
+    arg1: any,
+    arg2: any,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number
+  ) => void;
+  drawExpandIcon: (arg0: N, arg1: any, arg2: any, arg3: number, arg4: number) => void;
+  drawIcon: (arg0: N, arg1: any, arg2: any, arg3: number, arg4: number) => void;
+  getExpandIcon: (arg0: N, arg1: number) => any;
   setStyle: (arg0: SceneTreeStyle | null) => void;
   getStyle: () => SceneTreeStyle;
   add: (arg0: N) => void;
@@ -1012,6 +1111,7 @@ export interface InputEvent {
 }
 
 export type Selection<T> = {
+  changed: () => void;
   items: () => any;
   iterator: () => SelectionIterator<T>;
   toString: () => string;
@@ -1053,6 +1153,7 @@ export type SelectionIterator<T> = {
 export interface Skin {
   getDrawable: (arg0: string) => any;
   dispose: () => void;
+  getJsonLoader: (arg0: any) => any;
   getJsonClassTags: () => any;
   add: (arg0: string, arg1: unknown, arg2?: unknown) => void;
   remove: (arg0: string, arg1: unknown) => void;
@@ -1094,6 +1195,7 @@ export interface SceneTooltipStyle {
 }
 
 export type TextTooltip = Tooltip<Label> & {
+  newLabel: (arg0: string | null, arg1: any) => Label;
   setStyle: (arg0: SceneTooltipStyle | null) => void;
   getStyle: () => SceneTooltipStyle;
 };
@@ -1193,6 +1295,13 @@ export interface Label {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -1207,11 +1316,13 @@ export interface Label {
   invalidateHierarchy: () => void;
   pack: () => void;
   needsLayout: () => boolean;
+  computePrefSize: (arg0: any) => void;
+  getBitmapFontCache: () => any;
   setStyle: (arg0: SceneLabelStyle | null) => void;
   getStyle: () => SceneLabelStyle;
   getText: () => any;
-  setText: ((arg0: number) => boolean) & ((arg0: string | LabelText | null) => void);
-  textEquals: (arg0: string | LabelText) => boolean;
+  setText: ((arg0: number) => boolean) & ((arg0: string | SceneText | null) => void);
+  textEquals: (arg0: string | SceneText) => boolean;
   getGlyphLayout: () => any;
   getFontScaleX: () => number;
   getFontScaleY: () => number;
@@ -1235,10 +1346,7 @@ export interface SceneLabelStyle {
   background: any;
 }
 
-export interface LabelText {
-  size: number;
-  append: (arg0: unknown) => LabelText;
-  clear: () => void;
+export interface SceneText {
   toString: () => string;
 }
 
@@ -1408,6 +1516,13 @@ export type Container<T = Actor> = {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -1427,6 +1542,12 @@ export type Container<T = Actor> = {
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   debugAll: () => Group;
+  drawChildren: (arg0: any, arg1: number) => void;
+  drawDebugChildren: (arg0: any) => void;
+  computeTransform: () => any;
+  applyTransform: (arg0: any | any, arg1: any) => void;
+  resetTransform: (arg0: any | any) => void;
+  childrenChanged: () => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -1441,6 +1562,7 @@ export type Container<T = Actor> = {
   invalidateHierarchy: () => void;
   pack: () => void;
   needsLayout: () => boolean;
+  drawBackground: (arg0: any, arg1: number, arg2: number, arg3: number) => void;
   getActor: () => T | null;
   setActor: (arg0: T | null) => void;
   getBackground: () => any | null;
@@ -1586,7 +1708,6 @@ export interface ScrollPane {
   screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
   addListener: (arg0: EventListener | null) => boolean;
   removeListener: (arg0: EventListener | null) => boolean;
-  addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
   getListeners: () => any;
   getCaptureListeners: () => any;
@@ -1666,6 +1787,13 @@ export interface ScrollPane {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -1685,6 +1813,12 @@ export interface ScrollPane {
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   debugAll: () => Group;
+  drawChildren: (arg0: any, arg1: number) => void;
+  drawDebugChildren: (arg0: any) => void;
+  computeTransform: () => any;
+  applyTransform: (arg0: any | any, arg1: any) => void;
+  resetTransform: (arg0: any | any) => void;
+  childrenChanged: () => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -1699,6 +1833,23 @@ export interface ScrollPane {
   invalidateHierarchy: () => void;
   pack: () => void;
   needsLayout: () => boolean;
+  addCaptureListener: (() => void) & ((arg0: EventListener) => boolean);
+  getFlickScrollListener: () => ActorGestureListener;
+  addScrollListener: () => void;
+  drawScrollBars: (
+    arg0: any,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void;
+  scrollX: (arg0: number) => void;
+  scrollY: (arg0: number) => void;
+  visualScrollX: (arg0: number) => void;
+  visualScrollY: (arg0: number) => void;
+  getMouseWheelX: () => number;
+  getMouseWheelY: () => number;
+  smoothScroll: (arg0: number, arg1: number) => number;
   getActor: () => Actor | null;
   setActor: (arg0: Actor | null) => void;
   getWidget: () => Actor | null;
@@ -2021,6 +2172,13 @@ export interface Dialog {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -2039,6 +2197,12 @@ export interface Dialog {
   getCullingArea: () => any | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
+  drawChildren: (arg0: any, arg1: number) => void;
+  drawDebugChildren: (arg0: any) => void;
+  computeTransform: () => any;
+  applyTransform: (arg0: any | any, arg1: any) => void;
+  resetTransform: (arg0: any | any) => void;
+  childrenChanged: () => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -2053,6 +2217,7 @@ export interface Dialog {
   invalidateHierarchy: () => void;
   pack: () => void;
   needsLayout: () => boolean;
+  drawBackground: (arg0: any, arg1: number, arg2: number, arg3: number) => void;
   add: ((arg0: string, arg1?: string, arg2?: string | SceneColor) => Cell) &
     ((arg0?: Actor | null) => Cell) &
     ((arg0: Actor[]) => Table) &
@@ -2116,6 +2281,17 @@ export interface Dialog {
   debugActor: () => Table;
   debugAll: () => Table;
   getTableDebug: () => SceneEnum;
+  edge: number;
+  dragging: boolean;
+  newLabel: (arg0: string, arg1: any) => Label;
+  drawStageBackground: (
+    arg0: any,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number
+  ) => void;
   setStyle: (arg0: SceneWindowStyle | null) => void;
   getStyle: () => SceneWindowStyle;
   keepWithinStage: () => void;
@@ -2130,6 +2306,7 @@ export interface Dialog {
   isDragging: () => boolean;
   getTitleTable: () => Table;
   getTitleLabel: () => Label;
+  ignoreTouchDown: InputListener;
   getContentTable: () => Table;
   getButtonTable: () => Table;
   text: ((arg0: Label) => Dialog) &
@@ -2243,6 +2420,13 @@ export interface Table {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -2261,6 +2445,12 @@ export interface Table {
   getCullingArea: () => any | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
+  drawChildren: (arg0: any, arg1: number) => void;
+  drawDebugChildren: (arg0: any) => void;
+  computeTransform: () => any;
+  applyTransform: (arg0: any | any, arg1: any) => void;
+  resetTransform: (arg0: any | any) => void;
+  childrenChanged: () => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -2275,6 +2465,7 @@ export interface Table {
   invalidateHierarchy: () => void;
   pack: () => void;
   needsLayout: () => boolean;
+  drawBackground: (arg0: any, arg1: number, arg2: number, arg3: number) => void;
   add: ((arg0: string, arg1?: string, arg2?: string | SceneColor) => Cell) &
     ((arg0?: Actor | null) => Cell) &
     ((arg0: Actor[]) => Table) &
@@ -2338,6 +2529,50 @@ export interface Table {
   debugActor: () => Table;
   debugAll: () => Table;
   getTableDebug: () => SceneEnum;
+}
+
+export interface InputListener {
+  handle: (arg0: Event) => boolean;
+  touchDown: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => boolean;
+  touchUp: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void;
+  touchDragged: (arg0: InputEvent, arg1: number, arg2: number, arg3: number) => void;
+  mouseMoved: (arg0: InputEvent, arg1: number, arg2: number) => boolean;
+  enter: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: Actor | null
+  ) => void;
+  exit: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: Actor | null
+  ) => void;
+  scrolled: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => boolean;
+  keyDown: (arg0: InputEvent, arg1: number) => boolean;
+  keyUp: (arg0: InputEvent, arg1: number) => boolean;
+  keyTyped: (arg0: InputEvent, arg1: number | string) => boolean;
 }
 
 export interface Button {
@@ -2435,6 +2670,13 @@ export interface Button {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -2453,6 +2695,12 @@ export interface Button {
   getCullingArea: () => any | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
+  drawChildren: (arg0: any, arg1: number) => void;
+  drawDebugChildren: (arg0: any) => void;
+  computeTransform: () => any;
+  applyTransform: (arg0: any | any, arg1: any) => void;
+  resetTransform: (arg0: any | any) => void;
+  childrenChanged: () => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -2467,6 +2715,7 @@ export interface Button {
   invalidateHierarchy: () => void;
   pack: () => void;
   needsLayout: () => boolean;
+  drawBackground: (arg0: any, arg1: number, arg2: number, arg3: number) => void;
   add: ((arg0: string, arg1?: string, arg2?: string | SceneColor) => Cell) &
     ((arg0?: Actor | null) => Cell) &
     ((arg0: Actor[]) => Table) &
@@ -2530,6 +2779,7 @@ export interface Button {
   debugActor: () => Table;
   debugAll: () => Table;
   getTableDebug: () => SceneEnum;
+  getBackgroundDrawable: () => any | null;
   setChecked: (arg0: boolean) => void;
   toggle: () => void;
   isChecked: () => boolean;
@@ -2560,6 +2810,7 @@ export interface SceneTextStyle {
 }
 
 export type ButtonGroup<T extends Button> = {
+  canCheck: (arg0: T, arg1: boolean) => boolean;
   add: ((...arg0: T[]) => void) & ((arg0: T[]) => void);
   remove: ((arg0: T[]) => void) & ((...arg0: T[]) => void);
   clear: () => void;
@@ -2794,6 +3045,13 @@ export interface Window {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -2812,6 +3070,12 @@ export interface Window {
   getCullingArea: () => any | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
+  drawChildren: (arg0: any, arg1: number) => void;
+  drawDebugChildren: (arg0: any) => void;
+  computeTransform: () => any;
+  applyTransform: (arg0: any | any, arg1: any) => void;
+  resetTransform: (arg0: any | any) => void;
+  childrenChanged: () => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -2826,6 +3090,7 @@ export interface Window {
   invalidateHierarchy: () => void;
   pack: () => void;
   needsLayout: () => boolean;
+  drawBackground: (arg0: any, arg1: number, arg2: number, arg3: number) => void;
   add: ((arg0: string, arg1?: string, arg2?: string | SceneColor) => Cell) &
     ((arg0?: Actor | null) => Cell) &
     ((arg0: Actor[]) => Table) &
@@ -2889,6 +3154,17 @@ export interface Window {
   debugActor: () => Table;
   debugAll: () => Table;
   getTableDebug: () => SceneEnum;
+  edge: number;
+  dragging: boolean;
+  newLabel: (arg0: string, arg1: any) => Label;
+  drawStageBackground: (
+    arg0: any,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number
+  ) => void;
   setStyle: (arg0: SceneWindowStyle | null) => void;
   getStyle: () => SceneWindowStyle;
   keepWithinStage: () => void;
@@ -3011,6 +3287,13 @@ export interface SplitPane {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -3030,6 +3313,12 @@ export interface SplitPane {
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   debugAll: () => Group;
+  drawChildren: (arg0: any, arg1: number) => void;
+  drawDebugChildren: (arg0: any) => void;
+  computeTransform: () => any;
+  applyTransform: (arg0: any | any, arg1: any) => void;
+  resetTransform: (arg0: any | any) => void;
+  childrenChanged: () => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -3044,6 +3333,7 @@ export interface SplitPane {
   invalidateHierarchy: () => void;
   pack: () => void;
   needsLayout: () => boolean;
+  clampSplitAmount: () => void;
   getStyle: () => PaneStyle;
   setStyle: (arg0: PaneStyle) => void;
   setFirstWidget: (arg0: Actor | null) => void;
@@ -3154,6 +3444,13 @@ export interface Image {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -3302,6 +3599,13 @@ export interface Stack {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -3321,6 +3625,12 @@ export interface Stack {
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   debugAll: () => Group;
+  drawChildren: (arg0: any, arg1: number) => void;
+  drawDebugChildren: (arg0: any) => void;
+  computeTransform: () => any;
+  applyTransform: (arg0: any | any, arg1: any) => void;
+  resetTransform: (arg0: any | any) => void;
+  childrenChanged: () => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -3445,6 +3755,13 @@ export interface ProgressBar {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -3459,6 +3776,13 @@ export interface ProgressBar {
   invalidateHierarchy: () => void;
   pack: () => void;
   needsLayout: () => boolean;
+  getBackgroundDrawable: () => any | null;
+  getKnobDrawable: () => any | null;
+  getKnobBeforeDrawable: () => any | null;
+  getKnobAfterDrawable: () => any | null;
+  getKnobPosition: () => number;
+  round: (arg0: number) => number;
+  clamp: (arg0: number) => number;
   getMinValue: () => number;
   getMaxValue: () => number;
   getValue: () => number;
@@ -3599,6 +3923,13 @@ export interface Slider {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -3613,6 +3944,13 @@ export interface Slider {
   invalidateHierarchy: () => void;
   pack: () => void;
   needsLayout: () => boolean;
+  getBackgroundDrawable: () => any | null;
+  getKnobDrawable: () => any | null;
+  getKnobBeforeDrawable: () => any | null;
+  getKnobAfterDrawable: () => any | null;
+  getKnobPosition: () => number;
+  round: (arg0: number) => number;
+  clamp: (arg0: number) => number;
   getMinValue: () => number;
   getMaxValue: () => number;
   getValue: () => number;
@@ -3635,6 +3973,7 @@ export interface Slider {
   setAnimateInterpolation: (arg0: SceneCurve | null) => void;
   setVisualInterpolation: (arg0: SceneCurve) => void;
   setAnimateDuration: (arg0: number) => void;
+  snap: (arg0: number) => number;
   getStyle: () => any;
   setButton: (arg0: number) => void;
   isDragging: () => boolean;
@@ -3744,6 +4083,13 @@ export interface WidgetGroup {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -3763,6 +4109,12 @@ export interface WidgetGroup {
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   debugAll: () => Group;
+  drawChildren: (arg0: any, arg1: number) => void;
+  drawDebugChildren: (arg0: any) => void;
+  computeTransform: () => any;
+  applyTransform: (arg0: any | any, arg1: any) => void;
+  resetTransform: (arg0: any | any) => void;
+  childrenChanged: () => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -3875,6 +4227,16 @@ export interface ParticleEffectActor {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
+  running: boolean;
+  lastDelta: number;
+  ownsEffect: boolean;
   start: () => void;
   cancel: () => void;
   allowCompletion: () => void;
@@ -3983,6 +4345,13 @@ export interface Widget {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -4094,6 +4463,13 @@ export interface ImageButton {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -4112,6 +4488,12 @@ export interface ImageButton {
   getCullingArea: () => any | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
+  drawChildren: (arg0: any, arg1: number) => void;
+  drawDebugChildren: (arg0: any) => void;
+  computeTransform: () => any;
+  applyTransform: (arg0: any | any, arg1: any) => void;
+  resetTransform: (arg0: any | any) => void;
+  childrenChanged: () => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -4126,6 +4508,7 @@ export interface ImageButton {
   invalidateHierarchy: () => void;
   pack: () => void;
   needsLayout: () => boolean;
+  drawBackground: (arg0: any, arg1: number, arg2: number, arg3: number) => void;
   add: ((arg0: string, arg1?: string, arg2?: string | SceneColor) => Cell) &
     ((arg0?: Actor | null) => Cell) &
     ((arg0: Actor[]) => Table) &
@@ -4189,6 +4572,7 @@ export interface ImageButton {
   debugActor: () => Table;
   debugAll: () => Table;
   getTableDebug: () => SceneEnum;
+  getBackgroundDrawable: () => any | null;
   setChecked: (arg0: boolean) => void;
   toggle: () => void;
   isChecked: () => boolean;
@@ -4201,6 +4585,9 @@ export interface ImageButton {
   getProgrammaticChangeEvents: () => boolean;
   setStyle: (arg0: SceneButtonStyle | null) => void;
   getButtonGroup: () => ButtonGroup<Button> | null;
+  newImage: () => Image;
+  getImageDrawable: () => any | null;
+  updateImage: () => void;
   getImage: () => Image;
   getImageCell: () => Cell;
   getStyle: () => any;
@@ -4324,6 +4711,13 @@ export interface CheckBox {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -4342,6 +4736,12 @@ export interface CheckBox {
   getCullingArea: () => any | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
+  drawChildren: (arg0: any, arg1: number) => void;
+  drawDebugChildren: (arg0: any) => void;
+  computeTransform: () => any;
+  applyTransform: (arg0: any | any, arg1: any) => void;
+  resetTransform: (arg0: any | any) => void;
+  childrenChanged: () => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -4356,6 +4756,7 @@ export interface CheckBox {
   invalidateHierarchy: () => void;
   pack: () => void;
   needsLayout: () => boolean;
+  drawBackground: (arg0: any, arg1: number, arg2: number, arg3: number) => void;
   add: ((arg0: string, arg1?: string, arg2?: string | SceneColor) => Cell) &
     ((arg0?: Actor | null) => Cell) &
     ((arg0: Actor[]) => Table) &
@@ -4419,6 +4820,7 @@ export interface CheckBox {
   debugActor: () => Table;
   debugAll: () => Table;
   getTableDebug: () => SceneEnum;
+  getBackgroundDrawable: () => any | null;
   setChecked: (arg0: boolean) => void;
   toggle: () => void;
   isChecked: () => boolean;
@@ -4431,6 +4833,10 @@ export interface CheckBox {
   getProgrammaticChangeEvents: () => boolean;
   setStyle: (arg0: SceneButtonStyle | null) => void;
   getButtonGroup: () => ButtonGroup<Button> | null;
+  newLabel: (arg0: string | null, arg1: any) => Label;
+  getFontColor: () => any | null;
+  newImage: () => Image;
+  getImageDrawable: () => any | null;
   getImage: () => Image;
   getImageCell: () => Cell;
   getStyle: () => any;
@@ -4551,6 +4957,13 @@ export interface ImageTextButton {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -4569,6 +4982,12 @@ export interface ImageTextButton {
   getCullingArea: () => any | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
+  drawChildren: (arg0: any, arg1: number) => void;
+  drawDebugChildren: (arg0: any) => void;
+  computeTransform: () => any;
+  applyTransform: (arg0: any | any, arg1: any) => void;
+  resetTransform: (arg0: any | any) => void;
+  childrenChanged: () => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -4583,6 +5002,7 @@ export interface ImageTextButton {
   invalidateHierarchy: () => void;
   pack: () => void;
   needsLayout: () => boolean;
+  drawBackground: (arg0: any, arg1: number, arg2: number, arg3: number) => void;
   add: ((arg0: string, arg1?: string, arg2?: string | SceneColor) => Cell) &
     ((arg0?: Actor | null) => Cell) &
     ((arg0: Actor[]) => Table) &
@@ -4646,6 +5066,7 @@ export interface ImageTextButton {
   debugActor: () => Table;
   debugAll: () => Table;
   getTableDebug: () => SceneEnum;
+  getBackgroundDrawable: () => any | null;
   setChecked: (arg0: boolean) => void;
   toggle: () => void;
   isChecked: () => boolean;
@@ -4658,6 +5079,11 @@ export interface ImageTextButton {
   getProgrammaticChangeEvents: () => boolean;
   setStyle: (arg0: SceneButtonStyle | null) => void;
   getButtonGroup: () => ButtonGroup<Button> | null;
+  newImage: () => Image;
+  newLabel: (arg0: string | null, arg1: any) => Label;
+  getImageDrawable: () => any | null;
+  updateImage: () => void;
+  getFontColor: () => any | null;
   getImage: () => Image;
   getImageCell: () => Cell;
   getStyle: () => any;
@@ -4666,6 +5092,13 @@ export interface ImageTextButton {
   getLabelCell: () => Cell;
   getText: () => any;
   setText: (arg0: string | LabelText | null) => void;
+}
+
+export interface LabelText {
+  size: number;
+  append: (arg0: unknown) => LabelText;
+  clear: () => void;
+  toString: () => string;
 }
 
 export interface TextButton {
@@ -4763,6 +5196,13 @@ export interface TextButton {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -4781,6 +5221,12 @@ export interface TextButton {
   getCullingArea: () => any | null;
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
+  drawChildren: (arg0: any, arg1: number) => void;
+  drawDebugChildren: (arg0: any) => void;
+  computeTransform: () => any;
+  applyTransform: (arg0: any | any, arg1: any) => void;
+  resetTransform: (arg0: any | any) => void;
+  childrenChanged: () => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -4795,6 +5241,7 @@ export interface TextButton {
   invalidateHierarchy: () => void;
   pack: () => void;
   needsLayout: () => boolean;
+  drawBackground: (arg0: any, arg1: number, arg2: number, arg3: number) => void;
   add: ((arg0: string, arg1?: string, arg2?: string | SceneColor) => Cell) &
     ((arg0?: Actor | null) => Cell) &
     ((arg0: Actor[]) => Table) &
@@ -4858,6 +5305,7 @@ export interface TextButton {
   debugActor: () => Table;
   debugAll: () => Table;
   getTableDebug: () => SceneEnum;
+  getBackgroundDrawable: () => any | null;
   setChecked: (arg0: boolean) => void;
   toggle: () => void;
   isChecked: () => boolean;
@@ -4870,6 +5318,8 @@ export interface TextButton {
   getProgrammaticChangeEvents: () => boolean;
   setStyle: (arg0: SceneButtonStyle | null) => void;
   getButtonGroup: () => ButtonGroup<Button> | null;
+  newLabel: (arg0: string | null, arg1: any) => Label;
+  getFontColor: () => any | null;
   getStyle: () => any;
   getLabel: () => Label;
   setLabel: (arg0: Label) => void;
@@ -4982,6 +5432,13 @@ export type List<T> = {
   toBack: () => void;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -4996,6 +5453,24 @@ export type List<T> = {
   invalidateHierarchy: () => void;
   pack: () => void;
   needsLayout: () => boolean;
+  drawBackground: (arg0: any, arg1: number) => void;
+  drawSelection: (
+    arg0: any,
+    arg1: any | null,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number
+  ) => void;
+  drawItem: (
+    arg0: any,
+    arg1: any,
+    arg2: number,
+    arg3: T,
+    arg4: number,
+    arg5: number,
+    arg6: number
+  ) => any;
   setItems: ((...arg0: T[]) => void) &
     ((arg0: T[]) => void) &
     ((arg0: SelectionArray<T>) => void);
@@ -5023,51 +5498,6 @@ export type List<T> = {
   toString: (arg0?: T) => string;
   draw: (arg0: unknown, arg1: number) => void;
 };
-
-export interface InputListener {
-  handle: (arg0: Event) => boolean;
-  touchDown: (
-    arg0: InputEvent,
-    arg1: number,
-    arg2: number,
-    arg3: number,
-    arg4: number
-  ) => boolean;
-  touchUp: (
-    arg0: InputEvent,
-    arg1: number,
-    arg2: number,
-    arg3: number,
-    arg4: number
-  ) => void;
-  touchDragged: (arg0: InputEvent, arg1: number, arg2: number, arg3: number) => void;
-  mouseMoved: (arg0: InputEvent, arg1: number, arg2: number) => boolean;
-  enter: (
-    arg0: InputEvent,
-    arg1: number,
-    arg2: number,
-    arg3: number,
-    arg4: Actor | null
-  ) => void;
-  exit: (
-    arg0: InputEvent,
-    arg1: number,
-    arg2: number,
-    arg3: number,
-    arg4: Actor | null
-  ) => void;
-  scrolled: (
-    arg0: InputEvent,
-    arg1: number,
-    arg2: number,
-    arg3: number,
-    arg4: number
-  ) => boolean;
-  keyDown: (arg0: InputEvent, arg1: number) => boolean;
-  keyUp: (arg0: InputEvent, arg1: number) => boolean;
-  keyTyped: (arg0: InputEvent, arg1: number | string) => boolean;
-}
-
 export type SelectBoxScrollPane<T> = {
   clear: (arg0?: boolean) => void;
   firstAscendant: (arg0: unknown) => any;
@@ -5084,7 +5514,6 @@ export type SelectBoxScrollPane<T> = {
   screenToLocalCoordinates: <T extends SceneVector>(arg0: T) => T;
   addListener: (arg0: EventListener | null) => boolean;
   removeListener: (arg0: EventListener | null) => boolean;
-  addCaptureListener: (arg0: EventListener | null) => boolean;
   removeCaptureListener: (arg0: EventListener | null) => boolean;
   getListeners: () => any;
   getCaptureListeners: () => any;
@@ -5164,6 +5593,13 @@ export type SelectBoxScrollPane<T> = {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
@@ -5183,6 +5619,12 @@ export type SelectBoxScrollPane<T> = {
   setCullingArea: (arg0: SceneBounds | null) => void;
   localToDescendantCoordinates: <T extends SceneVector>(arg0: Actor, arg1: T) => T;
   debugAll: () => Group;
+  drawChildren: (arg0: any, arg1: number) => void;
+  drawDebugChildren: (arg0: any) => void;
+  computeTransform: () => any;
+  applyTransform: (arg0: any | any, arg1: any) => void;
+  resetTransform: (arg0: any | any) => void;
+  childrenChanged: () => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -5197,6 +5639,23 @@ export type SelectBoxScrollPane<T> = {
   invalidateHierarchy: () => void;
   pack: () => void;
   needsLayout: () => boolean;
+  addCaptureListener: (() => void) & ((arg0: EventListener) => boolean);
+  getFlickScrollListener: () => ActorGestureListener;
+  addScrollListener: () => void;
+  drawScrollBars: (
+    arg0: any,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void;
+  scrollX: (arg0: number) => void;
+  scrollY: (arg0: number) => void;
+  visualScrollX: (arg0: number) => void;
+  visualScrollY: (arg0: number) => void;
+  getMouseWheelX: () => number;
+  getMouseWheelY: () => number;
+  smoothScroll: (arg0: number, arg1: number) => number;
   getActor: () => Actor | null;
   setActor: (arg0: Actor | null) => void;
   getWidget: () => Actor | null;
@@ -5270,6 +5729,7 @@ export type SelectBoxScrollPane<T> = {
     arg4?: boolean,
     arg5?: boolean
   ) => void;
+  newList: () => List<T>;
   getList: () => List<T>;
   getSelectBox: () => SelectBox<T>;
   show: (arg0: Stage) => void;
@@ -5367,9 +5827,15 @@ export type SelectBox<T> = {
   setZIndex: (arg0: number) => boolean;
   toFront: () => void;
   toBack: () => void;
-  toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -5384,6 +5850,20 @@ export type SelectBox<T> = {
   invalidateHierarchy: () => void;
   pack: () => void;
   needsLayout: () => boolean;
+  newScrollPane: () => SelectBoxScrollPane<T>;
+  getBackgroundDrawable: () => any | null;
+  getFontColor: () => any;
+  drawItem: (
+    arg0: any,
+    arg1: any,
+    arg2: T,
+    arg3: number,
+    arg4: number,
+    arg5: number
+  ) => any;
+  toString: (arg0?: T) => string;
+  onShow: (arg0: Actor, arg1: boolean) => void;
+  onHide: (arg0: Actor) => void;
   getStyle: () => SceneSelectStyle;
   setStyle: (arg0: SceneSelectStyle | null) => void;
   getItems: () => any;
@@ -5529,6 +6009,13 @@ export interface TextField {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -5590,6 +6077,54 @@ export interface TextField {
   setTextFieldFilter: (arg0: SceneFieldFilter | null) => void;
   getOnscreenKeyboard: () => SceneKeyboard;
   setOnscreenKeyboard: (arg0: SceneKeyboard) => void;
+  text: string;
+  cursor: number;
+  selectionStart: number;
+  hasSelection: boolean;
+  writeEnters: boolean;
+  glyphLayout: any;
+  glyphPositions: any;
+  displayText: string;
+  fontOffset: number;
+  textHeight: number;
+  textOffset: number;
+  visibleTextStart: number;
+  visibleTextEnd: number;
+  initialize: () => void;
+  createInputListener: () => InputListener;
+  letterUnderCursor: (arg0: number) => number;
+  isWordCharacter: (arg0: number) => boolean;
+  wordUnderCursor: (arg0: number) => number[];
+  calculateOffsets: () => void;
+  getBackgroundDrawable: () => any | null;
+  getTextY: (arg0: any, arg1: any | null) => number;
+  drawBackground: (
+    arg0: any,
+    arg1: unknown,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number
+  ) => void;
+  drawSelection: (
+    arg0: any,
+    arg1: unknown,
+    arg2: any,
+    arg3: number,
+    arg4: number
+  ) => void;
+  drawText: (arg0: unknown, arg1: any, arg2: number, arg3: number) => void;
+  drawMessageText: (
+    arg0: unknown,
+    arg1: any,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void;
+  drawCursor: (arg0: any, arg1: unknown, arg2: any, arg3: number, arg4: number) => void;
+  updateDisplayText: () => void;
+  moveCursor: (arg0: boolean, arg1: boolean) => void;
+  continueCursor: (arg0: number, arg1: number) => boolean;
 }
 
 export interface SceneFieldStyle {
@@ -5711,6 +6246,13 @@ export interface TextArea {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -5772,6 +6314,54 @@ export interface TextArea {
   setTextFieldFilter: (arg0: SceneFieldFilter | null) => void;
   getOnscreenKeyboard: () => SceneKeyboard;
   setOnscreenKeyboard: (arg0: SceneKeyboard) => void;
+  text: string;
+  cursor: number;
+  selectionStart: number;
+  hasSelection: boolean;
+  writeEnters: boolean;
+  glyphLayout: any;
+  glyphPositions: any;
+  displayText: string;
+  fontOffset: number;
+  textHeight: number;
+  textOffset: number;
+  visibleTextStart: number;
+  visibleTextEnd: number;
+  initialize: () => void;
+  createInputListener: () => InputListener;
+  letterUnderCursor: (arg0: number) => number;
+  isWordCharacter: (arg0: number) => boolean;
+  wordUnderCursor: (arg0: number) => number[];
+  calculateOffsets: () => void;
+  getBackgroundDrawable: () => any | null;
+  getTextY: (arg0: any, arg1: any | null) => number;
+  drawBackground: (
+    arg0: any,
+    arg1: unknown,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number
+  ) => void;
+  drawSelection: (
+    arg0: any,
+    arg1: unknown,
+    arg2: any,
+    arg3: number,
+    arg4: number
+  ) => void;
+  drawText: (arg0: unknown, arg1: any, arg2: number, arg3: number) => void;
+  drawMessageText: (
+    arg0: unknown,
+    arg1: any,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void;
+  drawCursor: (arg0: any, arg1: unknown, arg2: any, arg3: number, arg4: number) => void;
+  updateDisplayText: () => void;
+  moveCursor: (arg0: boolean, arg1: boolean) => void;
+  continueCursor: (arg0: number, arg1: number) => boolean;
   getCursorLine: () => number;
   getFirstLineShowing: () => number;
   getLines: () => number;
@@ -5781,6 +6371,76 @@ export interface TextArea {
   getCursorY: () => number;
   moveCursorLine: (arg0: number) => void;
   setPrefRows: (arg0: number) => void;
+}
+
+export type TextAreaListener = TextFieldClickListener;
+
+export interface TextFieldClickListener {
+  handle: (arg0: Event) => boolean;
+  touchDown: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => boolean;
+  touchUp: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void;
+  touchDragged: (arg0: InputEvent, arg1: number, arg2: number, arg3: number) => void;
+  mouseMoved: (arg0: InputEvent, arg1: number, arg2: number) => boolean;
+  enter: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: Actor | null
+  ) => void;
+  exit: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: Actor | null
+  ) => void;
+  scrolled: (
+    arg0: InputEvent,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => boolean;
+  keyDown: (arg0: InputEvent, arg1: number) => boolean;
+  keyUp: (arg0: InputEvent, arg1: number) => boolean;
+  keyTyped: (arg0: InputEvent, arg1: number | string) => boolean;
+  cancel: () => void;
+  getButton: () => number;
+  setButton: (arg0: number) => void;
+  getTapSquareSize: () => number;
+  setTapSquareSize: (arg0: number) => void;
+  getTouchDownX: () => number;
+  getTouchDownY: () => number;
+  clicked: (arg0: InputEvent, arg1: number, arg2: number) => void;
+  isPressed: () => boolean;
+  isOver: (() => boolean) & ((arg0: Actor, arg1: number, arg2: number) => boolean);
+  inTapSquare: (() => boolean) & ((arg0: number, arg1: number) => boolean);
+  invalidateTapSquare: () => void;
+  getPressedButton: () => number;
+  getPressedPointer: () => number;
+  getTapCount: () => number;
+  setTapCount: (arg0: number) => void;
+  setTapCountInterval: (arg0: number) => void;
+  isVisualPressed: () => boolean;
+  setVisualPressed: (arg0: boolean) => void;
+  setCursorPosition: (arg0: number, arg1: number) => void;
+  goHome: (arg0: boolean) => void;
+  goEnd: (arg0: boolean) => void;
+  scheduleKeyRepeatTask: (arg0: number) => void;
+  checkFocusTraversal: (arg0: number) => boolean;
 }
 
 export interface ScenePadStyle {
@@ -5883,6 +6543,13 @@ export interface Touchpad {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
+  setStage: (arg0: Stage | null) => void;
+  setParent: (arg0: Group | null) => void;
+  positionChanged: () => void;
+  sizeChanged: () => void;
+  scaleChanged: () => void;
+  rotationChanged: () => void;
+  drawDebugBounds: (arg0: any) => void;
   getMinWidth: () => number;
   getMinHeight: () => number;
   getPrefWidth: () => number;
@@ -6024,6 +6691,8 @@ export interface Actions {
 }
 
 export interface MoveToAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6044,6 +6713,9 @@ export interface MoveToAction {
   isReverse: () => boolean;
   setReverse: (arg0: boolean) => void;
   isComplete: () => boolean;
+  begin: () => void;
+  end: () => void;
+  update: (arg0: number) => void;
   getX: () => number;
   setX: (arg0: number) => void;
   getY: () => number;
@@ -6057,6 +6729,8 @@ export interface MoveToAction {
 }
 
 export interface MoveByAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6077,6 +6751,10 @@ export interface MoveByAction {
   isReverse: () => boolean;
   setReverse: (arg0: boolean) => void;
   isComplete: () => boolean;
+  begin: () => void;
+  end: () => void;
+  update: (arg0: number) => void;
+  updateRelative: (arg0: number) => void;
   getAmountX: () => number;
   setAmountX: (arg0: number) => void;
   getAmountY: () => number;
@@ -6085,6 +6763,8 @@ export interface MoveByAction {
 }
 
 export interface SizeToAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6105,6 +6785,9 @@ export interface SizeToAction {
   isReverse: () => boolean;
   setReverse: (arg0: boolean) => void;
   isComplete: () => boolean;
+  begin: () => void;
+  end: () => void;
+  update: (arg0: number) => void;
   getWidth: () => number;
   setWidth: (arg0: number) => void;
   getHeight: () => number;
@@ -6113,6 +6796,8 @@ export interface SizeToAction {
 }
 
 export interface SizeByAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6133,6 +6818,10 @@ export interface SizeByAction {
   isReverse: () => boolean;
   setReverse: (arg0: boolean) => void;
   isComplete: () => boolean;
+  begin: () => void;
+  end: () => void;
+  update: (arg0: number) => void;
+  updateRelative: (arg0: number) => void;
   getAmountWidth: () => number;
   setAmountWidth: (arg0: number) => void;
   getAmountHeight: () => number;
@@ -6141,6 +6830,8 @@ export interface SizeByAction {
 }
 
 export interface ScaleToAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6161,6 +6852,9 @@ export interface ScaleToAction {
   isReverse: () => boolean;
   setReverse: (arg0: boolean) => void;
   isComplete: () => boolean;
+  begin: () => void;
+  end: () => void;
+  update: (arg0: number) => void;
   getX: () => number;
   setX: (arg0: number) => void;
   getY: () => number;
@@ -6169,6 +6863,8 @@ export interface ScaleToAction {
 }
 
 export interface ScaleByAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6189,6 +6885,10 @@ export interface ScaleByAction {
   isReverse: () => boolean;
   setReverse: (arg0: boolean) => void;
   isComplete: () => boolean;
+  begin: () => void;
+  end: () => void;
+  update: (arg0: number) => void;
+  updateRelative: (arg0: number) => void;
   getAmountX: () => number;
   setAmountX: (arg0: number) => void;
   getAmountY: () => number;
@@ -6197,6 +6897,8 @@ export interface ScaleByAction {
 }
 
 export interface RotateToAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6217,6 +6919,9 @@ export interface RotateToAction {
   isReverse: () => boolean;
   setReverse: (arg0: boolean) => void;
   isComplete: () => boolean;
+  begin: () => void;
+  end: () => void;
+  update: (arg0: number) => void;
   getRotation: () => number;
   setRotation: (arg0: number) => void;
   isUseShortestDirection: () => boolean;
@@ -6224,6 +6929,8 @@ export interface RotateToAction {
 }
 
 export interface RotateByAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6244,11 +6951,17 @@ export interface RotateByAction {
   isReverse: () => boolean;
   setReverse: (arg0: boolean) => void;
   isComplete: () => boolean;
+  begin: () => void;
+  end: () => void;
+  update: (arg0: number) => void;
+  updateRelative: (arg0: number) => void;
   getAmount: () => number;
   setAmount: (arg0: number) => void;
 }
 
 export interface ColorAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6269,6 +6982,9 @@ export interface ColorAction {
   isReverse: () => boolean;
   setReverse: (arg0: boolean) => void;
   isComplete: () => boolean;
+  begin: () => void;
+  end: () => void;
+  update: (arg0: number) => void;
   getEndColor: () => any;
   setEndColor: (arg0: SceneColor) => void;
   getColor: () => any | null;
@@ -6276,6 +6992,8 @@ export interface ColorAction {
 }
 
 export interface AlphaAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6296,6 +7014,9 @@ export interface AlphaAction {
   isReverse: () => boolean;
   setReverse: (arg0: boolean) => void;
   isComplete: () => boolean;
+  begin: () => void;
+  end: () => void;
+  update: (arg0: number) => void;
   getAlpha: () => number;
   setAlpha: (arg0: number) => void;
   getColor: () => any | null;
@@ -6303,6 +7024,8 @@ export interface AlphaAction {
 }
 
 export interface ParallelAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6318,6 +7041,8 @@ export interface ParallelAction {
 }
 
 export interface SequenceAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6333,6 +7058,8 @@ export interface SequenceAction {
 }
 
 export interface VisibleAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6348,6 +7075,8 @@ export interface VisibleAction {
 }
 
 export interface TouchableAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6363,6 +7092,8 @@ export interface TouchableAction {
 }
 
 export interface RemoveActorAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6376,6 +7107,8 @@ export interface RemoveActorAction {
 }
 
 export interface AddListenerAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6393,6 +7126,8 @@ export interface AddListenerAction {
 }
 
 export interface RemoveListenerAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6414,6 +7149,8 @@ export interface SceneRunnable {
 }
 
 export interface RunnableAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6430,6 +7167,8 @@ export interface RunnableAction {
 }
 
 export interface LayoutAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6445,6 +7184,8 @@ export interface LayoutAction {
 }
 
 export interface RepeatAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6455,6 +7196,8 @@ export interface RepeatAction {
   toString: () => string;
   getPool: () => any;
   setPool: (arg0: unknown) => void;
+  child: any;
+  delegate: (arg0: number) => boolean;
   getAction: () => SceneAction | null;
   setAction: (arg0: SceneAction | null) => void;
   finish: () => void;
@@ -6463,6 +7206,8 @@ export interface RepeatAction {
 }
 
 export interface DelayAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6473,6 +7218,8 @@ export interface DelayAction {
   toString: () => string;
   getPool: () => any;
   setPool: (arg0: unknown) => void;
+  child: any;
+  delegate: (arg0: number) => boolean;
   getAction: () => SceneAction | null;
   setAction: (arg0: SceneAction | null) => void;
   finish: () => void;
@@ -6483,6 +7230,8 @@ export interface DelayAction {
 }
 
 export interface TimeScaleAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6493,6 +7242,8 @@ export interface TimeScaleAction {
   toString: () => string;
   getPool: () => any;
   setPool: (arg0: unknown) => void;
+  child: any;
+  delegate: (arg0: number) => boolean;
   getAction: () => SceneAction | null;
   setAction: (arg0: SceneAction | null) => void;
   getScale: () => number;
@@ -6500,6 +7251,8 @@ export interface TimeScaleAction {
 }
 
 export interface AfterAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6510,11 +7263,15 @@ export interface AfterAction {
   toString: () => string;
   getPool: () => any;
   setPool: (arg0: unknown) => void;
+  child: any;
+  delegate: (arg0: number) => boolean;
   getAction: () => SceneAction | null;
   setAction: (arg0: SceneAction | null) => void;
 }
 
 export interface AddAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6530,6 +7287,8 @@ export interface AddAction {
 }
 
 export interface RemoveAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6545,6 +7304,8 @@ export interface RemoveAction {
 }
 
 export type CountdownEventAction<T = any> = {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6561,6 +7322,8 @@ export type CountdownEventAction<T = any> = {
 };
 
 export interface IntAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6581,6 +7344,9 @@ export interface IntAction {
   isReverse: () => boolean;
   setReverse: (arg0: boolean) => void;
   isComplete: () => boolean;
+  begin: () => void;
+  end: () => void;
+  update: (arg0: number) => void;
   getStart: () => number;
   setStart: (arg0: number) => void;
   getEnd: () => number;
@@ -6590,6 +7356,8 @@ export interface IntAction {
 }
 
 export interface FloatAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6610,6 +7378,9 @@ export interface FloatAction {
   isReverse: () => boolean;
   setReverse: (arg0: boolean) => void;
   isComplete: () => boolean;
+  begin: () => void;
+  end: () => void;
+  update: (arg0: number) => void;
   getStart: () => number;
   setStart: (arg0: number) => void;
   getEnd: () => number;
@@ -6619,6 +7390,8 @@ export interface FloatAction {
 }
 
 export interface DelegateAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6629,12 +7402,15 @@ export interface DelegateAction {
   toString: () => string;
   getPool: () => any;
   setPool: (arg0: unknown) => void;
+  child: any;
   delegate: (arg0: number) => boolean;
   getAction: () => SceneAction | null;
   setAction: (arg0: SceneAction | null) => void;
 }
 
 export type EventAction<T = any> = {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6651,6 +7427,8 @@ export type EventAction<T = any> = {
 };
 
 export interface RelativeTemporalAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6678,6 +7456,8 @@ export interface RelativeTemporalAction {
 }
 
 export interface TemporalAction {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -6704,6 +7484,8 @@ export interface TemporalAction {
 }
 
 export interface Action {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -7001,6 +7783,8 @@ export interface SceneActionList {
 }
 
 export interface SceneTemporal {
+  actor: any;
+  target: any;
   act: (arg0: number) => boolean;
   restart: () => void;
   reset: () => void;
@@ -7021,6 +7805,9 @@ export interface SceneTemporal {
   isReverse: () => boolean;
   setReverse: (arg0: boolean) => void;
   isComplete: () => boolean;
+  begin: () => void;
+  end: () => void;
+  update: (arg0: number) => void;
 }
 
 export interface FinishableAction {
@@ -7048,8 +7835,6 @@ export interface TableCells {
 
 export type DigitsOnlyFilter = SceneFieldFilter;
 export type DefaultOnscreenKeyboard = SceneKeyboard;
-export type TextFieldClickListener = ClickListener;
-export type TextAreaListener = ClickListener;
 export type OnscreenKeyboard = SceneKeyboard;
 export type NativeOnscreenKeyboard = SceneKeyboard;
 
@@ -7228,7 +8013,7 @@ export declare const TextButton: {
 };
 export declare const Label: {
   new (
-    arg0: string | LabelText | null,
+    arg0: string | SceneText | null,
     arg1: SceneLabelStyle | Skin,
     arg2?: string,
     arg3?: string | SceneColor
@@ -7250,13 +8035,21 @@ export declare const TextField: {
   undoMax: number;
   keyRepeatInitialTime: number;
   keyRepeatTime: number;
+  readonly BACKSPACE: number;
+  readonly TAB: number;
+  readonly NEWLINE: number;
+  readonly CARRIAGE_RETURN: number;
+  readonly DELETE: number;
+  readonly BULLET: number;
   DEFAULT_ONSCREEN_KEYBOARD: SceneKeyboard;
 };
 export declare const TextFieldListener: {};
 export declare const NativeOnscreenKeyboard: { new (): SceneKeyboard };
 export declare const OnscreenKeyboard: {};
-export declare const TextAreaListener: { new (arg0: TextArea): ClickListener };
-export declare const TextFieldClickListener: { new (arg0: TextField): ClickListener };
+export declare const TextAreaListener: { new (arg0: TextArea): TextAreaListener };
+export declare const TextFieldClickListener: {
+  new (arg0: TextField): TextFieldClickListener;
+};
 export declare const TextArea: {
   new (arg0: string | null, arg1: SceneFieldStyle | Skin, arg2?: string): TextArea;
 };

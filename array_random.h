@@ -1,9 +1,10 @@
 #ifndef GDX_ARRAY_RANDOM_H
 #define GDX_ARRAY_RANDOM_H
+#include "random_next.h"
 #include "value.h"
 
 static int gdx_random_index(zx_value stream, int count) {
-  return (int)u_value_number(zxv_method1(stream, "nextInt", zxv_number(count)));
+  return (int)u_value_number(gdx_next_int(stream, zxv_number(count)));
 }
 
 static zx_value gdx_array_random(zx_value binding, zx_value args) {

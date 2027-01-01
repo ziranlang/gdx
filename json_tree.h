@@ -169,8 +169,14 @@ static zx_value json_render(zx_value self, zx_value output, int nested) {
     if (kind == JV_NULL) {
       return zxv_string("null");
     }
-    if (kind == JV_LONG || kind == JV_DOUBLE) {
-      return zxv_to_string(u_get(self, kind == JV_LONG ? "longValue" : "doubleValue"));
+    if (kind == JV_LONG) {
+      return zxv_to_string(u_get(self, "longValue"));
+    }
+    if (kind == JV_DOUBLE) {
+      double value = u_num(self, "doubleValue");
+      return value == trunc(value) && fabs(value) < 9223372036854775807.0
+                 ? zxv_to_string(gdx_long_value((uint64_t)(int64_t)value))
+                 : gdx_double_text(value);
     }
     return json_convert(self, J_STRING, zxv_null());
   }
@@ -347,6 +353,16 @@ static zx_value json_test(zx_value binding, zx_value args) {
   return zxv_boolean(type == op);
 }
 
+static zx_value json_new(zx_value binding, zx_value args);
+
+/* new JsonValue(double) and new JsonValue(double, String) */
+static zx_value json_of_double(zx_value binding, zx_value args) {
+  (void)binding;
+  zx_value self = json_new(zxv_null(), zxv_list(zxv_null()));
+  json_set_double(self, args);
+  return self;
+}
+
 static zx_value json_new(zx_value binding, zx_value args) {
   zx_value self = zxv_object(), first = u_at(args, 0);
   const char *links[] = {"name", "child", "parent",     "last",
@@ -365,6 +381,7 @@ static zx_value json_new(zx_value binding, zx_value args) {
       json_link(self, json_new(binding, zxv_list(child)), 0);
     }
   }
+  u_set(self, "setDouble", zxv_bind(json_set_double, self));
   u_set(self, "prettyPrint", zxv_bind(json_pretty, self));
   u_set(self, "toString", zxv_bind(json_description, self));
   const char *edit[] = {

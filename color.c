@@ -1,5 +1,5 @@
 #include <string.h>
-#include "value.h"
+#include "long_value.h"
 #include "type_registry.h"
 #include "../math/ziran_vector3.h"
 
@@ -367,6 +367,25 @@ static zx_value color_static(zx_value binding, zx_value args) {
   return zxv_number(gdx_i32(color_pack(values, op)));
 }
 
+/* toFloatBits() and abgr8888ToColor() for ints, then for floats. */
+static zx_value color_kind(zx_value binding, zx_value args) {
+  int op = zxv_as_number(binding);
+  float values[4];
+  if (op >= 2) {
+    double packed = u_at_number(args, 1);
+    color_unpack(values, op == 3 ? gdx_float_color(packed) : (uint32_t)gdx_i32(packed),
+                 0);
+    color_store(u_at(args, 0), values, 0);
+    return zxv_undefined();
+  }
+  uint32_t bits = 0;
+  for (int i = 0; i < 4; i++) {
+    values[i] = (float)u_at_number(args, i);
+    bits |= op ? 0 : (uint32_t)u_int(args, i) << 8 * i;
+  }
+  return color_float_bits(op ? color_pack(values, 0) : bits);
+}
+
 #define NUMBER_UTILS "com.badlogic.gdx.utils.NumberUtils"
 
 static zx_value number_new(zx_value binding, zx_value args) {
@@ -375,42 +394,41 @@ static zx_value number_new(zx_value binding, zx_value args) {
 
 /* Split signed Java longs at 32 bits. Verify the low word after joining so
  * an inexact numeric result cannot silently corrupt a binary64 payload. */
-static zx_value number_double_bits(double value, int encode) {
+static zx_value number_double_bits(zx_value value) {
   uint8_t data[8];
-  if (encode) {
-    ziran_pack_float(data, isnan(value) ? NAN : value, 8);
-    double high = data[7] >= 128 ? (double)data[7] - 256 : data[7];
-    double low = 0;
-    for (int i = 6; i >= 4; i--) {
-      high = high * 256 + data[i];
-    }
-    for (int i = 3; i >= 0; i--) {
-      low = low * 256 + data[i];
-    }
-    double bits = high * 4294967296.0 + low;
-    if (bits - high * 4294967296.0 != low) {
-      zxv_throw(zxv_string("Double bits exceed exact integer precision"));
-    }
-    return zxv_number(bits);
+  double v = u_value_number(value);
+  ziran_pack_float(data, isnan(v) ? NAN : v, 8);
+  uint64_t bits = 0;
+  for (int i = 7; i >= 0; i--) {
+    bits = bits << 8 | data[i];
   }
-  if (!(value >= -9223372036854775808.0 && value < 9223372036854775808.0 &&
-        trunc(value) == value)) {
+  double number = (double)(int64_t)bits;
+  /* A number holds many of these bits exactly, although it is a large one. */
+  return number < 9223372036854775807.0 && (uint64_t)(int64_t)number == bits
+             ? zxv_number(number)
+             : gdx_long_value(bits);
+}
+
+static zx_value number_bits_double(zx_value value) {
+  double v = gdx_long_double(value);
+  if (!(v >= -9223372036854775808.0 && v <= 9223372036854775807.0 && trunc(v) == v)) {
     zxv_throw(zxv_string("Expected signed long bits"));
   }
+  uint64_t bits = zxv_is_number(value) ? (uint64_t)(int64_t)v : gdx_long_bits(value);
+  uint8_t data[8];
   for (int i = 0; i < 8; i++) {
-    double next = floor(value / 256);
-    data[i] = (uint8_t)(value - next * 256);
-    value = next;
+    data[i] = (uint8_t)(bits >> 8 * i);
   }
   return zxv_number(ziran_unpack_float(data, 8));
 }
 
 static zx_value number_convert(zx_value binding, zx_value args) {
   int op = zxv_as_number(binding);
-  double v = u_at_number(args, 0);
   if (op >= 5) {
-    return number_double_bits(v, op == 5);
+    return op == 5 ? number_double_bits(u_at(args, 0))
+                   : number_bits_double(u_at(args, 0));
   }
+  double v = u_at_number(args, 0);
   if (op == 3) {
     return color_float_bits((uint32_t)gdx_i32(v));
   }
@@ -438,7 +456,7 @@ static void zx_module_init(void) {
       "export interface NumberUtils {} export declare const "
       "NumberUtils:{new():NumberUtils;floatToIntBits(v:number):number;"
       "floatToRawIntBits(v:number):number;floatToIntColor(v:number):number;"
-      "doubleToLongBits(v:number):number;longBitsToDouble(v:number):number;"
+      "doubleToLongBits(v:number):number;longBitsToDouble(v:number|bigint):number;"
       "intToFloatColor(v:number):number;intBitsToFloat(v:number):number;}; "
       "export interface Color { r: number; g: number; b: number; a: number; "
       "set(color: Color, alpha?: number): Color; set(r: number, g?: number, b?: "
@@ -457,7 +475,11 @@ static void zx_module_init(void) {
       "Color; alpha(alpha: number): number; luminanceAlpha(luminance: number, "
       "alpha: number): number; toIntBits(r: number, g: number, b: number, a: "
       "number): number; toFloatBits(r: number, g: number, b: number, a: number): "
-      "number; rgb565(color: Color): number; rgb565(r: number, g: number, b: "
+      "number; toFloatBitsWhole(r: number, g: number, b: number, a: number): number; "
+      "toFloatBitsFloat(r: number, g: number, b: number, a: number): number; "
+      "abgr8888ToColorWhole(color: Color, value: number): void; "
+      "abgr8888ToColorFloat(color: Color, value: number): void; rgb565(color: Color): "
+      "number; rgb565(r: number, g: number, b: "
       "number): number; rgba4444(color: Color): number; rgba4444(r: number, g: "
       "number, b: number, a: number): number; rgb888(color: Color): number; "
       "rgb888(r: number, g: number, b: number): number; rgba8888(color: Color): "
@@ -492,6 +514,11 @@ static void zx_module_init(void) {
       u_set(ctor, names[i - 1],
             zxv_bind(color_static, zxv_list(zxv_number(i), zxv_number(0))));
     }
+  }
+  static const char *const kinds[] = {"toFloatBitsWhole", "toFloatBitsFloat",
+                                      "abgr8888ToColorWhole", "abgr8888ToColorFloat"};
+  for (int i = 0; i < 4; i++) {
+    u_set(ctor, kinds[i], zxv_bind(color_kind, zxv_number(i)));
   }
   const char *unpack[] = {"rgb565ToColor",   "rgba4444ToColor", "rgb888ToColor",
                           "rgba8888ToColor", "argb8888ToColor", "abgr8888ToColor"};

@@ -1,6 +1,7 @@
 #ifndef GDX_STREAM_UTILS_H
 #define GDX_STREAM_UTILS_H
 #include "charset_text.h"
+#include "long_value.h"
 #include "../bytes/ieee754.h"
 
 /* StreamUtils and LittleEndianInputStream from libGDX 1.14.2 (Apache-2.0). */
@@ -349,12 +350,11 @@ static zx_value little_call(zx_value binding, zx_value args) {
   if (op == LITTLE_FLOAT || op == LITTLE_DOUBLE) {
     return zxv_number(ziran_unpack_float(bytes, size));
   }
-  int negative = bytes[size - 1] > 127;
-  double value = 0;
+  uint64_t value = 0;
   for (int i = size - 1; i >= 0; i--) {
-    value = value * 256 + (negative ? 255 - bytes[i] : bytes[i]);
+    value = value << 8 | bytes[i];
   }
-  return zxv_number(negative ? -value - 1 : value);
+  return size == 8 ? gdx_long_value(value) : zxv_number((int32_t)(uint32_t)value);
 }
 
 /* What FilterInputStream passes on. */

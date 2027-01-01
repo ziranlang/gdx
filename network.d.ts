@@ -1,4 +1,44 @@
 // Generated from the ZX01 image descriptor table.
+export interface HttpURLConnection {
+  connect: () => void;
+  getURL: () => any;
+  getInputStream: () => any;
+  getOutputStream: () => any;
+  getHeaderField: (arg0: string | number | null) => string | null;
+  getHeaderFieldKey: (arg0: number) => string | null;
+  getHeaderFields: () => any;
+  getHeaderFieldInt: (arg0: string, arg1: number) => number;
+  getContentLength: () => number;
+  getContentLengthLong: () => number;
+  getContentType: () => string | null;
+  getContentEncoding: () => string | null;
+  getRequestProperty: (arg0: string) => string | null;
+  setRequestProperty: (arg0: string, arg1: string) => void;
+  addRequestProperty: (arg0: string, arg1: string) => void;
+  getDoInput: () => boolean;
+  setDoInput: (arg0: boolean) => void;
+  getDoOutput: () => boolean;
+  setDoOutput: (arg0: boolean) => void;
+  getUseCaches: () => boolean;
+  setUseCaches: (arg0: boolean) => void;
+  getAllowUserInteraction: () => boolean;
+  setAllowUserInteraction: (arg0: boolean) => void;
+  getIfModifiedSince: () => number;
+  setIfModifiedSince: (arg0: number) => void;
+  getConnectTimeout: () => number;
+  setConnectTimeout: (arg0: number) => void;
+  getReadTimeout: () => number;
+  setReadTimeout: (arg0: number) => void;
+  disconnect: () => void;
+  getRequestMethod: () => string;
+  setRequestMethod: (arg0: string) => void;
+  getResponseCode: () => number;
+  getResponseMessage: () => string | null;
+  getErrorStream: () => any | null;
+  getInstanceFollowRedirects: () => boolean;
+  setInstanceFollowRedirects: (arg0: boolean) => void;
+}
+
 export interface RemoteSender {
   sendUpdate: () => void;
   isConnected: () => boolean;
@@ -72,6 +112,46 @@ export interface Net {
 
 export type NetJavaSocketImpl = Socket;
 export type NetJavaServerSocketImpl = ServerSocket;
+
+export interface URLConnection {
+  connect: () => void;
+  getURL: () => any;
+  getInputStream: () => any;
+  getOutputStream: () => any;
+  getHeaderField: (arg0: string | number | null) => string | null;
+  getHeaderFieldKey: (arg0: number) => string | null;
+  getHeaderFields: () => any;
+  getHeaderFieldInt: (arg0: string, arg1: number) => number;
+  getContentLength: () => number;
+  getContentLengthLong: () => number;
+  getContentType: () => string | null;
+  getContentEncoding: () => string | null;
+  getRequestProperty: (arg0: string) => string | null;
+  setRequestProperty: (arg0: string, arg1: string) => void;
+  addRequestProperty: (arg0: string, arg1: string) => void;
+  getDoInput: () => boolean;
+  setDoInput: (arg0: boolean) => void;
+  getDoOutput: () => boolean;
+  setDoOutput: (arg0: boolean) => void;
+  getUseCaches: () => boolean;
+  setUseCaches: (arg0: boolean) => void;
+  getAllowUserInteraction: () => boolean;
+  setAllowUserInteraction: (arg0: boolean) => void;
+  getIfModifiedSince: () => number;
+  setIfModifiedSince: (arg0: number) => void;
+  getConnectTimeout: () => number;
+  setConnectTimeout: (arg0: number) => void;
+  getReadTimeout: () => number;
+  setReadTimeout: (arg0: number) => void;
+}
+
+export declare const HttpURLConnection: {
+  new (arg0: unknown, arg1?: (arg0: string) => unknown): HttpURLConnection;
+  readonly [status: string]: any;
+  getFollowRedirects: () => boolean;
+  setFollowRedirects: (arg0: boolean) => void;
+};
+export declare const URLConnection: object;
 export declare const RemoteSender: {
   new (arg0: string, arg1: number): RemoteSender;
   readonly KEY_DOWN: number;

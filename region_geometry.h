@@ -199,6 +199,23 @@ static zx_value region_split(zx_value self, zx_value args) {
   return result;
 }
 
+/* setRegion() for four floats, which are texture coordinates even if they are whole. */
+static zx_value region_set_coordinates(zx_value self, zx_value args) {
+  region_coordinates(self, u_at_number(args, 0), u_at_number(args, 1),
+                     u_at_number(args, 2), u_at_number(args, 3));
+  return zxv_undefined();
+}
+
+/* new TextureRegion(texture, u, v, u2, v2) */
+static zx_value region_of_coordinates(zx_value binding, zx_value args) {
+  (void)binding;
+  zx_value self = region_new(zxv_null(), zxv_array());
+  u_set(self, "texture", u_at(args, 0));
+  region_set_coordinates(
+      self, zxv_list(u_at(args, 1), u_at(args, 2), u_at(args, 3), u_at(args, 4)));
+  return self;
+}
+
 static void region_geometry(zx_value self, zx_value args) {
   const char *names[] = {"getRegionX", "getRegionY",     "setRegionX",
                          "setRegionY", "setRegionWidth", "setRegionHeight"};
@@ -206,6 +223,7 @@ static void region_geometry(zx_value self, zx_value args) {
     u_set(self, names[i], u_bind(region_pixel_field, self, i, 0));
   }
   u_set(self, "setRegion", zxv_bind(region_set, self));
+  u_set(self, "setRegionFloat", zxv_bind(region_set_coordinates, self));
   u_set(self, "scroll", zxv_bind(region_scroll, self));
   u_set(self, "split", zxv_bind(region_split, self));
   if (!u_is_undefined(u_at(args, 0))) {

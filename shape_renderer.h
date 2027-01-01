@@ -511,6 +511,18 @@ static int shape_kind(zx_value type) {
   return zxv_as_number(zxv_method0(type, "ordinal"));
 }
 
+static zx_value shape_method(zx_value binding, zx_value args);
+
+/* ellipse(x, y, width, height, rotation) */
+static zx_value shape_rotated_ellipse(zx_value self, zx_value args) {
+  float wide = (float)u_at_number(args, 2) * 0.5f;
+  float tall = (float)u_at_number(args, 3) * 0.5f;
+  int segments = shape_segments(12 * (float)cbrt(wide > tall ? wide : tall));
+  return shape_method(zxv_list(self, zxv_number(SH_ELLIPSE), zxv_number(0)),
+                      zxv_list(u_at(args, 0), u_at(args, 1), u_at(args, 2),
+                               u_at(args, 3), u_at(args, 4), zxv_number(segments)));
+}
+
 static zx_value shape_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), first = u_at(args, 0),
            transform = u_get(self, "transform");
@@ -631,6 +643,7 @@ static zx_value shape_new(zx_value unused, zx_value args) {
   for (int i = 0; i < u_count(names); i++) {
     u_set(self, names[i], u_bind(shape_method, self, i, 0));
   }
+  u_set(self, "ellipseRotated", zxv_bind(shape_rotated_ellipse, self));
   const char *fields[] = {"color", "projection", "transform", "renderer"};
   const char *getters[] = {"getColor", "getProjectionMatrix", "getTransformMatrix",
                            "getRenderer"};

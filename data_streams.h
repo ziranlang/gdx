@@ -1,5 +1,6 @@
 #ifndef GDX_DATA_STREAMS_H
 #define GDX_DATA_STREAMS_H
+#include "long_value.h"
 #include "stream_utils.h"
 
 /* DataInput, DataOutput and DataBuffer from libGDX 1.14.2 (Apache-2.0), with what they
@@ -86,8 +87,10 @@ static zx_value data_read(zx_value binding, zx_value args) {
     return zxv_number(u_is_undefined(u_at(args, 0))
                           ? data_whole(self, 4)
                           : data_packed(self, zxv_truth(u_at(args, 0))));
-  case LITTLE_LONG:
-    return zxv_number(data_whole(self, 8));
+  case LITTLE_LONG: {
+    uint64_t high = (uint32_t)(int32_t)data_whole(self, 4);
+    return gdx_long_value(high << 32 | (uint32_t)(int32_t)data_whole(self, 4));
+  }
   case LITTLE_DOUBLE:
     size = 8;
   case LITTLE_FLOAT:
@@ -218,11 +221,9 @@ static zx_value data_write(zx_value binding, zx_value args) {
     break;
   }
   case DATA_LONG: {
-    double high = floor(zxv_as_number(first) / 4294967296.0),
-           low = zxv_as_number(first) - high * 4294967296.0;
-    int parts[] = {gdx_i32(high), gdx_i32(low)};
-    for (int i = 0; i < 8; i++) {
-      data_push(bytes, parts[i / 4] >> (24 - i % 4 * 8));
+    uint64_t bits = gdx_long_bits(first);
+    for (int shift = 56; shift >= 0; shift -= 8) {
+      data_push(bytes, (int)(uint8_t)(bits >> shift));
     }
     break;
   }

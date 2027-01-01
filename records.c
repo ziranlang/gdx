@@ -1425,7 +1425,12 @@ static void zx_module_init(void) {
       "toString():string;length():number;setLength(n:number):void;} interface "
       "JsonOutput "
       "{object(name?:string):this;array(name?:string):this;name(name:string):this;set("
-      "name:string,value:unknown):this;value(value:unknown):this;json(text:string):"
+      "name:string,value:unknown):this;value(value:unknown):this;valueFloat(value:"
+      "number):"
+      "this;valueDouble(value:number):this;valueLong(value:number|bigint):this;"
+      "setLong(name:string,value:number|bigint):this;setFloat(name:string,value:number)"
+      ":this;"
+      "setDouble(name:string,value:number):this;json(text:string):"
       "this;json(name:string,text:string):this;pop():this;"
       "setQuoteLongValues(quote:boolean):void;setOutputType(mode:{"
       "quoteName(name:string):string;quoteValue(value:unknown):string}):void;} "
@@ -1930,10 +1935,12 @@ static void zx_module_init(void) {
       "asShortArray(): number[]; getShort(key: string | number): number; "
       "getShort(name: string, defaultValue: number): number; asChar(): number; "
       "asCharArray(): number[]; getChar(key: string | number): number; "
-      "getChar(name: string, defaultValue: number): number; } export declare "
+      "getChar(name: string, defaultValue: number): number; setDouble(value: "
+      "number, spelling?: string | null): void; } export declare "
       "const JsonValue: { new(value: JsonValue | AssetEnum | string | null | "
       "boolean | number): JsonValue; new(value: number, spelling: string | "
-      "null): JsonValue; }; export declare const JsonIterator: {new(value: "
+      "null): JsonValue; ofDouble(value: number, spelling?: string | null): "
+      "JsonValue; }; export declare const JsonIterator: {new(value: "
       "JsonValue): JsonIterator}; " JSON_READER_TYPES
       "export interface ParticleEmitter { duration: number; durationTimer: "
       "number; getX(): number; getY(): number; setPosition(x: number, y: "
@@ -2685,8 +2692,9 @@ static void zx_module_init(void) {
   zxv_export("ModelInstance",
              gdx_register(instance_class(),
                           "com.badlogic.gdx.graphics.g3d.ModelInstance", 0, NULL));
-  zxv_export("JsonValue",
-             gdx_register(zxv_bind(json_new, zxv_null()), JSON_VALUE_NAME, 0, NULL));
+  zx_value json_value = zxv_bind(json_new, zxv_null());
+  u_set(json_value, "ofDouble", zxv_bind(json_of_double, zxv_null()));
+  zxv_export("JsonValue", gdx_register(json_value, JSON_VALUE_NAME, 0, NULL));
   zxv_export("JsonIterator", gdx_register(zxv_bind(json_iterator_new, zxv_null()),
                                           JSON_ITERATOR_NAME, GDX_MEMBER, NULL));
   zxv_export("BaseJsonReader", gdx_register(zxv_object(), JSON_BASE_NAME, 0, NULL));

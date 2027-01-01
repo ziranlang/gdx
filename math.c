@@ -451,15 +451,20 @@ static void zx_module_init(void) {
       "export declare const CumulativeDistribution: {new <T = unknown>(): "
       "CumulativeDistribution<T>};\n"
       "export interface RandomXS128 { (start?: number, end?: number): number; "
-      "setSeed(seed: number): void; setState(a: number, "
-      "b: number): void; "
+      "setSeed(seed: number | bigint): void; setState(a: number | bigint, "
+      "b: number | bigint): void; "
       "nextFloat(): number; nextDouble(): number; nextBoolean(): boolean; "
-      "nextInt(bound?: number): number; nextLong(bound?: number): number; "
-      "getState(index: number): number; "
+      "nextInt(bound?: number): number; nextInt(origin: number, bound: number): "
+      "number; "
+      "nextGaussian(): number; nextLong(): number | bigint; "
+      "nextLong(bound: number): number; getState(index: number): number | bigint; "
       "nextBytes(bytes: number[]): void; }\n"
-      "export declare const RandomXS128: {new (seed?: number, second?: number): "
-      "RandomXS128};\n"
+      "export declare const RandomXS128: {new (seed?: number | bigint, "
+      "second?: number | bigint): RandomXS128};\n"
       "export interface MathUtils { random: RandomXS128; "
+      "randomInt(start: number, end?: number): number; randomLong(start: number | "
+      "bigint, end?: number | bigint): number; randomFloat(start?: number, end?: "
+      "number): number; "
       "randomBoolean(chance?: number): boolean; randomSign(): number; "
       "randomTriangular(min?: number, max?: number, mode?: number): number; sin(value: "
       "number): number; cos(value: number): "
@@ -634,6 +639,9 @@ static void zx_module_init(void) {
   u_number(value, "degreesToRadians", GDX_PI / 180);
   u_number(value, "degRad", GDX_PI / 180);
   u_set(value, "random", xs_new(value, zxv_array()));
+  u_set(value, "randomInt", u_bind(gdx_random_kind, value, RANDOM_INT, 0));
+  u_set(value, "randomLong", u_bind(gdx_random_kind, value, RANDOM_LONG, 0));
+  u_set(value, "randomFloat", u_bind(gdx_random_kind, value, RANDOM_FLOAT, 0));
   u_set(value, "randomBoolean", u_bind(gdx_random_method, value, 0, 0));
   u_set(value, "randomSign", u_bind(gdx_random_method, value, 1, 0));
   u_set(value, "randomTriangular", u_bind(gdx_random_method, value, 2, 0));

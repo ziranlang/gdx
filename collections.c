@@ -84,10 +84,10 @@ static zx_value map_pairs(zx_value map) {
 }
 
 static zx_value map_long(zx_value value) {
-  if (!zxv_is_number(value)) {
+  if (!gdx_is_long(value)) {
     map_error("IllegalArgumentException");
   }
-  return zxv_number((double)gdx_long(zxv_as_number(value)));
+  return gdx_long_same(value);
 }
 
 static int collection_key_kind(zx_value self) {
@@ -291,7 +291,10 @@ static zx_value map_method(zx_value binding, zx_value args) {
   zx_value value = u_at(args, 1);
   if (op == M_INCREMENT) {
     zx_value before = present ? old : map_value(kind, u_at(args, 1));
-    value = map_value(kind, zxv_number(u_value_number(before) + u_at_number(args, 2)));
+    value = kind == M_OBJECT_LONG
+                ? gdx_long_value(gdx_long_bits(before) + gdx_long_bits(u_at(args, 2)))
+                : map_value(kind,
+                            zxv_number(u_value_number(before) + u_at_number(args, 2)));
     zxv_method2(storage, "set", key, value);
     if (!present) {
       u_number(self, "size", u_num(self, "size") + 1);

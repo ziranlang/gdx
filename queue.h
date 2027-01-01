@@ -89,10 +89,7 @@ static zx_value queue_method(zx_value binding, zx_value args) {
   int longs = zxv_truth(u_get(self, "__longQueue"));
   if (longs && (op == Q_ADD_FIRST || op == Q_ADD_LAST || op == Q_INDEX ||
                 op == Q_REMOVE_VALUE)) {
-    if (!zxv_is_number(first)) {
-      map_error("IllegalArgumentException");
-    }
-    first = zxv_number((double)gdx_long(zxv_as_number(first)));
+    first = map_long(first);
   }
   if (op == Q_ADD_FIRST || op == Q_ADD_LAST) {
     if (!length) {
@@ -154,7 +151,7 @@ static zx_value queue_method(zx_value binding, zx_value args) {
     for (int i = 0; i < size; i++) {
       zx_value item = queue_item(self, i);
       if (longs) {
-        hash += 31u * gdx_long_hash(zxv_as_number(item));
+        hash += 31u * gdx_long_hash(item);
       } else {
         hash = hash * 31u + map_hash(item);
       }

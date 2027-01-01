@@ -85,6 +85,15 @@ export interface CharArrayConstructor {
 }
 
 export interface CharArray {
+  appendWhole: (arg0: number | bigint) => CharArray;
+  appendFloat: (arg0: number) => CharArray;
+  appendDouble: (arg0: number) => CharArray;
+  appendlnWhole: (arg0: number | bigint) => CharArray;
+  appendlnFloat: (arg0: number) => CharArray;
+  appendlnDouble: (arg0: number) => CharArray;
+  insertWhole: (arg0: number, arg1: number | bigint) => CharArray;
+  insertFloat: (arg0: number, arg1: number) => CharArray;
+  insertDouble: (arg0: number, arg1: number) => CharArray;
   reader: () => CharArrayReader;
   writer: () => CharArrayWriter;
   readFrom: (arg0: unknown, arg1?: number) => number;

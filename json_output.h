@@ -1,5 +1,6 @@
 #ifndef GDX_JSON_OUTPUT_H
 #define GDX_JSON_OUTPUT_H
+#include "number_text.h"
 
 /* JsonString owns a mutable buffer. JsonWriter writes directly to the
  * caller's writer, including when the writer changes mid-document. */
@@ -142,6 +143,9 @@ enum {
 
 /* A number that fits neither an int nor a float counts as a long or a double. */
 static int jo_is_long(zx_value value) {
+  if (!zxv_is_number(value) && gdx_is_long(value)) {
+    return 1;
+  }
   double number = zxv_is_number(value) ? zxv_as_number(value) : 0;
   if (number == trunc(number)) {
     return fabs(number) > 2147483647.0;
@@ -224,6 +228,19 @@ static zx_value jo_operation(zx_value binding, zx_value args) {
   return self;
 }
 
+/* value(number) and set(name, number) for a number of one kind. */
+static zx_value jo_number(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0);
+  int n = zxv_length(args), kind = u_int(binding, 2);
+  zx_value text = gdx_number_text(u_at(args, n - 1), kind);
+  jo_prefix(self, n == 2, u_at(args, 0));
+  if (kind != NUMBER_FLOAT && zxv_truth(u_get(self, "_quoteLong"))) {
+    text = zxv_method1(u_get(self, "_output"), "quoteValue", text);
+  }
+  jo_emit(self, text);
+  return self;
+}
+
 static zx_value json_output_new(zx_value context, zx_value args) {
   int stream = zxv_truth(context);
   if (!stream && gdx_count(args) && u_int(args, 0) < 0) {
@@ -257,6 +274,11 @@ static zx_value json_output_new(zx_value context, zx_value args) {
       continue;
     }
     u_set(self, ops[i], u_bind(jo_operation, self, i, 0));
+  }
+  const char *numbers[] = {"valueLong", "valueFloat", "valueDouble",
+                           "setLong",   "setFloat",   "setDouble"};
+  for (int i = 0; i < u_count(numbers); i++) {
+    u_set(self, numbers[i], u_bind(jo_number, self, 0, NUMBER_WHOLE + i % 3));
   }
   return gdx_identify(self, stream ? "com.badlogic.gdx.utils.JsonWriter"
                                    : "com.badlogic.gdx.utils.JsonString");

@@ -162,6 +162,13 @@ export interface ShapeRenderer {
       arg4: number,
       arg5: number
     ) => void);
+  ellipseRotated: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void;
   cone: (
     arg0: number,
     arg1: number,

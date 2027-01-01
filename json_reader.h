@@ -109,36 +109,6 @@ static void json_reader_event(zx_value self, int op, zx_value args) {
   json_reader_add(self, name, value);
 }
 
-/* Long.parseLong, whose value is rounded to a double. */
-static int json_long(zx_value text, double *out) {
-  const char *limit = "9223372036854775807";
-  int n = zxv_length(text), first = n ? (int)zxv_char_code(text, 0) : 0;
-  int i = first == '-' || first == '+', order = 0;
-  if (i == n) {
-    return 0;
-  }
-  for (int k = i; k < n; k++) {
-    int digit = zxv_char_code(text, k);
-    if (digit < '0' || digit > '9') {
-      return 0;
-    }
-  }
-  while (i < n - 1 && zxv_char_code(text, i) == '0') {
-    i++;
-  }
-  if (n - i > 19) {
-    return 0;
-  }
-  for (int k = 0; n - i == 19 && !order && k < 19; k++) {
-    order = (int)zxv_char_code(text, i + k) - limit[k];
-  }
-  int last = n - i == 19 ? (int)zxv_char_code(text, n - 1) : 0;
-  if (order > 0 && !(first == '-' && order == 1 && last == '8')) {
-    return 0;
-  }
-  return gdx_parse_real(text, 0, n, 0, out);
-}
-
 /* 0 for text, 1 for a long and 2 for a double. */
 static int json_number_kind(zx_value data, int start, int end) {
   int kind = 1;
@@ -184,10 +154,13 @@ static void json_reader_text(zx_value self, zx_value run, zx_value data,
     }
     int kind = json_number_kind(data, scan->start, scan->at);
     double number = 0;
+    uint64_t bits = 0;
     if (kind == 2 ? gdx_parse_real(value, 0, zxv_length(value), 0, &number)
-                  : kind == 1 && json_long(value, &number)) {
+                  : kind == 1 && gdx_parse_long(value, &bits)) {
       u_set(self, "__double", zxv_boolean(kind == 2));
-      json_reader_event(self, READ_NUMBER, zxv_list(name, zxv_number(number), value));
+      json_reader_event(
+          self, READ_NUMBER,
+          zxv_list(name, kind == 2 ? zxv_number(number) : gdx_long_value(bits), value));
       return;
     }
   }

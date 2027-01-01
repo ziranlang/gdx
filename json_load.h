@@ -139,12 +139,14 @@ static zx_value json_load_number(JsonType type, zx_value data) {
 
 /* Integer.valueOf and the other parsers take the whole text or nothing. */
 static zx_value json_parse_number(JsonType type, zx_value text) {
+  uint64_t bits = 0;
+  if (type.kind == TY_LONG) {
+    return gdx_parse_long(text, &bits) ? gdx_long_value(bits) : zxv_undefined();
+  }
   double value = 0, limit = type.kind == TY_INT     ? 2147483648.0
                             : type.kind == TY_SHORT ? 32768
-                            : type.kind == TY_BYTE  ? 128
-                                                    : 9007199254740992.0;
-  int whole = type.kind == TY_INT || type.kind == TY_LONG || type.kind == TY_SHORT ||
-              type.kind == TY_BYTE,
+                                                    : 128;
+  int whole = type.kind == TY_INT || type.kind == TY_SHORT || type.kind == TY_BYTE,
       count = zxv_length(text);
   for (int i = 0; whole && i < count; i++) {
     int c = zxv_char_code(text, i);

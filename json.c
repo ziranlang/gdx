@@ -4,6 +4,7 @@
 #include "type_registry.h"
 #include "float_text.h"
 #include "number_parse.h"
+#include "integer_parse.h"
 #define JSON_NAME "com.badlogic.gdx.utils.Json"
 #include "json_class.h"
 #include "json_write.h"

@@ -5,6 +5,7 @@
 #include "contract_enum.h"
 #include "type_registry.h"
 #include "reflection.h"
+#include "long_value.h"
 #include "text_modes.h"
 #include "pixmap_formats.h"
 
@@ -1818,7 +1819,8 @@ static void zx_module_init(void) {
       "number):void;"
       "setRegionWidth(width:number):void;setRegionHeight(height:number):void;setRegion("
       "source:RegionTexture|TextureRegion):void;"
-      "setRegion(x:number,y:number,width:number,height:number):void;setRegion(source:"
+      "setRegion(x:number,y:number,width:number,height:number):void;setRegionFloat(u:"
+      "number,v:number,u2:number,v2:number):void;setRegion(source:"
       "TextureRegion,x:number,y:number,width:number,height:number):void;"
       "scroll(x:number,y:number):void;split(tileWidth:number,tileHeight:number):"
       "TextureRegion[][];getTexture(): Texture; "
@@ -1832,7 +1834,9 @@ static void zx_module_init(void) {
       "TextureRegion;new(source:RegionTexture|TextureRegion):TextureRegion;new(texture:"
       "RegionTexture,w:number,h:number):TextureRegion;new(source:RegionTexture|"
       "TextureRegion,x:number,y:number,w:number,h:number):TextureRegion;split(texture:"
-      "RegionTexture,tileWidth:number,tileHeight:number):TextureRegion[][]; }\n"
+      "RegionTexture,tileWidth:number,tileHeight:number):TextureRegion[][];"
+      "ofCoordinates(texture:RegionTexture,u:number,v:number,u2:number,v2:number):"
+      "TextureRegion; }\n"
       "export interface TiledMapTile { getProperties(): MapProperties; "
       "getObjects(): MapObjects; getId(): number; setId(id: number): void; "
       "getOffsetX(): number; getOffsetY(): number; setOffsetX(x: number): void; "
@@ -2767,6 +2771,7 @@ static void zx_module_init(void) {
                                            POLYGON_SPRITE_NAME, 0, NULL));
   zx_value region_type = zxv_bind(region_new, zxv_undefined());
   u_set(region_type, "split", zxv_bind(region_split, zxv_null()));
+  u_set(region_type, "ofCoordinates", zxv_bind(region_of_coordinates, zxv_null()));
   zxv_export("TextureAtlas", gdx_register(zxv_bind(atlas_new, zxv_null()), ATLAS_CLASS,
                                           GDX_DEFAULT_CTOR, NULL));
   zxv_export("TextureAtlasData",

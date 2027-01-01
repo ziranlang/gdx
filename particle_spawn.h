@@ -1,5 +1,6 @@
 #ifndef GDX_PARTICLE_SPAWN_H
 #define GDX_PARTICLE_SPAWN_H
+#include "random_next.h"
 #include "particle_values.h"
 
 #define SPATIAL_VALUES "com.badlogic.gdx.graphics.g3d.particles.values."
@@ -87,7 +88,7 @@ static zx_value spatial_value_new(zx_value binding, zx_value args) {
 }
 
 static int spawn_int(zx_value random, int bound) {
-  return (int)zxv_as_number(zxv_method1(random, "nextInt", zxv_number(bound)));
+  return (int)zxv_as_number(gdx_next_int(random, zxv_number(bound)));
 }
 
 static float spawn_signed(zx_value random, float span, int edge) {

@@ -1358,6 +1358,12 @@ export interface JsonString {
   name: (arg0: string) => any;
   set: (arg0: string, arg1: unknown) => any;
   value: (arg0: unknown) => any;
+  valueFloat: (arg0: number) => any;
+  valueDouble: (arg0: number) => any;
+  valueLong: (arg0: number | bigint) => any;
+  setLong: (arg0: string, arg1: number | bigint) => any;
+  setFloat: (arg0: string, arg1: number) => any;
+  setDouble: (arg0: string, arg1: number) => any;
   json: ((arg0: string) => any) & ((arg0: string, arg1: string) => any);
   pop: () => any;
   setQuoteLongValues: (arg0: boolean) => void;
@@ -1390,6 +1396,12 @@ export interface JsonWriter {
   name: (arg0: string) => any;
   set: (arg0: string, arg1: unknown) => any;
   value: (arg0: unknown) => any;
+  valueFloat: (arg0: number) => any;
+  valueDouble: (arg0: number) => any;
+  valueLong: (arg0: number | bigint) => any;
+  setLong: (arg0: string, arg1: number | bigint) => any;
+  setFloat: (arg0: string, arg1: number) => any;
+  setDouble: (arg0: string, arg1: number) => any;
   json: ((arg0: string) => any) & ((arg0: string, arg1: string) => any);
   pop: () => any;
   setQuoteLongValues: (arg0: boolean) => void;
@@ -1589,6 +1601,12 @@ export interface UBJsonWriter {
   setShort: (arg0: string, arg1: number | number[]) => UBJsonWriter;
   valueChar: (arg0: number | number[]) => UBJsonWriter;
   setChar: (arg0: string, arg1: number | number[]) => UBJsonWriter;
+  valueLong: (arg0: number | number[]) => UBJsonWriter;
+  setLong: (arg0: string, arg1: number | number[]) => UBJsonWriter;
+  valueFloat: (arg0: number | number[]) => UBJsonWriter;
+  setFloat: (arg0: string, arg1: number | number[]) => UBJsonWriter;
+  valueDouble: (arg0: number | number[]) => UBJsonWriter;
+  setDouble: (arg0: string, arg1: number | number[]) => UBJsonWriter;
   value: (arg0?: unknown) => UBJsonWriter;
   set: (arg0: string, arg1?: unknown) => UBJsonWriter;
   pop: () => UBJsonWriter;
@@ -1685,6 +1703,7 @@ export interface JsonValue {
   asCharArray: () => number[];
   getChar: ((arg0: string | number) => number) &
     ((arg0: string, arg1: number) => number);
+  setDouble: (arg0: number, arg1?: string | null) => void;
 }
 
 export interface JsonIterator {
@@ -3983,6 +4002,12 @@ export interface JsonOutput {
   name: (arg0: string) => any;
   set: (arg0: string, arg1: unknown) => any;
   value: (arg0: unknown) => any;
+  valueFloat: (arg0: number) => any;
+  valueDouble: (arg0: number) => any;
+  valueLong: (arg0: number | bigint) => any;
+  setLong: (arg0: string, arg1: number | bigint) => any;
+  setFloat: (arg0: string, arg1: number) => any;
+  setDouble: (arg0: string, arg1: number) => any;
   json: ((arg0: string) => any) & ((arg0: string, arg1: string) => any);
   pop: () => any;
   setQuoteLongValues: (arg0: boolean) => void;
@@ -4364,6 +4389,7 @@ export declare const JsonIterator: { new (arg0: JsonValue): JsonIterator };
 export declare const JsonValue: {
   new (arg0: JsonValue | AssetEnum | string | null | boolean | number): JsonValue;
   new (arg0: number, arg1: string | null): JsonValue;
+  ofDouble: (arg0: number, arg1?: string | null) => JsonValue;
 };
 export declare const ModelInstance: {
   new (arg0: Model): ModelInstance;

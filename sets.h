@@ -67,7 +67,7 @@ static zx_value set_hash(zx_value self) {
   uint64_t sum = zxv_length(pairs);
   for (int i = 0; i < zxv_length(pairs); i++) {
     zx_value key = u_at(u_at(pairs, i), 0);
-    sum += wide ? (uint64_t)gdx_long(u_value_number(key)) : map_key_hash(self, key);
+    sum += wide ? gdx_long_bits(key) : map_key_hash(self, key);
   }
   if (wide) {
     sum ^= sum >> 32;

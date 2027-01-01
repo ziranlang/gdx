@@ -87,6 +87,12 @@ static zx_value ub_value(int kind, double number) {
   return value;
 }
 
+static zx_value ub_long(zx_value number) {
+  zx_value value = ub_value(JV_LONG, gdx_long_double(number));
+  u_set(value, "longValue", number);
+  return value;
+}
+
 static zx_value ub_parse(zx_value self, zx_value in, int type);
 
 static void ub_add(zx_value parent, zx_value value, int back) {
@@ -167,7 +173,7 @@ static zx_value ub_parse(zx_value self, zx_value in, int type) {
   case 'l':
     return ub_value(JV_LONG, ub_read(in, "readInt"));
   case 'L':
-    return ub_value(JV_LONG, ub_read(in, "readLong"));
+    return ub_long(gdx_invoke(in, "readLong", zxv_array()));
   case 'd':
     return ub_value(JV_DOUBLE, ub_read(in, "readFloat"));
   case 'D':
@@ -314,7 +320,11 @@ static void ub_name(zx_value self, zx_value name) {
   u_set(self, "named", zxv_boolean(1));
 }
 
-static int ub_number_type(double value) {
+static int ub_number_type(zx_value number) {
+  if (!zxv_is_number(number)) {
+    return 'L';
+  }
+  double value = zxv_as_number(number);
   if (value == trunc(value) && !(value == 0 && signbit(value))) {
     if (fabs(value) <= 2147483647.0 || value == -2147483648.0) {
       return 'l';
@@ -379,13 +389,13 @@ static void ub_list(zx_value self, zx_value values, int forced) {
     ub_pop(self, 0);
     return;
   }
-  if (count && !zxv_is_number(first)) {
+  if (count && !gdx_is_long(first)) {
     type = 'S';
   }
   int fits = 1, whole = 1, wide = 0;
   for (int i = 0; !forced && i < count && type != 'S'; i++) {
-    double value = u_at_number(values, i);
-    int each = ub_number_type(value);
+    double value = gdx_long_double(u_at(values, i));
+    int each = ub_number_type(u_at(values, i));
     whole &= each == 'l' || each == 'L';
     wide |= each == 'L';
     fits &= value != value || (double)(float)value == value;
@@ -428,8 +438,8 @@ static void ub_write(zx_value self, zx_value value) {
     ub_type(self, 'Z');
   } else if (zxv_value_type(value) == ZXV_BOOLEAN) {
     ub_type(self, zxv_truth(value) ? 'T' : 'F');
-  } else if (zxv_is_number(value)) {
-    int type = ub_number_type(zxv_as_number(value));
+  } else if (gdx_is_long(value)) {
+    int type = ub_number_type(value);
     ub_type(self, type);
     ub_number(self, type, value);
   } else {
@@ -502,10 +512,12 @@ static zx_value ub_writer_new(zx_value context, zx_value args) {
   for (int i = 0; i < u_count(names); i++) {
     u_set(self, names[i], u_bind(ub_writer_call, self, i, 0));
   }
-  const char *values[] = {"valueByte", "valueShort", "valueChar"};
-  const char *sets[] = {"setByte", "setShort", "setChar"};
-  const int types[] = {'i', 'I', 'C'};
-  for (int i = 0; i < 3; i++) {
+  const char *values[] = {"valueByte", "valueShort", "valueChar",
+                          "valueLong", "valueFloat", "valueDouble"};
+  const char *sets[] = {"setByte", "setShort", "setChar",
+                        "setLong", "setFloat", "setDouble"};
+  const int types[] = {'i', 'I', 'C', 'L', 'd', 'D'};
+  for (int i = 0; i < u_count(types); i++) {
     u_set(self, values[i], u_bind(ub_writer_call, self, UB_VALUE, types[i]));
     u_set(self, sets[i], u_bind(ub_writer_call, self, UB_SET, types[i]));
   }

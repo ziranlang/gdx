@@ -206,6 +206,7 @@ export interface TextureRegion {
       arg3: number,
       arg4: number
     ) => void);
+  setRegionFloat: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
   scroll: (arg0: number, arg1: number) => void;
   split: (arg0: number, arg1: number) => TextureRegion[][];
   getTexture: () => any;
@@ -373,6 +374,7 @@ export interface Sprite {
       arg3: number,
       arg4: number
     ) => void);
+  setRegionFloat: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
   scroll: (arg0: number, arg1: number) => void;
   split: (arg0: number, arg1: number) => TextureRegion[][];
   getTexture: () => any;
@@ -464,6 +466,13 @@ export interface TextureRegionConstructor {
     arg4: number
   ): TextureRegion;
   split: (arg0: RegionTexture, arg1: number, arg2: number) => TextureRegion[][];
+  ofCoordinates: (
+    arg0: RegionTexture,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => TextureRegion;
 }
 
 export interface AtlasRegion {
@@ -482,6 +491,7 @@ export interface AtlasRegion {
       arg3: number,
       arg4: number
     ) => void);
+  setRegionFloat: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
   scroll: (arg0: number, arg1: number) => void;
   split: (arg0: number, arg1: number) => TextureRegion[][];
   getTexture: () => any;
@@ -533,6 +543,7 @@ export interface AtlasSprite {
       arg3: number,
       arg4: number
     ) => void);
+  setRegionFloat: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
   scroll: (arg0: number, arg1: number) => void;
   split: (arg0: number, arg1: number) => TextureRegion[][];
   getTexture: () => any;

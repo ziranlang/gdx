@@ -75,7 +75,7 @@ static zx_value nio_transfer(zx_value self, zx_value args, int write) {
     if (!write) {
       return nio_load(self, at);
     }
-    if (zxv_is_number(first)) {
+    if (gdx_is_long(first)) {
       nio_store(self, at, first);
       return self;
     }

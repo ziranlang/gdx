@@ -2,7 +2,7 @@
 #define GDX_JSON_SCALAR_H
 #include "integer_parse.h"
 #include "number_parse.h"
-#include "long_value.h"
+#include "number_text.h"
 
 /* Keep the enum values shared with contracts.c. The ordinal order is the
  * public JsonValue.ValueType order from the 1.14.2 core library. */
@@ -38,6 +38,11 @@ static void json_scalar(zx_value self, zx_value value, zx_value text) {
     u_set(self, "stringValue", text);
     json_set_kind(self,
                   x == trunc(x) && fabs(x) <= 9007199254740991.0 ? JV_LONG : JV_DOUBLE);
+  } else if (gdx_is_long(value)) {
+    u_number(self, "doubleValue", gdx_long_double(value));
+    u_set(self, "longValue", value);
+    u_set(self, "stringValue", text);
+    json_set_kind(self, JV_LONG);
   } else if (!u_is_undefined(u_get(value, "ordinal"))) {
     u_set(self, "valueType", value);
   } else {
@@ -46,6 +51,18 @@ static void json_scalar(zx_value self, zx_value value, zx_value text) {
       u_set(self, fields[i], u_get(value, fields[i]));
     }
   }
+}
+
+/* A double stays one if it is whole. */
+static void json_double(zx_value self, zx_value value, zx_value text) {
+  json_scalar(self, value, text);
+  json_set_kind(self, JV_DOUBLE);
+}
+
+static zx_value json_set_double(zx_value self, zx_value args) {
+  json_double(self, u_at(args, 0),
+              u_is_undefined(u_at(args, 1)) ? zxv_null() : u_at(args, 1));
+  return zxv_undefined();
 }
 
 static zx_value json_kind_name(zx_value self) {
@@ -64,7 +81,9 @@ static zx_value json_convert(zx_value self, int target, zx_value array) {
     gdx_raise_with("IllegalStateException", "Value cannot be converted to ",
                    zxv_concat(what, json_kind_name(self)));
   }
-  double value = u_num(self, kind == JV_DOUBLE ? "doubleValue" : "longValue");
+  zx_value whole = u_get(self, "longValue");
+  double value =
+      kind == JV_DOUBLE ? u_num(self, "doubleValue") : gdx_long_double(whole);
   if (target == J_STRING) {
     if (kind == JV_NULL) {
       return zxv_null();
@@ -82,7 +101,7 @@ static zx_value json_convert(zx_value self, int target, zx_value array) {
     if (!u_is_null(text)) {
       return text;
     }
-    zx_value rendered = zxv_to_string(zxv_number(value));
+    zx_value rendered = zxv_to_string(kind == JV_LONG ? whole : zxv_number(value));
     if (kind == JV_DOUBLE && trunc(value) == value && fabs(value) < 10000000) {
       rendered = zxv_concat(rendered, zxv_string(".0"));
     }
@@ -105,7 +124,8 @@ static zx_value json_convert(zx_value self, int target, zx_value array) {
       }
       return zxv_number(result);
     }
-    return zxv_number(json_integer(text, target));
+    return target == J_LONG ? json_long_value(text)
+                            : zxv_number(json_integer(text, target));
   }
   if (target == J_BOOLEAN) {
     /* Numeric array conversion in libGDX uses equality to zero. Its scalar
@@ -126,14 +146,18 @@ static zx_value json_convert(zx_value self, int target, zx_value array) {
     value = 0;
   }
   if (target == J_LONG) {
-    return zxv_number(gdx_long(trunc(value)));
+    return kind == JV_LONG                   ? gdx_long_same(whole)
+           : value >= 9223372036854775807.0  ? gdx_long_value(INT64_MAX)
+           : value <= -9223372036854775808.0 ? gdx_long_value(UINT64_C(1) << 63)
+                                             : gdx_long_value((uint64_t)(int64_t)value);
   }
   if (kind == JV_DOUBLE) {
     value = value > 2147483647.0    ? 2147483647.0
             : value < -2147483648.0 ? -2147483648.0
                                     : value;
   }
-  int32_t word = gdx_i32(value);
+  int32_t word =
+      kind == JV_LONG ? (int32_t)(uint32_t)gdx_long_bits(whole) : gdx_i32(value);
   if (target == J_BYTE) {
     return zxv_number((int8_t)(uint8_t)word);
   }

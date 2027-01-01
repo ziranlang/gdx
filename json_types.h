@@ -52,6 +52,12 @@
   "setShort(name:string,value:number|number[]):UBJsonWriter; "                         \
   "valueChar(value:number|number[]):UBJsonWriter; "                                    \
   "setChar(name:string,value:number|number[]):UBJsonWriter; "                          \
+  "valueLong(value:number|number[]):UBJsonWriter; "                                    \
+  "setLong(name:string,value:number|number[]):UBJsonWriter; "                          \
+  "valueFloat(value:number|number[]):UBJsonWriter; "                                   \
+  "setFloat(name:string,value:number|number[]):UBJsonWriter; "                         \
+  "valueDouble(value:number|number[]):UBJsonWriter; "                                  \
+  "setDouble(name:string,value:number|number[]):UBJsonWriter; "                        \
   "value(value?: unknown): UBJsonWriter; set(name: string, value?: "                   \
   "unknown): UBJsonWriter; pop(): UBJsonWriter; flush(): void; close(): "              \
   "void; }\n"                                                                          \

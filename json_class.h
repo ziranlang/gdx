@@ -1,5 +1,6 @@
 #ifndef GDX_JSON_CLASS_H
 #define GDX_JSON_CLASS_H
+#include "long_value.h"
 
 /* The type of a value or a class token, for reading and writing JSON. A token is a
  * class of this package, a class of the app, a Java class literal, or the name of a
@@ -223,6 +224,11 @@ static JsonType json_type_of(zx_value value) {
     out.kind = zxv_is_string(value)   ? TY_STRING
                : zxv_is_number(value) ? json_number_kind(zxv_as_number(value))
                                       : TY_BOOL;
+    out.token = json_kind_token(out.kind);
+    return out;
+  }
+  if (gdx_is_long(value)) {
+    out.kind = TY_LONG;
     out.token = json_kind_token(out.kind);
     return out;
   }
