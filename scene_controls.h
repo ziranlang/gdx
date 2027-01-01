@@ -87,11 +87,22 @@ static float bar_visual(zx_value self) {
   return from + (value - from) * t;
 }
 
+/* Arguments of both are the bar and a value. */
+static zx_value bar_rounded(zx_value unused, zx_value args) {
+  float step = u_num(hook_self(args), "_step"), value = u_at_number(args, 1);
+  return zxv_number((float)(floor((double)(value / step) + .5) * step));
+}
+
+static zx_value bar_clamped(zx_value unused, zx_value args) {
+  zx_value self = hook_self(args);
+  float min = u_num(self, "_min"), max = u_num(self, "_max"),
+        value = u_at_number(args, 1);
+  return zxv_number(value < min ? min : value > max ? max : value);
+}
+
 static zx_value bar_value(zx_value self, float value) {
-  float step = u_num(self, "_step"), min = u_num(self, "_min"),
-        max = u_num(self, "_max");
-  value = floor((double)(value / step) + .5) * step;
-  value = value < min ? min : value > max ? max : value;
+  value = u_value_number(
+      zxv_method1(self, "clamp", zxv_method1(self, "round", zxv_number(value))));
   float old = u_num(self, "_value");
   if (old == value) {
     return zxv_boolean(0);
@@ -156,6 +167,10 @@ static zx_value bar_background(zx_value self) {
   return u_get(style, "background");
 }
 
+static zx_value bar_get_background(zx_value unused, zx_value args) {
+  return bar_background(hook_self(args));
+}
+
 static zx_value bar_operation(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), a = u_at(args, 0);
   int op = u_int(binding, 1);
@@ -166,7 +181,8 @@ static zx_value bar_operation(zx_value binding, zx_value args) {
     if (vertical == op) {
       return zxv_number(140);
     }
-    zx_value bg = bar_background(self), knob = u_get(u_get(self, "_style"), "knob");
+    zx_value bg = zxv_method0(self, "getBackgroundDrawable"),
+             knob = u_get(u_get(self, "_style"), "knob");
     const char *method = op == BAR_PREF_W ? "getMinWidth" : "getMinHeight";
     float size = u_is_null(bg) ? 0 : zxv_as_number(zxv_call0(u_get(bg, method)));
     float other = u_is_null(knob) ? 0 : zxv_as_number(zxv_call0(u_get(knob, method)));
@@ -224,6 +240,7 @@ static zx_value bar_operation(zx_value binding, zx_value args) {
     float remaining = u_num(self, "_remaining");
     if (remaining > 0) {
       u_number(self, "_remaining", remaining - (float)u_at_number(args, 0));
+      scene_animate(self);
     }
     break;
   }
@@ -249,17 +266,31 @@ static zx_value bar_operation(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
-static zx_value bar_new(zx_value binding, zx_value args) {
+/* Arguments are the limits, the step, the direction and a style or a skin. */
+static zx_value bar_begin(zx_value self, zx_value args) {
+  args = u_get(self, "_given");
   float min = u_at_number(args, 0), max = u_at_number(args, 1),
         step = u_at_number(args, 2);
+  int slider = !u_is_undefined(u_get(self, "_draggingPointer"));
+  zx_value style =
+      skin_style(args, 4,
+                 slider ? SCENE_BASE "ui.Slider.SliderStyle"
+                        : SCENE_BASE "ui.ProgressBar.ProgressBarStyle",
+                 zxv_truth(u_at(args, 3)) ? "default-vertical" : "default-horizontal");
   if (min > max) {
     bar_bounds_error(min, max, 1);
-    return zxv_undefined();
   }
   if (step <= 0) {
     bar_invalid(zxv_concat(zxv_string("stepSize must be > 0: "), gdx_float_text(step)));
-    return zxv_undefined();
   }
+  zxv_method1(self, "setStyle", style);
+  scene_fit(self);
+  return zxv_undefined();
+}
+
+static zx_value bar_make(zx_value binding, zx_value args, int slider) {
+  float min = u_at_number(args, 0), max = u_at_number(args, 1),
+        step = u_at_number(args, 2);
   zx_value self = widget_new(binding, zxv_array()),
            linear = u_get(zxv_import("./math.c", "Interpolation"), "linear");
   u_set(self, "_actorAct", u_get(self, "act"));
@@ -305,14 +336,21 @@ static zx_value bar_new(zx_value binding, zx_value args) {
   for (int i = 0; i < u_count(ops); i++) {
     u_set(self, ops[i], u_bind(bar_operation, self, i, 0));
   }
-  zxv_method1(
-      self, "setStyle",
-      skin_style(args, 4, SCENE_BASE "ui.ProgressBar.ProgressBarStyle",
-                 zxv_truth(u_at(args, 3)) ? "default-vertical" : "default-horizontal"));
-  widget_resize(self, self, 1);
+  u_number(self, "_position", 0);
+  hook_share(self, bar_hooks);
+  if (slider) {
+    u_number(self, "_draggingPointer", -1);
+    u_set(self, "_mouseOver", zxv_boolean(0));
+  }
   gdx_implement(self, SCENE_BASE "ui.Styleable");
   gdx_implement(self, SCENE_BASE "utils.Disableable");
   gdx_identify(self, SCENE_BASE "ui.ProgressBar");
+  u_set(self, "_given", args);
+  scene_start(self, zxv_bind(bar_begin, self));
   return self;
+}
+
+static zx_value bar_new(zx_value binding, zx_value args) {
+  return bar_make(binding, args, 0);
 }
 #endif

@@ -109,7 +109,6 @@ static zx_value drawable_wrap(zx_value context, zx_value args) {
              u_is_function(u_get(first, getters[kind])) &&
              u_is_function(u_get(first, "getMinWidth"));
   zx_value self = drawable_constructor(zxv_undefined(), copy ? args : zxv_array());
-  u_set(self, "_className", zxv_string(drawable_types[kind]));
   u_set(self, "_source", zxv_null());
   u_set(self, "_transformDrawable", zxv_boolean(1));
   u_set(self, getters[kind], u_bind(drawable_dispatch, self, kind, 0));

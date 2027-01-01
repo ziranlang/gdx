@@ -177,9 +177,10 @@ static zx_value layout_split(zx_value layout, zx_value data, zx_value run, int a
     u_set(next, "glyphs", glyphs);
     u_set(next, "xAdvances", adv);
     zx_value first = layout_glyph(next, 0);
-    float offset = zxv_truth(u_get(first, "fixedWidth"))
-                       ? 0
-                       : -(float)u_num(first, "xoffset") * (float)u_num(data, "scaleX");
+    float offset =
+        zxv_truth(u_get(first, "fixedWidth"))
+            ? 0
+            : (0 - (float)u_num(first, "xoffset")) * (float)u_num(data, "scaleX");
     zxv_set(u_get(adv, "items"), zxv_number(0),
             zxv_number(offset - (float)u_num(data, "padLeft")));
   } else {

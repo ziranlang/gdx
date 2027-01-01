@@ -16,8 +16,53 @@ static float scroll_ratio(zx_value axis, int visual) {
   return max == 0 ? 0 : scroll_limit(amount / max, 0, 1);
 }
 
-static void scroll_move(zx_value axis, float amount) {
-  u_number(axis, "amount", scroll_limit(amount, 0, u_num(axis, "max")));
+enum {
+  PANE_X,
+  PANE_Y,
+  PANE_SEEN_X,
+  PANE_SEEN_Y,
+  PANE_CAPTURE,
+  PANE_FLICK,
+  PANE_WHEEL,
+  PANE_WHEEL_X,
+  PANE_WHEEL_Y,
+  PANE_SMOOTH,
+  PANE_BARS
+};
+
+/* Arguments are the pane and a value in pixels. */
+static zx_value scroll_put_x(zx_value unused, zx_value args) {
+  u_number(scroll_axis(hook_self(args), 0), "amount", (float)u_at_number(args, 1));
+  return zxv_undefined();
+}
+
+static zx_value scroll_put_y(zx_value unused, zx_value args) {
+  u_number(scroll_axis(hook_self(args), 1), "amount", (float)u_at_number(args, 1));
+  return zxv_undefined();
+}
+
+static zx_value scroll_see_x(zx_value unused, zx_value args) {
+  u_number(scroll_axis(hook_self(args), 0), "visual", (float)u_at_number(args, 1));
+  return zxv_undefined();
+}
+
+static zx_value scroll_see_y(zx_value unused, zx_value args) {
+  u_number(scroll_axis(hook_self(args), 1), "visual", (float)u_at_number(args, 1));
+  return zxv_undefined();
+}
+
+/* HOOK is the method of the horizontal axis. */
+static void scroll_put(zx_value self, int y, int hook, float value) {
+  if (hook_replaced(self, scroll_hooks, hook + y)) {
+    hook_call(self, scroll_hooks, hook + y, zxv_list(zxv_number(value)));
+  } else {
+    u_number(scroll_axis(self, y), hook == PANE_X ? "amount" : "visual", value);
+  }
+}
+
+static void scroll_move(zx_value self, int y, float amount) {
+  scroll_put(self, y, PANE_X,
+             scroll_limit(amount, 0, u_num(scroll_axis(self, y), "max")));
 }
 
 static float scroll_bar(zx_value self, int y) {
@@ -96,14 +141,14 @@ static int scroll_needed(zx_value axis, float content, float area) {
          (content > area && !zxv_truth(u_get(axis, "disabled")));
 }
 
-static float scroll_fit(zx_value axis, float origin, float area, float content,
+static float scroll_fit(zx_value self, int y, float origin, float area, float content,
                         int active) {
+  zx_value axis = scroll_axis(self, y);
   float size = zxv_truth(u_get(axis, "disabled")) ? area : fmax(area, content);
   u_number(axis, "origin", origin);
   u_number(axis, "extent", area);
   u_set(axis, "active", zxv_boolean(active));
   u_number(axis, "max", size - area);
-  scroll_move(axis, u_num(axis, "amount"));
   return size;
 }
 
@@ -161,8 +206,10 @@ static zx_value scroll_layout(zx_value self, zx_value args) {
       }
     }
   }
-  aw = scroll_fit(x, ox, w, aw, horizontal);
-  ah = scroll_fit(y, oy, h, ah, vertical);
+  aw = scroll_fit(self, 0, ox, w, aw, horizontal);
+  ah = scroll_fit(self, 1, oy, h, ah, vertical);
+  scroll_move(self, 0, u_num(x, "amount"));
+  scroll_move(self, 1, u_num(y, "amount"));
   scroll_track(self, 0, left, lowY ? bottom : height - top - hbar, hbar, vbar);
   scroll_track(self, 1, bottom, lowX ? left : width - right - vbar, vbar, hbar);
   scroll_place(self);
@@ -180,12 +227,14 @@ static zx_value scroll_to(zx_value self, zx_value args) {
         top = (float)u_num(y, "max") - (float)u_at_number(args, 1);
   float w = u_at_number(args, 2), h = u_at_number(args, 3), width = u_num(x, "extent"),
         height = u_num(y, "extent");
-  scroll_move(x, zxv_truth(u_at(args, 4))
-                     ? left + (w - width) / 2
-                     : scroll_limit(u_num(x, "amount"), left, left + w - width));
-  scroll_move(y, zxv_truth(u_at(args, 5))
-                     ? top + (height + h) / 2
-                     : scroll_limit(u_num(y, "amount"), top + h, top + height));
+  scroll_move(self, 0,
+              zxv_truth(u_at(args, 4))
+                  ? left + (w - width) / 2
+                  : scroll_limit(u_num(x, "amount"), left, left + w - width));
+  scroll_move(self, 1,
+              zxv_truth(u_at(args, 5))
+                  ? top + (height + h) / 2
+                  : scroll_limit(u_num(y, "amount"), top + h, top + height));
   return zxv_undefined();
 }
 #endif

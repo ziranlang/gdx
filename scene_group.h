@@ -10,14 +10,11 @@ static zx_value scene_child(zx_value children, int index) {
   return zxv_method1(children, "get", zxv_number(index));
 }
 
-static void scene_attach(zx_value actor, zx_value stage) {
-  if (u_is_null(stage) && !u_is_null(u_get(actor, "stage")) &&
-      u_is_function(u_get(actor, "_stageLeaving"))) {
-    zxv_call0(u_get(actor, "_stageLeaving"));
-  }
-  if (u_is_function(u_get(actor, "_stageChanged"))) {
-    zxv_call1(u_get(actor, "_stageChanged"), stage);
-  }
+static void scene_attach(zx_value actor, zx_value stage);
+
+/* A group hands the stage on to its children. */
+static zx_value actor_enter(zx_value unused, zx_value args) {
+  zx_value actor = hook_self(args), stage = u_at(args, 1);
   u_set(actor, "stage", stage);
   zx_value children = u_get(actor, "children");
   if (!u_is_null(children)) {
@@ -26,20 +23,42 @@ static void scene_attach(zx_value actor, zx_value stage) {
       scene_attach(scene_child(children, i), stage);
     }
   }
+  return zxv_undefined();
 }
 
-static void scene_leave(zx_value child, int unfocus) {
-  zx_value stage = u_get(child, "stage");
-  if (unfocus && !u_is_null(stage)) {
-    zxv_method1(stage, "unfocus", child);
+static void scene_attach(zx_value actor, zx_value stage) {
+  if (hook_replaced(actor, actor_hooks, HOOK_STAGE)) {
+    hook_call(actor, actor_hooks, HOOK_STAGE, zxv_list(stage));
+  } else {
+    actor_enter(actor, zxv_list(actor, stage));
   }
-  u_set(child, "parent", zxv_null());
-  scene_attach(child, zxv_null());
 }
 
-static zx_value scene_detach(zx_value children, int index, zx_value args) {
-  zx_value child = zxv_method1(children, "removeIndex", zxv_number(index));
-  scene_leave(child, zxv_length(args) < 2 || zxv_truth(u_at(args, 1)));
+static zx_value actor_adopt(zx_value unused, zx_value args) {
+  u_set(hook_self(args), "parent", u_at(args, 1));
+  return zxv_undefined();
+}
+
+static void scene_adopt(zx_value actor, zx_value parent) {
+  if (hook_replaced(actor, actor_hooks, HOOK_PARENT)) {
+    hook_call(actor, actor_hooks, HOOK_PARENT, zxv_list(parent));
+  } else {
+    u_set(actor, "parent", parent);
+  }
+}
+
+static zx_value scene_detach(zx_value self, zx_value children, int index,
+                             zx_value args) {
+  zx_value child = zxv_method1(children, "removeIndex", zxv_number(index)),
+           stage = u_get(self, "stage");
+  if (!u_is_null(stage)) {
+    if (zxv_length(args) < 2 || zxv_truth(u_at(args, 1))) {
+      zxv_method1(stage, "unfocus", child);
+    }
+    gdx_invoke(stage, "actorRemoved", zxv_list(child));
+  }
+  scene_adopt(child, zxv_null());
+  scene_attach(child, zxv_null());
   return child;
 }
 
@@ -166,14 +185,17 @@ static void scene_debug(zx_value self, zx_value enabled, int recursive) {
 static zx_value scene_text(zx_value self, zx_value indent) {
   zx_value name = u_get(self, "name"), children = u_get(self, "children");
   if (u_is_null(name)) {
-    name = u_is_null(children) ? zxv_string("Actor") : zxv_string("Group");
+    name = scene_class(self, NULL);
   }
   if (!u_is_null(children)) {
     int n = u_num(children, "size");
     zx_value next = zxv_concat(indent, zxv_string("|  "));
     for (int i = 0; i < n; i++) {
       name = zxv_concat(name, next);
-      name = zxv_concat(name, scene_text(scene_child(children, i), next));
+      zx_value child = scene_child(children, i);
+      name = zxv_concat(name, u_is_null(u_get(child, "children"))
+                                  ? zxv_method0(child, "toString")
+                                  : scene_text(child, next));
     }
   }
   return name;
@@ -194,8 +216,8 @@ enum {
 };
 
 static void scene_children_changed(zx_value self) {
-  if (u_is_function(u_get(self, "invalidateHierarchy"))) {
-    zxv_method0(self, "invalidateHierarchy");
+  if (hook_replaced(self, group_hooks, HOOK_CHILDREN)) {
+    hook_call(self, group_hooks, HOOK_CHILDREN, zxv_array());
   }
 }
 
@@ -232,23 +254,29 @@ static zx_value scene_children(zx_value binding, zx_value args) {
     } else {
       zxv_method2(children, "insert", zxv_number(index), child);
     }
-    u_set(child, "parent", self);
+    scene_adopt(child, self);
     scene_attach(child, u_get(self, "stage"));
     scene_children_changed(self);
   } else if (op == SG_REMOVE) {
     int index = scene_index(children, a);
     if (index >= 0) {
-      scene_detach(children, index, args);
+      scene_detach(self, children, index, args);
       scene_children_changed(self);
     }
     return zxv_boolean(index >= 0);
   } else if (op == SG_REMOVE_AT) {
-    zx_value child = scene_detach(children, u_int(args, 0), args);
+    zx_value child = scene_detach(self, children, u_int(args, 0), args);
     scene_children_changed(self);
     return child;
   } else if (op == SG_CLEAR) {
+    zx_value stage = u_get(self, "stage");
     for (int i = 0; i < n; i++) {
-      scene_leave(scene_child(children, i), !zxv_length(args) || zxv_truth(a));
+      zx_value child = scene_child(children, i);
+      if (!u_is_null(stage) && (!zxv_length(args) || zxv_truth(a))) {
+        zxv_method1(stage, "unfocus", child);
+      }
+      scene_attach(child, zxv_null());
+      scene_adopt(child, zxv_null());
     }
     zxv_method0(children, "clear");
     scene_children_changed(self);
@@ -367,10 +395,12 @@ static zx_value scene_actor_method(zx_value binding, zx_value args) {
 
 static zx_value scene_actor_new(zx_value binding, zx_value args) {
   zx_value self = zxv_object(), modes = u_at(binding, 0);
-  u_set(self, "[[java:com.badlogic.gdx.scenes.scene2d.Actor]]", zxv_boolean(1));
+  scene_open(self);
+  gdx_identify(self, SCENE_BASE "Actor");
   u_set(self, "__sceneActor", zxv_bind(scene_identity, self));
   u_set(self, "drawDebug", zxv_bind(actor_draw_debug, self));
   u_set(self, "firstAscendant", zxv_bind(actor_first_ascendant, self));
+  hook_share(self, actor_hooks);
   scene_geometry_init(self);
   scene_ticks_init(self);
   scene_dispatch_init(self);
@@ -412,7 +442,7 @@ static zx_value scene_actor_new(zx_value binding, zx_value args) {
     }
   }
   if (group) {
-    u_set(self, "[[java:com.badlogic.gdx.scenes.scene2d.Group]]", zxv_boolean(1));
+    gdx_identify(self, SCENE_BASE "Group");
     gdx_implement(self, SCENE_BASE "utils.Cullable");
     u_set(self, "children",
           zxv_call2(zxv_import("./collections.c", "SnapshotArray"), zxv_boolean(1),
@@ -422,6 +452,7 @@ static zx_value scene_actor_new(zx_value binding, zx_value args) {
     scene_property(self, "transform", "isTransform", "setTransform", 4);
     scene_property(self, "cullingArea", "getCullingArea", "setCullingArea", 5);
     scene_read(self, "children", "getChildren");
+    hook_share(self, group_hooks);
     const char *edits[] = {"addActor",      "addActorAt",  "addActorBefore",
                            "addActorAfter", "removeActor", "removeActorAt",
                            "clearChildren", "findActor",   "swapActor",

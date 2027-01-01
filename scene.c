@@ -51,6 +51,7 @@ static void scene_property(zx_value self, const char *key, const char *getter,
 #include "scene_event.h"
 #include "scene_dispatch.h"
 #include "scene_click.h"
+#include "scene_hooks.h"
 #include "scene_transform.h"
 #include "scene_actions.h"
 #include "scene_factories.h"
@@ -116,16 +117,24 @@ static zx_value scene_change(zx_value actor) {
 #include "scene_drag_drop.h"
 #include "scene_particle.h"
 #include "scene_interfaces.h"
+#include "scene_hook_table.h"
 
 static void zx_module_init(void) {
+  scene_hooks_fill();
+  action_hooks_fill();
+  control_hooks_fill();
+  pane_hooks_fill();
+  field_hooks_fill();
   zxv_type_source(
-      "import type { CharArray } from \"./arrays.c\";\n"
+      "import type { CharArray, FloatArray } from \"./arrays.c\";\n"
       "import type { DelayedRemovalArray } from \"./collections.c\";\n"
-      "import type { GdxArray } from \"./collections.c\";\n"
+      "import type { GdxArray, PoolManager } from \"./collections.c\";\n"
       "import type { OrderedSet } from \"./collections.c\";\n"
       "import type { SnapshotArray } from \"./collections.c\";\n"
       "import type { Color } from \"./color.c\";\n"
       "import type { Justify } from \"./contracts.c\";\n"
+      "import type { Matrix4 } from \"./math.c\";\n"
+      "import type { ShapeRenderer } from \"./shapes.c\";\n"
       "import type { Batch, TextureAtlas } from \"./contracts.c\";\n"
       "import type { NinePatch } from \"./contracts.c\";\n"
       "import type { Sprite } from \"./contracts.c\";\n"
@@ -135,10 +144,12 @@ static void zx_module_init(void) {
       "import type { Drawable } from \"./records.c\";\n"
       "import type { ButtonStyle, TextButtonStyle, ImageButtonStyle, "
       "ImageTextButtonStyle, CheckBoxStyle, SliderStyle } from \"./records.c\";\n"
-      "import type { GlyphLayout } from \"./records.c\";\n"
+      "import type { BitmapFont, BitmapFontCache, GlyphLayout, LabelStyle } from "
+      "\"./records.c\";\n"
       "import type { TiledDrawable } from \"./records.c\";\n"
       "export interface Skin extends TableSkin "
-      "{dispose():void;getJsonClassTags():any;add(name:string,resource:unknown,type?:"
+      "{dispose():void;getJsonLoader(file:any):any;getJsonClassTags():any;add(name:"
+      "string,resource:unknown,type?:"
       "unknown):void;remove(name:string,type:"
       "unknown):void;get(type:unknown):any;get(name:string,type:unknown):any;optional("
       "name:string,type:unknown):any;has(name:string,type:unknown):boolean;getAll(type:"
@@ -177,7 +188,9 @@ static void zx_module_init(void) {
       ":boolean;first():T;clear():void;orderedItems():SelectionArray<T>;iterator():"
       "SelectionIterator<T>;} "
       "export interface "
-      "Selection<T>{items():OrderedSet<T>;iterator():SelectionIterator<T>;toString("
+      "Selection<T>{"
+      "changed():void;"
+      "items():OrderedSet<T>;iterator():SelectionIterator<T>;toString("
       "):string;toArray(array?:GdxArray<T>):GdxArray<T>;size():number;"
       "isEmpty():boolean;notEmpty():boolean;hasItems():boolean;first():T|null;"
       "getLastSelected():T|null;contains(item:T|null):boolean;add(item:T|null):void;"
@@ -212,7 +225,9 @@ static void zx_module_init(void) {
       "ImageRegion):Image;new(d?:"
       "SceneDrawable|null,s?:ImageScaling,align?:number):Image}; "
       "export interface PaneStyle {handle:SceneDrawable|null;} export "
-      "interface SplitPane extends WidgetGroup { getStyle():PaneStyle; "
+      "interface SplitPane extends WidgetGroup {"
+      "clampSplitAmount():void;"
+      " getStyle():PaneStyle; "
       "setStyle(s:PaneStyle):void; setFirstWidget(a:Actor|null):void; "
       "setSecondWidget(a:Actor|null):void; setSplitAmount(x:number):void; "
       "getSplitAmount():number; setMinSplitAmount(x:number):void; "
@@ -225,7 +240,15 @@ static void zx_module_init(void) {
       "export interface ScrollStyle { background: SceneDrawable|null; corner: "
       "SceneDrawable|null; hScroll:SceneDrawable|null; hScrollKnob:SceneDrawable|null; "
       "vScroll:SceneDrawable|null; vScrollKnob:SceneDrawable|null; }\n"
-      "export interface ScrollPane extends WidgetGroup { getActor():Actor|null; "
+      "export interface ScrollPane extends WidgetGroup {"
+      "addCaptureListener():void;addCaptureListener("
+      "listener:EventListener):boolean;getFlickScrollListener("
+      "):ActorGestureListener;addScrollListener():void;drawScrollBars(batch:Batch,"
+      "r:number,g:number,b:number,a:number):void;scrollX(pixels:number):void;"
+      "scrollY(pixels:number):void;visualScrollX(pixels:number):void;visualScrollY("
+      "pixels:number):void;getMouseWheelX():number;getMouseWheelY():number;"
+      "smoothScroll(difference:number,delta:number):number;"
+      " getActor():Actor|null; "
       "setActor(actor:Actor|null):void; getWidget():Actor|null; "
       "cancelTouchFocus():void; setCancelTouchFocus(cancel:boolean):void; "
       "setWidget(actor:Actor|null):void; getStyle():ScrollStyle; "
@@ -274,7 +297,12 @@ static void zx_module_init(void) {
       "disabledKnob:SceneDrawable|null; knobBefore:SceneDrawable|null; "
       "disabledKnobBefore:SceneDrawable|null; knobAfter:SceneDrawable|null; "
       "disabledKnobAfter:SceneDrawable|null; } export interface ProgressBar "
-      "extends Widget { getMinValue():number; getMaxValue():number; "
+      "extends Widget {"
+      "getBackgroundDrawable():Drawable|null;getKnobDrawable():Drawable|null;"
+      "getKnobBeforeDrawable():Drawable|null;getKnobAfterDrawable():Drawable|null;"
+      "getKnobPosition():number;round(value:number):number;clamp("
+      "value:number):number;"
+      " getMinValue():number; getMaxValue():number; "
       "getValue():number; setValue(value:number):boolean; "
       "getStepSize():number;setStepSize(step:number):void;setRange(min:number,max:"
       "number):void; "
@@ -413,10 +441,17 @@ static void zx_module_init(void) {
       "null; setCullingArea(area: SceneBounds | null): void; "
       "localToDescendantCoordinates<T extends SceneVector>(actor: Actor, point: "
       "T): T; setDebug(value: boolean, recursive?: boolean): void; debugAll(): "
-      "Group; }\n"
+      "Group; drawChildren(batch: Batch, parentAlpha: number): void; "
+      "drawDebugChildren(shapes: ShapeRenderer): void; computeTransform(): Matrix4; "
+      "applyTransform(target: Batch | ShapeRenderer, transform: Matrix4): void; "
+      "resetTransform(target: Batch | ShapeRenderer): void; childrenChanged(): void; "
+      "}\n"
       "export declare const Actor: { new(): Actor; POOLS: any; };\n"
       "export declare const Group: { new(): Group; };\n"
-      "export interface Stage { act(delta?:number):void; draw():void; dispose():void; "
+      "export interface Stage {pools:PoolManager;"
+      "actorRemoved(actor:Actor):void;isInsideViewport(screenX:number,"
+      "screenY:number):boolean;"
+      " act(delta?:number):void; draw():void; dispose():void; "
       "getActionsRequestRendering():boolean; "
       "setActionsRequestRendering(v:boolean):void; setDebugAll(v:boolean):void; "
       "setDebugInvisible(v:boolean):void; "
@@ -451,7 +486,8 @@ static void zx_module_init(void) {
       "addCaptureListener(l:EventListener):boolean; "
       "removeCaptureListener(l:EventListener):boolean;} export declare const "
       "Stage:{new(viewport?:any,batch?:unknown):Stage;}; "
-      "export interface SceneAction { act(delta: number): boolean; restart(): "
+      "export interface SceneAction { actor: any; target: any; act(delta: number): "
+      "boolean; restart(): "
       "void; reset(): void; setActor(actor: Actor | null): void; getActor(): "
       "Actor | null; setTarget(actor: Actor | null): void; getTarget(): Actor | "
       "null; toString(): string; getPool(): any; setPool(pool: unknown): void; }\n"
@@ -462,7 +498,8 @@ static void zx_module_init(void) {
       "getDuration(): number; setDuration(value: number): void; getTime(): "
       "number; setTime(value: number): void; getInterpolation(): SceneCurve | "
       "null; setInterpolation(value: SceneCurve | null): void; isReverse(): "
-      "boolean; setReverse(value: boolean): void; isComplete(): boolean; }\n"
+      "boolean; setReverse(value: boolean): void; isComplete(): boolean; begin(): "
+      "void; end(): void; update(percent: number): void; }\n"
       "export interface FloatAction extends SceneTemporal { getStart(): number; "
       "setStart(value: number): void; getEnd(): number; setEnd(value: number): "
       "void; getValue(): number; setValue(value: number): void; }\n"
@@ -502,20 +539,24 @@ static void zx_module_init(void) {
       "Color; setEndColor(color: SceneColor): void; getColor(): Color | "
       "null; setColor(color: SceneColor | null): void; }\n"
       "export declare const ColorAction: { new(): ColorAction; };\n"
-      "export interface MoveByAction extends SceneTemporal { getAmountX(): "
+      "export interface MoveByAction extends SceneTemporal { updateRelative(change: "
+      "number): void; getAmountX(): "
       "number; setAmountX(value: number): void; getAmountY(): number; "
       "setAmountY(value: number): void; setAmount(x: number, y: number): void; }\n"
       "export declare const MoveByAction: { new(): MoveByAction; };\n"
-      "export interface SizeByAction extends SceneTemporal { getAmountWidth(): "
+      "export interface SizeByAction extends SceneTemporal { updateRelative(change: "
+      "number): void; getAmountWidth(): "
       "number; setAmountWidth(value: number): void; getAmountHeight(): number; "
       "setAmountHeight(value: number): void; setAmount(width: number, height: "
       "number): void; }\n"
       "export declare const SizeByAction: { new(): SizeByAction; };\n"
-      "export interface ScaleByAction extends SceneTemporal { getAmountX(): "
+      "export interface ScaleByAction extends SceneTemporal { updateRelative(change: "
+      "number): void; getAmountX(): "
       "number; setAmountX(value: number): void; getAmountY(): number; "
       "setAmountY(value: number): void; setAmount(x: number, y?: number): void; }\n"
       "export declare const ScaleByAction: { new(): ScaleByAction; };\n"
-      "export interface RotateByAction extends SceneTemporal { getAmount(): "
+      "export interface RotateByAction extends SceneTemporal { updateRelative(change: "
+      "number): void; getAmount(): "
       "number; setAmount(value: number): void; }\n"
       "export declare const RotateByAction: { new(): RotateByAction; };\n"
       "export interface VisibleAction extends SceneAction { isVisible(): boolean; "
@@ -548,13 +589,17 @@ static void zx_module_init(void) {
       "export interface RemoveAction extends SceneAction { getAction(): "
       "SceneAction | null; setAction(value: SceneAction | null): void; }\n"
       "export declare const RemoveAction: { new(): RemoveAction; };\n"
-      "export interface DelayAction extends SceneAction { getAction(): "
+      "export interface DelayAction extends SceneAction { child: any; delegate(delta: "
+      "number): "
+      "boolean; getAction(): "
       "SceneAction | null; setAction(value: SceneAction | null): void; finish(): "
       "void; getTime(): number; setTime(time: number): void; getDuration(): "
       "number; setDuration(duration: number): void; }\n"
       "export declare const DelayAction: { new(duration?: number): DelayAction; "
       "};\n"
-      "export interface TimeScaleAction extends SceneAction { getAction(): "
+      "export interface TimeScaleAction extends SceneAction { child: any; "
+      "delegate(delta: number): "
+      "boolean; getAction(): "
       "SceneAction | null; setAction(value: SceneAction | null): void; "
       "getScale(): number; setScale(value: number): void; }\n"
       "export declare const TimeScaleAction: { new(): TimeScaleAction; };\n"
@@ -581,13 +626,17 @@ static void zx_module_init(void) {
       "export declare const CountdownEventAction: { new<T = any>(eventClass: unknown, "
       "count: "
       "number): CountdownEventAction<T>; };\n"
-      "export interface RepeatAction extends SceneAction { getAction(): SceneAction | "
+      "export interface RepeatAction extends SceneAction { child: any; delegate(delta: "
+      "number): "
+      "boolean; getAction(): SceneAction | "
       "null; "
       "setAction(action: SceneAction | null): void; finish(): void; getCount(): "
       "number; setCount(count: number): void; }\n"
       "export declare const RepeatAction: { new(): RepeatAction; readonly FOREVER: "
       "number; };\n"
-      "export interface AfterAction extends SceneAction { getAction(): "
+      "export interface AfterAction extends SceneAction { child: any; delegate(delta: "
+      "number): "
+      "boolean; getAction(): "
       "SceneAction | null; setAction(value: SceneAction | null): void; }\n"
       "export declare const AfterAction: { new(): AfterAction; };\n"
       "export interface Actions { moveTo(x: number, y: number): MoveToAction; "
@@ -654,8 +703,7 @@ static void zx_module_init(void) {
       "Action}; export interface FinishableAction {finish():void;} export declare "
       "const "
       "FinishableAction:{}; "
-      "export interface TemporalAction extends SceneTemporal {begin():void;end():void;"
-      "update(percent:number):void;} export declare const "
+      "export interface TemporalAction extends SceneTemporal {} export declare const "
       "TemporalAction:{new(duration?:"
       "number,curve?:SceneCurve|null):TemporalAction}; "
       "export interface RelativeTemporalAction extends TemporalAction {updateRelative("
@@ -665,7 +713,8 @@ static void zx_module_init(void) {
       "{handle(event:any):boolean;"
       "isActive():boolean;setActive(active:boolean):void;} export declare const "
       "EventAction:{new<T = any>(type:unknown):EventAction<T>}; "
-      "export interface DelegateAction extends SceneAction {delegate(delta:number):"
+      "export interface DelegateAction extends SceneAction "
+      "{child:any;delegate(delta:number):"
       "boolean;getAction():SceneAction|null;setAction(action:SceneAction|null):void;} "
       "export declare const DelegateAction:{new():DelegateAction}; "
       "export interface ChangeEvent extends Event {} export declare const ChangeEvent:"
@@ -706,7 +755,8 @@ static void zx_module_init(void) {
       "maxHeight: Value; percentWidth(percent: number): Value; "
       "percentWidth(percent: number, actor: Actor): Value; percentHeight(percent: "
       "number): Value; percentHeight(percent: number, actor: Actor): Value; };\n"
-      "export interface ButtonGroup<T extends Button> {add(...buttons:T[]):void; "
+      "export interface ButtonGroup<T extends Button> "
+      "{canCheck(button:T,checked:boolean):boolean;add(...buttons:T[]):void; "
       "add(buttons:T[]):void; remove(buttons:T[]):void; remove(...buttons:T[]):void; "
       "clear():void; uncheckAll():void; "
       "setChecked(text:string|null):void;getChecked():T|null; "
@@ -727,7 +777,9 @@ static void zx_module_init(void) {
       "export interface SceneSliderStyle extends SceneBarStyle "
       "{backgroundDown:any;backgroundOver:any;knobDown:any;knobOver:any;} export "
       "interface Slider extends ProgressBar "
-      "{getStyle():SliderStyle;setButton(button:number):void;isDragging():boolean;"
+      "{"
+      "snap(value:number):number;"
+      "getStyle():SliderStyle;setButton(button:number):void;isDragging():boolean;"
       "isOver():boolean;getSnapToValues():number[]|null;getSnapToValuesThreshold():"
       "number;setSnapToValues(values:number[]|null,threshold:number):void;"
       "setSnapToValues(threshold:number,values:number[]|null):void;setSnapToValues("
@@ -740,7 +792,9 @@ static void zx_module_init(void) {
       "{imageUp:any;imageDown:any;imageChecked:any;imageOver:any;imageDisabled:any;"
       "imageCheckedDown:any;imageCheckedOver:any;} export interface ImageButton "
       "extends Button "
-      "{getImage():Image;getImageCell():Cell;getStyle():ImageButtonStyle;} export "
+      "{"
+      "newImage():Image;getImageDrawable():Drawable|null;updateImage():void;"
+      "getImage():Image;getImageCell():Cell;getStyle():ImageButtonStyle;} export "
       "declare const "
       "ImageButton:{new(skin:Skin,name?:string):ImageButton;new(style:SceneImageStyle):"
       "ImageButton;new(up:SceneDrawable|null,down?:SceneDrawable|null,checked?:"
@@ -751,25 +805,35 @@ static void zx_module_init(void) {
       "{checkboxOn:any;checkboxOff:any;} "
       "export interface SceneImageTextStyle extends SceneTextStyle,SceneImageStyle {} "
       "export interface TextButton extends Button "
-      "{getStyle():TextButtonStyle;getLabel():Label;setLabel(label:Label):void;"
+      "{"
+      "newLabel(text:string|null,style:LabelStyle):Label;getFontColor():Color|null;"
+      "getStyle():TextButtonStyle;getLabel():Label;setLabel(label:Label):void;"
       "getLabelCell():Cell;getText():CharArray;setText(text:string|null):void;} export "
       "declare const "
       "TextButton:{new(text:string|null,style:Skin|SceneTextStyle,name?:string):"
       "TextButton;}; "
       "export interface ImageTextButton extends Button "
-      "{getImage():Image;getImageCell():Cell;getStyle():ImageTextButtonStyle;getLabel()"
+      "{"
+      "newImage():Image;newLabel(text:string|null,style:LabelStyle):Label;"
+      "getImageDrawable():Drawable|null;updateImage():void;getFontColor("
+      "):Color|null;"
+      "getImage():Image;getImageCell():Cell;getStyle():ImageTextButtonStyle;getLabel()"
       ":"
       "Label;setLabel(label:Label):void;getLabelCell():Cell;getText():CharArray;"
       "setText(text:string|LabelText|null):void;} export declare const "
       "ImageTextButton:{new(text:string|null,style:Skin|SceneImageTextStyle,name?:"
       "string):ImageTextButton;}; "
       "export interface CheckBox extends TextButton "
-      "{getImage():Image;getImageCell():Cell;getStyle():CheckBoxStyle;getLabel():"
+      "{"
+      "newImage():Image;getImageDrawable():Drawable|null;"
+      "getImage():Image;getImageCell():Cell;getStyle():CheckBoxStyle;getLabel():"
       "Label;setLabel(label:Label):void;getLabelCell():Cell;getText():CharArray;"
       "setText(text:string|null):void;} export declare const "
       "CheckBox:{new(text:string|null,style:Skin|SceneCheckStyle,name?:string):"
       "CheckBox;}; "
-      "export interface Button extends Table { setChecked(v:boolean):void; "
+      "export interface Button extends Table {"
+      "getBackgroundDrawable():Drawable|null;"
+      " setChecked(v:boolean):void; "
       "toggle():void; isChecked():boolean; isPressed():boolean; isOver():boolean; "
       "getClickListener():ClickListener; isDisabled():boolean; "
       "setDisabled(v:boolean):void; setProgrammaticChangeEvents(v:boolean):void; "
@@ -818,19 +882,39 @@ static void zx_module_init(void) {
       "field:TextField,ch:number):void;}|null):void;next(up:boolean):TextField|null;"
       "getTextFieldFilter():SceneFieldFilter|null;setTextFieldFilter(filter:"
       "SceneFieldFilter|null):void;getOnscreenKeyboard():SceneKeyboard;"
-      "setOnscreenKeyboard(keyboard:SceneKeyboard):void;} export declare const "
+      "setOnscreenKeyboard(keyboard:SceneKeyboard):void;text:string;cursor:number;"
+      "selectionStart:number;hasSelection:boolean;writeEnters:boolean;glyphLayout:"
+      "GlyphLayout;glyphPositions:FloatArray;displayText:string;fontOffset:number;"
+      "textHeight:number;textOffset:number;visibleTextStart:number;visibleTextEnd:"
+      "number;initialize():void;createInputListener():InputListener;letterUnderCursor("
+      "x:number):number;isWordCharacter(c:number):boolean;wordUnderCursor(at:number):"
+      "number[];calculateOffsets():void;getBackgroundDrawable():Drawable|null;getTextY("
+      "font:BitmapFont,background:Drawable|null):number;drawBackground(background:"
+      "Drawable,batch:unknown,x:number,y:number,width:number,height:number):void;"
+      "drawSelection(selection:Drawable,batch:unknown,font:BitmapFont,x:number,y:"
+      "number):void;drawText(batch:unknown,font:BitmapFont,x:number,y:number):void;"
+      "drawMessageText(batch:unknown,font:BitmapFont,x:number,y:number,maxWidth:"
+      "number):void;drawCursor(cursor:Drawable,batch:unknown,font:BitmapFont,x:number,"
+      "y:number):void;updateDisplayText():void;moveCursor(forward:boolean,jump:"
+      "boolean):void;continueCursor(index:number,offset:number):boolean;} export "
+      "declare const "
       "TextField:{new(text:string|null,style:SceneFieldStyle|Skin,name?:string):"
       "TextField;undoMax:number;keyRepeatInitialTime:number;keyRepeatTime:number;"
+      "readonly BACKSPACE:number;readonly TAB:number;readonly NEWLINE:number;readonly "
+      "CARRIAGE_RETURN:number;readonly DELETE:number;readonly BULLET:number;"
       "DEFAULT_ONSCREEN_KEYBOARD:SceneKeyboard;}; "
       "export interface TextArea extends TextField {getCursorLine():number;"
       "getFirstLineShowing():number;getLines():number;getLinesShowing():number;"
       "newLineAtEnd():boolean;getCursorX():number;getCursorY():number;moveCursorLine("
       "line:number):void;setPrefRows(rows:number):void;} export declare const TextArea:"
       "{new(text:string|null,style:SceneFieldStyle|Skin,name?:string):TextArea}; "
-      "export type TextFieldClickListener=ClickListener; export declare const "
-      "TextFieldClickListener:{new(field:TextField):ClickListener}; export type "
-      "TextAreaListener=ClickListener; export declare const TextAreaListener:{new(area:"
-      "TextArea):ClickListener}; export type OnscreenKeyboard=SceneKeyboard; export "
+      "export interface TextFieldClickListener extends ClickListener "
+      "{setCursorPosition(x:number,y:number):void;goHome(jump:boolean):void;goEnd(jump:"
+      "boolean):void;scheduleKeyRepeatTask(keycode:number):void;checkFocusTraversal("
+      "character:number):boolean;} export declare const TextFieldClickListener:{new("
+      "field:TextField):TextFieldClickListener}; export type TextAreaListener="
+      "TextFieldClickListener; export declare const TextAreaListener:{new(area:"
+      "TextArea):TextAreaListener}; export type OnscreenKeyboard=SceneKeyboard; export "
       "declare const OnscreenKeyboard:{}; export type NativeOnscreenKeyboard="
       "SceneKeyboard; export declare const "
       "NativeOnscreenKeyboard:{new():SceneKeyboard}; "
@@ -840,7 +924,12 @@ static void zx_module_init(void) {
       "ScrollStyle|null;overFontColor:any;disabledFontColor:any;backgroundDisabled:any;"
       "backgroundOver:any;backgroundOpen:any;} export interface SelectBox<T> extends "
       "Widget "
-      "{getStyle():SceneSelectStyle;setStyle(st:SceneSelectStyle|null):void;getItems():"
+      "{"
+      "newScrollPane():SelectBoxScrollPane<T>;getBackgroundDrawable("
+      "):Drawable|null;getFontColor():Color;drawItem(batch:Batch,font:BitmapFont,"
+      "item:T,x:number,y:number,width:number):GlyphLayout;toString(item?:T):string;"
+      "onShow(pane:Actor,below:boolean):void;onHide(pane:Actor):void;"
+      "getStyle():SceneSelectStyle;setStyle(st:SceneSelectStyle|null):void;getItems():"
       "GdxArray<T>;setItems(...items:T[]):void;setItems(items:T[]):void;setItems(items:"
       "SelectionArray<T>):"
       "void;clearItems():void;getSelection():ArraySelection<T>;getSelected():T|null;"
@@ -855,14 +944,21 @@ static void zx_module_init(void) {
       "declare const "
       "SelectBox:{new<T>(style:SceneSelectStyle|Skin,name?:string):SelectBox<T>;}; "
       "export interface SelectBoxScrollPane<T> extends ScrollPane "
-      "{getList():List<T>;getSelectBox():SelectBox<T>;show(stage:Stage):void;hide():"
+      "{"
+      "newList():List<T>;"
+      "getList():List<T>;getSelectBox():SelectBox<T>;show(stage:Stage):void;hide():"
       "void;} export declare const "
       "SelectBoxScrollPane:{new<T>(box:SelectBox<T>):SelectBoxScrollPane<T>;}; "
       "export interface SceneListStyle "
       "{font:any;fontColorSelected:any;fontColorUnselected:any;selection:any;down:any;"
       "over:any;background:any;} "
       "export interface List<T> extends Widget "
-      "{setItems(...items:T[]):void;setItems(items:T[]):void;setItems(items:"
+      "{"
+      "drawBackground(batch:Batch,parentAlpha:number):void;drawSelection("
+      "batch:Batch,drawable:Drawable|null,x:number,y:number,width:number,"
+      "height:number):void;drawItem(batch:Batch,font:BitmapFont,index:number,"
+      "item:T,x:number,y:number,width:number):GlyphLayout;"
+      "setItems(...items:T[]):void;setItems(items:T[]):void;setItems(items:"
       "SelectionArray<T>):void;getItems():"
       "GdxArray<T>;clearItems():void;setStyle(style:SceneListStyle|null):void;"
       "getStyle():SceneListStyle;getSelected():T|null;getSelectedIndex():number;"
@@ -875,24 +971,29 @@ static void zx_module_init(void) {
       "number):void;toString(item?:T):string;draw(batch:unknown,parentAlpha:number):"
       "void;} export declare const "
       "List:{new<T>(style:SceneListStyle|Skin,name?:string):List<T>;}; "
-      "export interface LabelText "
+      "export interface SceneText {toString():string;} export interface LabelText "
       "{size:number;append(v:unknown):LabelText;clear():void;toString():string;} "
       "export interface LabelGlyphs "
       "{width:number;height:number;glyphCount:number;runs:SelectionArray<any>;} export "
       "interface SceneLabelStyle {font:any;fontColor:any;background:any;} export "
       "interface Label extends Widget "
-      "{setStyle(style:SceneLabelStyle|null):void;getStyle():SceneLabelStyle;getText():"
-      "CharArray;setText(text:number):boolean;setText(text:string|LabelText|null):void;"
-      "textEquals(text:string|LabelText):boolean;getGlyphLayout():GlyphLayout;"
+      "{"
+      "computePrefSize(layout:GlyphLayout):void;getBitmapFontCache("
+      "):BitmapFontCache;"
+      "setStyle(style:SceneLabelStyle|null):void;getStyle():SceneLabelStyle;getText():"
+      "CharArray;setText(text:number):boolean;setText(text:string|SceneText|null):void;"
+      "textEquals(text:string|SceneText):boolean;getGlyphLayout():GlyphLayout;"
       "getFontScaleX():number;getFontScaleY():number;setFontScale(x:number,y?:number):"
       "void;setFontScaleX(x:number):void;setFontScaleY(y:number):void;setAlignment("
       "label:number,line?:number):void;getLabelAlign():number;getLineAlign():number;"
       "getWrap():boolean;setWrap(v:boolean):void;setEllipsis(text:string|boolean|null):"
       "void;getJustify():Justify;setJustify(mode:SceneEnum|null):void;draw(batch:"
       "unknown,parentAlpha:number):void;} export declare const "
-      "Label:{new(text:string|LabelText|null,style:SceneLabelStyle|Skin,name?:string,"
+      "Label:{new(text:string|SceneText|null,style:SceneLabelStyle|Skin,name?:string,"
       "color?:string|SceneColor):Label;}; "
-      "export interface Table extends WidgetGroup { "
+      "export interface Table extends WidgetGroup {"
+      "drawBackground(batch:Batch,parentAlpha:number,x:number,y:number):void;"
+      " "
       "add(text:string,style?:string,color?:string|SceneColor):Cell;add(actor?: Actor "
       "| null): Cell; "
       "add(actors:Actor[]):Table; add(first:Actor, "
@@ -999,7 +1100,9 @@ static void zx_module_init(void) {
       "export interface Widget extends Actor, Layout { needsLayout(): boolean; }\n"
       "export interface WidgetGroup extends Group, Layout { needsLayout(): boolean; }\n"
       "export declare const Widget: { new(): Widget; };\n"
-      "export interface ParticleEffectActor extends Actor { start():void; "
+      "export interface ParticleEffectActor extends Actor {running:boolean;"
+      "lastDelta:number;ownsEffect:boolean;"
+      " start():void; "
       "cancel():void; allowCompletion():void; dispose():void; isRunning():boolean; "
       "getEffect():any; isResetOnStart():boolean; setResetOnStart(reset:boolean):"
       "ParticleEffectActor; isAutoRemove():boolean; setAutoRemove(remove:boolean):"
@@ -1011,7 +1114,9 @@ static void zx_module_init(void) {
       "export interface SceneDrawable { getMinWidth(): number; getMinHeight(): "
       "number; getTopHeight(): number; getBottomHeight(): number; getLeftWidth(): "
       "number; getRightWidth(): number; }\n"
-      "export interface Container<T = Actor> extends WidgetGroup { getActor(): T | "
+      "export interface Container<T = Actor> extends WidgetGroup { "
+      "drawBackground(batch: Batch, parentAlpha: number, x: number, y: number): void; "
+      "getActor(): T | "
       "null; "
       "setActor(actor: T | null): void; getBackground(): Drawable | "
       "null; setBackground(background: SceneDrawable | null): void; "
@@ -1054,7 +1159,10 @@ static void zx_module_init(void) {
       "Actor>(actor: T | "
       "null): Container<T>; };\n"
       "export interface Node<N=any,V=any,A extends Actor=Actor> "
-      "{setExpanded(expanded:boolean):void;isExpanded():boolean;add(node:N):void;"
+      "{"
+      "addToTree(tree:Tree<N,V>,actorIndex:number):number;removeFromTree("
+      "tree:Tree<N,V>,actorIndex:number):void;"
+      "setExpanded(expanded:boolean):void;isExpanded():boolean;add(node:N):void;"
       "addAll(nodes:SelectionArray<N>):void;insert(index:number,node:N):void;remove():"
       "void;remove(node:N):void;clearChildren():void;getTree():Tree<N,V>|null;setActor("
       "actor:A):void;getActor():A;getChildren():GdxArray<N>;hasChildren():"
@@ -1072,7 +1180,17 @@ static void zx_module_init(void) {
       "{plus:any;minus:any;plusOver:any;minusOver:any;over:any;selection:any;"
       "background:any;} "
       "export interface Tree<N=any,V=any> extends WidgetGroup "
-      "{setStyle(style:SceneTreeStyle|null):void;getStyle():SceneTreeStyle;add(node:N):"
+      "{"
+      "drawBackground(batch:Batch,parentAlpha:number):void;drawIcons(batch:Batch,"
+      "r:number,g:number,b:number,a:number,parent:N|null,nodes:GdxArray<N>,"
+      "indent:number,plusMinusWidth:number):number;drawSelection(node:N,"
+      "selection:Drawable,batch:Batch,x:number,y:number,width:number,"
+      "height:number):void;drawOver(node:N,over:Drawable,batch:Batch,x:number,"
+      "y:number,width:number,height:number):void;drawExpandIcon(node:N,"
+      "icon:Drawable,batch:Batch,x:number,y:number):void;drawIcon(node:N,"
+      "icon:Drawable,batch:Batch,x:number,y:number):void;getExpandIcon(node:N,"
+      "iconX:number):Drawable;"
+      "setStyle(style:SceneTreeStyle|null):void;getStyle():SceneTreeStyle;add(node:N):"
       "void;insert(index:number,node:N):void;remove():boolean;remove(node:N):void;"
       "getNodeAt(y:number):N|null;getSelection():Selection<N>;getSelectedNode():N|null;"
       "getSelectedValue():V|null;getRootNodes():GdxArray<N>;getNodes():"
@@ -1088,7 +1206,11 @@ static void zx_module_init(void) {
       "export interface SceneWindowStyle "
       "{background:any;titleFont:any;titleFontColor:any;stageBackground:any;} "
       "export interface Window extends Table "
-      "{setStyle(style:SceneWindowStyle|null):void;getStyle():SceneWindowStyle;"
+      "{"
+      "edge:number;dragging:boolean;newLabel(text:string,style:LabelStyle):Label;"
+      "drawStageBackground(batch:Batch,parentAlpha:number,x:number,y:number,"
+      "width:number,height:number):void;"
+      "setStyle(style:SceneWindowStyle|null):void;getStyle():SceneWindowStyle;"
       "keepWithinStage():void;setKeepWithinStage(keep:boolean):void;isMovable():"
       "boolean;setMovable(movable:boolean):void;isModal():boolean;setModal(modal:"
       "boolean):void;isResizable():boolean;setResizable(resizable:boolean):void;"
@@ -1096,7 +1218,9 @@ static void zx_module_init(void) {
       "getTitleLabel():Label;} export declare const Window:{new(title:string|null,"
       "style:SceneWindowStyle|Skin,name?:string):Window}; "
       "export interface Dialog extends Window "
-      "{getContentTable():Table;getButtonTable():Table;text(label:Label):Dialog;text("
+      "{"
+      "ignoreTouchDown:InputListener;"
+      "getContentTable():Table;getButtonTable():Table;text(label:Label):Dialog;text("
       "text:string|null,style?:SceneLabelStyle):Dialog;button(button:Button,result?:"
       "unknown):Dialog;button(text:string|null,result?:unknown,style?:"
       "SceneTextStyle):Dialog;show(stage:Stage,action?:SceneAction|null):Dialog;hide("
@@ -1157,7 +1281,9 @@ static void zx_module_init(void) {
       "export declare const Tooltip:{new<T extends Actor=Actor>(contents:T|null,"
       "manager?:TooltipManager):Tooltip<T>}; "
       "export interface SceneTooltipStyle {label:any;background:any;wrapWidth:number;} "
-      "export interface TextTooltip extends Tooltip<Label> {setStyle(style:"
+      "export interface TextTooltip extends Tooltip<Label> {"
+      "newLabel(text:string|null,style:LabelStyle):Label;"
+      "setStyle(style:"
       "SceneTooltipStyle|null):void;getStyle():SceneTooltipStyle;} export declare "
       "const TextTooltip:{new(text:string|null,style:SceneTooltipStyle|Skin,name?:"
       "string):TextTooltip;new(text:string|null,manager:TooltipManager,style:"
@@ -1204,11 +1330,12 @@ static void zx_module_init(void) {
   zxv_export("Event", gdx_register(zxv_bind(scene_event_new, zxv_boolean(0)),
                                    "com.badlogic.gdx.scenes.scene2d.Event",
                                    GDX_DEFAULT_CTOR, 0));
-  zxv_export("InputEvent",
-             gdx_register(zxv_bind(scene_event_new, zxv_boolean(1)),
-                          "com.badlogic.gdx.scenes.scene2d.InputEvent",
-                          GDX_DEFAULT_CTOR, "com.badlogic.gdx.scenes.scene2d.Event"));
+  scene_input_type =
+      gdx_register(zxv_bind(scene_event_new, zxv_boolean(1)), SCENE_BASE "InputEvent",
+                   GDX_DEFAULT_CTOR, SCENE_BASE "Event");
+  zxv_export("InputEvent", scene_input_type);
   zx_value focus = focus_event_class();
+  scene_focus_type = focus;
   zxv_export("FocusEvent", focus);
   zx_value input_types = scene_input_types();
   zxv_export("Type", gdx_register(input_types, SCENE_BASE "InputEvent.Type",
@@ -1252,9 +1379,10 @@ static void zx_module_init(void) {
                           0, 0));
   zxv_export("FocusListener", gdx_register(zxv_bind(plain_listener_new, zxv_boolean(1)),
                                            FOCUS_LISTENER, 0, 0));
-  zxv_export("TouchFocus", gdx_register(zxv_bind(touch_focus_new, zxv_null()),
-                                        SCENE_BASE "Stage.TouchFocus",
-                                        GDX_MEMBER | GDX_STATIC | GDX_DEFAULT_CTOR, 0));
+  scene_touch_type =
+      gdx_register(zxv_bind(touch_focus_new, zxv_null()), SCENE_BASE "Stage.TouchFocus",
+                   GDX_MEMBER | GDX_STATIC | GDX_DEFAULT_CTOR, 0);
+  zxv_export("TouchFocus", scene_touch_type);
   zxv_export("DebugRect", gdx_register(zxv_bind(debug_rect_new, zxv_null()),
                                        SCENE_BASE "ui.Table.DebugRect",
                                        GDX_MEMBER | GDX_STATIC | GDX_DEFAULT_CTOR,
@@ -1341,7 +1469,7 @@ static void zx_module_init(void) {
   zxv_export("Cell", gdx_register(cells, SCENE_BASE "ui.Cell", GDX_DEFAULT_CTOR, 0));
   zx_value table = table_constructor(modes, cache, cells);
   zxv_export("ButtonGroup",
-             gdx_register(zxv_bind(button_group_new, zxv_null()),
+             gdx_register(scene_extensible(zxv_bind(button_group_new, zxv_null())),
                           SCENE_BASE "ui.ButtonGroup", GDX_DEFAULT_CTOR, 0));
   zxv_export("Touchpad",
              gdx_register(u_bind(pad_new, modes, 0, 0), SCENE_BASE "ui.Touchpad", 0,
@@ -1350,15 +1478,15 @@ static void zx_module_init(void) {
            field = zxv_bind(field_new, field_binding);
   u_push(field_binding, field);
   u_push(field_binding, zxv_number(0));
-  zxv_export(
-      "TextArea",
-      gdx_register(zxv_bind(field_new, zxv_list(modes, click, field, zxv_number(1))),
-                   SCENE_BASE "ui.TextArea", 0, SCENE_BASE "ui.TextField"));
+  zxv_export("TextArea",
+             scene_extensible(gdx_register(
+                 zxv_bind(field_new, zxv_list(modes, click, field, zxv_number(1))),
+                 SCENE_BASE "ui.TextArea", 0, SCENE_BASE "ui.TextField")));
   zxv_export("TextFieldClickListener",
-             gdx_register(zxv_bind(field_listener_new, click), FIELD_LISTENER,
+             gdx_register(u_bind(field_listener_new, click, 0, 0), FIELD_LISTENER,
                           GDX_MEMBER, SCENE_BASE "utils.ClickListener"));
   zxv_export("TextAreaListener",
-             gdx_register(zxv_bind(field_listener_new, click), AREA_LISTENER,
+             gdx_register(u_bind(field_listener_new, click, 1, 0), AREA_LISTENER,
                           GDX_MEMBER, FIELD_LISTENER));
   zxv_export("OnscreenKeyboard",
              gdx_register(zxv_object(), FIELD_KEYBOARD, GDX_STATIC | GDX_MEMBER, 0));
@@ -1366,6 +1494,12 @@ static void zx_module_init(void) {
              gdx_register(zxv_bind(native_keyboard_new, zxv_null()), NATIVE_KEYBOARD,
                           GDX_STATIC | GDX_MEMBER | GDX_DEFAULT_CTOR, 0));
   u_number(field, "undoMax", 10);
+  const char *keys[] = {"BACKSPACE",       "TAB",    "NEWLINE",
+                        "CARRIAGE_RETURN", "DELETE", "BULLET"};
+  const int codes[] = {8, 9, 10, 13, 127, 0x2022};
+  for (int i = 0; i < u_count(codes); i++) {
+    u_number(field, keys[i], codes[i]);
+  }
   u_number(field, "keyRepeatInitialTime", 0.4f);
   u_number(field, "keyRepeatTime", 0.1f);
   u_set(field, "DEFAULT_ONSCREEN_KEYBOARD",
@@ -1374,41 +1508,47 @@ static void zx_module_init(void) {
              gdx_register(zxv_object(), SCENE_BASE "ui.TextField.TextFieldListener",
                           GDX_MEMBER | GDX_STATIC, NULL));
   zxv_export("TextField",
-             gdx_register(field, SCENE_BASE "ui.TextField", 0, SCENE_BASE "ui.Widget"));
+             scene_extensible(gdx_register(field, SCENE_BASE "ui.TextField", 0,
+                                           SCENE_BASE "ui.Widget")));
   zxv_export("DigitsOnlyFilter",
              gdx_register(zxv_bind(field_digits_new, zxv_null()), DIGITS_FILTER, 0, 0));
   zxv_export("DefaultOnscreenKeyboard",
              gdx_register(zxv_bind(field_default_keyboard, zxv_null()),
                           SCENE_BASE "ui.TextField.DefaultOnscreenKeyboard", 0, 0));
   zx_value select_binding = zxv_list(modes, click, actions);
-  zxv_export("SelectBox",
-             gdx_register(zxv_bind(select_box_new, select_binding),
-                          SCENE_BASE "ui.SelectBox", 0, SCENE_BASE "ui.Widget"));
-  zxv_export("SelectBoxScrollPane",
-             gdx_register(zxv_bind(select_pane_new, select_binding), SELECT_PANE, 0,
-                          SCENE_BASE "ui.ScrollPane"));
-  zxv_export("List", gdx_register(u_bind(list_new, modes, 0, 0), SCENE_BASE "ui.List",
-                                  0, SCENE_BASE "ui.Widget"));
-  zxv_export("Label", gdx_register(u_bind(label_new, modes, 0, 0),
-                                   SCENE_BASE "ui.Label", 0, SCENE_BASE "ui.Widget"));
-  zxv_export("TextButton",
-             gdx_register(zxv_bind(text_button_new,
-                                   zxv_list(table, click, modes, zxv_number(0))),
-                          SCENE_BASE "ui.TextButton", 0, SCENE_BASE "ui.Button"));
-  zxv_export("ImageTextButton",
-             gdx_register(zxv_bind(text_button_new,
-                                   zxv_list(table, click, modes, zxv_number(1))),
-                          SCENE_BASE "ui.ImageTextButton", 0, SCENE_BASE "ui.Button"));
-  zxv_export("CheckBox",
-             gdx_register(zxv_bind(text_button_new,
-                                   zxv_list(table, click, modes, zxv_number(2))),
-                          SCENE_BASE "ui.CheckBox", 0, SCENE_BASE "ui.TextButton"));
+  zxv_export("SelectBox", scene_extensible(gdx_register(
+                              zxv_bind(select_box_new, select_binding),
+                              SCENE_BASE "ui.SelectBox", 0, SCENE_BASE "ui.Widget")));
+  zxv_export("SelectBoxScrollPane", scene_pane_type = scene_extensible(gdx_register(
+                                        zxv_bind(select_pane_new, select_binding),
+                                        SELECT_PANE, 0, SCENE_BASE "ui.ScrollPane")));
+  zxv_export("List", scene_list_type = scene_extensible(gdx_register(
+                         u_bind(list_new, modes, 0, 0), SCENE_BASE "ui.List", 0,
+                         SCENE_BASE "ui.Widget")));
+  zxv_export("Label", scene_label_type = scene_extensible(gdx_register(
+                          u_bind(label_new, modes, 0, 0), SCENE_BASE "ui.Label", 0,
+                          SCENE_BASE "ui.Widget")));
+  zxv_export("TextButton", scene_extensible(gdx_register(
+                               zxv_bind(text_button_new,
+                                        zxv_list(table, click, modes, zxv_number(0))),
+                               SCENE_BASE "ui.TextButton", 0, SCENE_BASE "ui.Button")));
+  zxv_export(
+      "ImageTextButton",
+      scene_extensible(gdx_register(
+          zxv_bind(text_button_new, zxv_list(table, click, modes, zxv_number(1))),
+          SCENE_BASE "ui.ImageTextButton", 0, SCENE_BASE "ui.Button")));
+  zxv_export("CheckBox", scene_extensible(gdx_register(
+                             zxv_bind(text_button_new,
+                                      zxv_list(table, click, modes, zxv_number(2))),
+                             SCENE_BASE "ui.CheckBox", 0, SCENE_BASE "ui.TextButton")));
   zxv_export("ImageButton",
-             gdx_register(zxv_bind(image_button_new, zxv_list(table, click, modes)),
-                          SCENE_BASE "ui.ImageButton", 0, SCENE_BASE "ui.Button"));
-  zxv_export("Button", gdx_register(zxv_bind(button_new, zxv_list(table, click)),
-                                    SCENE_BASE "ui.Button", GDX_DEFAULT_CTOR,
-                                    SCENE_BASE "ui.Table"));
+             scene_extensible(
+                 gdx_register(zxv_bind(image_button_new, zxv_list(table, click, modes)),
+                              SCENE_BASE "ui.ImageButton", 0, SCENE_BASE "ui.Button")));
+  zxv_export("Button",
+             scene_extensible(gdx_register(zxv_bind(button_new, zxv_list(table, click)),
+                                           SCENE_BASE "ui.Button", GDX_DEFAULT_CTOR,
+                                           SCENE_BASE "ui.Table")));
   zxv_export("Table", gdx_register(table, "com.badlogic.gdx.scenes.scene2d.ui.Table",
                                    GDX_DEFAULT_CTOR,
                                    "com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup"));
@@ -1428,31 +1568,31 @@ static void zx_module_init(void) {
                           "com.badlogic.gdx.scenes.scene2d.ui.Container",
                           GDX_DEFAULT_CTOR,
                           "com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup"));
-  zxv_export("Slider",
-             gdx_register(u_bind(slider_new, modes, 0, 0), SCENE_BASE "ui.Slider", 0,
-                          SCENE_BASE "ui.ProgressBar"));
-  zxv_export("ProgressBar",
-             gdx_register(u_bind(bar_new, modes, 0, 0),
-                          "com.badlogic.gdx.scenes.scene2d.ui.ProgressBar", 0,
-                          "com.badlogic.gdx.scenes.scene2d.ui.Widget"));
+  zxv_export("Slider", scene_extensible(gdx_register(u_bind(slider_new, modes, 0, 0),
+                                                     SCENE_BASE "ui.Slider", 0,
+                                                     SCENE_BASE "ui.ProgressBar")));
+  zxv_export("ProgressBar", scene_extensible(gdx_register(
+                                u_bind(bar_new, modes, 0, 0),
+                                "com.badlogic.gdx.scenes.scene2d.ui.ProgressBar", 0,
+                                "com.badlogic.gdx.scenes.scene2d.ui.Widget")));
   zxv_export("Stack",
              gdx_register(u_bind(stack_new, modes, 1, 0),
                           "com.badlogic.gdx.scenes.scene2d.ui.Stack", GDX_DEFAULT_CTOR,
                           "com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup"));
-  zxv_export("Image",
-             gdx_register(u_bind(image_new, modes, 0, 0),
+  zxv_export("Image", scene_image_type = gdx_register(
+                          u_bind(image_new, modes, 0, 0),
                           "com.badlogic.gdx.scenes.scene2d.ui.Image", GDX_DEFAULT_CTOR,
                           "com.badlogic.gdx.scenes.scene2d.ui.Widget"));
-  zxv_export("ScrollPane",
-             gdx_register(u_bind(scroll_new, modes, 1, 0),
-                          "com.badlogic.gdx.scenes.scene2d.ui.ScrollPane", 0,
-                          "com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup"));
-  zxv_export("SplitPane",
-             gdx_register(u_bind(pane_new, modes, 1, 0),
-                          "com.badlogic.gdx.scenes.scene2d.ui.SplitPane", 0,
-                          "com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup"));
-  zxv_export("Skin", gdx_register(zxv_bind(skin_new, zxv_null()), SKIN_CLASS,
-                                  GDX_DEFAULT_CTOR, 0));
+  zxv_export("ScrollPane", scene_extensible(gdx_register(
+                               u_bind(scroll_new, modes, 1, 0),
+                               "com.badlogic.gdx.scenes.scene2d.ui.ScrollPane", 0,
+                               "com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup")));
+  zxv_export("SplitPane", scene_extensible(gdx_register(
+                              u_bind(pane_new, modes, 1, 0),
+                              "com.badlogic.gdx.scenes.scene2d.ui.SplitPane", 0,
+                              "com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup")));
+  zxv_export("Skin", gdx_register(scene_extensible(zxv_bind(skin_new, zxv_null())),
+                                  SKIN_CLASS, GDX_DEFAULT_CTOR, 0));
   zxv_export("UIUtils",
              gdx_register(ui_utils(), "com.badlogic.gdx.scenes.scene2d.utils.UIUtils",
                           0, NULL));
@@ -1465,11 +1605,12 @@ static void zx_module_init(void) {
   zx_value labels = u_bind(label_new, modes, 0, 0), window = zxv_list(table, labels),
            texts = zxv_bind(text_button_new,
                             zxv_list(table, click, modes, zxv_number(TEXT_ONLY)));
-  zxv_export("Window", gdx_register(zxv_bind(window_new, window), WINDOW_NAME, 0,
-                                    SCENE_BASE "ui.Table"));
-  zxv_export("Dialog",
-             gdx_register(zxv_bind(dialog_new, zxv_list(window, texts, actions)),
-                          SCENE_BASE "ui.Dialog", 0, WINDOW_NAME));
+  zxv_export("Window",
+             scene_extensible(gdx_register(zxv_bind(window_new, window), WINDOW_NAME, 0,
+                                           SCENE_BASE "ui.Table")));
+  zxv_export("Dialog", scene_extensible(gdx_register(
+                           zxv_bind(dialog_new, zxv_list(window, texts, actions)),
+                           SCENE_BASE "ui.Dialog", 0, WINDOW_NAME)));
   zx_value holder = zxv_bind(container_new, zxv_list(modes, values, cache)),
            managers = zxv_bind(tip_manager_new, actions),
            current = zxv_bind(tip_manager, zxv_list(actions, zxv_object())),
@@ -1496,9 +1637,9 @@ static void zx_module_init(void) {
              gdx_register(managers, SCENE_BASE "ui.TooltipManager", 0, NULL));
   zxv_export("Tooltip", gdx_register(zxv_bind(tooltip_new, tips), TOOLTIP_NAME, 0,
                                      SCENE_BASE "InputListener"));
-  zxv_export("TextTooltip",
-             gdx_register(zxv_bind(text_tooltip_new, zxv_list(tips, labels)),
-                          SCENE_BASE "ui.TextTooltip", 0, TOOLTIP_NAME));
+  zxv_export("TextTooltip", scene_extensible(gdx_register(
+                                zxv_bind(text_tooltip_new, zxv_list(tips, labels)),
+                                SCENE_BASE "ui.TextTooltip", 0, TOOLTIP_NAME)));
   zxv_export("Tree", gdx_register(zxv_bind(tree_new, zxv_list(modes, click)), TREE_NAME,
                                   0, SCENE_BASE "ui.WidgetGroup"));
   zxv_export("Node", gdx_register(zxv_bind(node_new, zxv_null()), TREE_NAME ".Node",

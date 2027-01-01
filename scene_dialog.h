@@ -79,10 +79,11 @@ static zx_value dialog_focus(zx_value self, zx_value args) {
   return zxv_boolean(0);
 }
 
-static zx_value dialog_stage(zx_value self, zx_value args) {
-  zxv_call1(u_get(self, u_is_null(u_at(args, 0)) ? "addListener" : "removeListener"),
+static zx_value dialog_stage(zx_value unused, zx_value args) {
+  zx_value self = hook_self(args);
+  zxv_call1(u_get(self, u_is_null(u_at(args, 1)) ? "addListener" : "removeListener"),
             u_get(self, "_focusListener"));
-  return zxv_undefined();
+  return actor_enter(unused, args);
 }
 
 static zx_value dialog_ignore(zx_value unused, zx_value args) {
@@ -109,7 +110,7 @@ static void dialog_show(zx_value self, zx_value args) {
                     dialog_fade(self, "fadeIn"));
   }
   zxv_method0(self, "clearActions");
-  zxv_method1(self, "removeCaptureListener", u_get(self, "_ignore"));
+  zxv_method1(self, "removeCaptureListener", u_get(self, "ignoreTouchDown"));
   for (int i = 0; i < 2; i++) {
     zx_value actor = zxv_call0(u_get(stage, dialog_getters[i]));
     int outside =
@@ -157,7 +158,7 @@ static void dialog_hide(zx_value self, zx_value args) {
     zxv_method0(self, "remove");
     return;
   }
-  zx_value ignore = u_get(self, "_ignore");
+  zx_value ignore = u_get(self, "ignoreTouchDown");
   zxv_method1(self, "addCaptureListener", ignore);
   zxv_method1(
       self, "addAction",
@@ -231,13 +232,34 @@ static zx_value dialog_listener(zx_value handler) {
   return listener;
 }
 
+static zx_value dialog_begin(zx_value self, zx_value args) {
+  args = u_get(self, "_given");
+  zx_value skin = u_at(args, 1), space = zxv_number(6);
+  skin = is_skin(skin) ? skin : zxv_null();
+  u_set(self, "_dialogSkin", skin);
+  zxv_method1(self, "setModal", zxv_boolean(1));
+  zxv_method1(zxv_method0(self, "defaults"), "space", space);
+  zx_value table = u_get(self, "_tableType"), content = zxv_call1(table, skin),
+           buttons = zxv_call1(table, skin);
+  u_set(self, "_contentTable", content);
+  u_set(self, "_buttonTable", buttons);
+  zxv_method0(zxv_method1(self, "add", content), "grow");
+  zxv_method0(self, "row");
+  zxv_method0(zxv_method1(self, "add", buttons), "fillX");
+  zxv_method1(zxv_method0(content, "defaults"), "space", space);
+  zxv_method1(zxv_method0(buttons, "defaults"), "space", space);
+  zxv_method1(buttons, "addListener", dialog_listener(zxv_bind(dialog_chosen, self)));
+  return zxv_undefined();
+}
+
 static zx_value dialog_new(zx_value binding, zx_value args) {
-  zx_value self = window_new(u_at(binding, 0), args), skin = u_at(args, 1),
-           table = u_at(u_at(binding, 0), 0), space = zxv_number(6),
+  zx_value self = window_new(u_at(binding, 0), args),
            ignore =
                listener_new(zxv_list(zxv_null(), zxv_number(INPUT_BASE)), zxv_array());
-  u_set(self, "_dialogSkin", is_skin(skin) ? skin : zxv_null());
-  skin = u_get(self, "_dialogSkin");
+  u_set(self, "_tableType", u_at(u_at(binding, 0), 0));
+  u_set(self, "_dialogSkin", zxv_null());
+  u_set(self, "_contentTable", zxv_null());
+  u_set(self, "_buttonTable", zxv_null());
   u_set(self, "_labels", u_at(u_at(binding, 0), 1));
   u_set(self, "_buttons", u_at(binding, 1));
   u_set(self, "_actions", u_at(binding, 2));
@@ -246,27 +268,17 @@ static zx_value dialog_new(zx_value binding, zx_value args) {
   u_set(self, "_keyboard", zxv_null());
   u_set(self, "_scroll", zxv_null());
   u_set(ignore, "touchDown", zxv_bind(dialog_ignore, zxv_null()));
-  u_set(self, "_ignore", ignore);
+  u_set(self, "ignoreTouchDown", ignore);
   u_set(self, "_focusListener", dialog_listener(zxv_bind(dialog_focus, self)));
-  u_set(self, "_stageChanged", zxv_bind(dialog_stage, self));
+  hook_share(self, dialog_hooks);
   const char *names[] = {"text",      "button", "show",   "hide",
                          "setObject", "key",    "cancel", "result"};
   for (int i = 0; i <= DG_RESULT; i++) {
     u_set(self, names[i], u_bind(dialog_method, self, i, 0));
   }
-  zxv_method1(self, "setModal", zxv_boolean(1));
-  zxv_method1(zxv_method0(self, "defaults"), "space", space);
-  zx_value content = zxv_call1(table, skin), buttons = zxv_call1(table, skin);
-  zxv_method0(zxv_method1(self, "add", content), "grow");
-  zxv_method0(self, "row");
-  zxv_method0(zxv_method1(self, "add", buttons), "fillX");
-  zxv_method1(zxv_method0(content, "defaults"), "space", space);
-  zxv_method1(zxv_method0(buttons, "defaults"), "space", space);
-  zxv_method1(buttons, "addListener", dialog_listener(zxv_bind(dialog_chosen, self)));
-  u_set(self, "_contentTable", content);
-  u_set(self, "_buttonTable", buttons);
   scene_read(self, "_contentTable", "getContentTable");
   scene_read(self, "_buttonTable", "getButtonTable");
+  scene_start(self, zxv_bind(dialog_begin, self));
   return gdx_identify(self, SCENE_BASE "ui.Dialog");
 }
 #endif

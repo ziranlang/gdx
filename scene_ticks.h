@@ -21,6 +21,7 @@ static zx_value scene_tick(zx_value binding, zx_value args) {
     if (op == TICK_ADD) {
       zxv_method1(action, "setActor", self);
       zxv_method1(actions, "add", action);
+      scene_animate(self);
     } else if (zxv_truth(zxv_method2(actions, "removeValue", action, zxv_boolean(1)))) {
       zxv_method1(action, "setActor", zxv_null());
     }
@@ -30,6 +31,9 @@ static zx_value scene_tick(zx_value binding, zx_value args) {
     }
     zxv_method0(actions, "clear");
   } else {
+    if (u_num(actions, "size") > 0) {
+      scene_animate(self);
+    }
     for (int i = 0; i < u_num(actions, "size"); i++) {
       zx_value action = zxv_method1(actions, "get", zxv_number(i));
       if (zxv_truth(zxv_method1(action, "act", first)) && i < u_num(actions, "size")) {

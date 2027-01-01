@@ -702,7 +702,7 @@ static zx_value drawable_method(zx_value binding, zx_value args) {
   }
   if (op == 14) {
     zx_value name = u_get(self, "name");
-    return u_is_null(name) ? u_get(self, "_className") : name;
+    return u_is_null(name) ? gdx_simple_name(self) : name;
   }
   if (op % 2) {
     u_set(self, drawable_fields[op / 2],
@@ -740,7 +740,6 @@ static zx_value drawable_constructor(zx_value binding, zx_value args) {
       }
     }
   }
-  u_set(self, "_className", zxv_string("BaseDrawable"));
   u_set(self, "draw", zxv_bind(base_draw, self));
   gdx_identify(self, "com.badlogic.gdx.scenes.scene2d.utils.Drawable");
   return gdx_identify(self, "com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable");

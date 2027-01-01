@@ -9,6 +9,7 @@ static void stage_crossing(zx_value stage, zx_value actor, zx_value other,
   u_number(event, "pointer", pointer);
   u_set(event, "relatedActor", other);
   zxv_method1(actor, "fire", event);
+  stage_event_done(stage, event);
 }
 
 static void stage_hover(zx_value stage, zx_value track, int pointer) {
@@ -33,6 +34,30 @@ static void stage_hover(zx_value stage, zx_value track, int pointer) {
     stage_crossing(stage, over, old, point, pointer, INPUT_ENTER);
   }
   u_set(track, "over", over);
+}
+
+/* An actor that leaves the stage is no longer under a pointer. */
+static void stage_forget(zx_value stage, zx_value track, zx_value actor, int pointer) {
+  if (zxv_equal(u_get(track, "over"), actor)) {
+    u_set(track, "over", zxv_null());
+    zx_value point = zxv_call2(zxv_import("./gdx.c", "Vector2"), u_get(track, "mouseX"),
+                               u_get(track, "mouseY"));
+    zxv_method1(stage, "screenToStageCoordinates", point);
+    stage_crossing(stage, actor, actor, point, pointer, INPUT_EXIT);
+  }
+}
+
+static zx_value stage_removed(zx_value unused, zx_value args) {
+  zx_value stage = hook_self(args), actor = u_at(args, 1),
+           tracks = u_get(stage, "pointers");
+  for (int i = 0; i < zxv_length(tracks); i++) {
+    zx_value track = u_at(tracks, i);
+    if (!u_is_null(track) && !u_is_undefined(track)) {
+      stage_forget(stage, track, actor, i);
+    }
+  }
+  stage_forget(stage, stage, actor, -1);
+  return zxv_undefined();
 }
 
 static zx_value stage_act(zx_value stage, zx_value args) {

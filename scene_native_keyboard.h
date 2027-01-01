@@ -62,7 +62,7 @@ static zx_value native_open(zx_value field, zx_value args) {
   zxv_method1(config, "setMaskInput", zxv_boolean(password));
   zxv_method1(config, "setShowUnmaskButton", zxv_boolean(password));
   zxv_method1(config, "setMaxLength", zxv_number(max > 0 ? max : -1));
-  zxv_method1(config, "setMultiLine", zxv_boolean(field_area(field)));
+  zxv_method1(config, "setMultiLine", u_get(field, "writeEnters"));
   zxv_method1(config, "setPreventCorrection",
               zxv_boolean(zxv_truth(u_get(field, "_plainInput")) ||
                           zxv_equal(type, u_get(types, "Password"))));

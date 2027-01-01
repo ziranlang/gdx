@@ -147,7 +147,6 @@ static zx_value tile_property(zx_value binding, zx_value args) {
 
 static zx_value tile_new(zx_value binding, zx_value args) {
   zx_value self = drawable_wrap(zxv_number(DRAW_REGION), args);
-  u_set(self, "_className", zxv_string("TiledDrawable"));
   u_number(self, "tileScale", 1);
   u_number(self, "tileAlign", 12);
   zx_value color = zxv_import("./color.c", "Color");

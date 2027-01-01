@@ -23,7 +23,7 @@ static zx_value label_text(zx_value binding, zx_value args) {
   if (op == 2) {
     zx_value name = zxv_method0(self, "getName");
     return u_is_null(name)
-               ? zxv_concat(zxv_string("Label: "), zxv_method0(text, "toString"))
+               ? zxv_concat(scene_title(self, "Label "), zxv_method0(text, "toString"))
                : name;
   }
   if (op == 1 && u_is_null(a)) {
@@ -117,6 +117,35 @@ static void label_set_layout(zx_value self, zx_value font, zx_value text, float 
                              u_get(self, "_ellipsis")));
 }
 
+/* Arguments are the label and the layout that gets its text. */
+static zx_value label_compute(zx_value unused, zx_value args) {
+  zx_value self = hook_self(args), pref = u_at(args, 1),
+           bg = u_get(u_get(self, "_style"), "background"), text = u_get(self, "_text"),
+           font = zxv_method0(u_get(self, "_cache"), "getFont");
+  u_set(self, "_prefDirty", zxv_boolean(0));
+  text = zxv_method0(text, "toString");
+  if (zxv_truth(u_get(self, "_wrap")) && u_is_null(u_get(self, "_ellipsis"))) {
+    float width = zxv_as_number(zxv_method0(self, "getWidth"));
+    if (!u_is_null(bg)) {
+      width = fmaxf(width, label_edge(bg, "getMinWidth")) -
+              label_edge(bg, "getLeftWidth") - label_edge(bg, "getRightWidth");
+    }
+    zxv_call_receiver(u_get(pref, "setText"), pref,
+                      zxv_list(font, text,
+                               u_get(zxv_import("./color.c", "Color"), "WHITE"),
+                               zxv_number(width), zxv_number(8), zxv_boolean(1)));
+  } else {
+    zxv_method2(pref, "setText", font, text);
+  }
+  u_set(self, "_prefW", u_get(pref, "width"));
+  u_set(self, "_prefH", u_get(pref, "height"));
+  return zxv_undefined();
+}
+
+static zx_value label_cache(zx_value unused, zx_value args) {
+  return u_get(hook_self(args), "_cache");
+}
+
 static zx_value label_measure(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), style = u_get(self, "_style"),
            bg = u_get(style, "background"), cache = u_get(self, "_cache"),
@@ -138,19 +167,7 @@ static zx_value label_measure(zx_value binding, zx_value args) {
     }
     float width = zxv_as_number(zxv_method0(self, "getWidth"));
     if (op != 2) {
-      zx_value pref = u_get(self, "_measure");
-      if (wrap) {
-        if (!u_is_null(bg)) {
-          width = fmaxf(width, label_edge(bg, "getMinWidth")) - padX;
-        }
-        zxv_call_receiver(u_get(pref, "setText"), pref,
-                          zxv_list(font, text,
-                                   u_get(zxv_import("./color.c", "Color"), "WHITE"),
-                                   zxv_number(width), zxv_number(8), zxv_boolean(1)));
-      } else {
-        zxv_method2(pref, "setText", font, text);
-      }
-      u_set(self, "_prefDirty", zxv_boolean(0));
+      zxv_method1(self, "computePrefSize", u_get(self, "_measure"));
     } else {
       if (wrap) {
         zx_value h = zxv_method0(self, "getPrefHeight");
@@ -194,7 +211,7 @@ static zx_value label_measure(zx_value binding, zx_value args) {
   if (op == 2) {
     return zxv_undefined();
   }
-  float size = u_num(u_get(self, "_measure"), op ? "height" : "width");
+  float size = u_num(self, op ? "_prefH" : "_prefW");
   if (op) {
     float correction = scaled ? (float)u_num(self, "_fontY") / oldY : 1;
     size -= (float)zxv_as_number(zxv_method0(font, "getDescent")) * correction * 2;
@@ -230,9 +247,10 @@ static zx_value label_draw(zx_value self, zx_value args) {
   return zxv_undefined();
 }
 
-static zx_value label_new(zx_value binding, zx_value args) {
-  zx_value self = widget_new(binding, zxv_array()), text = u_at(args, 0),
-           style = u_at(args, 1), color = u_at(args, 3);
+/* Arguments are the text and a style, or a skin with names of its parts. */
+static zx_value label_begin(zx_value self, zx_value args) {
+  args = u_get(self, "_given");
+  zx_value style = u_at(args, 1), color = u_at(args, 3);
   if (is_skin(style) && !u_is_undefined(color)) {
     if (zxv_value_type(color) == ZXV_STRING) {
       color = zxv_method1(style, "getColor", color);
@@ -242,6 +260,16 @@ static zx_value label_new(zx_value binding, zx_value args) {
   } else {
     style = skin_style(args, 1, LABEL_STYLE, "default");
   }
+  label_text(zxv_list(self, zxv_number(0)), zxv_list(u_at(args, 0)));
+  zxv_method1(self, "setStyle", style);
+  if (u_num(u_get(self, "_text"), "size")) {
+    scene_fit(self);
+  }
+  return zxv_undefined();
+}
+
+static zx_value label_new(zx_value binding, zx_value args) {
+  zx_value self = widget_new(binding, zxv_array());
   zx_value glyphs = zxv_import("./records.c", "GlyphLayout");
   u_set(self, "_glyphs", zxv_call0(glyphs));
   u_set(self, "_measure", zxv_call0(glyphs));
@@ -278,11 +306,9 @@ static zx_value label_new(zx_value binding, zx_value args) {
   u_set(self, "getPrefWidth", u_bind(label_measure, self, 0, 0));
   u_set(self, "getPrefHeight", u_bind(label_measure, self, 1, 0));
   u_set(self, "layout", u_bind(label_measure, self, 2, 0));
-  zxv_method1(self, "setText", text);
-  zxv_method1(self, "setStyle", style);
-  if (u_num(u_get(self, "_text"), "size")) {
-    widget_resize(self, self, 1);
-  }
+  hook_share(self, label_hooks);
+  u_set(self, "_given", args);
+  scene_start(self, zxv_bind(label_begin, self));
   gdx_implement(self, SCENE_BASE "ui.Styleable");
   return gdx_identify(self, SCENE_BASE "ui.Label");
 }

@@ -100,11 +100,10 @@ static float scene_mix(float start, float end, float percent) {
   return start + (end - start) * percent;
 }
 
-static void action_begin(zx_value self, int kind, zx_value target) {
+static void action_start(zx_value self, int kind) {
+  zx_value target = u_get(self, "target");
   if (kind == ACT_FLOAT || kind == ACT_INT) {
     u_set(self, "value", u_get(self, "start"));
-  } else if (kind >= ACT_MOVE_BY) {
-    u_number(self, "previous", 0);
   } else if (kind == ACT_ALPHA || kind == ACT_COLOR) {
     zx_value color = u_get(self, "color");
     if (u_is_null(color)) {
@@ -132,16 +131,33 @@ static void action_begin(zx_value self, int kind, zx_value target) {
   }
 }
 
-static void action_update(zx_value self, int kind, zx_value target, float percent) {
+/* A relative action moves the actor by a share of its amounts. */
+static void action_shift_by(zx_value self, int kind, float delta) {
+  zx_value target = u_get(self, "target");
+  zx_value x = zxv_number((float)u_num(self, "x") * delta),
+           y = zxv_number((float)u_num(self, "y") * delta);
+  if (kind == ACT_ROTATE_BY) {
+    zxv_method1(target, "rotateBy", x);
+  } else if (kind == ACT_MOVE_BY) {
+    zxv_method2(target, "moveBy", x, y);
+  } else if (kind == ACT_SCALE_BY) {
+    zxv_method2(target, "scaleBy", x, y);
+  } else {
+    zxv_method2(target, "sizeBy", x, y);
+  }
+}
+
+static void action_move(zx_value self, int kind, float percent) {
+  zx_value target = u_get(self, "target");
   if (kind == ACT_INT) {
-    double start = u_num(self, "start"), end = u_num(self, "end");
+    double start = u_num(self, "start"), end = u_num(self, "goal");
     int32_t delta = gdx_i32(end - start);
     u_number(self, "value",
              percent == 0   ? start
              : percent == 1 ? end
                             : gdx_to_int((float)start + (float)delta * percent));
   } else if (kind == ACT_FLOAT || kind == ACT_ALPHA || kind == ACT_ROTATE) {
-    float start = u_num(self, "start"), end = u_num(self, "end");
+    float start = u_num(self, "start"), end = u_num(self, "goal");
     float result = scene_mix(start, end, percent);
     if (kind == ACT_FLOAT) {
       u_number(self, "value", result);
@@ -169,20 +185,6 @@ static void action_update(zx_value self, int kind, zx_value target, float percen
       }
       zxv_call(u_get(color, "set"), channels);
     }
-  } else if (kind >= ACT_MOVE_BY) {
-    float delta = percent - (float)u_num(self, "previous");
-    zx_value x = zxv_number((float)u_num(self, "x") * delta),
-             y = zxv_number((float)u_num(self, "y") * delta);
-    if (kind == ACT_ROTATE_BY) {
-      zxv_method1(target, "rotateBy", x);
-    } else if (kind == ACT_MOVE_BY) {
-      zxv_method2(target, "moveBy", x, y);
-    } else if (kind == ACT_SCALE_BY) {
-      zxv_method2(target, "scaleBy", x, y);
-    } else {
-      zxv_method2(target, "sizeBy", x, y);
-    }
-    u_number(self, "previous", percent);
   } else {
     zx_value x =
         zxv_number(scene_mix(u_num(self, "startX"), u_num(self, "x"), percent));
@@ -196,6 +198,24 @@ static void action_update(zx_value self, int kind, zx_value target, float percen
       zxv_method2(target, "setSize", x, y);
     }
   }
+}
+
+static zx_value action_begin(zx_value unused, zx_value args) {
+  zx_value self = hook_self(args);
+  action_start(self, u_num(self, "kind"));
+  return zxv_undefined();
+}
+
+static zx_value action_update(zx_value unused, zx_value args) {
+  zx_value self = hook_self(args);
+  action_move(self, u_num(self, "kind"), u_at_number(args, 1));
+  return zxv_undefined();
+}
+
+static zx_value action_shift(zx_value unused, zx_value args) {
+  zx_value self = hook_self(args);
+  action_shift_by(self, u_num(self, "kind"), u_at_number(args, 1));
+  return zxv_undefined();
 }
 
 static zx_value action_run(zx_value self, zx_value args) {
@@ -215,6 +235,10 @@ static zx_value action_run(zx_value self, zx_value args) {
 
 static zx_value action_tick(zx_value self, zx_value args) {
   int kind = u_num(self, "kind");
+  if (kind < ACT_VISIBLE) {
+    return action_advance(self, kind < ACT_MOVE_BY ? timed_hooks : shifted_hooks, kind,
+                          u_at_number(args, 0));
+  }
   zx_value target = u_get(self, "target");
   if (kind == ACT_RUN) {
     if (!zxv_truth(u_get(self, "ran"))) {
@@ -251,26 +275,6 @@ static zx_value action_tick(zx_value self, zx_value args) {
       u_set(self, "removed", zxv_boolean(1));
       zxv_method0(target, "remove");
     }
-  } else {
-    if (zxv_truth(u_get(self, "complete"))) {
-      return zxv_boolean(1);
-    }
-    if (!zxv_truth(u_get(self, "began"))) {
-      action_begin(self, kind, target);
-      u_set(self, "began", zxv_boolean(1));
-    }
-    float time = (float)u_num(self, "time") + (float)u_at_number(args, 0),
-          duration = u_num(self, "duration");
-    u_number(self, "time", time);
-    u_set(self, "complete", zxv_boolean(time >= duration));
-    float percent = time >= duration ? 1 : time / duration;
-    zx_value interpolation = u_get(self, "interpolation");
-    if (!u_is_null(interpolation)) {
-      percent = zxv_as_number(zxv_method1(interpolation, "apply", zxv_number(percent)));
-    }
-    action_update(self, kind, target,
-                  zxv_truth(u_get(self, "reverse")) ? 1 - percent : percent);
-    return u_get(self, "complete");
   }
   return zxv_boolean(1);
 }
@@ -332,7 +336,7 @@ static zx_value action_method(zx_value binding, zx_value args) {
   } else if (op == ACTION_FINISH) {
     u_set(self, "time", u_get(self, "duration"));
   } else if (op == ACTION_TEXT) {
-    return u_get(self, "actionName");
+    return scene_action_name(self);
   } else if (op == ACTION_COLOR) {
     zxv_method1(u_get(self, "endColor"), "set", first);
   } else {
@@ -368,8 +372,8 @@ static zx_value action_layout_target(zx_value self, zx_value args) {
 
 static zx_value scene_action_new(zx_value binding, zx_value args) {
   int kind = u_int(binding, 1), n = zxv_length(args);
-  zx_value self = zxv_record("actor", zxv_null(), "target", zxv_null(), "kind",
-                             zxv_number(kind), "actionName", u_at(binding, 0));
+  zx_value self =
+      zxv_record("actor", zxv_null(), "target", zxv_null(), "kind", zxv_number(kind));
   gdx_identify(self, GDX_POOLABLE);
   gdx_identify(self, SCENE_BASE "Action");
   if (kind < ACT_VISIBLE || kind == ACT_DELAY || kind == ACT_REPEAT) {
@@ -423,6 +427,7 @@ static zx_value scene_action_new(zx_value binding, zx_value args) {
   if (kind >= ACT_VISIBLE) {
     return self;
   }
+  hook_share(self, kind < ACT_MOVE_BY ? timed_hooks : shifted_hooks);
   scene_property(self, "time", "getTime", "setTime", 0);
   scene_property(self, "duration", "getDuration", "setDuration", 0);
   scene_property(self, "reverse", "isReverse", "setReverse", 4);
@@ -433,27 +438,27 @@ static zx_value scene_action_new(zx_value binding, zx_value args) {
     u_set(self, "interpolation", u_at(args, 3));
   }
   u_number(self, "start", 0);
-  u_number(self, "end", 0);
+  u_number(self, "goal", 0);
   u_number(self, "x", 0);
   u_number(self, "y", 0);
   if (kind == ACT_FLOAT || kind == ACT_INT) {
     u_number(self, "value", 0);
     u_set(self, "start", n ? gdx_field_number(u_at(args, 0), kind) : zxv_number(0));
-    u_set(self, "end", n ? gdx_field_number(u_at(args, 1), kind) : zxv_number(1));
+    u_set(self, "goal", n ? gdx_field_number(u_at(args, 1), kind) : zxv_number(1));
     scene_property(self, "start", "getStart", "setStart", kind);
-    scene_property(self, "end", "getEnd", "setEnd", kind);
+    scene_property(self, "goal", "getEnd", "setEnd", kind);
     scene_property(self, "value", "getValue", "setValue", kind);
   } else if (kind == ACT_ROTATE) {
     u_set(self, "shortest", zxv_boolean(zxv_truth(u_at(args, 0))));
     scene_property(self, "shortest", "isUseShortestDirection",
                    "setUseShortestDirection", 4);
-    scene_property(self, "end", "getRotation", "setRotation", 0);
+    scene_property(self, "goal", "getRotation", "setRotation", 0);
   } else if (kind == ACT_ROTATE_BY) {
     scene_property(self, "x", "getAmount", "setAmount", 0);
   } else if (kind == ACT_COLOR || kind == ACT_ALPHA) {
     scene_property(self, "color", "getColor", "setColor", 5);
     if (kind == ACT_ALPHA) {
-      scene_property(self, "end", "getAlpha", "setAlpha", 0);
+      scene_property(self, "goal", "getAlpha", "setAlpha", 0);
     } else {
       u_set(self, "endColor", zxv_call0(zxv_import("./color.c", "Color")));
       scene_read(self, "endColor", "getEndColor");
@@ -496,8 +501,8 @@ static zx_value scene_action_new(zx_value binding, zx_value args) {
 }
 
 static zx_value action_constructor(const char *name, int kind) {
-  return gdx_register(u_bind(scene_action_new, zxv_string(name), kind, 0),
-                      action_class(kind), GDX_DEFAULT_CTOR, action_parent(kind));
+  return gdx_register(u_bind(scene_action_new, zxv_null(), kind, 0), action_class(kind),
+                      GDX_DEFAULT_CTOR, action_parent(kind));
 }
 
 #endif

@@ -38,7 +38,7 @@ static zx_value image_method(zx_value binding, zx_value args) {
     if (!u_is_null(name)) {
       return name;
     }
-    return zxv_concat(zxv_string("Image: "),
+    return zxv_concat(scene_title(self, "Image "),
                       u_is_null(d) ? zxv_string("null") : zxv_method0(d, "toString"));
   } else if (!u_is_null(d)) {
     float width = u_num(self, "_width"), height = u_num(self, "_height");
@@ -154,11 +154,11 @@ static float pane_size(zx_value actor, int axis, int pref) {
   return zxv_as_number(zxv_call0(u_get(actor, stack_dimensions[2 * pref + axis])));
 }
 
-static void pane_layout(zx_value self) {
-  zx_value a = u_get(self, "_first"), b = u_get(self, "_second");
+static zx_value pane_clamp(zx_value unused, zx_value args) {
+  zx_value self = hook_self(args), a = u_get(self, "_first"),
+           b = u_get(self, "_second");
   int v = zxv_truth(u_get(self, "_vertical"));
-  float width = u_num(self, "_width"), height = u_num(self, "_height"),
-        handle = pane_handle(self, v), room = (v ? height : width) - handle;
+  float room = (float)u_num(self, v ? "_height" : "_width") - pane_handle(self, v);
   float lo = u_num(self, "_minSplit"), hi = u_num(self, "_maxSplit"),
         amount = u_num(self, "_split");
   if (!u_is_null(a) && u_is_function(u_get(a, "getMinWidth"))) {
@@ -169,7 +169,16 @@ static void pane_layout(zx_value self) {
   }
   amount = lo > hi ? (lo + hi) * .5f : fmaxf(lo, fminf(hi, amount));
   u_number(self, "_split", amount);
-  float first = gdx_i32(room * amount), second = room - first;
+  return zxv_undefined();
+}
+
+static void pane_layout(zx_value self) {
+  hook_call(self, split_hooks, 0, zxv_array());
+  zx_value a = u_get(self, "_first"), b = u_get(self, "_second");
+  int v = zxv_truth(u_get(self, "_vertical"));
+  float width = u_num(self, "_width"), height = u_num(self, "_height"),
+        handle = pane_handle(self, v), room = (v ? height : width) - handle;
+  float first = gdx_i32(room * (float)u_num(self, "_split")), second = room - first;
   u_number(self, "_hx", v ? 0 : first);
   u_number(self, "_hy", v ? second : 0);
   u_number(self, "_hw", v ? width : handle);
@@ -302,6 +311,19 @@ static zx_value pane_method(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
+/* Arguments are both widgets, the direction and a style or a skin. */
+static zx_value pane_begin(zx_value self, zx_value args) {
+  args = u_get(self, "_given");
+  zxv_method1(
+      self, "setStyle",
+      skin_style(args, 3, SCENE_BASE "ui.SplitPane.SplitPaneStyle",
+                 zxv_truth(u_at(args, 2)) ? "default-vertical" : "default-horizontal"));
+  zxv_method1(self, "setFirstWidget", u_at(args, 0));
+  zxv_method1(self, "setSecondWidget", u_at(args, 1));
+  scene_fit(self);
+  return zxv_undefined();
+}
+
 static zx_value pane_new(zx_value binding, zx_value args) {
   zx_value self = widget_new(binding, zxv_array());
   u_set(self, "draw", zxv_bind(pane_draw, self));
@@ -311,10 +333,7 @@ static zx_value pane_new(zx_value binding, zx_value args) {
   u_set(self, "_first", zxv_null());
   u_set(self, "_second", zxv_null());
   u_set(self, "_vertical", u_at(args, 2));
-  u_set(
-      self, "_style",
-      skin_style(args, 3, SCENE_BASE "ui.SplitPane.SplitPaneStyle",
-                 zxv_truth(u_at(args, 2)) ? "default-vertical" : "default-horizontal"));
+  u_set(self, "_style", zxv_null());
   u_number(self, "_split", .5);
   u_number(self, "_minSplit", 0);
   u_number(self, "_maxSplit", 1);
@@ -339,9 +358,9 @@ static zx_value pane_new(zx_value binding, zx_value args) {
   for (int i = 0; i < u_count(names); i++) {
     u_set(self, names[i], u_bind(pane_method, self, i, 0));
   }
-  pane_child(self, "_first", u_at(args, 0));
-  pane_child(self, "_second", u_at(args, 1));
-  widget_resize(self, self, 1);
+  hook_share(self, split_hooks);
+  u_set(self, "_given", args);
+  scene_start(self, zxv_bind(pane_begin, self));
   zx_value listener = listener_new(zxv_list(self, zxv_number(INPUT_BASE)), zxv_array());
   for (int i = 0; i <= INPUT_MOUSE; i++) {
     u_set(listener, input_methods[i], u_bind(pane_pointer, self, i, 0));

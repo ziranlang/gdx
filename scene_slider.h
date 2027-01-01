@@ -28,7 +28,8 @@ static zx_value slider_config(zx_value binding, zx_value args) {
   } else if (op == 1) {
     u_set(self, "_inverse", first);
   } else if (op == 2) {
-    bar_value(self, slider_interpolate(self, u_at_number(args, 0)));
+    zxv_method1(self, "setValue",
+                zxv_number(slider_interpolate(self, u_at_number(args, 0))));
   } else if (op == 3) {
     u_set(self, "_button", first);
   } else {
@@ -37,9 +38,24 @@ static zx_value slider_config(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
+/* Arguments are the slider and a value. */
+static zx_value slider_snap(zx_value unused, zx_value args) {
+  zx_value snaps = u_get(hook_self(args), "_snaps");
+  float value = u_at_number(args, 1), best = -1, closest = value,
+        limit = u_num(hook_self(args), "_threshold");
+  for (int i = 0; !u_is_null(snaps) && i < zxv_length(snaps); i++) {
+    float next = u_at_number(snaps, i), diff = fabsf(value - next);
+    if (diff <= limit && (best < 0 || diff < best)) {
+      best = diff;
+      closest = next;
+    }
+  }
+  return zxv_number(closest);
+}
+
 static int slider_change(zx_value self, zx_value args) {
-  zx_value style = u_get(self, "_style"), bg = bar_background(self),
-           knob = u_get(style, "knob");
+  zx_value style = u_get(self, "_style"),
+           bg = zxv_method0(self, "getBackgroundDrawable"), knob = u_get(style, "knob");
   if (u_is_null(bg)) {
     contract_error("NullPointerException");
   }
@@ -52,20 +68,19 @@ static int slider_change(zx_value self, zx_value args) {
                                       : zxv_method0(self, "getWidth"));
   float handle = panel_min(knob, vertical),
         position = (float)u_at_number(args, vertical ? 2 : 1) - lo - handle * 0.5f;
-  float value = slider_interpolate(self, position / (size - lo - hi - handle));
-  zx_value snaps = u_get(self, "_snaps");
-  if (!selection_modifier(59, 60) && !u_is_null(snaps)) {
-    float best = -1, closest = value, limit = u_num(self, "_threshold");
-    for (int i = 0; i < zxv_length(snaps); i++) {
-      float next = u_at_number(snaps, i), diff = fabsf(value - next);
-      if (diff <= limit && (best < 0 || diff < best)) {
-        best = diff;
-        closest = next;
-      }
-    }
-    value = closest;
+  float room = size - lo - hi - handle,
+        value = slider_interpolate(self, position / room), wanted = value;
+  position = fminf(room, fmaxf(fminf(0, lo), position));
+  if (!selection_modifier(59, 60)) {
+    value = u_value_number(zxv_method1(self, "snap", zxv_number(value)));
   }
-  return zxv_truth(bar_value(self, value));
+  zx_value old = u_get(self, "_position");
+  u_number(self, "_position", position);
+  int changed = zxv_truth(zxv_method1(self, "setValue", zxv_number(value)));
+  if (value == wanted) {
+    u_set(self, "_position", old);
+  }
+  return changed;
 }
 
 static zx_value slider_input(zx_value binding, zx_value args) {
@@ -100,17 +115,12 @@ static zx_value slider_input(zx_value binding, zx_value args) {
 }
 
 static zx_value slider_new(zx_value binding, zx_value args) {
-  zx_value style =
-      skin_style(args, 4, SCENE_BASE "ui.Slider.SliderStyle",
-                 zxv_truth(u_at(args, 3)) ? "default-vertical" : "default-horizontal");
-  zx_value self = bar_new(binding, zxv_list(u_at(args, 0), u_at(args, 1), u_at(args, 2),
-                                            u_at(args, 3), style));
+  zx_value self = bar_make(binding, args, 1);
   u_set(self, "_inverse", u_get(self, "_curve"));
   u_set(self, "_snaps", zxv_null());
   u_number(self, "_threshold", 0);
-  u_number(self, "_draggingPointer", -1);
+  hook_share(self, slider_hooks);
   u_number(self, "_button", -1);
-  u_set(self, "_mouseOver", zxv_boolean(0));
   scene_read(self, "_snaps", "getSnapToValues");
   scene_read(self, "_threshold", "getSnapToValuesThreshold");
   scene_read(self, "_mouseOver", "isOver");

@@ -2,17 +2,16 @@
 #define GDX_PIXMAP_OBJECT_H
 #include "pixmap_formats.h"
 #include "pixmap_draw.h"
-#include "pixmap_image.h"
 
 /* Pixmap and the Gdx2DPixmap that it wraps, from libGDX 1.14.2 (Apache-2.0). */
 #define PIXMAP_NAME "com.badlogic.gdx.graphics.Pixmap"
 #define RAW_PIXMAP_NAME "com.badlogic.gdx.graphics.g2d.Gdx2DPixmap"
 
-static zx_value picture_error;
-
 static void pixmap_fail(const char *name, zx_value message, zx_value cause) {
   zxv_throw(zxv_record("name", zxv_string(name), "message", message, "cause", cause));
 }
+
+#include "pixmap_image.h"
 
 static void pixmap_error(const char *message) {
   pixmap_fail("GdxRuntimeException", zxv_string(message), zxv_null());
@@ -262,17 +261,7 @@ static zx_value raw_blank(int width, int height, int format) {
 }
 
 static zx_value raw_decode(uint8_t *data, int size, int wanted) {
-  Picture picture = {0};
-  const char *error = "Out of memory";
-  int done = picture_read(data, size, &picture, &error);
-  free(data);
-  if (!done) {
-    free(picture.pixels);
-    picture_error = zxv_string(error);
-    pixmap_fail("IOException",
-                zxv_concat(zxv_string("Error loading pixmap: "), picture_error),
-                zxv_null());
-  }
+  Picture picture = picture_read(data, size);
   zx_value self = raw_blank(picture.width, picture.height, picture.channels);
   Raster raster;
   raster_describe(self, &raster);

@@ -21,7 +21,7 @@ static zx_value draw_world(zx_value self) {
   return world;
 }
 
-static void draw_enter(zx_value self, zx_value batch) {
+static zx_value draw_matrix(zx_value self) {
   zx_value world = draw_world(self), ox = u_get(self, "originX"),
            oy = u_get(self, "originY"), matrix = u_get(self, "_computed");
   float dx = u_value_number(ox), dy = u_value_number(oy);
@@ -40,17 +40,71 @@ static void draw_enter(zx_value self, zx_value batch) {
     zxv_method1(world, "preMul", draw_world(parent));
   }
   zxv_method1(matrix, "set", world);
+  return matrix;
+}
+
+static void draw_apply(zx_value self, zx_value batch, zx_value matrix) {
   zx_value saved =
       zxv_method0(draw_send(batch, "getTransformMatrix", zxv_array()), "cpy");
   u_set(self, "_savedMatrix", saved);
   draw_send(batch, "setTransformMatrix", zxv_list(matrix));
 }
 
+static zx_value group_compute(zx_value unused, zx_value args) {
+  return draw_matrix(hook_self(args));
+}
+
+/* The shapes drawn so far keep the old matrix. */
+static zx_value group_apply(zx_value unused, zx_value args) {
+  zx_value target = u_at(args, 1);
+  draw_apply(hook_self(args), target, u_at(args, 2));
+  if (u_is_function(u_get(target, "rect"))) {
+    draw_send(target, "flush", zxv_array());
+  }
+  return zxv_undefined();
+}
+
+static zx_value group_reset(zx_value unused, zx_value args) {
+  return draw_send(u_at(args, 1), "setTransformMatrix",
+                   zxv_list(u_get(hook_self(args), "_savedMatrix")));
+}
+
+static void draw_enter(zx_value self, zx_value batch) {
+  zx_value matrix = hook_replaced(self, group_hooks, HOOK_COMPUTE)
+                        ? hook_call(self, group_hooks, HOOK_COMPUTE, zxv_array())
+                        : draw_matrix(self);
+  if (hook_replaced(self, group_hooks, HOOK_APPLY)) {
+    hook_call(self, group_hooks, HOOK_APPLY, zxv_list(batch, matrix));
+  } else {
+    draw_apply(self, batch, matrix);
+  }
+}
+
 static void draw_leave(zx_value self, zx_value batch) {
-  draw_send(batch, "setTransformMatrix", zxv_list(u_get(self, "_savedMatrix")));
+  if (hook_replaced(self, group_hooks, HOOK_RESET)) {
+    hook_call(self, group_hooks, HOOK_RESET, zxv_list(batch));
+  } else {
+    draw_send(batch, "setTransformMatrix", zxv_list(u_get(self, "_savedMatrix")));
+  }
+}
+
+static void draw_all(zx_value self, zx_value batch, float alpha);
+
+static zx_value group_draw_children(zx_value unused, zx_value args) {
+  draw_all(hook_self(args), u_at(args, 1), u_at_number(args, 2));
+  return zxv_undefined();
 }
 
 static void draw_children(zx_value self, zx_value batch, float alpha) {
+  if (hook_replaced(self, group_hooks, HOOK_DRAW_CHILDREN)) {
+    hook_call(self, group_hooks, HOOK_DRAW_CHILDREN,
+              zxv_list(batch, zxv_number(alpha)));
+  } else {
+    draw_all(self, batch, alpha);
+  }
+}
+
+static void draw_all(zx_value self, zx_value batch, float alpha) {
   zx_value children = u_get(self, "children"), area = u_get(self, "cullingArea"),
            actors = zxv_method0(children, "begin");
   int n = u_num(children, "size"), moved = !zxv_truth(u_get(self, "transform"));
@@ -147,14 +201,22 @@ static void draw_clipped(zx_value self, zx_value batch, zx_value area, float alp
   }
 }
 
-static void table_art(zx_value self, zx_value batch, float alpha, float x, float y) {
-  zx_value bg = u_get(self, "_background");
+/* Arguments are the table, the batch, the alpha of the parent, x and y. */
+static zx_value table_art_background(zx_value unused, zx_value args) {
+  zx_value self = hook_self(args), bg = u_get(self, "_background"),
+           batch = u_at(args, 1);
   if (!u_is_null(bg)) {
-    list_tint(batch, u_get(self, "color"), alpha);
-    list_art(batch, bg, x, y, u_num(self, "_width"), u_num(self, "_height"));
+    list_tint(batch, u_get(self, "color"), u_at_number(args, 2));
+    list_art(batch, bg, u_at_number(args, 3), u_at_number(args, 4),
+             u_num(self, "_width"), u_num(self, "_height"));
   }
-  if (!u_is_undefined(u_get(self, "_backdrop"))) {
-    zxv_call2(u_get(self, "_backdrop"), batch, zxv_number(alpha));
+  return zxv_undefined();
+}
+
+static void table_art(zx_value self, zx_value batch, float alpha, float x, float y) {
+  if (!u_is_null(u_get(self, "_background")) || hook_replaced(self, table_hooks, 0)) {
+    hook_call(self, table_hooks, 0,
+              zxv_list(batch, zxv_number(alpha), zxv_number(x), zxv_number(y)));
   }
 }
 
@@ -249,15 +311,14 @@ static zx_value button_draw(zx_value self, zx_value args) {
   zx_value style = u_get(self, "_style"), label = u_get(self, "_label"),
            image = u_get(self, "_image");
   if (!u_is_undefined(image)) {
-    int check = !u_is_undefined(label) && u_num(self, "_textKind") == CHECK_BOX;
-    zxv_method1(image, "setDrawable",
-                check ? check_image(self, style) : button_drawable(self, style, 1));
+    zxv_method0(self, "updateImage");
   }
   if (!u_is_undefined(label)) {
-    u_set(zxv_method0(label, "getStyle"), "fontColor", button_color(self, style));
+    u_set(zxv_method0(label, "getStyle"), "fontColor",
+          zxv_method0(self, "getFontColor"));
   }
   zxv_method0(self, "validate");
-  zxv_method1(self, "setBackground", button_drawable(self, style, 0));
+  zxv_method1(self, "setBackground", zxv_method0(self, "getBackgroundDrawable"));
   int enabled = !zxv_truth(u_get(self, "_disabled")),
       down = zxv_truth(zxv_method0(self, "isPressed"));
   const char *x = "unpressedOffsetX", *y = "unpressedOffsetY";
@@ -275,6 +336,13 @@ static zx_value button_draw(zx_value self, zx_value args) {
   table_draw(self, args);
   if (dx != 0 || dy != 0) {
     button_shift(self, -dx, -dy);
+  }
+  zx_value stage = u_get(self, "stage");
+  if (!u_is_null(stage) &&
+      zxv_truth(zxv_method0(stage, "getActionsRequestRendering")) &&
+      zxv_truth(zxv_method0(self, "isPressed")) !=
+          zxv_truth(zxv_method0(u_get(self, "_click"), "isPressed"))) {
+    scene_request_frame();
   }
   return zxv_undefined();
 }
@@ -329,10 +397,28 @@ static void bar_place(zx_value self, zx_value batch, zx_value art, float along,
           vertical ? size : length, vertical ? length : size);
 }
 
+static zx_value bar_knob(zx_value unused, zx_value args) {
+  return bar_part(hook_self(args), "knob");
+}
+
+static zx_value bar_knob_before(zx_value unused, zx_value args) {
+  return bar_part(hook_self(args), "knobBefore");
+}
+
+static zx_value bar_knob_after(zx_value unused, zx_value args) {
+  return bar_part(hook_self(args), "knobAfter");
+}
+
+static zx_value bar_position(zx_value unused, zx_value args) {
+  return u_get(hook_self(args), "_position");
+}
+
 static zx_value bar_draw(zx_value self, zx_value args) {
-  zx_value batch = u_at(args, 0), style = u_get(self, "_style"),
-           knob = u_get(style, "knob"), current = bar_part(self, "knob"),
-           bg = bar_background(self);
+  zx_value batch = u_at(args, 0), knob = u_get(u_get(self, "_style"), "knob"),
+           current = zxv_method0(self, "getKnobDrawable"),
+           bg = zxv_method0(self, "getBackgroundDrawable"),
+           below = zxv_method0(self, "getKnobBeforeDrawable"),
+           above = zxv_method0(self, "getKnobAfterDrawable");
   int v = zxv_truth(u_get(self, "_vertical"));
   float x = u_num(self, "x"), y = u_num(self, "y"), width = u_num(self, "_width"),
         height = u_num(self, "_height"),
@@ -356,9 +442,9 @@ static zx_value bar_draw(zx_value self, zx_value args) {
   float total = length - size, before = total * percent, half = size * 0.5f;
   before = before < 0 ? 0 : before > total ? total : before;
   float position = inset + before, rest = before - half;
-  bar_place(self, batch, bar_part(self, "knobBefore"), origin + inset, before + half,
-            cross, room, v);
-  bar_place(self, batch, bar_part(self, "knobAfter"), origin + position + half,
+  u_number(self, "_position", position);
+  bar_place(self, batch, below, origin + inset, before + half, cross, room, v);
+  bar_place(self, batch, above, origin + position + half,
             total - (zxv_truth(u_get(self, "_round")) ? ceilf(rest) : rest), cross,
             room, v);
   if (!u_is_null(current)) {
@@ -417,6 +503,32 @@ static void scroll_art(zx_value self, zx_value batch, int y) {
   }
 }
 
+static int scroll_shows(zx_value axis) {
+  return zxv_truth(u_get(axis, "active")) && u_num(axis, "knobSize") > 0;
+}
+
+/* Arguments are the pane, the batch and the four parts of the color. */
+static zx_value scroll_draw_bars(zx_value unused, zx_value args) {
+  zx_value self = hook_self(args), batch = u_at(args, 1), x = scroll_axis(self, 0),
+           y = scroll_axis(self, 1);
+  if (u_at_number(args, 5) <= 0) {
+    return zxv_undefined();
+  }
+  draw_send(batch, "setColor",
+            zxv_list(u_at(args, 2), u_at(args, 3), u_at(args, 4), u_at(args, 5)));
+  if (scroll_shows(x) && scroll_shows(y)) {
+    list_art(batch, u_get(u_get(self, "style"), "corner"),
+             (float)u_num(x, "trackOrigin") + (float)u_num(x, "trackLength"),
+             u_num(x, "cross"), u_num(y, "thickness"), u_num(y, "trackOrigin"));
+  }
+  for (int i = 0; i < 2; i++) {
+    if (scroll_shows(i ? y : x)) {
+      scroll_art(self, batch, i);
+    }
+  }
+  return zxv_undefined();
+}
+
 static zx_value scroll_draw(zx_value self, zx_value args) {
   zx_value batch = u_at(args, 0), style = u_get(self, "style"),
            color = u_get(self, "color");
@@ -426,17 +538,14 @@ static zx_value scroll_draw(zx_value self, zx_value args) {
   zxv_method0(self, "validate");
   draw_enter(self, batch);
   zx_value axes[] = {scroll_axis(self, 0), scroll_axis(self, 1)};
-  int shown[2];
   for (int i = 0; i < 2; i++) {
     float percent = scroll_ratio(axes[i], 1), track = u_num(axes[i], "trackLength"),
           size = u_num(axes[i], "knobSize");
-    shown[i] = zxv_truth(u_get(axes[i], "active"));
-    if (shown[i]) {
+    if (zxv_truth(u_get(axes[i], "active"))) {
       u_number(axes[i], "knob",
                (float)u_num(axes[i], "trackOrigin") +
                    (int)((track - size) * (i ? 1 - percent : percent)));
     }
-    shown[i] = shown[i] && size > 0;
   }
   scroll_place(self);
   float alpha = u_at_number(args, 1);
@@ -455,21 +564,9 @@ static zx_value scroll_draw(zx_value self, zx_value args) {
     a = a * a * a * (a * (a * 6 - 15) + 10);
     alpha *= a < 0 ? 0 : a > 1 ? 1 : a;
   }
-  if (alpha * (float)u_num(color, "a") > 0) {
-    list_tint(batch, color, alpha);
-    if (shown[0] && shown[1]) {
-      list_art(batch, u_get(style, "corner"),
-               (float)u_num(axes[0], "trackOrigin") +
-                   (float)u_num(axes[0], "trackLength"),
-               u_num(axes[0], "cross"), u_num(axes[1], "thickness"),
-               u_num(axes[1], "trackOrigin"));
-    }
-    for (int i = 0; i < 2; i++) {
-      if (shown[i]) {
-        scroll_art(self, batch, i);
-      }
-    }
-  }
+  hook_call(self, scroll_hooks, PANE_BARS,
+            zxv_list(batch, u_get(color, "r"), u_get(color, "g"), u_get(color, "b"),
+                     zxv_number(alpha * (float)u_num(color, "a"))));
   draw_leave(self, batch);
   return zxv_undefined();
 }

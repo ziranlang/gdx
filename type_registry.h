@@ -76,6 +76,45 @@ static zx_value gdx_class_name(zx_value value) {
                                    : u_get(value, "__gdxConcreteClass");
 }
 
+/* The name of the class of an object as Java writes it, without the package. Each class
+ * of a Java program leaves its mark on the object after those of its base classes. */
+static zx_value gdx_short_name(zx_value value) {
+  zx_value keys = zxv_own_keys(value), name = u_get(value, "__gdxConcreteClass"),
+           start = zxv_string("[[java:");
+  int count = zxv_length(keys), ours = 0;
+  for (int i = count; i-- && !ours;) {
+    zx_value key = u_at(keys, i);
+    if (zxv_is_string(key) && zxv_length(key) > 9 &&
+        zxv_equal(zxv_units(key, 0, 7), start)) {
+      zx_value mark = zxv_units(key, 7, zxv_length(key) - 9),
+               known = zxv_get(
+                   gdx_class_table(),
+                   zxv_method2(mark, "replaceAll", zxv_string("$"), zxv_string(".")));
+      ours = u_is_undefined(known) || !u_is_undefined(u_get(known, "program"));
+      name = ours ? mark : name;
+    }
+  }
+  int end = zxv_length(name), from = end;
+  while (from && zxv_char_code(name, from - 1) != '.') {
+    from--;
+  }
+  return zxv_units(name, from, end - from);
+}
+
+/* The name without the outer class and the number of a local class. */
+static zx_value gdx_simple_name(zx_value value) {
+  zx_value name = gdx_short_name(value);
+  int end = zxv_length(name), from = end;
+  while (from && zxv_char_code(name, from - 1) != '$') {
+    from--;
+  }
+  while (from && from < end && zxv_char_code(name, from) >= '0' &&
+         zxv_char_code(name, from) <= '9') {
+    from++;
+  }
+  return zxv_units(name, from, end - from);
+}
+
 /* The values of a method with any number of them, which may come as one array. */
 static zx_value gdx_items(zx_value args) {
   zx_value first = u_at(args, 0);

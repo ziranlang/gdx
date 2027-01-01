@@ -27,73 +27,100 @@ static zx_value field_digits_new(zx_value binding, zx_value args) {
   return gdx_identify(filter, DIGITS_FILTER);
 }
 
+/* The methods of a text field that a subclass may replace, as in field_hooks. */
+enum {
+  FIELD_INITIALIZE,
+  FIELD_LISTENER_NEW,
+  FIELD_LETTER,
+  FIELD_WORD_CHARACTER,
+  FIELD_WORD,
+  FIELD_OFFSETS,
+  FIELD_BACKGROUND,
+  FIELD_TEXT_Y,
+  FIELD_DRAW_BACKGROUND,
+  FIELD_DRAW_SELECTION,
+  FIELD_DRAW_TEXT,
+  FIELD_DRAW_MESSAGE,
+  FIELD_DRAW_CURSOR,
+  FIELD_DISPLAY,
+  FIELD_MOVE,
+  FIELD_CONTINUE
+};
+
+static zx_value field_ask(zx_value self, int method, zx_value args) {
+  return hook_call(self, field_hooks, method, args);
+}
+
 static zx_value field_slice(zx_value text, int from, int to) {
   return zxv_method2(text, "slice", zxv_number(from), zxv_number(to));
 }
 
-static zx_value field_snapshot(zx_value self) {
-  return zxv_record("text", u_get(self, "_text"), "cursor", u_get(self, "_cursor"),
-                    "anchor", u_get(self, "_anchor"), "selected",
-                    u_get(self, "_selected"));
+static zx_value field_font(zx_value self) {
+  return u_get(u_get(self, "_style"), "font");
 }
 
-static void field_store(zx_value self, zx_value state) {
-  zx_value history = u_get(self, "_history");
-  int i = u_num(self, "_historyIndex");
-  while (zxv_length(history) > i) {
-    zxv_method0(history, "pop");
-  }
-  if (zxv_length(history) >= u_num(self, "_limit")) {
-    zxv_method0(history, "shift");
-  }
-  u_push(history, state);
-  u_number(self, "_historyIndex", zxv_length(history));
+static zx_value field_font_data(zx_value self) {
+  return zxv_method0(field_font(self), "getData");
 }
 
-static int field_change(zx_value self, zx_value text, int notify) {
-  zx_value old = u_get(self, "_text");
-  if (notify && zxv_equal(text, old)) {
-    return 0;
-  }
-  u_set(self, "_text", text);
-  if (notify && zxv_truth(scene_change(self))) {
-    u_set(self, "_text", old);
-    return 0;
-  }
-  return 1;
+static int field_area(zx_value self) {
+  return zxv_truth(u_get(self, "_area"));
 }
 
-static void field_clamp(zx_value self) {
-  int n = zxv_length(u_get(self, "_text"));
-  if (u_num(self, "_anchor") > n) {
-    u_number(self, "_anchor", n);
+static int field_length(zx_value self) {
+  return zxv_length(u_get(self, "text"));
+}
+
+static int field_change(zx_value self, zx_value old, zx_value text);
+
+/* ---- Undo ----
+ * "_states" holds the texts before each edit, and "_undo" the place in them. */
+
+static zx_value field_state(zx_value self) {
+  return zxv_record("text", u_get(self, "text"), "cursor", u_get(self, "cursor"),
+                    "start", u_get(self, "selectionStart"), "selected",
+                    u_get(self, "hasSelection"));
+}
+
+static void field_restore(zx_value self, zx_value state) {
+  u_set(self, "cursor", u_get(state, "cursor"));
+  u_set(self, "hasSelection", u_get(state, "selected"));
+  u_set(self, "selectionStart", u_get(state, "start"));
+}
+
+static void undo_store(zx_value self, zx_value state) {
+  zx_value states = u_get(self, "_states");
+  while (zxv_length(states) > u_num(self, "_undo")) {
+    zxv_method0(states, "pop");
   }
-  if (u_num(self, "_cursor") > n) {
-    u_number(self, "_cursor", n);
+  if (zxv_length(states) >= u_num(self, "_limit")) {
+    zxv_method0(states, "shift");
   }
-  if (u_num(self, "_cursor") == u_num(self, "_anchor")) {
-    u_set(self, "_selected", zxv_boolean(0));
-  }
+  u_push(states, state);
+  u_number(self, "_undo", zxv_length(states));
 }
 
 static void field_travel(zx_value self, int redo, int notify) {
-  zx_value history = u_get(self, "_history");
-  int i = u_num(self, "_historyIndex"), target = i + (redo ? 1 : -1);
-  if (target < 0 || target >= zxv_length(history)) {
+  zx_value states = u_get(self, "_states");
+  int at = u_num(self, "_undo"), target = at + (redo ? 1 : -1);
+  if (target < 0 || target >= zxv_length(states) ||
+      zxv_equal(u_get(u_at(states, target), "text"), u_get(self, "text"))) {
     return;
   }
-  zx_value state = u_at(history, target);
-  if (zxv_equal(u_get(self, "_text"), u_get(state, "text"))) {
+  zx_value state = u_at(states, target);
+  zxv_set(states, zxv_number(at), field_state(self));
+  u_number(self, "_undo", target);
+  if (!notify) {
+    u_set(self, "text", u_get(state, "text"));
+  } else if (!field_change(self, u_get(self, "text"), u_get(state, "text"))) {
+    u_number(self, "_undo", at);
+    if (!redo && at == zxv_length(states) - 1) {
+      zxv_method0(states, "pop");
+    }
     return;
   }
-  zxv_set(history, zxv_number(i), field_snapshot(self));
-  if (field_change(self, u_get(state, "text"), notify)) {
-    u_number(self, "_historyIndex", target);
-    u_set(self, "_cursor", u_get(state, "cursor"));
-    u_set(self, "_anchor", u_get(state, "anchor"));
-    u_set(self, "_selected", u_get(state, "selected"));
-    field_clamp(self);
-  }
+  field_restore(self, state);
+  field_ask(self, FIELD_DISPLAY, zxv_array());
 }
 
 static zx_value field_history(zx_value binding, zx_value args) {
@@ -102,184 +129,373 @@ static zx_value field_history(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
-static zx_value field_digit(zx_value self, zx_value args);
-static zx_value field_display(zx_value self);
-#include "scene_text_area.h"
+/* ---- Text ---- */
 
-static zx_value field_selection(zx_value binding, zx_value args) {
-  zx_value self = u_at(binding, 0), text = u_get(self, "_text");
-  int op = u_int(binding, 1), n = zxv_length(text), a = u_num(self, "_anchor"),
-      b = u_num(self, "_cursor");
-  if (op == 0) {
-    return zxv_truth(u_get(self, "_selected"))
-               ? field_slice(text, a < b ? a : b, a < b ? b : a)
-               : zxv_string("");
-  }
-  if (op == 1 || op == 2) {
-    a = op == 1 ? u_int(args, 0) : 0;
-    b = op == 1 ? u_int(args, 1) : n;
-    if (a < 0) {
-      bar_invalid(zxv_string("selectionStart must be >= 0"));
-    }
-    if (b < 0) {
-      bar_invalid(zxv_string("selectionEnd must be >= 0"));
-    }
-    if (a > n) {
-      a = n;
-    }
-    if (b > n) {
-      b = n;
-    }
-    if (a != b) {
-      u_number(self, "_anchor", a < b ? a : b);
-      u_number(self, "_cursor", a > b ? a : b);
-    }
-    u_set(self, "_selected", zxv_boolean(a != b));
-    if (field_area(self)) {
-      area_show(self);
-    }
-    return zxv_undefined();
-  }
-  if (op == 3) {
-    int cursor = u_int(args, 0);
-    if (cursor < 0) {
-      bar_invalid(zxv_string("cursorPosition must be >= 0"));
-    }
-    u_number(self, "_cursor", cursor > n ? n : cursor);
-  }
-  u_set(self, "_selected", zxv_boolean(0));
-  return zxv_undefined();
-}
-
-static int field_copy_text(zx_value self) {
-  if (!zxv_truth(u_get(self, "_selected")) || zxv_truth(u_get(self, "_password"))) {
+/* Shows TEXT unless a listener cancels the change. */
+static int field_change(zx_value self, zx_value old, zx_value text) {
+  if (zxv_equal(text, old)) {
     return 0;
   }
-  zx_value clip = u_get(self, "_clipboard");
-  if (u_is_null(clip)) {
-    contract_error("NullPointerException");
+  u_set(self, "text", text);
+  if (zxv_truth(scene_change(self))) {
+    u_set(self, "text", old);
+    return 0;
   }
-  zxv_call_receiver(u_get(clip, "setContents"), clip,
-                    zxv_list(zxv_method0(self, "getSelection")));
   return 1;
 }
 
 /* Returns the new cursor. A listener can refuse, and then nothing changes. */
 static int field_delete(zx_value self, int notify) {
-  zx_value old = u_get(self, "_text");
-  int a = u_num(self, "_anchor"), b = u_num(self, "_cursor"), lo = a < b ? a : b,
-      hi = a > b ? a : b;
+  zx_value old = u_get(self, "text");
+  int from = u_num(self, "selectionStart"), to = u_num(self, "cursor"),
+      low = from < to ? from : to, high = from > to ? from : to;
   zx_value text =
-      zxv_concat(field_slice(old, 0, lo), field_slice(old, hi, zxv_length(old)));
-  if (!field_change(self, text, notify)) {
-    return b;
+      zxv_concat(field_slice(old, 0, low), field_slice(old, high, zxv_length(old)));
+  if (!notify) {
+    u_set(self, "text", text);
+  } else if (!field_change(self, old, text)) {
+    return to;
   }
-  u_set(self, "_selected", zxv_boolean(0));
-  return lo;
+  zxv_method0(self, "clearSelection");
+  return low;
 }
 
-static void field_cut(zx_value self, int notify) {
-  if (!field_copy_text(self)) {
-    return;
-  }
-  zx_value state = field_snapshot(self);
-  u_number(self, "_cursor", field_delete(self, notify));
-  if (!zxv_equal(u_get(state, "text"), u_get(self, "_text"))) {
-    field_store(self, state);
-  }
-  field_clamp(self);
+static zx_value field_insert(zx_value old, int cursor, zx_value added) {
+  return zxv_concat(zxv_concat(field_slice(old, 0, cursor), added),
+                    field_slice(old, cursor, zxv_length(old)));
 }
 
-static zx_value field_copy(zx_value binding, zx_value args) {
-  zx_value self = u_at(binding, 0);
-  if (u_int(binding, 1)) {
-    field_cut(self, zxv_truth(u_get(self, "_notify")));
-  } else {
-    field_copy_text(self);
+static zx_value field_copy(zx_value self, zx_value args) {
+  if (!zxv_truth(u_get(self, "hasSelection")) || zxv_truth(u_get(self, "_password"))) {
+    return zxv_undefined();
   }
+  zx_value clip = u_get(self, "_clipboard");
+  if (u_is_null(clip)) {
+    contract_error("NullPointerException");
+  }
+  int from = u_num(self, "selectionStart"), to = u_num(self, "cursor");
+  zxv_call_receiver(u_get(clip, "setContents"), clip,
+                    zxv_list(field_slice(u_get(self, "text"), from < to ? from : to,
+                                         from < to ? to : from)));
   return zxv_undefined();
 }
 
-static int field_accept(zx_value self, int code) {
+static void field_cut(zx_value self, int notify) {
+  if (!zxv_truth(u_get(self, "hasSelection")) || zxv_truth(u_get(self, "_password"))) {
+    return;
+  }
+  zxv_method0(self, "copy");
+  zx_value state = field_state(self);
+  u_number(self, "cursor", field_delete(self, notify));
+  if (!zxv_equal(u_get(state, "text"), u_get(self, "text"))) {
+    undo_store(self, state);
+  }
+  field_ask(self, FIELD_DISPLAY, zxv_array());
+}
+
+static zx_value field_cut_call(zx_value self, zx_value args) {
+  field_cut(self, zxv_truth(u_get(self, "_notify")));
+  return zxv_undefined();
+}
+
+static int field_fits(zx_value self, int size) {
+  int most = u_num(self, "_maxLength");
+  return most <= 0 || size < most;
+}
+
+static int field_filters(zx_value self, int code) {
+  zx_value filter = u_get(self, "_filter");
+  return !u_is_null(filter) &&
+         !zxv_truth(zxv_call_receiver(u_get(filter, "acceptChar"), filter,
+                                      zxv_list(self, zxv_number(code))));
+}
+
+static int field_accepts(zx_value self, zx_value data, int code) {
   if (code == 10 || code == 13) {
-    return zxv_truth(u_get(self, "_multiline"));
+    return zxv_truth(u_get(self, "writeEnters"));
   }
-  zx_value data = zxv_method0(u_get(u_get(self, "_style"), "font"), "getData"),
-           filter = u_get(self, "_filter");
-  if (zxv_truth(u_get(self, "_onlyFont")) &&
-      !zxv_truth(zxv_method1(data, "hasGlyph", zxv_number(code)))) {
-    return 0;
-  }
-  return u_is_null(filter) ||
-         zxv_truth(zxv_call_receiver(u_get(filter, "acceptChar"), filter,
-                                     zxv_list(self, zxv_number(code))));
+  return (!zxv_truth(u_get(self, "_onlyFont")) ||
+          zxv_truth(zxv_method1(data, "hasGlyph", zxv_number(code)))) &&
+         !field_filters(self, code);
 }
 
 static void field_paste(zx_value self, zx_value source, int notify) {
   if (u_is_null(source) || u_is_undefined(source)) {
     return;
   }
-  zx_value state = field_snapshot(self), added = zxv_string("");
-  int selected = zxv_truth(u_get(self, "_selected")), max = u_num(self, "_maxLength"),
-      kept = zxv_length(u_get(self, "_text"));
+  zx_value state = field_state(self), data = field_font_data(self),
+           added = zxv_string("");
+  int selected = zxv_truth(u_get(self, "hasSelection")), kept = field_length(self),
+      start = 0, count = zxv_length(source), i = 0;
   if (selected) {
-    int gap = (int)u_num(self, "_cursor") - (int)u_num(self, "_anchor");
+    int gap = (int)u_num(self, "cursor") - (int)u_num(self, "selectionStart");
     kept -= gap < 0 ? -gap : gap;
   }
-  for (int i = 0; i < zxv_length(source); i++) {
-    int code = zxv_char_code(source, i);
-    if (max > 0 && kept + zxv_length(added) >= max) {
-      break;
-    }
-    if (field_accept(self, code)) {
-      added = zxv_concat(added, zxv_char(code));
+  for (; i < count && field_fits(self, kept + zxv_length(added) + i - start); i++) {
+    if (!field_accepts(self, data, zxv_char_code(source, i))) {
+      added = zxv_concat(added, field_slice(source, start, i));
+      start = i + 1;
     }
   }
+  added = zxv_concat(added, field_slice(source, start, i));
   if (selected) {
-    u_number(self, "_cursor", field_delete(self, notify));
+    u_number(self, "cursor", field_delete(self, notify));
   }
-  zx_value old = u_get(self, "_text"), text = added;
-  int n = zxv_length(old), cursor = u_num(self, "_cursor");
-  if (n) {
-    text = zxv_concat(zxv_concat(field_slice(old, 0, cursor), added),
-                      field_slice(old, cursor, n));
-  }
-  if (!field_change(self, text, notify)) {
+  zx_value old = u_get(self, "text"),
+           text = field_insert(old, u_num(self, "cursor"), added);
+  if (!notify) {
+    u_set(self, "text", text);
+  } else if (!field_change(self, old, text)) {
     return;
   }
-  field_store(self, state);
-  u_number(self, "_cursor", cursor + zxv_length(added));
-  field_clamp(self);
+  undo_store(self, state);
+  u_number(self, "cursor", u_num(self, "cursor") + zxv_length(added));
+  field_ask(self, FIELD_DISPLAY, zxv_array());
 }
 
-static zx_value field_text(zx_value binding, zx_value args) {
-  zx_value self = u_at(binding, 0), source = u_at(args, 0), old = u_get(self, "_text");
-  int append = u_int(binding, 1), notify = zxv_truth(u_get(self, "_notify"));
-  if (u_is_null(source)) {
-    source = zxv_string("");
-  }
-  if (!append && zxv_equal(source, old)) {
-    return zxv_undefined();
-  }
-  u_set(self, "_selected", zxv_boolean(0));
-  if (append) {
-    u_number(self, "_cursor", zxv_length(old));
-    field_paste(self, source, notify);
-    return zxv_undefined();
-  }
-  u_set(self, "_text", zxv_string(""));
-  field_paste(self, source, 0);
-  if (notify) {
-    zx_value text = u_get(self, "_text");
-    u_set(self, "_text", old);
-    field_change(self, text, 1);
-  }
-  u_set(self, "_history", zxv_array());
-  u_number(self, "_historyIndex", 0);
-  u_number(self, "_cursor", 0);
-  field_clamp(self);
+static zx_value field_append(zx_value self, zx_value args) {
+  zx_value source = u_at(args, 0);
+  zxv_method0(self, "clearSelection");
+  u_number(self, "cursor", field_length(self));
+  field_paste(self, u_is_null(source) ? zxv_string("") : source,
+              zxv_truth(u_get(self, "_notify")));
   return zxv_undefined();
 }
+
+static zx_value field_text(zx_value self, zx_value args) {
+  zx_value source = u_at(args, 0), old = u_get(self, "text");
+  source = u_is_null(source) ? zxv_string("") : source;
+  if (zxv_equal(source, old)) {
+    return zxv_undefined();
+  }
+  zxv_method0(self, "clearSelection");
+  u_set(self, "text", zxv_string(""));
+  field_paste(self, source, 0);
+  if (zxv_truth(u_get(self, "_notify"))) {
+    field_change(self, old, u_get(self, "text"));
+  }
+  u_set(self, "_states", zxv_array());
+  u_number(self, "_undo", 0);
+  u_number(self, "cursor", 0);
+  return zxv_undefined();
+}
+
+/* ---- Selection and cursor ---- */
+
+enum { SELECT_TEXT, SELECT_RANGE, SELECT_ALL, SELECT_CURSOR, SELECT_NONE };
+
+static zx_value field_select(zx_value self, int from, int to) {
+  int count = field_length(self);
+  if (from < 0) {
+    bar_invalid(zxv_string("selectionStart must be >= 0"));
+  }
+  if (to < 0) {
+    bar_invalid(zxv_string("selectionEnd must be >= 0"));
+  }
+  from = from < count ? from : count;
+  to = to < count ? to : count;
+  if (from == to) {
+    return zxv_method0(self, "clearSelection");
+  }
+  u_set(self, "hasSelection", zxv_boolean(1));
+  u_number(self, "selectionStart", from < to ? from : to);
+  u_number(self, "cursor", from < to ? to : from);
+  return zxv_undefined();
+}
+
+static zx_value field_selection(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0);
+  int op = u_int(binding, 1);
+  if (op == SELECT_TEXT) {
+    int from = u_num(self, "selectionStart"), to = u_num(self, "cursor");
+    return zxv_truth(u_get(self, "hasSelection"))
+               ? field_slice(u_get(self, "text"), from < to ? from : to,
+                             from < to ? to : from)
+               : zxv_string("");
+  }
+  if (op == SELECT_RANGE) {
+    return field_select(self, u_int(args, 0), u_int(args, 1));
+  }
+  if (op == SELECT_ALL) {
+    return zxv_method2(self, "setSelection", zxv_number(0),
+                       zxv_number(field_length(self)));
+  }
+  if (op == SELECT_CURSOR) {
+    int cursor = u_int(args, 0), count = field_length(self);
+    if (cursor < 0) {
+      bar_invalid(zxv_string("cursorPosition must be >= 0"));
+    }
+    zxv_method0(self, "clearSelection");
+    u_number(self, "cursor", cursor < count ? cursor : count);
+  } else {
+    u_set(self, "hasSelection", zxv_boolean(0));
+  }
+  return zxv_undefined();
+}
+
+/* Character.isLetterOrDigit. Letters with two cases need no table. */
+static int field_word_code(int c) {
+  if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) {
+    return 1;
+  }
+  if (c >= 0x80) {
+    zx_value text = zxv_char(c);
+    if (!zxv_equal(zxv_method0(text, "toLowerCase"),
+                   zxv_method0(text, "toUpperCase"))) {
+      return 1;
+    }
+    const int plain[] = {0x5d0,  0x5ea,  0x620,  0x64a,  0x904,  0x939,
+                         0xe01,  0xe30,  0x3041, 0x3096, 0x30a1, 0x30fa,
+                         0x3400, 0x4dbf, 0x4e00, 0x9fff, 0xac00, 0xd7a3};
+    for (int i = 0; i < u_count(plain); i += 2) {
+      if (c >= plain[i] && c <= plain[i + 1]) {
+        return 1;
+      }
+    }
+  }
+  return zxv_truth(field_digit(zxv_null(), zxv_list(zxv_null(), zxv_number(c))));
+}
+
+static zx_value field_word_character(zx_value unused, zx_value args) {
+  return zxv_boolean(field_word_code(u_int(args, 1)));
+}
+
+static int field_in_word(zx_value self, int index) {
+  int code = zxv_char_code(u_get(self, "text"), index);
+  return hook_replaced(self, field_hooks, FIELD_WORD_CHARACTER)
+             ? zxv_truth(
+                   field_ask(self, FIELD_WORD_CHARACTER, zxv_list(zxv_number(code))))
+             : field_word_code(code);
+}
+
+static zx_value field_word(zx_value unused, zx_value args) {
+  zx_value self = hook_self(args);
+  int at = u_int(args, 1), count = field_length(self), left = at, right = at;
+  if (at >= count) {
+    left = count;
+    right = 0;
+  } else {
+    while (right < count && field_in_word(self, right)) {
+      right++;
+    }
+    while (left > 0 && field_in_word(self, left - 1)) {
+      left--;
+    }
+  }
+  return zxv_list(zxv_number(left), zxv_number(right));
+}
+
+static zx_value field_continue(zx_value unused, zx_value args) {
+  return zxv_boolean(field_in_word(hook_self(args), u_int(args, 1) + u_int(args, 2)));
+}
+
+static zx_value field_move(zx_value unused, zx_value args) {
+  zx_value self = hook_self(args);
+  int forward = zxv_truth(u_at(args, 1)), jump = zxv_truth(u_at(args, 2)),
+      cursor = u_num(self, "cursor"), limit = forward ? field_length(self) : 0;
+  do {
+    cursor += forward ? 1 : -1;
+    u_number(self, "cursor", cursor);
+  } while (
+      (forward ? cursor < limit : cursor > limit) && jump &&
+      zxv_truth(field_ask(self, FIELD_CONTINUE,
+                          zxv_list(zxv_number(cursor), zxv_number(forward ? 0 : -1)))));
+  return zxv_undefined();
+}
+
+/* ---- The glyphs of the text ---- */
+
+static float field_x(zx_value self, int index) {
+  return zxv_as_number(
+      zxv_method1(u_get(self, "glyphPositions"), "get", zxv_number(index)));
+}
+
+/* TEXT with a space for every character without a glyph, and if BREAKS for the ends of
+ * lines only. */
+static zx_value field_visible(zx_value data, zx_value text, int breaks) {
+  zx_value out = zxv_string("");
+  int count = zxv_length(text), start = 0;
+  for (int i = 0; i < count; i++) {
+    int code = zxv_char_code(text, i);
+    if (breaks ? code == 10 || code == 13
+               : !zxv_truth(zxv_method1(data, "hasGlyph", zxv_number(code)))) {
+      out = zxv_concat(zxv_concat(out, field_slice(text, start, i)), zxv_string(" "));
+      start = i + 1;
+    }
+  }
+  return start ? zxv_concat(out, field_slice(text, start, count)) : text;
+}
+
+static void field_limit(zx_value self, const char *name, int low, int high) {
+  int value = u_num(self, name);
+  if (value < low || value > high) {
+    u_number(self, name, value < low ? low : high);
+  }
+}
+
+static zx_value field_update_display(zx_value unused, zx_value args) {
+  zx_value self = hook_self(args), font = field_font(self),
+           data = zxv_method0(font, "getData"), text = u_get(self, "text"),
+           mask = u_get(self, "_mask"), layout = u_get(self, "glyphLayout"),
+           positions = u_get(self, "glyphPositions");
+  int count = zxv_length(text);
+  if (zxv_truth(u_get(self, "_password")) &&
+      zxv_truth(zxv_method1(data, "hasGlyph", mask))) {
+    zx_value hidden = u_get(self, "_hidden");
+    while (zxv_length(hidden) < count) {
+      hidden = zxv_concat(hidden, zxv_char(zxv_as_number(mask)));
+    }
+    u_set(self, "_hidden", field_slice(hidden, 0, count));
+    u_set(self, "displayText", u_get(self, "_hidden"));
+  } else {
+    u_set(self, "displayText", field_visible(data, text, 0));
+  }
+  zx_value markup = u_get(data, "markupEnabled");
+  u_set(data, "markupEnabled", zxv_boolean(0));
+  zxv_method2(layout, "setText", font,
+              field_visible(data, u_get(self, "displayText"), 1));
+  u_set(data, "markupEnabled", markup);
+  zxv_method0(positions, "clear");
+  zx_value runs = u_get(layout, "runs");
+  float x = 0, offset = 0;
+  if (u_num(runs, "size")) {
+    zx_value advances = u_get(zxv_method0(runs, "first"), "xAdvances");
+    offset = zxv_as_number(zxv_method0(advances, "first"));
+    for (int i = 1; i < u_num(advances, "size"); i++) {
+      zxv_method1(positions, "add", zxv_number(x));
+      x += (float)zxv_as_number(zxv_method1(advances, "get", zxv_number(i)));
+    }
+  }
+  u_number(self, "fontOffset", offset);
+  zxv_method1(positions, "add", zxv_number(x));
+  int last = (int)u_num(positions, "size") - 1;
+  field_limit(self, "visibleTextStart", 0, last);
+  field_limit(self, "visibleTextEnd", u_num(self, "visibleTextStart"), last);
+  field_limit(self, "cursor", -1, count);
+  field_limit(self, "selectionStart", -1, count);
+  if (u_num(self, "selectionStart") == u_num(self, "cursor")) {
+    u_set(self, "hasSelection", zxv_boolean(0));
+  }
+  return zxv_undefined();
+}
+
+static zx_value field_mask(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), value = u_at(args, 0);
+  if (u_int(binding, 1)) {
+    u_set(self, "_mask",
+          zxv_is_string(value) ? zxv_number(zxv_char_code(value, 0)) : value);
+  } else {
+    u_set(self, "_password", value);
+  }
+  if (!u_int(binding, 1) || zxv_truth(u_get(self, "_password"))) {
+    field_ask(self, FIELD_DISPLAY, zxv_array());
+  }
+  return zxv_undefined();
+}
+
+/* ---- Size and style ---- */
+
+#include "scene_text_area.h"
 
 static zx_value field_style(zx_value self, zx_value args) {
   zx_value style = u_at(args, 0);
@@ -292,9 +508,12 @@ static zx_value field_style(zx_value self, zx_value args) {
   }
   u_set(self, "_style", style);
   int descents = field_area(self) ? 1 : 2;
-  u_number(self, "_textHeight",
+  u_number(self, "textHeight",
            (float)zxv_as_number(zxv_method0(font, "getCapHeight")) -
                (float)zxv_as_number(zxv_method0(font, "getDescent")) * descents);
+  if (!u_is_null(u_get(self, "text"))) {
+    field_ask(self, FIELD_DISPLAY, zxv_array());
+  }
   return zxv_method0(self, "invalidateHierarchy");
 }
 
@@ -314,7 +533,7 @@ static zx_value field_height(zx_value self, zx_value args) {
     pad = fmaxf(pad, select_height(bg));
     h = fmaxf(h, label_edge(bg, "getMinHeight"));
   }
-  return zxv_number(fmaxf(h, pad + u_num(self, "_textHeight")));
+  return zxv_number(fmaxf(h, pad + u_num(self, "textHeight")));
 }
 
 static zx_value field_keyboard(zx_value show, zx_value args) {
@@ -334,43 +553,76 @@ static zx_value field_default_keyboard(zx_value binding, zx_value args) {
 #include "scene_field_input.h"
 #include "scene_native_keyboard.h"
 
+static zx_value field_initialize(zx_value unused, zx_value args) {
+  zx_value self = hook_self(args),
+           listener = field_ask(self, FIELD_LISTENER_NEW, zxv_array());
+  u_set(self, "_inputListener", listener);
+  zxv_method1(self, "addListener", listener);
+  return zxv_undefined();
+}
+
+static zx_value field_begin(zx_value self, zx_value args) {
+  args = u_get(self, "_given");
+  zxv_method1(self, "setStyle", skin_style(args, 1, FIELD_STYLE, "default"));
+  zx_value app = u_get(zxv_import("./game.c", "Gdx"), "app");
+  if (u_is_null(app)) {
+    contract_error("NullPointerException");
+  }
+  u_set(self, "_clipboard",
+        zxv_call_receiver(u_get(app, "getClipboard"), app, zxv_array()));
+  field_ask(self, FIELD_INITIALIZE, zxv_array());
+  zxv_method1(self, "setText", u_at(args, 0));
+  zxv_method2(self, "setSize", zxv_method0(self, "getPrefWidth"),
+              zxv_method0(self, "getPrefHeight"));
+  return zxv_undefined();
+}
+
 static zx_value field_new(zx_value binding, zx_value args) {
   zx_value self = widget_new(zxv_list(u_at(binding, 0), zxv_number(0)), zxv_array()),
-           style = skin_style(args, 1, FIELD_STYLE, "default"), ctor = u_at(binding, 2);
+           ctor = u_at(binding, 2);
   int area = u_int(binding, 3);
-  u_set(self, "_multiline", zxv_boolean(area));
-  if (area) {
-    area_init(self);
-  }
-  u_set(self, "_lines", zxv_array());
+  hook_share(self, field_hooks);
+  u_set(self, "_area", zxv_boolean(area));
+  u_set(self, "_given", args);
   u_set(self, "_class", ctor);
+  u_set(self, "_click", u_at(binding, 1));
+  const char *nothing[] = {"text",       "displayText", "_style",   "_message",
+                           "_clipboard", "_filter",     "_complete"};
+  for (int i = 0; i < u_count(nothing); i++) {
+    u_set(self, nothing[i], zxv_null());
+  }
+  const char *off[] = {"hasSelection", "writeEnters", "_disabled",
+                       "_password",    "_notify",     "_plainInput"};
+  for (int i = 0; i < u_count(off); i++) {
+    u_set(self, off[i], zxv_boolean(0));
+  }
+  const char *zeros[] = {
+      "cursor",     "selectionStart",   "fontOffset",       "textHeight",
+      "textOffset", "visibleTextStart", "visibleTextEnd",   "_undo",
+      "_maxLength", "_renderOffset",    "_selectionOffset", "_selectionWidth"};
+  for (int i = 0; i < u_count(zeros); i++) {
+    u_number(self, zeros[i], 0);
+  }
+  u_set(self, "glyphLayout", zxv_call0(zxv_import("./records.c", "GlyphLayout")));
+  u_set(self, "glyphPositions", zxv_call0(zxv_import("./arrays.c", "FloatArray")));
   u_set(self, "_keyboardType",
         u_get(zxv_import("./contracts.c", "OnscreenKeyboardType"), "Default"));
-  u_set(self, "_plainInput", zxv_boolean(0));
-  u_set(self, "_complete", zxv_null());
-  u_set(self, "_history", zxv_array());
-  u_number(self, "_historyIndex", 0);
+  u_set(self, "_states", zxv_array());
+  u_number(self, "_lastTyped", -1000);
   u_set(self, "_limit", u_get(ctor, "undoMax"));
   u_number(self, "_prefWidth", 150);
-  u_set(self, "_text", zxv_null());
-  u_number(self, "_anchor", 0);
-  u_number(self, "_cursor", 0);
-  u_set(self, "_selected", zxv_boolean(0));
-  u_set(self, "_message", zxv_null());
   u_set(self, "_keyboard", u_get(ctor, "DEFAULT_ONSCREEN_KEYBOARD"));
-  u_set(self, "_filter", zxv_null());
-  u_set(self, "_disabled", zxv_boolean(0));
-  u_set(self, "_password", zxv_boolean(0));
-  u_set(self, "_notify", zxv_boolean(0));
+  u_set(self, "_hidden", zxv_string(""));
+  u_number(self, "_mask", 0x2022);
   u_set(self, "_traverse", zxv_boolean(1));
   u_set(self, "_onlyFont", zxv_boolean(1));
-  u_number(self, "_maxLength", 0);
   u_number(self, "_alignment", 8);
   scene_read(self, "_prefWidth", "getPrefWidth");
   scene_read(self, "_style", "getStyle");
-  scene_read(self, "_text", "getText");
-  scene_read(self, "_cursor", "getCursorPosition");
-  scene_read(self, "_anchor", "getSelectionStart");
+  scene_read(self, "text", "getText");
+  scene_read(self, "cursor", "getCursorPosition");
+  scene_read(self, "selectionStart", "getSelectionStart");
+  scene_read(self, "_password", "isPasswordMode");
   scene_property(self, "_keyboard", "getOnscreenKeyboard", "setOnscreenKeyboard", 5);
   scene_property(self, "_filter", "getTextFieldFilter", "setTextFieldFilter", 5);
   scene_property(self, "_message", "getMessageText", "setMessageText", 5);
@@ -378,7 +630,6 @@ static zx_value field_new(zx_value binding, zx_value args) {
                  "setProgrammaticChangeEvents", 4);
   scene_property(self, "_traverse", "getFocusTraversal", "setFocusTraversal", 4);
   scene_property(self, "_disabled", "isDisabled", "setDisabled", 4);
-  scene_property(self, "_password", "isPasswordMode", "setPasswordMode", 4);
   scene_property(self, "_maxLength", "getMaxLength", "setMaxLength", 1);
   scene_property(self, "_alignment", "getAlignment", "setAlignment", 1);
   const char *setters[] = {"setOnlyFontChars", "setPreventAutoCorrection",
@@ -390,34 +641,33 @@ static zx_value field_new(zx_value binding, zx_value args) {
           zxv_bind(scene_set,
                    zxv_list(self, zxv_string(targets[i]), zxv_number(i < 2 ? 4 : 5))));
   }
+  u_set(self, "setPasswordMode", u_bind(field_mask, self, 0, 0));
+  u_set(self, "setPasswordCharacter", u_bind(field_mask, self, 1, 0));
   u_set(self, "getPrefHeight", zxv_bind(field_height, self));
   u_set(self, "setStyle", zxv_bind(field_style, self));
-  u_set(self, "setText", u_bind(field_text, self, 0, 0));
-  u_set(self, "appendText", u_bind(field_text, self, 1, 0));
+  u_set(self, "setText", zxv_bind(field_text, self));
+  u_set(self, "appendText", zxv_bind(field_append, self));
   u_set(self, "undo", u_bind(field_history, self, 0, 0));
   u_set(self, "redo", u_bind(field_history, self, 1, 0));
-  u_set(self, "copy", u_bind(field_copy, self, 0, 0));
-  u_set(self, "cut", u_bind(field_copy, self, 1, 0));
+  u_set(self, "copy", zxv_bind(field_copy, self));
+  u_set(self, "cut", zxv_bind(field_cut_call, self));
   const char *methods[] = {"getSelection", "setSelection", "selectAll",
                            "setCursorPosition", "clearSelection"};
   for (int i = 0; i < u_count(methods); i++) {
     u_set(self, methods[i], u_bind(field_selection, self, i, 0));
   }
-  zxv_method1(self, "setStyle", style);
-  zx_value app = u_get(zxv_import("./game.c", "Gdx"), "app");
-  if (u_is_null(app)) {
-    contract_error("NullPointerException");
-  }
-  u_set(self, "_clipboard",
-        zxv_call_receiver(u_get(app, "getClipboard"), app, zxv_array()));
   field_render_init(self);
-  field_input(self, u_at(binding, 1));
-  zxv_method1(self, "setText", u_at(args, 0));
-  zxv_method2(self, "setSize", zxv_method0(self, "getPrefWidth"),
-              zxv_method0(self, "getPrefHeight"));
+  field_input_init(self);
+  if (area) {
+    area_init(self);
+  }
   gdx_implement(self, SCENE_BASE "ui.Styleable");
   gdx_implement(self, SCENE_BASE "utils.Disableable");
   gdx_identify(self, SCENE_BASE "ui.TextField");
-  return area ? gdx_identify(self, SCENE_BASE "ui.TextArea") : self;
+  if (area) {
+    gdx_identify(self, SCENE_BASE "ui.TextArea");
+  }
+  scene_start(self, zxv_bind(field_begin, self));
+  return self;
 }
 #endif

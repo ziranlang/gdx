@@ -94,8 +94,4 @@ static zx_value actor_first_ascendant(zx_value self, zx_value args) {
 static zx_value scene_interface(const char *name) {
   return gdx_register(zxv_object(), name, 0, 0);
 }
-
-static void pool_add(zx_value pools, zx_value type) {
-  zxv_method2(pools, "addPool", type, type);
-}
 #endif

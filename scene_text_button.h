@@ -4,13 +4,11 @@
 #define IMAGE_TEXT_STYLE SCENE_BASE "ui.ImageTextButton.ImageTextButtonStyle"
 #define CHECK_STYLE SCENE_BASE "ui.CheckBox.CheckBoxStyle"
 
-enum { TEXT_ONLY, IMAGE_TEXT, CHECK_BOX };
-
 static zx_value text_button_style(zx_value self, zx_value args) {
   int kind = u_num(self, "_textKind");
   zx_value st = u_at(args, 0);
   if (kind == TEXT_ONLY && u_is_null(st)) {
-    bar_invalid(zxv_string("style cannot be null"));
+    gdx_raise("NullPointerException", "style cannot be null", 0, 0, 0);
   }
   if (kind == IMAGE_TEXT &&
       (u_is_null(st) || !zxv_truth(u_get(st, "[[java:" IMAGE_TEXT_STYLE "]]")))) {
@@ -26,14 +24,30 @@ static zx_value text_button_style(zx_value self, zx_value args) {
     bar_invalid(zxv_string("style must be a TextButtonStyle."));
   }
   button_style(self, args);
-  if (kind == IMAGE_TEXT) {
-    zxv_method1(u_get(self, "_image"), "setDrawable", button_drawable(self, st, 1));
+  zx_value label = u_get(self, "_label");
+  if (kind == IMAGE_TEXT && !u_is_undefined(u_get(self, "_image"))) {
+    zxv_method0(self, "updateImage");
   }
-  zx_value label = u_get(self, "_label"), style = zxv_method0(label, "getStyle");
-  u_set(style, "font", u_get(st, "font"));
-  u_set(style, "fontColor", u_get(st, "fontColor"));
-  zxv_method1(label, "setStyle", style);
+  if (!u_is_null(label) && !u_is_undefined(label)) {
+    zx_value style = zxv_method0(label, "getStyle");
+    u_set(style, "font", u_get(st, "font"));
+    u_set(style, "fontColor",
+          kind == IMAGE_TEXT ? zxv_method0(self, "getFontColor")
+                             : u_get(st, "fontColor"));
+    zxv_method1(label, "setStyle", style);
+  }
   return zxv_undefined();
+}
+
+static zx_value button_color(zx_value self, zx_value style);
+
+static zx_value text_button_color(zx_value unused, zx_value args) {
+  zx_value self = hook_self(args);
+  return button_color(self, u_get(self, "_style"));
+}
+
+static zx_value text_button_label_new(zx_value unused, zx_value args) {
+  return zxv_call2(scene_label_type, u_at(args, 1), u_at(args, 2));
 }
 
 static zx_value text_button_cell(zx_value self, zx_value args) {
@@ -65,19 +79,21 @@ static zx_value text_button_string(zx_value self, zx_value args) {
     return name;
   }
   int kind = u_num(self, "_textKind");
-  zx_value prefix = zxv_string(kind == CHECK_BOX ? "CheckBox: " : "TextButton: ");
+  zx_value prefix =
+      scene_title(self, kind == IMAGE_TEXT ? "ImageTextButton " : "TextButton ");
   if (kind == IMAGE_TEXT) {
     zx_value art = zxv_method0(u_get(self, "_image"), "getDrawable");
-    prefix = zxv_concat(
-        zxv_concat(zxv_string("ImageTextButton: "),
-                   u_is_null(art) ? zxv_string("null") : zxv_method0(art, "toString")),
-        zxv_string(" "));
+    prefix =
+        zxv_concat(zxv_concat(prefix, u_is_null(art) ? zxv_string("null")
+                                                     : zxv_method0(art, "toString")),
+                   zxv_string(" "));
   }
   return zxv_concat(prefix, zxv_method0(zxv_method0(self, "getText"), "toString"));
 }
 
-static zx_value text_button_new(zx_value binding, zx_value args) {
-  int kind = u_int(binding, 3);
+static zx_value text_button_begin(zx_value self, zx_value args) {
+  args = u_get(self, "_given");
+  int kind = u_num(self, "_textKind");
   zx_value source = u_at(args, 1), st = source;
   if (is_skin(source)) {
     st = skin_style(args, 1,
@@ -86,14 +102,46 @@ static zx_value text_button_new(zx_value binding, zx_value args) {
                                          : TEXT_STYLE,
                     "default");
   }
-  zx_value self = button_new(binding, zxv_list(st));
-  u_number(self, "_textKind", kind);
-  zx_value child = zxv_list(u_at(binding, 2), zxv_number(0), zxv_number(0));
-  zx_value ls = zxv_call2(zxv_import("./records.c", "LabelStyle"), u_get(st, "font"),
-                          u_get(st, "fontColor"));
-  zx_value label = label_new(child, zxv_list(u_at(args, 0), ls));
-  zxv_method1(label, "setAlignment", zxv_number(kind == CHECK_BOX ? 8 : 1));
+  zxv_method1(self, "setStyle", st);
+  if (kind == IMAGE_TEXT) {
+    scene_fit(self);
+    zxv_method1(zxv_method0(self, "defaults"), "space", zxv_number(3));
+    u_set(self, "_image", zxv_method0(self, "newImage"));
+  }
+  zx_value style = zxv_call2(zxv_import("./records.c", "LabelStyle"), u_get(st, "font"),
+                             u_get(st, "fontColor")),
+           label = zxv_method2(self, "newLabel", u_at(args, 0), style);
   u_set(self, "_label", label);
+  zxv_method1(label, "setAlignment", zxv_number(1));
+  if (kind == IMAGE_TEXT) {
+    zxv_method1(self, "add", u_get(self, "_image"));
+    zxv_method1(self, "add", label);
+    zxv_method1(self, "setStyle", st);
+  } else {
+    zxv_method0(zxv_method1(self, "add", label), "grow");
+  }
+  scene_fit(self);
+  if (kind == CHECK_BOX) {
+    zxv_method1(label, "setAlignment", zxv_number(8));
+    zx_value image = zxv_method0(self, "newImage");
+    u_set(self, "_image", image);
+    zxv_method1(image, "setDrawable", u_get(st, "checkboxOff"));
+    zxv_method0(self, "clearChildren");
+    u_set(self, "_imageCell", zxv_method1(self, "add", image));
+    zxv_method1(self, "add", label);
+    scene_fit(self);
+  } else if (is_skin(source)) {
+    zxv_method1(self, "setSkin", source);
+  }
+  return zxv_undefined();
+}
+
+static zx_value text_button_new(zx_value binding, zx_value args) {
+  int kind = u_int(binding, 3);
+  zx_value self = button_new(binding, zxv_array());
+  u_number(self, "_textKind", kind);
+  u_set(self, "_label", zxv_null());
+  hook_share(self, text_button_hooks);
   scene_read(self, "_label", "getLabel");
   u_set(self, "getLabelCell", zxv_bind(text_button_cell, self));
   u_set(self, "setLabel", zxv_bind(text_button_label, self));
@@ -102,34 +150,16 @@ static zx_value text_button_new(zx_value binding, zx_value args) {
   u_set(self, "toString", zxv_bind(text_button_string, self));
   u_set(self, "setStyle", zxv_bind(text_button_style, self));
   if (kind != TEXT_ONLY) {
-    if (kind == IMAGE_TEXT) {
-      zxv_method1(zxv_method0(self, "defaults"), "space", zxv_number(3));
-    }
-    zx_value scaling =
-        u_get(zxv_import("./gdx.c", "Scaling"), kind == CHECK_BOX ? "none" : "fit");
-    zx_value image =
-        image_new(child, zxv_list(kind == CHECK_BOX ? u_get(st, "checkboxOff")
-                                                    : button_drawable(self, st, 1),
-                                  scaling));
-    u_set(self, "_image", image);
+    hook_share(self, image_button_hooks);
     scene_read(self, "_image", "getImage");
-    zx_value cell = zxv_method1(self, "add", image);
     if (kind == CHECK_BOX) {
-      u_set(self, "_imageCell", cell);
       scene_read(self, "_imageCell", "getImageCell");
     } else {
       u_set(self, "getImageCell", zxv_bind(image_button_cell, self));
     }
   }
-  zx_value cell = zxv_method1(self, "add", label);
-  if (kind == TEXT_ONLY) {
-    zxv_method0(cell, "grow");
-  }
-  zxv_method2(self, "setSize", zxv_method0(self, "getPrefWidth"),
-              zxv_method0(self, "getPrefHeight"));
-  if (is_skin(source) && kind != CHECK_BOX) {
-    zxv_method1(self, "setSkin", source);
-  }
+  u_set(self, "_given", args);
+  scene_start(self, zxv_bind(text_button_begin, self));
   if (kind == IMAGE_TEXT) {
     return gdx_identify(self, SCENE_BASE "ui.ImageTextButton");
   }

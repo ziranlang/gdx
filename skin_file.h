@@ -31,13 +31,23 @@ static zx_value skin_get_body(zx_value list, zx_value args) {
   return zxv_method2(u_at(list, 0), "get", u_at(list, 1), u_at(list, 2));
 }
 
+/* The class that a class extends, or undefined. */
+static zx_value skin_file_base(zx_value info) {
+  zx_value token = u_get(info, "program"), parent = u_get(info, "parent");
+  if (gdx_from_program(token) && zxv_is_string(u_get(token, "parent"))) {
+    token = zxv_method0(token, "getSuperclass");
+    return u_is_null(token) ? zxv_undefined() : gdx_known_class(token);
+  }
+  return zxv_is_string(parent) ? zxv_get(gdx_class_table(), parent) : zxv_undefined();
+}
+
 /* Fields start with the values of the parent, which may be of a class that this one
  * extends. */
 static void skin_file_parent(zx_value self, zx_value json, zx_value object,
                              zx_value map) {
   zx_value name = zxv_method3(json, "readValue", zxv_string("parent"),
                               zxv_string("String"), map),
-           info = zxv_get(gdx_class_table(), u_get(object, "__gdxConcreteClass"));
+           info = zxv_get(gdx_class_table(), gdx_class_name(object));
   while (!u_is_undefined(info)) {
     zx_value found = zxv_protect(
         zxv_bind(skin_get_body, zxv_list(self, name, u_get(info, "class"))));
@@ -48,8 +58,7 @@ static void skin_file_parent(zx_value self, zx_value json, zx_value object,
     if (!skin_error_is(u_at(found, 1), "GdxRuntimeException")) {
       zxv_throw(u_at(found, 1));
     }
-    zx_value parent = u_get(info, "parent");
-    info = zxv_is_string(parent) ? zxv_get(gdx_class_table(), parent) : zxv_undefined();
+    info = skin_file_base(info);
   }
   zx_value text =
       zxv_concat(zxv_string("Unable to find parent resource with name: "), name);
@@ -257,10 +266,14 @@ static zx_value skin_file_json(zx_value self, zx_value file) {
   return json;
 }
 
+static zx_value skin_file_loader(zx_value unused, zx_value args) {
+  return skin_file_json(hook_self(args), u_at(args, 1));
+}
+
 static zx_value skin_file_body(zx_value list, zx_value args) {
-  zx_value self = u_at(list, 0), file = u_at(list, 1);
-  return zxv_method2(skin_file_json(self, file), "fromJson", skin_tag_class(SKIN_CLASS),
-                     file);
+  zx_value self = u_at(list, 0), file = u_at(list, 1),
+           json = hook_call(self, skin_hooks, 0, zxv_list(file));
+  return zxv_method2(json, "fromJson", skin_tag_class(SKIN_CLASS), file);
 }
 
 static zx_value skin_file_load(zx_value self, zx_value args) {

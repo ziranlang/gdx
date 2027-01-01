@@ -444,7 +444,7 @@ call()  java.lang.Void
 new(~assets.AssetManager,~assets.AssetDescriptor,~assets.loaders.AssetLoader,~utils.async.AsyncExecutor)  void
 unload()  void
 update()  boolean
-@c ~assets.AssetManager||~utils.Disposable
+@cl ~assets.AssetManager||~utils.Disposable
 addAsset(java.lang.String,java.lang.Class<T>,T) <T> void
 clear()  void
 contains(java.lang.String)  boolean
@@ -817,7 +817,7 @@ unproject(~math.Vector3)  ~math.Vector3
 unproject(~math.Vector3,float,float,float,float)  ~math.Vector3
 update() a void
 update(boolean) a void
-@c ~graphics.Color|
+@cl ~graphics.Color|
 = float a b g r
 =s float WHITE_FLOAT_BITS
 =s ~graphics.Color BLACK BLUE BROWN CHARTREUSE CLEAR CLEAR_WHITE CORAL CYAN DARK_GRAY FIREBRICK FOREST GOLD GOLDENROD GRAY GREEN LIGHT_GRAY LIME MAGENTA MAROON NAVY OLIVE ORANGE PINK PURPLE RED ROYAL SALMON SCARLET SKY SLATE TAN TEAL VIOLET WHITE YELLOW
@@ -878,7 +878,7 @@ get(java.lang.String) s ~graphics.Color
 getColors() s ~utils.ObjectMap<java.lang.String,~graphics.Color>
 put(java.lang.String,~graphics.Color) s ~graphics.Color
 reset() s void
-@c ~graphics.Cubemap|~graphics.GLTexture
+@cl ~graphics.Cubemap|~graphics.GLTexture
 = ~graphics.CubemapData data
 clearAllCubemaps(~Application) s void
 dispose()  void
@@ -1426,7 +1426,7 @@ updateVertices(int,float[],int,int)  .
 =s ~graphics.Mesh.VertexDataType VertexArray VertexBufferObject VertexBufferObjectSubData VertexBufferObjectWithVAO
 valueOf(java.lang.String) s .
 values() s ~graphics.Mesh.VertexDataType[]
-@c ~graphics.OrthographicCamera|~graphics.Camera
+@cl ~graphics.OrthographicCamera|~graphics.Camera
 = float zoom
 new()  void
 new(float,float)  void
@@ -1437,13 +1437,13 @@ translate(float,float)  void
 translate(~math.Vector2)  void
 update()  void
 update(boolean)  void
-@c ~graphics.PerspectiveCamera|~graphics.Camera
+@cl ~graphics.PerspectiveCamera|~graphics.Camera
 = float fieldOfView
 new()  void
 new(float,float,float)  void
 update()  void
 update(boolean)  void
-@c ~graphics.Pixmap||~utils.Disposable
+@cl ~graphics.Pixmap||~utils.Disposable
 createFromFrameBuffer(int,int,int,int) s .
 dispose()  void
 downloadFromUrl(java.lang.String,~graphics.Pixmap.DownloadPixmapResponseListener) s void
@@ -1517,7 +1517,7 @@ write(java.io.OutputStream,~graphics.Pixmap)  void
 write(~files.FileHandle,~graphics.Pixmap)  void
 @cs ~graphics.PixmapIO.PNG.ChunkBuffer|java.io.DataOutputStream
 endChunk(java.io.DataOutputStream)  void
-@c ~graphics.Texture|~graphics.GLTexture
+@cl ~graphics.Texture|~graphics.GLTexture
 clearAllTextures(~Application) s void
 dispose()  void
 draw(~graphics.Pixmap,int,int)  void
@@ -1674,7 +1674,7 @@ toString()  java.lang.String
 @cs ~graphics.VertexAttributes.Usage|
 =s int BiNormal BoneWeight ColorPacked ColorUnpacked Generic Normal Position Tangent TextureCoordinates
 new()  void
-@c ~graphics.g2d.Animation<T>|
+@cl ~graphics.g2d.Animation<T>|
 getAnimationDuration()  float
 getFrameDuration()  float
 getKeyFrame(float)  T
@@ -1731,7 +1731,7 @@ setPackedColor(float) a void
 setProjectionMatrix(~math.Matrix4) a void
 setShader(~graphics.glutils.ShaderProgram) a void
 setTransformMatrix(~math.Matrix4) a void
-@c ~graphics.g2d.BitmapFont||~utils.Disposable
+@cl ~graphics.g2d.BitmapFont||~utils.Disposable
 dispose()  void
 draw(~graphics.g2d.Batch,java.lang.CharSequence,float,float)  ~graphics.g2d.GlyphLayout
 draw(~graphics.g2d.Batch,java.lang.CharSequence,float,float,float,int,boolean)  ~graphics.g2d.GlyphLayout
@@ -1773,7 +1773,7 @@ setOwnsTexture(boolean)  void
 setUseIntegerPositions(boolean)  void
 toString()  java.lang.String
 usesIntegerPositions()  boolean
-@cs ~graphics.g2d.BitmapFont.BitmapFontData|
+@csl ~graphics.g2d.BitmapFont.BitmapFontData|
 = boolean flipped markupEnabled
 = char[] breakChars capChars xChars
 = float ascent blankLineScale capHeight cursorX descent down lineHeight padBottom padLeft padRight padTop scaleX scaleY spaceXadvance xHeight
@@ -1870,7 +1870,7 @@ new(int)  void
 new(int,~graphics.glutils.ShaderProgram)  void
 setTransformMatrix(~math.Affine2)  void
 setTransformMatrix(~math.Matrix4)  void
-@c ~graphics.g2d.DistanceFieldFont|~graphics.g2d.BitmapFont
+@cl ~graphics.g2d.DistanceFieldFont|~graphics.g2d.BitmapFont
 createDistanceFieldShader() s ~graphics.glutils.ShaderProgram
 getDistanceFieldSmoothing()  float
 load(~graphics.g2d.BitmapFont.BitmapFontData)  void
@@ -1918,7 +1918,7 @@ setPixel(int,int,int)  void
 setScale(int)  void
 toGlFormat(int) s int
 toGlType(int) s int
-@c ~graphics.g2d.GlyphLayout||~utils.Pool.Poolable
+@cl ~graphics.g2d.GlyphLayout||~utils.Pool.Poolable
 = float height width
 = int glyphCount
 = ~utils.Array<~graphics.g2d.GlyphLayout.GlyphRun> runs
@@ -1945,7 +1945,7 @@ toString()  java.lang.String
 =s ~graphics.g2d.GlyphLayout.WrapState lastWrapped notWrapped wrapped
 valueOf(java.lang.String) s .
 values() s ~graphics.g2d.GlyphLayout.WrapState[]
-@c ~graphics.g2d.NinePatch|
+@cl ~graphics.g2d.NinePatch|
 =s int BOTTOM_CENTER BOTTOM_LEFT BOTTOM_RIGHT MIDDLE_CENTER MIDDLE_LEFT MIDDLE_RIGHT TOP_CENTER TOP_LEFT TOP_RIGHT
 draw(~graphics.g2d.Batch,float,float,float,float)  void
 draw(~graphics.g2d.Batch,float,float,float,float,float,float,float,float,float)  void
@@ -1985,7 +1985,7 @@ setPadTop(float)  void
 setPadding(float,float,float,float)  void
 setRightWidth(float)  void
 setTopHeight(float)  void
-@c ~graphics.g2d.ParticleEffect||~utils.Disposable
+@cl ~graphics.g2d.ParticleEffect||~utils.Disposable
 = float motionScale xSizeScale ySizeScale
 allowCompletion()  void
 dispose()  void
@@ -2026,9 +2026,9 @@ update(float)  void
 free(~graphics.g2d.ParticleEffectPool.PooledEffect)  void
 new(~graphics.g2d.ParticleEffect,int,int)  void
 newObject()  ~graphics.g2d.ParticleEffectPool.PooledEffect
-@c ~graphics.g2d.ParticleEffectPool.PooledEffect|~graphics.g2d.ParticleEffect
+@cl ~graphics.g2d.ParticleEffectPool.PooledEffect|~graphics.g2d.ParticleEffect
 free()  void
-@c ~graphics.g2d.ParticleEmitter|
+@cl ~graphics.g2d.ParticleEmitter|
 = float duration durationTimer
 addParticle()  void
 addParticles(int)  void
@@ -2139,7 +2139,7 @@ load(~graphics.g2d.ParticleEmitter.NumericValue)  void
 new()  void
 save(java.io.Writer)  void
 setValue(float)  void
-@cs ~graphics.g2d.ParticleEmitter.Particle|~graphics.g2d.Sprite
+@csl ~graphics.g2d.ParticleEmitter.Particle|~graphics.g2d.Sprite
 = float angle angleCos angleDiff angleSin gravity gravityDiff rotation rotationDiff transparency transparencyDiff velocity velocityDiff wind windDiff xScale xScaleDiff yScale yScaleDiff
 = float[] tint
 = int currentLife frame life
@@ -2319,7 +2319,7 @@ new(~assets.loaders.FileHandleResolver)  void
 = java.lang.String texturePrefix
 = java.lang.String[] textureExtensions
 new()  void
-@c ~graphics.g2d.PolygonSprite|
+@cl ~graphics.g2d.PolygonSprite|
 draw(~graphics.g2d.PolygonSpriteBatch)  void
 draw(~graphics.g2d.PolygonSpriteBatch,float)  void
 getBoundingRectangle()  ~math.Rectangle
@@ -2413,7 +2413,7 @@ setColor(~graphics.Color)  void
 setPolygon(~graphics.g2d.TextureRegion,float[])  void
 setPolygon(~graphics.g2d.TextureRegion,float[],float)  void
 setPosition(float,float)  void
-@c ~graphics.g2d.Sprite|~graphics.g2d.TextureRegion
+@cl ~graphics.g2d.Sprite|~graphics.g2d.TextureRegion
 draw(~graphics.g2d.Batch)  void
 draw(~graphics.g2d.Batch,float)  void
 flip(boolean,boolean)  void
@@ -2551,7 +2551,7 @@ setPackedColor(float)  void
 setProjectionMatrix(~math.Matrix4)  void
 setShader(~graphics.glutils.ShaderProgram)  void
 setTransformMatrix(~math.Matrix4)  void
-@c ~graphics.g2d.TextureAtlas||~utils.Disposable
+@cl ~graphics.g2d.TextureAtlas||~utils.Disposable
 addRegion(java.lang.String,~graphics.Texture,int,int,int,int)  ~graphics.g2d.TextureAtlas.AtlasRegion
 addRegion(java.lang.String,~graphics.g2d.TextureRegion)  ~graphics.g2d.TextureAtlas.AtlasRegion
 createPatch(java.lang.String)  ~graphics.g2d.NinePatch
@@ -2573,7 +2573,7 @@ new(~files.FileHandle,boolean)  void
 new(~files.FileHandle,~files.FileHandle)  void
 new(~files.FileHandle,~files.FileHandle,boolean)  void
 new(~graphics.g2d.TextureAtlas.TextureAtlasData)  void
-@cs ~graphics.g2d.TextureAtlas.AtlasRegion|~graphics.g2d.TextureRegion
+@csl ~graphics.g2d.TextureAtlas.AtlasRegion|~graphics.g2d.TextureRegion
 = boolean rotate
 = float offsetX offsetY
 = int degrees index originalHeight originalWidth packedHeight packedWidth
@@ -2588,7 +2588,7 @@ new(~graphics.Texture,int,int,int,int)  void
 new(~graphics.g2d.TextureAtlas.AtlasRegion)  void
 new(~graphics.g2d.TextureRegion)  void
 toString()  java.lang.String
-@cs ~graphics.g2d.TextureAtlas.AtlasSprite|~graphics.g2d.Sprite
+@csl ~graphics.g2d.TextureAtlas.AtlasSprite|~graphics.g2d.Sprite
 flip(boolean,boolean)  void
 getAtlasRegion()  ~graphics.g2d.TextureAtlas.AtlasRegion
 getHeight()  float
@@ -2610,7 +2610,7 @@ setSize(float,float)  void
 setX(float)  void
 setY(float)  void
 toString()  java.lang.String
-@cs ~graphics.g2d.TextureAtlas.TextureAtlasData|
+@csl ~graphics.g2d.TextureAtlas.TextureAtlasData|
 getPages()  ~utils.Array<~graphics.g2d.TextureAtlas.TextureAtlasData.Page>
 getRegions()  ~utils.Array<~graphics.g2d.TextureAtlas.TextureAtlasData.Region>
 load(~files.FileHandle,~files.FileHandle,boolean)  void
@@ -2636,7 +2636,7 @@ new()  void
 = ~graphics.g2d.TextureAtlas.TextureAtlasData.Page page
 findValue(java.lang.String)  int[]
 new()  void
-@c ~graphics.g2d.TextureRegion|
+@cl ~graphics.g2d.TextureRegion|
 flip(boolean,boolean)  void
 getRegionHeight()  int
 getRegionWidth()  int
@@ -2741,7 +2741,7 @@ new(java.lang.String,~utils.Array<~graphics.g3d.Attribute>)  void
 new(~graphics.g3d.Attribute...)  void
 new(~graphics.g3d.Material)  void
 new(~utils.Array<~graphics.g3d.Attribute>)  void
-@c ~graphics.g3d.Model||~utils.Disposable
+@cl ~graphics.g3d.Model||~utils.Disposable
 = ~utils.Array<~graphics.Mesh> meshes
 = ~utils.Array<~graphics.g3d.Material> materials
 = ~utils.Array<~graphics.g3d.model.Animation> animations
@@ -2840,7 +2840,7 @@ dispose()  void
 flush()  void
 new()  void
 obtain(~graphics.VertexAttributes,int,int)  ~graphics.Mesh
-@c ~graphics.g3d.ModelInstance||~graphics.g3d.RenderableProvider
+@cl ~graphics.g3d.ModelInstance||~graphics.g3d.RenderableProvider
 = java.lang.Object userData
 = ~graphics.g3d.Model model
 = ~math.Matrix4 transform
@@ -3030,7 +3030,7 @@ hashCode()  int
 is(long) s boolean
 new()  void
 new(~graphics.g3d.attributes.SpotLightsAttribute)  void
-@c ~graphics.g3d.attributes.TextureAttribute|~graphics.g3d.Attribute
+@cl ~graphics.g3d.attributes.TextureAttribute|~graphics.g3d.Attribute
 = float offsetU offsetV scaleU scaleV
 = int uvIndex
 = ~graphics.g3d.utils.TextureDescriptor<~graphics.Texture> textureDescription
@@ -3143,7 +3143,7 @@ translateY(float)  void
 translateZ(float)  void
 update()  void
 updateUVs()  void
-@c ~graphics.g3d.decals.DecalBatch||~utils.Disposable
+@cl ~graphics.g3d.decals.DecalBatch||~utils.Disposable
 add(~graphics.g3d.decals.Decal)  void
 clear()  void
 dispose()  void
@@ -3330,7 +3330,7 @@ new(boolean)  void
 = java.lang.String id
 = ~utils.Array<~graphics.g3d.model.NodeAnimation> nodeAnimations
 new()  void
-@c ~graphics.g3d.model.MeshPart|
+@cl ~graphics.g3d.model.MeshPart|
 = float radius
 = int offset primitiveType size
 = java.lang.String id
@@ -3506,7 +3506,7 @@ add(int,java.lang.Object...)  void
 new(~graphics.g3d.particles.ParallelArray,int,int,int,~utils.ArraySupplier)  void
 setCapacity(int)  void
 swap(int,int)  void
-@c ~graphics.g3d.particles.ParticleChannels|
+@cl ~graphics.g3d.particles.ParticleChannels|
 =s int AlphaOffset BlueOffset CosineOffset CurrentLifeOffset GreenOffset HalfHeightOffset HalfWidthOffset InterpolationDiffOffset InterpolationStartOffset LifePercentOffset RedOffset SineOffset TotalLifeOffset U2Offset UOffset V2Offset VOffset VelocityPhiDiffOffset VelocityPhiStartOffset VelocityStrengthDiffOffset VelocityStrengthStartOffset VelocityThetaDiffOffset VelocityThetaStartOffset WOffset XOffset YOffset ZOffset
 =s ~graphics.g3d.particles.ParallelArray.ChannelDescriptor Acceleration AngularVelocity2D AngularVelocity3D Color Interpolation Interpolation4 Interpolation6 Life ModelInstance ParticleController Position PreviousPosition Rotation2D Rotation3D Scale TextureRegion
 new()  void
@@ -3639,7 +3639,7 @@ new(~utils.Array<~graphics.g3d.particles.batches.ParticleBatch<java.lang.Object>
 @cs ~graphics.g3d.particles.ParticleEffectLoader.ParticleEffectSaveParameter|~assets.AssetLoaderParameters<~graphics.g3d.particles.ParticleEffect>
 new(~files.FileHandle,~assets.AssetManager,~utils.Array<~graphics.g3d.particles.batches.ParticleBatch<java.lang.Object>>)  void
 new(~files.FileHandle,~assets.AssetManager,~utils.Array<~graphics.g3d.particles.batches.ParticleBatch<java.lang.Object>>,~utils.JsonWriter.OutputType,boolean)  void
-@c ~graphics.g3d.particles.ParticleShader|~graphics.g3d.shaders.BaseShader
+@cl ~graphics.g3d.particles.ParticleShader|~graphics.g3d.shaders.BaseShader
 = ~graphics.g3d.particles.ParticleShader.Config config
 =s long implementedFlags
 begin(~graphics.Camera,~graphics.g3d.utils.RenderContext)  void
@@ -3752,7 +3752,7 @@ read(~utils.Json,~utils.JsonValue)  void
 save(java.lang.String,java.lang.Object)  void
 saveAsset(java.lang.String,java.lang.Class<K>) <K> void
 write(~utils.Json)  void
-@c ~graphics.g3d.particles.batches.BillboardParticleBatch|~graphics.g3d.particles.batches.BufferedParticleBatch<~graphics.g3d.particles.renderers.BillboardControllerRenderData>
+@cl ~graphics.g3d.particles.batches.BillboardParticleBatch|~graphics.g3d.particles.batches.BufferedParticleBatch<~graphics.g3d.particles.renderers.BillboardControllerRenderData>
 = boolean useGPU
 = ~graphics.Texture texture
 = ~graphics.g3d.attributes.BlendingAttribute blendingAttribute
@@ -3817,7 +3817,7 @@ draw(T) a void
 end() a void
 load(~assets.AssetManager,~graphics.g3d.particles.ResourceData) a void
 save(~assets.AssetManager,~graphics.g3d.particles.ResourceData) a void
-@c ~graphics.g3d.particles.batches.PointSpriteParticleBatch|~graphics.g3d.particles.batches.BufferedParticleBatch<~graphics.g3d.particles.renderers.PointSpriteControllerRenderData>
+@cl ~graphics.g3d.particles.batches.PointSpriteParticleBatch|~graphics.g3d.particles.batches.BufferedParticleBatch<~graphics.g3d.particles.renderers.PointSpriteControllerRenderData>
 = ~graphics.g3d.attributes.BlendingAttribute blendingAttribute
 = ~graphics.g3d.attributes.DepthTestAttribute depthTestAttribute
 =s int CPU_COLOR_OFFSET CPU_POSITION_OFFSET CPU_REGION_OFFSET CPU_SIZE_AND_ROTATION_OFFSET CPU_VERTEX_SIZE sizeAndRotationUsage
@@ -3836,7 +3836,7 @@ new(int,~graphics.g3d.particles.ParticleShader.Config)  void
 new(int,~graphics.g3d.particles.ParticleShader.Config,~graphics.g3d.attributes.BlendingAttribute,~graphics.g3d.attributes.DepthTestAttribute)  void
 save(~assets.AssetManager,~graphics.g3d.particles.ResourceData)  void
 setTexture(~graphics.Texture)  void
-@ca ~graphics.g3d.particles.emitters.Emitter|~graphics.g3d.particles.ParticleControllerComponent|~utils.Json.Serializable
+@cal ~graphics.g3d.particles.emitters.Emitter|~graphics.g3d.particles.ParticleControllerComponent|~utils.Json.Serializable
 = float percent
 = int maxParticleCount minParticleCount
 end()  void
@@ -3852,7 +3852,7 @@ setMaxParticleCount(int)  void
 setMinParticleCount(int)  void
 setParticleCount(int,int)  void
 write(~utils.Json)  void
-@c ~graphics.g3d.particles.emitters.RegularEmitter|~graphics.g3d.particles.emitters.Emitter|~utils.Json.Serializable
+@cl ~graphics.g3d.particles.emitters.RegularEmitter|~graphics.g3d.particles.emitters.Emitter|~utils.Json.Serializable
 = float delay delayTimer duration durationTimer
 = int emission emissionDelta emissionDiff life lifeDiff lifeOffset lifeOffsetDiff
 = ~graphics.g3d.particles.values.RangedNumericValue delayValue durationValue
@@ -3891,7 +3891,7 @@ activateParticles(int,int)  void
 allocateChannels()  void
 copy()  .
 new()  void
-@cs ~graphics.g3d.particles.influencers.ColorInfluencer.Single|~graphics.g3d.particles.influencers.ColorInfluencer
+@csl ~graphics.g3d.particles.influencers.ColorInfluencer.Single|~graphics.g3d.particles.influencers.ColorInfluencer
 = ~graphics.g3d.particles.values.GradientColorValue colorValue
 = ~graphics.g3d.particles.values.ScaledNumericValue alphaValue
 activateParticles(int,int)  void
@@ -4043,7 +4043,7 @@ killParticles(int,int)  void
 new()  void
 new(~graphics.g3d.particles.ParticleController...)  void
 new(~graphics.g3d.particles.influencers.ParticleControllerInfluencer.Single)  void
-@ca ~graphics.g3d.particles.influencers.RegionInfluencer|~graphics.g3d.particles.influencers.Influencer
+@cal ~graphics.g3d.particles.influencers.RegionInfluencer|~graphics.g3d.particles.influencers.Influencer
 = java.lang.String atlasName
 = ~utils.Array<~graphics.g3d.particles.influencers.RegionInfluencer.AspectTextureRegion> regions
 add(~graphics.g2d.TextureRegion...)  void
@@ -4059,7 +4059,7 @@ read(~utils.Json,~utils.JsonValue)  void
 save(~assets.AssetManager,~graphics.g3d.particles.ResourceData)  void
 setAtlasName(java.lang.String)  void
 write(~utils.Json)  void
-@cs ~graphics.g3d.particles.influencers.RegionInfluencer.Animated|~graphics.g3d.particles.influencers.RegionInfluencer
+@csl ~graphics.g3d.particles.influencers.RegionInfluencer.Animated|~graphics.g3d.particles.influencers.RegionInfluencer
 allocateChannels()  void
 copy()  .
 new()  void
@@ -4067,7 +4067,7 @@ new(~graphics.Texture)  void
 new(~graphics.g2d.TextureRegion)  void
 new(~graphics.g3d.particles.influencers.RegionInfluencer.Animated)  void
 update()  void
-@cs ~graphics.g3d.particles.influencers.RegionInfluencer.AspectTextureRegion|
+@csl ~graphics.g3d.particles.influencers.RegionInfluencer.AspectTextureRegion|
 = float halfInvAspectRatio u u2 v v2
 = java.lang.String imageName
 new()  void
@@ -4076,14 +4076,14 @@ new(~graphics.g3d.particles.influencers.RegionInfluencer.AspectTextureRegion)  v
 set(~graphics.g2d.TextureRegion)  void
 set(~graphics.g3d.particles.influencers.RegionInfluencer.AspectTextureRegion)  void
 updateUV(~graphics.g2d.TextureAtlas)  void
-@cs ~graphics.g3d.particles.influencers.RegionInfluencer.Random|~graphics.g3d.particles.influencers.RegionInfluencer
+@csl ~graphics.g3d.particles.influencers.RegionInfluencer.Random|~graphics.g3d.particles.influencers.RegionInfluencer
 activateParticles(int,int)  void
 copy()  .
 new()  void
 new(~graphics.Texture)  void
 new(~graphics.g2d.TextureRegion)  void
 new(~graphics.g3d.particles.influencers.RegionInfluencer.Random)  void
-@cs ~graphics.g3d.particles.influencers.RegionInfluencer.Single|~graphics.g3d.particles.influencers.RegionInfluencer
+@csl ~graphics.g3d.particles.influencers.RegionInfluencer.Single|~graphics.g3d.particles.influencers.RegionInfluencer
 copy()  .
 init()  void
 new()  void
@@ -4121,7 +4121,7 @@ write(~utils.Json)  void
 @c ~graphics.g3d.particles.renderers.BillboardControllerRenderData|~graphics.g3d.particles.renderers.ParticleControllerRenderData
 = ~graphics.g3d.particles.ParallelArray.FloatChannel colorChannel regionChannel rotationChannel scaleChannel
 new()  void
-@c ~graphics.g3d.particles.renderers.BillboardRenderer|~graphics.g3d.particles.renderers.ParticleControllerRenderer<~graphics.g3d.particles.renderers.BillboardControllerRenderData,~graphics.g3d.particles.batches.BillboardParticleBatch>
+@cl ~graphics.g3d.particles.renderers.BillboardRenderer|~graphics.g3d.particles.renderers.ParticleControllerRenderer<~graphics.g3d.particles.renderers.BillboardControllerRenderData,~graphics.g3d.particles.batches.BillboardParticleBatch>
 allocateChannels()  void
 copy()  ~graphics.g3d.particles.ParticleControllerComponent
 isCompatible(~graphics.g3d.particles.batches.ParticleBatch<java.lang.Object>)  boolean
@@ -4131,7 +4131,7 @@ new(~graphics.g3d.particles.batches.BillboardParticleBatch)  void
 = ~graphics.g3d.particles.ParallelArray.FloatChannel colorChannel rotationChannel scaleChannel
 = ~graphics.g3d.particles.ParallelArray.ObjectChannel<~graphics.g3d.ModelInstance> modelInstanceChannel
 new()  void
-@c ~graphics.g3d.particles.renderers.ModelInstanceRenderer|~graphics.g3d.particles.renderers.ParticleControllerRenderer<~graphics.g3d.particles.renderers.ModelInstanceControllerRenderData,~graphics.g3d.particles.batches.ModelInstanceParticleBatch>
+@cl ~graphics.g3d.particles.renderers.ModelInstanceRenderer|~graphics.g3d.particles.renderers.ParticleControllerRenderer<~graphics.g3d.particles.renderers.ModelInstanceControllerRenderData,~graphics.g3d.particles.batches.ModelInstanceParticleBatch>
 allocateChannels()  void
 copy()  ~graphics.g3d.particles.ParticleControllerComponent
 init()  void
@@ -4161,7 +4161,7 @@ update()  void
 @c ~graphics.g3d.particles.renderers.PointSpriteControllerRenderData|~graphics.g3d.particles.renderers.ParticleControllerRenderData
 = ~graphics.g3d.particles.ParallelArray.FloatChannel colorChannel regionChannel rotationChannel scaleChannel
 new()  void
-@c ~graphics.g3d.particles.renderers.PointSpriteRenderer|~graphics.g3d.particles.renderers.ParticleControllerRenderer<~graphics.g3d.particles.renderers.PointSpriteControllerRenderData,~graphics.g3d.particles.batches.PointSpriteParticleBatch>
+@cl ~graphics.g3d.particles.renderers.PointSpriteRenderer|~graphics.g3d.particles.renderers.ParticleControllerRenderer<~graphics.g3d.particles.renderers.PointSpriteControllerRenderData,~graphics.g3d.particles.batches.PointSpriteParticleBatch>
 allocateChannels()  void
 copy()  ~graphics.g3d.particles.ParticleControllerComponent
 isCompatible(~graphics.g3d.particles.batches.ParticleBatch<java.lang.Object>)  boolean
@@ -4374,7 +4374,7 @@ new(java.lang.String,long,long,long)  void
 validate(~graphics.g3d.shaders.BaseShader,int,~graphics.g3d.Renderable)  boolean
 @isa ~graphics.g3d.shaders.BaseShader.Validator|
 validate(~graphics.g3d.shaders.BaseShader,int,~graphics.g3d.Renderable) a boolean
-@c ~graphics.g3d.shaders.DefaultShader|~graphics.g3d.shaders.BaseShader
+@cl ~graphics.g3d.shaders.DefaultShader|~graphics.g3d.shaders.BaseShader
 = boolean environmentCubemap lighting shadowMap
 = int dirLightsColorOffset dirLightsDirectionOffset dirLightsLoc dirLightsSize pointLightsColorOffset pointLightsIntensityOffset pointLightsLoc pointLightsPositionOffset pointLightsSize spotLightsColorOffset spotLightsCutoffAngleOffset spotLightsDirectionOffset spotLightsExponentOffset spotLightsIntensityOffset spotLightsLoc spotLightsPositionOffset spotLightsSize u_alphaTest u_ambientCubemap u_ambientTexture u_ambientUVTransform u_bones u_cameraDirection u_cameraNearFar u_cameraPosition u_cameraUp u_diffuseColor u_diffuseTexture u_diffuseUVTransform u_dirLights0color u_dirLights0direction u_dirLights1color u_emissiveColor u_emissiveTexture u_emissiveUVTransform u_environmentCubemap u_fogColor u_normalMatrix u_normalTexture u_normalUVTransform u_opacity u_pointLights0color u_pointLights0intensity u_pointLights0position u_pointLights1color u_projTrans u_projViewTrans u_projViewWorldTrans u_reflectionColor u_reflectionTexture u_reflectionUVTransform u_shadowMapProjViewTrans u_shadowPCFOffset u_shadowTexture u_shininess u_specularColor u_specularTexture u_specularUVTransform u_spotLights0color u_spotLights0cutoffAngle u_spotLights0direction u_spotLights0exponent u_spotLights0intensity u_spotLights0position u_spotLights1color u_time u_viewTrans u_viewWorldTrans u_worldTrans
 = long attributesMask
@@ -4428,7 +4428,7 @@ set(~graphics.g3d.shaders.BaseShader,int,~graphics.g3d.Renderable,~graphics.g3d.
 = float[] bones
 new(int)  void
 set(~graphics.g3d.shaders.BaseShader,int,~graphics.g3d.Renderable,~graphics.g3d.Attributes)  void
-@c ~graphics.g3d.shaders.DepthShader|~graphics.g3d.shaders.DefaultShader
+@cl ~graphics.g3d.shaders.DepthShader|~graphics.g3d.shaders.DefaultShader
 = int numBones
 begin(~graphics.Camera,~graphics.g3d.utils.RenderContext)  void
 canRender(~graphics.g3d.Renderable)  boolean
@@ -4888,7 +4888,7 @@ end() a void
 getBindCount() a int
 getReuseCount() a int
 resetCounts() a void
-@c ~graphics.g3d.utils.TextureDescriptor<T:~graphics.GLTexture>||java.lang.Comparable<~graphics.g3d.utils.TextureDescriptor<T>>
+@cl ~graphics.g3d.utils.TextureDescriptor<T:~graphics.GLTexture>||java.lang.Comparable<~graphics.g3d.utils.TextureDescriptor<T>>
 = T texture
 = ~graphics.Texture.TextureFilter magFilter minFilter
 = ~graphics.Texture.TextureWrap uWrap vWrap
@@ -5079,7 +5079,7 @@ new(~files.FileHandle,~graphics.Pixmap,~graphics.Pixmap.Format,boolean)  void
 prepare()  void
 toString()  java.lang.String
 useMipMaps()  boolean
-@c ~graphics.glutils.FloatFrameBuffer|~graphics.glutils.FrameBuffer
+@cl ~graphics.glutils.FloatFrameBuffer|~graphics.glutils.FrameBuffer
 createTexture(~graphics.glutils.GLFrameBuffer.FrameBufferTextureAttachmentSpec)  ~graphics.Texture
 new(int,int,boolean)  void
 new(~graphics.glutils.GLFrameBuffer.GLFrameBufferBuilder<~graphics.glutils.GLFrameBuffer<~graphics.Texture>>)  void
@@ -5097,7 +5097,7 @@ isPrepared()  boolean
 new(int,int,int,int,int,boolean)  void
 prepare()  void
 useMipMaps()  boolean
-@c ~graphics.glutils.FrameBuffer|~graphics.glutils.GLFrameBuffer<~graphics.Texture>
+@cl ~graphics.glutils.FrameBuffer|~graphics.glutils.GLFrameBuffer<~graphics.Texture>
 attachFrameBufferColorTexture(~graphics.Texture)  void
 createTexture(~graphics.glutils.GLFrameBuffer.FrameBufferTextureAttachmentSpec)  ~graphics.Texture
 disposeColorTexture(~graphics.Texture)  void
@@ -5105,7 +5105,7 @@ new(~graphics.Pixmap.Format,int,int,boolean)  void
 new(~graphics.Pixmap.Format,int,int,boolean,boolean)  void
 new(~graphics.glutils.GLFrameBuffer.GLFrameBufferBuilder<~graphics.glutils.GLFrameBuffer<~graphics.Texture>>)  void
 unbind() s void
-@c ~graphics.glutils.FrameBufferCubemap|~graphics.glutils.GLFrameBuffer<~graphics.Cubemap>
+@cl ~graphics.glutils.FrameBufferCubemap|~graphics.glutils.GLFrameBuffer<~graphics.Cubemap>
 attachFrameBufferColorTexture(~graphics.Cubemap)  void
 bind()  void
 bindSide(~graphics.Cubemap.CubemapSide)  void
@@ -5116,7 +5116,7 @@ new(~graphics.Pixmap.Format,int,int,boolean)  void
 new(~graphics.Pixmap.Format,int,int,boolean,boolean)  void
 new(~graphics.glutils.GLFrameBuffer.GLFrameBufferBuilder<~graphics.glutils.GLFrameBuffer<~graphics.Cubemap>>)  void
 nextSide()  boolean
-@ca ~graphics.glutils.GLFrameBuffer<T:~graphics.GLTexture>||~utils.Disposable
+@cal ~graphics.glutils.GLFrameBuffer<T:~graphics.GLTexture>||~utils.Disposable
 = boolean hasDepthStencilPackedBuffer isMRT
 = int depthStencilPackedBufferHandle depthbufferHandle framebufferHandle stencilbufferHandle
 = ~graphics.glutils.GLFrameBuffer.GLFrameBufferBuilder<~graphics.glutils.GLFrameBuffer<T>> bufferBuilder
@@ -5320,7 +5320,7 @@ setIndices(java.nio.ShortBuffer) a void
 setIndices(short[],int,int) a void
 unbind() a void
 updateIndices(int,short[],int,int) a void
-@c ~graphics.glutils.InstanceBufferObject||~graphics.glutils.InstanceData
+@cl ~graphics.glutils.InstanceBufferObject||~graphics.glutils.InstanceData
 bind(~graphics.glutils.ShaderProgram)  void
 bind(~graphics.glutils.ShaderProgram,int[])  void
 dispose()  void
@@ -5426,7 +5426,7 @@ new(~graphics.Pixmap,~graphics.Pixmap.Format,boolean,boolean)  void
 new(~graphics.Pixmap,~graphics.Pixmap.Format,boolean,boolean,boolean)  void
 prepare()  void
 useMipMaps()  boolean
-@c ~graphics.glutils.ShaderProgram||~utils.Disposable
+@cl ~graphics.glutils.ShaderProgram||~utils.Disposable
 =s boolean pedantic
 =s java.lang.String BINORMAL_ATTRIBUTE BONEWEIGHT_ATTRIBUTE COLOR_ATTRIBUTE NORMAL_ATTRIBUTE POSITION_ATTRIBUTE TANGENT_ATTRIBUTE TEXCOORD_ATTRIBUTE prependFragmentCode prependVertexCode
 begin()  void
@@ -5599,7 +5599,7 @@ setVertices(float[],int,int)  void
 unbind(~graphics.glutils.ShaderProgram)  void
 unbind(~graphics.glutils.ShaderProgram,int[])  void
 updateVertices(int,float[],int,int)  void
-@c ~graphics.glutils.VertexBufferObject||~graphics.glutils.VertexData
+@cl ~graphics.glutils.VertexBufferObject||~graphics.glutils.VertexData
 bind(~graphics.glutils.ShaderProgram)  void
 bind(~graphics.glutils.ShaderProgram,int[])  void
 dispose()  void
@@ -6838,7 +6838,7 @@ loadTileset(java.lang.String)  ~maps.tiled.TiledMapTileSet
 loadTileset(java.lang.String,~maps.tiled.BaseTiledMapLoader.Parameters)  ~maps.tiled.TiledMapTileSet
 new()  void
 new(~assets.loaders.FileHandleResolver)  void
-@c ~maps.tiled.objects.TiledMapTileMapObject|~maps.objects.TextureMapObject
+@cl ~maps.tiled.objects.TiledMapTileMapObject|~maps.objects.TextureMapObject
 getTile()  ~maps.tiled.TiledMapTile
 isFlipHorizontally()  boolean
 isFlipVertically()  boolean
@@ -6957,7 +6957,7 @@ setOffsetX(float)  void
 setOffsetY(float)  void
 setTextureRegion(~graphics.g2d.TextureRegion)  void
 updateAnimationBaseTime() s void
-@c ~maps.tiled.tiles.StaticTiledMapTile||~maps.tiled.TiledMapTile
+@cl ~maps.tiled.tiles.StaticTiledMapTile||~maps.tiled.TiledMapTile
 getBlendMode()  ~maps.tiled.TiledMapTile.BlendMode
 getId()  int
 getObjects()  ~maps.MapObjects
@@ -7021,7 +7021,7 @@ shear(~math.Vector2)  .
 toString()  java.lang.String
 translate(float,float)  .
 translate(~math.Vector2)  .
-@c ~math.BSpline<T:~math.Vector<T>>||~math.Path<T>
+@cl ~math.BSpline<T:~math.Vector<T>>||~math.Path<T>
 = T[] controlPoints
 = boolean continuous
 = int degree spanCount
@@ -7048,7 +7048,7 @@ new(T[],int,boolean)  void
 set(T[],int,boolean)  ~math.BSpline
 valueAt(T,float)  T
 valueAt(T,int,float)  T
-@c ~math.Bezier<T:~math.Vector<T>>||~math.Path<T>
+@cl ~math.Bezier<T:~math.Vector<T>>||~math.Path<T>
 = ~utils.Array<T> points
 approxLength(int)  float
 approximate(T)  float
@@ -7073,7 +7073,7 @@ line(int,int,int,int)  ~utils.Array<~math.GridPoint2>
 line(int,int,int,int,~utils.Pool<~math.GridPoint2>,~utils.Array<~math.GridPoint2>)  ~utils.Array<~math.GridPoint2>
 line(~math.GridPoint2,~math.GridPoint2)  ~utils.Array<~math.GridPoint2>
 new()  void
-@c ~math.CatmullRomSpline<T:~math.Vector<T>>||~math.Path<T>
+@cl ~math.CatmullRomSpline<T:~math.Vector<T>>||~math.Path<T>
 = T[] controlPoints
 = boolean continuous
 = int spanCount
@@ -7176,7 +7176,7 @@ setPosition(float,float)  .
 setPosition(~math.Vector2)  .
 setSize(float,float)  .
 toString()  java.lang.String
-@c ~math.FloatCounter||~utils.Pool.Poolable
+@cl ~math.FloatCounter||~utils.Pool.Poolable
 = float average latest max min total value
 = int count
 = ~math.WindowedMean mean
@@ -7454,7 +7454,7 @@ sin(float) s float
 sinDeg(float) s float
 tan(float) s float
 tanDeg(float) s float
-@c ~math.Matrix3||java.io.Serializable
+@cl ~math.Matrix3||java.io.Serializable
 = float[] val
 =s int M00 M01 M02 M10 M11 M12 M20 M21 M22
 det()  float
@@ -7496,7 +7496,7 @@ transpose()  .
 trn(float,float)  .
 trn(~math.Vector2)  .
 trn(~math.Vector3)  .
-@c ~math.Matrix4||java.io.Serializable
+@cl ~math.Matrix4||java.io.Serializable
 = float[] val
 =s int M00 M01 M02 M03 M10 M11 M12 M13 M20 M21 M22 M23 M30 M31 M32 M33
 avg(~math.Matrix4,float)  .
@@ -7626,7 +7626,7 @@ approximate(T) a float
 derivativeAt(T,float) a T
 locate(T) a float
 valueAt(T,float) a T
-@c ~math.Plane||java.io.Serializable
+@cl ~math.Plane||java.io.Serializable
 = float d
 = ~math.Vector3 normal
 distance(~math.Vector3)  float
@@ -7707,7 +7707,7 @@ setRotation(float)  void
 setScale(float,float)  void
 setVertices(float[])  void
 translate(float,float)  void
-@c ~math.Quaternion||java.io.Serializable
+@cl ~math.Quaternion||java.io.Serializable
 = float w x y z
 add(float,float,float,float)  .
 add(~math.Quaternion)  .
@@ -7776,7 +7776,7 @@ slerp(~math.Quaternion[],float[])  .
 toMatrix(float[])  void
 toString()  java.lang.String
 transform(~math.Vector3)  ~math.Vector3
-@c ~math.RandomXS128|java.util.Random
+@cl ~math.RandomXS128|java.util.Random
 getState(int)  long
 new()  void
 new(long)  void
@@ -7887,7 +7887,7 @@ setLength2(float) a T
 setToRandomDirection() a T
 setZero() a T
 sub(T) a T
-@c ~math.Vector2||java.io.Serializable|~math.Vector<~math.Vector2>
+@cl ~math.Vector2||java.io.Serializable|~math.Vector<~math.Vector2>
 = float x y
 =s ~math.Vector2 One X Y Zero
 add(float,float)  .
@@ -7972,7 +7972,7 @@ setZero()  .
 sub(float,float)  .
 sub(~math.Vector2)  .
 toString()  java.lang.String
-@c ~math.Vector3||java.io.Serializable|~math.Vector<~math.Vector3>
+@cl ~math.Vector3||java.io.Serializable|~math.Vector<~math.Vector3>
 = float x y z
 =s ~math.Vector3 One X Y Z Zero
 add(float)  .
@@ -8060,7 +8060,7 @@ traMul(~math.Matrix3)  .
 traMul(~math.Matrix4)  .
 unrotate(~math.Matrix4)  .
 untransform(~math.Matrix4)  .
-@c ~math.Vector4||java.io.Serializable|~math.Vector<~math.Vector4>
+@cl ~math.Vector4||java.io.Serializable|~math.Vector<~math.Vector4>
 = float w x y z
 =s ~math.Vector4 One W X Y Z Zero
 add(float)  .
@@ -8146,7 +8146,7 @@ getWindowValues()  float[]
 hasEnoughData()  boolean
 new(int)  void
 standardDeviation()  float
-@c ~math.collision.BoundingBox||java.io.Serializable
+@cl ~math.collision.BoundingBox||java.io.Serializable
 = ~math.Vector3 max min
 clr()  .
 contains(~math.Vector3)  boolean
@@ -8823,7 +8823,7 @@ setStartPosition(float,float)  void
 setX(float)  void
 setY(float)  void
 update(float)  void
-@c ~scenes.scene2d.actions.ParallelAction|~scenes.scene2d.Action
+@cl ~scenes.scene2d.actions.ParallelAction|~scenes.scene2d.Action
 act(float)  boolean
 addAction(~scenes.scene2d.Action)  void
 getActions()  ~utils.Array<~scenes.scene2d.Action>
@@ -8909,7 +8909,7 @@ setScale(float,float)  void
 setX(float)  void
 setY(float)  void
 update(float)  void
-@c ~scenes.scene2d.actions.SequenceAction|~scenes.scene2d.actions.ParallelAction
+@cl ~scenes.scene2d.actions.SequenceAction|~scenes.scene2d.actions.ParallelAction
 act(float)  boolean
 new()  void
 new(~scenes.scene2d.Action)  void
@@ -8970,7 +8970,7 @@ act(float)  boolean
 isVisible()  boolean
 new()  void
 setVisible(boolean)  void
-@c ~scenes.scene2d.ui.Button|~scenes.scene2d.ui.Table|~scenes.scene2d.utils.Disableable|~scenes.scene2d.ui.Styleable<~scenes.scene2d.ui.Button.ButtonStyle>
+@cl ~scenes.scene2d.ui.Button|~scenes.scene2d.ui.Table|~scenes.scene2d.utils.Disableable|~scenes.scene2d.ui.Styleable<~scenes.scene2d.ui.Button.ButtonStyle>
 draw(~graphics.g2d.Batch,float)  void
 getBackgroundDrawable()  ~scenes.scene2d.utils.Drawable
 getButtonGroup()  ~scenes.scene2d.ui.ButtonGroup
@@ -9006,7 +9006,7 @@ toggle()  void
 new()  void
 new(~scenes.scene2d.ui.Button.ButtonStyle)  void
 new(~scenes.scene2d.utils.Drawable,~scenes.scene2d.utils.Drawable,~scenes.scene2d.utils.Drawable)  void
-@c ~scenes.scene2d.ui.ButtonGroup<T:~scenes.scene2d.ui.Button>|
+@cl ~scenes.scene2d.ui.ButtonGroup<T:~scenes.scene2d.ui.Button>|
 add(T)  void
 add(T...)  void
 canCheck(T,boolean)  boolean
@@ -9172,7 +9172,7 @@ uniformX()  .
 uniformY()  .
 width(float)  .
 width(~scenes.scene2d.ui.Value)  .
-@c ~scenes.scene2d.ui.CheckBox|~scenes.scene2d.ui.TextButton
+@cl ~scenes.scene2d.ui.CheckBox|~scenes.scene2d.ui.TextButton
 draw(~graphics.g2d.Batch,float)  void
 getImage()  ~scenes.scene2d.ui.Image
 getImageCell()  ~scenes.scene2d.ui.Cell
@@ -9188,7 +9188,7 @@ setStyle(~scenes.scene2d.ui.Button.ButtonStyle)  void
 new()  void
 new(~scenes.scene2d.ui.CheckBox.CheckBoxStyle)  void
 new(~scenes.scene2d.utils.Drawable,~scenes.scene2d.utils.Drawable,~graphics.g2d.BitmapFont,~graphics.Color)  void
-@c ~scenes.scene2d.ui.Container<T:~scenes.scene2d.Actor>|~scenes.scene2d.ui.WidgetGroup
+@cl ~scenes.scene2d.ui.Container<T:~scenes.scene2d.Actor>|~scenes.scene2d.ui.WidgetGroup
 addActor(~scenes.scene2d.Actor)  void
 addActorAfter(~scenes.scene2d.Actor,~scenes.scene2d.Actor)  void
 addActorAt(int,~scenes.scene2d.Actor)  void
@@ -9295,7 +9295,7 @@ size(~scenes.scene2d.ui.Value,~scenes.scene2d.ui.Value)  .
 top()  .
 width(float)  .
 width(~scenes.scene2d.ui.Value)  .
-@c ~scenes.scene2d.ui.Dialog|~scenes.scene2d.ui.Window
+@cl ~scenes.scene2d.ui.Dialog|~scenes.scene2d.ui.Window
 = ~scenes.scene2d.InputListener ignoreTouchDown
 button(java.lang.String)  .
 button(java.lang.String,java.lang.Object)  .
@@ -9319,7 +9319,7 @@ show(~scenes.scene2d.Stage,~scenes.scene2d.Action)  .
 text(java.lang.String)  .
 text(java.lang.String,~scenes.scene2d.ui.Label.LabelStyle)  .
 text(~scenes.scene2d.ui.Label)  .
-@c ~scenes.scene2d.ui.HorizontalGroup|~scenes.scene2d.ui.WidgetGroup
+@cl ~scenes.scene2d.ui.HorizontalGroup|~scenes.scene2d.ui.WidgetGroup
 align(int)  .
 bottom()  .
 center()  .
@@ -9371,7 +9371,7 @@ wrap(boolean)  .
 wrapReverse()  .
 wrapReverse(boolean)  .
 wrapSpace(float)  .
-@c ~scenes.scene2d.ui.Image|~scenes.scene2d.ui.Widget
+@cl ~scenes.scene2d.ui.Image|~scenes.scene2d.ui.Widget
 draw(~graphics.g2d.Batch,float)  void
 getAlign()  int
 getDrawable()  ~scenes.scene2d.utils.Drawable
@@ -9397,7 +9397,7 @@ setDrawable(~scenes.scene2d.ui.Skin,java.lang.String)  void
 setDrawable(~scenes.scene2d.utils.Drawable)  void
 setScaling(~utils.Scaling)  void
 toString()  java.lang.String
-@c ~scenes.scene2d.ui.ImageButton|~scenes.scene2d.ui.Button
+@cl ~scenes.scene2d.ui.ImageButton|~scenes.scene2d.ui.Button
 draw(~graphics.g2d.Batch,float)  void
 getImage()  ~scenes.scene2d.ui.Image
 getImageCell()  ~scenes.scene2d.ui.Cell
@@ -9419,7 +9419,7 @@ new()  void
 new(~scenes.scene2d.ui.Button.ButtonStyle)  void
 new(~scenes.scene2d.ui.ImageButton.ImageButtonStyle)  void
 new(~scenes.scene2d.utils.Drawable,~scenes.scene2d.utils.Drawable,~scenes.scene2d.utils.Drawable,~scenes.scene2d.utils.Drawable,~scenes.scene2d.utils.Drawable,~scenes.scene2d.utils.Drawable)  void
-@c ~scenes.scene2d.ui.ImageTextButton|~scenes.scene2d.ui.Button
+@cl ~scenes.scene2d.ui.ImageTextButton|~scenes.scene2d.ui.Button
 draw(~graphics.g2d.Batch,float)  void
 getFontColor()  ~graphics.Color
 getImage()  ~scenes.scene2d.ui.Image
@@ -9445,7 +9445,7 @@ new()  void
 new(~scenes.scene2d.ui.ImageTextButton.ImageTextButtonStyle)  void
 new(~scenes.scene2d.ui.TextButton.TextButtonStyle)  void
 new(~scenes.scene2d.utils.Drawable,~scenes.scene2d.utils.Drawable,~scenes.scene2d.utils.Drawable,~graphics.g2d.BitmapFont)  void
-@c ~scenes.scene2d.ui.Label|~scenes.scene2d.ui.Widget|~scenes.scene2d.ui.Styleable<~scenes.scene2d.ui.Label.LabelStyle>
+@cl ~scenes.scene2d.ui.Label|~scenes.scene2d.ui.Widget|~scenes.scene2d.ui.Styleable<~scenes.scene2d.ui.Label.LabelStyle>
 computePrefSize(~graphics.g2d.GlyphLayout)  void
 draw(~graphics.g2d.Batch,float)  void
 getBitmapFontCache()  ~graphics.g2d.BitmapFontCache
@@ -9489,7 +9489,7 @@ toString()  java.lang.String
 new()  void
 new(~graphics.g2d.BitmapFont,~graphics.Color)  void
 new(~scenes.scene2d.ui.Label.LabelStyle)  void
-@c ~scenes.scene2d.ui.List<T>|~scenes.scene2d.ui.Widget|~scenes.scene2d.utils.Cullable|~scenes.scene2d.ui.Styleable<~scenes.scene2d.ui.List.ListStyle>
+@cl ~scenes.scene2d.ui.List<T>|~scenes.scene2d.ui.Widget|~scenes.scene2d.utils.Cullable|~scenes.scene2d.ui.Styleable<~scenes.scene2d.ui.List.ListStyle>
 clearItems()  void
 draw(~graphics.g2d.Batch,float)  void
 drawBackground(~graphics.g2d.Batch,float)  void
@@ -9550,7 +9550,7 @@ scaleChanged()  void
 setAutoRemove(boolean)  .
 setResetOnStart(boolean)  .
 start()  void
-@c ~scenes.scene2d.ui.ProgressBar|~scenes.scene2d.ui.Widget|~scenes.scene2d.utils.Disableable|~scenes.scene2d.ui.Styleable<~scenes.scene2d.ui.ProgressBar.ProgressBarStyle>
+@cl ~scenes.scene2d.ui.ProgressBar|~scenes.scene2d.ui.Widget|~scenes.scene2d.utils.Disableable|~scenes.scene2d.ui.Styleable<~scenes.scene2d.ui.ProgressBar.ProgressBarStyle>
 act(float)  void
 clamp(float)  float
 draw(~graphics.g2d.Batch,float)  void
@@ -9593,7 +9593,7 @@ updateVisualValue()  void
 new()  void
 new(~scenes.scene2d.ui.ProgressBar.ProgressBarStyle)  void
 new(~scenes.scene2d.utils.Drawable,~scenes.scene2d.utils.Drawable)  void
-@c ~scenes.scene2d.ui.ScrollPane|~scenes.scene2d.ui.WidgetGroup|~scenes.scene2d.ui.Styleable<~scenes.scene2d.ui.ScrollPane.ScrollPaneStyle>
+@cl ~scenes.scene2d.ui.ScrollPane|~scenes.scene2d.ui.WidgetGroup|~scenes.scene2d.ui.Styleable<~scenes.scene2d.ui.ScrollPane.ScrollPaneStyle>
 act(float)  void
 addActor(~scenes.scene2d.Actor)  void
 addActorAfter(~scenes.scene2d.Actor,~scenes.scene2d.Actor)  void
@@ -9697,7 +9697,7 @@ visualScrollY(float)  void
 new()  void
 new(~scenes.scene2d.ui.ScrollPane.ScrollPaneStyle)  void
 new(~scenes.scene2d.utils.Drawable,~scenes.scene2d.utils.Drawable,~scenes.scene2d.utils.Drawable,~scenes.scene2d.utils.Drawable,~scenes.scene2d.utils.Drawable)  void
-@c ~scenes.scene2d.ui.SelectBox<T>|~scenes.scene2d.ui.Widget|~scenes.scene2d.utils.Disableable|~scenes.scene2d.ui.Styleable<~scenes.scene2d.ui.SelectBox.SelectBoxStyle>
+@cl ~scenes.scene2d.ui.SelectBox<T>|~scenes.scene2d.ui.Widget|~scenes.scene2d.utils.Disableable|~scenes.scene2d.ui.Styleable<~scenes.scene2d.ui.SelectBox.SelectBoxStyle>
 clearItems()  void
 draw(~graphics.g2d.Batch,float)  void
 drawItem(~graphics.g2d.Batch,~graphics.g2d.BitmapFont,T,float,float,float)  ~graphics.g2d.GlyphLayout
@@ -9741,7 +9741,7 @@ setStyle(~scenes.scene2d.ui.SelectBox.SelectBoxStyle)  void
 showList()  void
 showScrollPane()  void
 toString(T)  java.lang.String
-@cs ~scenes.scene2d.ui.SelectBox.SelectBoxScrollPane<T>|~scenes.scene2d.ui.ScrollPane
+@csl ~scenes.scene2d.ui.SelectBox.SelectBoxScrollPane<T>|~scenes.scene2d.ui.ScrollPane
 act(float)  void
 draw(~graphics.g2d.Batch,float)  void
 getList()  ~scenes.scene2d.ui.List<T>
@@ -9760,7 +9760,7 @@ show(~scenes.scene2d.Stage)  void
 new()  void
 new(~graphics.g2d.BitmapFont,~graphics.Color,~scenes.scene2d.utils.Drawable,~scenes.scene2d.ui.ScrollPane.ScrollPaneStyle,~scenes.scene2d.ui.List.ListStyle)  void
 new(~scenes.scene2d.ui.SelectBox.SelectBoxStyle)  void
-@c ~scenes.scene2d.ui.Skin||~utils.Disposable
+@cl ~scenes.scene2d.ui.Skin||~utils.Disposable
 add(java.lang.String,java.lang.Object)  void
 add(java.lang.String,java.lang.Object,java.lang.Class)  void
 addRegions(~graphics.g2d.TextureAtlas)  void
@@ -9802,7 +9802,7 @@ setScale(float)  void
 = java.lang.String name
 = ~graphics.Color color
 new()  void
-@c ~scenes.scene2d.ui.Slider|~scenes.scene2d.ui.ProgressBar
+@cl ~scenes.scene2d.ui.Slider|~scenes.scene2d.ui.ProgressBar
 getBackgroundDrawable()  ~scenes.scene2d.utils.Drawable
 getKnobAfterDrawable()  ~scenes.scene2d.utils.Drawable
 getKnobBeforeDrawable()  ~scenes.scene2d.utils.Drawable
@@ -9826,7 +9826,7 @@ snap(float)  float
 new()  void
 new(~scenes.scene2d.ui.Slider.SliderStyle)  void
 new(~scenes.scene2d.utils.Drawable,~scenes.scene2d.utils.Drawable)  void
-@c ~scenes.scene2d.ui.SplitPane|~scenes.scene2d.ui.WidgetGroup|~scenes.scene2d.ui.Styleable<~scenes.scene2d.ui.SplitPane.SplitPaneStyle>
+@cl ~scenes.scene2d.ui.SplitPane|~scenes.scene2d.ui.WidgetGroup|~scenes.scene2d.ui.Styleable<~scenes.scene2d.ui.SplitPane.SplitPaneStyle>
 addActor(~scenes.scene2d.Actor)  void
 addActorAt(int,~scenes.scene2d.Actor)  void
 addActorBefore(~scenes.scene2d.Actor,~scenes.scene2d.Actor)  void
@@ -9861,7 +9861,7 @@ setVertical(boolean)  void
 new()  void
 new(~scenes.scene2d.ui.SplitPane.SplitPaneStyle)  void
 new(~scenes.scene2d.utils.Drawable)  void
-@c ~scenes.scene2d.ui.Stack|~scenes.scene2d.ui.WidgetGroup
+@cl ~scenes.scene2d.ui.Stack|~scenes.scene2d.ui.WidgetGroup
 add(~scenes.scene2d.Actor)  void
 getMaxHeight()  float
 getMaxWidth()  float
@@ -9876,7 +9876,7 @@ new(~scenes.scene2d.Actor...)  void
 @ia ~scenes.scene2d.ui.Styleable<T>|
 getStyle() a T
 setStyle(T) a void
-@c ~scenes.scene2d.ui.Table|~scenes.scene2d.ui.WidgetGroup
+@cl ~scenes.scene2d.ui.Table|~scenes.scene2d.ui.WidgetGroup
 =s ~graphics.Color debugActorColor debugCellColor debugTableColor
 =s ~scenes.scene2d.ui.Value backgroundBottom backgroundLeft backgroundRight backgroundTop
 add()  ~scenes.scene2d.ui.Cell
@@ -9974,7 +9974,7 @@ valueOf(java.lang.String) s .
 values() s ~scenes.scene2d.ui.Table.Debug[]
 @cs ~scenes.scene2d.ui.Table.DebugRect|~math.Rectangle
 new()  void
-@c ~scenes.scene2d.ui.TextArea|~scenes.scene2d.ui.TextField
+@cl ~scenes.scene2d.ui.TextArea|~scenes.scene2d.ui.TextField
 calculateOffsets()  void
 continueCursor(int,int)  boolean
 createInputListener()  ~scenes.scene2d.InputListener
@@ -10009,7 +10009,7 @@ keyDown(~scenes.scene2d.InputEvent,int)  boolean
 keyTyped(~scenes.scene2d.InputEvent,char)  boolean
 new(~scenes.scene2d.ui.TextArea)  void
 setCursorPosition(float,float)  void
-@c ~scenes.scene2d.ui.TextButton|~scenes.scene2d.ui.Button
+@cl ~scenes.scene2d.ui.TextButton|~scenes.scene2d.ui.Button
 draw(~graphics.g2d.Batch,float)  void
 getFontColor()  ~graphics.Color
 getLabel()  ~scenes.scene2d.ui.Label
@@ -10030,7 +10030,7 @@ toString()  java.lang.String
 new()  void
 new(~scenes.scene2d.ui.TextButton.TextButtonStyle)  void
 new(~scenes.scene2d.utils.Drawable,~scenes.scene2d.utils.Drawable,~scenes.scene2d.utils.Drawable,~graphics.g2d.BitmapFont)  void
-@c ~scenes.scene2d.ui.TextField|~scenes.scene2d.ui.Widget|~scenes.scene2d.utils.Disableable|~scenes.scene2d.ui.Styleable<~scenes.scene2d.ui.TextField.TextFieldStyle>
+@cl ~scenes.scene2d.ui.TextField|~scenes.scene2d.ui.Widget|~scenes.scene2d.utils.Disableable|~scenes.scene2d.ui.Styleable<~scenes.scene2d.ui.TextField.TextFieldStyle>
 = boolean hasSelection writeEnters
 = float fontOffset textHeight textOffset
 = int cursor selectionStart visibleTextEnd visibleTextStart
@@ -10151,7 +10151,7 @@ new(~graphics.g2d.BitmapFont,~graphics.Color,~scenes.scene2d.utils.Drawable,~sce
 new(~scenes.scene2d.ui.TextField.TextFieldStyle)  void
 @cs ~scenes.scene2d.ui.TextField.Undo|
 @cs ~scenes.scene2d.ui.TextField.UndoState|
-@c ~scenes.scene2d.ui.TextTooltip|~scenes.scene2d.ui.Tooltip<~scenes.scene2d.ui.Label>|~scenes.scene2d.ui.Styleable<~scenes.scene2d.ui.TextTooltip.TextTooltipStyle>
+@cl ~scenes.scene2d.ui.TextTooltip|~scenes.scene2d.ui.Tooltip<~scenes.scene2d.ui.Label>|~scenes.scene2d.ui.Styleable<~scenes.scene2d.ui.TextTooltip.TextTooltipStyle>
 getStyle()  ~scenes.scene2d.ui.TextTooltip.TextTooltipStyle
 new(java.lang.String,~scenes.scene2d.ui.Skin)  void
 new(java.lang.String,~scenes.scene2d.ui.Skin,java.lang.String)  void
@@ -10195,7 +10195,7 @@ instant()  void
 new()  void
 showAction(~scenes.scene2d.ui.Tooltip)  void
 touchDown(~scenes.scene2d.ui.Tooltip)  void
-@c ~scenes.scene2d.ui.Touchpad|~scenes.scene2d.ui.Widget|~scenes.scene2d.ui.Styleable<~scenes.scene2d.ui.Touchpad.TouchpadStyle>
+@cl ~scenes.scene2d.ui.Touchpad|~scenes.scene2d.ui.Widget|~scenes.scene2d.ui.Styleable<~scenes.scene2d.ui.Touchpad.TouchpadStyle>
 draw(~graphics.g2d.Batch,float)  void
 getKnobPercentX()  float
 getKnobPercentY()  float
@@ -10219,7 +10219,7 @@ setStyle(~scenes.scene2d.ui.Touchpad.TouchpadStyle)  void
 new()  void
 new(~scenes.scene2d.ui.Touchpad.TouchpadStyle)  void
 new(~scenes.scene2d.utils.Drawable,~scenes.scene2d.utils.Drawable)  void
-@c ~scenes.scene2d.ui.Tree<N:~scenes.scene2d.ui.Tree.Node,V>|~scenes.scene2d.ui.WidgetGroup|~scenes.scene2d.ui.Styleable<~scenes.scene2d.ui.Tree.TreeStyle>
+@cl ~scenes.scene2d.ui.Tree<N:~scenes.scene2d.ui.Tree.Node,V>|~scenes.scene2d.ui.WidgetGroup|~scenes.scene2d.ui.Styleable<~scenes.scene2d.ui.Tree.TreeStyle>
 add(N)  void
 clearChildren(boolean)  void
 collapseAll()  void
@@ -10320,7 +10320,7 @@ get(~scenes.scene2d.Actor)  float
 new(float)  void
 toString()  java.lang.String
 valueOf(float) s .
-@c ~scenes.scene2d.ui.VerticalGroup|~scenes.scene2d.ui.WidgetGroup
+@cl ~scenes.scene2d.ui.VerticalGroup|~scenes.scene2d.ui.WidgetGroup
 align(int)  .
 bottom()  .
 center()  .
@@ -10387,7 +10387,7 @@ setFillParent(boolean)  void
 setLayoutEnabled(boolean)  void
 sizeChanged()  void
 validate()  void
-@c ~scenes.scene2d.ui.WidgetGroup|~scenes.scene2d.Group|~scenes.scene2d.utils.Layout
+@cl ~scenes.scene2d.ui.WidgetGroup|~scenes.scene2d.Group|~scenes.scene2d.utils.Layout
 childrenChanged()  void
 draw(~graphics.g2d.Batch,float)  void
 getMaxHeight()  float
@@ -10408,7 +10408,7 @@ setFillParent(boolean)  void
 setLayoutEnabled(boolean)  void
 sizeChanged()  void
 validate()  void
-@c ~scenes.scene2d.ui.Window|~scenes.scene2d.ui.Table|~scenes.scene2d.ui.Styleable<~scenes.scene2d.ui.Window.WindowStyle>
+@cl ~scenes.scene2d.ui.Window|~scenes.scene2d.ui.Table|~scenes.scene2d.ui.Styleable<~scenes.scene2d.ui.Window.WindowStyle>
 = boolean dragging
 = int edge
 draw(~graphics.g2d.Batch,float)  void
@@ -10463,7 +10463,7 @@ getRangeSelect()  boolean
 new(~utils.Array<T>)  void
 setRangeSelect(boolean)  void
 validate()  void
-@c ~scenes.scene2d.utils.BaseDrawable||~scenes.scene2d.utils.Drawable
+@cl ~scenes.scene2d.utils.BaseDrawable||~scenes.scene2d.utils.Drawable
 draw(~graphics.g2d.Batch,float,float,float,float)  void
 getBottomHeight()  float
 getLeftWidth()  float
@@ -10652,7 +10652,7 @@ pack() a void
 setFillParent(boolean) a void
 setLayoutEnabled(boolean) a void
 validate() a void
-@c ~scenes.scene2d.utils.NinePatchDrawable|~scenes.scene2d.utils.BaseDrawable|~scenes.scene2d.utils.TransformDrawable
+@cl ~scenes.scene2d.utils.NinePatchDrawable|~scenes.scene2d.utils.BaseDrawable|~scenes.scene2d.utils.TransformDrawable
 draw(~graphics.g2d.Batch,float,float,float,float)  void
 draw(~graphics.g2d.Batch,float,float,float,float,float,float,float,float,float)  void
 getPatch()  ~graphics.g2d.NinePatch
@@ -10704,7 +10704,7 @@ size()  int
 toArray()  ~utils.Array<T>
 toArray(~utils.Array<T>)  ~utils.Array<T>
 toString()  java.lang.String
-@c ~scenes.scene2d.utils.SpriteDrawable|~scenes.scene2d.utils.BaseDrawable|~scenes.scene2d.utils.TransformDrawable
+@cl ~scenes.scene2d.utils.SpriteDrawable|~scenes.scene2d.utils.BaseDrawable|~scenes.scene2d.utils.TransformDrawable
 draw(~graphics.g2d.Batch,float,float,float,float)  void
 draw(~graphics.g2d.Batch,float,float,float,float,float,float,float,float,float)  void
 getSprite()  ~graphics.g2d.Sprite
@@ -10713,7 +10713,7 @@ new(~graphics.g2d.Sprite)  void
 new(~scenes.scene2d.utils.SpriteDrawable)  void
 setSprite(~graphics.g2d.Sprite)  void
 tint(~graphics.Color)  .
-@c ~scenes.scene2d.utils.TextureRegionDrawable|~scenes.scene2d.utils.BaseDrawable|~scenes.scene2d.utils.TransformDrawable
+@cl ~scenes.scene2d.utils.TextureRegionDrawable|~scenes.scene2d.utils.BaseDrawable|~scenes.scene2d.utils.TransformDrawable
 draw(~graphics.g2d.Batch,float,float,float,float)  void
 draw(~graphics.g2d.Batch,float,float,float,float,float,float,float,float,float)  void
 getRegion()  ~graphics.g2d.TextureRegion
@@ -10723,7 +10723,7 @@ new(~graphics.g2d.TextureRegion)  void
 new(~scenes.scene2d.utils.TextureRegionDrawable)  void
 setRegion(~graphics.g2d.TextureRegion)  void
 tint(~graphics.Color)  ~scenes.scene2d.utils.Drawable
-@c ~scenes.scene2d.utils.TiledDrawable|~scenes.scene2d.utils.TextureRegionDrawable
+@cl ~scenes.scene2d.utils.TiledDrawable|~scenes.scene2d.utils.TextureRegionDrawable
 draw(~graphics.g2d.Batch,float,float,float,float)  void
 draw(~graphics.g2d.Batch,float,float,float,float,float,float,float,float,float)  void
 draw(~graphics.g2d.Batch,~graphics.g2d.TextureRegion,float,float,float,float,float,int) s void
@@ -11163,7 +11163,7 @@ toString()  java.lang.String
 toString(java.lang.String)  java.lang.String
 truncate(int)  void
 with(byte...) s .
-@c ~utils.CharArray||java.lang.CharSequence|java.lang.Appendable
+@cl ~utils.CharArray||java.lang.CharSequence|java.lang.Appendable
 = boolean ordered
 = char[] items
 = int size
@@ -11636,7 +11636,7 @@ remove(int,float)  float
 shrink(int)  void
 toString()  java.lang.String
 values()  ~utils.IntFloatMap.Values
-@cs ~utils.IntFloatMap.Entries|~utils.IntFloatMap.MapIterator|java.lang.Iterable<~utils.IntFloatMap.Entry>|java.util.Iterator<~utils.IntFloatMap.Entry>
+@csl ~utils.IntFloatMap.Entries|~utils.IntFloatMap.MapIterator|java.lang.Iterable<~utils.IntFloatMap.Entry>|java.util.Iterator<~utils.IntFloatMap.Entry>
 hasNext()  boolean
 iterator()  java.util.Iterator<~utils.IntFloatMap.Entry>
 new(~utils.IntFloatMap)  void
@@ -11647,17 +11647,17 @@ remove()  void
 = int key
 new()  void
 toString()  java.lang.String
-@cs ~utils.IntFloatMap.Keys|~utils.IntFloatMap.MapIterator
+@csl ~utils.IntFloatMap.Keys|~utils.IntFloatMap.MapIterator
 new(~utils.IntFloatMap)  void
 next()  int
 toArray()  ~utils.IntArray
 toArray(~utils.IntArray)  ~utils.IntArray
-@cs ~utils.IntFloatMap.MapIterator|
+@csl ~utils.IntFloatMap.MapIterator|
 = boolean hasNext
 new(~utils.IntFloatMap)  void
 remove()  void
 reset()  void
-@cs ~utils.IntFloatMap.Values|~utils.IntFloatMap.MapIterator
+@csl ~utils.IntFloatMap.Values|~utils.IntFloatMap.MapIterator
 hasNext()  boolean
 iterator()  .
 new(~utils.IntFloatMap)  void
@@ -11695,7 +11695,7 @@ remove(int,int)  int
 shrink(int)  void
 toString()  java.lang.String
 values()  ~utils.IntIntMap.Values
-@cs ~utils.IntIntMap.Entries|~utils.IntIntMap.MapIterator|java.lang.Iterable<~utils.IntIntMap.Entry>|java.util.Iterator<~utils.IntIntMap.Entry>
+@csl ~utils.IntIntMap.Entries|~utils.IntIntMap.MapIterator|java.lang.Iterable<~utils.IntIntMap.Entry>|java.util.Iterator<~utils.IntIntMap.Entry>
 hasNext()  boolean
 iterator()  java.util.Iterator<~utils.IntIntMap.Entry>
 new(~utils.IntIntMap)  void
@@ -11704,17 +11704,17 @@ next()  ~utils.IntIntMap.Entry
 = int key value
 new()  void
 toString()  java.lang.String
-@cs ~utils.IntIntMap.Keys|~utils.IntIntMap.MapIterator
+@csl ~utils.IntIntMap.Keys|~utils.IntIntMap.MapIterator
 new(~utils.IntIntMap)  void
 next()  int
 toArray()  ~utils.IntArray
 toArray(~utils.IntArray)  ~utils.IntArray
-@cs ~utils.IntIntMap.MapIterator|
+@csl ~utils.IntIntMap.MapIterator|
 = boolean hasNext
 new(~utils.IntIntMap)  void
 remove()  void
 reset()  void
-@cs ~utils.IntIntMap.Values|~utils.IntIntMap.MapIterator
+@csl ~utils.IntIntMap.Values|~utils.IntIntMap.MapIterator
 hasNext()  boolean
 iterator()  .
 new(~utils.IntIntMap)  void
@@ -11751,7 +11751,7 @@ remove(int)  V
 shrink(int)  void
 toString()  java.lang.String
 values()  ~utils.IntMap.Values<V>
-@cs ~utils.IntMap.Entries<V>|~utils.IntMap.MapIterator<V>|java.lang.Iterable<~utils.IntMap.Entry<V>>|java.util.Iterator<~utils.IntMap.Entry<V>>
+@csl ~utils.IntMap.Entries<V>|~utils.IntMap.MapIterator<V>|java.lang.Iterable<~utils.IntMap.Entry<V>>|java.util.Iterator<~utils.IntMap.Entry<V>>
 hasNext()  boolean
 iterator()  java.util.Iterator<~utils.IntMap.Entry<V>>
 new(~utils.IntMap)  void
@@ -11761,17 +11761,17 @@ next()  ~utils.IntMap.Entry<V>
 = int key
 new()  void
 toString()  java.lang.String
-@cs ~utils.IntMap.Keys|~utils.IntMap.MapIterator
+@csl ~utils.IntMap.Keys|~utils.IntMap.MapIterator
 new(~utils.IntMap)  void
 next()  int
 toArray()  ~utils.IntArray
 toArray(~utils.IntArray)  ~utils.IntArray
-@cs ~utils.IntMap.MapIterator<V>|
+@csl ~utils.IntMap.MapIterator<V>|
 = boolean hasNext
 new(~utils.IntMap<V>)  void
 remove()  void
 reset()  void
-@cs ~utils.IntMap.Values<V>|~utils.IntMap.MapIterator<V>|java.lang.Iterable<V>|java.util.Iterator<V>
+@csl ~utils.IntMap.Values<V>|~utils.IntMap.MapIterator<V>|java.lang.Iterable<V>|java.util.Iterator<V>
 hasNext()  boolean
 iterator()  java.util.Iterator<V>
 new(~utils.IntMap<V>)  void
@@ -11804,7 +11804,7 @@ remove(int)  boolean
 shrink(int)  void
 toString()  java.lang.String
 with(int...) s .
-@cs ~utils.IntSet.IntSetIterator|
+@csl ~utils.IntSet.IntSetIterator|
 = boolean hasNext
 new(~utils.IntSet)  void
 next()  int
@@ -11908,7 +11908,7 @@ write(~utils.Json) a void
 @isa ~utils.Json.Serializer<T>|
 read(~utils.Json,~utils.JsonValue,java.lang.Class) a T
 write(~utils.Json,T,java.lang.Class) a void
-@c ~utils.JsonMatcher|~utils.JsonSkimmer
+@cl ~utils.JsonMatcher|~utils.JsonSkimmer
 addPattern(java.lang.String)  int
 addPattern(java.lang.String,~utils.JsonMatcher.Processor)  int
 clear()  void
@@ -12021,7 +12021,7 @@ value(int)  .
 value(java.lang.Object)  .
 value(java.lang.String)  .
 value(long)  .
-@c ~utils.JsonValue||java.lang.Iterable<~utils.JsonValue>
+@cl ~utils.JsonValue||java.lang.Iterable<~utils.JsonValue>
 = int size
 = java.lang.String name
 = ~utils.JsonValue child last next parent prev
@@ -12315,7 +12315,7 @@ remove(long)  V
 shrink(int)  void
 toString()  java.lang.String
 values()  ~utils.LongMap.Values<V>
-@cs ~utils.LongMap.Entries<V>|~utils.LongMap.MapIterator<V>|java.lang.Iterable<~utils.LongMap.Entry<V>>|java.util.Iterator<~utils.LongMap.Entry<V>>
+@csl ~utils.LongMap.Entries<V>|~utils.LongMap.MapIterator<V>|java.lang.Iterable<~utils.LongMap.Entry<V>>|java.util.Iterator<~utils.LongMap.Entry<V>>
 hasNext()  boolean
 iterator()  java.util.Iterator<~utils.LongMap.Entry<V>>
 new(~utils.LongMap)  void
@@ -12325,17 +12325,17 @@ next()  ~utils.LongMap.Entry<V>
 = long key
 new()  void
 toString()  java.lang.String
-@cs ~utils.LongMap.Keys|~utils.LongMap.MapIterator
+@csl ~utils.LongMap.Keys|~utils.LongMap.MapIterator
 new(~utils.LongMap)  void
 next()  long
 toArray()  ~utils.LongArray
 toArray(~utils.LongArray)  ~utils.LongArray
-@cs ~utils.LongMap.MapIterator<V>|
+@csl ~utils.LongMap.MapIterator<V>|
 = boolean hasNext
 new(~utils.LongMap<V>)  void
 remove()  void
 reset()  void
-@cs ~utils.LongMap.Values<V>|~utils.LongMap.MapIterator<V>|java.lang.Iterable<V>|java.util.Iterator<V>
+@csl ~utils.LongMap.Values<V>|~utils.LongMap.MapIterator<V>|java.lang.Iterable<V>|java.util.Iterator<V>
 hasNext()  boolean
 iterator()  java.util.Iterator<V>
 new(~utils.LongMap<V>)  void
@@ -12392,7 +12392,7 @@ remove(long)  boolean
 shrink(int)  void
 toString()  java.lang.String
 with(long...) s .
-@cs ~utils.LongSet.LongSetIterator|
+@csl ~utils.LongSet.LongSetIterator|
 = boolean hasNext
 new(~utils.LongSet)  void
 next()  long
@@ -12445,7 +12445,7 @@ shrink(int)  void
 toString()  java.lang.String
 toString(java.lang.String)  java.lang.String
 values()  ~utils.ObjectFloatMap.Values
-@cs ~utils.ObjectFloatMap.Entries<K>|~utils.ObjectFloatMap.MapIterator<K>|java.lang.Iterable<~utils.ObjectFloatMap.Entry<K>>|java.util.Iterator<~utils.ObjectFloatMap.Entry<K>>
+@csl ~utils.ObjectFloatMap.Entries<K>|~utils.ObjectFloatMap.MapIterator<K>|java.lang.Iterable<~utils.ObjectFloatMap.Entry<K>>|java.util.Iterator<~utils.ObjectFloatMap.Entry<K>>
 hasNext()  boolean
 iterator()  .
 new(~utils.ObjectFloatMap<K>)  void
@@ -12455,19 +12455,19 @@ next()  ~utils.ObjectFloatMap.Entry<K>
 = float value
 new()  void
 toString()  java.lang.String
-@cs ~utils.ObjectFloatMap.Keys<K>|~utils.ObjectFloatMap.MapIterator<K>|java.lang.Iterable<K>|java.util.Iterator<K>
+@csl ~utils.ObjectFloatMap.Keys<K>|~utils.ObjectFloatMap.MapIterator<K>|java.lang.Iterable<K>|java.util.Iterator<K>
 hasNext()  boolean
 iterator()  .
 new(~utils.ObjectFloatMap<K>)  void
 next()  K
 toArray()  ~utils.Array<K>
 toArray(~utils.Array<K>)  ~utils.Array<K>
-@cs ~utils.ObjectFloatMap.MapIterator<K>|
+@csl ~utils.ObjectFloatMap.MapIterator<K>|
 = boolean hasNext
 new(~utils.ObjectFloatMap<K>)  void
 remove()  void
 reset()  void
-@cs ~utils.ObjectFloatMap.Values|~utils.ObjectFloatMap.MapIterator<java.lang.Object>
+@csl ~utils.ObjectFloatMap.Values|~utils.ObjectFloatMap.MapIterator<java.lang.Object>
 hasNext()  boolean
 iterator()  .
 new(~utils.ObjectFloatMap<java.lang.Object>)  void
@@ -12506,7 +12506,7 @@ shrink(int)  void
 toString()  java.lang.String
 toString(java.lang.String)  java.lang.String
 values()  ~utils.ObjectIntMap.Values
-@cs ~utils.ObjectIntMap.Entries<K>|~utils.ObjectIntMap.MapIterator<K>|java.lang.Iterable<~utils.ObjectIntMap.Entry<K>>|java.util.Iterator<~utils.ObjectIntMap.Entry<K>>
+@csl ~utils.ObjectIntMap.Entries<K>|~utils.ObjectIntMap.MapIterator<K>|java.lang.Iterable<~utils.ObjectIntMap.Entry<K>>|java.util.Iterator<~utils.ObjectIntMap.Entry<K>>
 hasNext()  boolean
 iterator()  .
 new(~utils.ObjectIntMap<K>)  void
@@ -12516,19 +12516,19 @@ next()  ~utils.ObjectIntMap.Entry<K>
 = int value
 new()  void
 toString()  java.lang.String
-@cs ~utils.ObjectIntMap.Keys<K>|~utils.ObjectIntMap.MapIterator<K>|java.lang.Iterable<K>|java.util.Iterator<K>
+@csl ~utils.ObjectIntMap.Keys<K>|~utils.ObjectIntMap.MapIterator<K>|java.lang.Iterable<K>|java.util.Iterator<K>
 hasNext()  boolean
 iterator()  .
 new(~utils.ObjectIntMap<K>)  void
 next()  K
 toArray()  ~utils.Array<K>
 toArray(~utils.Array<K>)  ~utils.Array<K>
-@cs ~utils.ObjectIntMap.MapIterator<K>|
+@csl ~utils.ObjectIntMap.MapIterator<K>|
 = boolean hasNext
 new(~utils.ObjectIntMap<K>)  void
 remove()  void
 reset()  void
-@cs ~utils.ObjectIntMap.Values|~utils.ObjectIntMap.MapIterator<java.lang.Object>
+@csl ~utils.ObjectIntMap.Values|~utils.ObjectIntMap.MapIterator<java.lang.Object>
 hasNext()  boolean
 iterator()  .
 new(~utils.ObjectIntMap<java.lang.Object>)  void
@@ -12567,7 +12567,7 @@ shrink(int)  void
 toString()  java.lang.String
 toString(java.lang.String)  java.lang.String
 values()  ~utils.ObjectLongMap.Values
-@cs ~utils.ObjectLongMap.Entries<K>|~utils.ObjectLongMap.MapIterator<K>|java.lang.Iterable<~utils.ObjectLongMap.Entry<K>>|java.util.Iterator<~utils.ObjectLongMap.Entry<K>>
+@csl ~utils.ObjectLongMap.Entries<K>|~utils.ObjectLongMap.MapIterator<K>|java.lang.Iterable<~utils.ObjectLongMap.Entry<K>>|java.util.Iterator<~utils.ObjectLongMap.Entry<K>>
 hasNext()  boolean
 iterator()  .
 new(~utils.ObjectLongMap<K>)  void
@@ -12577,19 +12577,19 @@ next()  ~utils.ObjectLongMap.Entry<K>
 = long value
 new()  void
 toString()  java.lang.String
-@cs ~utils.ObjectLongMap.Keys<K>|~utils.ObjectLongMap.MapIterator<K>|java.lang.Iterable<K>|java.util.Iterator<K>
+@csl ~utils.ObjectLongMap.Keys<K>|~utils.ObjectLongMap.MapIterator<K>|java.lang.Iterable<K>|java.util.Iterator<K>
 hasNext()  boolean
 iterator()  .
 new(~utils.ObjectLongMap<K>)  void
 next()  K
 toArray()  ~utils.Array<K>
 toArray(~utils.Array<K>)  ~utils.Array<K>
-@cs ~utils.ObjectLongMap.MapIterator<K>|
+@csl ~utils.ObjectLongMap.MapIterator<K>|
 = boolean hasNext
 new(~utils.ObjectLongMap<K>)  void
 remove()  void
 reset()  void
-@cs ~utils.ObjectLongMap.Values|~utils.ObjectLongMap.MapIterator<java.lang.Object>
+@csl ~utils.ObjectLongMap.Values|~utils.ObjectLongMap.MapIterator<java.lang.Object>
 hasNext()  boolean
 iterator()  .
 new(~utils.ObjectLongMap<java.lang.Object>)  void
@@ -12628,7 +12628,7 @@ toString()  java.lang.String
 toString(java.lang.String)  java.lang.String
 toString(java.lang.String,boolean)  java.lang.String
 values()  ~utils.ObjectMap.Values<V>
-@cs ~utils.ObjectMap.Entries<K,V>|~utils.ObjectMap.MapIterator<K,V,~utils.ObjectMap.Entry<K,V>>
+@csl ~utils.ObjectMap.Entries<K,V>|~utils.ObjectMap.MapIterator<K,V,~utils.ObjectMap.Entry<K,V>>
 hasNext()  boolean
 iterator()  .
 new(~utils.ObjectMap<K,V>)  void
@@ -12638,19 +12638,19 @@ next()  ~utils.ObjectMap.Entry<K,V>
 = V value
 new()  void
 toString()  java.lang.String
-@cs ~utils.ObjectMap.Keys<K>|~utils.ObjectMap.MapIterator<K,java.lang.Object,K>
+@csl ~utils.ObjectMap.Keys<K>|~utils.ObjectMap.MapIterator<K,java.lang.Object,K>
 hasNext()  boolean
 iterator()  .
 new(~utils.ObjectMap<K,java.lang.Object>)  void
 next()  K
 toArray()  ~utils.Array<K>
 toArray(~utils.Array<K>)  ~utils.Array<K>
-@csa ~utils.ObjectMap.MapIterator<K,V,I>||java.lang.Iterable<I>|java.util.Iterator<I>
+@csal ~utils.ObjectMap.MapIterator<K,V,I>||java.lang.Iterable<I>|java.util.Iterator<I>
 = boolean hasNext
 new(~utils.ObjectMap<K,V>)  void
 remove()  void
 reset()  void
-@cs ~utils.ObjectMap.Values<V>|~utils.ObjectMap.MapIterator<java.lang.Object,V,V>
+@csl ~utils.ObjectMap.Values<V>|~utils.ObjectMap.MapIterator<java.lang.Object,V,V>
 hasNext()  boolean
 iterator()  .
 new(~utils.ObjectMap<java.lang.Object,V>)  void
@@ -12686,7 +12686,7 @@ shrink(int)  void
 toString()  java.lang.String
 toString(java.lang.String)  java.lang.String
 with(T...) s<T> .
-@cs ~utils.ObjectSet.ObjectSetIterator<K>||java.lang.Iterable<K>|java.util.Iterator<K>
+@csl ~utils.ObjectSet.ObjectSetIterator<K>||java.lang.Iterable<K>|java.util.Iterator<K>
 = boolean hasNext
 hasNext()  boolean
 iterator()  .
@@ -12716,19 +12716,19 @@ remove(K)  V
 removeIndex(int)  V
 toString(java.lang.String,boolean)  java.lang.String
 values()  ~utils.ObjectMap.Values<V>
-@cs ~utils.OrderedMap.OrderedMapEntries<K,V>|~utils.ObjectMap.Entries<K,V>
+@csl ~utils.OrderedMap.OrderedMapEntries<K,V>|~utils.ObjectMap.Entries<K,V>
 new(~utils.OrderedMap<K,V>)  void
 next()  ~utils.ObjectMap.Entry
 remove()  void
 reset()  void
-@cs ~utils.OrderedMap.OrderedMapKeys<K>|~utils.ObjectMap.Keys<K>
+@csl ~utils.OrderedMap.OrderedMapKeys<K>|~utils.ObjectMap.Keys<K>
 new(~utils.OrderedMap<K,java.lang.Object>)  void
 next()  K
 remove()  void
 reset()  void
 toArray()  ~utils.Array<K>
 toArray(~utils.Array<K>)  ~utils.Array<K>
-@cs ~utils.OrderedMap.OrderedMapValues<V>|~utils.ObjectMap.Values<V>
+@csl ~utils.OrderedMap.OrderedMapValues<V>|~utils.ObjectMap.Values<V>
 new(~utils.OrderedMap<java.lang.Object,V>)  void
 next()  V
 remove()  void
@@ -12758,7 +12758,7 @@ removeIndex(int)  T
 toString()  java.lang.String
 toString(java.lang.String)  java.lang.String
 with(T...) s<T> .
-@cs ~utils.OrderedSet.OrderedSetIterator<K>|~utils.ObjectSet.ObjectSetIterator<K>
+@csl ~utils.OrderedSet.OrderedSetIterator<K>|~utils.ObjectSet.ObjectSetIterator<K>
 new(~utils.OrderedSet<K>)  void
 next()  K
 remove()  void
@@ -12850,14 +12850,14 @@ set(~utils.DefaultPool.PoolSupplier<T>) s<T> void
 set(~utils.DefaultPool.PoolSupplier<T>,int) s<T> void
 @ia ~utils.Predicate<T>|
 evaluate(T) a boolean
-@cs ~utils.Predicate.PredicateIterable<T>||java.lang.Iterable<T>
+@csl ~utils.Predicate.PredicateIterable<T>||java.lang.Iterable<T>
 = java.lang.Iterable<T> iterable
 = ~utils.Predicate.PredicateIterator<T> iterator
 = ~utils.Predicate<T> predicate
 iterator()  java.util.Iterator<T>
 new(java.lang.Iterable<T>,~utils.Predicate<T>)  void
 set(java.lang.Iterable<T>,~utils.Predicate<T>)  void
-@cs ~utils.Predicate.PredicateIterator<T>||java.util.Iterator<T>
+@csl ~utils.Predicate.PredicateIterator<T>||java.util.Iterator<T>
 = T next
 = boolean end peeked
 = java.util.Iterator<T> iterator
@@ -13073,7 +13073,7 @@ iterator()  java.util.Iterator<~utils.SortedIntList.Node<E>>
 new()  void
 notEmpty()  boolean
 size()  int
-@c ~utils.SortedIntList.Iterator||java.util.Iterator<~utils.SortedIntList.Node<E>>
+@cl ~utils.SortedIntList.Iterator||java.util.Iterator<~utils.SortedIntList.Node<E>>
 hasNext()  boolean
 new(~utils.SortedIntList)  void
 next()  ~utils.SortedIntList.Node<E>
@@ -13120,7 +13120,7 @@ nanosToMillis(long) s long
 new()  void
 timeSinceMillis(long) s long
 timeSinceNanos(long) s long
-@c ~utils.Timer|
+@cl ~utils.Timer|
 clear()  void
 delay(long)  void
 instance() s .
@@ -13142,7 +13142,7 @@ getExecuteTimeMillis()  long
 isScheduled()  boolean
 new()  void
 run() a void
-@cs ~utils.Timer.TimerThread||java.lang.Runnable|~LifecycleListener
+@csl ~utils.Timer.TimerThread||java.lang.Runnable|~LifecycleListener
 dispose()  void
 new()  void
 pause()  void
@@ -13543,7 +13543,7 @@ new()  void
 new(java.lang.String)  void
 new(java.lang.String,java.lang.Throwable)  void
 new(java.lang.Throwable)  void
-@c ~utils.viewport.ExtendViewport|~utils.viewport.Viewport
+@cl ~utils.viewport.ExtendViewport|~utils.viewport.Viewport
 getMaxWorldHeight()  float
 getMaxWorldWidth()  float
 getMinWorldHeight()  float
@@ -13558,25 +13558,25 @@ setMinWorldHeight(float)  void
 setMinWorldWidth(float)  void
 setScaling(~utils.Scaling)  void
 update(int,int,boolean)  void
-@c ~utils.viewport.FillViewport|~utils.viewport.ScalingViewport
+@cl ~utils.viewport.FillViewport|~utils.viewport.ScalingViewport
 new(float,float)  void
 new(float,float,~graphics.Camera)  void
-@c ~utils.viewport.FitViewport|~utils.viewport.ScalingViewport
+@cl ~utils.viewport.FitViewport|~utils.viewport.ScalingViewport
 new(float,float)  void
 new(float,float,~graphics.Camera)  void
-@c ~utils.viewport.ScalingViewport|~utils.viewport.Viewport
+@cl ~utils.viewport.ScalingViewport|~utils.viewport.Viewport
 getScaling()  ~utils.Scaling
 new(~utils.Scaling,float,float)  void
 new(~utils.Scaling,float,float,~graphics.Camera)  void
 setScaling(~utils.Scaling)  void
 update(int,int,boolean)  void
-@c ~utils.viewport.ScreenViewport|~utils.viewport.Viewport
+@cl ~utils.viewport.ScreenViewport|~utils.viewport.Viewport
 getUnitsPerPixel()  float
 new()  void
 new(~graphics.Camera)  void
 setUnitsPerPixel(float)  void
 update(int,int,boolean)  void
-@c ~utils.viewport.StretchViewport|~utils.viewport.ScalingViewport
+@cl ~utils.viewport.StretchViewport|~utils.viewport.ScalingViewport
 new(float,float)  void
 new(float,float,~graphics.Camera)  void
 @ca ~utils.viewport.Viewport|

@@ -21,9 +21,9 @@ static zx_value scroll_property(zx_value binding, zx_value args) {
   int active = zxv_truth(u_get(a, "active"));
   if (op == SCROLL_SET || op == SCROLL_PERCENT) {
     float value = u_at_number(args, 0);
-    scroll_move(a, op == SCROLL_SET
-                       ? value
-                       : (float)u_num(a, "max") * scroll_limit(value, 0, 1));
+    scroll_move(self, y,
+                op == SCROLL_SET ? value
+                                 : (float)u_num(a, "max") * scroll_limit(value, 0, 1));
     return zxv_undefined();
   }
   if (op == SCROLL_VISUAL) {
@@ -165,19 +165,41 @@ static void scroll_init_axis(zx_value self, int y) {
         zxv_bind(scene_set, zxv_list(a, zxv_string("velocity"), zxv_number(0))));
 }
 
-static zx_value scroll_new(zx_value binding, zx_value args) {
-  zx_value self = widget_new(binding, zxv_array()),
-           style = skin_style(args, 1, SCENE_BASE "ui.ScrollPane.ScrollPaneStyle",
-                              "default");
+static zx_value scroll_is_panning(zx_value self, zx_value args) {
+  return zxv_boolean(scroll_panning(self));
+}
+
+static zx_value scroll_tap_square(zx_value self, zx_value args) {
+  return zxv_method1(zxv_method0(u_get(self, "flickListener"), "getGestureDetector"),
+                     "setTapSquareSize", u_at(args, 0));
+}
+
+/* Arguments are the actor and a style or a skin. */
+static zx_value scroll_begin(zx_value self, zx_value args) {
+  args = u_get(self, "_given");
+  zx_value style =
+      skin_style(args, 1, SCENE_BASE "ui.ScrollPane.ScrollPaneStyle", "default");
   if (u_is_undefined(style)) {
     style = zxv_call0(zxv_import("./records.c", "ScrollPaneStyle"));
   }
   if (u_is_null(style)) {
     bar_invalid(zxv_string("style cannot be null."));
   }
-  u_set(self, "[[java:com.badlogic.gdx.scenes.scene2d.ui.ScrollPane]]", zxv_boolean(1));
-  u_set(self, "_clip", zxv_boolean(1));
   u_set(self, "style", style);
+  zxv_method1(self, "setActor", u_at(args, 0));
+  zxv_method2(self, "setSize", zxv_number(150), zxv_number(150));
+  hook_call(self, scroll_hooks, PANE_CAPTURE, zxv_array());
+  u_set(self, "flickListener", zxv_method0(self, "getFlickScrollListener"));
+  zxv_method1(self, "addListener", u_get(self, "flickListener"));
+  hook_call(self, scroll_hooks, PANE_WHEEL, zxv_array());
+  return zxv_undefined();
+}
+
+static zx_value scroll_new(zx_value binding, zx_value args) {
+  zx_value self = widget_new(binding, zxv_array());
+  gdx_identify(self, SCENE_BASE "ui.ScrollPane");
+  u_set(self, "_clip", zxv_boolean(1));
+  u_set(self, "style", zxv_null());
   u_set(self, "actor", zxv_null());
   u_set(self, "culling", zxv_call0(zxv_import("./gdx.c", "Rectangle")));
   u_set(self, "overlay", zxv_boolean(0));
@@ -190,16 +212,15 @@ static zx_value scroll_new(zx_value binding, zx_value args) {
   u_number(self, "speedMin", 30);
   u_number(self, "speedMax", 200);
   scroll_visible(self, 0);
-  scroll_cancel(self, args);
+  u_number(self, "dragAxis", -1);
+  u_number(self, "pointer", -1);
   scroll_init_axis(self, 0);
   scroll_init_axis(self, 1);
-  const char *keys[] = {"barTouch", "smooth",    "variable",
-                        "clamp",    "flingTime", "tapSquare"};
-  const char *setters[] = {"setScrollBarTouch",    "setSmoothScrolling",
-                           "setVariableSizeKnobs", "setClamp",
-                           "setFlingTime",         "setFlickScrollTapSquareSize"};
+  const char *keys[] = {"barTouch", "smooth", "variable", "clamp", "flingTime"};
+  const char *setters[] = {"setScrollBarTouch", "setSmoothScrolling",
+                           "setVariableSizeKnobs", "setClamp", "setFlingTime"};
   for (int i = 0; i < u_count(keys); i++) {
-    u_set(self, keys[i], i < 4 ? zxv_boolean(1) : zxv_number(i == 4 ? 1 : 20));
+    u_set(self, keys[i], i < 4 ? zxv_boolean(1) : zxv_number(1));
     u_set(self, setters[i],
           zxv_bind(scene_set,
                    zxv_list(self, zxv_string(keys[i]), zxv_number(i < 4 ? 4 : 0))));
@@ -228,7 +249,8 @@ static zx_value scroll_new(zx_value binding, zx_value args) {
   scene_read(self, "variable", "getVariableSizeKnobs");
   scene_read(self, "distance", "getOverscrollDistance");
   scene_read(self, "fade", "getFadeScrollBars");
-  scene_read(self, "panning", "isPanning");
+  u_set(self, "isPanning", zxv_bind(scroll_is_panning, self));
+  u_set(self, "setFlickScrollTapSquareSize", zxv_bind(scroll_tap_square, self));
   u_set(self, "getMinWidth", u_get(self, "getMaxWidth"));
   u_set(self, "getMinHeight", u_get(self, "getMaxHeight"));
   u_set(self, "getPrefWidth", u_bind(scroll_pref, self, 0, 0));
@@ -247,14 +269,15 @@ static zx_value scroll_new(zx_value binding, zx_value args) {
   u_set(self, "draw", zxv_bind(scroll_draw, self));
   u_set(self, "scrollTo", zxv_bind(scroll_to, self));
   u_set(self, "cancel", zxv_bind(scroll_cancel, self));
-  zxv_method1(self, "setActor", u_at(args, 0));
-  zxv_method2(self, "setSize", zxv_number(150), zxv_number(150));
   gdx_implement(self, SCENE_BASE "ui.Styleable");
   u_set(self, "cancelFocus", zxv_boolean(1));
   u_set(self, "setCancelTouchFocus",
         zxv_bind(scene_set, zxv_list(self, zxv_string("cancelFocus"), zxv_number(4))));
   u_set(self, "cancelTouchFocus", zxv_bind(scroll_release_focus, self));
-  scroll_listeners(self);
+  u_set(self, "_addCapture", u_get(self, "addCaptureListener"));
+  hook_share(self, scroll_hooks);
+  u_set(self, "_given", args);
+  scene_start(self, zxv_bind(scroll_begin, self));
   return self;
 }
 #endif

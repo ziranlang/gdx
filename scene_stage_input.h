@@ -8,9 +8,27 @@ static zx_value stage_listener(zx_value value) {
   return value;
 }
 
-static zx_value stage_input_event(zx_value stage, int op) {
-  zx_value event = scene_event_new(zxv_boolean(1), zxv_array());
+/* The pools hand out the same events again, as libGDX does. */
+static zx_value stage_pools(void) {
+  zx_value pools = zxv_call0(zxv_import("./collections.c", "PoolManager"));
+  pool_add(pools, scene_input_type);
+  pool_add(pools, scene_focus_type);
+  pool_add(pools, scene_touch_type);
+  return pools;
+}
+
+static zx_value stage_event(zx_value stage, zx_value type) {
+  zx_value event = zxv_method1(u_get(stage, "pools"), "obtain", type);
   u_set(event, "stage", stage);
+  return event;
+}
+
+static void stage_event_done(zx_value stage, zx_value event) {
+  zxv_method1(u_get(stage, "pools"), "free", event);
+}
+
+static zx_value stage_input_event(zx_value stage, int op) {
+  zx_value event = stage_event(stage, scene_input_type);
   u_set(event, "type", u_get(u_get(stage, "inputTypes"), input_methods[op]));
   return event;
 }
@@ -85,24 +103,25 @@ static zx_value stage_cancel(zx_value binding, zx_value args) {
   zx_value actor = mode == 3 ? zxv_null() : scene_actor_ref(u_at(args, mode - 1));
   stage_deliver(stage, event, INPUT_UP, mode,
                 mode == 2 ? stage_listener(u_at(args, 0)) : zxv_null(), actor);
+  stage_event_done(stage, event);
   return op == 2 ? zxv_boolean(0) : zxv_undefined();
 }
 
-static int stage_inside(zx_value stage, int x, int y) {
-  zx_value v = u_get(stage, "viewport"),
+static zx_value stage_inside(zx_value unused, zx_value args) {
+  zx_value stage = hook_self(args), v = u_get(stage, "viewport"),
            graphics = u_get(zxv_import("./game.c", "Gdx"), "graphics");
-  int left = zxv_as_number(zxv_method0(v, "getScreenX")),
+  int x = u_int(args, 1), y = u_int(args, 2),
+      left = zxv_as_number(zxv_method0(v, "getScreenX")),
       bottom = zxv_as_number(zxv_method0(v, "getScreenY"));
   y = zxv_as_number(zxv_method0(graphics, "getHeight")) - 1 - y;
-  return x >= left && y >= bottom &&
-         x < left + zxv_as_number(zxv_method0(v, "getScreenWidth")) &&
-         y < bottom + zxv_as_number(zxv_method0(v, "getScreenHeight"));
+  return zxv_boolean(x >= left && y >= bottom &&
+                     x < left + zxv_as_number(zxv_method0(v, "getScreenWidth")) &&
+                     y < bottom + zxv_as_number(zxv_method0(v, "getScreenHeight")));
 }
 
-static zx_value stage_input(zx_value binding, zx_value args) {
-  zx_value stage = u_at(binding, 0), root = u_get(stage, "root"), target = zxv_null();
-  int op = u_int(binding, 1);
-  zx_value event = stage_input_event(stage, op);
+static zx_value stage_input_send(zx_value stage, zx_value event, int op,
+                                 zx_value args) {
+  zx_value root = u_get(stage, "root"), target = zxv_null();
   if (op >= INPUT_KEY_DOWN) {
     target = u_get(stage, "keyboard");
     if (op == INPUT_KEY_TYPED) {
@@ -116,7 +135,9 @@ static zx_value stage_input(zx_value binding, zx_value args) {
       u_number(stage, "mouseX", x);
       u_number(stage, "mouseY", y);
     }
-    if ((op == INPUT_DOWN || op == INPUT_MOUSE) && !stage_inside(stage, x, y)) {
+    if ((op == INPUT_DOWN || op == INPUT_MOUSE) &&
+        !zxv_truth(gdx_invoke(stage, "isInsideViewport",
+                              zxv_list(zxv_number(x), zxv_number(y))))) {
       return zxv_boolean(0);
     }
     if (op == INPUT_SCROLL) {
@@ -168,8 +189,18 @@ static zx_value stage_input(zx_value binding, zx_value args) {
   return zxv_method0(event, "isHandled");
 }
 
+static zx_value stage_input(zx_value binding, zx_value args) {
+  zx_value stage = u_at(binding, 0);
+  int op = u_int(binding, 1);
+  zx_value event = stage_input_event(stage, op),
+           handled = stage_input_send(stage, event, op, args);
+  stage_event_done(stage, event);
+  return handled;
+}
+
 static void stage_input_init(zx_value stage, zx_value types) {
   u_set(stage, "inputTypes", types);
+  u_set(stage, "pools", stage_pools());
   u_number(stage, "mouseX", 0);
   u_number(stage, "mouseY", 0);
   u_set(stage, "focuses",

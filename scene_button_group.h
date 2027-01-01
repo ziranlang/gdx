@@ -1,10 +1,7 @@
 #ifndef GDX_SCENE_BUTTON_GROUP_H
 #define GDX_SCENE_BUTTON_GROUP_H
 
-static int button_allowed(zx_value group, zx_value button, int next) {
-  if (u_is_null(group)) {
-    return 1;
-  }
+static int button_settle(zx_value group, zx_value button, int next) {
   zx_value checked = u_get(group, "checked");
   if (!next) {
     if (u_num(checked, "size") <= u_num(group, "min")) {
@@ -38,6 +35,18 @@ static int button_allowed(zx_value group, zx_value button, int next) {
   zxv_method1(checked, "add", button);
   u_set(group, "last", button);
   return 1;
+}
+
+static zx_value button_may_check(zx_value unused, zx_value args) {
+  zx_value button = u_at(args, 1);
+  int next = zxv_truth(u_at(args, 2));
+  return zxv_boolean(zxv_truth(u_get(button, "_checked")) != next &&
+                     button_settle(hook_self(args), button, next));
+}
+
+static int button_allowed(zx_value group, zx_value button, int next) {
+  return u_is_null(group) || zxv_truth(hook_call(group, button_group_hooks, 0,
+                                                 zxv_list(button, zxv_boolean(next))));
 }
 
 static zx_value button_members(zx_value binding, zx_value args) {
@@ -117,6 +126,15 @@ static zx_value button_group_named(zx_value group, zx_value args) {
   return zxv_undefined();
 }
 
+static zx_value button_group_start(zx_value given, zx_value args) {
+  zx_value group = u_at(given, 0), buttons = u_at(given, 1);
+  if (zxv_length(buttons)) {
+    button_members(zxv_list(group, zxv_number(0)), buttons);
+  }
+  u_number(group, "min", 1);
+  return zxv_undefined();
+}
+
 static zx_value button_group_new(zx_value data, zx_value args) {
   zx_value array = zxv_import("./collections.c", "Array");
   zx_value group = zxv_record("buttons", zxv_call0(array), "checked",
@@ -135,10 +153,10 @@ static zx_value button_group_new(zx_value data, zx_value args) {
   for (int i = 0; i <= BG_LAST; i++) {
     u_set(group, methods[i], u_bind(button_group_op, group, i, 0));
   }
-  if (zxv_length(args)) {
-    button_members(zxv_list(group, zxv_number(0)), args);
-  }
-  u_number(group, "min", 1);
-  return gdx_identify(group, SCENE_BASE "ui.ButtonGroup");
+  gdx_identify(group, SCENE_BASE "ui.ButtonGroup");
+  hook_share(group, button_group_hooks);
+  scene_open(group);
+  scene_start(group, zxv_bind(button_group_start, zxv_list(group, args)));
+  return group;
 }
 #endif

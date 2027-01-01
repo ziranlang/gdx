@@ -234,10 +234,8 @@ static zx_value flow_new(zx_value binding, zx_value args) {
   zx_value modes = u_at(binding, 0);
   int vertical = u_int(binding, 1);
   zx_value self = widget_new(zxv_list(modes, zxv_number(1)), zxv_array());
-  u_set(self,
-        vertical ? "[[java:com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup]]"
-                 : "[[java:com.badlogic.gdx.scenes.scene2d.ui.HorizontalGroup]]",
-        zxv_boolean(1));
+  gdx_identify(self, vertical ? SCENE_BASE "ui.VerticalGroup"
+                              : SCENE_BASE "ui.HorizontalGroup");
   u_set(self, "touchable", u_get(modes, "childrenOnly"));
   u_set(self, "transform", zxv_boolean(0));
   u_set(self, "_round", zxv_boolean(1));

@@ -36,7 +36,7 @@ static int window_edge(zx_value self, float x, float y) {
 
 static void window_drag(zx_value self, float x, float y) {
   zx_value stage = u_get(self, "stage");
-  int edge = u_num(self, "_edge"),
+  int edge = u_num(self, "edge"),
       clamp = zxv_truth(u_get(self, "_keepWithin")) && !u_is_null(stage) &&
               zxv_equal(u_get(self, "parent"), zxv_method0(stage, "getRoot"));
   const char *low[] = {"getMinWidth", "getMinHeight"};
@@ -89,24 +89,24 @@ static zx_value window_input(zx_value binding, zx_value args) {
     y = u_at_number(args, 2);
   }
   if (op == INPUT_UP) {
-    u_set(self, "_dragging", zxv_boolean(0));
+    u_set(self, "dragging", zxv_boolean(0));
     return zxv_undefined();
   }
   if (op == INPUT_MOVE) {
-    if (zxv_truth(u_get(self, "_dragging"))) {
+    if (zxv_truth(u_get(self, "dragging"))) {
       window_drag(self, x, y);
     }
     return zxv_undefined();
   }
   if (op == INPUT_MOUSE || (op == INPUT_DOWN && !u_int(args, 4))) {
-    u_number(self, "_edge", window_edge(self, x, y));
+    u_number(self, "edge", window_edge(self, x, y));
   }
   if (op != INPUT_DOWN) {
     return modal;
   }
-  int edge = u_num(self, "_edge");
+  int edge = u_num(self, "edge");
   if (!u_int(args, 4)) {
-    u_set(self, "_dragging", zxv_boolean(edge != 0));
+    u_set(self, "dragging", zxv_boolean(edge != 0));
     u_number(self, "_startX", x);
     u_number(self, "_startY", y);
     u_number(self, "_lastX", x - (float)u_num(self, "_width"));
@@ -182,8 +182,9 @@ static zx_value window_keep(zx_value self, zx_value args) {
 
 /* The title table sits in the top padding. It is painted with the background,
  * then skipped when the clipped children are drawn. */
-static zx_value window_title(zx_value self, zx_value args) {
-  zx_value title = u_get(self, "_titleTable");
+static zx_value window_background(zx_value unused, zx_value args) {
+  table_art_background(unused, args);
+  zx_value self = hook_self(args), title = u_get(self, "_titleTable");
   float top = container_value(self, PAD_TOP), left = container_value(self, PAD_LEFT);
   zxv_set(u_get(title, "color"), zxv_string("a"), u_get(u_get(self, "color"), "a"));
   zxv_method2(title, "setSize",
@@ -192,7 +193,15 @@ static zx_value window_title(zx_value self, zx_value args) {
               zxv_number(top));
   zxv_method2(title, "setPosition", zxv_number(left),
               zxv_number((float)u_num(self, "_height") - top));
-  table_draw(title, args);
+  return table_draw(title, zxv_list(u_at(args, 1), u_at(args, 2)));
+}
+
+/* Arguments are the window, the batch, the alpha of the parent and the area. */
+static zx_value window_stage_art(zx_value unused, zx_value args) {
+  zx_value self = hook_self(args), batch = u_at(args, 1);
+  list_tint(batch, u_get(self, "color"), u_at_number(args, 2));
+  list_art(batch, u_get(u_get(self, "_style"), "stageBackground"), u_at_number(args, 3),
+           u_at_number(args, 4), u_at_number(args, 5), u_at_number(args, 6));
   return zxv_undefined();
 }
 
@@ -211,9 +220,11 @@ static zx_value window_draw(zx_value self, zx_value args) {
                                 zxv_call2(vector, zxv_method0(stage, "getWidth"),
                                           zxv_method0(stage, "getHeight")));
       float x = u_num(self, "x"), y = u_num(self, "y");
-      list_tint(batch, u_get(self, "color"), u_at_number(args, 1));
-      list_art(batch, art, x + (float)u_num(from, "x"), y + (float)u_num(from, "y"),
-               x + (float)u_num(to, "x"), y + (float)u_num(to, "y"));
+      gdx_invoke(self, "drawStageBackground",
+                 zxv_list(batch, u_at(args, 1), zxv_number(x + (float)u_num(from, "x")),
+                          zxv_number(y + (float)u_num(from, "y")),
+                          zxv_number(x + (float)u_num(to, "x")),
+                          zxv_number(y + (float)u_num(to, "y"))));
     }
   }
   return table_draw(self, args);
@@ -255,50 +266,27 @@ static zx_value window_width(zx_value binding, zx_value args) {
                                      container_value(self, PAD_RIGHT)));
 }
 
-static zx_value window_new(zx_value binding, zx_value args) {
-  zx_value title = u_at(args, 0), skin = u_at(args, 1);
+static zx_value window_label_new(zx_value unused, zx_value args) {
+  return zxv_call2(scene_label_type, u_at(args, 1), u_at(args, 2));
+}
+
+/* Arguments are the title and a style or a skin. */
+static zx_value window_begin(zx_value self, zx_value args) {
+  args = u_get(self, "_given");
+  zx_value title = u_at(args, 0), skin = u_at(args, 1),
+           style = skin_style(args, 1, WINDOW_NAME ".WindowStyle", "default");
   if (u_is_null(title)) {
     bar_invalid(zxv_string("title cannot be null."));
   }
-  zx_value style = skin_style(args, 1, WINDOW_NAME ".WindowStyle", "default"),
-           self = zxv_call0(u_at(binding, 0)), bar = zxv_call0(u_at(binding, 0)),
-           label = zxv_call2(u_at(binding, 1), title, window_label_style(style));
-  u_set(self, "touchable", u_get(self, "enabled"));
+  zxv_method1(self, "setTouchable", u_get(self, "enabled"));
   zxv_method1(self, "setClip", zxv_boolean(1));
+  zx_value label = zxv_method2(self, "newLabel", title, window_label_style(style)),
+           bar = u_get(self, "_titleTable");
+  u_set(self, "_titleLabel", label);
   zxv_method1(label, "setEllipsis", zxv_boolean(1));
-  u_set(bar, "draw", zxv_bind(actor_draw, bar));
   zxv_method1(zxv_method0(zxv_method1(bar, "add", label), "growX"), "minWidth",
               zxv_number(0));
-  u_set(self, "_titleLabel", label);
-  u_set(self, "_titleTable", bar);
-  u_set(self, "_modal", zxv_boolean(0));
-  u_set(self, "_movable", zxv_boolean(1));
-  u_set(self, "_resizable", zxv_boolean(0));
-  u_set(self, "_keepWithin", zxv_boolean(1));
-  u_set(self, "_dragging", zxv_boolean(0));
-  u_number(self, "_resizeBorder", 8);
-  u_number(self, "_edge", 0);
-  scene_read(self, "_style", "getStyle");
-  scene_read(self, "_titleLabel", "getTitleLabel");
-  scene_read(self, "_titleTable", "getTitleTable");
-  scene_read(self, "_dragging", "isDragging");
-  scene_property(self, "_modal", "isModal", "setModal", 4);
-  scene_property(self, "_movable", "isMovable", "setMovable", 4);
-  scene_property(self, "_resizable", "isResizable", "setResizable", 4);
-  u_set(self, "setKeepWithinStage",
-        zxv_bind(scene_set, zxv_list(self, zxv_string("_keepWithin"), zxv_number(4))));
-  u_set(
-      self, "setResizeBorder",
-      zxv_bind(scene_set, zxv_list(self, zxv_string("_resizeBorder"), zxv_number(1))));
-  u_set(self, "keepWithinStage", zxv_bind(window_keep, self));
-  u_set(self, "setStyle", zxv_bind(window_style, self));
-  u_set(self, "draw", zxv_bind(window_draw, self));
-  u_set(self, "_backdrop", zxv_bind(window_title, self));
-  u_set(self, "hit", zxv_bind(window_hit, zxv_list(self, u_get(self, "hit"))));
-  u_set(self, "getPrefWidth",
-        zxv_bind(window_width, zxv_list(self, u_get(self, "getPrefWidth"))));
   zxv_method1(self, "addActor", bar);
-  gdx_implement(self, SCENE_BASE "ui.Styleable");
   zxv_method1(self, "setStyle", style);
   zxv_method2(self, "setSize", zxv_number(150), zxv_number(150));
   zx_value state = zxv_list(zxv_null(), zxv_number(INPUT_BASE)),
@@ -315,6 +303,43 @@ static zx_value window_new(zx_value binding, zx_value args) {
   if (is_skin(skin)) {
     zxv_method1(self, "setSkin", skin);
   }
+  return zxv_undefined();
+}
+
+static zx_value window_new(zx_value binding, zx_value args) {
+  zx_value self = zxv_call0(u_at(binding, 0)), bar = zxv_call0(u_at(binding, 0));
+  u_set(bar, "draw", zxv_bind(actor_draw, bar));
+  u_set(self, "_titleLabel", zxv_null());
+  u_set(self, "_titleTable", bar);
+  u_set(self, "_modal", zxv_boolean(0));
+  u_set(self, "_movable", zxv_boolean(1));
+  u_set(self, "_resizable", zxv_boolean(0));
+  u_set(self, "_keepWithin", zxv_boolean(1));
+  u_set(self, "dragging", zxv_boolean(0));
+  u_number(self, "_resizeBorder", 8);
+  u_number(self, "edge", 0);
+  scene_read(self, "_style", "getStyle");
+  scene_read(self, "_titleLabel", "getTitleLabel");
+  scene_read(self, "_titleTable", "getTitleTable");
+  scene_read(self, "dragging", "isDragging");
+  scene_property(self, "_modal", "isModal", "setModal", 4);
+  scene_property(self, "_movable", "isMovable", "setMovable", 4);
+  scene_property(self, "_resizable", "isResizable", "setResizable", 4);
+  u_set(self, "setKeepWithinStage",
+        zxv_bind(scene_set, zxv_list(self, zxv_string("_keepWithin"), zxv_number(4))));
+  u_set(
+      self, "setResizeBorder",
+      zxv_bind(scene_set, zxv_list(self, zxv_string("_resizeBorder"), zxv_number(1))));
+  u_set(self, "keepWithinStage", zxv_bind(window_keep, self));
+  u_set(self, "setStyle", zxv_bind(window_style, self));
+  u_set(self, "draw", zxv_bind(window_draw, self));
+  hook_share(self, window_hooks);
+  u_set(self, "hit", zxv_bind(window_hit, zxv_list(self, u_get(self, "hit"))));
+  u_set(self, "getPrefWidth",
+        zxv_bind(window_width, zxv_list(self, u_get(self, "getPrefWidth"))));
+  gdx_implement(self, SCENE_BASE "ui.Styleable");
+  u_set(self, "_given", args);
+  scene_start(self, zxv_bind(window_begin, self));
   return gdx_identify(self, WINDOW_NAME);
 }
 #endif

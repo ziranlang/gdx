@@ -27,10 +27,12 @@ static void debug_rect(zx_value self, zx_value shapes, const float *edge) {
   draw_send(shapes, "rect", args);
 }
 
-static void debug_bounds(zx_value self, zx_value shapes) {
+/* A table outlines its cells instead. */
+static zx_value actor_debug_bounds(zx_value unused, zx_value args) {
+  zx_value self = hook_self(args), shapes = u_at(args, 1);
   if (!zxv_truth(u_get(self, "debugEnabled")) ||
       debug_is(self, "[[java:com.badlogic.gdx.scenes.scene2d.ui.Table]]")) {
-    return;
+    return zxv_undefined();
   }
   float edge[4] = {u_num(self, "x"), u_num(self, "y"), u_num(self, "_width"),
                    u_num(self, "_height")};
@@ -44,10 +46,20 @@ static void debug_bounds(zx_value self, zx_value shapes) {
     edge[3] = edge[3] - bottom - (float)u_num(self, "_padTop");
     debug_rect(self, shapes, edge);
   }
+  return zxv_undefined();
+}
+
+static void debug_bounds(zx_value self, zx_value shapes) {
+  hook_call(self, actor_hooks, HOOK_BOUNDS, zxv_list(shapes));
 }
 
 static void debug_children(zx_value self, zx_value shapes) {
-  zx_value children = u_get(self, "children"), actors = zxv_method0(children, "begin");
+  hook_call(self, group_hooks, HOOK_DEBUG_CHILDREN, zxv_list(shapes));
+}
+
+static zx_value group_debug_children(zx_value unused, zx_value args) {
+  zx_value self = hook_self(args), shapes = u_at(args, 1),
+           children = u_get(self, "children"), actors = zxv_method0(children, "begin");
   int n = u_num(children, "size"), moved = !zxv_truth(u_get(self, "transform"));
   float ox = u_num(self, "x"), oy = u_num(self, "y");
   if (moved) {
@@ -79,6 +91,7 @@ static void debug_children(zx_value self, zx_value shapes) {
     draw_send(shapes, "flush", zxv_array());
   }
   zxv_method0(children, "end");
+  return zxv_undefined();
 }
 
 /* Stores the outlines a table lays out: itself, its cells and their actors. */

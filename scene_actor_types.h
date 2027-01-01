@@ -52,3 +52,6 @@
     "boolean): void; debug(): Actor; getZIndex(): number; setZIndex(index: "
     "number): boolean; toFront(): void; toBack(): void; toString(): string; "
     "getParent(): Group | null; getStage():Stage|null; "
+    "setStage(stage: Stage | null): void; setParent(parent: Group | null): void; "
+    "positionChanged(): void; sizeChanged(): void; scaleChanged(): void; "
+    "rotationChanged(): void; drawDebugBounds(shapes: ShapeRenderer): void; "

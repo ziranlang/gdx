@@ -132,7 +132,7 @@ static void font_advances(zx_value font, zx_value args) {
     if (u_is_null(previous)) {
       delta = zxv_truth(u_get(current, "fixedWidth"))
                   ? 0
-                  : -(float)u_num(current, "xoffset") * scale -
+                  : (0 - (float)u_num(current, "xoffset")) * scale -
                         (float)u_num(font, "padLeft");
     } else {
       int kern = u_value_number(zxv_method1(previous, "getKerning", zxv_number(ch)));

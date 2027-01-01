@@ -844,6 +844,9 @@ com.badlogic.gdx.utils.JsonValue#next() =next:JsonValue
 com.badlogic.gdx.utils.JsonValue#parent() =parent:JsonValue
 com.badlogic.gdx.utils.JsonValue#prev() =prev:JsonValue
 com.badlogic.gdx.utils.JsonValue#size() =size:int
+com.badlogic.gdx.scenes.scene2d.ui.TextField#layout glyphLayout:GlyphLayout
+com.badlogic.gdx.scenes.scene2d.ui.ParticleEffectActor#isRunning running:boolean
+com.badlogic.gdx.scenes.scene2d.actions.DelegateAction#action child:Action
 com.badlogic.gdx.utils.ArrayMap#keys() keyIterator:Keys
 com.badlogic.gdx.utils.ArrayMap#values() valueIterator:Values
 com.badlogic.gdx.utils.ObjectSet#iterator() iterator:ObjectSetIterator

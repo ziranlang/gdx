@@ -27,8 +27,32 @@ enum {
   SC_SCALE,
   SC_SCALE_BY,
   SC_ROTATE,
-  SC_COLOR
+  SC_COLOR,
+  SC_WIDTH,
+  SC_HEIGHT,
+  SC_ROTATION,
+  SC_SCALE_X,
+  SC_SCALE_Y
 };
+
+/* Stores two numbers. Returns whether one of them is new. */
+static int scene_store(zx_value self, const char *first, float a, const char *second,
+                       float b) {
+  if ((float)u_num(self, first) == a && (float)u_num(self, second) == b) {
+    return 0;
+  }
+  u_number(self, first, a);
+  u_number(self, second, b);
+  return 1;
+}
+
+static int scene_store_one(zx_value self, const char *key, float value) {
+  if ((float)u_num(self, key) == value) {
+    return 0;
+  }
+  u_number(self, key, value);
+  return 1;
+}
 
 static zx_value scene_geometry(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0);
@@ -48,31 +72,41 @@ static zx_value scene_geometry(zx_value binding, zx_value args) {
     if (n > 1) {
       a -= scene_offset(self, u_int(args, 1), op == SC_SET_Y, 0);
     }
-    if (op == SC_SET_X) {
-      u_number(self, "x", a);
-    } else {
-      u_number(self, "y", a);
+    if (scene_store_one(self, op == SC_SET_X ? "x" : "y", a)) {
+      hook_tell(self, HOOK_MOVED);
     }
-  } else if (op == SC_POSITION || op == SC_MOVE || op == SC_BOUNDS) {
+  } else if (op == SC_POSITION || op == SC_BOUNDS) {
     if (op == SC_POSITION && n == 3) {
       a -= scene_offset(self, u_int(args, 2), 0, 0);
       b -= scene_offset(self, u_int(args, 2), 1, 0);
-    } else if (op == SC_MOVE) {
-      a += (float)u_num(self, "x");
-      b += (float)u_num(self, "y");
-    } else if (op == SC_BOUNDS) {
-      u_number(self, "_width", (float)u_at_number(args, 2));
-      u_number(self, "_height", (float)u_at_number(args, 3));
     }
-    u_number(self, "x", a);
-    u_number(self, "y", b);
-  } else if (op == SC_SIZE || op == SC_GROW) {
-    if (op == SC_GROW) {
-      a += (float)u_num(self, "_width");
-      b += (float)u_num(self, "_height");
+    if (scene_store(self, "x", a, "y", b)) {
+      hook_tell(self, HOOK_MOVED);
     }
-    u_number(self, "_width", a);
-    u_number(self, "_height", b);
+    if (op == SC_BOUNDS && scene_store(self, "_width", u_at_number(args, 2), "_height",
+                                       u_at_number(args, 3))) {
+      hook_tell(self, HOOK_RESIZED);
+    }
+  } else if (op == SC_MOVE) {
+    if (a != 0 || b != 0) {
+      u_number(self, "x", a + (float)u_num(self, "x"));
+      u_number(self, "y", b + (float)u_num(self, "y"));
+      hook_tell(self, HOOK_MOVED);
+    }
+  } else if (op == SC_SIZE) {
+    if (scene_store(self, "_width", a, "_height", b)) {
+      hook_tell(self, HOOK_RESIZED);
+    }
+  } else if (op == SC_WIDTH || op == SC_HEIGHT) {
+    if (scene_store_one(self, op == SC_WIDTH ? "_width" : "_height", a)) {
+      hook_tell(self, HOOK_RESIZED);
+    }
+  } else if (op == SC_GROW) {
+    if (a != 0 || b != 0) {
+      u_number(self, "_width", a + (float)u_num(self, "_width"));
+      u_number(self, "_height", b + (float)u_num(self, "_height"));
+      hook_tell(self, HOOK_RESIZED);
+    }
   } else if (op == SC_ORIGIN) {
     if (n == 1) {
       a = scene_offset(self, u_int(args, 0), 0, 1);
@@ -80,15 +114,29 @@ static zx_value scene_geometry(zx_value binding, zx_value args) {
     }
     u_number(self, "originX", a);
     u_number(self, "originY", b);
-  } else if (op == SC_SCALE || op == SC_SCALE_BY) {
-    if (op == SC_SCALE_BY) {
-      a += (float)u_num(self, "scaleX");
-      b += (float)u_num(self, "scaleY");
+  } else if (op == SC_SCALE) {
+    if (scene_store(self, "scaleX", a, "scaleY", b)) {
+      hook_tell(self, HOOK_SCALED);
     }
-    u_number(self, "scaleX", a);
-    u_number(self, "scaleY", b);
-  } else if (op == SC_ROTATE && a != 0) {
-    u_number(self, "rotation", (float)fmod((float)u_num(self, "rotation") + a, 360));
+  } else if (op == SC_SCALE_X || op == SC_SCALE_Y) {
+    if (scene_store_one(self, op == SC_SCALE_X ? "scaleX" : "scaleY", a)) {
+      hook_tell(self, HOOK_SCALED);
+    }
+  } else if (op == SC_SCALE_BY) {
+    if (a != 0 || b != 0) {
+      u_number(self, "scaleX", a + (float)u_num(self, "scaleX"));
+      u_number(self, "scaleY", b + (float)u_num(self, "scaleY"));
+      hook_tell(self, HOOK_SCALED);
+    }
+  } else if (op == SC_ROTATION) {
+    if (scene_store_one(self, "rotation", a)) {
+      hook_tell(self, HOOK_TURNED);
+    }
+  } else if (op == SC_ROTATE) {
+    if (a != 0) {
+      u_number(self, "rotation", (float)fmod((float)u_num(self, "rotation") + a, 360));
+      hook_tell(self, HOOK_TURNED);
+    }
   } else if (op == SC_COLOR) {
     if (u_is_null(u_at(args, 0))) {
       contract_error("NullPointerException");
@@ -192,23 +240,26 @@ static void scene_geometry_init(zx_value self) {
                         "rotation", "scaleX",  "scaleY"};
   const char *getters[] = {"getWidth",    "getHeight", "getOriginX", "getOriginY",
                            "getRotation", "getScaleX", "getScaleY"};
-  const char *setters[] = {"setWidth",    "setHeight", "setOriginX", "setOriginY",
-                           "setRotation", "setScaleX", "setScaleY"};
   for (int i = 0; i < 7; i++) {
     u_number(self, keys[i], i >= 5 ? 1 : 0);
-    scene_property(self, keys[i], getters[i], setters[i], 0);
+    scene_read(self, keys[i], getters[i]);
   }
+  u_set(self, "setOriginX",
+        zxv_bind(scene_set, zxv_list(self, zxv_string("originX"), zxv_number(0))));
+  u_set(self, "setOriginY",
+        zxv_bind(scene_set, zxv_list(self, zxv_string("originY"), zxv_number(0))));
   u_number(self, "x", 0);
   u_number(self, "y", 0);
   zx_value one = zxv_number(1);
   u_set(self, "color",
         zxv_call(zxv_import("./color.c", "Color"), zxv_list(one, one, one, one)));
   scene_read(self, "color", "getColor");
-  const char *methods[] = {"getX",     "getY",    "setX",        "setY",
-                           "getRight", "getTop",  "setPosition", "moveBy",
-                           "setSize",  "sizeBy",  "setBounds",   "setOrigin",
-                           "setScale", "scaleBy", "rotateBy",    "setColor"};
-  for (int i = 0; i < 16; i++) {
+  const char *methods[] = {
+      "getX",        "getY",      "setX",     "setY",     "getRight",  "getTop",
+      "setPosition", "moveBy",    "setSize",  "sizeBy",   "setBounds", "setOrigin",
+      "setScale",    "scaleBy",   "rotateBy", "setColor", "setWidth",  "setHeight",
+      "setRotation", "setScaleX", "setScaleY"};
+  for (int i = 0; i < u_count(methods); i++) {
     u_set(self, methods[i], u_bind(scene_geometry, self, i, 0));
   }
   const char *coords[] = {"parentToLocalCoordinates",    "localToParentCoordinates",

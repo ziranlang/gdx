@@ -36,22 +36,36 @@ static int node_count(zx_value node) {
   return count;
 }
 
+/* Shows a node and its open children at a row and tells how many rows that took. */
 static int node_attach(zx_value node, zx_value tree, int row) {
+  return zxv_as_number(zxv_method2(node, "addToTree", tree, zxv_number(row)));
+}
+
+static void node_detach(zx_value node, zx_value tree, int row) {
+  zxv_method2(node, "removeFromTree", tree, zxv_number(row));
+}
+
+static zx_value node_add_rows(zx_value unused, zx_value args) {
+  zx_value node = hook_self(args), tree = u_at(args, 1);
+  int row = u_int(args, 2);
   zxv_method2(tree, "addActorAt", zxv_number(row), u_get(node, "_actor"));
   int next = row + 1;
   zx_value nodes = u_get(node, "_children");
   for (int i = 0; node_expanded(node) && i < tree_size(nodes); i++) {
     next += node_attach(scene_child(nodes, i), tree, next);
   }
-  return next - row;
+  return zxv_number(next - row);
 }
 
-static void node_detach(zx_value node, zx_value tree, int row) {
+static zx_value node_remove_rows(zx_value unused, zx_value args) {
+  zx_value node = hook_self(args), tree = u_at(args, 1);
+  int row = u_int(args, 2);
   zxv_method2(tree, "removeActorAt", zxv_number(row), zxv_boolean(1));
   zx_value nodes = u_get(node, "_children");
   for (int i = 0; node_expanded(node) && i < tree_size(nodes); i++) {
     node_detach(scene_child(nodes, i), tree, row);
   }
+  return zxv_undefined();
 }
 
 static void tree_rows(zx_value nodes, zx_value tree, int row, int attach) {
@@ -359,6 +373,7 @@ static zx_value node_new(zx_value binding, zx_value args) {
   for (int i = 0; i < u_count(names); i++) {
     u_set(self, names[i], u_bind(node_method, self, i, 0));
   }
+  hook_share(self, node_hooks);
   return gdx_identify(self, TREE_NAME ".Node");
 }
 
@@ -432,8 +447,20 @@ static float tree_place(zx_value self, zx_value nodes, float indent, float y,
   return y;
 }
 
-static zx_value tree_marker_art(zx_value self, zx_value node, float limit) {
-  zx_value style = u_get(self, "_style"), game = zxv_import("./game.c", "Gdx");
+enum {
+  TREE_BACKGROUND,
+  TREE_ICONS,
+  TREE_SELECTION,
+  TREE_OVER,
+  TREE_ICON,
+  TREE_MARKER,
+  TREE_MARKER_ART
+};
+
+/* Arguments are the tree, the node and the left edge of its icon. */
+static zx_value tree_marker_art(zx_value unused, zx_value args) {
+  zx_value self = hook_self(args), node = u_at(args, 1), style = u_get(self, "_style"),
+           game = zxv_import("./game.c", "Gdx");
   int open = node_expanded(node);
   if (zxv_equal(node, u_get(self, "_overNode")) &&
       zxv_equal(zxv_method0(u_get(game, "app"), "getType"),
@@ -446,30 +473,61 @@ static zx_value tree_marker_art(zx_value self, zx_value node, float limit) {
     zxv_method1(self, "screenToLocalCoordinates", point);
     float x = (float)u_num(point, "x") + (float)u_num(self, "x");
     zx_value art = u_get(style, open ? "minusOver" : "plusOver");
-    if (x >= 0 && x < limit && !u_is_null(art)) {
+    if (x >= 0 && x < u_at_number(args, 2) && !u_is_null(art)) {
       return art;
     }
   }
   return u_get(style, open ? "minus" : "plus");
 }
 
-static void tree_art(zx_value batch, zx_value art, float x, float y, float height) {
-  float size = label_edge(art, "getMinHeight");
-  list_art(batch, art, x, y + (float)floor((double)((height - size) / 2) + 0.5),
-           label_edge(art, "getMinWidth"), size);
+/* Arguments are the tree, the node, a drawable, the batch and the place. */
+static zx_value tree_fill(zx_value unused, zx_value args) {
+  list_art(u_at(args, 3), u_at(args, 2), u_at_number(args, 4), u_at_number(args, 5),
+           u_at_number(args, 6), u_at_number(args, 7));
+  return zxv_undefined();
 }
 
-static void tree_icons(zx_value self, zx_value batch, zx_value nodes, float alpha,
-                       float indent, float marker) {
-  zx_value area = u_get(self, "cullingArea"), style = u_get(self, "_style"),
-           selection = u_get(self, "_selection"), color = u_get(self, "color");
+static zx_value tree_icon(zx_value unused, zx_value args) {
+  zx_value art = u_at(args, 2);
+  list_art(u_at(args, 3), art, u_at_number(args, 4), u_at_number(args, 5),
+           label_edge(art, "getMinWidth"), label_edge(art, "getMinHeight"));
+  return zxv_undefined();
+}
+
+static void tree_art(zx_value self, int hook, zx_value node, zx_value art,
+                     zx_value batch, float x, float y, float height) {
+  float rest = height - label_edge(art, "getMinHeight");
+  hook_call(self, tree_hooks, hook,
+            zxv_list(node, art, batch, zxv_number(x),
+                     zxv_number(y + (float)floor((double)(rest / 2) + 0.5))));
+}
+
+static zx_value tree_background(zx_value unused, zx_value args) {
+  zx_value self = hook_self(args), batch = u_at(args, 1),
+           bg = u_get(u_get(self, "_style"), "background");
+  if (!u_is_null(bg)) {
+    list_tint(batch, u_get(self, "color"), u_at_number(args, 2));
+    list_art(batch, bg, u_num(self, "x"), u_num(self, "y"), u_num(self, "_width"),
+             u_num(self, "_height"));
+  }
+  return zxv_undefined();
+}
+
+/* Arguments are the tree, the batch, its color in four parts, the parent or null, the
+ * nodes, where they start and the width of the markers. */
+static zx_value tree_icons(zx_value unused, zx_value args) {
+  zx_value self = hook_self(args), batch = u_at(args, 1), nodes = u_at(args, 7),
+           area = u_get(self, "cullingArea"), style = u_get(self, "_style"),
+           selection = u_get(self, "_selection");
   float x = u_num(self, "x"), y = u_num(self, "y"), gap = u_num(self, "_ySpacing"),
-        width = u_num(self, "_width"), edge = x + indent,
-        left = edge + marker + (float)u_num(self, "_iconLeft");
+        width = u_num(self, "_width"), indent = u_at_number(args, 8), edge = x + indent,
+        left = edge + (float)u_at_number(args, 9) + (float)u_num(self, "_iconLeft");
+  float row = 0;
   for (int i = 0; i < tree_size(nodes); i++) {
     zx_value node = scene_child(nodes, i), actor = u_get(node, "_actor"),
              icon = u_get(node, "_icon"), children = u_get(node, "_children");
-    float row = u_num(actor, "y"), height = u_num(node, "_height"), bottom = 0;
+    row = u_num(actor, "y");
+    float height = u_num(node, "_height"), bottom = 0;
     int shown = 1;
     if (!u_is_null(area)) {
       bottom = u_num(area, "y");
@@ -477,38 +535,55 @@ static void tree_icons(zx_value self, zx_value batch, zx_value nodes, float alph
     }
     if (shown) {
       zx_value fill = u_get(style, "selection");
+      int hook = TREE_SELECTION;
       if (u_is_null(fill) || !zxv_truth(zxv_method1(selection, "contains", node))) {
         fill = zxv_equal(node, u_get(self, "_overNode")) ? u_get(style, "over")
                                                          : zxv_null();
+        hook = TREE_OVER;
       }
-      list_art(batch, fill, x, y + row - gap / 2, width, height + gap);
+      if (!u_is_null(fill)) {
+        hook_call(self, tree_hooks, hook,
+                  zxv_list(node, fill, batch, zxv_number(x),
+                           zxv_number(y + row - gap / 2), zxv_number(width),
+                           zxv_number(height + gap)));
+      }
       if (!u_is_null(icon)) {
-        list_tint(batch, u_get(actor, "color"), (float)u_num(color, "a") * alpha);
-        tree_art(batch, icon, left, y + row, height);
-        list_tint(batch, color, alpha);
+        list_tint(batch, u_get(actor, "color"), u_at_number(args, 5));
+        tree_art(self, TREE_ICON, node, icon, batch, left, y + row, height);
+        draw_send(batch, "setColor",
+                  zxv_list(u_at(args, 2), u_at(args, 3), u_at(args, 4), u_at(args, 5)));
       }
       if (tree_size(children)) {
-        tree_art(batch, tree_marker_art(self, node, left), edge, y + row, height);
+        zx_value art = zxv_method2(self, "getExpandIcon", node, zxv_number(left));
+        tree_art(self, TREE_MARKER, node, art, batch, edge, y + row, height);
       }
     } else if (row < bottom) {
       break;
     }
-    if (node_expanded(node)) {
-      tree_icons(self, batch, children, alpha, indent + (float)u_num(self, "_indent"),
-                 marker);
+    if (node_expanded(node) && tree_size(children)) {
+      hook_call(self, tree_hooks, TREE_ICONS,
+                zxv_list(batch, u_at(args, 2), u_at(args, 3), u_at(args, 4),
+                         u_at(args, 5), node, children,
+                         zxv_number(indent + (float)u_num(self, "_indent")),
+                         u_at(args, 9)));
     }
   }
+  return zxv_number(row);
 }
 
 static zx_value tree_draw(zx_value self, zx_value args) {
-  zx_value batch = u_at(args, 0), color = u_get(self, "color"),
-           bg = u_get(u_get(self, "_style"), "background");
-  float alpha = u_at_number(args, 1);
-  list_tint(batch, color, alpha);
-  list_art(batch, bg, u_num(self, "x"), u_num(self, "y"), u_num(self, "_width"),
-           u_num(self, "_height"));
-  tree_icons(self, batch, u_get(self, "_rootNodes"), alpha, u_num(self, "_left"),
-             tree_marker(self));
+  zx_value batch = u_at(args, 0), color = u_get(self, "color");
+  float alpha = (float)u_num(color, "a") * (float)u_at_number(args, 1);
+  hook_call(self, tree_hooks, TREE_BACKGROUND, args);
+  zx_value call = zxv_list(batch, u_get(color, "r"), u_get(color, "g"),
+                           u_get(color, "b"), zxv_number(alpha));
+  draw_send(batch, "setColor",
+            zxv_list(u_at(call, 1), u_at(call, 2), u_at(call, 3), u_at(call, 4)));
+  u_push(call, zxv_null());
+  u_push(call, u_get(self, "_rootNodes"));
+  u_push(call, u_get(self, "_left"));
+  u_push(call, zxv_number(tree_marker(self)));
+  hook_call(self, tree_hooks, TREE_ICONS, call);
   return group_draw(self, args);
 }
 
@@ -828,6 +903,7 @@ static zx_value tree_new(zx_value binding, zx_value args) {
   }
   u_set(self, "remove", zxv_bind(tree_remove, zxv_list(remove, u_get(self, "remove"))));
   u_set(self, "draw", zxv_bind(tree_draw, self));
+  hook_share(self, tree_hooks);
   u_set(click, "clicked", zxv_bind(tree_clicked, self));
   int hover[] = {INPUT_MOUSE, INPUT_ENTER, INPUT_EXIT};
   for (int i = 0; i < 3; i++) {

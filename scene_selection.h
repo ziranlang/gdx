@@ -34,7 +34,7 @@ static void selection_item(zx_value item) {
   }
 }
 
-static int ui_is_mac;
+static int ui_is_mac, ui_is_mobile;
 
 static int selection_modifier(int left, int right) {
   zx_value input = u_get(zxv_import("./game.c", "Gdx"), "input");
@@ -71,6 +71,7 @@ static zx_value ui_utils(void) {
   zx_value utils = zxv_object();
   zx_value platform = zxv_call0(zxv_native("process.platform"));
   ui_is_mac = u_is(platform, "darwin");
+  ui_is_mobile = u_is(platform, "android") || u_is(platform, "ios");
   u_set(utils, "isMac", zxv_boolean(ui_is_mac));
   u_set(utils, "isLinux", zxv_boolean(u_is(platform, "linux")));
   u_set(utils, "isWindows", zxv_boolean(u_is(platform, "win32")));
@@ -86,13 +87,15 @@ static zx_value ui_utils(void) {
 
 /* An array range starts again after any change. A tree keeps its range anchor
  * until the selection is empty or a single node remains. */
-static void selection_changed(zx_value self) {
+static zx_value selection_changed(zx_value unused, zx_value args) {
+  zx_value self = hook_self(args);
   int n = u_num(u_get(self, "selected"), "size");
   if (n == 0 || !zxv_truth(u_get(self, "keepsRange"))) {
     u_set(self, "rangeStart", zxv_null());
   } else if (n == 1) {
     u_set(self, "rangeStart", zxv_method0(u_get(self, "selected"), "first"));
   }
+  return zxv_undefined();
 }
 
 static zx_value selection_mutate(zx_value self, int op, zx_value item) {
@@ -111,8 +114,8 @@ static zx_value selection_mutate(zx_value self, int op, zx_value item) {
     if (notify && zxv_truth(zxv_method0(self, "fireChangeEvent"))) {
       zxv_call1(u_get(set, op == SEL_ADD ? "remove" : "add"), item);
     } else {
-      selection_changed(self);
       u_set(self, "last", op == SEL_ADD ? item : zxv_null());
+      zxv_method0(self, "changed");
     }
     return zxv_undefined();
   }
@@ -179,8 +182,8 @@ static zx_value selection_mutate(zx_value self, int op, zx_value item) {
     zxv_method0(set, "clear");
     zxv_method1(set, "addAll", old);
   } else {
-    selection_changed(self);
     u_set(self, "last", last);
+    zxv_method0(self, "changed");
   }
   return zxv_undefined();
 }
@@ -243,6 +246,7 @@ static zx_value selection_new(zx_value binding, zx_value args) {
     u_set(self, methods[i], u_bind(selection_method, self, i, 0));
   }
   u_set(self, "hasItems", u_get(self, "notEmpty"));
+  hook_share(self, selection_hooks);
   return gdx_identify(self, SCENE_BASE "utils.Selection");
 }
 #endif

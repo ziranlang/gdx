@@ -6,16 +6,19 @@ static zx_value array_selection_validate(zx_value self, zx_value args) {
   if (!u_num(array, "size")) {
     return zxv_method0(self, "clear");
   }
+  int changed = 0;
   zx_value iterator = zxv_method0(set, "iterator");
   while (zxv_truth(zxv_method0(iterator, "hasNext"))) {
     zx_value item = zxv_method0(iterator, "next");
     if (!zxv_truth(zxv_method2(array, "contains", item, zxv_boolean(0)))) {
       zxv_method0(iterator, "remove");
-      u_set(self, "rangeStart", zxv_null());
+      changed = 1;
     }
   }
   if (zxv_truth(u_get(self, "required")) && !u_num(set, "size")) {
     zxv_method1(self, "set", zxv_method0(array, "first"));
+  } else if (changed) {
+    zxv_method0(self, "changed");
   }
   return zxv_undefined();
 }
@@ -45,6 +48,8 @@ static zx_value array_selection_choose(zx_value self, zx_value args) {
       if (zxv_truth(zxv_method0(self, "fireChangeEvent"))) {
         zxv_method0(set, "clear");
         zxv_method1(set, "addAll", old);
+      } else {
+        zxv_method0(self, "changed");
       }
       u_set(self, "rangeStart", start);
       return zxv_undefined();

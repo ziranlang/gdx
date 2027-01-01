@@ -13,22 +13,55 @@ enum {
   BA_RESET,
   BA_TEXT,
   BA_FINISH,
-  BA_BEGIN,
-  BA_END,
-  BA_UPDATE,
   BA_LISTEN
 };
 
-static zx_value base_none(void) {
-  return zxv_array();
+/* An action must not return to its pool while it runs. */
+static zx_value action_hold(zx_value self) {
+  zx_value pool = u_get(self, "pool");
+  if (!u_is_null(pool)) {
+    u_set(self, "pool", zxv_null());
+  }
+  return pool;
 }
 
-static int base_temporal(zx_value self, float delta) {
-  if (zxv_truth(u_get(self, "complete"))) {
-    return 1;
+static void action_let_go(zx_value self, zx_value pool) {
+  if (!u_is_null(pool)) {
+    u_set(self, "pool", pool);
   }
+}
+
+/* What the actions of libGDX do in one step. Most actions replace none of it. */
+static void action_start(zx_value self, int kind);
+static void action_move(zx_value self, int kind, float percent);
+static void action_shift_by(zx_value self, int kind, float change);
+
+static void relative_move(zx_value self, zx_value list, int kind, float percent) {
+  float change = percent - (float)u_num(self, "previous");
+  if (kind < 0 || hook_replaced(self, list, HOOK_SHIFT)) {
+    hook_call(self, list, HOOK_SHIFT, zxv_list(zxv_number(change)));
+  } else {
+    action_shift_by(self, kind, change);
+  }
+  u_number(self, "previous", percent);
+}
+
+/* One step of an action that lasts for a time. LIST holds its own methods, and KIND is
+ * negative for the abstract classes. */
+static zx_value action_advance(zx_value self, zx_value list, int kind, float delta) {
+  int relative = zxv_length(list) > 2 * HOOK_SHIFT;
+  if (zxv_truth(u_get(self, "complete"))) {
+    return zxv_boolean(1);
+  }
+  zx_value pool = action_hold(self);
   if (!zxv_truth(u_get(self, "began"))) {
-    gdx_invoke(self, "begin", base_none());
+    if (hook_replaced(self, list, HOOK_BEGIN)) {
+      hook_call(self, list, HOOK_BEGIN, zxv_array());
+    } else if (relative) {
+      u_number(self, "previous", 0);
+    } else if (kind >= 0) {
+      action_start(self, kind);
+    }
     u_set(self, "began", zxv_boolean(1));
   }
   float time = (float)u_num(self, "time") + delta, length = u_num(self, "duration"),
@@ -39,16 +72,32 @@ static int base_temporal(zx_value self, float delta) {
   if (!u_is_null(curve)) {
     percent = zxv_as_number(zxv_method1(curve, "apply", zxv_number(percent)));
   }
-  gdx_invoke(
-      self, "update",
-      zxv_list(zxv_number(zxv_truth(u_get(self, "reverse")) ? 1 - percent : percent)));
-  if (zxv_truth(u_get(self, "complete"))) {
-    gdx_invoke(self, "end", base_none());
+  percent = zxv_truth(u_get(self, "reverse")) ? 1 - percent : percent;
+  if (hook_replaced(self, list, HOOK_UPDATE)) {
+    hook_call(self, list, HOOK_UPDATE, zxv_list(zxv_number(percent)));
+  } else if (relative) {
+    relative_move(self, list, kind, percent);
+  } else if (kind >= 0) {
+    action_move(self, kind, percent);
   }
-  return zxv_truth(u_get(self, "complete"));
+  if (zxv_truth(u_get(self, "complete")) && hook_replaced(self, list, HOOK_END)) {
+    hook_call(self, list, HOOK_END, zxv_array());
+  }
+  action_let_go(self, pool);
+  return u_get(self, "complete");
 }
 
-/* An action must not return to its pool while it runs. */
+/* A relative action gives each step the change since the last one. */
+static zx_value relative_begin(zx_value unused, zx_value args) {
+  u_number(hook_self(args), "previous", 0);
+  return zxv_undefined();
+}
+
+static zx_value relative_update(zx_value unused, zx_value args) {
+  relative_move(hook_self(args), relative_hooks, -1, u_at_number(args, 1));
+  return zxv_undefined();
+}
+
 static zx_value base_act(zx_value self, int kind, zx_value args) {
   if (kind == BASE_ACTION) {
     return zxv_boolean(0);
@@ -57,13 +106,14 @@ static zx_value base_act(zx_value self, int kind, zx_value args) {
     u_set(self, "active", zxv_boolean(1));
     return u_get(self, "result");
   }
-  zx_value pool = u_get(self, "pool");
-  u_set(self, "pool", zxv_null());
-  int done = kind == BASE_DELEGATE
-                 ? zxv_truth(gdx_invoke(self, "delegate", zxv_list(u_at(args, 0))))
-                 : base_temporal(self, u_at_number(args, 0));
-  u_set(self, "pool", pool);
-  return zxv_boolean(done);
+  if (kind != BASE_DELEGATE) {
+    return action_advance(self, kind == BASE_RELATIVE ? relative_hooks : temporal_hooks,
+                          -1, u_at_number(args, 0));
+  }
+  zx_value pool = action_hold(self),
+           done = gdx_invoke(self, "delegate", zxv_list(u_at(args, 0)));
+  action_let_go(self, pool);
+  return zxv_boolean(zxv_truth(done));
 }
 
 static void base_restart(zx_value self, int kind) {
@@ -115,12 +165,12 @@ static zx_value base_method(zx_value binding, zx_value args) {
     u_set(self, "actor", zxv_null());
     u_set(self, "target", zxv_null());
     u_set(self, "pool", zxv_null());
-    gdx_invoke(self, "restart", base_none());
+    gdx_invoke(self, "restart", zxv_array());
     u_set(self, "reverse", zxv_boolean(0));
     u_set(self, "interpolation", zxv_null());
     u_set(self, "child", zxv_null());
   } else if (op == BA_TEXT) {
-    zx_value text = u_get(self, "actionName");
+    zx_value text = scene_action_name(self);
     if (u_is_null(child)) {
       return text;
     }
@@ -128,13 +178,6 @@ static zx_value base_method(zx_value binding, zx_value args) {
                       zxv_concat(zxv_method0(child, "toString"), zxv_string(")")));
   } else if (op == BA_FINISH) {
     u_set(self, "time", u_get(self, "duration"));
-  } else if (op == BA_BEGIN) {
-    u_number(self, "previous", 0);
-  } else if (op == BA_UPDATE && kind == BASE_RELATIVE) {
-    float percent = u_at_number(args, 0);
-    gdx_invoke(self, "updateRelative",
-               zxv_list(zxv_number(percent - (float)u_num(self, "previous"))));
-    u_number(self, "previous", percent);
   } else if (op == BA_LISTEN) {
     zx_value info = gdx_known_class(u_get(self, "eventClass"));
     if (!zxv_truth(u_get(self, "active")) || u_is_undefined(info) ||
@@ -155,16 +198,14 @@ static zx_value base_action_new(zx_value binding, zx_value args) {
   }
   zx_value self = zxv_record("actor", zxv_null(), "target", zxv_null(), "pool",
                              zxv_null(), "child", zxv_null());
-  const char *names[] = {"", "Temporal", "RelativeTemporal", "Event", "Delegate"};
-  u_set(self, "actionName", zxv_string(names[kind]));
   u_set(self, "__sceneAction", zxv_bind(scene_identity, self));
   gdx_identify(self, GDX_POOLABLE);
   gdx_identify(self, SCENE_BASE "Action");
   scene_read(self, "actor", "getActor");
   scene_read(self, "target", "getTarget");
   scene_property(self, "pool", "getPool", "setPool", 5);
-  const char *methods[] = {"act",      "setActor", "setTarget", "restart", "reset",
-                           "toString", "finish",   "begin",     "end",     "update"};
+  const char *methods[] = {"act",   "setActor", "setTarget", "restart",
+                           "reset", "toString", "finish"};
   int temporal = kind == BASE_TEMPORAL || kind == BASE_RELATIVE;
   for (int i = 0; i < u_count(methods); i++) {
     if (i < BA_FINISH || temporal) {
@@ -172,6 +213,7 @@ static zx_value base_action_new(zx_value binding, zx_value args) {
     }
   }
   if (temporal) {
+    hook_share(self, kind == BASE_RELATIVE ? relative_hooks : temporal_hooks);
     u_number(self, "duration", n ? (float)u_at_number(args, 0) : 0);
     u_number(self, "time", 0);
     u_number(self, "previous", 0);

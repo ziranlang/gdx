@@ -274,8 +274,9 @@ static zx_value tip_act(zx_value binding, zx_value args) {
 /* The binding holds the container constructor and the shared-manager reader. */
 static zx_value tooltip_new(zx_value binding, zx_value args) {
   zx_value self =
-               listener_new(zxv_list(zxv_null(), zxv_number(INPUT_BASE)), zxv_array()),
-           box = zxv_call1(u_at(binding, 0), tip_unset(u_at(args, 0))),
+      listener_new(zxv_list(zxv_null(), zxv_number(INPUT_BASE)), zxv_array());
+  scene_open(self);
+  zx_value box = zxv_call1(u_at(binding, 0), tip_unset(u_at(args, 0))),
            manager = u_at(args, 1);
   if (u_is_undefined(manager)) {
     manager = zxv_call0(u_at(binding, 1));
@@ -325,21 +326,31 @@ static zx_value tip_style(zx_value self, zx_value args) {
 }
 
 /* Text tooltips accept an optional manager before the skin or style. */
+/* Arguments are the text, a manager or nothing, and a style or a skin. */
+static zx_value text_tooltip_begin(zx_value self, zx_value args) {
+  args = u_get(self, "_given");
+  zx_value style = skin_style(args, u_num(self, "_styleAt"), TIP_STYLE, "default");
+  tip_required(style);
+  zxv_method1(u_get(self, "_container"), "setActor",
+              zxv_method2(self, "newLabel", u_at(args, 0), u_get(style, "label")));
+  zxv_method1(self, "setStyle", style);
+  return zxv_undefined();
+}
+
 static zx_value text_tooltip_new(zx_value binding, zx_value args) {
   zx_value first = u_at(args, 1);
   int managed =
       !u_is_null(first) &&
       !u_is_undefined(u_get(first, "[[java:" SCENE_BASE "ui.TooltipManager]]"));
-  zx_value style = skin_style(args, managed ? 2 : 1, TIP_STYLE, "default"),
-           self = tooltip_new(u_at(binding, 0), managed ? zxv_list(zxv_null(), first)
+  zx_value self = tooltip_new(u_at(binding, 0), managed ? zxv_list(zxv_null(), first)
                                                         : zxv_list(zxv_null()));
-  tip_required(style);
-  zxv_method1(u_get(self, "_container"), "setActor",
-              zxv_call2(u_at(binding, 1), u_at(args, 0), u_get(style, "label")));
+  u_number(self, "_styleAt", managed ? 2 : 1);
+  u_set(self, "_given", args);
   scene_read(self, "_style", "getStyle");
   u_set(self, "setStyle", zxv_bind(tip_style, self));
-  zxv_method1(self, "setStyle", style);
+  u_set(self, "newLabel", u_at(window_hooks, 1));
   gdx_implement(self, SCENE_BASE "ui.Styleable");
+  scene_start(self, zxv_bind(text_tooltip_begin, self));
   return gdx_identify(self, SCENE_BASE "ui.TextTooltip");
 }
 #endif

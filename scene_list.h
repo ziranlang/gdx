@@ -98,12 +98,12 @@ static zx_value list_items(zx_value binding, zx_value args) {
   if (clear) {
     zxv_method0(sel, "clear");
     if (box) {
-      zxv_method0(u_get(self, "_list"), "clearItems");
+      zxv_method0(zxv_method0(self, "getList"), "clearItems");
     }
   } else {
     zxv_method0(sel, "validate");
     if (box) {
-      zxv_method1(u_get(self, "_list"), "setItems", items);
+      zxv_method1(zxv_method0(self, "getList"), "setItems", items);
     }
     zxv_method0(self, "invalidate");
   }
@@ -281,25 +281,61 @@ static void list_art(zx_value batch, zx_value art, float x, float y, float w, fl
   }
 }
 
+/* Arguments of each are the list, the batch and what the name says. */
+static zx_value list_background(zx_value unused, zx_value args) {
+  zx_value self = hook_self(args), batch = u_at(args, 1),
+           art = u_get(u_get(self, "_style"), "background");
+  if (!u_is_null(art)) {
+    list_tint(batch, zxv_method0(self, "getColor"), u_at_number(args, 2));
+    list_art(batch, art, zxv_as_number(zxv_method0(self, "getX")),
+             zxv_as_number(zxv_method0(self, "getY")),
+             zxv_as_number(zxv_method0(self, "getWidth")),
+             zxv_as_number(zxv_method0(self, "getHeight")));
+  }
+  return zxv_undefined();
+}
+
+static zx_value list_selection(zx_value unused, zx_value args) {
+  list_art(u_at(args, 1), u_at(args, 2), u_at_number(args, 3), u_at_number(args, 4),
+           u_at_number(args, 5), u_at_number(args, 6));
+  return zxv_undefined();
+}
+
+/* Draws the text of an item, cut with three dots at WIDTH. */
+static zx_value list_text(zx_value self, zx_value batch, zx_value font, zx_value text,
+                          zx_value x, zx_value y, zx_value width) {
+  return zxv_call_receiver(
+      u_get(font, "draw"), font,
+      zxv_list(batch, text, x, y, zxv_number(0), zxv_number(zxv_length(text)), width,
+               u_get(self, "_alignment"), zxv_boolean(0), zxv_string("...")));
+}
+
+static zx_value list_item(zx_value unused, zx_value args) {
+  zx_value self = hook_self(args);
+  return list_text(self, u_at(args, 1), u_at(args, 2),
+                   zxv_method1(self, "toString", u_at(args, 4)), u_at(args, 5),
+                   u_at(args, 6), u_at(args, 7));
+}
+
+enum { LIST_BACKGROUND, LIST_SELECTION, LIST_ITEM };
+
 static zx_value list_draw(zx_value self, zx_value args) {
   zxv_method0(self, "validate");
   zx_value batch = u_at(args, 0), st = u_get(self, "_style"), font = u_get(st, "font"),
            bg = u_get(st, "background"), sel = u_get(st, "selection"),
            items = u_get(self, "_items"), area = u_get(self, "_cull"),
-           normal = u_get(st, "fontColorUnselected"),
-           color = zxv_method0(self, "getColor");
+           normal = u_get(st, "fontColorUnselected");
+  hook_call(self, list_hooks, LIST_BACKGROUND, zxv_list(batch, u_at(args, 1)));
   float alpha = u_at_number(args, 1), x = zxv_as_number(zxv_method0(self, "getX")),
         y = zxv_as_number(zxv_method0(self, "getY")),
         w = zxv_as_number(zxv_method0(self, "getWidth")),
         top = zxv_as_number(zxv_method0(self, "getHeight")), row = u_num(self, "_row");
+  list_tint(batch, zxv_method0(self, "getColor"), alpha);
   if (!u_is_null(bg)) {
-    list_tint(batch, color, alpha);
-    list_art(batch, bg, x, y, w, top);
     x += label_edge(bg, "getLeftWidth");
     top -= label_edge(bg, "getTopHeight");
     w -= label_edge(bg, "getLeftWidth") + label_edge(bg, "getRightWidth");
   }
-  list_tint(batch, color, alpha);
   float dx = label_edge(sel, "getLeftWidth"),
         dy = label_edge(sel, "getTopHeight") -
              zxv_as_number(zxv_method0(font, "getDescent")),
@@ -308,6 +344,9 @@ static zx_value list_draw(zx_value self, zx_value args) {
   for (int i = 0; i < u_num(items, "size"); i++, top -= row) {
     if (!u_is_null(area) && (top - row > u_num(area, "y") + u_num(area, "height") ||
                              top < u_num(area, "y"))) {
+      if (top < u_num(area, "y")) {
+        break;
+      }
       continue;
     }
     zx_value item = zxv_method1(items, "get", zxv_number(i)), art = zxv_null();
@@ -320,13 +359,12 @@ static zx_value list_draw(zx_value self, zx_value args) {
     } else if (i == u_num(self, "_overIndex")) {
       art = u_get(st, "over");
     }
-    list_art(batch, art, x, y + top - row, w, row);
-    zx_value text = zxv_method1(self, "toString", item);
-    zxv_call_receiver(
-        u_get(font, "draw"), font,
-        zxv_list(batch, text, zxv_number(x + dx), zxv_number(y + top - dy),
-                 zxv_number(0), zxv_number(zxv_length(text)), zxv_number(width),
-                 u_get(self, "_alignment"), zxv_boolean(0), zxv_string("...")));
+    hook_call(self, list_hooks, LIST_SELECTION,
+              zxv_list(batch, art, zxv_number(x), zxv_number(y + top - row),
+                       zxv_number(w), zxv_number(row)));
+    hook_call(self, list_hooks, LIST_ITEM,
+              zxv_list(batch, font, zxv_number(i), item, zxv_number(x + dx),
+                       zxv_number(y + top - dy), zxv_number(width)));
     if (selected) {
       list_tint(font, normal, alpha);
     }
@@ -334,11 +372,17 @@ static zx_value list_draw(zx_value self, zx_value args) {
   return zxv_undefined();
 }
 
+static zx_value list_begin(zx_value self, zx_value args) {
+  args = u_get(self, "_given");
+  zx_value first = u_at(args, 0);
+  zxv_method1(self, "setStyle",
+              is_skin(first) ? skin_style(args, 0, LIST_STYLE, "default") : first);
+  scene_fit(self);
+  return zxv_undefined();
+}
+
 static zx_value list_new(zx_value binding, zx_value args) {
-  zx_value self = widget_new(binding, zxv_array()), style = u_at(args, 0);
-  if (is_skin(style)) {
-    style = skin_style(args, 0, LIST_STYLE, "default");
-  }
+  zx_value self = widget_new(binding, zxv_array());
   zx_value items = zxv_call0(zxv_import("./collections.c", "Array")),
            sel = array_selection_new(zxv_null(), zxv_list(items));
   u_set(self, "_items", items);
@@ -376,9 +420,8 @@ static zx_value list_new(zx_value binding, zx_value args) {
   for (int i = 0; i < u_count(methods); i++) {
     u_set(self, methods[i], u_bind(list_select, self, i, 0));
   }
-  zxv_method1(self, "setStyle", style);
-  zxv_method2(self, "setSize", zxv_method0(self, "getPrefWidth"),
-              zxv_method0(self, "getPrefHeight"));
+  hook_share(self, list_hooks);
+  u_set(self, "_given", args);
   zx_value keys =
                listener_new(zxv_list(zxv_null(), zxv_number(INPUT_BASE)), zxv_array()),
            pointer =
@@ -394,6 +437,7 @@ static zx_value list_new(zx_value binding, zx_value args) {
   scene_read(self, "_keys", "getKeyListener");
   zxv_method1(self, "addListener", keys);
   zxv_method1(self, "addListener", pointer);
+  scene_start(self, zxv_bind(list_begin, self));
   gdx_implement(self, SCENE_BASE "ui.Styleable");
   gdx_implement(self, SCENE_BASE "utils.Cullable");
   return gdx_identify(self, SCENE_BASE "ui.List");

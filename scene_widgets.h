@@ -103,25 +103,13 @@ static zx_value widget_method(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
-static zx_value widget_dimension(zx_value binding, zx_value args) {
-  zx_value self = u_at(binding, 0);
-  float width = u_num(self, "_width"), height = u_num(self, "_height");
-  zxv_call(u_at(binding, 1), args);
-  if (width != u_num(self, "_width") || height != u_num(self, "_height")) {
-    zx_value changed = u_get(self, "_sizeChanged");
-    zxv_call0(u_is_function(changed) ? changed : u_get(self, "invalidate"));
-  }
-  return zxv_undefined();
-}
-
 static zx_value widget_new(zx_value binding, zx_value args) {
   zx_value self = scene_actor_new(binding, args);
-  u_set(self, "[[java:com.badlogic.gdx.scenes.scene2d.utils.Layout]]", zxv_boolean(1));
+  gdx_implement(self, SCENE_BASE "utils.Layout");
   if (u_int(binding, 1)) {
-    u_set(self, "[[java:com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup]]",
-          zxv_boolean(1));
+    gdx_identify(self, SCENE_BASE "ui.WidgetGroup");
   } else {
-    u_set(self, "[[java:com.badlogic.gdx.scenes.scene2d.ui.Widget]]", zxv_boolean(1));
+    gdx_identify(self, SCENE_BASE "ui.Widget");
     u_set(self, "draw", zxv_bind(widget_draw, self));
   }
   u_set(self, "layoutEnabled", zxv_boolean(1));
@@ -140,11 +128,7 @@ static zx_value widget_new(zx_value binding, zx_value args) {
   u_set(self, "getPrefHeight", zero);
   u_set(self, "getMaxWidth", zero);
   u_set(self, "getMaxHeight", zero);
-  const char *changes[] = {"setWidth", "setHeight", "setSize", "setBounds", "sizeBy"};
-  for (int i = 0; i < 5; i++) {
-    zx_value original = u_get(self, changes[i]);
-    u_set(self, changes[i], zxv_bind(widget_dimension, zxv_list(self, original)));
-  }
+  hook_share(self, u_int(binding, 1) ? widget_group_hooks : widget_hooks);
   if (u_int(binding, 1)) {
     zx_value actors = zxv_is_array(u_at(args, 0)) ? u_at(args, 0) : args;
     for (int i = 0; i < zxv_length(actors); i++) {

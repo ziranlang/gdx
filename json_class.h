@@ -27,6 +27,7 @@ typedef enum {
 typedef struct {
   JsonKind kind;
   zx_value token, info, part;
+  int primitive; /* "int" and not "Integer" */
 } JsonType;
 
 typedef struct {
@@ -95,6 +96,12 @@ static zx_value json_table(zx_value name) {
 
 static JsonType json_type(zx_value token);
 
+/* Only the names of primitive types start with a small letter. */
+static int json_primitive(zx_value name, int kind) {
+  return kind >= TY_INT && kind <= TY_BOOL && zxv_char_code(name, 0) >= 'a' &&
+         !u_is(zxv_units(name, 0, 5), "java.");
+}
+
 /* Java writes the name of an array class as a bracket and a code or a name. */
 static zx_value json_part(zx_value token, zx_value name) {
   static const char *codes = "IFJDSBCZ";
@@ -122,7 +129,7 @@ static zx_value json_native(int kind) {
 }
 
 static JsonType json_type(zx_value token) {
-  JsonType out = {TY_ANY, token, zxv_undefined(), zxv_null()};
+  JsonType out = {TY_ANY, token, zxv_undefined(), zxv_null(), 0};
   zx_value name;
   int kind;
   if (u_is_null(token) || u_is_undefined(token)) {
@@ -143,6 +150,7 @@ static JsonType json_type(zx_value token) {
     kind = json_plain_kind(token);
     if (kind >= 0) {
       out.kind = kind;
+      out.primitive = json_primitive(token, kind);
       return out;
     }
     out.info = json_table(token);
@@ -165,6 +173,7 @@ static JsonType json_type(zx_value token) {
   kind = json_plain_kind(name);
   if (kind >= 0 && (java || zxv_same(token, json_native(kind)))) {
     out.kind = kind;
+    out.primitive = java && json_primitive(name, kind);
   }
   return out;
 }
@@ -174,7 +183,7 @@ static int json_same_type(JsonType a, JsonType b) {
     return 0;
   }
   if (a.kind != TY_CLASS) {
-    return a.kind != TY_ANY;
+    return a.kind != TY_ANY && a.primitive == b.primitive;
   }
   return u_is_undefined(a.info) ? zxv_same(a.token, b.token) : zxv_same(a.info, b.info);
 }
@@ -205,7 +214,7 @@ static int json_is_list(zx_value value) {
 }
 
 static JsonType json_type_of(zx_value value) {
-  JsonType out = {TY_ANY, zxv_null(), zxv_undefined(), zxv_null()};
+  JsonType out = {TY_ANY, zxv_null(), zxv_undefined(), zxv_null(), 0};
   if (u_is_null(value) || u_is_undefined(value)) {
     return out;
   }

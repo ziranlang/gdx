@@ -3,11 +3,45 @@
 
 /* Parallel children receive the same delta. A sequence advances at most one
  * action per call, even when the current child finishes immediately. */
+static zx_value composition_steps(zx_value self, int kind, float delta) {
+  zx_value list = u_get(self, "steps");
+  int count = u_num(list, "size");
+  if (kind == ACT_SEQUENCE) {
+    int index = u_num(self, "index");
+    if (index >= count) {
+      return zxv_boolean(1);
+    }
+    zx_value current = zxv_method1(list, "get", zxv_number(index));
+    if (!zxv_truth(zxv_method1(current, "act", zxv_number(delta)))) {
+      return zxv_boolean(0);
+    }
+    if (u_is_null(u_get(self, "actor"))) {
+      return zxv_boolean(1);
+    }
+    u_number(self, "index", index + 1);
+    return zxv_boolean(index + 1 >= u_num(list, "size"));
+  }
+  if (zxv_truth(u_get(self, "complete"))) {
+    return zxv_boolean(1);
+  }
+  u_set(self, "complete", zxv_boolean(1));
+  for (int i = 0; i < count && !u_is_null(u_get(self, "actor")); i++) {
+    zx_value current = zxv_method1(list, "get", zxv_number(i));
+    if (!u_is_null(zxv_method0(current, "getActor")) &&
+        !zxv_truth(zxv_method1(current, "act", zxv_number(delta)))) {
+      u_set(self, "complete", zxv_boolean(0));
+    }
+    if (u_is_null(u_get(self, "actor"))) {
+      return zxv_boolean(1);
+    }
+  }
+  return u_get(self, "complete");
+}
+
 static zx_value composition_tick(zx_value self, zx_value args) {
   int kind = u_num(self, "kind");
-  zx_value child = u_get(self, "child"), target = u_get(self, "target");
-  float delta = u_at_number(args, 0);
   if (kind == ACT_ADD || kind == ACT_REMOVE_ACTION) {
+    zx_value child = u_get(self, "child"), target = u_get(self, "target");
     if (kind == ACT_ADD) {
       zxv_method1(target, "addAction", child);
     } else {
@@ -15,40 +49,19 @@ static zx_value composition_tick(zx_value self, zx_value args) {
     }
     return zxv_boolean(1);
   }
-  if (kind == ACT_PARALLEL || kind == ACT_SEQUENCE) {
-    zx_value list = u_get(self, "steps");
-    int count = u_num(list, "size");
-    if (kind == ACT_SEQUENCE) {
-      int index = u_num(self, "index");
-      if (index >= count) {
-        return zxv_boolean(1);
-      }
-      zx_value current = zxv_method1(list, "get", zxv_number(index));
-      if (!zxv_truth(zxv_method1(current, "act", zxv_number(delta)))) {
-        return zxv_boolean(0);
-      }
-      if (u_is_null(u_get(self, "actor"))) {
-        return zxv_boolean(1);
-      }
-      u_number(self, "index", index + 1);
-      return zxv_boolean(index + 1 >= u_num(list, "size"));
-    }
-    if (zxv_truth(u_get(self, "complete"))) {
-      return zxv_boolean(1);
-    }
-    u_set(self, "complete", zxv_boolean(1));
-    for (int i = 0; i < count && !u_is_null(u_get(self, "actor")); i++) {
-      zx_value current = zxv_method1(list, "get", zxv_number(i));
-      if (!u_is_null(zxv_method0(current, "getActor")) &&
-          !zxv_truth(zxv_method1(current, "act", zxv_number(delta)))) {
-        u_set(self, "complete", zxv_boolean(0));
-      }
-      if (u_is_null(u_get(self, "actor"))) {
-        return zxv_boolean(1);
-      }
-    }
-    return u_get(self, "complete");
-  }
+  zx_value pool = action_hold(self),
+           done = kind >= ACT_DELAY
+                      ? hook_call(self, delegate_hooks, 0, zxv_list(u_at(args, 0)))
+                      : composition_steps(self, kind, u_at_number(args, 0));
+  action_let_go(self, pool);
+  return done;
+}
+
+/* What an action around another one does with its time. */
+static zx_value composition_delegate(zx_value unused, zx_value args) {
+  zx_value self = hook_self(args), child = u_get(self, "child");
+  int kind = u_num(self, "kind");
+  float delta = u_at_number(args, 1);
   if (kind == ACT_REPEAT) {
     int executed = u_num(self, "index"), count = u_num(self, "repeatCount");
     if (executed == count) {
@@ -86,7 +99,7 @@ static zx_value composition_tick(zx_value self, zx_value args) {
     delta *= (float)u_num(self, "factor");
   } else if (kind == ACT_AFTER) {
     zx_value waiting = u_get(self, "waiting"),
-             current = zxv_method0(target, "getActions");
+             current = zxv_method0(u_get(self, "target"), "getActions");
     if (u_num(current, "size") == 1) {
       zxv_method0(waiting, "clear");
     }
@@ -181,7 +194,7 @@ static zx_value composition_method(zx_value binding, zx_value args) {
       }
     }
   } else if (op == COMP_TEXT) {
-    zx_value text = u_get(self, "actionName");
+    zx_value text = scene_action_name(self);
     if (!many && (kind < ACT_DELAY || u_is_null(child))) {
       return text;
     }
@@ -232,6 +245,9 @@ static void composition_init(zx_value self, int kind, zx_value args) {
   } else {
     scene_read(self, "child", "getAction");
     u_set(self, "setAction", u_bind(composition_method, self, COMP_CHILD, 0));
+    if (kind >= ACT_DELAY) {
+      hook_share(self, delegate_hooks);
+    }
     if (kind == ACT_REPEAT) {
       u_number(self, "repeatCount", 0);
       u_set(self, "finished", zxv_boolean(0));

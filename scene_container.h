@@ -178,7 +178,7 @@ static zx_value container_child(zx_value binding, zx_value args) {
 static zx_value container_new(zx_value state, zx_value args) {
   zx_value modes = u_at(state, 0), values = u_at(state, 1);
   zx_value self = widget_new(zxv_list(modes, zxv_number(1)), zxv_array());
-  u_set(self, "[[java:com.badlogic.gdx.scenes.scene2d.ui.Container]]", zxv_boolean(1));
+  gdx_identify(self, SCENE_BASE "ui.Container");
   u_set(self, "actor", zxv_null());
   u_set(self, "_background", zxv_null());
   u_set(self, "_clip", zxv_boolean(0));
@@ -198,6 +198,7 @@ static zx_value container_new(zx_value state, zx_value args) {
   u_set(self, "constraints", constraints);
   layout_methods(self, 1);
   u_set(self, "layout", zxv_bind(container_layout, self));
+  hook_share(self, table_hooks);
   u_set(self, "draw", zxv_bind(table_draw, self));
   u_set(self, "setRound",
         zxv_bind(scene_set, zxv_list(self, zxv_string("_round"), zxv_number(4))));

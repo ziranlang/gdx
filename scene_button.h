@@ -62,8 +62,13 @@ static zx_value button_style(zx_value self, zx_value args) {
     bar_invalid(zxv_string("style cannot be null."));
   }
   u_set(self, "_style", style);
-  zxv_method1(self, "setBackground", button_drawable(self, style, 0));
+  zxv_method1(self, "setBackground", zxv_method0(self, "getBackgroundDrawable"));
   return zxv_undefined();
+}
+
+static zx_value button_background(zx_value unused, zx_value args) {
+  zx_value self = hook_self(args);
+  return button_drawable(self, u_get(self, "_style"), 0);
 }
 
 static zx_value button_dimension(zx_value binding, zx_value args) {
@@ -83,6 +88,35 @@ static zx_value button_dimension(zx_value binding, zx_value args) {
     }
   }
   return zxv_number(result);
+}
+
+/* The style comes from a skin, or the arguments are its drawables. */
+static zx_value button_begin(zx_value self, zx_value args) {
+  args = u_get(self, "_given");
+  int n = zxv_length(args);
+  zx_value first = u_at(args, 0), style = first;
+  if (is_skin(first)) {
+    zxv_method1(self, "setSkin", first);
+    style = skin_style(args, 0, SCENE_BASE "ui.Button.ButtonStyle", "default");
+  } else if (n >= 2 && u_is_function(u_get(first, "__sceneActor"))) {
+    zxv_method1(self, "add", first);
+    if (is_skin(u_at(args, 1)) && !u_is_undefined(u_at(args, 2))) {
+      zxv_method1(self, "setSkin", u_at(args, 1));
+    }
+    style = skin_style(args, 1, SCENE_BASE "ui.Button.ButtonStyle", "default");
+  } else if (n > 1 || u_is_null(first) || u_is_function(u_get(first, "getMinWidth"))) {
+    style = zxv_call0(zxv_import("./records.c", "ButtonStyle"));
+    u_set(style, "up", first);
+    if (n > 1) {
+      u_set(style, "down", u_at(args, 1));
+    }
+    if (n > 2) {
+      u_set(style, "checked", u_at(args, 2));
+    }
+  }
+  zxv_method1(self, "setStyle", style);
+  scene_fit(self);
+  return zxv_undefined();
 }
 
 static zx_value button_new(zx_value binding, zx_value args) {
@@ -107,6 +141,7 @@ static zx_value button_new(zx_value binding, zx_value args) {
   u_set(self, "isPressed", u_get(click, "isVisualPressed"));
   u_set(self, "isOver", u_get(click, "isOver"));
   zxv_method1(self, "addListener", click);
+  hook_share(self, button_hooks);
   u_set(self, "setStyle", zxv_bind(button_style, self));
   u_set(self, "draw", zxv_bind(button_draw, self));
   const char *sizes[] = {"getPrefWidth", "getPrefHeight", "getMinWidth",
@@ -114,32 +149,9 @@ static zx_value button_new(zx_value binding, zx_value args) {
   for (int i = 0; i < 4; i++) {
     u_set(self, sizes[i], u_bind(button_dimension, self, i % 2, 0));
   }
-  int n = zxv_length(args);
-  if (n) {
-    zx_value first = u_at(args, 0), style = first;
-    if (is_skin(first)) {
-      zxv_method1(self, "setSkin", first);
-      style = skin_style(args, 0, SCENE_BASE "ui.Button.ButtonStyle", "default");
-    } else if (n >= 2 && u_is_function(u_get(first, "__sceneActor"))) {
-      zxv_method1(self, "add", first);
-      if (is_skin(u_at(args, 1)) && !u_is_undefined(u_at(args, 2))) {
-        zxv_method1(self, "setSkin", u_at(args, 1));
-      }
-      style = skin_style(args, 1, SCENE_BASE "ui.Button.ButtonStyle", "default");
-    } else if (n > 1 || u_is_null(first) ||
-               u_is_function(u_get(first, "getMinWidth"))) {
-      style = zxv_call0(zxv_import("./records.c", "ButtonStyle"));
-      u_set(style, "up", first);
-      if (n > 1) {
-        u_set(style, "down", u_at(args, 1));
-      }
-      if (n > 2) {
-        u_set(style, "checked", u_at(args, 2));
-      }
-    }
-    zxv_method1(self, "setStyle", style);
-    zxv_method2(self, "setSize", zxv_method0(self, "getPrefWidth"),
-                zxv_method0(self, "getPrefHeight"));
+  if (zxv_length(args)) {
+    u_set(self, "_given", args);
+    scene_start(self, zxv_bind(button_begin, self));
   }
   gdx_implement(self, SCENE_BASE "ui.Styleable");
   gdx_implement(self, SCENE_BASE "utils.Disableable");

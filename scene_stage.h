@@ -9,25 +9,27 @@ static int stage_focus(zx_value stage, int scroll, zx_value actor) {
   if (zxv_equal(old, actor)) {
     return 1;
   }
-  zx_value event = focus_event_new(zxv_null(), zxv_array());
-  u_set(event, "stage", stage);
+  zx_value event = stage_event(stage, scene_focus_type);
   u_set(event, "type", u_get(u_get(stage, "focusTypes"), key));
+  int done = 1;
   if (!u_is_null(old)) {
+    u_set(event, "focused", zxv_boolean(0));
     u_set(event, "relatedActor", actor);
-    if (zxv_truth(zxv_method1(old, "fire", event))) {
-      return 0;
+    done = !zxv_truth(zxv_method1(old, "fire", event));
+  }
+  if (done) {
+    u_set(stage, key, actor);
+    if (!u_is_null(actor)) {
+      u_set(event, "focused", zxv_boolean(1));
+      u_set(event, "relatedActor", old);
+      done = !zxv_truth(zxv_method1(actor, "fire", event));
+      if (!done) {
+        u_set(stage, key, old);
+      }
     }
   }
-  u_set(stage, key, actor);
-  if (!u_is_null(actor)) {
-    u_set(event, "focused", zxv_boolean(1));
-    u_set(event, "relatedActor", old);
-    if (zxv_truth(zxv_method1(actor, "fire", event))) {
-      u_set(stage, key, old);
-      return 0;
-    }
-  }
-  return 1;
+  stage_event_done(stage, event);
+  return done;
 }
 
 static void stage_unfocus(zx_value stage, zx_value actor) {
@@ -108,6 +110,7 @@ static zx_value stage_op(zx_value binding, zx_value args) {
       zxv_method2(parent, "removeActor", next, zxv_boolean(0));
     }
     u_set(self, "root", next);
+    scene_adopt(next, zxv_null());
     scene_attach(next, self);
   } else if (op == ST_HIT) {
     zx_value point = zxv_call2(zxv_import("./gdx.c", "Vector2"), a, u_at(args, 1));
@@ -162,6 +165,7 @@ static zx_value stage_new(zx_value binding, zx_value args) {
   zx_value self = zxv_record("root", root, "viewport", view, "batch", batch,
                              "focusTypes", u_at(binding, 1));
   u_set(self, "ownsBatch", zxv_boolean(owns));
+  hook_share(self, stage_hooks);
   stage_input_init(self, u_at(binding, 2));
   scene_attach(root, self);
   u_set(self, "keyboard", zxv_null());

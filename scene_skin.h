@@ -15,7 +15,7 @@ static zx_value skin_type(zx_value token) {
   if (u_is_null(token)) {
     skin_invalid("type cannot be null.");
   }
-  zx_value info = gdx_class_info(token);
+  zx_value info = gdx_known_class(token);
   if (!u_is_undefined(info)) {
     return u_get(info, "name");
   }
@@ -106,7 +106,7 @@ static zx_value skin_find(zx_value self, zx_value item) {
   if (u_is_null(item)) {
     skin_invalid("style cannot be null.");
   }
-  zx_value map = skin_map(self, u_get(item, "__gdxConcreteClass"), 0);
+  zx_value map = skin_map(self, gdx_class_name(item), 0);
   return u_is_null(map) ? zxv_null()
                         : zxv_method2(map, "findKey", item, zxv_boolean(1));
 }
@@ -230,8 +230,7 @@ static zx_value skin_method(zx_value binding, zx_value args) {
       }
       skin_invalid("resource cannot be null.");
     }
-    zx_value key =
-        count == 2 ? u_get(b, "__gdxConcreteClass") : skin_type(u_at(args, 2));
+    zx_value key = count == 2 ? gdx_class_name(b) : skin_type(u_at(args, 2));
     if (u_is_undefined(key)) {
       contract_error("IllegalArgumentException");
     }
@@ -258,7 +257,7 @@ static zx_value skin_method(zx_value binding, zx_value args) {
     zx_value style = zxv_method0(a, "getStyle"), name = skin_find(self, style);
     if (!u_is_null(name)) {
       zx_value next = skin_lookup(self, skin_enabled_name(name, zxv_truth(b)),
-                                  u_get(style, "__gdxConcreteClass"), 1);
+                                  gdx_class_name(style), 1);
       if (u_is_function(u_get(a, "setStyle"))) {
         zxv_method1(a, "setStyle", next);
       }
@@ -365,6 +364,14 @@ static zx_value skin_dispose(zx_value self, zx_value args) {
 
 #include "skin_file.h"
 
+static zx_value skin_start(zx_value given, zx_value args) {
+  zx_value self = u_at(given, 0), atlas = u_at(given, 1), file = u_at(given, 2);
+  if (!u_is_undefined(atlas)) {
+    zxv_method1(self, "addRegions", atlas);
+  }
+  return u_is_undefined(file) ? file : zxv_method1(self, "load", file);
+}
+
 static zx_value skin_new(zx_value binding, zx_value args) {
   zx_value self =
       zxv_record("groups", zxv_call0(zxv_import("./collections.c", "ObjectMap")),
@@ -392,13 +399,11 @@ static zx_value skin_new(zx_value binding, zx_value args) {
     atlas = gdx_count(args) > 1 ? u_at(args, 1) : skin_file_atlas(file);
   }
   u_set(self, "atlas", u_is_undefined(atlas) ? zxv_null() : atlas);
-  if (!u_is_undefined(atlas)) {
-    skin_add_regions(self, atlas);
-  }
   gdx_identify(self, SKIN_CLASS);
-  if (stored) {
-    skin_file_load(self, args);
-  }
+  hook_share(self, skin_hooks);
+  scene_open(self);
+  scene_start(self, zxv_bind(skin_start,
+                             zxv_list(self, atlas, stored ? file : zxv_undefined())));
   return self;
 }
 #endif
