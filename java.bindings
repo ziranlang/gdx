@@ -851,3 +851,9 @@ com.badlogic.gdx.utils.UBJsonWriter#value(char) valueChar:UBJsonWriter
 com.badlogic.gdx.utils.UBJsonWriter#set(String,char) setChar:UBJsonWriter
 com.badlogic.gdx.utils.UBJsonWriter#value(char[]) valueChar:UBJsonWriter
 com.badlogic.gdx.utils.UBJsonWriter#set(String,char[]) setChar:UBJsonWriter
+com.badlogic.gdx.audio.AudioDevice#writeSamples(short[],int,int) writeShortSamples:void
+com.badlogic.gdx.audio.AudioDevice#writeSamples(*) writeSamples:void
+com.badlogic.gdx.Gdx#audio audio.c
+com.badlogic.gdx.Application#getAudio audio.c
+com.badlogic.gdx.Gdx#net network.c
+com.badlogic.gdx.Application#getNet network.c

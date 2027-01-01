@@ -31,6 +31,7 @@ static zx_value headless_resource(zx_value binding, zx_value args) {
   case HEADLESS_DEVICE:
     device_quiet(result, common, u_count(common));
     u_set(result, "writeSamples", zxv_bind(device_nothing, zxv_null()));
+    u_set(result, "writeShortSamples", zxv_bind(device_nothing, zxv_null()));
     u_set(result, "isMono", zxv_bind(constant_value, zxv_boolean(0)));
     u_set(result, "getLatency", zxv_bind(constant_value, zxv_number(0)));
     return gdx_identify(result, "com.badlogic.gdx.audio.AudioDevice");

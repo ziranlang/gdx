@@ -46,6 +46,7 @@ static void graphics_size(int width, int height, int buffer_width, int buffer_he
 #include "frame_tools.h"
 #include "game_device.h"
 #include "game_headless_audio.h"
+#include "audio_host.h"
 
 enum { FRAME, POINTER, PAUSE, RESUME, DISPOSE, KEY };
 
@@ -109,6 +110,9 @@ static zx_value host_event(zx_value binding, zx_value args) {
     u_set(state, "down", zxv_boolean(0));
     if (running && (!paused || action == DISPOSE)) {
       app_notify(app, action == DISPOSE ? LIFE_DISPOSE : LIFE_PAUSE);
+      if (action == PAUSE) {
+        host_tell(HOST_PAUSE);
+      }
     }
     if (running && !paused) {
       zxv_method0(listener, "pause");
@@ -118,6 +122,7 @@ static zx_value host_event(zx_value binding, zx_value args) {
       if (running) {
         zxv_method0(listener, "dispose");
       }
+      host_tell(HOST_END);
       headless_audio_end(host);
       u_set(state, "active", zxv_boolean(0));
     }
@@ -125,6 +130,7 @@ static zx_value host_event(zx_value binding, zx_value args) {
     u_set(host, "paused", zxv_boolean(0));
     u_set(host, "last", zxv_undefined());
     if (running) {
+      host_tell(HOST_RESUME);
       app_notify(app, LIFE_RESUME);
       zxv_method0(listener, "resume");
     }
@@ -153,6 +159,7 @@ static zx_value host_event(zx_value binding, zx_value args) {
     if (resize) {
       zxv_method2(listener, "resize", zxv_number(width), zxv_number(height));
     }
+    host_tell(HOST_FRAME);
     timer_tick(app);
     app_run_posted(app);
     zxv_method0(listener, "render");
@@ -643,6 +650,8 @@ static void zx_module_init(void) {
       u_set(graphics, available[i - 1], u_bind(graphics_slot, graphics, 1, i));
     }
   }
+  /* Textures and fonts read files by name, also in a program that names no file. */
+  zxv_import("./files.c", "Files");
   zxv_export("Gdx",
              gdx_register(services, "com.badlogic.gdx.Gdx", GDX_DEFAULT_CTOR, NULL));
   zxv_export("FPSLogger", gdx_register(zxv_bind(fps_new, zxv_null()), FPS_LOGGER,

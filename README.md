@@ -189,10 +189,13 @@ has no playback clock, output lists are empty and recorder reads leave sample
 arrays unchanged. Disposal restores the previous audio service unless the
 application replaced it. This mode never opens an audio device.
 
-`audio.c` provides `audio.newSound(resource)` and `audio.newMusic(resource)`
-through the existing audio provider. Set looping on music before playback.
-Use `dispose()` to stop all voices owned by either resource. See `audio.d.ts`
-for voice controls and the [SDK guide](https://git.waozi.xyz/ziran/ziran/src/branch/master/docs/libgdx.md)
+`audio.c` provides `audio.newSound(source)` and `audio.newMusic(source)` through the
+existing audio provider. A source is a `FileHandle`, a sound of the program or a loaded
+sound. Voices take volume, pitch and pan at any time. Music tells its completion listener
+once per frame of `createApplication`. `newAudioDevice` plays your own samples and waits
+like the one of libGDX; `newAudioRecorder` reads the microphone. Both need an app that is
+not a web page, as in libGDX. Music is decoded whole, so a file may have 16 MiB and about
+11 minutes. Use `dispose()` to stop all voices of a resource. See `audio.d.ts` and the [SDK guide](https://git.waozi.xyz/ziran/ziran/src/branch/master/docs/libgdx.md)
 for the supported subset and host requirements.
 
 

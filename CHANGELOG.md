@@ -35,9 +35,8 @@
 - Add interpolation curves, custom easing parameters and vector interpolation.
 - Restore the TypeScript types of every entry: constructors, overloads and
   optional parameters. Java imports of the audio and listener types work again.
-- Publish ambient TypeScript declarations for the exported constants in GDX
-  modules. Describe the sound and music factories and their distinct playback
-  controls in the portable C99 entry.
+- Sounds take volume, pitch and pan, loop and change while they play. Music has a position, pan and a listener for its end, and pauses with the app on Android. `Gdx.audio` also opens an `AudioDevice` for your own samples and an `AudioRecorder`, and lists the output devices. Every application has `Gdx.files`, so `new Texture("name.png")` works by itself.
+- Publish ambient TypeScript declarations for the exported constants in GDX modules.
 - Add object and primitive maps, UTF-16 text operations, array sampling and shuffling.
 - Add mutable colors and packed pixel conversion, enum/key/alignment/version contracts, headless model/style records and vertex attribute metadata.
 - Extend functional reference probes for mutation, copies, aliasing, errors, UTF-16 code units and iterator state; preserve the pinned API inventory.

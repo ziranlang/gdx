@@ -35,8 +35,8 @@ export interface KeyboardHeightObserver {
 export type Input = any;
 
 export interface Audio {
-  newSound: (arg0: any) => any;
-  newMusic: (arg0: any) => any;
+  newSound: (arg0: any | any | any) => any;
+  newMusic: (arg0: any | any | any) => any;
   newAudioDevice: (arg0: number, arg1: boolean) => AudioDevice;
   newAudioRecorder: (arg0: number, arg1: boolean) => AudioRecorder;
   switchOutputDevice: (arg0: string | null) => boolean;
@@ -52,6 +52,7 @@ export interface AudioRecorder {
 export interface AudioDevice {
   isMono: () => boolean;
   writeSamples: (arg0: number[], arg1: number, arg2: number) => void;
+  writeShortSamples: (arg0: number[], arg1: number, arg2: number) => void;
   getLatency: () => number;
   setVolume: (arg0: number) => void;
   pause: () => void;
