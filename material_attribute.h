@@ -72,17 +72,61 @@ static zx_value material_lookup(zx_value binding, zx_value args) {
   }
   for (int i = 0; i < zxv_length(names); i++) {
     if (zxv_equal(key, u_at(names, i))) {
-      return zxv_number(1u << i);
+      return zxv_number(ldexp(1, i));
     }
   }
   return zxv_number(0);
 }
 
+/* An attribute of a program: a class that extends Attribute and registers its type. */
+enum { ATTRIBUTE_HASH, ATTRIBUTE_TEXT, ATTRIBUTE_EQUALS };
+
+static zx_value attribute_method(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0), names = u_at(binding, 2), other = u_at(args, 0),
+           none = zxv_array();
+  int op = u_int(binding, 1),
+      bit = material_bit((uint64_t)gdx_long(u_num(self, "type")));
+  if (op == ATTRIBUTE_HASH) {
+    return zxv_number(7489 * bit);
+  }
+  if (op == ATTRIBUTE_TEXT) {
+    return bit < zxv_length(names) ? u_at(names, bit) : zxv_null();
+  }
+  return zxv_boolean(zxv_equal(self, other) ||
+                     (u_is_object(other) &&
+                      zxv_equal(u_get(self, "type"), u_get(other, "type")) &&
+                      u_is_function(u_get(other, "hashCode")) &&
+                      zxv_equal(gdx_invoke(self, "hashCode", none),
+                                gdx_invoke(other, "hashCode", none))));
+}
+
+static zx_value attribute_new(zx_value names, zx_value args) {
+  zx_value self = zxv_record("type", u_at(args, 0));
+  const char *methods[] = {"hashCode", "toString", "equals"};
+  for (int i = 0; i < u_count(methods); i++) {
+    u_set(self, methods[i],
+          zxv_bind(attribute_method, zxv_list(self, zxv_number(i), names)));
+  }
+  return gdx_identify(self, "com.badlogic.gdx.graphics.g3d.Attribute");
+}
+
+/* A name keeps the bit that it has. */
+static zx_value attribute_register(zx_value names, zx_value args) {
+  zx_value known = material_lookup(zxv_list(names, zxv_number(0)), args);
+  if (zxv_as_number(known)) {
+    return known;
+  }
+  u_push(names, u_at(args, 0));
+  return zxv_number(ldexp(1, (int)zxv_length(names) - 1));
+}
+
 static zx_value material_registry(void) {
-  zx_value names = zxv_array();
-  return zxv_record("names", names, "getAttributeType",
-                    u_bind(material_lookup, names, 0, 0), "getAttributeAlias",
-                    u_bind(material_lookup, names, 1, 0));
+  zx_value names = zxv_array(), type = zxv_bind(attribute_new, names);
+  u_set(type, "names", names);
+  u_set(type, "register", zxv_bind(attribute_register, names));
+  u_set(type, "getAttributeType", u_bind(material_lookup, names, 0, 0));
+  u_set(type, "getAttributeAlias", u_bind(material_lookup, names, 1, 0));
+  return type;
 }
 
 static unsigned material_init(zx_value cls) {

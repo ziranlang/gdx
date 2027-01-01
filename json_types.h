@@ -20,7 +20,8 @@
   "/** Writes names and values as they are, without escaping. */\n"                    \
   "export interface XmlWriter extends XmlTarget { indent: number; element(name: "      \
   "string, text?: unknown): XmlWriter; attribute(name: string, value: unknown): "      \
-  "XmlWriter; text(text: unknown): XmlWriter; pop(): XmlWriter; }\n"                   \
+  "XmlWriter; text(text: unknown): XmlWriter; pop(): XmlWriter; append(text: "         \
+  "string | number | null, start?: number, end?: number): this; }\n"                   \
   "export declare const XmlWriter: { new(writer: XmlTarget): XmlWriter };\n"           \
   "/** An empty document gives null. */\n"                                             \
   "export interface BaseJsonReader { parse(input: string | Uint8Array | JsonInput): "  \

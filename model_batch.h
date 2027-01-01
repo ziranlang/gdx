@@ -7,12 +7,13 @@ enum { PROVIDER_BASE, PROVIDER_DEFAULT, PROVIDER_DEPTH };
 
 static zx_value provider_shader(zx_value self, zx_value renderable) {
   zx_value wanted = u_get(draw_need(renderable), "shader"),
-           list = u_get(self, "_shaders"), asked = zxv_list(renderable);
+           list = u_get(self, "shaders"), asked = zxv_list(renderable);
   if (!u_is_null(wanted) && zxv_truth(gdx_invoke(wanted, "canRender", asked))) {
     return wanted;
   }
-  for (int i = 0; i < zxv_length(list); i++) {
-    zx_value shader = u_at(list, i);
+  zx_value made = u_get(list, "items");
+  for (int i = 0; i < u_num(list, "size"); i++) {
+    zx_value shader = u_at(made, i);
     if (zxv_truth(gdx_invoke(shader, "canRender", asked))) {
       return shader;
     }
@@ -22,12 +23,12 @@ static zx_value provider_shader(zx_value self, zx_value renderable) {
     draw_fail("unable to provide a shader for this renderable");
   }
   gdx_invoke(shader, "init", zxv_array());
-  u_push(list, shader);
+  zxv_method1(list, "add", shader);
   return shader;
 }
 
 static zx_value provider_method(zx_value binding, zx_value args) {
-  zx_value self = u_at(binding, 0), list = u_get(self, "_shaders");
+  zx_value self = u_at(binding, 0), list = u_get(self, "shaders");
   int op = u_int(binding, 1);
   if (op == 0) {
     return provider_shader(self, u_at(args, 0));
@@ -36,17 +37,18 @@ static zx_value provider_method(zx_value binding, zx_value args) {
     return default_new(zxv_list(u_get(self, "_shared"), u_get(self, "_kind")),
                        zxv_list(u_at(args, 0), u_get(self, "config")));
   }
-  for (int i = 0; i < zxv_length(list); i++) {
-    gdx_invoke(u_at(list, i), "dispose", zxv_array());
+  for (int i = 0; i < u_num(list, "size"); i++) {
+    gdx_invoke(u_at(u_get(list, "items"), i), "dispose", zxv_array());
   }
-  u_set(self, "_shaders", zxv_array());
+  zxv_method0(list, "clear");
   return zxv_undefined();
 }
 
 /* The sources are texts or files. A config comes alone and may be null. */
 static zx_value provider_new(zx_value binding, zx_value args) {
   zx_value shared = u_at(binding, 0), config = u_at(args, 0),
-           self = zxv_record("_shaders", zxv_array());
+           self =
+               zxv_record("shaders", zxv_call0(zxv_import("./collections.c", "Array")));
   int kind = u_int(binding, 1), count = gdx_count(args);
   u_set(self, "getShader", u_bind(provider_method, self, 0, 0));
   u_set(self, "dispose", u_bind(provider_method, self, 1, 0));

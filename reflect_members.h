@@ -39,14 +39,34 @@ static zx_value member_types(zx_value text, zx_value from) {
   return out;
 }
 
-static zx_value annotation_call(zx_value token, zx_value args) {
+/* The annotations of a program's class say what its source says. ROW names the class
+ * that has them, and their number there. */
+static zx_value annotation_values(zx_value row, zx_value type, zx_value from) {
+  zx_value place = u_at(row, 8);
+  if (!gdx_from_program(from) || !zxv_is_string(place) || !zxv_length(place)) {
+    return zxv_undefined();
+  }
+  zx_value parts = zxv_method1(place, "split", zxv_string("#"));
+  zx_value owner = zxv_method1(from, "find", u_at(parts, 0));
+  zx_value notes =
+      u_is_null(owner) ? owner : zxv_method1(owner, "noted", u_at(parts, 1));
+  return u_is_null(notes) ? zxv_undefined()
+                          : zxv_get(notes, zxv_method0(type, "getName"));
+}
+
+static zx_value annotation_call(zx_value binding, zx_value args) {
+  zx_value token = u_at(binding, 0), values = u_at(binding, 1);
   if (!gdx_count(args)) {
     return token;
   }
   if (!zxv_equal(reflected_class(u_at(args, 0)), reflected_class(token))) {
     return zxv_null();
   }
-  return zxv_record("annotationType", zxv_bind(reflect_same, token));
+  if (u_is_undefined(values)) {
+    values = zxv_object();
+  }
+  u_set(values, "annotationType", zxv_bind(reflect_same, token));
+  return values;
 }
 
 static zx_value member_annotations(zx_value row, zx_value requested, int present,
@@ -61,8 +81,11 @@ static zx_value member_annotations(zx_value row, zx_value requested, int present
     if (present) {
       return zxv_boolean(1);
     }
+    zx_value annotated = zxv_array();
+    u_push(annotated, type);
+    u_push(annotated, annotation_values(row, type, from));
     zx_value item = zxv_record("getAnnotationType", zxv_bind(reflect_same, type),
-                               "getAnnotation", zxv_bind(annotation_call, type));
+                               "getAnnotation", zxv_bind(annotation_call, annotated));
     gdx_identify(item, REFLECT_NAME "Annotation");
     if (!all) {
       return item;
@@ -70,6 +93,37 @@ static zx_value member_annotations(zx_value row, zx_value requested, int present
     u_push(out, item);
   }
   return present ? zxv_boolean(0) : all ? out : zxv_null();
+}
+
+static zx_value member_rows(zx_value info, int needed);
+
+/* All annotations of a class of a program. Those of its superclass that are inherited
+ * come first. An own one takes the place of the inherited one of its type. */
+static zx_value class_annotations(zx_value token) {
+  zx_value rows = member_rows(reflected_class(token), 0), base = u_get(token, "parent"),
+           out = zxv_array();
+  zx_value parent = zxv_is_string(base) ? member_token(base, token) : zxv_null();
+  if (gdx_from_program(parent)) {
+    zx_value seen = class_annotations(parent);
+    for (int i = 0; i < zxv_length(seen); i++) {
+      zx_value type = zxv_method0(u_at(seen, i), "getAnnotationType"),
+               kind = member_rows(reflected_class(type), 0);
+      if (!u_is_undefined(kind) && u_is(u_at(u_at(kind, 0), 2), "inherited")) {
+        u_push(out, u_at(seen, i));
+      }
+    }
+  }
+  zx_value own = member_annotations(u_at(rows, 0), zxv_undefined(), 0, token);
+  for (int i = 0; i < zxv_length(own); i++) {
+    zx_value type = zxv_method0(u_at(own, i), "getAnnotationType");
+    int at = 0;
+    while (at < zxv_length(out) &&
+           !zxv_equal(zxv_method0(u_at(out, at), "getAnnotationType"), type)) {
+      at++;
+    }
+    zxv_set(out, zxv_number(at), u_at(own, i));
+  }
+  return out;
 }
 
 static zx_value member_arguments(zx_value args, int start) {
@@ -273,8 +327,6 @@ static zx_value member_lines(zx_value text) {
   return rows;
 }
 
-static zx_value member_rows(zx_value info, int needed);
-
 static int overridden(zx_value rows, zx_value row) {
   for (int i = 1; u_is(u_at(row, 0), "M") && i < zxv_length(rows); i++) {
     zx_value other = u_at(rows, i);
@@ -401,6 +453,17 @@ static zx_value reflect_members(zx_value binding, zx_value args) {
            name = u_at(args, 1);
   if (op == R_INTERFACES) {
     return member_types(u_at(type, 4), from);
+  }
+  int inherits = op == R_ANNOTATIONS || op == R_ANNOTATION || op == R_PRESENT;
+  if (inherits && gdx_from_program(from)) {
+    zx_value all = class_annotations(from);
+    for (int i = 0; op != R_ANNOTATIONS && i < zxv_length(all); i++) {
+      zx_value kind = zxv_method0(u_at(all, i), "getAnnotationType");
+      if (zxv_equal(reflected_class(kind), reflected_class(name))) {
+        return op == R_PRESENT ? zxv_boolean(1) : u_at(all, i);
+      }
+    }
+    return op == R_ANNOTATIONS ? all : op == R_PRESENT ? zxv_boolean(0) : zxv_null();
   }
   if (op <= R_PRESENT) {
     return member_annotations(type, name, op == R_PRESENT, from);

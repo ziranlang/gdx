@@ -352,6 +352,7 @@ export type Config = any & { depthBufferOnly: boolean; defaultAlphaTest: number 
 export interface DepthShaderProvider {
   getShader: (arg0: any) => any;
   dispose: () => void;
+  readonly shaders: any;
   createShader: (arg0: any) => any;
   readonly config: Config;
 }
@@ -359,6 +360,7 @@ export interface DepthShaderProvider {
 export interface DefaultShaderProvider {
   getShader: (arg0: any) => any;
   dispose: () => void;
+  readonly shaders: any;
   createShader: (arg0: any) => any;
   readonly config: any;
 }
@@ -366,6 +368,7 @@ export interface DefaultShaderProvider {
 export interface BaseShaderProvider {
   getShader: (arg0: any) => any;
   dispose: () => void;
+  readonly shaders: any;
   createShader: (arg0: any) => any;
 }
 

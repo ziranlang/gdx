@@ -1402,6 +1402,7 @@ export interface JsonWriter {
   write: (arg0: number[], arg1: number, arg2: number) => void;
   close: () => void;
   flush: () => void;
+  append: (arg0: string | number | null, arg1?: number, arg2?: number) => any;
 }
 
 export interface CharMap {
@@ -1708,6 +1709,7 @@ export interface XmlWriter {
   attribute: (arg0: string, arg1: unknown) => XmlWriter;
   text: (arg0: unknown) => XmlWriter;
   pop: () => XmlWriter;
+  append: (arg0: string | number | null, arg1?: number, arg2?: number) => any;
 }
 
 export interface XmlReader {
@@ -5229,6 +5231,8 @@ export declare const ColorAttribute: {
     ((arg0: number, arg1: number, arg2: number, arg3: number) => ColorAttribute);
 };
 export declare const Attribute: {
+  new (arg0: number): Attribute;
+  register: (arg0: string) => number;
   getAttributeType: (arg0: string) => number;
   getAttributeAlias: (arg0: number) => string | null;
 };

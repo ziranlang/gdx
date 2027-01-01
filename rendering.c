@@ -171,6 +171,7 @@ static void zx_module_init(void) {
                   "export declare const ShaderProvider: object;\n"
                   "/** Assign createShader to the object before you use it. */\n"
                   "export interface BaseShaderProvider extends ShaderProvider { "
+                  "readonly shaders: GdxArray<any>; "
                   "createShader(renderable: Renderable): any; }\n"
                   "export declare const BaseShaderProvider: { new(): "
                   "BaseShaderProvider; };\n"

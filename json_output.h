@@ -41,6 +41,24 @@ static zx_value jo_buffer_new(void) {
   return self;
 }
 
+/* The text of java.io.Writer.append(): a character, or a part of a text. */
+static zx_value appended_text(zx_value args) {
+  zx_value text = u_at(args, 0);
+  if (zxv_is_number(text)) {
+    return zxv_char((unsigned)zxv_as_number(text));
+  }
+  text = u_is_null(text) ? zxv_string("null") : zxv_to_string(text);
+  if (zxv_length(args) < 3) {
+    return text;
+  }
+  int start = u_int(args, 1), end = u_int(args, 2), length = zxv_length(text);
+  if (start < 0 || start > end || end > length) {
+    gdx_raise("StringIndexOutOfBoundsException", "begin #, end #, length #", start, end,
+              length);
+  }
+  return zxv_units(text, start, end - start);
+}
+
 static void jo_emit(zx_value self, zx_value text) {
   zx_value sink = u_get(self, "_sink");
   if (u_is_null(sink)) {
@@ -118,7 +136,8 @@ enum {
   JO_QUOTE,
   JO_SET_WRITER,
   JO_WRITE,
-  JO_FLUSH
+  JO_FLUSH,
+  JO_APPEND
 };
 
 /* A number that fits neither an int nor a float counts as a long or a double. */
@@ -199,6 +218,8 @@ static zx_value jo_operation(zx_value binding, zx_value args) {
     return zxv_method3(sink, "write", a, u_at(args, 1), u_at(args, 2));
   case JO_FLUSH:
     return zxv_method0(sink, "flush");
+  case JO_APPEND:
+    zxv_method1(sink, "write", appended_text(args));
   }
   return self;
 }
@@ -229,7 +250,8 @@ static zx_value json_output_new(zx_value context, zx_value args) {
                        "setQuoteLongValues",
                        "setWriter",
                        "write",
-                       "flush"};
+                       "flush",
+                       "append"};
   for (int i = 0; i < u_count(ops); i++) {
     if (stream ? (i == JO_TEXT || i == JO_RESET) : i >= JO_SET_WRITER) {
       continue;

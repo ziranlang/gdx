@@ -13,7 +13,8 @@ enum {
   XML_OUT_POP,
   XML_OUT_CLOSE,
   XML_OUT_WRITE,
-  XML_OUT_FLUSH
+  XML_OUT_FLUSH,
+  XML_OUT_APPEND
 };
 
 static void xml_put(zx_value self, zx_value text) {
@@ -128,6 +129,14 @@ static zx_value xml_out(zx_value binding, zx_value args) {
     break;
   case XML_OUT_FLUSH:
     gdx_invoke(u_get(self, "__writer"), "flush", zxv_array());
+    break;
+  case XML_OUT_APPEND: {
+    zx_value text = zxv_array();
+    u_push(text, appended_text(args));
+    xml_start_content(self);
+    gdx_invoke(u_get(self, "__writer"), "write", text);
+    return self;
+  }
   }
   return zxv_undefined();
 }
@@ -136,8 +145,8 @@ static zx_value xml_writer_new(zx_value context, zx_value args) {
   zx_value self =
       zxv_record("indent", zxv_number(0), "__writer", u_at(args, 0), "__stack",
                  zxv_array(), "__element", zxv_null(), "__indentNext", zxv_boolean(0));
-  const char *names[] = {"element", "attribute", "text", "pop",
-                         "close",   "write",     "flush"};
+  const char *names[] = {"element", "attribute", "text",  "pop",
+                         "close",   "write",     "flush", "append"};
   for (int i = 0; i < u_count(names); i++) {
     u_set(self, names[i], u_bind(xml_out, self, i, 0));
   }
