@@ -3729,7 +3729,8 @@ export declare const FitViewport: {
   new (arg0: number, arg1: number, arg2?: Camera): FitViewport;
 };
 export declare const Viewport: { new (): Viewport };
-export declare const ScreenAdapter: { new (): Screen };
+export interface ScreenAdapter extends Screen {}
+export declare const ScreenAdapter: { new (): ScreenAdapter };
 export declare const Game: { new (): Game };
 export declare const ApplicationListener: {};
 export declare const Screen: {};
@@ -3761,7 +3762,8 @@ export declare const GestureDetector: {
     arg5: GestureListener | null
   ): GestureDetector;
 };
-export declare const ApplicationAdapter: { new (): ApplicationListener };
+export interface ApplicationAdapter extends ApplicationListener {}
+export declare const ApplicationAdapter: { new (): ApplicationAdapter };
 
 export declare function createApplication(
   arg0: ApplicationListener,

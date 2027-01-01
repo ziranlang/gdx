@@ -329,6 +329,10 @@ static zx_value json_make(JsonType type) {
   if (flags & GDX_DEFAULT_CTOR) {
     return zxv_call0(u_get(type.info, "class"));
   }
+  if (type.kind == TY_CLASS && u_is_function(u_get(type.token, "create"))) {
+    /* A Java class literal knows the constructor without arguments. */
+    return zxv_call0(u_get(type.token, "create"));
+  }
   if (type.kind == TY_CLASS && u_is_undefined(type.info) &&
       zxv_is_constructor(type.token)) {
     return zxv_construct(type.token, zxv_array(), type.token);

@@ -148,6 +148,14 @@ static zx_value json_style_type(JsonType type, zx_value field) {
 }
 
 static zx_value json_declares(JsonType type, zx_value field, int element) {
+  if (type.kind == TY_CLASS && u_is_object(type.token)) {
+    /* A Java class literal carries the declared types of its fields. */
+    zx_value types = u_get(type.token, element ? "elementTypes" : "fieldTypes");
+    zx_value known = u_is_object(types) ? zxv_get(types, field) : zxv_undefined();
+    if (zxv_is_string(known) || u_is_object(known)) {
+      return known;
+    }
+  }
   for (int i = 0; i < u_count(json_declared); i++) {
     const char *name = element ? json_declared[i].element : json_declared[i].type;
     if (name && zxv_equal(field, zxv_string(json_declared[i].field)) &&
