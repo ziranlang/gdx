@@ -3,7 +3,7 @@
 
 static zx_value stage_listener(zx_value value) {
   if (!u_is_null(value) && u_is_function(u_get(value, "__sceneListener"))) {
-    return zxv_call0(u_get(value, "__sceneListener"));
+    return zxv_method0(value, "__sceneListener");
   }
   return value;
 }

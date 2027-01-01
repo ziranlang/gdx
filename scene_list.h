@@ -4,7 +4,7 @@
 
 static zx_value list_caption(zx_value self, zx_value args) {
   if (!zxv_length(args)) {
-    return zxv_call0(u_get(self, "_actorString"));
+    return zxv_method0(self, "_actorString");
   }
   zx_value item = u_at(args, 0);
   if (u_is_null(item)) {

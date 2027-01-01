@@ -128,8 +128,8 @@ static zx_value class_annotations(zx_value token) {
 
 /* VALUE as a field or a parameter of the type NAME holds it. */
 static zx_value member_value(zx_value value, zx_value name) {
-  return reflect_plain(name) >= 0 && !u_is(name, "java.lang.Object") ? gdx_unbox(value)
-                                                                     : value;
+  int plain = reflect_plain(name);
+  return plain >= 0 && plain < REFLECT_PRIMITIVES ? gdx_unbox(value) : value;
 }
 
 static zx_value member_arguments(zx_value args, int start) {

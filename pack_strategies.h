@@ -83,9 +83,9 @@ static zx_value pack_guillotine(zx_value packer, zx_value bounds) {
     contract_error("NullPointerException");
   }
   u_set(node, "full", zxv_boolean(1));
-  zxv_call(u_get(bounds, "set"),
-           zxv_list(u_get(node, "x"), u_get(node, "y"), zxv_number(width - padding),
-                    zxv_number(height - padding)));
+  gdx_invoke(bounds, "set",
+             zxv_list(u_get(node, "x"), u_get(node, "y"), zxv_number(width - padding),
+                      zxv_number(height - padding)));
   return page;
 }
 

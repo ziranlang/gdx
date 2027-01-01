@@ -402,8 +402,8 @@ static zx_value material_new(zx_value cls, zx_value args) {
     } else if (n == 2 && !u_is_null(u_at(args, 1))) {
       zxv_method1(color, "set", u_at(args, 1));
     } else if (n == 5) {
-      zxv_call(u_get(color, "set"),
-               zxv_list(u_at(args, 1), u_at(args, 2), u_at(args, 3), u_at(args, 4)));
+      gdx_invoke(color, "set",
+                 zxv_list(u_at(args, 1), u_at(args, 2), u_at(args, 3), u_at(args, 4)));
     }
     u_set(self, "color", color);
   } else if (kind == MA_INT || kind == MA_FLOAT) {

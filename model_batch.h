@@ -168,7 +168,7 @@ static zx_value renderable_make(zx_value context, zx_value args) {
 }
 
 static zx_value renderable_obtain(zx_value pool, zx_value args) {
-  zx_value item = zxv_call0(u_get(pool, "_obtain")), none = zxv_null();
+  zx_value item = zxv_method0(pool, "_obtain"), none = zxv_null();
   const char *keys[] = {"environment", "material", "shader", "userData"};
   for (int i = 0; i < u_count(keys); i++) {
     u_set(item, keys[i], none);

@@ -97,13 +97,13 @@ enum {
 static zx_value object_array_compare_pair(zx_value comparator, zx_value a, zx_value b) {
   if (!u_is_undefined(comparator)) {
     return u_is_function(comparator) ? zxv_call2(comparator, a, b)
-                                     : zxv_call2(u_get(comparator, "compare"), a, b);
+                                     : zxv_method2(comparator, "compare", a, b);
   }
   if (u_is_null(a) || u_is_null(b)) {
     map_error("NullPointerException");
   }
   if (u_is_function(u_get(a, "compareTo"))) {
-    return zxv_call1(u_get(a, "compareTo"), b);
+    return zxv_method1(a, "compareTo", b);
   }
   return zxv_number(zxv_equal(a, b) ? 0 : zxv_less_equal(a, b) ? -1 : 1);
 }

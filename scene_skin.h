@@ -247,8 +247,9 @@ static zx_value skin_method(zx_value binding, zx_value args) {
     const char *setters[] = {"setLeftWidth", "setRightWidth", "setBottomHeight",
                              "setTopHeight", "setMinWidth",   "setMinHeight"};
     for (int i = 0; i < 6; i++) {
-      float size = zxv_as_number(zxv_call0(u_get(a, getters[i])));
-      zxv_call1(u_get(a, setters[i]), zxv_number(size * (float)u_num(self, "factor")));
+      float size = zxv_as_number(gdx_invoke(a, getters[i], zxv_array()));
+      gdx_invoke(a, setters[i],
+                 zxv_list(zxv_number(size * (float)u_num(self, "factor"))));
     }
   } else if (op == SK_ENABLE || op == SK_REFLECT) {
     if (op == SK_REFLECT && !u_is_function(u_get(a, "getStyle"))) {
@@ -290,7 +291,7 @@ static zx_value skin_method(zx_value binding, zx_value args) {
       zxv_method1(map, "remove", name);
     } else {
       zx_value item = skin_lookup(self, name, key, op != SK_OPTIONAL && op != SK_HAS);
-      return op == SK_HAS ? zxv_boolean(!u_is_null(item)) : gdx_unbox(item);
+      return op == SK_HAS ? zxv_boolean(!u_is_null(item)) : item;
     }
   }
   return zxv_undefined();

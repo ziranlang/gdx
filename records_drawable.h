@@ -47,9 +47,9 @@ static void drawable_draw_sprite(zx_value sprite, zx_value args) {
   zxv_method1(sprite, "setRotation", transformed ? u_at(args, 9) : zxv_number(0));
   zxv_method2(sprite, "setScale", transformed ? u_at(args, 7) : zxv_number(1),
               transformed ? u_at(args, 8) : zxv_number(1));
-  zxv_call(u_get(sprite, "setBounds"),
-           zxv_list(u_at(args, 1), u_at(args, 2), u_at(args, transformed ? 5 : 3),
-                    u_at(args, transformed ? 6 : 4)));
+  gdx_invoke(sprite, "setBounds",
+             zxv_list(u_at(args, 1), u_at(args, 2), u_at(args, transformed ? 5 : 3),
+                      u_at(args, transformed ? 6 : 4)));
   zxv_method1(sprite, "draw", batch);
   zxv_method1(sprite, "setPackedColor", packed);
 }

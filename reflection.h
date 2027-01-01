@@ -132,7 +132,7 @@ static zx_value reflect_method(zx_value context, zx_value args) {
     if (!(flags & GDX_DEFAULT_CTOR)) {
       contract_error("ReflectionException");
     }
-    return zxv_call0(u_get(info, "class"));
+    return zxv_method0(info, "class");
   }
   return zxv_undefined();
 }
@@ -163,7 +163,7 @@ static zx_value maker_call(zx_value binding, zx_value args) {
     reflect_fail("Illegal argument(s) supplied to constructor for class: ",
                  reflect_binary(u_get(info, "name")), "IllegalArgumentException");
   }
-  return zxv_call0(u_get(info, "class"));
+  return zxv_method0(info, "class");
 }
 
 static zx_value program_maker(zx_value info, zx_value types, int declared);

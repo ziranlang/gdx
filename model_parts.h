@@ -189,8 +189,8 @@ static const char *info_flags[] = {"hasPosition", "hasNormal", "hasColor", "hasU
 static void info_reset(zx_value self) {
   zx_value zero = zxv_number(0), one = zxv_number(1);
   zxv_method0(u_get(self, "position"), "setZero");
-  zxv_call(u_get(u_get(self, "normal"), "set"), zxv_list(zero, one, zero));
-  zxv_call(u_get(u_get(self, "color"), "set"), zxv_list(one, one, one, one));
+  gdx_invoke(u_get(self, "normal"), "set", zxv_list(zero, one, zero));
+  gdx_invoke(u_get(self, "color"), "set", zxv_list(one, one, one, one));
   zxv_method0(u_get(self, "uv"), "setZero");
 }
 
@@ -200,7 +200,7 @@ static zx_value info_method(zx_value binding, zx_value args) {
   if (op < 4) {
     u_set(self, info_flags[op], zxv_boolean(!u_is_null(other)));
     if (!u_is_null(other)) {
-      zxv_call(u_get(u_get(self, info_keys[op]), "set"), args);
+      gdx_invoke(u_get(self, info_keys[op]), "set", args);
     }
     return self;
   }

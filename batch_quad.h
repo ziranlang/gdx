@@ -137,7 +137,7 @@ static zx_value tint_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), color = u_get(self, "color"), first = u_at(args, 0);
   int op = u_int(binding, 1);
   if (op == TINT_SET) {
-    zxv_call(u_get(color, "set"), args);
+    gdx_invoke(color, "set", args);
     u_set(self, "packed",
           u_is_object(first) ? zxv_method0(first, "toFloatBits")
                              : zxv_method0(color, "toFloatBits"));
@@ -167,9 +167,9 @@ static void tint_init(zx_value self) {
   u_set(self, "projection", zxv_call0(matrix));
   u_set(self, "transform", zxv_call0(matrix));
   u_set(self, "combined", zxv_call0(matrix));
-  zxv_call(u_get(u_get(self, "projection"), "setToOrtho2D"),
-           zxv_list(zero, zero, zxv_method0(graphics, "getWidth"),
-                    zxv_method0(graphics, "getHeight")));
+  gdx_invoke(u_get(self, "projection"), "setToOrtho2D",
+             zxv_list(zero, zero, zxv_method0(graphics, "getWidth"),
+                      zxv_method0(graphics, "getHeight")));
   u_set(self, "customShader", zxv_null());
   u_set(self, "drawing", zxv_boolean(0));
   u_set(self, "data", zxv_array());

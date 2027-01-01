@@ -175,7 +175,7 @@ static void debug_table(zx_value self, zx_value shapes) {
 static void debug_inside(zx_value self, zx_value shapes, zx_value area, int flush) {
   if (u_is_null(area)) {
     debug_children(self, shapes);
-  } else if (zxv_truth(zxv_call(u_get(self, "clipBegin"), area))) {
+  } else if (zxv_truth(gdx_invoke(self, "clipBegin", area))) {
     debug_children(self, shapes);
     if (flush) {
       draw_send(shapes, "flush", zxv_array());

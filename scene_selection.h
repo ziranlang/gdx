@@ -106,13 +106,13 @@ static zx_value selection_mutate(zx_value self, int op, zx_value item) {
     selection_item(item);
   }
   if (op == SEL_ADD || op == SEL_REMOVE) {
-    if (!zxv_truth(zxv_call1(u_get(set, op == SEL_ADD ? "add" : "remove"), item))) {
+    if (!zxv_truth(gdx_invoke(set, op == SEL_ADD ? "add" : "remove", zxv_list(item)))) {
       return zxv_undefined();
     }
     /* A cancelled single removal appends the item again. Bulk changes restore
      * the previous iteration order from the snapshot below. */
     if (notify && zxv_truth(zxv_method0(self, "fireChangeEvent"))) {
-      zxv_call1(u_get(set, op == SEL_ADD ? "remove" : "add"), item);
+      gdx_invoke(set, op == SEL_ADD ? "remove" : "add", zxv_list(item));
     } else {
       u_set(self, "last", op == SEL_ADD ? item : zxv_null());
       zxv_method0(self, "changed");
@@ -168,8 +168,8 @@ static zx_value selection_mutate(zx_value self, int op, zx_value item) {
     for (int i = 0; i < count; i++) {
       zx_value value = zxv_method1(item, "get", zxv_number(i));
       selection_item(value);
-      if (zxv_truth(
-              zxv_call1(u_get(set, op == SEL_REMOVE_ALL ? "remove" : "add"), value))) {
+      if (zxv_truth(gdx_invoke(set, op == SEL_REMOVE_ALL ? "remove" : "add",
+                               zxv_list(value)))) {
         changed = 1;
       }
     }
@@ -211,7 +211,7 @@ static zx_value selection_method(zx_value binding, zx_value args) {
                        zxv_truth(zxv_method1(set, "contains", item)));
   }
   if (op == SEL_ARRAY) {
-    return zxv_call(u_get(zxv_method0(set, "iterator"), "toArray"), args);
+    return gdx_invoke(zxv_method0(set, "iterator"), "toArray", args);
   }
   if (op == SEL_ACTOR) {
     u_set(self, "actor", scene_actor_ref(item));

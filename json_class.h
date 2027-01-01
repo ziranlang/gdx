@@ -385,12 +385,12 @@ static zx_value json_make(JsonType type) {
     return u_at(json_enum_values(type), 0);
   }
   if ((flags & GDX_DEFAULT_CTOR) && !json_own_class(type)) {
-    return zxv_call0(u_get(type.info, "class"));
+    return zxv_method0(type.info, "class");
   }
   if ((type.kind == TY_CLASS || gdx_from_program(type.token)) &&
       u_is_function(u_get(type.token, "create"))) {
     /* A Java class literal knows the constructor without arguments. */
-    return zxv_call0(u_get(type.token, "create"));
+    return zxv_method0(type.token, "create");
   }
   if (u_is(json_type_name(type), "java.lang.Object")) {
     return zxv_object();

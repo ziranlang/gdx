@@ -275,8 +275,8 @@ static zx_value select_show(zx_value pane, zx_value args) {
   zx_value zero = zxv_number(0);
   float y = u_num(list, "_height") -
             zxv_as_number(zxv_method0(box, "getSelectedIndex")) * row - row / 2;
-  zxv_call(u_get(pane, "scrollTo"),
-           zxv_list(zero, zxv_number(y), zero, zero, zxv_boolean(1), zxv_boolean(1)));
+  gdx_invoke(pane, "scrollTo",
+             zxv_list(zero, zxv_number(y), zero, zero, zxv_boolean(1), zxv_boolean(1)));
   zxv_method0(pane, "updateVisualScroll");
   zx_value focus = zxv_method0(stage, "getScrollFocus");
   u_set(pane, "_previous",
@@ -386,7 +386,7 @@ static zx_value select_pane_begin(zx_value pane, zx_value args) {
   zxv_method1(list, "setTouchable", u_get(list, "disabled"));
   zxv_method1(list, "setTypeToSelect", zxv_boolean(1));
   zxv_method1(pane, "setActor", list);
-  zx_value click = zxv_call0(u_get(pane, "_clickType")),
+  zx_value click = zxv_method0(pane, "_clickType"),
            exit =
                listener_new(zxv_list(zxv_null(), zxv_number(INPUT_BASE)), zxv_array()),
            hide =
@@ -464,7 +464,7 @@ static zx_value select_pane_make(zx_value unused, zx_value args) {
 static zx_value select_begin(zx_value self, zx_value args) {
   args = u_get(self, "_given");
   zx_value selection = u_get(self, "_selection"),
-           click = zxv_call0(u_get(self, "_clickType"));
+           click = zxv_method0(self, "_clickType");
   zxv_method1(self, "setStyle", skin_style(args, 0, SELECT_STYLE, "default"));
   scene_fit(self);
   zxv_method1(selection, "setActor", self);

@@ -245,12 +245,12 @@ static zx_value particle_shader_call(zx_value binding, zx_value args) {
   case SHADER_INIT:
     held = u_get(self, "program");
     u_set(self, "program", zxv_null());
-    zxv_call2(u_get(base, "init"), held, u_get(self, "_renderable"));
+    zxv_method2(base, "init", held, u_get(self, "_renderable"));
     u_set(self, "_renderable", zxv_null());
     break;
   case SHADER_RENDER:
     if (gdx_count(args) > 1) {
-      return zxv_call2(u_get(base, "render"), first, u_at(args, 1));
+      return zxv_method2(base, "render", first, u_at(args, 1));
     }
     held = u_get(zxv_import("./records.c", "BlendingAttribute"), "Type");
     if (!zxv_truth(zxv_method1(u_get(px_need(first), "material"), "has", held))) {
@@ -258,15 +258,15 @@ static zx_value particle_shader_call(zx_value binding, zx_value args) {
                   zxv_number(0x302), zxv_number(0x303));
     }
     particle_material(self, first);
-    zxv_call1(u_get(base, "render"), first);
+    zxv_method1(base, "render", first);
     break;
   case SHADER_END:
     u_set(self, "_material", zxv_null());
-    zxv_call0(u_get(base, "end"));
+    zxv_method0(base, "end");
     break;
   case SHADER_DISPOSE:
     zxv_method0(px_need(u_get(self, "program")), "dispose");
-    zxv_call0(u_get(base, "dispose"));
+    zxv_method0(base, "dispose");
     break;
   case SHADER_CAN:
     return zxv_boolean(

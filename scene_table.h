@@ -4,7 +4,7 @@
 /* Row and column defaults are sparse. Explicit false and zero override inherited
  * values. */
 static zx_value table_cell(zx_value self, int sparse) {
-  zx_value cell = zxv_call0(u_get(self, "cellCtor"));
+  zx_value cell = zxv_method0(self, "cellCtor");
   u_set(cell, "table", self);
   if (sparse) {
     for (int i = 0; i < 14; i++) {

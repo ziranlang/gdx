@@ -41,7 +41,7 @@ static zx_value tiled_object_new(zx_value binding, zx_value args) {
   }
   /* Copy before flipping. Later setters affect only the tile and flags. */
   zx_value region = region_new(binding, zxv_list(source));
-  zxv_call2(u_get(region, "flip"), x, y);
+  zxv_method2(region, "flip", x, y);
   zx_value self = map_shape_new(zxv_number(OBJ_TEXTURE), zxv_list(region));
   object_accessors(self, "getTile", "setTile", OBJ_REF, tile);
   object_accessors(self, "isFlipHorizontally", "setFlipHorizontally", OBJ_REF, x);

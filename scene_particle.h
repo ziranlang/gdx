@@ -39,7 +39,7 @@ static zx_value particle_actor_method(zx_value binding, zx_value args) {
             zxv_boolean(!zxv_truth(zxv_method0(effect, "isComplete"))));
     }
   } else if (op == PA_ACT) {
-    zxv_call(u_get(self, "_act"), args);
+    gdx_invoke(self, "_act", args);
     u_number(self, "lastDelta",
              (float)u_num(self, "lastDelta") + (float)u_at_number(args, 0));
     if (zxv_truth(u_get(self, "_removes")) &&

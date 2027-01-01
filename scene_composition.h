@@ -212,7 +212,7 @@ static zx_value composition_method(zx_value binding, zx_value args) {
     return zxv_concat(text, zxv_string(")"));
   } else {
     zx_value action =
-        u_is_null(value) ? zxv_null() : zxv_call0(u_get(value, "__sceneAction"));
+        u_is_null(value) ? zxv_null() : zxv_method0(value, "__sceneAction");
     if (op == COMP_CHILD) {
       u_set(self, "child", action);
     } else {

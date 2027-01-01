@@ -81,8 +81,8 @@ static zx_value dialog_focus(zx_value self, zx_value args) {
 
 static zx_value dialog_stage(zx_value unused, zx_value args) {
   zx_value self = hook_self(args);
-  zxv_call1(u_get(self, u_is_null(u_at(args, 1)) ? "addListener" : "removeListener"),
-            u_get(self, "_focusListener"));
+  gdx_invoke(self, u_is_null(u_at(args, 1)) ? "addListener" : "removeListener",
+             zxv_list(u_get(self, "_focusListener")));
   return actor_enter(unused, args);
 }
 
@@ -96,8 +96,9 @@ static const char *const dialog_getters[] = {"getKeyboardFocus", "getScrollFocus
 static const char *const dialog_setters[] = {"setKeyboardFocus", "setScrollFocus"};
 
 static zx_value dialog_fade(zx_value self, const char *name) {
-  return zxv_call2(u_get(u_get(self, "_actions"), name), zxv_number(0.4f),
-                   u_get(zxv_import("./math.c", "Interpolation"), "fade"));
+  return gdx_invoke(u_get(self, "_actions"), name,
+                    zxv_list(zxv_number(0.4f),
+                             u_get(zxv_import("./math.c", "Interpolation"), "fade")));
 }
 
 static void dialog_show(zx_value self, zx_value args) {
@@ -112,7 +113,7 @@ static void dialog_show(zx_value self, zx_value args) {
   zxv_method0(self, "clearActions");
   zxv_method1(self, "removeCaptureListener", u_get(self, "ignoreTouchDown"));
   for (int i = 0; i < 2; i++) {
-    zx_value actor = zxv_call0(u_get(stage, dialog_getters[i]));
+    zx_value actor = gdx_invoke(stage, dialog_getters[i], zxv_array());
     int outside =
         !u_is_null(actor) && !zxv_truth(zxv_method1(actor, "isDescendantOf", self));
     u_set(self, dialog_focuses[i], outside ? actor : zxv_null());
@@ -144,13 +145,13 @@ static void dialog_hide(zx_value self, zx_value args) {
     zxv_method1(self, "removeListener", u_get(self, "_focusListener"));
     for (int i = 0; i < 2; i++) {
       zx_value old = u_get(self, dialog_focuses[i]),
-               actor = zxv_call0(u_get(stage, dialog_getters[i]));
+               actor = gdx_invoke(stage, dialog_getters[i], zxv_array());
       if (!u_is_null(old) && u_is_null(u_get(old, "stage"))) {
         old = zxv_null();
         u_set(self, dialog_focuses[i], old);
       }
       if (u_is_null(actor) || zxv_truth(zxv_method1(actor, "isDescendantOf", self))) {
-        zxv_call1(u_get(stage, dialog_setters[i]), old);
+        gdx_invoke(stage, dialog_setters[i], zxv_list(old));
       }
     }
   }
@@ -195,7 +196,7 @@ static zx_value dialog_method(zx_value binding, zx_value args) {
       if (u_is_undefined(second)) {
         second = dialog_skin(self, LABEL_STYLE);
       }
-      first = zxv_call2(u_get(self, "_labels"), first, second);
+      first = zxv_method2(self, "_labels", first, second);
     }
     zxv_method1(u_get(self, "_contentTable"), "add", first);
   } else if (op == DG_BUTTON) {
@@ -204,7 +205,7 @@ static zx_value dialog_method(zx_value binding, zx_value args) {
       if (u_is_undefined(style)) {
         style = dialog_skin(self, TEXT_STYLE);
       }
-      first = zxv_call2(u_get(self, "_buttons"), first, style);
+      first = zxv_method2(self, "_buttons", first, style);
     }
     zxv_method1(u_get(self, "_buttonTable"), "add", first);
     zxv_method2(self, "setObject", first, second);

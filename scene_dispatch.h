@@ -99,7 +99,7 @@ static zx_value scene_dispatch(zx_value binding, zx_value args) {
       }
     }
     if (op == ACTOR_CLEAR && !u_is_null(u_get(self, "children"))) {
-      zxv_call(u_get(self, "clearChildren"), args);
+      gdx_invoke(self, "clearChildren", args);
     }
     return zxv_undefined();
   }
@@ -111,7 +111,7 @@ static zx_value scene_dispatch(zx_value binding, zx_value args) {
     gdx_raise("IllegalArgumentException", "listener cannot be null.", 0, 0, 0);
   }
   if (!u_is_undefined(u_get(first, "__sceneListener"))) {
-    first = zxv_call0(u_get(first, "__sceneListener"));
+    first = zxv_method0(first, "__sceneListener");
   }
   if (op == LISTEN_REMOVE) {
     return zxv_method2(list, "removeValue", first, zxv_boolean(1));

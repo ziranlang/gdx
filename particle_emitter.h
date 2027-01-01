@@ -213,12 +213,12 @@ static zx_value emitter_transform(zx_value binding, zx_value args) {
       continue;
     }
     const char *key = channel->getter;
-    zx_value target = zxv_call0(u_get(self, key));
+    zx_value target = gdx_invoke(self, key, zxv_array());
     if (op == EM_FLIP) {
       particle_scale(u_get(target, "__particleValue"), -1,
                      !(channel->transforms & OFFSET));
     } else if (op >= EM_MATCH) {
-      zxv_method1(target, "set", zxv_call0(u_get(first, key)));
+      zxv_method1(target, "set", gdx_invoke(first, key, zxv_array()));
     } else {
       zxv_method1(target, "scale",
                   (channel->transforms & SIZE_Y) && zxv_length(args) > 1 ? u_at(args, 1)
@@ -248,7 +248,7 @@ static zx_value emitter_new(zx_value scratch, zx_value args) {
     const char *key = emitter_getters[i];
     zx_value value = zxv_boolean(i == EM_ADDITIVE || i == EM_CLEAN);
     if (copy && i != EM_ALLOWED) {
-      value = zxv_call0(u_get(source, key));
+      value = gdx_invoke(source, key, zxv_array());
     } else if (i == EM_MIN || i == EM_X || i == EM_Y) {
       value = zxv_number(0);
     } else if (i == EM_MAX) {
@@ -288,7 +288,7 @@ static zx_value emitter_new(zx_value scratch, zx_value args) {
     const ParticleChannel *channel = &particle_channels[i];
     zx_value value = particle_value(channel->kind, scratch);
     if (copy) {
-      zx_value src = zxv_call0(u_get(source, channel->getter));
+      zx_value src = gdx_invoke(source, channel->getter, zxv_array());
       /* Offsets are declared RangedNumericValue. The copy constructor invokes
        * that load overload even though their runtime class is scaled. */
       if (channel->transforms & OFFSET) {

@@ -25,10 +25,10 @@ static zx_value draw_matrix(zx_value self) {
   zx_value world = draw_world(self), ox = u_get(self, "originX"),
            oy = u_get(self, "originY"), matrix = u_get(self, "_computed");
   float dx = u_value_number(ox), dy = u_value_number(oy);
-  zxv_call(u_get(world, "setToTrnRotScl"),
-           zxv_list(zxv_number((float)u_num(self, "x") + dx),
-                    zxv_number((float)u_num(self, "y") + dy), u_get(self, "rotation"),
-                    u_get(self, "scaleX"), u_get(self, "scaleY")));
+  gdx_invoke(world, "setToTrnRotScl",
+             zxv_list(zxv_number((float)u_num(self, "x") + dx),
+                      zxv_number((float)u_num(self, "y") + dy), u_get(self, "rotation"),
+                      u_get(self, "scaleX"), u_get(self, "scaleY")));
   if (dx != 0 || dy != 0) {
     zxv_method2(world, "translate", zxv_number(-dx), zxv_number(-dy));
   }
@@ -194,7 +194,7 @@ static zx_value scene_clip(zx_value binding, zx_value args) {
 
 static void draw_clipped(zx_value self, zx_value batch, zx_value area, float alpha) {
   draw_send(batch, "flush", zxv_array());
-  if (zxv_truth(zxv_call(u_get(self, "clipBegin"), area))) {
+  if (zxv_truth(gdx_invoke(self, "clipBegin", area))) {
     draw_children(self, batch, alpha);
     draw_send(batch, "flush", zxv_array());
     zxv_method0(self, "clipEnd");

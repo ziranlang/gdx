@@ -18,7 +18,7 @@ enum {
 enum { MODE_SINGLE, MODE_RANDOM, MODE_ANIMATED };
 
 static zx_value emitter_value(zx_value self, const char *getter) {
-  return u_get(zxv_call0(u_get(self, getter)), "__particleValue");
+  return u_get(gdx_invoke(self, getter, zxv_array()), "__particleValue");
 }
 
 static float emitter_random(float range) {
@@ -188,8 +188,8 @@ static void particle_tint(zx_value self, zx_value data, zx_value particle,
     b *= alpha;
     alpha *= emitter_on(data, "isAdditive") ? 0 : 1;
   }
-  zxv_call(u_get(particle, "setColor"),
-           zxv_list(zxv_number(r), zxv_number(g), zxv_number(b), zxv_number(alpha)));
+  gdx_invoke(particle, "setColor",
+             zxv_list(zxv_number(r), zxv_number(g), zxv_number(b), zxv_number(alpha)));
 }
 
 static void particle_frame(zx_value data, zx_value particle, float percent) {
@@ -269,8 +269,7 @@ static int particle_step(zx_value self, zx_value data, zx_value particle, float 
   }
   zx_value color = u_get(particle, "_tint");
   if (flags & MOVE_TINT) {
-    color =
-        zxv_method1(zxv_call0(u_get(self, "getTint")), "getColor", zxv_number(percent));
+    color = zxv_method1(zxv_method0(self, "getTint"), "getColor", zxv_number(percent));
   }
   particle_tint(self, data, particle, color, percent);
   if (flags & MOVE_SPRITE) {
@@ -340,7 +339,7 @@ static void particle_place(zx_value self, zx_value data, zx_value particle,
 }
 
 static zx_value emitter_new_particle(zx_value self, zx_value data, zx_value sprite) {
-  zx_value particle = zxv_call1(u_get(self, "newParticle"), sprite);
+  zx_value particle = zxv_method1(self, "newParticle", sprite);
   zxv_method2(particle, "flip", u_get(data, "flipX"), u_get(data, "flipY"));
   return particle;
 }
@@ -406,8 +405,7 @@ static void emitter_activate(zx_value self, zx_value data, int index) {
       particle_start(particle, force, bases[i], diffs[i], 1);
     }
   }
-  zx_value color =
-      zxv_method1(zxv_call0(u_get(self, "getTint")), "getColor", zxv_number(0));
+  zx_value color = zxv_method1(zxv_method0(self, "getTint"), "getColor", zxv_number(0));
   u_set(particle, "_tint", zxv_list(u_at(color, 0), u_at(color, 1), u_at(color, 2)));
   zx_value fade = emitter_value(self, "getTransparency");
   float alpha = emitter_low(fade);
@@ -423,9 +421,9 @@ static void emitter_activate(zx_value self, zx_value data, int index) {
     }
   }
   particle_place(self, data, particle, percent, at);
-  zxv_call(u_get(particle, "setBounds"),
-           zxv_list(zxv_number(at[0] - width * .5f), zxv_number(at[1] - height * .5f),
-                    zxv_number(width), zxv_number(height)));
+  gdx_invoke(particle, "setBounds",
+             zxv_list(zxv_number(at[0] - width * .5f), zxv_number(at[1] - height * .5f),
+                      zxv_number(width), zxv_number(height)));
   int skip =
       gdx_to_int((float)u_num(data, "lifeOffset") +
                  (float)u_num(data, "lifeOffsetDiff") * emitter_scale(offset, percent));
@@ -792,7 +790,7 @@ static void emitter_save(zx_value self, zx_value data, zx_value out) {
       particle_put(out, zxv_string("max"),
                    zxv_to_string(u_get(data, "getMaxParticleCount")));
     } else {
-      zxv_method1(zxv_call0(u_get(self, emitter_sections[i + 1])), "save", out);
+      zxv_method1(gdx_invoke(self, emitter_sections[i + 1], zxv_array()), "save", out);
     }
   }
   particle_write(out, zxv_string("- Options - "));
@@ -834,7 +832,7 @@ static zx_value emitter_parse(zx_value binding, zx_value args) {
     int uniform =
         !strcmp(getter, "getXScale") &&
         zxv_equal(particle_trim(emitter_required(line)), zxv_string("- Scale -"));
-    zxv_method1(zxv_call0(u_get(self, getter)), "load", in);
+    zxv_method1(gdx_invoke(self, getter, zxv_array()), "load", in);
     if (uniform) {
       zxv_method1(zxv_method0(self, "getYScale"), "setActive", zxv_boolean(0));
       i += 2;

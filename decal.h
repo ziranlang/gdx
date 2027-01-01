@@ -122,9 +122,9 @@ static void decal_tint(zx_value self, zx_value args, int packed) {
     bits |= (uint32_t)((bits >> 24) * (255.0f / 254.0f)) << 24;
     zxv_method2(type, "abgr8888ToColor", color, zxv_number(gdx_i32(bits)));
   } else {
-    zxv_call(u_get(color, "set"), args);
+    gdx_invoke(color, "set", args);
     value = zxv_length(args) == 1 ? zxv_method0(first, "toFloatBits")
-                                  : zxv_call(u_get(type, "toFloatBits"), args);
+                                  : gdx_invoke(type, "toFloatBits", args);
   }
   for (int i = 3; i < 24; i += 6) {
     zxv_set(v, zxv_number(i), value);
@@ -134,7 +134,7 @@ static void decal_tint(zx_value self, zx_value args, int packed) {
 static void decal_orient(zx_value self, zx_value args, int look) {
   zx_value rotation = u_get(self, "_rotation");
   if (zxv_length(args) != 2) {
-    zxv_call(u_get(rotation, zxv_length(args) == 1 ? "set" : "setEulerAngles"), args);
+    gdx_invoke(rotation, zxv_length(args) == 1 ? "set" : "setEulerAngles", args);
     return;
   }
   zx_value dir = u_at(args, 0), up = u_at(args, 1);
@@ -153,7 +153,7 @@ static void decal_orient(zx_value self, zx_value args, int look) {
     u_push(axes, u_get(vertical, keys[i]));
     u_push(axes, u_get(dir, keys[i]));
   }
-  zxv_call(u_get(rotation, "setFromAxes"), axes);
+  gdx_invoke(rotation, "setFromAxes", axes);
 }
 
 enum {
@@ -229,7 +229,7 @@ static zx_value decal_edit(zx_value binding, zx_value args) {
       u_number(op <= D_Z ? position : self, decal_keys[op],
                (float)u_at_number(args, 0));
     } else if (op == D_POSITION || op == D_TRANSLATE) {
-      zxv_call(u_get(position, op == D_POSITION ? "set" : "add"), args);
+      gdx_invoke(position, op == D_POSITION ? "set" : "add", args);
     } else if (op == D_SCALE || op == D_SIZE) {
       u_number(self, op == D_SCALE ? "scaleX" : "width", (float)u_at_number(args, 0));
       u_number(self, op == D_SCALE ? "scaleY" : "height",
@@ -245,9 +245,9 @@ static zx_value decal_edit(zx_value binding, zx_value args) {
       zx_value q = u_get(self, "_rotation"),
                r = op >= D_ROTATE_X ? zxv_call0(zxv_import("./math.c", "Quaternion"))
                                     : q;
-      zxv_call(u_get(r, "setFromAxis"),
-               zxv_list(zxv_number(axis == 0), zxv_number(axis == 1),
-                        zxv_number(axis == 2), first));
+      gdx_invoke(r, "setFromAxis",
+                 zxv_list(zxv_number(axis == 0), zxv_number(axis == 1),
+                          zxv_number(axis == 2), first));
       if (op >= D_ROTATE_X) {
         zxv_method1(q, "mul", r);
       }

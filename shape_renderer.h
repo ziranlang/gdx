@@ -538,18 +538,18 @@ static zx_value shape_method(zx_value binding, zx_value args) {
     u_set(self, "dirty", zxv_boolean(1));
   }
   if (op == SH_SET_COLOR) {
-    zxv_call(u_get(u_get(self, "color"), "set"), args);
+    gdx_invoke(u_get(self, "color"), "set", args);
   } else if (op == SH_SET_PROJECTION || op == SH_SET_TRANSFORM) {
     zxv_method1(op == SH_SET_PROJECTION ? u_get(self, "projection") : transform, "set",
                 first);
   } else if (op == SH_IDENTITY) {
     zxv_method0(transform, "idt");
   } else if (op == SH_TRANSLATE) {
-    zxv_call(u_get(transform, "translate"), args);
+    gdx_invoke(transform, "translate", args);
   } else if (op == SH_ROTATE) {
-    zxv_call(u_get(transform, "rotate"), args);
+    gdx_invoke(transform, "rotate", args);
   } else if (op == SH_SCALE) {
-    zxv_call(u_get(transform, "scale"), args);
+    gdx_invoke(transform, "scale", args);
   } else if (op == SH_AUTO) {
     u_set(self, "auto", zxv_boolean(zxv_truth(first)));
   } else if (op == SH_BEGIN) {
@@ -607,9 +607,9 @@ static zx_value shape_new(zx_value unused, zx_value args) {
         zxv_call(zxv_import("./color.c", "Color"), zxv_list(one, one, one, one)));
   zx_value graphics = u_get(zxv_import("./services.c", "services"), "graphics"),
            zero = zxv_number(0);
-  zxv_call(u_get(u_get(self, "projection"), "setToOrtho2D"),
-           zxv_list(zero, zero, zxv_method0(graphics, "getWidth"),
-                    zxv_method0(graphics, "getHeight")));
+  gdx_invoke(u_get(self, "projection"), "setToOrtho2D",
+             zxv_list(zero, zero, zxv_method0(graphics, "getWidth"),
+                      zxv_method0(graphics, "getHeight")));
   const char *names[] = {"setColor",
                          "updateMatrices",
                          "setProjectionMatrix",

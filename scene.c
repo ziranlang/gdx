@@ -13,7 +13,7 @@ static zx_value scene_actor_ref(zx_value value) {
   if (u_is_null(value) || u_is_undefined(value)) {
     return zxv_null();
   }
-  return zxv_call0(u_get(value, "__sceneActor"));
+  return zxv_method0(value, "__sceneActor");
 }
 
 static zx_value scene_get(zx_value binding, zx_value args) {

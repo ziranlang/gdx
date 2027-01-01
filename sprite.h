@@ -189,7 +189,7 @@ static zx_value sprite_tint(zx_value binding, zx_value args) {
       }
       u_number(color, "a", a);
     } else {
-      zxv_call(u_get(color, "set"), args);
+      gdx_invoke(color, "set", args);
     }
     packed = zxv_method0(op == 0 && zxv_length(args) == 1 ? u_at(args, 0) : color,
                          "toFloatBits");
@@ -344,7 +344,7 @@ static zx_value sprite_new(zx_value binding, zx_value args) {
   u_set(self, "draw", zxv_bind(sprite_draw, self));
   u_set(self, "setAlpha", u_bind(sprite_tint, self, 1, 0));
   u_set(self, "setPackedColor", u_bind(sprite_tint, self, 2, 0));
-  zxv_call(u_get(self, "setColor"), white);
+  gdx_invoke(self, "setColor", white);
   zx_value source = u_at(args, 0);
   if (!u_is_undefined(source)) {
     if (u_is_null(source) ||

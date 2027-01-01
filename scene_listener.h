@@ -34,11 +34,11 @@ static zx_value input_handle(zx_value self, zx_value args) {
   if (op < 0 || op >= u_count(input_methods)) {
     contract_error("IllegalArgumentException");
   }
-  zx_value method = u_get(self, input_methods[op]);
   if (op >= INPUT_KEY_DOWN) {
-    return zxv_call2(method, event,
-                     op == INPUT_KEY_TYPED ? zxv_method0(event, "getCharacter")
-                                           : zxv_method0(event, "getKeyCode"));
+    return gdx_invoke(self, input_methods[op],
+                      zxv_list(event, op == INPUT_KEY_TYPED
+                                          ? zxv_method0(event, "getCharacter")
+                                          : zxv_method0(event, "getKeyCode")));
   }
   zx_value actor = zxv_method0(event, "getListenerActor");
   if (u_is_null(actor)) {
@@ -59,16 +59,16 @@ static zx_value input_handle(zx_value self, zx_value args) {
       u_push(call, zxv_method0(event, "getRelatedActor"));
     }
   }
-  zx_value result = zxv_call(method, call);
+  zx_value result = gdx_invoke(self, input_methods[op], call);
   if (op == INPUT_DOWN && zxv_truth(result) &&
       zxv_truth(zxv_method0(event, "getTouchFocus"))) {
     zx_value stage = u_get(event, "stage");
     if (u_is_null(stage)) {
       contract_error("NullPointerException");
     }
-    zxv_call(u_get(stage, "addTouchFocus"),
-             zxv_list(self, actor, zxv_method0(event, "getTarget"), u_at(call, 3),
-                      u_at(call, 4)));
+    gdx_invoke(stage, "addTouchFocus",
+               zxv_list(self, actor, zxv_method0(event, "getTarget"), u_at(call, 3),
+                        u_at(call, 4)));
   }
   if (op == INPUT_MOVE || op == INPUT_UP) {
     return zxv_boolean(1);
@@ -115,8 +115,8 @@ static zx_value drag_event(zx_value binding, zx_value args) {
   if (op == INPUT_UP) {
     if (button == -1 || u_int(args, 4) == button) {
       if (zxv_truth(u_get(self, "dragging"))) {
-        zxv_call(u_get(self, "dragStop"),
-                 zxv_list(e, u_at(args, 1), u_at(args, 2), u_at(args, 3)));
+        gdx_invoke(self, "dragStop",
+                   zxv_list(e, u_at(args, 1), u_at(args, 2), u_at(args, 3)));
       }
       drag_cancel(self);
     }
@@ -129,7 +129,7 @@ static zx_value drag_event(zx_value binding, zx_value args) {
     u_set(self, "dragging", zxv_boolean(1));
     u_number(self, "dragStartX", x);
     u_number(self, "dragStartY", y);
-    zxv_call(u_get(self, "dragStart"), args);
+    gdx_invoke(self, "dragStart", args);
     u_number(self, "dragX", x);
     u_number(self, "dragY", y);
   }
@@ -138,7 +138,7 @@ static zx_value drag_event(zx_value binding, zx_value args) {
     u_set(self, "dragLastY", u_get(self, "dragY"));
     u_number(self, "dragX", x);
     u_number(self, "dragY", y);
-    zxv_call(u_get(self, "drag"), args);
+    gdx_invoke(self, "drag", args);
   }
   return zxv_undefined();
 }

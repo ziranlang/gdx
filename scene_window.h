@@ -45,7 +45,7 @@ static void window_drag(zx_value self, float x, float y) {
   float point[] = {x, y}, at[] = {u_num(self, "x"), u_num(self, "y")},
         size[] = {u_num(self, "_width"), u_num(self, "_height")};
   for (int i = 0; i < 2; i++) {
-    float least = zxv_as_number(zxv_call0(u_get(self, low[i]))),
+    float least = zxv_as_number(gdx_invoke(self, low[i], zxv_array())),
           delta = point[i] - (float)u_num(self, start[i]);
     if (edge & EDGE_MOVE) {
       at[i] += delta;
@@ -66,7 +66,7 @@ static void window_drag(zx_value self, float x, float y) {
         delta = least - size[i];
       }
       if (clamp) {
-        float limit = zxv_as_number(zxv_call0(u_get(stage, room[i])));
+        float limit = zxv_as_number(gdx_invoke(stage, room[i], zxv_array()));
         if (at[i] + size[i] + delta > limit) {
           delta = limit - at[i] - size[i];
         }
@@ -74,10 +74,10 @@ static void window_drag(zx_value self, float x, float y) {
       size[i] += delta;
     }
   }
-  zxv_call(u_get(self, "setBounds"),
-           zxv_list(zxv_number(window_round(at[0])), zxv_number(window_round(at[1])),
-                    zxv_number(window_round(size[0])),
-                    zxv_number(window_round(size[1]))));
+  gdx_invoke(self, "setBounds",
+             zxv_list(zxv_number(window_round(at[0])), zxv_number(window_round(at[1])),
+                      zxv_number(window_round(size[0])),
+                      zxv_number(window_round(size[1]))));
 }
 
 static zx_value window_input(zx_value binding, zx_value args) {
@@ -169,11 +169,11 @@ static zx_value window_keep(zx_value self, zx_value args) {
                *set[] = {"setX", "setY"};
     for (int i = 0; i < 2; i++) {
       if (u_num(self, at[i]) < 0) {
-        zxv_call1(u_get(self, set[i]), zxv_number(0));
+        gdx_invoke(self, set[i], zxv_list(zxv_number(0)));
       }
       float extent = u_num(self, size[i]);
       if ((float)u_num(self, at[i]) + extent > room[i]) {
-        zxv_call1(u_get(self, set[i]), zxv_number(room[i] - extent));
+        gdx_invoke(self, set[i], zxv_list(zxv_number(room[i] - extent)));
       }
     }
   }

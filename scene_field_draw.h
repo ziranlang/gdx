@@ -38,7 +38,7 @@ static zx_value field_task(zx_value self, zx_value run) {
 }
 
 static void field_schedule(zx_value task, zx_value delay, zx_value interval) {
-  zxv_call3(u_get(zxv_import("./game.c", "Timer"), "schedule"), task, delay, interval);
+  zxv_method3(zxv_import("./game.c", "Timer"), "schedule", task, delay, interval);
 }
 
 /* Shows the cursor of a focused field and starts its time again. */
@@ -161,20 +161,20 @@ static zx_value field_draw_selection(zx_value unused, zx_value args) {
 static zx_value field_draw_text(zx_value unused, zx_value args) {
   zx_value self = hook_self(args), font = u_at(args, 2);
   float x = (float)u_at_number(args, 3) + (float)u_num(self, "textOffset");
-  zxv_call(u_get(font, "draw"),
-           zxv_list(u_at(args, 1), u_get(self, "displayText"), zxv_number(x),
-                    u_at(args, 4), u_get(self, "visibleTextStart"),
-                    u_get(self, "visibleTextEnd"), zxv_number(0), zxv_number(8),
-                    zxv_boolean(0)));
+  gdx_invoke(font, "draw",
+             zxv_list(u_at(args, 1), u_get(self, "displayText"), zxv_number(x),
+                      u_at(args, 4), u_get(self, "visibleTextStart"),
+                      u_get(self, "visibleTextEnd"), zxv_number(0), zxv_number(8),
+                      zxv_boolean(0)));
   return zxv_undefined();
 }
 
 static zx_value field_draw_message(zx_value unused, zx_value args) {
   zx_value self = hook_self(args), text = u_get(self, "_message"), font = u_at(args, 2);
-  zxv_call(u_get(font, "draw"),
-           zxv_list(u_at(args, 1), text, u_at(args, 3), u_at(args, 4), zxv_number(0),
-                    zxv_number(zxv_length(text)), u_at(args, 5),
-                    u_get(self, "_alignment"), zxv_boolean(0), zxv_string("...")));
+  gdx_invoke(font, "draw",
+             zxv_list(u_at(args, 1), text, u_at(args, 3), u_at(args, 4), zxv_number(0),
+                      zxv_number(zxv_length(text)), u_at(args, 5),
+                      u_get(self, "_alignment"), zxv_boolean(0), zxv_string("...")));
   return zxv_undefined();
 }
 
@@ -194,8 +194,8 @@ static zx_value field_draw_cursor(zx_value unused, zx_value args) {
 
 /* The alpha values are multiplied in the order of libGDX. */
 static void field_tint(zx_value font, zx_value tint, zx_value color, float alpha) {
-  zxv_call(
-      u_get(font, "setColor"),
+  gdx_invoke(
+      font, "setColor",
       zxv_list(u_get(tint, "r"), u_get(tint, "g"), u_get(tint, "b"),
                zxv_number((float)u_num(tint, "a") * (float)u_num(color, "a") * alpha)));
 }
@@ -210,8 +210,9 @@ static void field_draw_empty(zx_value self, zx_value batch, float x, float y,
   }
   if (u_is_null(tint)) {
     zx_value grey = zxv_number(0.7f);
-    zxv_call(u_get(font, "setColor"),
-             zxv_list(grey, grey, grey, zxv_number((float)u_num(color, "a") * alpha)));
+    gdx_invoke(
+        font, "setColor",
+        zxv_list(grey, grey, grey, zxv_number((float)u_num(color, "a") * alpha)));
   } else {
     field_tint(font, tint, color, alpha);
   }

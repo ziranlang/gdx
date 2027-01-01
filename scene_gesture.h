@@ -94,8 +94,9 @@ static zx_value gesture_handle(zx_value self, zx_value args) {
              zxv_list(event, u_get(at, "x"), u_get(at, "y"), pointer, button));
   if (op == INPUT_DOWN) {
     if (zxv_truth(zxv_method0(event, "getTouchFocus"))) {
-      zxv_call(u_get(zxv_method0(event, "getStage"), "addTouchFocus"),
-               zxv_list(self, actor, zxv_method0(event, "getTarget"), pointer, button));
+      gdx_invoke(
+          zxv_method0(event, "getStage"), "addTouchFocus",
+          zxv_list(self, actor, zxv_method0(event, "getTarget"), pointer, button));
     }
   } else {
     u_set(self, "_event", zxv_null());

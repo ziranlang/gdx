@@ -146,8 +146,9 @@ static void scene_place_child(zx_value actor, float x, float y, float width,
     width = ceil(width);
     height = ceil(height);
   }
-  zxv_call(u_get(actor, "setBounds"), zxv_list(zxv_number(x), zxv_number(y),
-                                               zxv_number(width), zxv_number(height)));
+  gdx_invoke(
+      actor, "setBounds",
+      zxv_list(zxv_number(x), zxv_number(y), zxv_number(width), zxv_number(height)));
   if (u_is_function(u_get(actor, "validate"))) {
     zxv_method0(actor, "validate");
   }

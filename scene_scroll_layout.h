@@ -77,7 +77,7 @@ static float scroll_inset(zx_value bg, int edge) {
   }
   const char *getters[] = {"getLeftWidth", "getBottomHeight", "getRightWidth",
                            "getTopHeight"};
-  return zxv_as_number(zxv_call0(u_get(bg, getters[edge])));
+  return zxv_as_number(gdx_invoke(bg, getters[edge], zxv_array()));
 }
 
 static zx_value scroll_pref(zx_value binding, zx_value args) {
@@ -162,8 +162,9 @@ static void scroll_place(zx_value self) {
   zxv_method2(actor, "setPosition", zxv_number((float)u_num(x, "origin") - dx),
               zxv_number((float)u_num(y, "origin") - dy));
   if (u_is_function(u_get(actor, "setCullingArea"))) {
-    zxv_call(u_get(rect, "set"), zxv_list(zxv_number(dx), zxv_number(dy),
-                                          u_get(x, "extent"), u_get(y, "extent")));
+    gdx_invoke(rect, "set",
+               zxv_list(zxv_number(dx), zxv_number(dy), u_get(x, "extent"),
+                        u_get(y, "extent")));
     zxv_method1(actor, "setCullingArea", rect);
   }
 }

@@ -149,11 +149,11 @@ static zx_value http_builder_call(zx_value binding, zx_value args) {
     zxv_method1(req, "setContent", gdx_invoke(json, "toJson", zxv_list(u_at(args, 0))));
   } else if (op == HTTP_BASIC) {
     zx_value user = zxv_concat(http_text(u_at(args, 0)), zxv_string(":"));
-    zx_value login = zxv_call1(u_get(u_get(ctor, "_coder"), "encodeString"),
-                               zxv_concat(user, http_text(u_at(args, 1))));
+    zx_value login = zxv_method1(u_get(ctor, "_coder"), "encodeString",
+                                 zxv_concat(user, http_text(u_at(args, 1))));
     http_header(req, "Authorization", zxv_concat(zxv_string("Basic "), login));
   } else {
-    zxv_call(u_get(req, http_setters[op]), args);
+    gdx_invoke(req, http_setters[op], args);
   }
   return self;
 }

@@ -309,10 +309,10 @@ static zx_value table_layout(zx_value self, zx_value args) {
     }
     zx_value bounds =
         zxv_list(zxv_number(ax), zxv_number(ay), zxv_number(w), zxv_number(h));
-    zxv_call(u_get(c, "setActorBounds"), bounds);
+    gdx_invoke(c, "setActorBounds", bounds);
     zx_value actor = u_get(c, "actor");
     if (!u_is_null(actor)) {
-      zxv_call(u_get(actor, "setBounds"), bounds);
+      gdx_invoke(actor, "setBounds", bounds);
     }
     if (zxv_truth(u_get(c, "endRow"))) {
       x = start;

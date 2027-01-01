@@ -551,7 +551,7 @@ static zx_value model_add_mesh(zx_value self, zx_value args) {
       return zxv_undefined();
     }
   }
-  return zxv_call1(u_get(meshes, "add"), mesh);
+  return zxv_method1(meshes, "add", mesh);
 }
 
 static zx_value record_value(int kind, zx_value args) {

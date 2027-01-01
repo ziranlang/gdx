@@ -141,7 +141,7 @@ static zx_value scene_geometry(zx_value binding, zx_value args) {
     if (u_is_null(u_at(args, 0))) {
       contract_error("NullPointerException");
     }
-    zxv_call(u_get(u_get(self, "color"), "set"), args);
+    gdx_invoke(u_get(self, "color"), "set", args);
   }
   return zxv_undefined();
 }

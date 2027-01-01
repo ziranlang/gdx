@@ -23,7 +23,7 @@ static zx_value data_gl(const char *service, const char *method, zx_value args) 
 
 static zx_value data_buffers(const char *method, zx_value argument) {
   zx_value utils = zxv_import("./buffers.c", "BufferUtils");
-  return zxv_call1(u_get(utils, method), argument);
+  return gdx_invoke(utils, method, zxv_list(argument));
 }
 
 static void data_bind_buffer(zx_value self, zx_value handle) {

@@ -134,9 +134,9 @@ static zx_value pack_part(zx_value image, int x, int y, int width, int height) {
                             zxv_number(height), zxv_method0(image, "getFormat"));
   zx_value zero = zxv_number(0);
   zxv_method1(part, "setBlending", packer_enum("Blending", "None"));
-  zxv_call(u_get(part, "drawPixmap"),
-           zxv_list(image, zero, zero, zxv_number(x), zxv_number(y), zxv_number(width),
-                    zxv_number(height)));
+  gdx_invoke(part, "drawPixmap",
+             zxv_list(image, zero, zero, zxv_number(x), zxv_number(y),
+                      zxv_number(width), zxv_number(height)));
   return part;
 }
 
@@ -200,7 +200,7 @@ static void pack_edge(zx_value target, zx_value image, const int *from, const in
   for (int i = 0; i < 4; i++) {
     u_push(args, zxv_number(to[i]));
   }
-  zxv_call(u_get(target, "drawPixmap"), args);
+  gdx_invoke(target, "drawPixmap", args);
 }
 
 /* The outer pixels once more around the image, against bleeding of its neighbors. */

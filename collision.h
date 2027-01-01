@@ -136,7 +136,7 @@ static zx_value collision_new(zx_value context, zx_value args) {
     u_set(self, "mul", u_bind(ray_method, self, RAY_MUL, 0));
     u_set(self, "getEndPoint", u_bind(ray_method, self, RAY_END, 0));
     if (zxv_length(args)) {
-      zxv_call(u_get(self, "set"), args);
+      gdx_invoke(self, "set", args);
     }
   }
   const char *classes[] = {"com.badlogic.gdx.math.collision.Sphere",

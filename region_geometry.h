@@ -143,7 +143,7 @@ static zx_value region_pixel_field(zx_value binding, zx_value args) {
     value += high ? start : end;
   }
   const char *method = axis ? (high ? "setV2" : "setV") : (high ? "setU2" : "setU");
-  return zxv_call1(u_get(self, method), zxv_number(value));
+  return gdx_invoke(self, method, zxv_list(zxv_number(value)));
 }
 
 static zx_value region_scroll(zx_value self, zx_value args) {

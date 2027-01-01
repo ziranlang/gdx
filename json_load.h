@@ -60,8 +60,9 @@ static void json_load_map(zx_value self, zx_value map, zx_value element, zx_valu
     return;
   }
   for (; !u_is_null(child); child = u_get(child, "next")) {
+    zx_value value = json_load(self, element, zxv_null(), child);
     zxv_method2(map, "put", json_map_key(u_get(child, "name"), form),
-                json_load(self, element, zxv_null(), child));
+                form->element ? gdx_unbox(value) : value);
   }
 }
 
@@ -145,7 +146,8 @@ static zx_value json_load_list(zx_value self, JsonType type, zx_value element,
     out = zxv_array();
     element = u_is_null(element) ? type.part : element;
     for (; !u_is_null(child); child = u_get(child, "next")) {
-      u_push(out, json_load(self, element, zxv_null(), child));
+      zx_value item = json_load(self, element, zxv_null(), child);
+      u_push(out, json_type(element).primitive ? gdx_unbox(item) : item);
     }
     return type.kind == TY_ARRAY ? gdx_typed_array(json_array_class(type.token), out)
                                  : out;
@@ -260,6 +262,14 @@ static int json_type_serial(zx_value self, JsonType type) {
   return !u_is_null(sample) && json_serializable(sample);
 }
 
+/* A number as Json gives it to a Java program: an object of its class. */
+static zx_value json_boxed(JsonKind kind, zx_value value) {
+  return zxv_is_number(value) || gdx_is_long(value)
+             ? gdx_boxed(zxv_string(json_names[kind == TY_ANY ? TY_FLOAT : kind]),
+                         value)
+             : value;
+}
+
 static zx_value json_load(zx_value self, zx_value token, zx_value element,
                           zx_value data) {
   zx_value tag = u_get(self, "_typeName"), name = zxv_null(), object, held;
@@ -312,7 +322,7 @@ static zx_value json_load(zx_value self, zx_value token, zx_value element,
   if (json_test_is(data, "isNumber")) {
     object = json_load_number(type, data);
     if (!u_is_undefined(object)) {
-      return object;
+      return json_boxed(type.kind, object);
     }
   } else if (json_test_is(data, "isBoolean")) {
     if (type.kind == TY_ANY || type.kind == TY_BOOL) {
@@ -325,7 +335,7 @@ static zx_value json_load(zx_value self, zx_value token, zx_value element,
   if (!json_test_is(data, "isString")) {
     data = zxv_call1(zxv_import("./records.c", "JsonValue"), text);
   }
-  return json_load_text(self, type, text, data);
+  return json_boxed(type.kind, json_load_text(self, type, text, data));
 }
 
 /* A field that starts as null does not say its type: the text decides. */
@@ -356,7 +366,7 @@ static zx_value json_load_body(zx_value list, zx_value args) {
       json_type(type).kind == TY_OBJECT) {
     value = gdx_boxed(zxv_method2(child, "getString", tag, zxv_null()), value);
   }
-  zxv_set(object, field, value);
+  zxv_set(object, field, json_type(type).primitive ? gdx_unbox(value) : value);
   return zxv_undefined();
 }
 
@@ -384,7 +394,9 @@ static int json_load_row(zx_value self, zx_value rows, zx_value child) {
   for (int i = 0; zxv_is_array(rows) && i < zxv_length(rows); i++) {
     zx_value row = u_at(rows, i);
     if (zxv_equal(u_at(row, 0), u_get(child, "name"))) {
-      zxv_set(row, zxv_number(2), json_load(self, u_at(row, 1), zxv_null(), child));
+      zx_value value = json_load(self, u_at(row, 1), zxv_null(), child);
+      zxv_set(row, zxv_number(2),
+              json_type(u_at(row, 1)).primitive ? gdx_unbox(value) : value);
       return 1;
     }
   }

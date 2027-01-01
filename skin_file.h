@@ -134,9 +134,10 @@ static zx_value skin_file_color(zx_value self, zx_value args) {
                        zxv_method2(json, "readValue", zxv_string("String"), hex));
   }
   for (int i = 0; i < 4; i++) {
-    u_push(parts, gdx_invoke(json, "readValue",
-                             zxv_list(zxv_string(names[i]), zxv_string("float"),
-                                      zxv_number(i == 3), data)));
+    u_push(parts,
+           gdx_unbox(gdx_invoke(json, "readValue",
+                                zxv_list(zxv_string(names[i]), zxv_string("float"),
+                                         zxv_number(i == 3), data))));
   }
   return zxv_construct(type, parts, type);
 }
@@ -225,7 +226,7 @@ static zx_value skin_file_font(zx_value context, zx_value args) {
                              zxv_list(zxv_string(names[i]), zxv_string("Boolean"),
                                       zxv_boolean(i == 2), data)));
   }
-  u_push(given, size);
+  u_push(given, gdx_unbox(size));
   zx_value done = zxv_protect(zxv_bind(skin_font_make, given));
   if (!zxv_truth(u_at(done, 0))) {
     skin_file_error(zxv_concat(zxv_string("Error loading bitmap font: "),

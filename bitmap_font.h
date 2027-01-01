@@ -315,7 +315,7 @@ static void cache_colors(zx_value self, zx_value args, int alpha) {
   if (alpha) {
     high = (uint32_t)gdx_i32(254.0f * (float)u_value_number(first)) << 24;
   } else if (n == 4) {
-    packed = zxv_call(u_get(zxv_import("./color.c", "Color"), "toFloatBits"), args);
+    packed = gdx_invoke(zxv_import("./color.c", "Color"), "toFloatBits", args);
   } else if (!zxv_is_number(first)) {
     packed = zxv_method0(first, "toFloatBits");
   }
@@ -473,7 +473,7 @@ static zx_value cache_method(zx_value binding, zx_value args) {
   case FC_COLOR:
     return u_get(self, "_color");
   case FC_SET_COLOR:
-    zxv_call(u_get(u_get(self, "_color"), "set"), args);
+    gdx_invoke(u_get(self, "_color"), "set", args);
     break;
   case FC_COLORS:
   case FC_ALPHA:
@@ -619,7 +619,7 @@ static zx_value bitmap_method(zx_value binding, zx_value args) {
   case BF_COLOR:
     return u_get(cache, "_color");
   case BF_SET_COLOR:
-    zxv_call(u_get(cache, "setColor"), args);
+    gdx_invoke(cache, "setColor", args);
     break;
   case BF_FIXED:
     bitmap_fixed(data, first);

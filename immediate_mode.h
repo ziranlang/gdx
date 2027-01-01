@@ -114,7 +114,7 @@ static double imm_bits(zx_value args) {
     return zxv_as_number(first);
   }
   return zxv_as_number(
-      zxv_call(u_get(zxv_import("./color.c", "Color"), "toFloatBits"), args));
+      gdx_invoke(zxv_import("./color.c", "Color"), "toFloatBits", args));
 }
 
 static zx_value imm_method(zx_value binding, zx_value args) {

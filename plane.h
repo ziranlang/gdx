@@ -77,7 +77,7 @@ static zx_value plane_new(zx_value context, zx_value args) {
                  ? u_at_number(args, 1)
                  : -vector_float_dot(v3_coords(normal), v3_coords(second)));
   } else if (zxv_length(args) == 3) {
-    zxv_call(u_get(self, "set"), args);
+    gdx_invoke(self, "set", args);
   }
   return gdx_identify(self, "com.badlogic.gdx.math.Plane");
 }

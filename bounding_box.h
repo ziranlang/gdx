@@ -235,7 +235,7 @@ static zx_value bounds_new(zx_value context, zx_value args) {
     u_set(box, corners[i], u_bind(bounds_read, box, 2, i));
   }
   if (zxv_length(args)) {
-    zxv_call(u_get(box, "set"), args);
+    gdx_invoke(box, "set", args);
   } else {
     bounds_clear(box, 0);
   }

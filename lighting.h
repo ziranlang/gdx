@@ -64,8 +64,8 @@ static void light_assign(zx_value self, zx_value args, int kind) {
     light_require(first);
   }
   if (zxv_is_number(first)) {
-    zxv_call(u_get(color, "set"),
-             zxv_list(first, u_at(args, 1), u_at(args, 2), zxv_number(1)));
+    gdx_invoke(color, "set",
+               zxv_list(first, u_at(args, 1), u_at(args, 2), zxv_number(1)));
     index = 3;
   } else {
     if (!u_is_null(first)) {
@@ -119,7 +119,7 @@ static zx_value light_method(zx_value binding, zx_value args) {
     const char *field = op == LIGHT_COLOR       ? "color"
                         : op == LIGHT_DIRECTION ? "direction"
                                                 : "position";
-    zxv_call(u_get(u_get(self, field), "set"), args);
+    gdx_invoke(u_get(self, field), "set", args);
   } else {
     u_set(self,
           op == LIGHT_INTENSITY ? "intensity"

@@ -66,8 +66,7 @@ static int map_equal(zx_value a, zx_value b, int identity) {
   if (identity || !u_is_object(a)) {
     return 0;
   }
-  zx_value equal = u_get(a, "equals");
-  return u_is_function(equal) && zxv_truth(zxv_call1(equal, b));
+  return u_is_function(u_get(a, "equals")) && zxv_truth(zxv_method1(a, "equals", b));
 }
 
 static zx_value map_pairs(zx_value map) {
@@ -186,7 +185,7 @@ static uint32_t map_hash(zx_value value) {
     return 1237;
   }
   if (u_is_function(u_get(value, "hashCode"))) {
-    return (uint32_t)gdx_i32(u_value_number(zxv_call0(u_get(value, "hashCode"))));
+    return (uint32_t)gdx_i32(u_value_number(zxv_method0(value, "hashCode")));
   }
   return map_identity_hash(value);
 }
@@ -229,7 +228,7 @@ static zx_value map_method(zx_value binding, zx_value args) {
                                                             : collection_pairs(first);
     table_ensure(self, u_num(first, "size"));
     for (int i = 0; i < zxv_length(pairs); i++) {
-      zxv_call2(u_get(self, "put"), u_at(u_at(pairs, i), 0), u_at(u_at(pairs, i), 1));
+      zxv_method2(self, "put", u_at(u_at(pairs, i), 0), u_at(u_at(pairs, i), 1));
     }
     return zxv_undefined();
   }
@@ -442,7 +441,7 @@ static zx_value map_iterator_method(zx_value binding, zx_value args) {
     }
     while (table ? u_num(self, "__index") < TABLE_END / 2
                  : u_num(self, "__index") < zxv_length(pairs)) {
-      zxv_call1(u_get(target, "add"), zxv_call0(u_get(self, "next")));
+      zxv_method1(target, "add", zxv_method0(self, "next"));
     }
     return target;
   }

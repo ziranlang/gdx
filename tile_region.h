@@ -113,8 +113,8 @@ static zx_value tile_metadata(zx_value binding, zx_value args) {
 static zx_value tile_new(zx_value alpha, zx_value args) {
   zx_value self = zxv_object(), source = u_at(args, 0);
   int copy = !u_is_null(source) && u_is_function(u_get(source, "getTextureRegion"));
-  u_set(self, "id", copy ? zxv_call0(u_get(source, "getId")) : zxv_number(0));
-  u_set(self, "region", copy ? zxv_call0(u_get(source, "getTextureRegion")) : source);
+  u_set(self, "id", copy ? zxv_method0(source, "getId") : zxv_number(0));
+  u_set(self, "region", copy ? zxv_method0(source, "getTextureRegion") : source);
   u_set(self, "blend", alpha);
   u_set(self, "properties", zxv_null());
   u_set(self, "objects", zxv_null());
@@ -123,12 +123,12 @@ static zx_value tile_new(zx_value alpha, zx_value args) {
   u_set(self, "__peekProperties", u_bind(tile_metadata, self, 0, 1));
   u_set(self, "__peekObjects", u_bind(tile_metadata, self, 1, 1));
   if (copy) {
-    zx_value properties = zxv_call0(u_get(source, "__peekProperties"));
+    zx_value properties = zxv_method0(source, "__peekProperties");
     if (!u_is_null(properties)) {
-      zx_value target = zxv_call0(u_get(self, "getProperties"));
-      zxv_call1(u_get(target, "putAll"), properties);
+      zx_value target = zxv_method0(self, "getProperties");
+      zxv_method1(target, "putAll", properties);
     }
-    u_set(self, "objects", zxv_call0(u_get(source, "__peekObjects")));
+    u_set(self, "objects", zxv_method0(source, "__peekObjects"));
   }
   u_number(self, "offsetX", 0);
   u_number(self, "offsetY", 0);

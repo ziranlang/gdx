@@ -10,9 +10,9 @@ static zx_value tile_set_method(zx_value binding, zx_value args) {
     return u_get(tiles, "size");
   }
   if (op == SET_TILE_PUT) {
-    zxv_call2(u_get(tiles, "put"), u_at(args, 0), u_at(args, 1));
+    zxv_method2(tiles, "put", u_at(args, 0), u_at(args, 1));
   } else {
-    zxv_call1(u_get(tiles, "remove"), u_at(args, 0));
+    zxv_method1(tiles, "remove", u_at(args, 0));
   }
   return zxv_undefined();
 }
@@ -39,7 +39,7 @@ static zx_value tile_sets_lookup(zx_value list, zx_value args) {
       contract_error("NullPointerException");
       return zxv_undefined();
     }
-    zx_value item = zxv_call1(u_get(set, "getTile"), u_at(args, 0));
+    zx_value item = zxv_method1(set, "getTile", u_at(args, 0));
     if (!u_is_null(item)) {
       return item;
     }
@@ -50,18 +50,18 @@ static zx_value tile_sets_lookup(zx_value list, zx_value args) {
 static zx_value tile_sets_get(zx_value list, zx_value args) {
   zx_value key = u_at(args, 0);
   if (zxv_is_number(key)) {
-    return zxv_call1(u_get(list, "get"), key);
+    return zxv_method1(list, "get", key);
   }
   /* Java's enhanced for obtains an Array iterator, which also invalidates
    * the prior iterator when pooled iterators are in use. */
-  zx_value cursor = zxv_call0(u_get(list, "iterator"));
-  while (zxv_truth(zxv_call0(u_get(cursor, "hasNext")))) {
-    zx_value set = zxv_call0(u_get(cursor, "next"));
+  zx_value cursor = zxv_method0(list, "iterator");
+  while (zxv_truth(zxv_method0(cursor, "hasNext"))) {
+    zx_value set = zxv_method0(cursor, "next");
     if (u_is_null(key) || u_is_null(set)) {
       contract_error("NullPointerException");
       return zxv_undefined();
     }
-    if (zxv_equal(key, zxv_call0(u_get(set, "getName")))) {
+    if (zxv_equal(key, zxv_method0(set, "getName"))) {
       return set;
     }
   }
@@ -100,9 +100,9 @@ static zx_value tiled_map_own(zx_value state, zx_value args) {
 static zx_value tiled_map_dispose(zx_value state, zx_value args) {
   zx_value resources = u_get(state, "owned");
   if (!u_is_null(resources)) {
-    zx_value it = zxv_call0(u_get(resources, "iterator"));
-    while (zxv_truth(zxv_call0(u_get(it, "hasNext")))) {
-      zx_value resource = zxv_call0(u_get(it, "next"));
+    zx_value it = zxv_method0(resources, "iterator");
+    while (zxv_truth(zxv_method0(it, "hasNext"))) {
+      zx_value resource = zxv_method0(it, "next");
       if (u_is_null(resource)) {
         contract_error("NullPointerException");
         return zxv_undefined();

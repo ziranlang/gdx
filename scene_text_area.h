@@ -255,11 +255,11 @@ static zx_value area_draw_text(zx_value unused, zx_value args) {
         height = zxv_as_number(zxv_method0(font, "getLineHeight")),
         offset = -(area_line_height(self) - (float)u_num(self, "textHeight")) / 2;
   for (int i = first * 2; i < last * 2 && i < area_size(self); i += 2) {
-    zxv_call(u_get(font, "draw"),
-             zxv_list(u_at(args, 1), u_get(self, "displayText"), u_at(args, 3),
-                      zxv_number(y + offset), zxv_number(area_at(self, i)),
-                      zxv_number(area_at(self, i + 1)), zxv_number(0), zxv_number(8),
-                      zxv_boolean(0)));
+    gdx_invoke(font, "draw",
+               zxv_list(u_at(args, 1), u_get(self, "displayText"), u_at(args, 3),
+                        zxv_number(y + offset), zxv_number(area_at(self, i)),
+                        zxv_number(area_at(self, i + 1)), zxv_number(0), zxv_number(8),
+                        zxv_boolean(0)));
     offset -= height;
   }
   return zxv_undefined();

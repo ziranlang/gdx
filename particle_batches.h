@@ -153,7 +153,7 @@ static void billboard_reset(zx_value self) {
   zx_value first = billboard_make(self), shader;
   if (zxv_truth(u_get(self, "useGPU"))) {
     zx_value config = particle_config_new(zxv_null(), zxv_list(u_get(self, "mode")));
-    shader = zxv_call2(u_get(self, "_shaders"), first, config);
+    shader = zxv_method2(self, "_shaders", first, config);
   } else {
     shader = zxv_call1(zxv_import("./rendering.c", "DefaultShader"), first);
   }
@@ -392,7 +392,7 @@ static void batch_save(zx_value self, int kind, zx_value manager, zx_value data)
            out = zxv_method1(data, "createSaveData", name);
   if (kind == BATCH_BILLBOARD) {
     zx_value config =
-        zxv_call2(u_get(self, "_config"), u_get(self, "useGPU"), u_get(self, "mode"));
+        zxv_method2(self, "_config", u_get(self, "useGPU"), u_get(self, "mode"));
     zxv_method2(out, "save", zxv_string("cfg"), config);
   }
   zx_value texture = zxv_method0(self, "getTexture");
@@ -557,7 +557,7 @@ static void point_start(zx_value self, zx_value args, zx_value shared) {
   out = batch_renderable(self, 0);
   u_set(self, "renderable", out);
   zxv_method1(self, "ensureCapacity", count ? u_at(args, 0) : zxv_number(1000));
-  u_set(out, "shader", zxv_call2(u_get(self, "_shaders"), out, config));
+  u_set(out, "shader", zxv_method2(self, "_shaders", out, config));
   zxv_method0(u_get(out, "shader"), "init");
 }
 
@@ -578,8 +578,8 @@ static void billboard_start(zx_value self, zx_value args) {
 static zx_value batch_new(zx_value context, zx_value args) {
   int kind = u_int(context, 0);
   zx_value shared = u_at(context, 1),
-           sorter = zxv_call0(
-               u_get(zxv_import("./particles3d.c", "ParticleSorter"), "Distance")),
+           sorter =
+               zxv_method0(zxv_import("./particles3d.c", "ParticleSorter"), "Distance"),
            list = zxv_call2(zxv_import("./collections.c", "Array"), zxv_boolean(0),
                             zxv_number(10)),
            self = zxv_record("renderData", list, "sorter", sorter, "camera", zxv_null(),

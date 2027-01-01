@@ -78,8 +78,8 @@ static void batch_send(zx_value self, zx_value shader, zx_value vertices) {
   int n = zxv_length(vertices);
   if (n) {
     zxv_method3(mesh, "setVertices", vertices, zero, zxv_number(n));
-    zxv_call(u_get(mesh, "render"),
-             zxv_list(shader, zxv_number(4), zero, zxv_number(n / 4)));
+    gdx_invoke(mesh, "render",
+               zxv_list(shader, zxv_number(4), zero, zxv_number(n / 4)));
   }
 }
 

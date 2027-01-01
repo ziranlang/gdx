@@ -126,10 +126,10 @@ static zx_value builder_end(zx_value self, zx_value args) {
   if (u_is_undefined(mesh) && !u_is_null(u_get(self, "layout"))) {
     /* Without a target the builder makes a static mesh of the size that it needs. */
     int size = (int)u_num(u_get(self, "vertices"), "size") / (int)u_num(self, "stride");
-    mesh = zxv_call(u_get(self, "_mesh"),
-                    zxv_list(zxv_boolean(1), zxv_number(size > 65536 ? 65536 : size),
-                             u_get(u_get(self, "indices"), "size"),
-                             u_get(self, "layout")));
+    mesh = gdx_invoke(self, "_mesh",
+                      zxv_list(zxv_boolean(1), zxv_number(size > 65536 ? 65536 : size),
+                               u_get(u_get(self, "indices"), "size"),
+                               u_get(self, "layout")));
   }
   builder_match_layout(self, mesh, 1);
   zx_value vertices = u_get(self, "vertices"), indices = u_get(self, "indices"),

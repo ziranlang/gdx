@@ -445,7 +445,7 @@ static zx_value new_rectangle(zx_value context, zx_value args) {
   }
   u_set(self, "toString", u_bind(vector_string_method, self, 0, 4));
   u_set(self, "fromString", u_bind(vector_string_method, self, 1, 4));
-  return zxv_call(u_get(self, "set"), args);
+  return gdx_invoke(self, "set", args);
 }
 
 #include "geometry_utils.h"

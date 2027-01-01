@@ -20,9 +20,10 @@ static void stack_measure(zx_value self) {
     zx_value child = scene_child(children, j);
     int layout = u_is_function(u_get(child, "getPrefWidth"));
     for (int i = 0; i < 6; i++) {
-      float size = layout ? zxv_as_number(zxv_call0(u_get(child, stack_dimensions[i])))
-                   : i >= 4 ? 0
-                            : u_num(child, i % 2 ? "_height" : "_width");
+      float size =
+          layout   ? zxv_as_number(gdx_invoke(child, stack_dimensions[i], zxv_array()))
+          : i >= 4 ? 0
+                   : u_num(child, i % 2 ? "_height" : "_width");
       if (i < 4 ? size > sizes[i] : size > 0 && (!sizes[i] || sizes[i] > size)) {
         sizes[i] = size;
       }
@@ -184,8 +185,9 @@ static zx_value bar_operation(zx_value binding, zx_value args) {
     zx_value bg = zxv_method0(self, "getBackgroundDrawable"),
              knob = u_get(u_get(self, "_style"), "knob");
     const char *method = op == BAR_PREF_W ? "getMinWidth" : "getMinHeight";
-    float size = u_is_null(bg) ? 0 : zxv_as_number(zxv_call0(u_get(bg, method)));
-    float other = u_is_null(knob) ? 0 : zxv_as_number(zxv_call0(u_get(knob, method)));
+    float size = u_is_null(bg) ? 0 : zxv_as_number(gdx_invoke(bg, method, zxv_array()));
+    float other =
+        u_is_null(knob) ? 0 : zxv_as_number(gdx_invoke(knob, method, zxv_array()));
     return zxv_number(fmaxf(size, other));
   }
   case BAR_STYLE:
@@ -236,7 +238,7 @@ static zx_value bar_operation(zx_value binding, zx_value args) {
     return op == BAR_PERCENT ? t : zxv_method1(u_get(self, "_curve"), "apply", t);
   }
   case BAR_ACT: {
-    zxv_call(u_get(self, "_actorAct"), args);
+    gdx_invoke(self, "_actorAct", args);
     float remaining = u_num(self, "_remaining");
     if (remaining > 0) {
       u_number(self, "_remaining", remaining - (float)u_at_number(args, 0));

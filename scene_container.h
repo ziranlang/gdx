@@ -89,10 +89,11 @@ static zx_value container_background(zx_value binding, zx_value args) {
       if (u_is_null(bg)) {
         zxv_method1(self, "pad", zxv_number(0));
       } else {
-        zxv_call(u_get(self, "pad"), zxv_list(zxv_method0(bg, "getTopHeight"),
-                                              zxv_method0(bg, "getLeftWidth"),
-                                              zxv_method0(bg, "getBottomHeight"),
-                                              zxv_method0(bg, "getRightWidth")));
+        gdx_invoke(self, "pad",
+                   zxv_list(zxv_method0(bg, "getTopHeight"),
+                            zxv_method0(bg, "getLeftWidth"),
+                            zxv_method0(bg, "getBottomHeight"),
+                            zxv_method0(bg, "getRightWidth")));
       }
       zxv_method0(self, "invalidate");
     }

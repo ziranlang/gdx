@@ -34,8 +34,7 @@ static zx_value tip_tween(zx_value self, zx_value tip, int show) {
   }
   zx_value alpha = show ? zxv_method2(actions, "fadeIn", seconds, fade)
                         : zxv_method3(actions, "alpha", seconds, seconds, fade),
-           scale =
-               zxv_call(u_get(actions, "scaleTo"), zxv_list(size, size, seconds, fade)),
+           scale = gdx_invoke(actions, "scaleTo", zxv_list(size, size, seconds, fade)),
            both = zxv_method2(actions, "parallel", alpha, scale);
   zxv_method1(box, "addAction",
               show ? both

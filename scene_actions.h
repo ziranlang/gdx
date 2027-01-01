@@ -183,7 +183,7 @@ static void action_move(zx_value self, int kind, float percent) {
         u_push(channels, zxv_number(scene_mix(u_num(from, keys[i]), u_num(end, keys[i]),
                                               percent)));
       }
-      zxv_call(u_get(color, "set"), channels);
+      gdx_invoke(color, "set", channels);
     }
   } else {
     zx_value x =
@@ -262,7 +262,7 @@ static zx_value action_tick(zx_value self, zx_value args) {
       const char *method = kind == ACT_ADD_LISTENER
                                ? (capture ? "addCaptureListener" : "addListener")
                                : (capture ? "removeCaptureListener" : "removeListener");
-      zxv_call1(u_get(target, method), u_get(self, "listener"));
+      gdx_invoke(target, method, zxv_list(u_get(self, "listener")));
     }
     return zxv_boolean(1);
   }

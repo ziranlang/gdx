@@ -42,9 +42,9 @@ static void imm_attributes(zx_value self, zx_value shader, int bind) {
     if (!u_is_undefined(client)) {
       offset = zxv_record("data", client, "position", offset);
     }
-    zxv_call(u_get(shader, "setVertexAttribute"),
-             zxv_list(location, u_at(item, 1), u_at(item, 2), u_at(item, 3), stride,
-                      offset));
+    gdx_invoke(shader, "setVertexAttribute",
+               zxv_list(location, u_at(item, 1), u_at(item, 2), u_at(item, 3), stride,
+                        offset));
   }
 }
 #endif

@@ -103,7 +103,7 @@ static zx_value label_config(zx_value binding, zx_value args) {
 }
 
 static float label_edge(zx_value bg, const char *method) {
-  return u_is_null(bg) ? 0 : zxv_as_number(zxv_call0(u_get(bg, method)));
+  return u_is_null(bg) ? 0 : zxv_as_number(gdx_invoke(bg, method, zxv_array()));
 }
 
 static void label_set_layout(zx_value self, zx_value font, zx_value text, float width,

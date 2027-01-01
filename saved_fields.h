@@ -45,7 +45,7 @@ static void saved_io(zx_value self, int read, zx_value args) {
     if (u_is_null(value) && (row->flags & SAVED_PLAIN)) {
       zxv_throw(zxv_record("name", zxv_string("NullPointerException")));
     }
-    u_set(held, row->field, value);
+    u_set(held, row->field, row->flags & SAVED_PLAIN ? gdx_unbox(value) : value);
   }
 }
 #endif

@@ -248,7 +248,7 @@ static zx_value effect_supply(zx_value context, zx_value args) {
 /* A returned effect takes the template's exact scale, without rounding twice. */
 static zx_value effect_free(zx_value context, zx_value args) {
   zx_value effect = u_at(args, 0), source = u_get(context, "effect");
-  zxv_call(u_get(context, "free"), args);
+  gdx_invoke(context, "free", args);
   zxv_method1(effect, "reset", zxv_boolean(0));
   int same = 1;
   for (int i = 0; i < 3; i++) {

@@ -579,8 +579,7 @@ static void zx_module_init(void) {
   u_set(ctor, "PURPLE", color_value(zxv_list(zxv_number(0xa020f0ff))));
   u_set(ctor, "VIOLET", color_value(zxv_list(zxv_number(0xee82eeff))));
   u_set(ctor, "MAROON", color_value(zxv_list(zxv_number(0xb03060ff))));
-  u_set(ctor, "WHITE_FLOAT_BITS",
-        zxv_call0(u_get(u_get(ctor, "WHITE"), "toFloatBits")));
+  u_set(ctor, "WHITE_FLOAT_BITS", zxv_method0(u_get(ctor, "WHITE"), "toFloatBits"));
   zxv_export("Color", gdx_register(ctor, "com.badlogic.gdx.graphics.Color",
                                    GDX_DEFAULT_CTOR, NULL));
 }

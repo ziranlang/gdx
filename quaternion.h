@@ -417,7 +417,7 @@ static zx_value quat_new(zx_value context, zx_value args) {
     u_set(self, names[i], u_bind(quat_method, self, i, 0));
   }
   gdx_identify(self, "com.badlogic.gdx.math.Quaternion");
-  return u_is_undefined(u_at(args, 0)) ? self : zxv_call(u_get(self, "set"), args);
+  return u_is_undefined(u_at(args, 0)) ? self : gdx_invoke(self, "set", args);
 }
 
 static zx_value quat_constructor(void) {

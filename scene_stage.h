@@ -135,7 +135,7 @@ static zx_value stage_op(zx_value binding, zx_value args) {
   } else if (op == ST_CHILDREN) {
     return zxv_method0(root, "getChildren");
   } else {
-    return zxv_call(u_get(root, stage_methods[op]), args);
+    return gdx_invoke(root, stage_methods[op], args);
   }
   return zxv_undefined();
 }

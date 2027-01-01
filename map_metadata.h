@@ -17,30 +17,30 @@ static zx_value property_method(zx_value binding, zx_value args) {
   int op = u_int(binding, 1);
   if (op == PROP_TEXT) {
     zx_value text = zxv_concat(zxv_string("MapProperties{properties="),
-                               zxv_call0(u_get(map, "toString")));
+                               zxv_method0(map, "toString"));
     return zxv_concat(text, zxv_string("}"));
   }
   if (op == PROP_GET) {
-    zx_value value = zxv_call1(u_get(map, "get"), first);
+    zx_value value = zxv_method1(map, "get", first);
     value = u_is_null(value) && zxv_length(args) == 3 ? u_at(args, 1) : value;
-    return zxv_length(args) > 1 ? gdx_unbox(value) : value;
+    return value;
   }
   if (op == PROP_EQUALS) {
     if (!u_is_object(first) || !u_is_function(u_get(first, "__propertyMap"))) {
       return zxv_boolean(0);
     }
-    return zxv_call1(u_get(map, "equals"), zxv_call0(u_get(first, "__propertyMap")));
+    return zxv_method1(map, "equals", zxv_method0(first, "__propertyMap"));
   }
   if (op == PROP_PUT_ALL) {
     if (u_is_null(first)) {
       contract_error("NullPointerException");
       return zxv_undefined();
     }
-    zxv_call1(u_get(map, "putAll"), zxv_call0(u_get(first, "__propertyMap")));
+    zxv_method1(map, "putAll", zxv_method0(first, "__propertyMap"));
   } else if (op == PROP_PUT) {
-    zxv_call2(u_get(map, "put"), first, u_at(args, 1));
+    zxv_method2(map, "put", first, u_at(args, 1));
   } else {
-    zxv_call1(u_get(map, "remove"), first);
+    zxv_method1(map, "remove", first);
   }
   return zxv_undefined();
 }
@@ -127,14 +127,14 @@ static zx_value map_list_method(zx_value binding, zx_value args) {
   }
   if (op == MAP_LIST_REMOVE) {
     if (zxv_is_number(item)) {
-      zxv_call1(u_get(list, "removeIndex"), item);
+      zxv_method1(list, "removeIndex", item);
     } else {
-      zxv_call2(u_get(list, "removeValue"), item, zxv_boolean(1));
+      zxv_method2(list, "removeValue", item, zxv_boolean(1));
     }
     return zxv_undefined();
   }
   if (op == MAP_LIST_GET && zxv_is_number(item)) {
-    return zxv_call1(u_get(list, "get"), item);
+    return zxv_method1(list, "get", item);
   }
   if (op == MAP_LIST_GET || zxv_is_string(item)) {
     zx_value name = item;
@@ -146,7 +146,7 @@ static zx_value map_list_method(zx_value binding, zx_value args) {
         contract_error("NullPointerException");
         return zxv_undefined();
       }
-      if (zxv_equal(name, zxv_call0(u_get(entry, "getName")))) {
+      if (zxv_equal(name, zxv_method0(entry, "getName"))) {
         item = entry;
         break;
       }
@@ -155,7 +155,7 @@ static zx_value map_list_method(zx_value binding, zx_value args) {
       return item;
     }
   }
-  return zxv_call2(u_get(list, "indexOf"), item, zxv_boolean(1));
+  return zxv_method2(list, "indexOf", item, zxv_boolean(1));
 }
 
 static zx_value map_list_filter(zx_value binding, zx_value args) {

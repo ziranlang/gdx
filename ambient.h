@@ -51,8 +51,9 @@ static zx_value ambient_method(zx_value binding, zx_value args) {
     }
     light_require(first);
     int i = 3 * side;
-    return zxv_call(u_get(first, "set"), zxv_list(u_at(data, i), u_at(data, i + 1),
-                                                  u_at(data, i + 2), zxv_number(1)));
+    return gdx_invoke(
+        first, "set",
+        zxv_list(u_at(data, i), u_at(data, i + 1), u_at(data, i + 2), zxv_number(1)));
   }
   if (op == AMBIENT_TEXT) {
     zx_value result = zxv_string("");

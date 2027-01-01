@@ -17,7 +17,7 @@ static zx_value scene_tick(zx_value binding, zx_value args) {
       }
       return zxv_undefined();
     }
-    zx_value action = zxv_call0(u_get(first, "__sceneAction"));
+    zx_value action = zxv_method0(first, "__sceneAction");
     if (op == TICK_ADD) {
       zxv_method1(action, "setActor", self);
       zxv_method1(actions, "add", action);

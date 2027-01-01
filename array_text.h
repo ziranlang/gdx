@@ -502,12 +502,12 @@ static zx_value char_stream_method(zx_value binding, zx_value args) {
     return zxv_boolean(1);
   case CHAR_WRITE:
     /* libGDX hands the length of a part of a text on as its end. */
-    zxv_call(u_get(array, "append"), zxv_is_number(first)
-                                         ? zxv_list(zxv_number(u_int(args, 0) & 65535))
-                                         : args);
+    gdx_invoke(array, "append",
+               zxv_is_number(first) ? zxv_list(zxv_number(u_int(args, 0) & 65535))
+                                    : args);
     break;
   case CHAR_APPEND:
-    zxv_call(u_get(array, "append"), args);
+    gdx_invoke(array, "append", args);
     return self;
   }
   return zxv_undefined();

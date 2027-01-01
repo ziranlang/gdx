@@ -97,7 +97,7 @@ static void scroll_coast(zx_value self, float dt) {
 }
 
 static zx_value scroll_tick(zx_value self, zx_value args) {
-  zxv_call(u_get(self, "_actorAct"), args);
+  gdx_invoke(self, "_actorAct", args);
   float dt = u_at_number(args, 0), alpha = u_num(self, "fadeAlpha");
   int drag = u_num(self, "dragAxis"), pan = scroll_panning(self), moving = 0;
   if (alpha > 0 && zxv_truth(u_get(self, "fade")) && !pan && drag < 0) {
@@ -324,7 +324,7 @@ static zx_value scroll_flick(zx_value unused, zx_value args) {
 static zx_value scroll_add_capture(zx_value unused, zx_value args) {
   zx_value self = hook_self(args);
   if (zxv_length(args) > 1) {
-    return zxv_call1(u_get(self, "_addCapture"), u_at(args, 1));
+    return zxv_method1(self, "_addCapture", u_at(args, 1));
   }
   zx_value listener =
       listener_new(zxv_list(zxv_null(), zxv_number(INPUT_BASE)), zxv_array());

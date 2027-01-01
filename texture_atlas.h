@@ -115,7 +115,7 @@ static void atlas_transform(zx_value self, zx_value region, zx_value args, int r
     sprite_uv(zxv_list(self, zxv_number(4)), flips);
     u_set(region, "offsetX", u_get(self, "_baseX"));
     u_set(region, "offsetY", u_get(self, "_baseY"));
-    zxv_call(u_get(region, "flip"), args);
+    gdx_invoke(region, "flip", args);
     u_set(self, "_baseX", u_get(region, "offsetX"));
     u_set(self, "_baseY", u_get(region, "offsetY"));
     u_number(region, "offsetX", (float)u_num(region, "offsetX") * rx);
@@ -385,7 +385,7 @@ static zx_value atlas_patch(zx_value region) {
                                      u_at(values, 2), u_at(values, 3)));
   zx_value pads = zxv_method1(region, "findValue", zxv_string("pad"));
   if (!u_is_null(pads)) {
-    zxv_call(u_get(patch, "setPadding"), atlas_patch_values(pads));
+    gdx_invoke(patch, "setPadding", atlas_patch_values(pads));
   }
   return patch;
 }

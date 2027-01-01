@@ -15,11 +15,11 @@ static void model_wrong(const char *before, zx_value name, const char *after) {
 }
 
 static zx_value model_record(const char *name) {
-  return zxv_call0(
-      u_get(zxv_get(gdx_class_table(),
-                    zxv_concat(zxv_string("com.badlogic.gdx.graphics.g3d.model.data."),
-                               zxv_string(name))),
-            "class"));
+  return zxv_method0(
+      zxv_get(gdx_class_table(),
+              zxv_concat(zxv_string("com.badlogic.gdx.graphics.g3d.model.data."),
+                         zxv_string(name))),
+      "class");
 }
 
 static zx_value json_child(zx_value json, const char *name) {

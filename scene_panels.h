@@ -6,7 +6,7 @@ static float panel_min(zx_value drawable, int vertical) {
     return 0;
   }
   return zxv_as_number(
-      zxv_call0(u_get(drawable, vertical ? "getMinHeight" : "getMinWidth")));
+      gdx_invoke(drawable, vertical ? "getMinHeight" : "getMinWidth", zxv_array()));
 }
 
 static zx_value image_method(zx_value binding, zx_value args) {
@@ -43,9 +43,9 @@ static zx_value image_method(zx_value binding, zx_value args) {
   } else if (!u_is_null(d)) {
     float width = u_num(self, "_width"), height = u_num(self, "_height");
     zx_value size =
-        zxv_call(u_get(u_get(self, "_scaling"), "apply"),
-                 zxv_list(zxv_number(panel_min(d, 0)), zxv_number(panel_min(d, 1)),
-                          zxv_number(width), zxv_number(height)));
+        gdx_invoke(u_get(self, "_scaling"), "apply",
+                   zxv_list(zxv_number(panel_min(d, 0)), zxv_number(panel_min(d, 1)),
+                            zxv_number(width), zxv_number(height)));
     float w = u_num(size, "x"), h = u_num(size, "y");
     int align = u_num(self, "_align");
     u_number(self, "_imageW", w);
@@ -151,7 +151,8 @@ static float pane_size(zx_value actor, int axis, int pref) {
   if (!u_is_function(u_get(actor, "getPrefWidth"))) {
     return pref ? u_num(actor, axis ? "_height" : "_width") : 0;
   }
-  return zxv_as_number(zxv_call0(u_get(actor, stack_dimensions[2 * pref + axis])));
+  return zxv_as_number(
+      gdx_invoke(actor, stack_dimensions[2 * pref + axis], zxv_array()));
 }
 
 static zx_value pane_clamp(zx_value unused, zx_value args) {
@@ -236,11 +237,11 @@ static zx_value pane_pointer(zx_value binding, zx_value args) {
 static void pane_child(zx_value self, const char *key, zx_value value) {
   zx_value old = u_get(self, key), child = scene_actor_ref(value);
   if (!u_is_null(old)) {
-    zxv_call1(u_get(self, "_groupRemove"), old);
+    zxv_method1(self, "_groupRemove", old);
   }
   u_set(self, key, child);
   if (!u_is_null(child)) {
-    zxv_call1(u_get(self, "_groupAdd"), child);
+    zxv_method1(self, "_groupAdd", child);
   }
   zxv_method0(self, "invalidate");
 }
@@ -296,7 +297,7 @@ static zx_value pane_method(zx_value binding, zx_value args) {
       bar_invalid(zxv_string("actor cannot be null."));
     }
     zx_value child =
-        op == PANE_AT ? zxv_call(u_get(self, "_groupAt"), args) : scene_actor_ref(a);
+        op == PANE_AT ? gdx_invoke(self, "_groupAt", args) : scene_actor_ref(a);
     const char *key = zxv_equal(child, u_get(self, "_first"))    ? "_first"
                       : zxv_equal(child, u_get(self, "_second")) ? "_second"
                                                                  : NULL;

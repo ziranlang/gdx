@@ -11,16 +11,16 @@ static void camera_update(zx_value self, int ortho, int update_frustum) {
         near = u_num(self, "near"), far = u_num(self, "far");
   if (ortho) {
     float zoom = u_num(self, "zoom"), x = zoom * w / 2, y = zoom * h / 2;
-    zxv_call(u_get(projection, "setToOrtho"),
-             zxv_list(zxv_number(-x), zxv_number(x), zxv_number(-y), zxv_number(y),
-                      zxv_number(near), zxv_number(far)));
+    gdx_invoke(projection, "setToOrtho",
+               zxv_list(zxv_number(-x), zxv_number(x), zxv_number(-y), zxv_number(y),
+                        zxv_number(near), zxv_number(far)));
     zxv_method2(view, "setToLookAt", direction, up);
     zxv_method3(view, "translate", zxv_number(-u_num(position, "x")),
                 zxv_number(-u_num(position, "y")), zxv_number(-u_num(position, "z")));
   } else {
-    zxv_call(u_get(projection, "setToProjection"),
-             zxv_list(zxv_number(fabs(near)), zxv_number(fabs(far)),
-                      u_get(self, "fieldOfView"), zxv_number(w / h)));
+    gdx_invoke(projection, "setToProjection",
+               zxv_list(zxv_number(fabs(near)), zxv_number(fabs(far)),
+                        u_get(self, "fieldOfView"), zxv_number(w / h)));
     zx_value target = zxv_method1(zxv_method0(position, "cpy"), "add", direction);
     zxv_method3(view, "setToLookAt", position, target, up);
   }
@@ -55,8 +55,8 @@ static void camera_rotate(zx_value direction, zx_value up, zx_value args) {
       zxv_method1(a, "transform", up);
     }
   } else {
-    zxv_call(u_get(direction, "rotate"), args);
-    zxv_call(u_get(up, "rotate"), args);
+    gdx_invoke(direction, "rotate", args);
+    gdx_invoke(up, "rotate", args);
   }
 }
 

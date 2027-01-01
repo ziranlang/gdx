@@ -135,7 +135,7 @@ static void node_bounds(zx_value self, zx_value out, int transform) {
     if (transform) {
       u_push(args, u_get(self, "globalTransform"));
     }
-    zxv_call(u_get(u_get(range, "mesh"), "extendBoundingBox"), args);
+    gdx_invoke(u_get(range, "mesh"), "extendBoundingBox", args);
   }
   for (int i = 0; i < u_num(list, "size"); i++) {
     node_bounds(u_at(u_get(list, "items"), i), out, 1);
