@@ -182,6 +182,31 @@ static int json_is_field(zx_value object, zx_value name) {
                           !(count > 1 && zxv_char_code(name, 1) == '_'));
 }
 
+/* A Java class that hides a field of a base class stores it as name$Class. */
+static zx_value json_java_name(zx_value object, zx_value field) {
+  int count = zxv_length(field), end = 1;
+  while (end < count && zxv_char_code(field, end) != '$') {
+    end++;
+  }
+  return end < count && !u_is_undefined(u_get(object, "$javaClass"))
+             ? zxv_units(field, 0, end)
+             : field;
+}
+
+static zx_value json_stored(zx_value object, zx_value name) {
+  if (u_is_undefined(u_get(object, "$javaClass"))) {
+    return name;
+  }
+  zx_value keys = zxv_keys(object);
+  for (int i = zxv_length(keys) - 1; i >= 0; i--) {
+    zx_value key = u_at(keys, i);
+    if (json_is_field(object, key) && zxv_equal(json_java_name(object, key), name)) {
+      return key;
+    }
+  }
+  return name;
+}
+
 static zx_value json_fields(zx_value self, zx_value object) {
   zx_value keys = zxv_keys(object), out = zxv_array(),
            list = zxv_call0(zxv_import("./collections.c", "Array"));
@@ -500,7 +525,7 @@ static void json_write_fields(zx_value self, zx_value object) {
         (skip && json_equal(zxv_get(object, field), zxv_get(first, field)))) {
       continue;
     }
-    json_write_field(self, object, field, field, zxv_null());
+    json_write_field(self, object, field, json_java_name(object, field), zxv_null());
   }
 }
 #endif

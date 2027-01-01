@@ -337,7 +337,8 @@ static void json_load_fields(zx_value self, zx_value object, zx_value data) {
              !zxv_truth(u_get(self, "_readDeprecated"));
   for (zx_value child = json_child(data); !u_is_null(child);
        child = u_get(child, "next")) {
-    zx_value name = u_get(child, "name"), field = json_underscored(name);
+    zx_value name = u_get(child, "name"),
+             field = json_stored(object, json_underscored(name));
     if (!json_is_field(object, field)) {
       if (zxv_equal(name, u_get(self, "_typeName")) ||
           zxv_truth(u_get(self, "_ignoreUnknown")) ||

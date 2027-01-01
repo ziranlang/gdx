@@ -228,6 +228,7 @@ static void json_field_call(zx_value self, int read, zx_value args) {
     at = 3;
   }
   element = count > at ? u_at(args, at) : element;
+  field = json_stored(object, field);
   if (!read) {
     json_write_field(self, object, field, name, element);
     return;
@@ -245,6 +246,7 @@ static void json_field_call(zx_value self, int read, zx_value args) {
 static void json_note(zx_value self, zx_value args, const char *key) {
   JsonType type = json_type(u_at(args, 0));
   zx_value field = u_at(args, 1), sample = json_prototype(self, type);
+  field = u_is_null(sample) ? field : json_stored(sample, field);
   if (!u_is_null(sample) && !json_is_field(sample, field)) {
     json_stop(zxv_concat(zxv_string("Field not found: "), json_place(field, type)));
   }
