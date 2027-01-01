@@ -31,7 +31,7 @@ static ZxMathVec3 ix3_sub(ZxMathVec3 a, ZxMathVec3 b) {
 }
 
 static ZxMathVec3 ix3_at(ZxMathVec3 origin, ZxMathVec3 direction, float t) {
-  return ix3_round(zx_vec3_add(origin, ix3_round(zx_vec3_scale(direction, t))));
+  return vector_float_step(origin, direction, t);
 }
 
 static void ix3_error(const char *name, const char *detail) {
@@ -56,9 +56,9 @@ static int ix3_inside(ZxMathVec3 p, ZxMathVec3 a, ZxMathVec3 b, ZxMathVec3 c) {
   a = ix3_sub(a, p);
   b = ix3_sub(b, p);
   c = ix3_sub(c, p);
-  ZxMathVec3 bc = ix3_round(zx_vec3_cross(b, c));
-  return vector_float_dot(bc, ix3_round(zx_vec3_cross(c, a))) >= 0 &&
-         vector_float_dot(bc, ix3_round(zx_vec3_cross(a, b))) >= 0;
+  ZxMathVec3 bc = vector_float_cross(b, c);
+  return vector_float_dot(bc, vector_float_cross(c, a)) >= 0 &&
+         vector_float_dot(bc, vector_float_cross(a, b)) >= 0;
 }
 
 static zx_value ix3_plane(zx_value args, int op) {
@@ -96,16 +96,15 @@ static zx_value ix3_planes(zx_value args) {
   zx_value a = u_at(args, 0), b = u_at(args, 1), c = u_at(args, 2), out = u_at(args, 3);
   ZxMathVec3 x = v3_coords(u_get(a, "normal")), y = v3_coords(u_get(b, "normal")),
              z = v3_coords(u_get(c, "normal"));
-  ZxMathVec3 yz = ix3_round(zx_vec3_cross(y, z));
+  ZxMathVec3 yz = vector_float_cross(y, z);
   float f = -vector_float_dot(x, yz);
   if (fabsf(f) < 1e-6f) {
     return zxv_boolean(0);
   }
   ix3_required(out);
-  ZxMathVec3 result =
-      ix3_round(zx_vec3_scale(ix3_round(zx_vec3_cross(x, y)), u_num(c, "d")));
+  ZxMathVec3 result = ix3_round(zx_vec3_scale(vector_float_cross(x, y), u_num(c, "d")));
   result = ix3_at(result, yz, u_num(a, "d"));
-  result = ix3_at(result, ix3_round(zx_vec3_cross(z, x)), u_num(b, "d"));
+  result = ix3_at(result, vector_float_cross(z, x), u_num(b, "d"));
   return ix3_hit(out, zx_vec3_scale(result, 1.0f / f));
 }
 
@@ -126,11 +125,10 @@ static zx_value ix3_box_plane(zx_value args) {
 static int ix3_triangle(ZxMathVec3 origin, ZxMathVec3 dir, ZxMathVec3 a, ZxMathVec3 b,
                         ZxMathVec3 c, ZxMathVec3 *out) {
   ZxMathVec3 ab = ix3_sub(b, a), ac = ix3_sub(c, a);
-  ZxMathVec3 p = ix3_round(zx_vec3_cross(dir, ac));
+  ZxMathVec3 p = vector_float_cross(dir, ac);
   float det = vector_float_dot(ab, p);
   if (fabsf(det) <= 1e-6f) {
-    ZxMathVec3 n =
-        ix3_round(zx_vec3_unit(ix3_round(zx_vec3_cross(ix3_sub(a, b), ix3_sub(b, c)))));
+    ZxMathVec3 n = vector_float_unit(vector_float_cross(ix3_sub(a, b), ix3_sub(b, c)));
     if (vector_float_dot(n, origin) != vector_float_dot(n, a) ||
         !ix3_inside(origin, a, b, c)) {
       return 0;
@@ -144,7 +142,7 @@ static int ix3_triangle(ZxMathVec3 origin, ZxMathVec3 dir, ZxMathVec3 a, ZxMathV
   if (u < 0 || u > 1) {
     return 0;
   }
-  ZxMathVec3 q = ix3_round(zx_vec3_cross(delta, ab));
+  ZxMathVec3 q = vector_float_cross(delta, ab);
   float v = vector_float_dot(dir, q) * inv, t = vector_float_dot(ac, q) * inv;
   if (v < 0 || u + v > 1 || t < 0) {
     return 0;

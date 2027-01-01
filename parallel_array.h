@@ -118,9 +118,15 @@ static zx_value channel_new(zx_value kind, zx_value args) {
                       u_int(args, 3), u_at(args, 4));
 }
 
+/* Java names a type of numbers with a class object. */
+static int channel_kind(zx_value type) {
+  int named = !u_is_null(type) && u_is_function(u_get(type, "getName"));
+  zx_value name = named ? zxv_method0(type, "getName") : type;
+  return u_is(name, "float") ? CH_FLOAT : u_is(name, "int") ? CH_INT : CH_OBJECT;
+}
+
 static zx_value channel_supply(zx_value type, zx_value args) {
-  int number = u_is(type, "float") || u_is(type, "int");
-  return channel_storage(number ? CH_FLOAT : CH_OBJECT, u_int(args, 0), zxv_null());
+  return channel_storage(channel_kind(type), u_int(args, 0), zxv_null());
 }
 
 /* A type names the numbers of a channel or is a class. A supplier makes the array. */
@@ -128,16 +134,12 @@ static zx_value descriptor_make(zx_value unused, zx_value args) {
   zx_value self = zxv_object(), state = zxv_object(), type = u_at(args, 1);
   gdx_number_field(self, state, "id", 1, u_at(args, 0));
   gdx_number_field(self, state, "count", 1, u_at(args, 2));
-  int named = zxv_is_string(type) || !u_is_undefined(u_get(type, "__gdxClass"));
+  int named = zxv_is_string(type) || !u_is_undefined(u_get(type, "__gdxClass")) ||
+              u_is_function(u_get(type, "getName"));
   u_set(self, "type", named ? type : zxv_null());
   u_set(self, "arraySupplier",
         named ? zxv_record("get", zxv_bind(channel_supply, type)) : type);
   return gdx_identify(self, PARALLEL ".ChannelDescriptor");
-}
-
-static int descriptor_kind(zx_value descriptor) {
-  zx_value type = u_get(descriptor, "type");
-  return u_is(type, "float") ? CH_FLOAT : u_is(type, "int") ? CH_INT : CH_OBJECT;
 }
 
 enum {
@@ -170,9 +172,9 @@ static zx_value parallel_channel(zx_value self, zx_value channels, zx_value args
     return at < 0 ? zxv_null() : u_at(channels, at);
   }
   zx_value channel =
-      channel_make(self, descriptor_kind(descriptor), u_get(descriptor, "id"),
-                   u_num(descriptor, "count"), u_num(self, "capacity"),
-                   u_get(descriptor, "arraySupplier"));
+      channel_make(self, channel_kind(u_get(descriptor, "type")),
+                   u_get(descriptor, "id"), u_num(descriptor, "count"),
+                   u_num(self, "capacity"), u_get(descriptor, "arraySupplier"));
   if (!u_is_undefined(start) && !u_is_null(start)) {
     zxv_method1(start, "init", channel);
   }

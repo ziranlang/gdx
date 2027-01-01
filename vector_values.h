@@ -4,6 +4,7 @@
 #include "type_registry.h"
 #include "vector_text.h"
 #include "random_values.h"
+#include "angles.h"
 #include "../math/ziran_vector3.h"
 
 /* libGDX uses float arithmetic for idt, but compares canonical Java float
@@ -66,11 +67,65 @@ static ZxMathVec3 vector_static_args(zx_value args, int dim, int offset) {
                  dim == 3 ? (float)u_at_number(args, offset + 2) : 0);
 }
 
-/* The shared core's double dot product rounds only at the end. Java rounds
- * every multiplication and addition, which matters when terms cancel. */
+/* The shared core calculates in doubles and rounds only at the end. Java rounds every
+ * multiplication and addition, which shows in the last digits of many results. */
+typedef struct {
+  float x, y;
+} Vec2f;
+
+static Vec2f vec2f_add(Vec2f a, Vec2f b) {
+  return (Vec2f){a.x + b.x, a.y + b.y};
+}
+
+static Vec2f vec2f_sub(Vec2f a, Vec2f b) {
+  return (Vec2f){a.x - b.x, a.y - b.y};
+}
+
+static Vec2f vec2f_scale(Vec2f a, float k) {
+  return (Vec2f){a.x * k, a.y * k};
+}
+
+static float vec2f_dot(Vec2f a, Vec2f b) {
+  return a.x * b.x + a.y * b.y;
+}
+
+static float vec2f_cross(Vec2f a, Vec2f b) {
+  return a.x * b.y - a.y * b.x;
+}
+
+static float vec2f_length(Vec2f a) {
+  return (float)sqrt(vec2f_dot(a, a));
+}
+
+static Vec2f vec2f_rotate(Vec2f a, float radians) {
+  float c = (float)cos(radians), s = (float)sin(radians);
+  return (Vec2f){a.x * c - a.y * s, a.x * s + a.y * c};
+}
+
+static ZxMathVec3 vector_float_cross(ZxMathVec3 a, ZxMathVec3 b) {
+  return zx_vec3((float)(a.y * b.z) - (float)(a.z * b.y),
+                 (float)(a.z * b.x) - (float)(a.x * b.z),
+                 (float)(a.x * b.y) - (float)(a.y * b.x));
+}
+
+/* A + B * K. */
+static ZxMathVec3 vector_float_step(ZxMathVec3 a, ZxMathVec3 b, float k) {
+  return zx_vec3((float)(a.x + (float)(b.x * k)), (float)(a.y + (float)(b.y * k)),
+                 (float)(a.z + (float)(b.z * k)));
+}
+
 static float vector_float_dot(ZxMathVec3 a, ZxMathVec3 b) {
   float xy = (float)(a.x * b.x) + (float)(a.y * b.y);
   return (float)(xy + (float)(a.z * b.z));
+}
+
+static ZxMathVec3 vector_float_unit(ZxMathVec3 a) {
+  float length2 = vector_float_dot(a, a);
+  if (length2 == 0 || length2 == 1) {
+    return a;
+  }
+  float k = 1.0f / (float)sqrt(length2);
+  return zx_vec3((float)(a.x * k), (float)(a.y * k), (float)(a.z * k));
 }
 
 static zx_value vector_static(zx_value binding, zx_value args) {
@@ -79,7 +134,7 @@ static zx_value vector_static(zx_value binding, zx_value args) {
   if (op == VS_DEG || op == VS_RAD) {
     float angle = (float)atan2(a.y, a.x);
     if (op == VS_DEG) {
-      angle *= (float)(180 / M_PI);
+      angle *= 180 / GDX_PI;
       if (angle < 0) {
         angle += 360;
       }

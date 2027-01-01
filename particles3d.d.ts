@@ -694,7 +694,7 @@ export interface ChannelInitializer {
 
 export interface ChannelDescriptor {
   id: number;
-  type: unknown;
+  type: any;
   arraySupplier: ArrayMaker | ((arg0: number) => unknown[]) | null;
   count: number;
 }

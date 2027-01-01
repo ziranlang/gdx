@@ -43,7 +43,8 @@ export interface PrimitiveArray {
   reverse: () => void;
   truncate: (arg0: number) => void;
   toArray: () => number[];
-  addAll: (arg0: PrimitiveArray | number[], arg1?: number, arg2?: number) => void;
+  addAll: ((arg0: PrimitiveArray | number[], arg1?: number, arg2?: number) => void) &
+    ((...arg0: number[]) => void);
   removeRange: (arg0: number, arg1: number) => void;
   insertRange: (arg0: number, arg1: number) => void;
   replaceFirst: (arg0: number, arg1: number) => boolean;
@@ -164,7 +165,8 @@ export interface CharArray {
   reverse: () => void;
   truncate: (arg0: number) => void;
   toArray: () => number[];
-  addAll: (arg0: CharArray | number[], arg1?: number, arg2?: number) => void;
+  addAll: ((arg0: CharArray | number[], arg1?: number, arg2?: number) => void) &
+    ((...arg0: number[]) => void);
   removeRange: (arg0: number, arg1: number) => void;
   insertRange: (arg0: number, arg1: number) => void;
   length: () => number;
@@ -256,7 +258,8 @@ export interface BooleanArray {
   size: number;
   ordered: boolean;
   add: (arg0: boolean, arg1?: boolean, arg2?: boolean, arg3?: boolean) => void;
-  addAll: (arg0: BooleanArray | boolean[], arg1?: number, arg2?: number) => void;
+  addAll: ((arg0: BooleanArray | boolean[], arg1?: number, arg2?: number) => void) &
+    ((...arg0: boolean[]) => void);
   get: (arg0: number) => boolean;
   set: (arg0: number, arg1: boolean) => void;
   insert: (arg0: number, arg1: boolean) => void;

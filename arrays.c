@@ -451,10 +451,12 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
   case A_TO_ARRAY:
     return zxv_method2(items, "slice", zxv_number(0), zxv_number(size));
   case A_ADD_ALL: {
+    int values = gdx_gives_values(args), part = !values && array_arg_count(args) > 1;
+    first = values ? args : first;
     zx_value source = zxv_is_array(first) ? first : u_get(first, "items");
     int available = zxv_is_array(first) ? zxv_length(first) : u_num(first, "size");
-    int offset = array_arg_count(args) > 1 ? u_at_number(args, 1) : 0;
-    int count = array_arg_count(args) > 1 ? u_at_number(args, 2) : available;
+    int offset = part ? u_at_number(args, 1) : 0;
+    int count = part ? u_at_number(args, 2) : available;
     if (offset < 0 || count < 0 || offset + count > available) {
       array_error("IllegalArgumentException", "invalid source range");
     }
@@ -670,7 +672,8 @@ static void zx_module_init(void) {
       "shrink(): number[]; ensureCapacity(additional: number): number[]; "
       "setSize(size: number): number[]; reverse(): void; truncate(size: number): "
       "void; toArray(): number[]; addAll(source: PrimitiveArray | number[], "
-      "offset?: number, length?: number): void; removeRange(start: number, end: "
+      "offset?: number, length?: number): void; addAll(...values: number[]): void; "
+      "removeRange(start: number, end: "
       "number): void; insertRange(index: number, count: number): void; "
       "replaceFirst(value: number, replacement: number): boolean; replaceAll(value: "
       "number, replacement: number): number; }\n"
@@ -742,7 +745,8 @@ static void zx_module_init(void) {
       "ensureCapacity(additional: number): number[]; setSize(size: number): "
       "number[]; reverse(): void; truncate(size: number): void; toArray(): "
       "number[]; addAll(source: CharArray | number[], offset?: number, length?: "
-      "number): void; removeRange(start: number, end: number): void; "
+      "number): void; addAll(...values: number[]): void; removeRange(start: number, "
+      "end: number): void; "
       "insertRange(index: number, count: number): void; length(): number; capacity(): "
       "number; charAt(index: "
       "number): number; toString(separator?: string | null): string; substring(start: "
@@ -782,7 +786,8 @@ static void zx_module_init(void) {
       "boolean[]; size: number; ordered: "
       "boolean; add(a: boolean, b?: boolean, c?: boolean, d?: boolean): void; "
       "addAll(source: BooleanArray | boolean[], offset?: number, length?: number): "
-      "void; get(index: number): boolean; set(index: number, value: boolean): void; "
+      "void; addAll(...values: boolean[]): void; get(index: number): boolean; "
+      "set(index: number, value: boolean): void; "
       "insert(index: number, value: boolean): void; insertRange(index: number, "
       "count: number): void; swap(first: number, second: number): void; "
       "replaceFirst(value: boolean, replacement: boolean): boolean; "

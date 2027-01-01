@@ -2,7 +2,8 @@
 #define GDX_SCENE_TABLE_LAYOUT_H
 
 /* Table measures both axes before placing actors. Sizes remain cached until
- * invalidation because placing an ordinary Actor changes its preferred size. */
+ * invalidation because placing an ordinary Actor changes its preferred size. Every step
+ * is rounded to a float as in Java. */
 static float table_value(zx_value cell, int index, zx_value actor) {
   return zxv_as_number(
       zxv_method1(u_at(u_get(cell, "constraints"), index), "get", actor));
@@ -31,10 +32,10 @@ static void table_spacing(zx_value self) {
     int col = u_num(c, "column"), end = col + u_num(c, "_colspan");
     float top = table_value(c, 10, actor), left = table_value(c, 11, actor);
     if (!u_is_null(above)) {
-      top += fmax(0, table_value(c, 6, actor) - table_value(above, 8, actor));
+      top += fmaxf(0, table_value(c, 6, actor) - table_value(above, 8, actor));
     }
     if (col) {
-      left += fmax(0, table_value(c, 7, actor) - last);
+      left += fmaxf(0, table_value(c, 7, actor) - last);
     }
     last = table_value(c, 9, actor);
     u_number(c, "computedTop", top);
@@ -90,8 +91,10 @@ static zx_value table_axis(zx_value self, int axis) {
     if (!u_num(t, "expand")) {
       u_set(t, "expand", u_get(c, axis ? "_expandY" : "_expandX"));
     }
-    u_number(t, "min", fmax(u_num(t, "min"), (round ? ceil(min) : min) + pad));
-    u_number(t, "pref", fmax(u_num(t, "pref"), (round ? ceil(pref) : pref) + pad));
+    min = round ? ceil(min) : min;
+    pref = round ? ceil(pref) : pref;
+    u_number(t, "min", fmaxf(u_num(t, "min"), min + pad));
+    u_number(t, "pref", fmaxf(u_num(t, "pref"), pref + pad));
   }
   float uniformMin = 0, uniformPref = 0;
   for (int i = 0; i < u_num(cells, "size"); i++) {
@@ -193,7 +196,8 @@ static zx_value table_allocate(zx_value self, int axis, float available) {
   float extra = fmin(grow, fmax(0, available - min)), expand = 0;
   for (int j = 0; j < zxv_length(tracks); j++) {
     zx_value t = u_at(tracks, j);
-    float base = u_num(t, "min"), ratio = grow ? (u_num(t, "pref") - base) / grow : 0;
+    float base = u_num(t, "min"),
+          ratio = grow ? ((float)u_num(t, "pref") - base) / grow : 0;
     u_number(t, "weight", base + extra * ratio);
     expand += u_num(t, "expand");
   }
@@ -243,9 +247,9 @@ static zx_value table_allocate(zx_value self, int axis, float available) {
     float gap = 0;
     for (int j = first; j < first + span; j++) {
       zx_value t = u_at(tracks, j);
-      gap += u_num(t, "weight") - u_num(t, "size");
+      gap += (float)u_num(t, "weight") - (float)u_num(t, "size");
     }
-    gap = (gap - fmax(0, table_padding(c, 0))) / span;
+    gap = (gap - fmaxf(0, table_padding(c, 0))) / span;
     for (int j = first; gap > 0 && j < first + span; j++) {
       zx_value t = u_at(tracks, j);
       u_number(t, "size", (float)u_num(t, "size") + gap);
@@ -262,7 +266,7 @@ static float table_origin(zx_value self, zx_value tracks, int axis, float extent
   }
   int align = u_num(self, "_align");
   if (align & (axis ? 4 : 16)) {
-    return start + extent - total;
+    return start + (extent - total);
   }
   if (align & (axis ? 2 : 8)) {
     return start;
@@ -314,7 +318,7 @@ static zx_value table_layout(zx_value self, zx_value args) {
       x = start;
       y += rh;
     } else {
-      x += inner + u_num(c, "computedRight");
+      x += inner + (float)u_num(c, "computedRight");
     }
   }
   zx_value children = u_get(self, "children");

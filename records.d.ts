@@ -1882,12 +1882,7 @@ export interface Material {
   size: () => number;
   sort: () => void;
   remove: (arg0: number) => void;
-  set: ((
-    arg0: Attribute,
-    arg1?: Attribute,
-    arg2?: Attribute,
-    arg3?: Attribute
-  ) => void) &
+  set: ((...arg0: Attribute[]) => void) &
     ((arg0: Attribute[] | any | Attributes) => void);
   same: (arg0: Attributes | null, arg1?: boolean) => boolean;
   compare: (arg0: Attribute, arg1: Attribute) => number;
@@ -1916,12 +1911,7 @@ export interface Attributes {
   size: () => number;
   sort: () => void;
   remove: (arg0: number) => void;
-  set: ((
-    arg0: Attribute,
-    arg1?: Attribute,
-    arg2?: Attribute,
-    arg3?: Attribute
-  ) => void) &
+  set: ((...arg0: Attribute[]) => void) &
     ((arg0: Attribute[] | any | Attributes) => void);
   same: (arg0: Attributes | null, arg1?: boolean) => boolean;
   compare: (arg0: Attribute, arg1: Attribute) => number;
@@ -2112,12 +2102,7 @@ export interface Environment {
   clear: () => void;
   size: () => number;
   sort: () => void;
-  set: ((
-    arg0: Attribute,
-    arg1?: Attribute,
-    arg2?: Attribute,
-    arg3?: Attribute
-  ) => void) &
+  set: ((...arg0: Attribute[]) => void) &
     ((arg0: Attribute[] | any | Attributes) => void);
   same: (arg0: Attributes | null, arg1?: boolean) => boolean;
   compare: (arg0: Attribute, arg1: Attribute) => number;
@@ -2127,9 +2112,11 @@ export interface Environment {
   equals: (arg0: unknown) => boolean;
   compareTo: (arg0: Attributes) => number;
   shadowMap: any | null;
-  add: (arg0: BaseLight | BaseLight[] | any) => Environment;
+  add: ((arg0: BaseLight | BaseLight[] | any) => Environment) &
+    ((...arg0: BaseLight[]) => Environment);
   remove: ((arg0: number) => void) &
-    ((arg0: BaseLight | BaseLight[] | any) => Environment);
+    ((arg0: BaseLight | BaseLight[] | any) => Environment) &
+    ((...arg0: BaseLight[]) => Environment);
 }
 
 export type BaseLight<T = any> = {
@@ -4382,8 +4369,10 @@ export declare const ModelInstance: {
   new (arg0: Model, arg1: LightVector): ModelInstance;
   new (arg0: Model, arg1: number, arg2: number, arg3: number): ModelInstance;
   new (arg0: Model, arg1: string[]): ModelInstance;
+  new (arg0: Model, ...arg1: string[]): ModelInstance;
   new (arg0: Model, arg1: any): ModelInstance;
   new (arg0: Model, arg1: WorldMatrix | null, arg2: string[]): ModelInstance;
+  new (arg0: Model, arg1: WorldMatrix | null, ...arg2: string[]): ModelInstance;
   new (arg0: Model, arg1: WorldMatrix | null, arg2: any, arg3?: boolean): ModelInstance;
   new (arg0: ModelInstance, arg1?: WorldMatrix | null, arg2?: boolean): ModelInstance;
   new (arg0: Model, arg1: string, arg2: boolean): ModelInstance;
@@ -5026,14 +5015,8 @@ export declare const Material: {
   new (arg0: string): Material;
   new (arg0: Attribute[] | any | Material): Material;
   new (arg0: string, arg1: Attribute[] | any | Material): Material;
-  new (arg0: Attribute, arg1?: Attribute, arg2?: Attribute, arg3?: Attribute): Material;
-  new (
-    arg0: string,
-    arg1: Attribute,
-    arg2?: Attribute,
-    arg3?: Attribute,
-    arg4?: Attribute
-  ): Material;
+  new (...arg0: Attribute[]): Material;
+  new (arg0: string, ...arg1: Attribute[]): Material;
 };
 export declare const Attributes: { new (): Attributes };
 export declare const Inputs: {

@@ -2560,8 +2560,8 @@ export interface SceneTextStyle {
 }
 
 export type ButtonGroup<T extends Button> = {
-  add: (...arg0: T[]) => void;
-  remove: (...arg0: T[]) => void;
+  add: ((...arg0: T[]) => void) & ((arg0: T[]) => void);
+  remove: ((arg0: T[]) => void) & ((...arg0: T[]) => void);
   clear: () => void;
   uncheckAll: () => void;
   setChecked: (arg0: string | null) => void;
@@ -4996,7 +4996,9 @@ export type List<T> = {
   invalidateHierarchy: () => void;
   pack: () => void;
   needsLayout: () => boolean;
-  setItems: ((...arg0: T[]) => void) & ((arg0: SelectionArray<T>) => void);
+  setItems: ((...arg0: T[]) => void) &
+    ((arg0: T[]) => void) &
+    ((arg0: SelectionArray<T>) => void);
   getItems: () => any;
   clearItems: () => void;
   setStyle: (arg0: SceneListStyle | null) => void;
@@ -5385,7 +5387,9 @@ export type SelectBox<T> = {
   getStyle: () => SceneSelectStyle;
   setStyle: (arg0: SceneSelectStyle | null) => void;
   getItems: () => any;
-  setItems: ((...arg0: T[]) => void) & ((arg0: SelectionArray<T>) => void);
+  setItems: ((...arg0: T[]) => void) &
+    ((arg0: T[]) => void) &
+    ((arg0: SelectionArray<T>) => void);
   clearItems: () => void;
   getSelection: () => ArraySelection<T>;
   getSelected: () => T | null;
@@ -5985,41 +5989,9 @@ export interface Actions {
     ((arg0: number, arg1: SceneCurve | null) => AlphaAction);
   fadeOut: ((arg0: number) => AlphaAction) &
     ((arg0: number, arg1: SceneCurve | null) => AlphaAction);
-  parallel: (() => ParallelAction) &
-    ((arg0: SceneAction) => ParallelAction) &
-    ((arg0: SceneAction, arg1: SceneAction) => ParallelAction) &
-    ((arg0: SceneAction, arg1: SceneAction, arg2: SceneAction) => ParallelAction) &
-    ((
-      arg0: SceneAction,
-      arg1: SceneAction,
-      arg2: SceneAction,
-      arg3: SceneAction
-    ) => ParallelAction) &
-    ((
-      arg0: SceneAction,
-      arg1: SceneAction,
-      arg2: SceneAction,
-      arg3: SceneAction,
-      arg4: SceneAction
-    ) => ParallelAction) &
+  parallel: ((...arg0: SceneAction[]) => ParallelAction) &
     ((arg0: SceneAction[]) => ParallelAction);
-  sequence: (() => SequenceAction) &
-    ((arg0: SceneAction) => SequenceAction) &
-    ((arg0: SceneAction, arg1: SceneAction) => SequenceAction) &
-    ((arg0: SceneAction, arg1: SceneAction, arg2: SceneAction) => SequenceAction) &
-    ((
-      arg0: SceneAction,
-      arg1: SceneAction,
-      arg2: SceneAction,
-      arg3: SceneAction
-    ) => SequenceAction) &
-    ((
-      arg0: SceneAction,
-      arg1: SceneAction,
-      arg2: SceneAction,
-      arg3: SceneAction,
-      arg4: SceneAction
-    ) => SequenceAction) &
+  sequence: ((...arg0: SceneAction[]) => SequenceAction) &
     ((arg0: SceneAction[]) => SequenceAction);
   show: () => VisibleAction;
   hide: () => VisibleAction;
@@ -7293,6 +7265,7 @@ export declare const Touchpad: {
 };
 export declare const ButtonGroup: {
   new <T extends Button>(...arg0: T[]): ButtonGroup<T>;
+  new <T extends Button>(arg0: T[]): ButtonGroup<T>;
 };
 export declare const Cell: { new <T = Actor>(): Cell<T>; defaults: () => Cell };
 export declare const Fixed: {

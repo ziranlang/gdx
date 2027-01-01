@@ -1,28 +1,22 @@
 #include "geometry_types.h"
 #include "vector_values.h"
 #include "matrix_values.h"
-#include "../math/ziran_vector.h"
 
-/* Ziran's geometry works in doubles. Round at the libGDX float boundary. */
-static ZpVec coords(zx_value v) {
-  return (ZpVec){(float)u_num(v, "x"), (float)u_num(v, "y")};
+static Vec2f coords(zx_value v) {
+  return (Vec2f){(float)u_num(v, "x"), (float)u_num(v, "y")};
 }
 
-static float vector2_float_dot(ZpVec a, ZpVec b) {
-  return vector_float_dot(zx_vec3(a.x, a.y, 0), zx_vec3(b.x, b.y, 0));
-}
-
-static ZpVec pair(zx_value args) {
+static Vec2f pair(zx_value args) {
   zx_value first = u_at(args, 0);
   if (u_is_object(first)) {
     return coords(first);
   }
-  return (ZpVec){(float)u_at_number(args, 0), (float)u_at_number(args, 1)};
+  return (Vec2f){(float)u_at_number(args, 0), (float)u_at_number(args, 1)};
 }
 
-static zx_value position(zx_value self, ZpVec p) {
-  u_number(self, "x", (float)p.x);
-  u_number(self, "y", (float)p.y);
+static zx_value position(zx_value self, Vec2f p) {
+  u_number(self, "x", p.x);
+  u_number(self, "y", p.y);
   return self;
 }
 
@@ -69,70 +63,69 @@ enum {
   OPPOSITE_DIRECTION
 };
 
-static zx_value vector(ZpVec p);
+static zx_value vector(Vec2f p);
 
 static zx_value vector_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0);
   int op = u_int(binding, 1);
-  ZpVec a = coords(self), b = pair(args);
+  Vec2f a = coords(self), b = pair(args);
   switch (op) {
   case SET:
     return position(self, b);
   case COPY:
     return vector(a);
   case ADD:
-    return position(self, zp_add(a, b));
+    return position(self, vec2f_add(a, b));
   case SUB:
-    return position(self, zp_sub(a, b));
+    return position(self, vec2f_sub(a, b));
   case SCALE:
     if (u_is_undefined(u_at(args, 1)) && zxv_is_number(u_at(args, 0))) {
-      return position(self, zp_mul(a, b.x));
+      return position(self, vec2f_scale(a, b.x));
     }
-    return position(self, (ZpVec){a.x * b.x, a.y * b.y});
-  case NORMALIZE:
-    if (a.x == 0 && a.y == 0) {
-      return self;
-    }
-    return position(self, zp_mul(a, (float)(1.0 / (float)zp_length(a))));
+    return position(self, (Vec2f){a.x * b.x, a.y * b.y});
+  case NORMALIZE: {
+    float length = vec2f_length(a);
+    return length == 0 ? self : position(self, (Vec2f){a.x / length, a.y / length});
+  }
   case LENGTH:
-    return zxv_number((float)zp_length(a));
+    return zxv_number(vec2f_length(a));
   case SQUARED:
-    return zxv_number((float)zp_dot(a, a));
+    return zxv_number(vec2f_dot(a, a));
   case DISTANCE:
-    return zxv_number((float)zp_length(zp_sub(a, b)));
+    return zxv_number(vec2f_length(vec2f_sub(a, b)));
   case DISTANCE2: {
-    ZpVec delta = zp_sub(a, b);
-    return zxv_number((float)zp_dot(delta, delta));
+    Vec2f delta = vec2f_sub(a, b);
+    return zxv_number(vec2f_dot(delta, delta));
   }
   case DOT:
-    return zxv_number((float)vector2_float_dot(a, b));
+    return zxv_number(vec2f_dot(a, b));
   case CROSS:
-    return zxv_number((float)zp_cross(a, b));
+    return zxv_number(vec2f_cross(a, b));
   case IS_ZERO:
     return zxv_boolean(u_is_undefined(u_at(args, 0)) ? a.x == 0 && a.y == 0
-                                                     : (float)zp_dot(a, a) < b.x);
+                                                     : vec2f_dot(a, a) < b.x);
   case ZERO:
-    return position(self, (ZpVec){0, 0});
+    return position(self, (Vec2f){0, 0});
   case LERP:
   case INTERPOLATE: {
     float t = u_at_number(args, 1);
     if (op == INTERPOLATE) {
       t = u_value_number(zxv_method1(u_at(args, 2), "apply", zxv_number(t)));
     }
-    return position(self, zp_add(zp_mul(a, 1.0f - t), zp_mul(b, t)));
+    return position(self, vec2f_add(vec2f_scale(a, 1.0f - t), vec2f_scale(b, t)));
   }
   case MUL_ADD:
     if (u_is_object(u_at(args, 1))) {
-      ZpVec c = coords(u_at(args, 1));
-      return position(self, zp_add(a, (ZpVec){b.x * c.x, b.y * c.y}));
+      Vec2f c = coords(u_at(args, 1));
+      return position(self, vec2f_add(a, (Vec2f){b.x * c.x, b.y * c.y}));
     }
-    return position(self, zp_add(a, zp_mul(b, (float)u_at_number(args, 1))));
+    return position(self, vec2f_add(a, vec2f_scale(b, u_at_number(args, 1))));
   case LIMIT:
   case LIMIT2:
   case CLAMP:
   case SET_LENGTH:
   case SET_LENGTH2: {
-    float old = (float)zp_dot(a, a), wanted = b.x;
+    float old = vec2f_dot(a, a), wanted = b.x;
     if (op == LIMIT || op == SET_LENGTH) {
       wanted *= wanted;
     }
@@ -143,20 +136,20 @@ static zx_value vector_method(zx_value binding, zx_value args) {
     if (old == 0 || old == wanted || ((op == LIMIT || op == LIMIT2) && old <= wanted)) {
       return self;
     }
-    return position(self, zp_mul(a, (float)sqrt(wanted / old)));
+    return position(self, vec2f_scale(a, (float)sqrt(wanted / old)));
   }
   case ANGLE:
   case ANGLE_DEG:
   case ANGLE_RAD: {
     float radians = (float)atan2(a.y, a.x);
     if (u_is_object(u_at(args, 0))) {
-      float cross = (float)zp_cross(b, a), dot = (float)vector2_float_dot(b, a);
-      radians = (float)atan2(op == ANGLE ? -cross : cross, dot);
+      float cross = op == ANGLE ? vec2f_cross(a, b) : vec2f_cross(b, a);
+      radians = (float)atan2(cross, vec2f_dot(b, a));
     }
     if (op == ANGLE_RAD) {
       return zxv_number(radians);
     }
-    float degrees = radians * (float)(180 / M_PI);
+    float degrees = radians * (180 / GDX_PI);
     if (degrees < 0 && !(op == ANGLE && u_is_object(u_at(args, 0)))) {
       degrees += 360;
     }
@@ -165,19 +158,19 @@ static zx_value vector_method(zx_value binding, zx_value args) {
   case SET_ANGLE:
   case SET_ANGLE_RAD:
     if (op == SET_ANGLE) {
-      b.x = (float)(b.x * (float)(M_PI / 180));
+      b.x *= GDX_PI / 180;
     }
-    return position(self, zp_rotate((ZpVec){(float)zp_length(a), 0}, b.x));
+    return position(self, vec2f_rotate((Vec2f){vec2f_length(a), 0}, b.x));
   case AROUND_DEG:
   case AROUND_RAD: {
     float radians = (float)u_at_number(args, 1);
     if (op == AROUND_DEG) {
-      radians *= (float)(M_PI / 180);
+      radians *= GDX_PI / 180;
     }
-    return position(self, zp_add(zp_rotate(zp_sub(a, b), radians), b));
+    return position(self, vec2f_add(vec2f_rotate(vec2f_sub(a, b), radians), b));
   }
   case ROTATE90:
-    return position(self, b.x >= 0 ? (ZpVec){-a.y, a.x} : (ZpVec){a.y, -a.x});
+    return position(self, b.x >= 0 ? (Vec2f){-a.y, a.x} : (Vec2f){a.y, -a.x});
   case EPSILON_EQUALS: {
     if (u_is_null(u_at(args, 0))) {
       return zxv_boolean(0);
@@ -190,37 +183,36 @@ static zx_value vector_method(zx_value binding, zx_value args) {
   }
   case IS_UNIT: {
     float margin = u_is_undefined(u_at(args, 0)) ? 0.000000001f : b.x;
-    return zxv_boolean(fabs((float)zp_dot(a, a) - 1.0f) < margin);
+    return zxv_boolean(fabs(vec2f_dot(a, a) - 1.0f) < margin);
   }
   case SAME_DIRECTION:
-    return zxv_boolean(vector2_float_dot(a, b) > 0);
+    return zxv_boolean(vec2f_dot(a, b) > 0);
   case OPPOSITE_DIRECTION:
-    return zxv_boolean(vector2_float_dot(a, b) < 0);
+    return zxv_boolean(vec2f_dot(a, b) < 0);
   case ON_LINE:
   case COLLINEAR:
   case OPPOSITE_COLLINEAR:
   case PERPENDICULAR: {
     float epsilon =
         u_is_undefined(u_at(args, 1)) ? 0.000001f : (float)u_at_number(args, 1);
-    float value =
-        (float)(op == PERPENDICULAR ? vector2_float_dot(a, b) : zp_cross(a, b));
+    float value = (float)(op == PERPENDICULAR ? vec2f_dot(a, b) : vec2f_cross(a, b));
     int matches = fabs(value) <= epsilon;
     if (op == COLLINEAR) {
-      matches = matches && vector2_float_dot(a, b) > 0;
+      matches = matches && vec2f_dot(a, b) > 0;
     }
     if (op == OPPOSITE_COLLINEAR) {
-      matches = matches && vector2_float_dot(a, b) < 0;
+      matches = matches && vec2f_dot(a, b) < 0;
     }
     return zxv_boolean(matches);
   }
   case DEGREES:
-    b.x = (float)(b.x * (float)(M_PI / 180));
+    b.x *= GDX_PI / 180;
     break;
   }
-  return position(self, zp_rotate(a, b.x));
+  return position(self, vec2f_rotate(a, b.x));
 }
 
-static zx_value vector(ZpVec p) {
+static zx_value vector(Vec2f p) {
   const char *names[] = {"set",
                          "cpy",
                          "add",
@@ -309,7 +301,7 @@ enum {
 static zx_value rect_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), first = u_at(args, 0);
   int op = u_int(binding, 1);
-  ZpVec a = coords(self), b = pair(args);
+  Vec2f a = coords(self), b = pair(args);
   float w = u_num(self, "width"), h = u_num(self, "height");
   const char *keys[] = {"x", "y", "width", "height"};
   if (op >= SET_X) {
@@ -350,13 +342,13 @@ static zx_value rect_method(zx_value binding, zx_value args) {
     h = u_is_undefined(u_at(args, 1)) ? w : b.y;
     break;
   case CENTER:
-    return position(self, zp_sub(b, (ZpVec){w / 2, h / 2}));
+    return position(self, vec2f_sub(b, (Vec2f){w / 2, h / 2}));
   case GET_CENTER:
-    return position(first, zp_add(a, (ZpVec){w / 2, h / 2}));
+    return position(first, vec2f_add(a, (Vec2f){w / 2, h / 2}));
   case GET_POSITION:
     return position(first, a);
   case GET_SIZE:
-    return position(first, (ZpVec){w, h});
+    return position(first, (Vec2f){w, h});
   case ASPECT:
     return zxv_number(h == 0 ? NAN : w / h);
   case MERGE: {
@@ -369,13 +361,13 @@ static zx_value rect_method(zx_value binding, zx_value args) {
         if (u_is_null(point)) {
           zxv_throw(zxv_record("name", zxv_string("NullPointerException")));
         }
-        ZpVec v = coords(point);
+        Vec2f v = coords(point);
         left = isnan(v.x) || isnan(left) ? NAN : fmin(left, v.x);
         bottom = isnan(v.y) || isnan(bottom) ? NAN : fmin(bottom, v.y);
         right = isnan(v.x) || isnan(right) ? NAN : fmax(right, v.x);
         top = isnan(v.y) || isnan(top) ? NAN : fmax(top, v.y);
       }
-      position(self, (ZpVec){left, bottom});
+      position(self, (Vec2f){left, bottom});
       w = right - left;
       h = top - bottom;
       break;
@@ -388,7 +380,7 @@ static zx_value rect_method(zx_value binding, zx_value args) {
     float x = fmin(a.x, b.x), y = fmin(a.y, b.y);
     w = fmax(a.x + w, right) - x;
     h = fmax(a.y + h, top) - y;
-    position(self, (ZpVec){x, y});
+    position(self, (Vec2f){x, y});
     break;
   }
   case FIT_INSIDE:
@@ -404,7 +396,7 @@ static zx_value rect_method(zx_value binding, zx_value args) {
       h = rw / ratio;
     }
     position(self,
-             (ZpVec){(float)(b.x + rw / 2) - w / 2, (float)(b.y + rh / 2) - h / 2});
+             (Vec2f){(float)(b.x + rw / 2) - w / 2, (float)(b.y + rh / 2) - h / 2});
     break;
   }
   case CONTAINS:
@@ -416,14 +408,14 @@ static zx_value rect_method(zx_value binding, zx_value args) {
     }
     if (u_is_object(first) && zxv_is_number(u_get(first, "width"))) {
       return zxv_boolean(b.x > a.x && b.y > a.y &&
-                         b.x + u_num(first, "width") < a.x + w &&
-                         b.y + u_num(first, "height") < a.y + h);
+                         b.x + (float)u_num(first, "width") < a.x + w &&
+                         b.y + (float)u_num(first, "height") < a.y + h);
     }
     return zxv_boolean(b.x >= a.x && b.y >= a.y && b.x <= a.x + w && b.y <= a.y + h);
   case OVERLAPS:
     /* libGDX requires strict overlap. Edge contact alone is a miss. */
-    return zxv_boolean(a.x < b.x + u_num(first, "width") && a.x + w > b.x &&
-                       a.y < b.y + u_num(first, "height") && a.y + h > b.y);
+    return zxv_boolean(a.x < b.x + (float)u_num(first, "width") && a.x + w > b.x &&
+                       a.y < b.y + (float)u_num(first, "height") && a.y + h > b.y);
   case AREA:
     return zxv_number(w * h);
   case PERIMETER:
@@ -487,7 +479,7 @@ static zx_value scale_size(zx_value binding, zx_value args) {
   float w = u_at_number(args, 0), h = u_at_number(args, 1);
   float tw = u_at_number(args, 2), th = u_at_number(args, 3);
   if (mode >= STRETCH) {
-    return position(out, (ZpVec){mode == STRETCH || mode == STRETCH_X ? tw : w,
+    return position(out, (Vec2f){mode == STRETCH || mode == STRETCH_X ? tw : w,
                                  mode == STRETCH || mode == STRETCH_Y ? th : h});
   }
   int horizontal = mode == SCALE_X;
@@ -499,7 +491,7 @@ static zx_value scale_size(zx_value binding, zx_value args) {
   if (mode == SCALE_CONTAIN && scale > 1) {
     scale = 1;
   }
-  return position(out, (ZpVec){w * scale, h * scale});
+  return position(out, (Vec2f){w * scale, h * scale});
 }
 
 #define SCALING_NAME "com.badlogic.gdx.utils.Scaling"
@@ -510,7 +502,7 @@ static zx_value scaling_new(zx_value binding, zx_value args) {
 }
 
 static zx_value scaling_modes(void) {
-  zx_value modes = zxv_bind(scaling_new, zxv_null()), out = vector((ZpVec){0, 0});
+  zx_value modes = zxv_bind(scaling_new, zxv_null()), out = vector((Vec2f){0, 0});
   const char *names[] = {"fit",     "contain",  "fill",     "fillX", "fillY",
                          "stretch", "stretchX", "stretchY", "none"};
   for (int i = 0; i <= SCALE_NONE; i++) {
@@ -604,10 +596,10 @@ static void zx_module_init(void) {
       "tmp2: Rectangle; };\n");
   zx_value constructor = zxv_bind(new_vector, zxv_undefined());
   vector_statics(constructor, 2);
-  u_set(constructor, "X", vector((ZpVec){1, 0}));
-  u_set(constructor, "Y", vector((ZpVec){0, 1}));
-  u_set(constructor, "Zero", vector((ZpVec){0, 0}));
-  u_set(constructor, "One", vector((ZpVec){1, 1}));
+  u_set(constructor, "X", vector((Vec2f){1, 0}));
+  u_set(constructor, "Y", vector((Vec2f){0, 1}));
+  u_set(constructor, "Zero", vector((Vec2f){0, 0}));
+  u_set(constructor, "One", vector((Vec2f){1, 1}));
   zxv_export("Vector2", gdx_register(constructor, "com.badlogic.gdx.math.Vector2",
                                      GDX_DEFAULT_CTOR, NULL));
   zxv_export("Scaling", scaling_modes());

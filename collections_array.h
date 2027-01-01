@@ -277,6 +277,10 @@ static zx_value object_array_method(zx_value binding, zx_value args) {
     return op == O_RANKED ? u_at(items, selected) : zxv_number(selected);
   }
   if (op == O_ADD_ALL) {
+    if (gdx_gives_values(args)) {
+      first = args;
+      second = zxv_undefined();
+    }
     zx_value source = zxv_is_array(first) ? first : u_get(first, "items");
     int available = zxv_is_array(first) ? zxv_length(first) : u_num(first, "size"),
         offset = u_is_undefined(second) ? 0 : u_value_number(second),

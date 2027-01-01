@@ -30,6 +30,11 @@ static int set_insert(zx_value self, zx_value value) {
 static zx_value set_bulk(zx_value self, zx_value args) {
   zx_value source = u_at(args, 0);
   int old = u_num(self, "size"), kind = collection_key_kind(self);
+  int set = u_is_object(source) && !u_is_undefined(u_get(source, "__gdxSetKind"));
+  if (!set && gdx_gives_values(args)) {
+    source = args;
+    args = zxv_array();
+  }
   int raw = zxv_is_array(source);
   if (!raw && !u_is_undefined(u_get(source, "__gdxSetKind"))) {
     zx_value pairs = collection_pairs(source);

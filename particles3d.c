@@ -29,7 +29,7 @@ static void zx_module_init(void) {
       "/** What a channel holds: \"float\" or \"int\" numbers, or objects of a class. "
       "*/\n"
       "export interface ArrayMaker { get(size: number): unknown[]; }\n"
-      "export interface ChannelDescriptor { id: number; type: unknown; arraySupplier: "
+      "export interface ChannelDescriptor { id: number; type: any; arraySupplier: "
       "ArrayMaker | ((size: number) => unknown[]) | null; count: number; }\n"
       "export interface Channel { id: number; strideSize: number; data: any[]; "
       "add(index: number, ...values: unknown[]): void; swap(first: number, second: "

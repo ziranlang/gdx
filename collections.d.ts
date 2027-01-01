@@ -144,7 +144,8 @@ export type GdxArray<T = unknown> = {
   size: number;
   ordered: boolean;
   add: (arg0: T | null, arg1?: T | null, arg2?: T | null, arg3?: T | null) => void;
-  addAll: (arg0: GdxArray<T> | T[], arg1?: number, arg2?: number) => void;
+  addAll: ((arg0: GdxArray<T> | T[], arg1?: number, arg2?: number) => void) &
+    ((...arg0: (T | null)[]) => void);
   get: (arg0: number) => T;
   set: (arg0: number, arg1: T) => void;
   insert: (arg0: number, arg1: T) => void;
@@ -487,7 +488,8 @@ export type ObjectSet<T = unknown> = {
   toString: (arg0?: string) => string;
   addAll: ((arg0: T[], arg1?: number, arg2?: number) => boolean) &
     ((arg0: GdxArray<T>, arg1?: number, arg2?: number) => void) &
-    ((arg0: ObjectSet<T>) => void);
+    ((arg0: ObjectSet<T>) => void) &
+    ((...arg0: T[]) => boolean);
 };
 export type ObjectSetIterator<T> = {
   hasNextValue: boolean;
@@ -636,7 +638,8 @@ export interface LongSet {
     arg1?: number,
     arg2?: number
   ) => boolean) &
-    ((arg0: LongSet) => boolean);
+    ((arg0: LongSet) => boolean) &
+    ((...arg0: number[]) => boolean);
 }
 
 export interface LongSetIterator {
@@ -667,7 +670,8 @@ export interface IntSet {
     arg1?: number,
     arg2?: number
   ) => void) &
-    ((arg0: IntSet) => void);
+    ((arg0: IntSet) => void) &
+    ((...arg0: number[]) => void);
 }
 
 export interface IntSetIterator {

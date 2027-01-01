@@ -61,4 +61,16 @@ static void gdx_implement(zx_value value, const char *name) {
 static zx_value gdx_invoke(zx_value self, const char *name, zx_value args) {
   return zxv_call_receiver(u_get(self, name), self, args);
 }
+
+/* Whether addAll(a, b, c) gets the values themselves, not an array or a collection that
+ * holds them. Numbers after a collection name a part of it. */
+static int gdx_gives_values(zx_value args) {
+  zx_value first = u_at(args, 0), second = u_at(args, 1);
+  if (zxv_is_array(first) ||
+      (u_is_object(first) && zxv_is_array(u_get(first, "items")))) {
+    return !u_is_undefined(second) && !zxv_is_number(second);
+  }
+  return zxv_length(args) != 1 || !u_is_null(first);
+}
+
 #endif

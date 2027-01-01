@@ -142,10 +142,7 @@ static zx_value v3_method(zx_value binding, zx_value args) {
     }
     return v3_store(self, zx_vec3(a.x * b.x, a.y * b.y, a.z * b.z));
   case V3_UNIT:
-    if (length2 == 0 || length2 == 1) {
-      return self;
-    }
-    return v3_store(self, zx_vec3_scale(a, 1.0f / (float)sqrt(length2)));
+    return v3_store(self, vector_float_unit(a));
   case V3_LENGTH:
     return zxv_number((float)sqrt(length2));
   case V3_SQUARED:
@@ -160,7 +157,7 @@ static zx_value v3_method(zx_value binding, zx_value args) {
   case V3_DOT:
     return zxv_number((float)vector_float_dot(a, b));
   case V3_CROSS:
-    return v3_store(self, zx_vec3_cross(a, b));
+    return v3_store(self, vector_float_cross(a, b));
   case V3_ZERO:
     return v3_store(self, zx_vec3(0, 0, 0));
   case V3_LERP:
@@ -170,18 +167,18 @@ static zx_value v3_method(zx_value binding, zx_value args) {
       t = u_value_number(zxv_method3(u_at(args, 2), "apply", zxv_number(0),
                                      zxv_number(1), zxv_number(t)));
     }
-    return v3_store(self, zx_vec3_add(a, zx_vec3_scale(zx_vec3_sub(b, a), t)));
+    ZxMathVec3 way =
+        zx_vec3((float)(b.x - a.x), (float)(b.y - a.y), (float)(b.z - a.z));
+    return v3_store(self, vector_float_step(a, way, t));
   }
   case V3_MUL_ADD: {
     zx_value second = u_at(args, 1);
-    ZxMathVec3 increment;
-    if (u_is_object(second)) {
-      ZxMathVec3 c = v3_coords(second);
-      increment = zx_vec3(b.x * c.x, b.y * c.y, b.z * c.z);
-    } else {
-      increment = zx_vec3_scale(b, (float)u_at_number(args, 1));
+    if (!u_is_object(second)) {
+      return v3_store(self, vector_float_step(a, b, u_at_number(args, 1)));
     }
-    return v3_store(self, zx_vec3_add(a, increment));
+    ZxMathVec3 c = v3_coords(second);
+    return v3_store(self, zx_vec3(a.x + (float)(b.x * c.x), a.y + (float)(b.y * c.y),
+                                  a.z + (float)(b.z * c.z)));
   }
   case V3_LIMIT:
   case V3_LIMIT2:
@@ -229,10 +226,10 @@ static zx_value v3_method(zx_value binding, zx_value args) {
   case V3_PERPENDICULAR: {
     float epsilon =
         u_is_undefined(u_at(args, 1)) ? 0.000001f : (float)u_at_number(args, 1);
-    ZxMathVec3 cross = zx_vec3_cross(a, b);
+    ZxMathVec3 cross = vector_float_cross(a, b);
     float dot = (float)vector_float_dot(a, b);
     int matches = op == V3_PERPENDICULAR ? fabs(dot) <= epsilon
-                                         : zx_vec3_dot(cross, cross) <= epsilon;
+                                         : vector_float_dot(cross, cross) <= epsilon;
     if (op == V3_COLLINEAR) {
       matches = matches && dot > 0;
     }

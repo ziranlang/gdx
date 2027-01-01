@@ -5,7 +5,6 @@
 #include "paths.h"
 #include "intersector.h"
 #include "float_text.h"
-#include "../math/ziran_vector.h"
 #include "../math/ziran_vector3.h"
 
 enum { SH_CIRCLE, SH_ELLIPSE, SH_GRID2, SH_GRID3 };
@@ -150,7 +149,7 @@ static zx_value shape_method(zx_value captured, zx_value args) {
     u_number(self, "height", (float)point.y);
   } else if (op == SH_CONTAINS || op == SH_OVERLAPS) {
     float dx = x - (float)point.x, dy = y - (float)point.y;
-    float distance = (float)zp_dot((ZpVec){dx, dy}, (ZpVec){dx, dy});
+    float distance = dx * dx + dy * dy;
     if (kind == SH_ELLIPSE) {
       return zxv_boolean(
           dx * dx / (w * .5f * w * .5f) + dy * dy / (h * .5f * h * .5f) <= 1);
@@ -203,8 +202,8 @@ static zx_value shape_new(zx_value context, zx_value args) {
       if (u_is_undefined(second)) {
         radius = u_num(first, "radius");
       } else if (u_is_object(second)) {
-        radius = (float)zp_length((ZpVec){(float)point.x - (float)u_num(second, "x"),
-                                          (float)point.y - (float)u_num(second, "y")});
+        radius = vec2f_length((Vec2f){(float)point.x - (float)u_num(second, "x"),
+                                      (float)point.y - (float)u_num(second, "y")});
       } else {
         radius = u_at_number(args, 1);
       }
