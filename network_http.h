@@ -163,26 +163,12 @@ static int http_is(zx_value method, const char *name) {
   return u_is(zxv_method0(method, "toUpperCase"), name);
 }
 
-static zx_value http_exchange(zx_value request, zx_value args) {
-  zx_value method = zxv_method0(zxv_method0(request, "getMethod"), "toUpperCase"),
-           url = zxv_method0(request, "getUrl"), headers = zxv_array(),
-           content = zxv_method0(request, "getContent"), body = zxv_null();
-  int sends =
-          http_is(method, "POST") || http_is(method, "PUT") || http_is(method, "PATCH"),
-      asks = http_is(method, "GET") || http_is(method, "HEAD");
-  double wait = zxv_as_number(zxv_method0(request, "getTimeOut"));
-  if (asks && !file_absent(content) && zxv_length(content)) {
-    url = net_text(url, "?", content);
-  }
-  zx_value own = zxv_method0(request, "getHeaders"),
-           names = zxv_method0(u_get(own, "__map"), "keys");
-  while (zxv_truth(zxv_method0(names, "hasNext"))) {
-    zx_value name = zxv_method0(names, "next");
-    http_put(headers, name, zxv_to_string(zxv_method1(own, "get", name)));
-  }
-  if (sends) {
-    body = http_body(request);
-  }
+/* Sends what ASKED describes, follows redirects if it "follows" them, and returns the
+ * last reply with its "url". */
+static zx_value http_fetch(zx_value asked) {
+  zx_value method = u_get(asked, "method"), url = u_get(asked, "url"),
+           headers = u_get(asked, "headers"), body = u_get(asked, "body");
+  double wait = u_num(asked, "wait");
   /* Java names the type of a posted body, and forgets it with the body. */
   zx_value plain = headers;
   if (!u_is_null(body) && http_is(method, "POST") &&
@@ -206,11 +192,11 @@ static zx_value http_exchange(zx_value request, zx_value args) {
                                          : "ConnectException",
                 error, zxv_null());
     }
-    zx_value next = zxv_truth(zxv_method0(request, "getFollowRedirects"))
-                        ? http_next(url, done)
-                        : zxv_null();
+    zx_value next =
+        zxv_truth(u_get(asked, "follows")) ? http_next(url, done) : zxv_null();
     if (u_is_null(next)) {
-      return reply_new(done);
+      u_set(done, "url", url);
+      return done;
     }
     url = next;
     if (http_is(method, "POST") && u_num(done, "status") != 307) {
@@ -222,6 +208,31 @@ static zx_value http_exchange(zx_value request, zx_value args) {
   file_fail("ProtocolException", zxv_string("Server redirected too many times (20)"),
             zxv_null());
   return zxv_null();
+}
+
+static zx_value http_exchange(zx_value request, zx_value args) {
+  zx_value method = zxv_method0(zxv_method0(request, "getMethod"), "toUpperCase"),
+           url = zxv_method0(request, "getUrl"), headers = zxv_array(),
+           content = zxv_method0(request, "getContent"), body = zxv_null();
+  int sends =
+          http_is(method, "POST") || http_is(method, "PUT") || http_is(method, "PATCH"),
+      asks = http_is(method, "GET") || http_is(method, "HEAD");
+  double wait = zxv_as_number(zxv_method0(request, "getTimeOut"));
+  if (asks && !file_absent(content) && zxv_length(content)) {
+    url = net_text(url, "?", content);
+  }
+  zx_value own = zxv_method0(request, "getHeaders"),
+           names = zxv_method0(u_get(own, "__map"), "keys");
+  while (zxv_truth(zxv_method0(names, "hasNext"))) {
+    zx_value name = zxv_method0(names, "next");
+    http_put(headers, name, zxv_to_string(zxv_method1(own, "get", name)));
+  }
+  if (sends) {
+    body = http_body(request);
+  }
+  return reply_new(http_fetch(zxv_record(
+      "method", method, "url", url, "headers", headers, "body", body, "wait",
+      zxv_number(wait), "follows", zxv_method0(request, "getFollowRedirects"))));
 }
 
 /* Where REQUEST waits in this client, or -1. */

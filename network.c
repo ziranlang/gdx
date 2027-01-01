@@ -1,6 +1,7 @@
 #include "value.h"
 #include "type_registry.h"
 #include "network_remote.h"
+#include "network_url.h"
 
 /* The network classes of libGDX 1.14.2 (Apache-2.0). Importing this module gives the
  * application its Gdx.net; without it a program links no TCP stack and no HTTP. */
@@ -107,7 +108,32 @@ static void zx_module_init(void) {
       "KEY_UP: number; readonly KEY_TYPED: number; readonly TOUCH_DOWN: number; "
       "readonly TOUCH_UP: number; readonly TOUCH_DRAGGED: number; readonly ACCEL: "
       "number; readonly COMPASS: number; readonly SIZE: number; readonly GYRO: number; "
-      "new (ip: string, port: number): RemoteSender; };\n");
+      "new (ip: string, port: number): RemoteSender; };\n"
+      "export interface URLConnection { connect(): void; getURL(): any; "
+      "getInputStream(): FileInput; getOutputStream(): FileOutput; getHeaderField("
+      "which: string | number | null): string | null; getHeaderFieldKey(index: "
+      "number): string | null; getHeaderFields(): any; getHeaderFieldInt(name: "
+      "string, other: number): number; getContentLength(): number; "
+      "getContentLengthLong(): number; getContentType(): string | null; "
+      "getContentEncoding(): string | null; getRequestProperty(name: string): string "
+      "| null; setRequestProperty(name: string, value: string): void; "
+      "addRequestProperty(name: string, value: string): void; getDoInput(): boolean; "
+      "setDoInput(on: boolean): void; getDoOutput(): boolean; setDoOutput(on: "
+      "boolean): void; getUseCaches(): boolean; setUseCaches(on: boolean): void; "
+      "getAllowUserInteraction(): boolean; setAllowUserInteraction(on: boolean): "
+      "void; getIfModifiedSince(): number; setIfModifiedSince(time: number): void; "
+      "getConnectTimeout(): number; setConnectTimeout(milliseconds: number): void; "
+      "getReadTimeout(): number; setReadTimeout(milliseconds: number): void; }\n"
+      "export declare const URLConnection: object;\n"
+      "/** Sends its request when something asks for the reply, and waits for it. */\n"
+      "export interface HttpURLConnection extends URLConnection { disconnect(): void; "
+      "getRequestMethod(): string; setRequestMethod(method: string): void; "
+      "getResponseCode(): number; getResponseMessage(): string | null; "
+      "getErrorStream(): FileInput | null; getInstanceFollowRedirects(): boolean; "
+      "setInstanceFollowRedirects(on: boolean): void; }\n"
+      "export declare const HttpURLConnection: { new (url: unknown, make?: (address: "
+      "string) => unknown): HttpURLConnection; readonly [status: string]: any; "
+      "getFollowRedirects(): boolean; setFollowRedirects(on: boolean): void; };\n");
   zx_value services = zxv_import("./services.c", "services"), net = network_service(),
            held = zxv_object(), input = zxv_bind(remote_new, held),
            sender = zxv_bind(sender_new, zxv_null()),
@@ -140,4 +166,6 @@ static void zx_module_init(void) {
   zxv_export("RemoteInputListener",
              interface_type(REMOTE_NAME ".RemoteInputListener", inner));
   zxv_export("RemoteSender", gdx_register(sender, SENDER_NAME, 0, NULL));
+  zxv_export("URLConnection", interface_type(URL_CONNECTION_NAME, 0));
+  zxv_export("HttpURLConnection", connection_type());
 }

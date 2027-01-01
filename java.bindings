@@ -629,6 +629,8 @@ com.badlogic.gdx.utils.BufferUtils buffers.c
 java.io.File files.c
 java.io.FileFilter files.c
 java.io.FilenameFilter files.c
+java.net.HttpURLConnection network.c
+java.net.URLConnection network.c
 java.nio.Buffer buffers.c
 java.nio.ByteBuffer buffers.c
 java.nio.CharBuffer buffers.c
