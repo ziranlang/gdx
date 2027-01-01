@@ -594,6 +594,7 @@ static zx_value map_class(int kind) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "import type { IntArray, LongArray } from \"./arrays.c\";\n"
       "export type Collections = object;\n"
       "export type Pools = object;\n"
 
@@ -794,9 +795,7 @@ static void zx_module_init(void) {
       "items: number[]; size: number }, offset?: number, count?: number): void; "
       "addAll(source: IntSet): void; }\n"
       "export interface IntSetIterator { next(): number; remove(): void; reset(): "
-      "void; hasNext: boolean; toArray(): { items: number[]; size: number; "
-      "get(index: number): number; sort(): void; contains(value: number): boolean "
-      "}; }\n"
+      "void; hasNext: boolean; toArray(): IntArray; }\n"
       "export declare const IntSet: { new (): IntSet; new (capacity: number, "
       "loadFactor?: number): IntSet; new (source: IntSet): IntSet; with(source: "
       "number[]): IntSet; with(...items: number[]): IntSet };\n"
@@ -811,9 +810,7 @@ static void zx_module_init(void) {
       "{ items: number[]; size: number }, offset?: number, count?: number): "
       "boolean; addAll(source: LongSet): boolean; }\n"
       "export interface LongSetIterator { next(): number; remove(): void; reset(): "
-      "void; hasNext: boolean; toArray(): { items: number[]; size: number; "
-      "get(index: number): number; sort(): void; contains(value: number): boolean "
-      "}; }\n"
+      "void; hasNext: boolean; toArray(): LongArray; }\n"
       "export declare const LongSet: { new (): LongSet; new (capacity: number, "
       "loadFactor?: number): LongSet; new (source: LongSet): LongSet; with(source: "
       "number[]): LongSet; with(...items: number[]): LongSet };\n"

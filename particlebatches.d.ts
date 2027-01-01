@@ -98,7 +98,7 @@ export interface ParticleInputs {
 
 export type ParticleShader = any & {
   readonly config: Config;
-  init: () => void;
+  init: (() => void) & ((arg0: any, arg1: any | null) => void);
   canRender: (arg0: any) => boolean;
   compareTo: (arg0: any) => number;
   equals: (arg0: any) => boolean;

@@ -163,7 +163,7 @@ static void zx_module_init(void) {
                   "config: Config, program: ShaderProgram | string): DepthShader; "
                   "new(renderable: Renderable, config: Config, prefix: string, "
                   "vertexShader: string, fragmentShader: string): DepthShader; "
-                  "createPrefix(renderable: Renderable, config: Config): string; "
+                  "createPrefix(renderable: Renderable, config: ShaderConfig): string; "
                   "getDefaultVertexShader(): string; getDefaultFragmentShader(): "
                   "string; };\n"
                   "export interface ShaderProvider { getShader(renderable: "

@@ -49,13 +49,29 @@ static void zx_module_init(void) {
       "import type { Resolution as GdxResolution } from \"./records.c\";\n"
       "export type FileKind = {ordinal(): number; name(): string; toString(): "
       "string};\n"
-      "/** java.io.File, as FileHandle.file() and the list filters see it. */\n"
-      "export interface FilePath { getPath(): string; getName(): string; getParent(): "
-      "string | null; getParentFile(): FilePath | null; getAbsolutePath(): string; "
+      "/** java.io.File on a system with / in its paths. */\n"
+      "export interface File { getPath(): string; getName(): string; getParent(): "
+      "string | null; getParentFile(): File | null; getAbsolutePath(): string; "
+      "getAbsoluteFile(): File; getCanonicalPath(): string; getCanonicalFile(): File; "
       "isAbsolute(): boolean; exists(): boolean; isDirectory(): boolean; isFile(): "
-      "boolean; length(): number; lastModified(): number; delete(): boolean; mkdirs(): "
-      "boolean; list(): string[] | null; equals(other: unknown): boolean; toString(): "
-      "string; }\n"
+      "boolean; isHidden(): boolean; canRead(): boolean; canWrite(): boolean; "
+      "canExecute(): boolean; length(): number; lastModified(): number; delete(): "
+      "boolean; mkdir(): boolean; mkdirs(): boolean; createNewFile(): boolean; "
+      "renameTo(target: File): boolean; list(filter?: FilenameFilter | null): string[] "
+      "| null; listFiles(filter?: FileFilter | FilenameFilter | null): File[] | null; "
+      "equals(other: unknown): boolean; hashCode(): number; compareTo(other: File): "
+      "number; toString(): string; }\n"
+      "export declare const File: { new(path: string): File; new(parent: string | File "
+      "| null, child: string): File; readonly separator: string; readonly "
+      "separatorChar: number; readonly pathSeparator: string; readonly "
+      "pathSeparatorChar: number; };\n"
+      "export type FileFilter = ((file: File) => boolean) | { accept(file: File): "
+      "boolean };\n"
+      "export declare const FileFilter: object;\n"
+      "export type FilenameFilter = ((directory: File, name: string) => boolean) | { "
+      "accept(directory: File, name: string): boolean };\n"
+      "export declare const FilenameFilter: object;\n"
+      "export type FilePath = File;\n"
       "/** Bytes are signed in an array and unsigned from read(). */\n"
       "export interface FileInput { read(): number; read(data: number[], offset?: "
       "number, length?: number): number; readAllBytes(): number[]; available(): "
@@ -72,9 +88,6 @@ static void zx_module_init(void) {
       "flush(): void; close(): void; }\n"
       "export interface FileSource { read(data: number[], offset: number, length: "
       "number): number; close(): void; }\n"
-      "type FileFilter = {accept(file: any, name?: any): boolean} | ((file: any, "
-      "name?: "
-      "any) => boolean);\n"
       "export interface FileHandle { path(): string; name(): string; extension(): "
       "string; nameWithoutExtension(): string; pathWithoutExtension(): string; type(): "
       "FileType; file(): FilePath; read(bufferSize?: number): FileInput; "
@@ -86,7 +99,8 @@ static void zx_module_init(void) {
       "null): FileWriter; writeString(text: string, append: boolean, charset?: string "
       "| null): void; writeBytes(data: number[], append: boolean): void; "
       "writeBytes(data: number[], offset: number, length: number, append: boolean): "
-      "void; list(filter?: string | FileFilter): FileHandle[]; isDirectory(): boolean; "
+      "void; list(filter?: string | FileFilter | FilenameFilter): FileHandle[]; "
+      "isDirectory(): boolean; "
       "child(name: string): FileHandle; sibling(name: string): FileHandle; parent(): "
       "FileHandle; mkdirs(): void; exists(): boolean; delete(): boolean; "
       "deleteDirectory(): boolean; emptyDirectory(preserveTree?: boolean): void; "
@@ -135,8 +149,9 @@ static void zx_module_init(void) {
       "portraitHeight: number; readonly folder: string | null; }\n"
       "export declare const ResolutionFileResolver: { new(base: FileHandleResolver | "
       "null, "
-      "...sizes: Resolution[]): FileHandleResolver; choose(...sizes: Resolution[]): "
-      "GdxResolution; };\n"
+      "...sizes: Resolution[]): FileHandleResolver; new(base: FileHandleResolver | "
+      "null, sizes: Resolution[]): FileHandleResolver; choose(...sizes: Resolution[]): "
+      "GdxResolution; choose(sizes: Resolution[]): GdxResolution; };\n"
       "/** Kept in a file once flush() is called. */\n"
       "export interface Preferences { putBoolean(key: string, value: boolean): "
       "Preferences; putInteger(key: string, value: number): Preferences; putLong(key: "
@@ -153,6 +168,10 @@ static void zx_module_init(void) {
       "PRIVATE:string;};");
   zxv_export("MapMode", zxv_record("READ_ONLY", zxv_string("READ_ONLY"), "PRIVATE",
                                    zxv_string("PRIVATE")));
+  zxv_export("File", file_object_class());
+  zxv_export("FileFilter", gdx_register(zxv_object(), "java.io.FileFilter", 0, NULL));
+  zxv_export("FilenameFilter",
+             gdx_register(zxv_object(), "java.io.FilenameFilter", 0, NULL));
   zxv_export("FileHandle", file_handle_class());
   zxv_export("FileHandleStream", gdx_register(zxv_bind(file_stream_new, zxv_null()),
                                               FILE_STREAM_NAME, 0, FILE_HANDLE_NAME));

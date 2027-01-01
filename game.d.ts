@@ -2,8 +2,8 @@
 export interface Viewport {
   update: (arg0: number, arg1: number, arg2?: boolean) => void;
   apply: (arg0?: boolean) => void;
-  project: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
-  unproject: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
+  project: ((arg0: any) => any) & ((arg0: Vector2) => Vector2);
+  unproject: ((arg0: any) => any) & ((arg0: Vector2) => Vector2);
   getPickRay: (arg0: number, arg1: number) => any;
   calculateScissors: (arg0: Matrix4, arg1: any, arg2: any) => void;
   toScreenCoordinates: (arg0: Vector2, arg1: Matrix4) => Vector2;
@@ -94,13 +94,6 @@ export interface Vector2 {
     arg2: { apply: (arg0: number) => number }
   ) => Vector2;
   mul: (arg0: { val: number[] }) => Vector2;
-}
-
-export interface Vector3 {
-  x: number;
-  y: number;
-  z: number;
-  set: (arg0: number, arg1: number, arg2: number) => Vector3;
 }
 
 export interface Matrix4 {
@@ -3177,8 +3170,8 @@ export interface HdpiMode {
 export interface ScreenViewport {
   update: (arg0: number, arg1: number, arg2?: boolean) => void;
   apply: (arg0?: boolean) => void;
-  project: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
-  unproject: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
+  project: ((arg0: any) => any) & ((arg0: Vector2) => Vector2);
+  unproject: ((arg0: any) => any) & ((arg0: Vector2) => Vector2);
   getPickRay: (arg0: number, arg1: number) => any;
   calculateScissors: (arg0: Matrix4, arg1: any, arg2: any) => void;
   toScreenCoordinates: (arg0: Vector2, arg1: Matrix4) => Vector2;
@@ -3213,8 +3206,8 @@ export interface ScreenViewport {
 export interface ExtendViewport {
   update: (arg0: number, arg1: number, arg2?: boolean) => void;
   apply: (arg0?: boolean) => void;
-  project: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
-  unproject: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
+  project: ((arg0: any) => any) & ((arg0: Vector2) => Vector2);
+  unproject: ((arg0: any) => any) & ((arg0: Vector2) => Vector2);
   getPickRay: (arg0: number, arg1: number) => any;
   calculateScissors: (arg0: Matrix4, arg1: any, arg2: any) => void;
   toScreenCoordinates: (arg0: Vector2, arg1: Matrix4) => Vector2;
@@ -3260,8 +3253,8 @@ export interface Scaling {
 export interface ScalingViewport {
   update: (arg0: number, arg1: number, arg2?: boolean) => void;
   apply: (arg0?: boolean) => void;
-  project: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
-  unproject: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
+  project: ((arg0: any) => any) & ((arg0: Vector2) => Vector2);
+  unproject: ((arg0: any) => any) & ((arg0: Vector2) => Vector2);
   getPickRay: (arg0: number, arg1: number) => any;
   calculateScissors: (arg0: Matrix4, arg1: any, arg2: any) => void;
   toScreenCoordinates: (arg0: Vector2, arg1: Matrix4) => Vector2;
@@ -3296,8 +3289,8 @@ export interface ScalingViewport {
 export interface StretchViewport {
   update: (arg0: number, arg1: number, arg2?: boolean) => void;
   apply: (arg0?: boolean) => void;
-  project: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
-  unproject: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
+  project: ((arg0: any) => any) & ((arg0: Vector2) => Vector2);
+  unproject: ((arg0: any) => any) & ((arg0: Vector2) => Vector2);
   getPickRay: (arg0: number, arg1: number) => any;
   calculateScissors: (arg0: Matrix4, arg1: any, arg2: any) => void;
   toScreenCoordinates: (arg0: Vector2, arg1: Matrix4) => Vector2;
@@ -3332,8 +3325,8 @@ export interface StretchViewport {
 export interface FillViewport {
   update: (arg0: number, arg1: number, arg2?: boolean) => void;
   apply: (arg0?: boolean) => void;
-  project: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
-  unproject: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
+  project: ((arg0: any) => any) & ((arg0: Vector2) => Vector2);
+  unproject: ((arg0: any) => any) & ((arg0: Vector2) => Vector2);
   getPickRay: (arg0: number, arg1: number) => any;
   calculateScissors: (arg0: Matrix4, arg1: any, arg2: any) => void;
   toScreenCoordinates: (arg0: Vector2, arg1: Matrix4) => Vector2;
@@ -3368,8 +3361,8 @@ export interface FillViewport {
 export interface FitViewport {
   update: (arg0: number, arg1: number, arg2?: boolean) => void;
   apply: (arg0?: boolean) => void;
-  project: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
-  unproject: ((arg0: Vector2) => Vector2) & ((arg0: Vector3) => Vector3);
+  project: ((arg0: any) => any) & ((arg0: Vector2) => Vector2);
+  unproject: ((arg0: any) => any) & ((arg0: Vector2) => Vector2);
   getPickRay: (arg0: number, arg1: number) => any;
   calculateScissors: (arg0: Matrix4, arg1: any, arg2: any) => void;
   toScreenCoordinates: (arg0: Vector2, arg1: Matrix4) => Vector2;
@@ -3572,6 +3565,7 @@ export interface TextureToken {
 
 export declare const SpriteBatch: { new (arg0: Viewport): SpriteBatch };
 export declare const Texture: {
+  new (): Texture;
   new (arg0: number, arg1: number, arg2: any): Texture;
   new (arg0: string): Texture;
   new (arg0: any, arg1?: boolean): Texture;

@@ -2039,7 +2039,7 @@ export interface Mesh {
   enableInstancedRendering: ((
     arg0: boolean,
     arg1: number,
-    arg2: VertexAttributes
+    arg2: VertexAttributes | VertexAttribute[]
   ) => Mesh) &
     ((arg0: boolean, arg1: number, ...arg2: VertexAttribute[]) => Mesh);
   disableInstancedRendering: () => Mesh;
@@ -2132,7 +2132,11 @@ export interface Environment {
     ((arg0: BaseLight | BaseLight[] | any) => Environment);
 }
 
-export type BaseLight<T = any> = { readonly color: any };
+export type BaseLight<T = any> = {
+  readonly color: any;
+  setColor: ((arg0: any) => BaseLight) &
+    ((arg0: number, arg1: number, arg2: number, arg3: number) => BaseLight);
+};
 
 export interface IndexData {
   dispose: () => void;
@@ -4336,6 +4340,7 @@ export declare const HttpRequestBuilder: {
   new (): HttpRequestBuilder;
   baseUrl: string;
   defaultTimeout: number;
+  json: any;
 };
 export declare const HttpParametersUtils: {
   defaultEncoding: string;
@@ -4358,7 +4363,10 @@ export declare const XmlWriter: { new (arg0: XmlTarget): XmlWriter };
 export declare const XmlReader: { new (): XmlReader };
 export declare const Element: { new (arg0: string, arg1: Element | null): Element };
 export declare const Processor: { readonly prototype: JsonProcessor };
-export declare const JsonMatcher: { new (...arg0: string[]): JsonMatcher };
+export declare const JsonMatcher: {
+  new (...arg0: string[]): JsonMatcher;
+  new (arg0: string[]): JsonMatcher;
+};
 export declare const JsonSkimmer: { new (): JsonSkimmer };
 export declare const JsonToken: { readonly prototype: JsonToken };
 export declare const JsonReader: { new (): JsonReader };
@@ -4882,7 +4890,7 @@ export declare const InstanceBufferObjectSubData: {
   new (
     arg0: boolean,
     arg1: number,
-    arg2: VertexAttributes
+    arg2: VertexAttributes | VertexAttribute[]
   ): InstanceBufferObjectSubData;
   new (
     arg0: boolean,
@@ -4891,14 +4899,18 @@ export declare const InstanceBufferObjectSubData: {
   ): InstanceBufferObjectSubData;
 };
 export declare const InstanceBufferObject: {
-  new (arg0: boolean, arg1: number, arg2: VertexAttributes): InstanceBufferObject;
+  new (
+    arg0: boolean,
+    arg1: number,
+    arg2: VertexAttributes | VertexAttribute[]
+  ): InstanceBufferObject;
   new (arg0: boolean, arg1: number, ...arg2: VertexAttribute[]): InstanceBufferObject;
 };
 export declare const VertexBufferObjectWithVAO: {
   new (
     arg0: boolean,
     arg1: number | any,
-    arg2: VertexAttributes
+    arg2: VertexAttributes | VertexAttribute[]
   ): VertexBufferObjectWithVAO;
   new (
     arg0: boolean,
@@ -4907,7 +4919,11 @@ export declare const VertexBufferObjectWithVAO: {
   ): VertexBufferObjectWithVAO;
 };
 export declare const VertexBufferObjectSubData: {
-  new (arg0: boolean, arg1: number, arg2: VertexAttributes): VertexBufferObjectSubData;
+  new (
+    arg0: boolean,
+    arg1: number,
+    arg2: VertexAttributes | VertexAttribute[]
+  ): VertexBufferObjectSubData;
   new (
     arg0: boolean,
     arg1: number,
@@ -4915,11 +4931,15 @@ export declare const VertexBufferObjectSubData: {
   ): VertexBufferObjectSubData;
 };
 export declare const VertexBufferObject: {
-  new (arg0: boolean, arg1: number, arg2: VertexAttributes): VertexBufferObject;
+  new (
+    arg0: boolean,
+    arg1: number,
+    arg2: VertexAttributes | VertexAttribute[]
+  ): VertexBufferObject;
   new (arg0: boolean, arg1: number, ...arg2: VertexAttribute[]): VertexBufferObject;
 };
 export declare const VertexArray: {
-  new (arg0: number, arg1: VertexAttributes): VertexArray;
+  new (arg0: number, arg1: VertexAttributes | VertexAttribute[]): VertexArray;
   new (arg0: number, ...arg1: VertexAttribute[]): VertexArray;
 };
 export declare const InstanceData: object;
@@ -4932,21 +4952,26 @@ export declare const MeshBuilder: {
   createAttributes: (arg0: number) => VertexAttributes;
 };
 export declare const Mesh: {
-  new (arg0: boolean, arg1: number, arg2: number, arg3: VertexAttributes): Mesh;
+  new (
+    arg0: boolean,
+    arg1: number,
+    arg2: number,
+    arg3: VertexAttributes | VertexAttribute[]
+  ): Mesh;
   new (arg0: boolean, arg1: number, arg2: number, ...arg3: VertexAttribute[]): Mesh;
   new (
     arg0: boolean,
     arg1: boolean,
     arg2: number,
     arg3: number,
-    arg4: VertexAttributes
+    arg4: VertexAttributes | VertexAttribute[]
   ): Mesh;
   new (
     arg0: unknown,
     arg1: boolean,
     arg2: number,
     arg3: number,
-    arg4: VertexAttributes
+    arg4: VertexAttributes | VertexAttribute[]
   ): Mesh;
   new (
     arg0: unknown,

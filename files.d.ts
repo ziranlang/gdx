@@ -19,7 +19,7 @@ export interface FileHandle {
   writeString: (arg0: string, arg1: boolean, arg2?: string | null) => void;
   writeBytes: ((arg0: number[], arg1: boolean) => void) &
     ((arg0: number[], arg1: number, arg2: number, arg3: boolean) => void);
-  list: (arg0?: string | FileFilter) => FileHandle[];
+  list: (arg0?: string | FileFilter | FilenameFilter) => FileHandle[];
   isDirectory: () => boolean;
   child: (arg0: string) => FileHandle;
   sibling: (arg0: string) => FileHandle;
@@ -39,22 +39,37 @@ export interface FileHandle {
   map: (arg0?: string) => any;
 }
 
-export interface FilePath {
+export type FilePath = File;
+
+export interface File {
   getPath: () => string;
   getName: () => string;
   getParent: () => string | null;
-  getParentFile: () => FilePath | null;
+  getParentFile: () => File | null;
   getAbsolutePath: () => string;
+  getAbsoluteFile: () => File;
+  getCanonicalPath: () => string;
+  getCanonicalFile: () => File;
   isAbsolute: () => boolean;
   exists: () => boolean;
   isDirectory: () => boolean;
   isFile: () => boolean;
+  isHidden: () => boolean;
+  canRead: () => boolean;
+  canWrite: () => boolean;
+  canExecute: () => boolean;
   length: () => number;
   lastModified: () => number;
   delete: () => boolean;
+  mkdir: () => boolean;
   mkdirs: () => boolean;
-  list: () => string[] | null;
+  createNewFile: () => boolean;
+  renameTo: (arg0: File) => boolean;
+  list: (arg0?: FilenameFilter | null) => string[] | null;
+  listFiles: (arg0?: FileFilter | FilenameFilter | null) => File[] | null;
   equals: (arg0: unknown) => boolean;
+  hashCode: () => number;
+  compareTo: (arg0: File) => number;
   toString: () => string;
 }
 
@@ -99,7 +114,10 @@ export interface FileWriter {
 }
 
 export type FileFilter =
-  { accept: (arg0: any, arg1?: any) => boolean } | ((arg0: any, arg1?: any) => boolean);
+  ((arg0: File) => boolean) | { accept: (arg0: File) => boolean };
+export type FilenameFilter =
+  | ((arg0: File, arg1: string) => boolean)
+  | { accept: (arg0: File, arg1: string) => boolean };
 
 export interface Preferences {
   putBoolean: (arg0: string, arg1: boolean) => Preferences;
@@ -289,7 +307,7 @@ export interface FileHandleStream {
   writeString: (arg0: string, arg1: boolean, arg2?: string | null) => void;
   writeBytes: ((arg0: number[], arg1: boolean) => void) &
     ((arg0: number[], arg1: number, arg2: number, arg3: boolean) => void);
-  list: (arg0?: string | FileFilter) => FileHandle[];
+  list: (arg0?: string | FileFilter | FilenameFilter) => FileHandle[];
   isDirectory: () => boolean;
   child: (arg0: string) => FileHandle;
   sibling: (arg0: string) => FileHandle;
@@ -318,7 +336,8 @@ export type ResolutionFileResolver = FileHandleResolver;
 export declare const Preferences: { new (arg0: FileHandle): Preferences };
 export declare const ResolutionFileResolver: {
   new (arg0: FileHandleResolver | null, ...arg1: Resolution[]): FileHandleResolver;
-  choose: (...arg0: Resolution[]) => any;
+  new (arg0: FileHandleResolver | null, arg1: Resolution[]): FileHandleResolver;
+  choose: ((...arg0: Resolution[]) => any) & ((arg0: Resolution[]) => any);
 };
 export declare const PrefixFileHandleResolver: {
   new (arg0: FileHandleResolver | null, arg1: string): PrefixFileHandleResolver;
@@ -335,5 +354,15 @@ export declare const FileHandle: {
   new (arg0: string | { getPath: () => string }): FileHandle;
   tempFile: (arg0: string) => FileHandle;
   tempDirectory: (arg0: string) => FileHandle;
+};
+export declare const FilenameFilter: object;
+export declare const FileFilter: object;
+export declare const File: {
+  new (arg0: string): File;
+  new (arg0: string | File | null, arg1: string): File;
+  readonly separator: string;
+  readonly separatorChar: number;
+  readonly pathSeparator: string;
+  readonly pathSeparatorChar: number;
 };
 export declare const MapMode: { readonly READ_ONLY: string; readonly PRIVATE: string };

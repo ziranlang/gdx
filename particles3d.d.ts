@@ -101,6 +101,7 @@ export type ModelInstanceParticleBatch = ParticleBatch & {
 };
 
 export interface ParticleControllerInfluencer {
+  copy: () => ParticleControllerComponent;
   controller: any;
   activateParticles: (arg0: number, arg1: number) => void;
   killParticles: (arg0: number, arg1: number) => void;
@@ -137,7 +138,26 @@ export interface ControllerCopy {
   copy: () => ControllerCopy;
 }
 
+export interface ParticleControllerComponent {
+  copy: () => ParticleControllerComponent;
+  controller: any;
+  activateParticles: (arg0: number, arg1: number) => void;
+  killParticles: (arg0: number, arg1: number) => void;
+  update: () => void;
+  init: () => void;
+  start: () => void;
+  end: () => void;
+  dispose: () => void;
+  allocateChannels: () => void;
+  set: (arg0: any) => void;
+  save: (arg0: unknown, arg1: unknown) => void;
+  load: (arg0: unknown, arg1: unknown) => void;
+  write: (arg0: unknown) => void;
+  read: (arg0: unknown, arg1: unknown) => void;
+}
+
 export interface ModelInfluencer {
+  copy: () => ParticleControllerComponent;
   controller: any;
   activateParticles: (arg0: number, arg1: number) => void;
   killParticles: (arg0: number, arg1: number) => void;
@@ -175,6 +195,7 @@ export interface ModelCopy {
 }
 
 export interface RegionInfluencer {
+  copy: () => ParticleControllerComponent;
   controller: any;
   activateParticles: (arg0: number, arg1: number) => void;
   killParticles: (arg0: number, arg1: number) => void;
@@ -231,6 +252,7 @@ export interface AspectTextureRegion {
 }
 
 export interface DynamicsModifier {
+  copy: () => ParticleControllerComponent;
   controller: any;
   activateParticles: (arg0: number, arg1: number) => void;
   killParticles: (arg0: number, arg1: number) => void;
@@ -268,6 +290,7 @@ export interface ModifierCopy {
 }
 
 export interface Strength {
+  copy: () => ParticleControllerComponent;
   controller: any;
   activateParticles: (arg0: number, arg1: number) => void;
   killParticles: (arg0: number, arg1: number) => void;
@@ -287,6 +310,7 @@ export interface Strength {
 }
 
 export interface Angular {
+  copy: () => ParticleControllerComponent;
   controller: any;
   activateParticles: (arg0: number, arg1: number) => void;
   killParticles: (arg0: number, arg1: number) => void;
@@ -350,6 +374,7 @@ export interface AngularCopy {
 }
 
 export interface Influencer {
+  copy: () => ParticleControllerComponent;
   controller: any;
   activateParticles: (arg0: number, arg1: number) => void;
   killParticles: (arg0: number, arg1: number) => void;
@@ -408,6 +433,7 @@ export type ParticleControllerControllerRenderer = ParticleControllerRenderer & 
   copy: () => ParticleControllerControllerRenderer;
 };
 export type ParticleControllerRenderer<D = any, T = any> = {
+  copy: () => ParticleControllerComponent;
   controller: any;
   activateParticles: (arg0: number, arg1: number) => void;
   killParticles: (arg0: number, arg1: number) => void;
@@ -513,6 +539,7 @@ export interface ScaleInfluencer {
 }
 
 export interface SimpleInfluencer {
+  copy: () => ParticleControllerComponent;
   controller: any;
   activateParticles: (arg0: number, arg1: number) => void;
   killParticles: (arg0: number, arg1: number) => void;
@@ -573,6 +600,7 @@ export interface RegularEmitter {
 }
 
 export interface Emitter {
+  copy: () => ParticleControllerComponent;
   controller: any;
   activateParticles: (arg0: number, arg1: number) => void;
   killParticles: (arg0: number, arg1: number) => void;
@@ -596,23 +624,6 @@ export interface Emitter {
   getMaxParticleCount: () => number;
   setMaxParticleCount: (arg0: number) => void;
   setParticleCount: (arg0: number, arg1: number) => void;
-}
-
-export interface ParticleControllerComponent {
-  controller: any;
-  activateParticles: (arg0: number, arg1: number) => void;
-  killParticles: (arg0: number, arg1: number) => void;
-  update: () => void;
-  init: () => void;
-  start: () => void;
-  end: () => void;
-  dispose: () => void;
-  allocateChannels: () => void;
-  set: (arg0: any) => void;
-  save: (arg0: unknown, arg1: unknown) => void;
-  load: (arg0: unknown, arg1: unknown) => void;
-  write: (arg0: unknown) => void;
-  read: (arg0: unknown, arg1: unknown) => void;
 }
 
 export interface ModelInstanceControllerRenderData {

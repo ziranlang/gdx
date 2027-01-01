@@ -684,7 +684,7 @@ export declare const DepthShader: {
   new (arg0: any, arg1?: Config): DepthShader;
   new (arg0: any, arg1: Config, arg2: any | string): DepthShader;
   new (arg0: any, arg1: Config, arg2: string, arg3: string, arg4: string): DepthShader;
-  createPrefix: (arg0: any, arg1: Config) => string;
+  createPrefix: (arg0: any, arg1: any) => string;
   getDefaultVertexShader: () => string;
   getDefaultFragmentShader: () => string;
 };

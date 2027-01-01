@@ -77,7 +77,8 @@ static void zx_module_init(void) {
       "last: number): void; }\n"
       "export declare const ParticleSorter: { readonly None: { new(): ParticleSorter "
       "}; readonly Distance: { new(): DistanceSorter }; };\n",
-      "export interface ParticleControllerComponent { controller: any; "
+      "export interface ParticleControllerComponent { copy(): "
+      "ParticleControllerComponent; controller: any; "
       "activateParticles(startIndex: number, count: number): void; "
       "killParticles(startIndex: number, count: number): void; update(): void; init(): "
       "void; start(): void; end(): void; dispose(): void; allocateChannels(): void; "

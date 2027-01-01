@@ -287,6 +287,9 @@ static zx_value texture_new(zx_value resource, double width, double height) {
 static zx_value texture_construct(zx_value state, zx_value args) {
   zx_value first = u_at(args, 0), data = first, sources = zxv_undefined();
   int n = gdx_count(args), number = zxv_is_number(first);
+  if (!n) {
+    return texture_create(state, zxv_null(), TEXTURE_NAME);
+  }
   if (n == 3 && !number && zxv_is_number(u_at(args, 2))) {
     return texture_new(first, u_at_number(args, 1), u_at_number(args, 2));
   }
@@ -419,7 +422,7 @@ static void zx_module_init(void) {
       "import type { TextureFilter } from \"./contracts.c\";\n"
       "import type { TextureWrap } from \"./contracts.c\";\n"
       "import type { Rectangle } from \"./gdx.c\";\n"
-      "import type { Camera } from \"./vector3.c\";\n"
+      "import type { Camera, Vector3 } from \"./vector3.c\";\n"
       "import type { Ray } from \"./vector3.c\";\n"
       "import type { TextureData as ImageSource, Pixmap } from \"./pixmaps.c\"; import "
       "type { Format } "

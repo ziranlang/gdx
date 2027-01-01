@@ -1134,6 +1134,7 @@ static zx_value constants_Base(void) {
 
 static void zx_module_init(void) {
   zxv_type_source(
+      "import type { PolygonSpriteBatch } from \"./batches.c\";\n"
       "import type { GdxArray } from \"./collections.c\";\n"
       "import type { ObjectSet } from \"./collections.c\";\n"
       "import type { Color } from \"./color.c\";\n"
@@ -1295,7 +1296,8 @@ static void zx_module_init(void) {
       "PolygonRegion:{new(region:TextureRegion,vertices:number[],triangles:number[]):"
       "PolygonRegion;}; "
       "export interface PolygonSprite "
-      "{getRegion():PolygonRegion;setRegion(region:PolygonRegion):void;set(sprite:"
+      "{draw(batch:PolygonSpriteBatch,alpha?:number):void;getRegion():PolygonRegion;"
+      "setRegion(region:PolygonRegion):void;set(sprite:"
       "PolygonSprite):void;"
       "getVertices():number[];getBoundingRectangle():Rectangle;getColor():Color;"
       "getPackedColor():Color;"
@@ -2238,7 +2240,7 @@ static void zx_module_init(void) {
       "export declare const Buttons: Buttons & { new(): object };\n"
       "export declare const Keys: Keys & { new(): object };\n"
       "export declare const HttpMethods: HttpMethods;\n"
-      "export declare const Version: Version;\n"
+      "export declare const Version: Version & { new(): object };\n"
       "export declare const Usage: Usage & { new(): object };\n"
       "export declare const Batch: BatchConstants;\n"
       "export declare const PolygonBatch: {};\n"

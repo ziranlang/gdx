@@ -82,5 +82,6 @@
   "reject(pattern?: number): void; rejectAll(): void; clear(pattern?: number): "       \
   "void; clearAll(): void; parseStart?(): void; "                                      \
   "parseEnd?(): void; process?(value: JsonValue): void; }\n"                           \
-  "export declare const JsonMatcher: {new(...patterns: string[]): JsonMatcher};\n"
+  "export declare const JsonMatcher: {new(...patterns: string[]): JsonMatcher; "       \
+  "new(patterns: string[]): JsonMatcher};\n"
 #endif

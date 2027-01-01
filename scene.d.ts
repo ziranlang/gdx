@@ -1076,7 +1076,7 @@ export interface Skin {
   getFont: (arg0: string) => any;
   scale: (arg0: SceneDrawable) => void;
   setScale: (arg0: number) => void;
-  setEnabled: (arg0: Actor, arg1: boolean) => void;
+  setEnabled: (arg0: Actor | Styleable, arg1: boolean) => void;
   setEnabledReflection: (arg0: Actor, arg1: boolean) => void;
   getAtlas: () => any | null;
   addRegions: (arg0: unknown) => void;
@@ -1084,6 +1084,8 @@ export interface Skin {
   getRegion: (arg0: string) => any;
   getRegions: (arg0: string) => any | null;
 }
+
+export type Styleable<T = any> = { getStyle: () => any; setStyle: (arg0: any) => void };
 
 export interface SceneTooltipStyle {
   label: any;
@@ -6747,15 +6749,7 @@ export interface TintedDrawable {
   color: any;
 }
 
-export interface DebugRect {
-  set: (arg0: number, arg1: number, arg2: number, arg3: number) => DebugRect;
-  area: () => number;
-  contains: (arg0: number, arg1: number) => boolean;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
+export type DebugRect = any & {};
 
 export interface TouchFocus {
   reset: () => void;
@@ -7064,8 +7058,6 @@ export interface FinishableAction {
 export interface TextFieldListener {
   keyTyped: (arg0: any, arg1: number) => void;
 }
-
-export type Styleable<T = any> = { getStyle: () => any; setStyle: (arg0: any) => void };
 
 export interface Disableable {
   isDisabled: () => boolean;

@@ -46,7 +46,8 @@ export interface BinTree {
   SetType: (arg0: number) => void;
   Init: () => void;
   MovePos: () => void;
-  Create: (arg0: number, arg1: number, arg2: number, arg3: number) => boolean;
+  Create: ((arg0: number, arg1: number, arg2: number, arg3: number) => boolean) &
+    ((arg0: number, arg1: number, arg2: number) => void);
   GetMatches: (arg0: number[]) => number;
   Skip: (arg0: number) => void;
   SetCutValue: (arg0: number) => void;
@@ -56,6 +57,8 @@ export interface BinTree {
   GetMatchLen: (arg0: number, arg1: number, arg2: number) => number;
   GetNumAvailableBytes: () => number;
   ReduceOffsets: (arg0: number) => void;
+  MoveBlock: () => void;
+  ReadBlock: () => void;
 }
 
 export interface InWindow {

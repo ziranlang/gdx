@@ -8319,7 +8319,7 @@ export interface DebugProc {
   ) => void;
 }
 
-export interface GLInterceptor {
+export interface GLCounts {
   getCalls: () => number;
   getTextureBindings: () => number;
   getDrawCalls: () => number;
@@ -8338,6 +8338,344 @@ export interface GLVertexCount {
   value: number;
   put: (arg0: number) => void;
   reset: () => void;
+}
+
+export interface GLInterceptor {
+  getCalls: () => number;
+  getTextureBindings: () => number;
+  getDrawCalls: () => number;
+  getShaderSwitches: () => number;
+  getVertexCount: () => any;
+  reset: () => void;
+  glActiveTexture: (arg0: number) => void;
+  glAttachShader: (arg0: number, arg1: number) => void;
+  glBindAttribLocation: (arg0: number, arg1: number, arg2: string) => void;
+  glBindBuffer: (arg0: number, arg1: number) => void;
+  glBindFramebuffer: (arg0: number, arg1: number) => void;
+  glBindRenderbuffer: (arg0: number, arg1: number) => void;
+  glBindTexture: (arg0: number, arg1: number) => void;
+  glBlendColor: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  glBlendEquation: (arg0: number) => void;
+  glBlendEquationSeparate: (arg0: number, arg1: number) => void;
+  glBlendFunc: (arg0: number, arg1: number) => void;
+  glBlendFuncSeparate: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  glBufferData: (arg0: number, arg1: number, arg2: unknown, arg3: number) => void;
+  glBufferSubData: (arg0: number, arg1: number, arg2: number, arg3: unknown) => void;
+  glCheckFramebufferStatus: (arg0: number) => number;
+  glClear: (arg0: number) => void;
+  glClearColor: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  glClearDepthf: (arg0: number) => void;
+  glClearStencil: (arg0: number) => void;
+  glColorMask: (arg0: boolean, arg1: boolean, arg2: boolean, arg3: boolean) => void;
+  glCompileShader: (arg0: number) => void;
+  glCompressedTexImage2D: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number,
+    arg7: unknown
+  ) => void;
+  glCompressedTexSubImage2D: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number,
+    arg7: number,
+    arg8: unknown
+  ) => void;
+  glCopyTexImage2D: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number,
+    arg7: number
+  ) => void;
+  glCopyTexSubImage2D: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number,
+    arg7: number
+  ) => void;
+  glCreateProgram: () => number;
+  glCreateShader: (arg0: number) => number;
+  glCullFace: (arg0: number) => void;
+  glDeleteBuffer: (arg0: number) => void;
+  glDeleteBuffers: (arg0: number, arg1: unknown) => void;
+  glDeleteFramebuffer: (arg0: number) => void;
+  glDeleteFramebuffers: (arg0: number, arg1: unknown) => void;
+  glDeleteProgram: (arg0: number) => void;
+  glDeleteRenderbuffer: (arg0: number) => void;
+  glDeleteRenderbuffers: (arg0: number, arg1: unknown) => void;
+  glDeleteShader: (arg0: number) => void;
+  glDeleteTexture: (arg0: number) => void;
+  glDeleteTextures: (arg0: number, arg1: unknown) => void;
+  glDepthFunc: (arg0: number) => void;
+  glDepthMask: (arg0: boolean) => void;
+  glDepthRangef: (arg0: number, arg1: number) => void;
+  glDetachShader: (arg0: number, arg1: number) => void;
+  glDisable: (arg0: number) => void;
+  glDisableVertexAttribArray: (arg0: number) => void;
+  glDrawArrays: (arg0: number, arg1: number, arg2: number) => void;
+  glDrawElements: ((arg0: number, arg1: number, arg2: number, arg3: number) => void) &
+    ((arg0: number, arg1: number, arg2: number, arg3: unknown) => void);
+  glEnable: (arg0: number) => void;
+  glEnableVertexAttribArray: (arg0: number) => void;
+  glFinish: () => void;
+  glFlush: () => void;
+  glFramebufferRenderbuffer: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number
+  ) => void;
+  glFramebufferTexture2D: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void;
+  glFrontFace: (arg0: number) => void;
+  glGenBuffer: () => number;
+  glGenBuffers: (arg0: number, arg1: unknown) => void;
+  glGenFramebuffer: () => number;
+  glGenFramebuffers: (arg0: number, arg1: unknown) => void;
+  glGenRenderbuffer: () => number;
+  glGenRenderbuffers: (arg0: number, arg1: unknown) => void;
+  glGenTexture: () => number;
+  glGenTextures: (arg0: number, arg1: unknown) => void;
+  glGenerateMipmap: (arg0: number) => void;
+  glGetActiveAttrib: (
+    arg0: number,
+    arg1: number,
+    arg2: unknown,
+    arg3: unknown
+  ) => string;
+  glGetActiveUniform: (
+    arg0: number,
+    arg1: number,
+    arg2: unknown,
+    arg3: unknown
+  ) => string;
+  glGetAttachedShaders: (
+    arg0: number,
+    arg1: number,
+    arg2: unknown,
+    arg3: unknown
+  ) => void;
+  glGetAttribLocation: (arg0: number, arg1: string) => number;
+  glGetBooleanv: (arg0: number, arg1: unknown) => void;
+  glGetBufferParameteriv: (arg0: number, arg1: number, arg2: unknown) => void;
+  glGetError: () => number;
+  glGetFloatv: (arg0: number, arg1: unknown) => void;
+  glGetFramebufferAttachmentParameteriv: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: unknown
+  ) => void;
+  glGetIntegerv: (arg0: number, arg1: unknown) => void;
+  glGetProgramInfoLog: (arg0: number) => string;
+  glGetProgramiv: (arg0: number, arg1: number, arg2: unknown) => void;
+  glGetRenderbufferParameteriv: (arg0: number, arg1: number, arg2: unknown) => void;
+  glGetShaderInfoLog: (arg0: number) => string;
+  glGetShaderPrecisionFormat: (
+    arg0: number,
+    arg1: number,
+    arg2: unknown,
+    arg3: unknown
+  ) => void;
+  glGetShaderiv: (arg0: number, arg1: number, arg2: unknown) => void;
+  glGetString: (arg0: number) => string;
+  glGetTexParameterfv: (arg0: number, arg1: number, arg2: unknown) => void;
+  glGetTexParameteriv: (arg0: number, arg1: number, arg2: unknown) => void;
+  glGetUniformLocation: (arg0: number, arg1: string) => number;
+  glGetUniformfv: (arg0: number, arg1: number, arg2: unknown) => void;
+  glGetUniformiv: (arg0: number, arg1: number, arg2: unknown) => void;
+  glGetVertexAttribPointerv: (arg0: number, arg1: number, arg2: unknown) => void;
+  glGetVertexAttribfv: (arg0: number, arg1: number, arg2: unknown) => void;
+  glGetVertexAttribiv: (arg0: number, arg1: number, arg2: unknown) => void;
+  glHint: (arg0: number, arg1: number) => void;
+  glIsBuffer: (arg0: number) => boolean;
+  glIsEnabled: (arg0: number) => boolean;
+  glIsFramebuffer: (arg0: number) => boolean;
+  glIsProgram: (arg0: number) => boolean;
+  glIsRenderbuffer: (arg0: number) => boolean;
+  glIsShader: (arg0: number) => boolean;
+  glIsTexture: (arg0: number) => boolean;
+  glLineWidth: (arg0: number) => void;
+  glLinkProgram: (arg0: number) => void;
+  glPixelStorei: (arg0: number, arg1: number) => void;
+  glPolygonOffset: (arg0: number, arg1: number) => void;
+  glReadPixels: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: unknown
+  ) => void;
+  glReleaseShaderCompiler: () => void;
+  glRenderbufferStorage: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number
+  ) => void;
+  glSampleCoverage: (arg0: number, arg1: boolean) => void;
+  glScissor: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  glShaderBinary: (
+    arg0: number,
+    arg1: unknown,
+    arg2: number,
+    arg3: unknown,
+    arg4: number
+  ) => void;
+  glShaderSource: (arg0: number, arg1: string) => void;
+  glStencilFunc: (arg0: number, arg1: number, arg2: number) => void;
+  glStencilFuncSeparate: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number
+  ) => void;
+  glStencilMask: (arg0: number) => void;
+  glStencilMaskSeparate: (arg0: number, arg1: number) => void;
+  glStencilOp: (arg0: number, arg1: number, arg2: number) => void;
+  glStencilOpSeparate: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  glTexImage2D: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number,
+    arg7: number,
+    arg8: unknown
+  ) => void;
+  glTexParameterf: (arg0: number, arg1: number, arg2: number) => void;
+  glTexParameterfv: (arg0: number, arg1: number, arg2: unknown) => void;
+  glTexParameteri: (arg0: number, arg1: number, arg2: number) => void;
+  glTexParameteriv: (arg0: number, arg1: number, arg2: unknown) => void;
+  glTexSubImage2D: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number,
+    arg5: number,
+    arg6: number,
+    arg7: number,
+    arg8: unknown
+  ) => void;
+  glUniform1f: (arg0: number, arg1: number) => void;
+  glUniform1fv: ((arg0: number, arg1: number, arg2: number[], arg3: number) => void) &
+    ((arg0: number, arg1: number, arg2: unknown) => void);
+  glUniform1i: (arg0: number, arg1: number) => void;
+  glUniform1iv: ((arg0: number, arg1: number, arg2: number[], arg3: number) => void) &
+    ((arg0: number, arg1: number, arg2: unknown) => void);
+  glUniform2f: (arg0: number, arg1: number, arg2: number) => void;
+  glUniform2fv: ((arg0: number, arg1: number, arg2: number[], arg3: number) => void) &
+    ((arg0: number, arg1: number, arg2: unknown) => void);
+  glUniform2i: (arg0: number, arg1: number, arg2: number) => void;
+  glUniform2iv: ((arg0: number, arg1: number, arg2: number[], arg3: number) => void) &
+    ((arg0: number, arg1: number, arg2: unknown) => void);
+  glUniform3f: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  glUniform3fv: ((arg0: number, arg1: number, arg2: number[], arg3: number) => void) &
+    ((arg0: number, arg1: number, arg2: unknown) => void);
+  glUniform3i: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  glUniform3iv: ((arg0: number, arg1: number, arg2: number[], arg3: number) => void) &
+    ((arg0: number, arg1: number, arg2: unknown) => void);
+  glUniform4f: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void;
+  glUniform4fv: ((arg0: number, arg1: number, arg2: number[], arg3: number) => void) &
+    ((arg0: number, arg1: number, arg2: unknown) => void);
+  glUniform4i: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void;
+  glUniform4iv: ((arg0: number, arg1: number, arg2: number[], arg3: number) => void) &
+    ((arg0: number, arg1: number, arg2: unknown) => void);
+  glUniformMatrix2fv: ((
+    arg0: number,
+    arg1: number,
+    arg2: boolean,
+    arg3: number[],
+    arg4: number
+  ) => void) &
+    ((arg0: number, arg1: number, arg2: boolean, arg3: unknown) => void);
+  glUniformMatrix3fv: ((
+    arg0: number,
+    arg1: number,
+    arg2: boolean,
+    arg3: number[],
+    arg4: number
+  ) => void) &
+    ((arg0: number, arg1: number, arg2: boolean, arg3: unknown) => void);
+  glUniformMatrix4fv: ((
+    arg0: number,
+    arg1: number,
+    arg2: boolean,
+    arg3: number[],
+    arg4: number
+  ) => void) &
+    ((arg0: number, arg1: number, arg2: boolean, arg3: unknown) => void);
+  glUseProgram: (arg0: number) => void;
+  glValidateProgram: (arg0: number) => void;
+  glVertexAttrib1f: (arg0: number, arg1: number) => void;
+  glVertexAttrib1fv: (arg0: number, arg1: unknown) => void;
+  glVertexAttrib2f: (arg0: number, arg1: number, arg2: number) => void;
+  glVertexAttrib2fv: (arg0: number, arg1: unknown) => void;
+  glVertexAttrib3f: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
+  glVertexAttrib3fv: (arg0: number, arg1: unknown) => void;
+  glVertexAttrib4f: (
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: number,
+    arg4: number
+  ) => void;
+  glVertexAttrib4fv: (arg0: number, arg1: unknown) => void;
+  glVertexAttribPointer: ((
+    arg0: number,
+    arg1: number,
+    arg2: number,
+    arg3: boolean,
+    arg4: number,
+    arg5: number
+  ) => void) &
+    ((
+      arg0: number,
+      arg1: number,
+      arg2: number,
+      arg3: boolean,
+      arg4: number,
+      arg5: unknown
+    ) => void);
+  glViewport: (arg0: number, arg1: number, arg2: number, arg3: number) => void;
 }
 
 export interface GL20 {

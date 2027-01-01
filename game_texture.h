@@ -412,8 +412,11 @@ static zx_value texture_base(zx_value context, zx_value args) {
 
 /* The driver gets DATA now, and again whenever it lost its textures. */
 static zx_value texture_create(zx_value state, zx_value data, const char *name) {
+  /* Texture() is for classes that replace its methods, and has no image. */
+  int empty = u_is_null(data);
   zx_value self =
-      texture_base(zxv_null(), zxv_list(u_get(state, "target"), zxv_undefined()));
+      texture_base(zxv_null(), zxv_list(u_get(state, "target"),
+                                        empty ? zxv_number(0) : zxv_undefined()));
   int kind = texture_kind(self);
   if (kind >= TEXTURE_ARRAY && u_is_null(u_get(services, "gl30"))) {
     texture_error(kind == TEXTURE_ARRAY
@@ -443,6 +446,11 @@ static zx_value texture_create(zx_value state, zx_value data, const char *name) 
   }
   u_set(self, "__shelves", state);
   gdx_identify(self, name);
+  if (empty) {
+    u_number(self, "glTarget", 0);
+    u_set(self, "data", data);
+    return self;
+  }
   texture_load(self, data);
   if (zxv_truth(zxv_method0(data, "isManaged"))) {
     u_push(texture_shelf(state, u_get(services, "app"), 1), self);

@@ -257,11 +257,7 @@ static int file_accepts(zx_value self, zx_value filter, zx_value name, zx_value 
   if (zxv_is_string(filter)) {
     return zxv_ends_with(name, filter);
   }
-  zx_value accept = u_is_function(filter) ? filter : u_get(filter, "accept");
-  zx_value args = u_num(accept, "length") == 2
-                      ? zxv_list(file_object(file_real(self)), name)
-                      : zxv_list(file_object(file_real(child)));
-  return zxv_truth(zxv_call_receiver(accept, filter, args));
+  return file_passes(filter, file_real(self), name, file_real(child));
 }
 
 static zx_value file_list(zx_value self, zx_value filter) {

@@ -287,6 +287,10 @@ static zx_value lz_tree_call(zx_value binding, zx_value args) {
     lz_tree_move(self);
     break;
   case TREE_CREATE: {
+    if (gdx_count(args) == 3) {
+      /* The one of InWindow, which has no search tables. */
+      return lz_in_window_call(zxv_list(self, zxv_number(IW_CREATE)), args);
+    }
     int history = u_int(args, 0), before = u_int(args, 1), longest = u_int(args, 2),
         after = u_int(args, 3);
     if (!lz_tree_plan(&tree, history, longest)) {

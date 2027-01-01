@@ -11652,6 +11652,11 @@ new(~utils.IntFloatMap)  void
 next()  int
 toArray()  ~utils.IntArray
 toArray(~utils.IntArray)  ~utils.IntArray
+@cs ~utils.IntFloatMap.MapIterator|
+= boolean hasNext
+new(~utils.IntFloatMap)  void
+remove()  void
+reset()  void
 @cs ~utils.IntFloatMap.Values|~utils.IntFloatMap.MapIterator
 hasNext()  boolean
 iterator()  .
@@ -11704,6 +11709,11 @@ new(~utils.IntIntMap)  void
 next()  int
 toArray()  ~utils.IntArray
 toArray(~utils.IntArray)  ~utils.IntArray
+@cs ~utils.IntIntMap.MapIterator|
+= boolean hasNext
+new(~utils.IntIntMap)  void
+remove()  void
+reset()  void
 @cs ~utils.IntIntMap.Values|~utils.IntIntMap.MapIterator
 hasNext()  boolean
 iterator()  .
@@ -11756,6 +11766,11 @@ new(~utils.IntMap)  void
 next()  int
 toArray()  ~utils.IntArray
 toArray(~utils.IntArray)  ~utils.IntArray
+@cs ~utils.IntMap.MapIterator<V>|
+= boolean hasNext
+new(~utils.IntMap<V>)  void
+remove()  void
+reset()  void
 @cs ~utils.IntMap.Values<V>|~utils.IntMap.MapIterator<V>|java.lang.Iterable<V>|java.util.Iterator<V>
 hasNext()  boolean
 iterator()  java.util.Iterator<V>
@@ -12315,6 +12330,11 @@ new(~utils.LongMap)  void
 next()  long
 toArray()  ~utils.LongArray
 toArray(~utils.LongArray)  ~utils.LongArray
+@cs ~utils.LongMap.MapIterator<V>|
+= boolean hasNext
+new(~utils.LongMap<V>)  void
+remove()  void
+reset()  void
 @cs ~utils.LongMap.Values<V>|~utils.LongMap.MapIterator<V>|java.lang.Iterable<V>|java.util.Iterator<V>
 hasNext()  boolean
 iterator()  java.util.Iterator<V>
@@ -12442,6 +12462,11 @@ new(~utils.ObjectFloatMap<K>)  void
 next()  K
 toArray()  ~utils.Array<K>
 toArray(~utils.Array<K>)  ~utils.Array<K>
+@cs ~utils.ObjectFloatMap.MapIterator<K>|
+= boolean hasNext
+new(~utils.ObjectFloatMap<K>)  void
+remove()  void
+reset()  void
 @cs ~utils.ObjectFloatMap.Values|~utils.ObjectFloatMap.MapIterator<java.lang.Object>
 hasNext()  boolean
 iterator()  .
@@ -12498,6 +12523,11 @@ new(~utils.ObjectIntMap<K>)  void
 next()  K
 toArray()  ~utils.Array<K>
 toArray(~utils.Array<K>)  ~utils.Array<K>
+@cs ~utils.ObjectIntMap.MapIterator<K>|
+= boolean hasNext
+new(~utils.ObjectIntMap<K>)  void
+remove()  void
+reset()  void
 @cs ~utils.ObjectIntMap.Values|~utils.ObjectIntMap.MapIterator<java.lang.Object>
 hasNext()  boolean
 iterator()  .
@@ -12554,6 +12584,11 @@ new(~utils.ObjectLongMap<K>)  void
 next()  K
 toArray()  ~utils.Array<K>
 toArray(~utils.Array<K>)  ~utils.Array<K>
+@cs ~utils.ObjectLongMap.MapIterator<K>|
+= boolean hasNext
+new(~utils.ObjectLongMap<K>)  void
+remove()  void
+reset()  void
 @cs ~utils.ObjectLongMap.Values|~utils.ObjectLongMap.MapIterator<java.lang.Object>
 hasNext()  boolean
 iterator()  .
@@ -12610,6 +12645,11 @@ new(~utils.ObjectMap<K,java.lang.Object>)  void
 next()  K
 toArray()  ~utils.Array<K>
 toArray(~utils.Array<K>)  ~utils.Array<K>
+@csa ~utils.ObjectMap.MapIterator<K,V,I>||java.lang.Iterable<I>|java.util.Iterator<I>
+= boolean hasNext
+new(~utils.ObjectMap<K,V>)  void
+remove()  void
+reset()  void
 @cs ~utils.ObjectMap.Values<V>|~utils.ObjectMap.MapIterator<java.lang.Object,V,V>
 hasNext()  boolean
 iterator()  .
@@ -13576,6 +13616,67 @@ unproject(~math.Vector2)  ~math.Vector2
 unproject(~math.Vector3)  ~math.Vector3
 update(int,int)  void
 update(int,int,boolean)  void
+@c java.io.File||java.io.Serializable|java.lang.Comparable<java.io.File>
+=s char pathSeparatorChar separatorChar
+=s java.lang.String pathSeparator separator
+canExecute()  boolean
+canRead()  boolean
+canWrite()  boolean
+compareTo(java.io.File)  int
+createNewFile()  boolean
+createTempFile(java.lang.String,java.lang.String) s .
+createTempFile(java.lang.String,java.lang.String,java.io.File) s .
+delete()  boolean
+deleteOnExit()  void
+equals(java.lang.Object)  boolean
+exists()  boolean
+getAbsoluteFile()  .
+getAbsolutePath()  java.lang.String
+getCanonicalFile()  .
+getCanonicalPath()  java.lang.String
+getFreeSpace()  long
+getName()  java.lang.String
+getParent()  java.lang.String
+getParentFile()  .
+getPath()  java.lang.String
+getTotalSpace()  long
+getUsableSpace()  long
+hashCode()  int
+isAbsolute()  boolean
+isDirectory()  boolean
+isFile()  boolean
+isHidden()  boolean
+lastModified()  long
+length()  long
+list()  java.lang.String[]
+list(java.io.FilenameFilter)  java.lang.String[]
+listFiles()  java.io.File[]
+listFiles(java.io.FileFilter)  java.io.File[]
+listFiles(java.io.FilenameFilter)  java.io.File[]
+listRoots() s java.io.File[]
+mkdir()  boolean
+mkdirs()  boolean
+new(java.io.File,java.lang.String)  void
+new(java.lang.String)  void
+new(java.lang.String,java.lang.String)  void
+new(java.net.URI)  void
+renameTo(java.io.File)  boolean
+setExecutable(boolean)  boolean
+setExecutable(boolean,boolean)  boolean
+setLastModified(long)  boolean
+setReadOnly()  boolean
+setReadable(boolean)  boolean
+setReadable(boolean,boolean)  boolean
+setWritable(boolean)  boolean
+setWritable(boolean,boolean)  boolean
+toPath()  java.nio.file.Path
+toString()  java.lang.String
+toURI()  java.net.URI
+toURL()  java.net.URL
+@ia java.io.FileFilter|
+accept(java.io.File) a boolean
+@ia java.io.FilenameFilter|
+accept(java.io.File,java.lang.String) a boolean
 @ca java.nio.Buffer|
 array() a java.lang.Object
 arrayOffset() a int

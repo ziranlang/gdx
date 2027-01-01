@@ -173,8 +173,8 @@ static zx_value xs_method(zx_value binding, zx_value args) {
 
 static zx_value xs_new(zx_value context, zx_value args) {
   zx_value state = zxv_object();
-  zx_value self =
-      u_is_undefined(context) ? zxv_object() : u_bind(xs_method, state, XS_RANGE, 0);
+  /* MathUtils.random is a generator and a method, so each generator can be called. */
+  zx_value self = u_bind(xs_method, state, XS_RANGE, 0);
   const char *methods[] = {"setSeed",    "setState",    "nextFloat",
                            "nextDouble", "nextBoolean", "nextInt",
                            "nextLong",   "nextBytes",   "getState"};

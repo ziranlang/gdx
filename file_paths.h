@@ -143,24 +143,7 @@ static int file_delete_tree(zx_value path, int contents, int keep) {
   return contents ? 1 : file_delete(path);
 }
 
-enum {
-  FILE_PATH,
-  FILE_NAME,
-  FILE_PARENT,
-  FILE_PARENT_FILE,
-  FILE_ABSOLUTE,
-  FILE_IS_ABSOLUTE,
-  FILE_EXISTS,
-  FILE_IS_DIRECTORY,
-  FILE_IS_FILE,
-  FILE_LENGTH,
-  FILE_MODIFIED,
-  FILE_DELETE,
-  FILE_MKDIRS,
-  FILE_LIST,
-  FILE_EQUALS,
-  FILE_TEXT
-};
+#define JAVA_FILE "java.io.File"
 
 static zx_value file_object(zx_value path);
 
@@ -190,56 +173,176 @@ static zx_value file_path_of(zx_value value) {
   return zxv_is_string(value) ? file_path_clean(value) : zxv_method0(value, "getPath");
 }
 
+/* A filter with one value gets a file, one with two the directory and a name. */
+static int file_passes(zx_value filter, zx_value path, zx_value name, zx_value child) {
+  if (file_absent(filter)) {
+    return 1;
+  }
+  zx_value accept = u_is_function(filter) ? filter : u_get(filter, "accept");
+  zx_value args = u_num(accept, "length") == 2 ? zxv_list(file_object(path), name)
+                                               : zxv_list(file_object(child));
+  return zxv_truth(zxv_call_receiver(accept, filter, args));
+}
+
+/* The names or the files of a directory that pass, or null. */
+static zx_value file_entries(zx_value path, zx_value filter, int files) {
+  zx_value names = file_names(path), found = zxv_array();
+  for (int i = 0; !u_is_null(names) && i < (int)zxv_length(names); i++) {
+    zx_value name = u_at(names, i);
+    zx_value child = zxv_length(path) ? file_path_join(path, name) : name;
+    if (file_passes(filter, path, name, child)) {
+      u_push(found, files ? file_object(child) : name);
+    }
+  }
+  return u_is_null(names) ? names : found;
+}
+
+/* Without "." and "..", which the JDK resolves in names that nothing has too. */
+static zx_value file_canonical(zx_value path) {
+  return zxv_call1(zxv_import("ziran/process/path", "resolve"), file_absolute(path));
+}
+
+static int file_create(zx_value path) {
+  zx_value file = file_try(
+      zxv_list(zxv_import("ziran/process/fs", "openSync"), path, zxv_string("wx")));
+  if (zxv_truth(u_at(file, 0))) {
+    zxv_call1(zxv_import("ziran/process/fs", "closeSync"), u_at(file, 1));
+    return 1;
+  }
+  if (!file_exists(path)) {
+    file_fail("IOException", zxv_string("No such file or directory"), zxv_null());
+  }
+  return 0;
+}
+
+static int file_rename(zx_value path, zx_value target) {
+  return file_exists(path) &&
+         file_worked(zxv_list(zxv_import("ziran/process/fs", "renameSync"), path,
+                              file_path_of(target)));
+}
+
+static int file_allows(zx_value path, int mode) {
+  return file_worked(
+      zxv_list(zxv_import("ziran/process/fs", "accessSync"), path, zxv_number(mode)));
+}
+
+static int file_make_directory(zx_value path) {
+  return zxv_length(path) && !file_exists(path) &&
+         file_worked(zxv_list(zxv_import("ziran/process/fs", "mkdirSync"), path));
+}
+
+static int file_compare(zx_value a, zx_value b) {
+  int n = zxv_length(a), m = zxv_length(b);
+  for (int i = 0; i < n && i < m; i++) {
+    int difference = zxv_char_code(a, i) - zxv_char_code(b, i);
+    if (difference) {
+      return difference;
+    }
+  }
+  return n - m;
+}
+
+static int file_hash(zx_value path) {
+  unsigned hash = 0;
+  for (int i = 0; i < zxv_length(path); i++) {
+    hash = hash * 31 + zxv_char_code(path, i);
+  }
+  return (int)(hash ^ 1234321);
+}
+
+static int file_is_file(zx_value path) {
+  zx_value status = file_status(path, 1);
+  return !u_is_undefined(status) && zxv_truth(zxv_method0(status, "isFile"));
+}
+
+static int file_hidden(zx_value path) {
+  zx_value name = file_path_name(path);
+  return zxv_length(name) && zxv_char_code(name, 0) == '.';
+}
+
+static int file_same(zx_value path, zx_value other) {
+  return u_is_object(other) && u_is_function(u_get(other, "getPath")) &&
+         zxv_equal(zxv_method0(other, "getPath"), path);
+}
+
+static zx_value file_or_null(zx_value path) {
+  return u_is_null(path) ? path : file_object(path);
+}
+
+/* clang-format off */
+#define FILE_METHODS(M)                                                                \
+  M(getPath, path)                                                                     \
+  M(toString, path)                                                                    \
+  M(getName, file_path_name(path))                                                     \
+  M(getParent, file_path_parent(path))                                                 \
+  M(getParentFile, file_or_null(file_path_parent(path)))                               \
+  M(getAbsolutePath, file_absolute(path))                                              \
+  M(getAbsoluteFile, file_object(file_absolute(path)))                                 \
+  M(getCanonicalPath, file_canonical(path))                                            \
+  M(getCanonicalFile, file_object(file_canonical(path)))                               \
+  M(isAbsolute, zxv_boolean(zxv_length(path) && zxv_char_code(path, 0) == '/'))        \
+  M(exists, zxv_boolean(file_exists(path)))                                            \
+  M(isDirectory, zxv_boolean(file_is_directory(path)))                                 \
+  M(isFile, zxv_boolean(file_is_file(path)))                                           \
+  M(isHidden, zxv_boolean(file_hidden(path)))                                          \
+  M(canRead, zxv_boolean(file_allows(path, 4)))                                        \
+  M(canWrite, zxv_boolean(file_allows(path, 2)))                                       \
+  M(canExecute, zxv_boolean(file_allows(path, 1)))                                     \
+  M(length, zxv_number(file_size(path)))                                               \
+  M(lastModified, zxv_number(file_modified(path)))                                     \
+  M(delete, zxv_boolean(file_delete(path)))                                            \
+  M(mkdir, zxv_boolean(file_make_directory(path)))                                     \
+  M(mkdirs, zxv_boolean(file_make_directories(path)))                                  \
+  M(createNewFile, zxv_boolean(file_create(path)))                                     \
+  M(renameTo, zxv_boolean(file_rename(path, other)))                                   \
+  M(list, file_entries(path, other, 0))                                                \
+  M(listFiles, file_entries(path, other, 1))                                           \
+  M(equals, zxv_boolean(file_same(path, other)))                                       \
+  M(hashCode, zxv_number(file_hash(path)))                                             \
+  M(compareTo, zxv_number(file_compare(path, file_path_of(other))))
+/* clang-format on */
+
+#define FILE_ENTRY(name, value) FILE_ENTRY_##name,
+#define FILE_NAME(name, value) #name,
+#define FILE_ANSWER(name, value)                                                       \
+  case FILE_ENTRY_##name:                                                              \
+    return value;
+
+enum { FILE_METHODS(FILE_ENTRY) };
+
+static const char *const file_object_names[] = {FILE_METHODS(FILE_NAME)};
+
 static zx_value file_object_call(zx_value binding, zx_value args) {
   zx_value path = u_at(binding, 0), other = u_at(args, 0);
-  switch (u_int(binding, 1)) {
-  case FILE_NAME:
-    return file_path_name(path);
-  case FILE_PARENT:
-    return file_path_parent(path);
-  case FILE_PARENT_FILE:
-    path = file_path_parent(path);
-    return u_is_null(path) ? path : file_object(path);
-  case FILE_ABSOLUTE:
-    return file_absolute(path);
-  case FILE_IS_ABSOLUTE:
-    return zxv_boolean(zxv_length(path) && zxv_char_code(path, 0) == '/');
-  case FILE_EXISTS:
-    return zxv_boolean(file_exists(path));
-  case FILE_IS_DIRECTORY:
-    return zxv_boolean(file_is_directory(path));
-  case FILE_IS_FILE: {
-    zx_value status = file_status(path, 1);
-    return zxv_boolean(!u_is_undefined(status) &&
-                       zxv_truth(zxv_method0(status, "isFile")));
-  }
-  case FILE_LENGTH:
-    return zxv_number(file_size(path));
-  case FILE_MODIFIED:
-    return zxv_number(file_modified(path));
-  case FILE_DELETE:
-    return zxv_boolean(file_delete(path));
-  case FILE_MKDIRS:
-    return zxv_boolean(file_make_directories(path));
-  case FILE_LIST:
-    return file_names(path);
-  case FILE_EQUALS:
-    return zxv_boolean(u_is_object(other) && u_is_function(u_get(other, "getPath")) &&
-                       zxv_equal(zxv_method0(other, "getPath"), path));
-  }
+  switch (u_int(binding, 1)) { FILE_METHODS(FILE_ANSWER) }
   return path;
 }
 
 static zx_value file_object(zx_value path) {
   zx_value self = zxv_object();
-  const char *names[] = {
-      "getPath",         "getName",    "getParent",    "getParentFile",
-      "getAbsolutePath", "isAbsolute", "exists",       "isDirectory",
-      "isFile",          "length",     "lastModified", "delete",
-      "mkdirs",          "list",       "equals",       "toString"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(file_object_call, path, i, 0));
+  for (int i = 0; i < u_count(file_object_names); i++) {
+    u_set(self, file_object_names[i], u_bind(file_object_call, path, i, 0));
   }
-  return self;
+  return gdx_identify(self, JAVA_FILE);
+}
+
+/* new File(path), and new File(parent, child) with a path or a file as the parent. */
+static zx_value file_object_new(zx_value context, zx_value args) {
+  zx_value first = u_at(args, 0);
+  if (u_is_undefined(u_at(args, 1))) {
+    return file_object(file_path_of(first));
+  }
+  return file_object(file_absent(first)
+                         ? file_path_clean(u_at(args, 1))
+                         : file_path_join(file_path_of(first), u_at(args, 1)));
+}
+
+static zx_value file_object_class(void) {
+  zx_value type = gdx_register(zxv_bind(file_object_new, zxv_null()), JAVA_FILE, 0, 0);
+  u_set(type, "separator", zxv_string("/"));
+  u_set(type, "separatorChar", zxv_number('/'));
+  u_set(type, "pathSeparator", zxv_string(":"));
+  u_set(type, "pathSeparatorChar", zxv_number(':'));
+  return type;
 }
 #endif

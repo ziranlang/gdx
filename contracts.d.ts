@@ -697,6 +697,7 @@ export interface PolygonRegion {
 }
 
 export interface PolygonSprite {
+  draw: (arg0: any, arg1?: number) => void;
   getRegion: () => PolygonRegion;
   setRegion: (arg0: PolygonRegion) => void;
   set: (arg0: PolygonSprite) => void;
@@ -3563,7 +3564,7 @@ export declare const NinePatch: NinePatchConstructor;
 export declare const PolygonBatch: {};
 export declare const Batch: BatchConstants;
 export declare const Usage: Usage & { new (): object };
-export declare const Version: Version;
+export declare const Version: Version & { new (): object };
 export declare const HttpMethods: HttpMethods;
 export declare const Keys: Keys & { new (): object };
 export declare const Buttons: Buttons & { new (): object };

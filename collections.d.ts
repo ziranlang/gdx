@@ -644,13 +644,7 @@ export interface LongSetIterator {
   remove: () => void;
   reset: () => void;
   hasNext: boolean;
-  toArray: () => {
-    items: number[];
-    size: number;
-    get: (arg0: number) => number;
-    sort: () => void;
-    contains: (arg0: number) => boolean;
-  };
+  toArray: () => any;
 }
 
 export interface IntSet {
@@ -681,13 +675,7 @@ export interface IntSetIterator {
   remove: () => void;
   reset: () => void;
   hasNext: boolean;
-  toArray: () => {
-    items: number[];
-    size: number;
-    get: (arg0: number) => number;
-    sort: () => void;
-    contains: (arg0: number) => boolean;
-  };
+  toArray: () => any;
 }
 
 export type OrderedMap<K = unknown, V = unknown> = ObjectMap<K, V> & {

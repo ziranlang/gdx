@@ -57,7 +57,7 @@ static zx_value reflect_method(zx_value context, zx_value args) {
     return flags & GDX_ENUM ? zxv_method0(u_get(info, "class"), "values") : zxv_null();
   case 5:
     return zxv_boolean(
-        u_is_object(other) &&
+        (u_is_object(other) || u_is_function(other)) &&
         (zxv_truth(zxv_get(other, u_get(info, "marker"))) ||
          reflect_implements(u_get(other, "__gdxConcreteClass"), u_get(info, "name"))));
   case 6: {

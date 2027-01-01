@@ -391,7 +391,7 @@ export interface TextOutput {
 export interface TimeUtils {}
 
 export interface MathUtils {
-  random: RandomXS128 & ((arg0?: number, arg1?: number) => number);
+  random: RandomXS128;
   randomBoolean: (arg0?: number) => boolean;
   randomSign: () => number;
   randomTriangular: (arg0?: number, arg1?: number, arg2?: number) => number;
@@ -442,7 +442,7 @@ export interface MathUtils {
   readonly degRad: number;
 }
 
-export interface RandomXS128 {
+export type RandomXS128 = ((arg0?: number, arg1?: number) => number) & {
   setSeed: (arg0: number) => void;
   setState: (arg0: number, arg1: number) => void;
   nextFloat: () => number;
@@ -452,8 +452,7 @@ export interface RandomXS128 {
   nextLong: (arg0?: number) => number;
   getState: (arg0: number) => number;
   nextBytes: (arg0: number[]) => void;
-}
-
+};
 export type Pow = Interpolation;
 export type PowIn = Interpolation;
 export type PowOut = Interpolation;
