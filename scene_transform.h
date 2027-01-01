@@ -127,11 +127,16 @@ static void scene_transform(zx_value actor, zx_value point, int inverse) {
   u_number(point, "y", y);
 }
 
+static void scene_not_related(const char *text, zx_value actor) {
+  gdx_raise_with("IllegalArgumentException", text,
+                 u_is_null(actor) ? actor : gdx_invoke(actor, "toString", zxv_array()));
+}
+
 static void scene_descend(zx_value ancestor, zx_value actor, zx_value point) {
   zx_value parent = u_get(actor, "parent");
   if (!zxv_equal(parent, ancestor)) {
     if (u_is_null(parent)) {
-      contract_error("IllegalArgumentException");
+      scene_not_related("Actor is not a descendant: ", actor);
     } else {
       scene_descend(ancestor, parent, point);
     }
@@ -171,7 +176,7 @@ static zx_value scene_coordinates(zx_value binding, zx_value args) {
         break;
       }
       if (u_is_null(actor)) {
-        contract_error("IllegalArgumentException");
+        scene_not_related("Actor is not an ascendant: ", end);
         break;
       }
     } while (1);

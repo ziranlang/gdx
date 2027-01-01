@@ -39,16 +39,11 @@ static int object_array_index(zx_value self, zx_value value, int identity, int l
                             last);
 }
 
-static void object_array_bounds(int index, int size, int insertion) {
-  if (index < 0 || index >= size + insertion) {
-    map_error("IndexOutOfBoundsException");
-  }
-}
-
 static zx_value object_array_remove(zx_value self, int index) {
   int size = u_num(self, "size");
-  object_array_bounds(index, size, 0);
-  zx_value items = u_get(self, "items"), value = u_at(items, index);
+  zx_value items = u_get(self, "items");
+  gdx_check_index(items, "index", index, size, 0);
+  zx_value value = u_at(items, index);
   if (zxv_truth(u_get(self, "ordered"))) {
     zxv_method3(items, "copyWithin", zxv_number(index), zxv_number(index + 1),
                 zxv_number(size));
@@ -152,7 +147,7 @@ static zx_value object_array_method(zx_value binding, zx_value args) {
     return zxv_undefined();
   }
   if (op == O_GET || op == O_SET) {
-    object_array_bounds(index, size, 0);
+    gdx_check_index(items, "index", index, size, 0);
     if (op == O_GET) {
       return u_at(items, index);
     }
@@ -160,7 +155,7 @@ static zx_value object_array_method(zx_value binding, zx_value args) {
     return zxv_undefined();
   }
   if (op == O_INSERT || op == O_INSERT_RANGE) {
-    object_array_bounds(index, size, 1);
+    gdx_check_index(items, "index", index, size, 1);
     int count = op == O_INSERT ? 1 : u_value_number(second);
     if (count < 0) {
       map_error("ArrayIndexOutOfBoundsException");
@@ -180,8 +175,8 @@ static zx_value object_array_method(zx_value binding, zx_value args) {
   }
   if (op == O_SWAP) {
     int other = u_value_number(second);
-    object_array_bounds(index, size, 0);
-    object_array_bounds(other, size, 0);
+    gdx_check_index(items, "first", index, size, 0);
+    gdx_check_index(items, "second", other, size, 0);
     zx_value value = u_at(items, index);
     zxv_set(items, zxv_number(index), u_at(items, other));
     zxv_set(items, zxv_number(other), value);
@@ -202,7 +197,7 @@ static zx_value object_array_method(zx_value binding, zx_value args) {
   }
   if (op == O_POP || op == O_PEEK || op == O_FIRST) {
     if (!size) {
-      map_error("IllegalStateException");
+      gdx_raise("IllegalStateException", "Array is empty.", 0, 0, 0);
     }
     if (op == O_FIRST) {
       return u_at(items, 0);
@@ -221,9 +216,7 @@ static zx_value object_array_method(zx_value binding, zx_value args) {
     int next = op == O_CLEAR      ? 0
                : op == O_TRUNCATE ? (index < size ? index : size)
                                   : index;
-    if (next < 0) {
-      map_error("IllegalArgumentException");
-    }
+    gdx_need_size(next);
     if (op == O_SET_SIZE && next > zxv_length(items)) {
       zx_value resized = zxv_method0(items, "slice");
       int capacity = next < 8 ? 8 : next;
@@ -247,9 +240,7 @@ static zx_value object_array_method(zx_value binding, zx_value args) {
     return items;
   }
   if (op == O_ENSURE) {
-    if (index < 0) {
-      map_error("IllegalArgumentException");
-    }
+    gdx_need_room(index);
     return object_array_reserve(self, size + index);
   }
   if (op == O_TO_ARRAY) {
@@ -271,7 +262,8 @@ static zx_value object_array_method(zx_value binding, zx_value args) {
   if (op == O_RANKED || op == O_RANKED_INDEX) {
     int rank = u_int(args, 1);
     if (rank < 1) {
-      map_error("GdxRuntimeException");
+      gdx_raise("GdxRuntimeException",
+                "nth_lowest must be greater than 0, 1 = first, 2 = second...", 0, 0, 0);
     }
     int selected = rank_index(items, first, rank, size, 0);
     return op == O_RANKED ? u_at(items, selected) : zxv_number(selected);
@@ -285,9 +277,7 @@ static zx_value object_array_method(zx_value binding, zx_value args) {
     int available = zxv_is_array(first) ? zxv_length(first) : u_num(first, "size"),
         offset = u_is_undefined(second) ? 0 : u_value_number(second),
         count = u_is_undefined(second) ? available : u_at_number(args, 2);
-    if (offset < 0 || count < 0 || offset + count > available) {
-      map_error("IllegalArgumentException");
-    }
+    gdx_need_part("start + count", offset, count, available);
     items = object_array_reserve(self, size + count);
     for (int i = 0; i < count; i++) {
       zxv_set(items, zxv_number(size + i), u_at(source, offset + i));
@@ -297,11 +287,12 @@ static zx_value object_array_method(zx_value binding, zx_value args) {
   }
   if (op == O_REMOVE_RANGE) {
     int end = u_value_number(second);
-    object_array_bounds(index, size, 0);
-    object_array_bounds(end, size, 0);
+    gdx_check_index(items, "end", end, size, 0);
     if (index > end) {
-      map_error("IndexOutOfBoundsException");
+      gdx_raise("IndexOutOfBoundsException", "start can't be > end: # > #", index, end,
+                0);
     }
+    gdx_check_index(items, "start", index, size, 0);
     int count = end - index + 1;
     int from = zxv_truth(u_get(self, "ordered"))
                    ? end + 1
@@ -416,7 +407,7 @@ static zx_value object_array_new(zx_value args) {
     capacity = u_value_number(first);
   }
   if (capacity < 0) {
-    map_error("NegativeArraySizeException");
+    gdx_raise("NegativeArraySizeException", "#", capacity, 0, 0);
   }
   for (int i = 0; i < capacity; i++) {
     u_push(items, i < size ? u_at(source, i) : zxv_null());

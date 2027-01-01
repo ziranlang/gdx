@@ -50,9 +50,14 @@ enum {
   M_ITERATOR
 };
 
+/* An exception without a text, as those of the JVM itself. */
 static void map_error(const char *name) {
   zx_value error = zxv_record("name", zxv_string(name));
   zxv_throw(error);
+}
+
+static void map_nested(void) {
+  gdx_raise("GdxRuntimeException", "#iterator() cannot be used nested.", 0, 0, 0);
 }
 
 static int map_equal(zx_value a, zx_value b, int identity) {
@@ -344,7 +349,7 @@ static zx_value map_iterator_method(zx_value binding, zx_value args) {
   int op = u_int(binding, 1), index = u_num(self, "__index"),
       mode = u_num(self, "__mode");
   if (!zxv_truth(u_get(self, "__valid"))) {
-    map_error("GdxRuntimeException");
+    map_nested();
   }
   if (op == I_SELF) {
     return self;
@@ -364,7 +369,7 @@ static zx_value map_iterator_method(zx_value binding, zx_value args) {
   if (op == I_REMOVE) {
     int last = u_num(self, "__last");
     if (last < 0) {
-      map_error("IllegalStateException");
+      gdx_raise("IllegalStateException", "next must be called before remove.", 0, 0, 0);
     }
     zx_value key = u_at(u_at(pairs, last), 0);
     zx_value storage = u_get(map, "__storage");

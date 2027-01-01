@@ -221,10 +221,10 @@ static zx_value patch_new(zx_value context, zx_value args) {
         tiles[i] = u_is_undefined(tile) ? zxv_null() : tile;
       }
     } else {
-      if (u_is_null(source)) {
+      if (u_is_null(source) && count == 5) {
         patch_fail("IllegalArgumentException", "region cannot be null.");
       }
-      zx_value r = u_is_function(u_get(source, "getRegionWidth"))
+      zx_value r = u_is_null(source) || u_is_function(u_get(source, "getRegionWidth"))
                        ? source
                        : region_new(zxv_null(), zxv_list(source));
       if (count == 5) {

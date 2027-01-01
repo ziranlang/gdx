@@ -133,11 +133,11 @@ static zx_value attributes_compare(zx_value self, zx_value other, int op, int va
 static void environment_light(zx_value self, zx_value light, int add) {
   const char *names[] = {"directionalLights", "pointLights", "spotLights"};
   if (!u_is_object(light) || !zxv_is_number(u_get(light, "lightType"))) {
-    json_error("GdxRuntimeException");
+    gdx_raise("GdxRuntimeException", "Unknown light type", 0, 0, 0);
   }
   int kind = u_num(light, "lightType");
   if (kind < 1 || kind > 3) {
-    json_error("GdxRuntimeException");
+    gdx_raise("GdxRuntimeException", "Unknown light type", 0, 0, 0);
   }
   zx_value cls = u_get(u_get(self, "__registry"), names[kind - 1]);
   unsigned type = material_init(cls);

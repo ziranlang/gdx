@@ -44,9 +44,19 @@ static zx_value queue_resize(zx_value queue, int capacity) {
   return items;
 }
 
+static void queue_check(int index, int size) {
+  if (index < 0) {
+    gdx_raise("IndexOutOfBoundsException", "index can't be < 0: #", index, 0, 0);
+  }
+  if (index >= size) {
+    gdx_raise("IndexOutOfBoundsException", "index can't be >= size: # >= #", index,
+              size, 0);
+  }
+}
+
 static zx_value queue_remove(zx_value queue, int index) {
   int size = u_num(queue, "size"), head = u_num(queue, "__head");
-  object_array_bounds(index, size, 0);
+  queue_check(index, size);
   zx_value items = u_get(queue, "__queueItems");
   int length = zxv_length(items), slot = (head + index) % length;
   zx_value value = u_at(items, slot);
@@ -159,11 +169,11 @@ static zx_value queue_method(zx_value binding, zx_value args) {
   } else {
     int indexed = op == Q_GET || op == Q_REMOVE_INDEX;
     if (!indexed && !size) {
-      map_error("NoSuchElementException");
+      gdx_raise("NoSuchElementException", "Queue is empty.", 0, 0, 0);
     }
     int index =
         indexed ? u_int(args, 0) : (op == Q_LAST || op == Q_REMOVE_LAST ? size - 1 : 0);
-    object_array_bounds(index, size, 0);
+    queue_check(index, size);
     if (op == Q_GET || op == Q_FIRST || op == Q_LAST) {
       return queue_item(self, index);
     }
@@ -176,7 +186,7 @@ static zx_value queue_new(zx_value binding, zx_value args) {
   int capacity = u_is_undefined(u_at(args, 0)) ? 16 : u_int(args, 0);
   int typed = array_type(u_at(args, 1));
   if (capacity < 0 && !typed) {
-    map_error("NegativeArraySizeException");
+    gdx_raise("NegativeArraySizeException", "#", capacity, 0, 0);
   }
   int longs = zxv_truth(binding);
   zx_value self = zxv_record("size", zxv_number(0), "__longQueue", zxv_boolean(longs));

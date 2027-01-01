@@ -48,11 +48,21 @@ static void json_scalar(zx_value self, zx_value value, zx_value text) {
   }
 }
 
+static zx_value json_kind_name(zx_value self) {
+  zx_value kind = u_get(self, "valueType");
+  return u_is_null(kind) ? zxv_string("null") : zxv_method0(kind, "toString");
+}
+
 static zx_value json_convert(zx_value self, int target, zx_value array) {
   int kind = json_kind(self);
   zx_value text = u_get(self, "stringValue");
   if (kind < JV_STRING || (kind == JV_NULL && target != J_STRING)) {
-    json_error("IllegalStateException");
+    /* In the order of the kinds above. */
+    const char *names[] = {"string",  "float", "double", "long", "int",
+                           "boolean", "byte",  "short",  "char"};
+    zx_value what = zxv_concat(zxv_string(names[target]), zxv_string(": "));
+    gdx_raise_with("IllegalStateException", "Value cannot be converted to ",
+                   zxv_concat(what, json_kind_name(self)));
   }
   double value = u_num(self, kind == JV_DOUBLE ? "doubleValue" : "longValue");
   if (target == J_STRING) {

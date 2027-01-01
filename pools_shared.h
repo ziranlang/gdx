@@ -48,7 +48,7 @@ enum { POOLS_GET, POOLS_SET, POOLS_OBTAIN, POOLS_FREE, POOLS_FREE_ALL };
 
 static zx_value pools_key(zx_value type) {
   if (u_is_null(type)) {
-    map_error("IllegalArgumentException");
+    gdx_raise("IllegalArgumentException", "type cannot be null.", 0, 0, 0);
   }
   zx_value info = gdx_known_class(type);
   return u_is_undefined(info) ? type : u_get(info, "name");
@@ -119,7 +119,7 @@ static zx_value pools_call(zx_value binding, zx_value args) {
   }
   case POOLS_FREE_ALL: {
     if (u_is_null(first)) {
-      map_error("IllegalArgumentException");
+      gdx_raise("IllegalArgumentException", "objects cannot be null.", 0, 0, 0);
     }
     zx_value pool = zxv_undefined();
     for (int i = 0; i < u_num(first, "size"); i++) {
@@ -142,7 +142,7 @@ static zx_value pools_call(zx_value binding, zx_value args) {
   }
   default: {
     if (u_is_null(first)) {
-      map_error("IllegalArgumentException");
+      gdx_raise("IllegalArgumentException", "object cannot be null.", 0, 0, 0);
     }
     zx_value pool = pools_find(self, gdx_class_name(first));
     if (!u_is_undefined(pool)) {

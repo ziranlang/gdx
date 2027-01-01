@@ -69,18 +69,26 @@ static zx_value mesh_data_read(zx_value self, zx_value args, int index) {
       count = limit - from;
     }
     if (from < 0 || from >= limit || count > limit - from) {
-      builder_error("IllegalArgumentException", "Invalid index range");
+      gdx_raise("IllegalArgumentException",
+                "Invalid range specified, offset: #, count: #, max: #", from, count,
+                limit);
     }
   } else {
     if (count == -1) {
       count = limit - from < room ? limit - from : room;
     }
     if (from < 0 || count <= 0 || count > limit - from || offset < 0 || room <= 0) {
-      builder_error("IndexOutOfBoundsException", "Invalid vertex range");
+      gdx_raise("IndexOutOfBoundsException", NULL, 0, 0, 0);
     }
   }
-  if (offset < 0 || count > room) {
-    builder_error("IllegalArgumentException", "Insufficient target capacity");
+  if (count > room) {
+    gdx_raise("IllegalArgumentException",
+              index ? "not enough room in indices array, has # shorts, needs #"
+                    : "not enough room in vertices array, has # floats, needs #",
+              zxv_length(target), count, 0);
+  }
+  if (offset < 0) {
+    gdx_raise("IndexOutOfBoundsException", NULL, 0, 0, 0);
   }
   for (int i = 0; i < count; i++) {
     zxv_set(target, zxv_number(offset + i), nio_load(data, from + i));
@@ -106,11 +114,20 @@ static void mesh_data_point(zx_value data, int pos, int dimensions, zx_value poi
   }
 }
 
+static void mesh_bad_range(int start, int count, int stride, int length) {
+  zx_value text =
+      gdx_text("start = #, count = #, vertexSize = #, length = ", start, count, stride);
+  gdx_raise_with("IndexOutOfBoundsException", "",
+                 zxv_concat(text, zxv_to_string(zxv_number(length))));
+}
+
 static void mesh_data_transform(zx_value matrix, zx_value data, int stride, int offset,
                                 int dim, int start, int count, int uv) {
-  if (stride < 1 || offset < 0 || dim < 1 || dim > 3 || offset > stride - dim ||
-      start < 0 || count < 1 || count > (int)zxv_length(data) / stride - start) {
-    builder_error("IndexOutOfBoundsException", "Invalid mesh transform range");
+  if (stride < 1 || offset < 0 || dim < 1 || dim > 3 || offset > stride - dim) {
+    gdx_raise("IndexOutOfBoundsException", NULL, 0, 0, 0);
+  }
+  if (start < 0 || count < 1 || count > (int)zxv_length(data) / stride - start) {
+    mesh_bad_range(start, count, stride, zxv_length(data));
   }
   zx_value point = uv ? zxv_call0(zxv_import("./gdx.c", "Vector2")) : model_vec3();
   for (int i = start; i < start + count; i++) {
@@ -175,8 +192,10 @@ static zx_value mesh_data_bounds(zx_value self, zx_value args, int op) {
   }
   int limit = radius || (ranged && indices) ? indices : mesh_data_count(self);
   if (first < 0 || count < 1 || count > limit - first) {
-    builder_error("GdxRuntimeException",
-                  radius ? "Not enough indices" : "Invalid vertex range");
+    gdx_raise("GdxRuntimeException",
+              radius ? "Not enough indices"
+                     : "Invalid part specified ( offset=#, count=#, max=# )",
+              first, count, limit);
   }
   zx_value attr = mesh_data_attr(self, 1);
   if (u_is_null(attr)) {
@@ -335,7 +354,7 @@ static void mesh_change(zx_value self, zx_value args, int op) {
   int start = part ? u_int(args, 1) : 0;
   int count = part ? u_int(args, 2) : mesh_data_count(self);
   if (start < 0 || count < 1 || count > mesh_data_count(self) - start) {
-    builder_error("IndexOutOfBoundsException", "Invalid mesh transform range");
+    gdx_raise("IndexOutOfBoundsException", NULL, 0, 0, 0);
   }
   zx_value values = mesh_items(mesh_vertices(self), start * stride, count * stride);
   if (op == MESH_SCALE) {

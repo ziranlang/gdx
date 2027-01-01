@@ -36,7 +36,7 @@ static zx_value bounce_parameters(zx_value args) {
   }
   int n = u_int(args, 0);
   if (n < 2 || n > 5) {
-    bounce_error("bounces cannot be < 2 or > 5");
+    gdx_raise("IllegalArgumentException", "bounces cannot be < 2 or > 5: #", n, 0, 0);
   }
   /* The first segment starts halfway through the first parabola. */
   float widths[] = {1.2f, .4f,  0,   0,    0, .8f, .4f, .2f, 0,   0,

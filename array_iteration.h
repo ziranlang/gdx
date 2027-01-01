@@ -75,7 +75,7 @@ static void delayed_schedule(zx_value self, int index) {
 static zx_value delayed_end(zx_value self, zx_value args) {
   int depth = u_num(self, "__depth");
   if (depth == 0) {
-    map_error("IllegalStateException");
+    gdx_raise("IllegalStateException", "begin must be called before end.", 0, 0, 0);
   }
   u_number(self, "__depth", depth - 1);
   if (depth == 1) {
@@ -149,7 +149,7 @@ static zx_value iteration_mutate(zx_value binding, zx_value args) {
       }
       return zxv_boolean(remaining != size);
     }
-    map_error("IllegalStateException");
+    gdx_raise("IllegalStateException", "Invalid between begin/end.", 0, 0, 0);
   }
   return zxv_call(u_at(binding, 2), args);
 }

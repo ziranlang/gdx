@@ -25,7 +25,7 @@ static zx_value scene_listeners(zx_value actor, int capture, int create) {
 
 static void scene_notify(zx_value actor, zx_value event, int capture) {
   if (u_is_null(zxv_method0(event, "getTarget"))) {
-    contract_error("IllegalArgumentException");
+    gdx_raise("IllegalArgumentException", "The event target cannot be null.", 0, 0, 0);
   }
   zx_value list = scene_listeners(actor, capture, 0);
   if (u_is_undefined(list) || !u_num(list, "size")) {
@@ -108,7 +108,7 @@ static zx_value scene_dispatch(zx_value binding, zx_value args) {
     return list;
   }
   if (u_is_null(first)) {
-    contract_error("IllegalArgumentException");
+    gdx_raise("IllegalArgumentException", "listener cannot be null.", 0, 0, 0);
   }
   if (!u_is_undefined(u_get(first, "__sceneListener"))) {
     first = zxv_call0(u_get(first, "__sceneListener"));

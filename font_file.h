@@ -3,14 +3,16 @@
 #include "text_lines.h"
 
 /* BitmapFontData.load from libGDX 1.14.2 (Apache-2.0): AngelCode text files. Every
- * problem in a file ends as the same error, so the inner messages are not kept. */
-static void font_bad(void) {
-  json_error("GdxRuntimeException");
+ * problem in a file ends as the same error, which has the one thrown here as its cause.
+ */
+static void font_bad(const char *text) {
+  gdx_raise(text ? "GdxRuntimeException" : "ArrayIndexOutOfBoundsException", text, 0, 0,
+            0);
 }
 
 static zx_value font_need(zx_value line) {
   if (u_is_null(line)) {
-    font_bad();
+    font_bad("File is empty.");
   }
   return line;
 }
@@ -58,7 +60,7 @@ static zx_value font_words(zx_value line) {
 
 static zx_value font_word(zx_value words, int i) {
   if (i >= zxv_length(words)) {
-    font_bad();
+    font_bad(NULL);
   }
   return u_at(words, i);
 }
@@ -71,7 +73,7 @@ static float font_real(zx_value words, int i) {
   zx_value text = font_word(words, i);
   double value = 0;
   if (!gdx_parse_real(text, 0, zxv_length(text), 1, &value)) {
-    font_bad();
+    font_bad(NULL);
   }
   return (float)value;
 }
@@ -80,12 +82,12 @@ static void font_padding(zx_value self, zx_value line) {
   line = text_part(line, text_find(line, "padding=") + 8, zxv_length(line));
   int end = text_find(line, " ");
   if (end < 0) {
-    font_bad();
+    font_bad("Invalid padding.");
   }
   zx_value parts = zxv_method1(text_part(line, 0, end), "split", zxv_string(","));
   const char *names[] = {"padTop", "padRight", "padBottom", "padLeft"};
   if (zxv_length(parts) != 4) {
-    font_bad();
+    font_bad("Invalid padding.");
   }
   for (int i = 0; i < 4; i++) {
     u_number(self, names[i], font_int(u_at(parts, i)));
@@ -98,7 +100,7 @@ static int font_common(zx_value self, zx_value line, int *pages) {
   int n = zxv_length(parts);
   if (n < 3 || !text_starts(u_at(parts, 1), "lineHeight=") ||
       !text_starts(u_at(parts, 2), "base=")) {
-    font_bad();
+    font_bad("Invalid common header.");
   }
   zx_value height = u_at(parts, 1), base = u_at(parts, 2);
   u_number(self, "lineHeight", font_int(text_part(height, 11, zxv_length(height))));
@@ -124,7 +126,7 @@ static zx_value font_page(zx_value file, zx_value line, int page) {
         end++;
       }
       if (font_int(text_part(line, at + 3, end)) != page) {
-        font_bad();
+        font_bad("Page IDs must be indices starting at 0");
       }
       break;
     }
@@ -145,7 +147,7 @@ static zx_value font_page(zx_value file, zx_value line, int page) {
                          "join", zxv_string("/"));
     }
   }
-  font_bad();
+  font_bad("Missing: file");
   return zxv_null();
 }
 

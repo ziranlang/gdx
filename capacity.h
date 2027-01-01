@@ -3,12 +3,19 @@
 
 /* The portable storage grows by itself, so a capacity only has to be a valid
  * request. The checks follow ObjectSet.tableSize(). */
-static int table_valid(int capacity, float load) {
+static int table_valid(int capacity, float load, const char *what) {
   if (capacity < 0) {
-    map_error("IllegalArgumentException");
+    gdx_raise("IllegalArgumentException", what, capacity, 0, 0);
   }
   /* Rounding above 2^30 up to a power of two overflows in Java. */
   return !(ceil((float)capacity / load) > 1073741824.0);
+}
+
+static const char table_capacity[] = "capacity must be >= 0: #",
+                  table_maximum[] = "maximumCapacity must be >= 0: #";
+
+static void table_overflow(void) {
+  gdx_raise("NegativeArraySizeException", "-2147483648", 0, 0, 0);
 }
 
 static float table_load(zx_value args) {
@@ -17,11 +24,13 @@ static float table_load(zx_value args) {
   if (copy) {
     load = u_num(u_at(args, 0), "__load");
   } else if (load <= 0 || load >= 1) {
-    map_error("IllegalArgumentException");
+    zxv_throw(zxv_record("name", zxv_string("IllegalArgumentException"), "message",
+                         zxv_concat(zxv_string("loadFactor must be > 0 and < 1: "),
+                                    gdx_float_text(load))));
   }
-  if (!copy &&
-      !table_valid(u_is_undefined(u_at(args, 0)) ? 51 : u_int(args, 0), load)) {
-    map_error("NegativeArraySizeException");
+  if (!copy && !table_valid(u_is_undefined(u_at(args, 0)) ? 51 : u_int(args, 0), load,
+                            table_capacity)) {
+    table_overflow();
   }
   return load;
 }
@@ -40,18 +49,18 @@ static zx_value capacity_method(zx_value binding, zx_value args) {
     if (!u_is_undefined(order)) {
       zxv_method0(order, "clear");
     }
-    int valid = table_valid(count, load);
+    int valid = table_valid(count, load, table_capacity);
     zxv_call0(u_at(binding, 2));
     if (!valid) {
-      map_error("NegativeArraySizeException");
+      table_overflow();
     }
   } else if (op == CAPACITY_ENSURE) {
-    table_valid(gdx_i32(u_num(self, "size") + (double)count), load);
+    table_valid(gdx_i32(u_num(self, "size") + (double)count), load, table_capacity);
     if (!u_is_undefined(u_get(self, "__gdxSetKind")) && !u_is_undefined(order)) {
       zxv_method1(order, "ensureCapacity", amount);
     }
-  } else if (!table_valid(count, load)) {
-    map_error("NegativeArraySizeException");
+  } else if (!table_valid(count, load, table_maximum)) {
+    table_overflow();
   }
   return zxv_undefined();
 }

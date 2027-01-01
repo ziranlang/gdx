@@ -17,6 +17,28 @@ static zx_value layout_read(zx_value binding, zx_value args) {
   return zxv_number(a + b);
 }
 
+/* The name libGDX gives to value I of a call that sets the SPAN constraints from OFFSET
+ * on. */
+static const char *layout_word(int offset, int span, int single, int i) {
+  static const char *const words[] = {
+      "minWidth",  "minHeight", "prefWidth", "prefHeight",  "maxWidth",
+      "maxHeight", "spaceTop",  "spaceLeft", "spaceBottom", "spaceRight",
+      "padTop",    "padLeft",   "padBottom", "padRight"};
+  static const char *const sides[] = {"top", "left", "bottom", "right"};
+  if (span == 1) {
+    return words[offset];
+  }
+  if (span == 4) {
+    return !single ? sides[i] : offset == 6 ? "space" : "pad";
+  }
+  if (span == 3) {
+    i = offset;
+  } else if (single) {
+    return "size";
+  }
+  return i ? "height" : "width";
+}
+
 static zx_value layout_constrain(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), constraints = u_get(self, "constraints");
   int offset = u_int(binding, 1), span = u_int(binding, 2), n = zxv_length(args);
@@ -28,12 +50,17 @@ static zx_value layout_constrain(zx_value binding, zx_value args) {
   for (int i = 0; i < n; i++) {
     zx_value value = u_at(args, i);
     if (u_is_null(value) || u_is_undefined(value)) {
-      contract_error("IllegalArgumentException");
+      zx_value word = zxv_string(layout_word(offset, span, n == 1, i));
+      gdx_raise_with("IllegalArgumentException", "",
+                     zxv_concat(word, zxv_string(" cannot be null.")));
     }
     if (zxv_value_type(value) == ZXV_NUMBER) {
       float number = zxv_as_number(value);
       if (offset >= 6 && offset < 10 && number < 0) {
-        contract_error("IllegalArgumentException");
+        zx_value word = zxv_string(layout_word(offset, span, n == 1, i));
+        gdx_raise_with("IllegalArgumentException", "",
+                       zxv_concat(zxv_concat(word, zxv_string(" cannot be < 0: ")),
+                                  gdx_float_text(number)));
       }
       value = layout_cached(u_get(self, "cache"), number);
     }

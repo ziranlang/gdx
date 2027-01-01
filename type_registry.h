@@ -21,6 +21,7 @@ static zx_value gdx_class_info(zx_value token) {
 }
 
 #include "type_identity.h"
+#include "error_text.h"
 
 /* Whether TOKEN is a class object of a Java program. */
 static int gdx_from_program(zx_value token) {

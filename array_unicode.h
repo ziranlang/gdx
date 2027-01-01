@@ -26,7 +26,12 @@ static int char_pair_at(zx_value items, int at, int end) {
 static zx_value char_points(zx_value items, int size, int op, int index, int arg) {
   if (op == CHAR_AT_POINT || op == CHAR_BEFORE_POINT) {
     int pos = op == CHAR_AT_POINT ? index : index - 1;
-    array_index(pos, size, 0);
+    if (op == CHAR_BEFORE_POINT && (pos < 0 || pos >= size)) {
+      gdx_check_place(index < 1 ? -1 : index, size);
+    }
+    if (pos < 0 || pos >= size) {
+      gdx_raise("IndexOutOfBoundsException", NULL, 0, 0, 0);
+    }
     int start = op == CHAR_AT_POINT ? pos : pos - 1;
     if (char_pair_at(items, start, size)) {
       return zxv_number(zx_text_join_pair((unsigned)u_at_number(items, start),
@@ -35,7 +40,9 @@ static zx_value char_points(zx_value items, int size, int op, int index, int arg
     return u_at(items, pos);
   }
   if (op == CHAR_COUNT_POINTS) {
-    char_array_range(index, arg, size);
+    if (index < 0 || arg > size || index > arg) {
+      gdx_raise("IndexOutOfBoundsException", NULL, 0, 0, 0);
+    }
     int count = 0;
     while (index < arg) {
       index += char_pair_at(items, index, arg) ? 2 : 1;
@@ -43,7 +50,9 @@ static zx_value char_points(zx_value items, int size, int op, int index, int arg
     }
     return zxv_number(count);
   }
-  char_array_range(index, index, size);
+  if (index < 0 || index > size) {
+    gdx_raise("IndexOutOfBoundsException", NULL, 0, 0, 0);
+  }
   while (arg > 0 && index < size) {
     index += char_pair_at(items, index, size) ? 2 : 1;
     arg--;
@@ -53,7 +62,7 @@ static zx_value char_points(zx_value items, int size, int op, int index, int arg
     arg++;
   }
   if (arg != 0) {
-    array_error("IndexOutOfBoundsException", "invalid code point offset");
+    gdx_raise("IndexOutOfBoundsException", NULL, 0, 0, 0);
   }
   return zxv_number(index);
 }

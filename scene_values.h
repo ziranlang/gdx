@@ -69,7 +69,7 @@ static zx_value layout_percent(zx_value vertical, zx_value args) {
   if (zxv_length(args) > 1) {
     actor = u_at(args, 1);
     if (u_is_null(actor)) {
-      contract_error("IllegalArgumentException");
+      gdx_raise("IllegalArgumentException", "actor cannot be null.", 0, 0, 0);
     }
   }
   zx_value binding = zxv_list(actor, vertical, u_at(args, 0));

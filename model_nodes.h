@@ -51,12 +51,13 @@ static int node_insert(zx_value node, int index, zx_value child) {
   }
   for (zx_value p = node; !u_is_null(p); p = u_get(p, "parent")) {
     if (zxv_equal(p, child)) {
-      json_error("GdxRuntimeException");
+      gdx_raise("GdxRuntimeException", "Cannot add a parent as a child", 0, 0, 0);
     }
   }
   zx_value parent = u_get(child, "parent"), list = u_get(node, "children");
   if (!u_is_null(parent) && !node_remove(parent, child)) {
-    json_error("GdxRuntimeException");
+    gdx_raise("GdxRuntimeException", "Could not remove child from its current parent",
+              0, 0, 0);
   }
   if (index < 0 || index >= u_num(list, "size")) {
     index = u_num(list, "size");

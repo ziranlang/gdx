@@ -298,7 +298,7 @@ static zx_value scene_actor_method(zx_value binding, zx_value args) {
   }
   if (op == SA_DESCENDANT || op == SA_ASCENDANT) {
     if (u_is_null(a)) {
-      contract_error("IllegalArgumentException");
+      gdx_raise("IllegalArgumentException", "actor cannot be null.", 0, 0, 0);
     }
     a = scene_actor_ref(a);
     zx_value p = op == SA_DESCENDANT ? self : a, match = op == SA_DESCENDANT ? a : self;
@@ -340,7 +340,7 @@ static zx_value scene_actor_method(zx_value binding, zx_value args) {
                              : zxv_method1(parent, "removeActor", self);
   }
   if (op == SA_SET_Z && u_int(args, 0) < 0) {
-    contract_error("IllegalArgumentException");
+    gdx_raise("IllegalArgumentException", "ZIndex cannot be < 0.", 0, 0, 0);
   }
   int moved = 0;
   if (!u_is_null(parent)) {

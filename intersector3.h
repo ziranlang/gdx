@@ -34,9 +34,12 @@ static ZxMathVec3 ix3_at(ZxMathVec3 origin, ZxMathVec3 direction, float t) {
   return vector_float_step(origin, direction, t);
 }
 
+/* DETAIL is the text of libGDX. For the errors of the JVM itself, which have no text
+ * here, it only tells the reader of this code what is missing. */
 static void ix3_error(const char *name, const char *detail) {
-  zxv_throw(zxv_record("name", zxv_string(name), "message", zxv_string(name), "detail",
-                       zxv_string(detail)));
+  int own =
+      !strcmp(name, "IllegalArgumentException") || !strcmp(name, "RuntimeException");
+  gdx_raise(name, own ? detail : NULL, 0, 0, 0);
 }
 
 static zx_value ix3_hit(zx_value out, ZxMathVec3 point) {

@@ -37,12 +37,6 @@ static zx_value char_array_string(zx_value self, int begin, int end,
   return result;
 }
 
-static void char_array_range(int start, int end, int size) {
-  if (start < 0 || end > size || start > end) {
-    array_error("IndexOutOfBoundsException", "invalid character range");
-  }
-}
-
 static zx_value char_array_wrap(zx_value binding, zx_value args) {
   zx_value input = u_at(args, 0);
   zx_value self = new_primitive_array(zxv_number(A_CHAR), zxv_list(zxv_number(0)));
@@ -202,7 +196,10 @@ static zx_value char_text_method(zx_value binding, zx_value args) {
     return zxv_number(zxv_length(items));
   }
   if (op == 2) {
-    array_index(index, size, 0);
+    /* charAt() reads the storage, which can be longer than the text. */
+    if (index < 0 || index >= zxv_length(items)) {
+      gdx_no_item(index, zxv_length(items));
+    }
     return u_at(items, index);
   }
   if (op == 3 || op == 6) {
@@ -228,7 +225,7 @@ static zx_value char_text_method(zx_value binding, zx_value args) {
       }
       return target;
     }
-    char_array_range(index, end, size);
+    gdx_check_range(index, end, size);
     if (op == 21) {
       zx_value target = u_at(args, 2);
       int offset = u_at_number(args, 3);
@@ -294,16 +291,15 @@ static zx_value char_text_method(zx_value binding, zx_value args) {
     return op == 10 ? zxv_boolean(zxv_as_number(result) >= 0) : result;
   }
   if (op == 13) {
-    array_index(index, size, 1);
-    if (index >= zxv_length(items)) {
-      array_error("ArrayIndexOutOfBoundsException", "index exceeds capacity");
+    if (index < 0 || index >= zxv_length(items)) {
+      gdx_no_item(index, zxv_length(items));
     }
     zxv_set(items, zxv_number(index), array_number(A_CHAR, u_at_number(args, 1)));
     return self;
   }
   if (op == 14) {
     if (index < 0) {
-      array_error("IndexOutOfBoundsException", "negative length");
+      gdx_raise("IndexOutOfBoundsException", "length: #", index, 0, 0);
     }
     items = array_reserve(self, index, 1.75f);
     for (int i = size; i < index; i++) {
@@ -332,7 +328,11 @@ static zx_value char_text_method(zx_value binding, zx_value args) {
   }
   if (op == 17 || op == 18) {
     int end = op == 18 ? index + 1 : u_at_number(args, 1);
-    char_array_range(index, end, size);
+    if (op == 18) {
+      gdx_check_place(index, size);
+      gdx_need_last(index, size);
+    }
+    gdx_check_range(index, end, size);
     zxv_method3(items, "copyWithin", zxv_number(index), zxv_number(end),
                 zxv_number(size));
     u_number(self, "size", size - end + index);
@@ -393,8 +393,16 @@ static zx_value char_text_method(zx_value binding, zx_value args) {
       if (zxv_is_array(first)) {
         end += begin;
       }
-      char_array_range(begin, end,
-                       own_array ? (int)u_num(first, "size") : (int)zxv_length(input));
+      int length = own_array ? (int)u_num(first, "size") : (int)zxv_length(input);
+      int raw = zxv_is_array(first);
+      if (begin < 0 || begin > length) {
+        gdx_raise("IndexOutOfBoundsException", raw ? "Invalid start: #" : NULL, begin,
+                  0, 0);
+      }
+      if (end < begin || end > length) {
+        gdx_raise("IndexOutOfBoundsException", raw ? "Invalid length: #" : NULL,
+                  end - begin, 0, 0);
+      }
     }
     items = array_reserve(self, size + end - begin, 1.75f);
     const int text = zxv_is_string(input);
@@ -407,12 +415,13 @@ static zx_value char_text_method(zx_value binding, zx_value args) {
     return self;
   }
   if (op >= 23 && op <= 25) {
-    int begin = op == 24 ? size - index : op == 25 ? index : 0;
-    int end = op == 25 ? index + u_at_number(args, 1) : op == 24 ? size : index;
-    if ((op != 25 && index < 0) ||
-        (op == 25 && (index < 0 || u_at_number(args, 1) < 0))) {
-      array_error("IndexOutOfBoundsException", "negative string range");
+    /* Negative counts give an empty text, a negative start counts as the first. */
+    int count = op == 25 ? u_int(args, 1) : index;
+    if (count <= 0) {
+      return zxv_string("");
     }
+    int begin = op == 24 ? size - index : op == 25 && index > 0 ? index : 0;
+    int end = op == 25 ? begin + count : op == 24 ? size : index;
     if (begin < 0) {
       begin = 0;
     }

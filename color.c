@@ -298,22 +298,30 @@ static zx_value color_static(zx_value binding, zx_value args) {
     values[3] = 1;
     for (int i = 0; i < (length == 8 ? 4 : 3); i++) {
       int byte = 0;
-      for (int j = 0; j < 2; j++) {
+      if (i * 2 + 2 > length) {
+        gdx_raise("StringIndexOutOfBoundsException",
+                  "Range [#, #) out of bounds for length #", i * 2, i * 2 + 2, length);
+      }
+      /* A sign may stand in place of the first digit, as in Integer.parseInt(). */
+      int sign = zxv_char_code(text, start + i * 2);
+      for (int j = sign == '+' || sign == '-'; j < 2; j++) {
         int index = start + i * 2 + j;
-        if (index >= zxv_length(text)) {
-          zxv_throw(zxv_record("name", zxv_string("StringIndexOutOfBoundsException")));
-        }
         int c = zxv_char_code(text, index),
             digit = c >= '0' && c <= '9'   ? c - '0'
                     : c >= 'a' && c <= 'f' ? c - 'a' + 10
                     : c >= 'A' && c <= 'F' ? c - 'A' + 10
                                            : -1;
         if (digit < 0) {
-          zxv_throw(zxv_record("name", zxv_string("NumberFormatException")));
+          zx_value part = zxv_concat(zxv_char(sign), zxv_char(c));
+          if (j == 0) {
+            part = zxv_concat(zxv_char(c), zxv_char(zxv_char_code(text, index + 1)));
+          }
+          gdx_raise_with("NumberFormatException", "For input string: \"",
+                         zxv_concat(part, zxv_string("\" under radix 16")));
         }
         byte = byte * 16 + digit;
       }
-      values[i] = byte / 255.0f;
+      values[i] = (sign == '-' ? -byte : byte) / 255.0f;
     }
     return color_store(color, values, 0);
   }

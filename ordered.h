@@ -19,7 +19,7 @@ static zx_value ordered_cursor_method(zx_value binding, zx_value args) {
     return zxv_undefined();
   }
   if ((op == I_NEXT || op == I_HAS) && !zxv_truth(u_get(self, "__valid"))) {
-    map_error("GdxRuntimeException");
+    map_nested();
   }
   if (op == I_HAS) {
     return u_get(self, "__more");
@@ -27,7 +27,11 @@ static zx_value ordered_cursor_method(zx_value binding, zx_value args) {
   if (op == I_REMOVE) {
     int last = set ? index - 1 : u_num(self, "__last");
     if (last < 0) {
-      map_error("IllegalStateException");
+      /* The iterator of an OrderedSet removes the item before its place. */
+      if (set) {
+        gdx_no_item(last, zxv_length(u_get(order, "items")));
+      }
+      gdx_raise("IllegalStateException", "next must be called before remove.", 0, 0, 0);
     }
     if (!mode) {
       zxv_method1(owner, "remove", u_get(u_get(self, "__entry"), "key"));

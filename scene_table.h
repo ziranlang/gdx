@@ -63,10 +63,15 @@ static zx_value table_row(zx_value self, zx_value args) {
   return defaults;
 }
 
+static void table_needs_skin(void) {
+  gdx_raise("IllegalStateException", "Table must have a skin set to use this method.",
+            0, 0, 0);
+}
+
 static zx_value table_column(zx_value self, zx_value args) {
   int i = u_int(args, 0);
   if (i < 0) {
-    contract_error("ArrayIndexOutOfBoundsException");
+    gdx_no_item(i, u_num(u_get(self, "columnDefaultsList"), "length"));
   }
   zx_value columns = u_get(self, "columnDefaultsList"), cell = u_at(columns, i);
   if (u_is_undefined(cell) || u_is_null(cell)) {
@@ -126,7 +131,7 @@ static zx_value table_add(zx_value binding, zx_value args) {
   if (zxv_value_type(a) == ZXV_STRING) {
     zx_value skin = u_get(self, "skin");
     if (u_is_null(skin)) {
-      contract_error("IllegalStateException");
+      table_needs_skin();
     }
     zx_value parameters = zxv_list(a, skin, u_at(args, 1), u_at(args, 2));
     zx_value label = label_new(
@@ -146,7 +151,7 @@ static zx_value table_add(zx_value binding, zx_value args) {
 static zx_value table_lookup(zx_value self, zx_value args) {
   zx_value actor = scene_actor_ref(u_at(args, 0)), cells = u_get(self, "cells");
   if (u_is_null(actor)) {
-    contract_error("IllegalArgumentException");
+    gdx_raise("IllegalArgumentException", "actor cannot be null.", 0, 0, 0);
   }
   for (int i = 0; i < u_num(cells, "size"); i++) {
     zx_value cell = scene_child(cells, i);
@@ -217,7 +222,7 @@ static zx_value table_background(zx_value binding, zx_value args) {
   if (zxv_value_type(bg) == ZXV_STRING) {
     zx_value skin = u_get(self, "skin");
     if (u_is_null(skin)) {
-      contract_error("IllegalStateException");
+      table_needs_skin();
     }
     bg = zxv_method1(skin, "getDrawable", bg);
   }

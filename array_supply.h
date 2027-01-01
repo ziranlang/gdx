@@ -14,7 +14,7 @@ static int array_type(zx_value value) {
 
 static zx_value array_nulls(int size) {
   if (size < 0) {
-    map_error("NegativeArraySizeException");
+    gdx_raise("NegativeArraySizeException", "#", size, 0, 0);
   }
   zx_value items = zxv_array();
   for (int i = 0; i < size; i++) {

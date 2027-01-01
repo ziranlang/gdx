@@ -5,7 +5,7 @@
 static void char_splice(zx_value self, int begin, int end, zx_value source, int offset,
                         int count, int replacing) {
   int size = u_num(self, "size"), next = size - (end - begin) + count;
-  char_array_range(begin, end, size);
+  gdx_check_range(begin, end, size);
   zx_value items = u_get(self, "items");
   if (count != end - begin) {
     /* CharArray.replace passes the new total to require(additionalCapacity). */
@@ -36,7 +36,7 @@ static void char_splice(zx_value self, int begin, int end, zx_value source, int 
 
 static zx_value char_insert_value(zx_value self, zx_value args) {
   int index = u_int(args, 0), size = u_num(self, "size");
-  array_index(index, size, 1);
+  gdx_check_place(index, size);
   zx_value source = u_at(args, 1);
   if (zxv_is_number(source)) {
     source = char_numeric_text(source);
@@ -49,8 +49,11 @@ static zx_value char_insert_value(zx_value self, zx_value args) {
   if (zxv_is_array(source) && array_arg_count(args) == 4) {
     offset = u_int(args, 2);
     count = u_int(args, 3);
-    if (offset < 0 || count < 0 || offset > zxv_length(source) - count) {
-      array_error("IndexOutOfBoundsException", "invalid source range");
+    if (offset < 0 || offset > zxv_length(source)) {
+      gdx_raise("IndexOutOfBoundsException", "Invalid offset: #", offset, 0, 0);
+    }
+    if (count < 0 || offset > zxv_length(source) - count) {
+      gdx_raise("IndexOutOfBoundsException", "Invalid length: #", count, 0, 0);
     }
   }
   char_splice(self, index, index, source, offset, count, 0);
@@ -118,7 +121,7 @@ static zx_value char_edit(zx_value binding, zx_value args) {
   }
   int start = u_int(args, 0), end = u_int(args, 1);
   if (op == CE_DRAIN) {
-    array_index(start, size, 0);
+    gdx_check_index(items, "index", start, size, 0);
     zx_value value = u_at(items, start);
     zxv_method1(self, "deleteCharAt", first);
     return value;
@@ -163,7 +166,7 @@ static zx_value char_edit(zx_value binding, zx_value args) {
     return char_substitute(self, first, u_at(args, 1), 1, 0);
   }
   zx_value replacement = u_at(args, 2);
-  char_array_range(start, end, size);
+  gdx_check_range(start, end, size);
   if (u_is_null(replacement)) {
     array_error("NullPointerException", "null replacement");
   }

@@ -48,7 +48,7 @@ static zx_value pool_fill(zx_value self, zx_value args) {
 static zx_value pool_free(zx_value self, zx_value args) {
   zx_value stack = u_get(self, "__free"), item = u_at(args, 0);
   if (u_is_null(item)) {
-    map_error("IllegalArgumentException");
+    gdx_raise("IllegalArgumentException", "object cannot be null.", 0, 0, 0);
   }
   if (zxv_length(stack) < u_num(self, "max")) {
     u_push(stack, item);
@@ -61,7 +61,7 @@ static zx_value pool_free(zx_value self, zx_value args) {
 static zx_value pool_free_all(zx_value self, zx_value args) {
   zx_value stack = u_get(self, "__free"), items = u_at(args, 0);
   if (u_is_null(items)) {
-    map_error("IllegalArgumentException");
+    gdx_raise("IllegalArgumentException", "objects cannot be null.", 0, 0, 0);
   }
   int count = u_num(items, "size");
   for (int i = 0; i < count; i++) {
@@ -98,7 +98,7 @@ static zx_value pool_new_object(zx_value self, zx_value args) {
 /* A subclass of Pool overrides newObject() and has no factory. */
 static zx_value pool_init(zx_value factory, zx_value capacity, zx_value max) {
   if (!u_is_undefined(capacity) && gdx_i32(u_value_number(capacity)) < 0) {
-    map_error("NegativeArraySizeException");
+    gdx_raise("NegativeArraySizeException", "#", u_value_number(capacity), 0, 0);
   }
   zx_value self =
       zxv_record("__factory", factory, "__free", zxv_array(), "peak", zxv_number(0));
@@ -159,6 +159,13 @@ static zx_value flushable_new(zx_value binding, zx_value args) {
   return gdx_identify(self, FLUSHABLE_POOL);
 }
 
+/* A nested class follows its owner with a "$". */
+static zx_value pool_class_name(zx_value type, zx_value info) {
+  zx_value java = u_get(type, "getName");
+  return u_is_function(java) ? zxv_call_receiver(java, type, zxv_array())
+                             : u_get(u_is_undefined(info) ? type : info, "name");
+}
+
 static zx_value pool_new(zx_value reflect, zx_value args) {
   zx_value factory = u_at(args, 0);
   if (zxv_truth(reflect)) {
@@ -167,7 +174,11 @@ static zx_value pool_new(zx_value reflect, zx_value args) {
     }
     zx_value info = gdx_known_class(factory);
     if (u_is_undefined(info) || !((int)u_num(info, "flags") & GDX_DEFAULT_CTOR)) {
-      map_error("RuntimeException");
+      zxv_throw(zxv_record(
+          "name", zxv_string("RuntimeException"), "message",
+          zxv_concat(
+              zxv_string("Class cannot be created (missing no-arg constructor): "),
+              pool_class_name(factory, info))));
     }
     factory = u_get(info, u_is_undefined(u_get(info, "create")) ? "class" : "create");
   }

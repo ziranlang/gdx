@@ -153,7 +153,7 @@ static zx_value layout_method(zx_value binding, zx_value args) {
   if (op == VL_GET) {
     int index = u_int(args, 0);
     if (index < 0 || index >= n) {
-      zxv_throw(zxv_record("name", zxv_string("ArrayIndexOutOfBoundsException")));
+      gdx_no_item(index, n);
     }
     return u_at(items, index);
   }

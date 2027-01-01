@@ -239,7 +239,7 @@ static zx_value poly_method(zx_value binding, zx_value args) {
   case P_SET_VERTEX: {
     int index = u_int(args, 0), count = zxv_length(v) / 2;
     if (index < 0 || index > count || (index == count && op == P_SET_VERTEX)) {
-      poly_error("IllegalArgumentException", "Vertex does not exist");
+      gdx_raise("IllegalArgumentException", "the vertex # doesn't exist", index, 0, 0);
     }
     if (op == P_GET_VERTEX) {
       zx_value points = poly_world(state, 0);

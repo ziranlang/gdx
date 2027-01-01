@@ -35,7 +35,10 @@ static int rank_pivot(zx_value items, zx_value comparator, int left, int right) 
 static int rank_index(zx_value items, zx_value comparator, int rank, int size,
                       int quick) {
   if (!quick && (size < 1 || rank > size)) {
-    map_error("GdxRuntimeException");
+    gdx_raise("GdxRuntimeException",
+              size < 1 ? "cannot select from empty array (size < 1)"
+                       : "Kth rank is larger than size. k: #, size: #",
+              rank, size, 0);
   }
   if (size < 1 || size > zxv_length(items)) {
     map_error("ArrayIndexOutOfBoundsException");

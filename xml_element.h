@@ -149,7 +149,8 @@ static zx_value xml_edit(zx_value binding, zx_value args) {
   }
   if (op == XE_CHILD) {
     if (u_is_null(children)) {
-      json_error("GdxRuntimeException");
+      gdx_raise_with("GdxRuntimeException",
+                     "Element has no children: ", u_get(self, "name"));
     }
     return zxv_method1(children, "get", arg);
   }
@@ -183,7 +184,7 @@ static zx_value xml_edit(zx_value binding, zx_value args) {
     zxv_method2(attrs, "put", arg, other);
   } else if (op == XE_ADD) {
     if (u_is_null(arg)) {
-      json_error("IllegalArgumentException");
+      gdx_raise("IllegalArgumentException", "element cannot be null.", 0, 0, 0);
     }
     if (u_is_null(children)) {
       children = zxv_call1(zxv_import("./collections.c", "Array"), zxv_number(8));
@@ -211,11 +212,20 @@ static zx_value xml_edit(zx_value binding, zx_value args) {
     }
   } else if (op == XE_REPLACE) {
     if (u_is_null(arg) || u_is_null(other)) {
-      json_error("IllegalArgumentException");
+      gdx_raise("IllegalArgumentException",
+                u_is_null(arg) ? "child cannot be null."
+                               : "replacement cannot be null.",
+                0, 0, 0);
     }
-    if (u_is_null(children) ||
-        !zxv_truth(zxv_method3(children, "replaceFirst", arg, zxv_boolean(1), other))) {
-      json_error("GdxRuntimeException");
+    if (u_is_null(children)) {
+      gdx_raise_with("GdxRuntimeException",
+                     "Element has no children: ", u_get(self, "name"));
+    }
+    if (!zxv_truth(zxv_method3(children, "replaceFirst", arg, zxv_boolean(1), other))) {
+      zx_value text =
+          zxv_concat(u_get(self, "name"), zxv_string("' does not contain child: "));
+      gdx_raise_with("GdxRuntimeException", "Element '",
+                     zxv_concat(text, gdx_invoke(arg, "toString", zxv_array())));
     }
     u_set(other, "parent", u_get(arg, "parent"));
     u_set(arg, "parent", zxv_null());

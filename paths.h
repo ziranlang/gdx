@@ -131,7 +131,10 @@ static zx_value path_set(zx_value self, int kind, zx_value args) {
   zx_value points = u_at(args, 0);
   if (kind == PATH_BEZIER) {
     int range = zxv_length(args) == 3 && zxv_is_number(u_at(args, 1));
-    if (!range && zxv_length(args) != 1) {
+    /* Points one by one, also when there is only one of them. */
+    if (!range &&
+        (zxv_length(args) != 1 || (u_is_object(points) && !zxv_is_array(points) &&
+                                   u_is_undefined(u_get(points, "items"))))) {
       points = args;
     }
     int start = range ? u_int(args, 1) : 0,

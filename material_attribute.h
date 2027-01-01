@@ -347,7 +347,7 @@ static zx_value material_new(zx_value cls, zx_value args) {
                       : zxv_number(start);
   if ((kind == MA_COLOR || kind == MA_DEPTH || kind >= MA_TEXTURE) &&
       !material_is(cls, (uint64_t)gdx_long(u_value_number(type)))) {
-    json_error("GdxRuntimeException");
+    gdx_raise("GdxRuntimeException", "Invalid type specified", 0, 0, 0);
   }
   u_set(self, "type", type);
   u_set(self, "__attribute", cls);

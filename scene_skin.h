@@ -35,15 +35,23 @@ static zx_value skin_map(zx_value self, zx_value key, int create) {
   return map;
 }
 
-static zx_value skin_lookup(zx_value self, zx_value name, zx_value key, int required) {
-  if (u_is_null(name)) {
-    skin_invalid("name cannot be null.");
+/* The name Java gives to a class whose key has a dot before a nested one. */
+static zx_value skin_class_name(zx_value key) {
+  zx_value text = zxv_string("");
+  for (int i = 0, n = zxv_length(key), nested = 0; i < n; i++) {
+    int c = zxv_char_code(key, i);
+    nested |= c >= 'A' && c <= 'Z';
+    text = zxv_concat(text, c == '.' && nested ? zxv_string("$") : zxv_char(c));
   }
+  return text;
+}
+
+static zx_value skin_lookup(zx_value self, zx_value name, zx_value key, int required) {
   zx_value map = skin_map(self, key, 0);
   zx_value item = u_is_null(map) ? zxv_null() : zxv_method1(map, "get", name);
   if (required && u_is_null(item)) {
     zx_value message =
-        zxv_concat(zxv_concat(zxv_string("No "), key),
+        zxv_concat(zxv_concat(zxv_string("No "), skin_class_name(key)),
                    zxv_concat(zxv_string(" registered with name: "), name));
     zxv_throw(
         zxv_record("name", zxv_string("GdxRuntimeException"), "message", message));
@@ -257,8 +265,11 @@ static zx_value skin_method(zx_value binding, zx_value args) {
     }
   } else {
     zx_value name = count == 1 && op == SK_GET ? zxv_string("default") : a;
-    if (u_is_null(name)) {
-      skin_invalid("name cannot be null.");
+    if (op == SK_REMOVE ? u_is_null(b) : u_is_null(name) && op != SK_HAS) {
+      skin_invalid(op == SK_REMOVE ? "key cannot be null." : "name cannot be null.");
+    }
+    if (op == SK_HAS && (u_is_null(name) || u_is_null(b))) {
+      return zxv_boolean(0);
     }
     zx_value key = op == SK_COLOR ? zxv_string(SKIN_COLOR)
                    : op == SK_FONT

@@ -39,7 +39,7 @@ static int array_map_capacity(int size, int minimum) {
 static void array_map_delete(zx_value map, int index) {
   int size = u_num(map, "size");
   if (index >= size) {
-    map_error("IndexOutOfBoundsException");
+    gdx_raise("IndexOutOfBoundsException", "#", index, 0, 0);
   }
   u_number(map, "size", size - 1);
   /* Java decrements size before the array operation detects a negative index. */
@@ -114,7 +114,9 @@ static zx_value array_map_write(zx_value map, int op, zx_value args) {
   if (!indexed) {
     index = old < 0 ? size : old;
   }
-  object_array_bounds(index, size, 1);
+  if (index < 0 || index > size) {
+    gdx_raise("IndexOutOfBoundsException", "#", index, 0, 0);
+  }
   if (old < 0 && size == zxv_length(u_get(map, "keys"))) {
     array_map_resize(map, array_map_capacity(size, size + 1));
   }
@@ -141,9 +143,7 @@ static void array_map_append(zx_value map, zx_value args) {
   int size = u_num(map, "size"), available = u_num(source, "size");
   int offset = zxv_length(args) == 1 ? 0 : u_int(args, 1);
   int count = zxv_length(args) == 1 ? available : u_int(args, 2);
-  if (offset < 0 || count < 0 || offset > available - count) {
-    map_error("IllegalArgumentException");
-  }
+  gdx_need_part("offset + length", offset, count, available);
   if (count > 2147483647 - size) {
     map_error("OutOfMemoryError");
   }
@@ -230,10 +230,10 @@ static zx_value array_map_cursor_method(zx_value binding, zx_value args) {
     return target;
   }
   if (op == I_NEXT && index >= size) {
-    map_error("NoSuchElementException");
+    gdx_raise("NoSuchElementException", "#", index, 0, 0);
   }
   if (!zxv_truth(u_get(cursor, "__valid"))) {
-    map_error("GdxRuntimeException");
+    map_nested();
   }
   if (op == I_HAS) {
     return zxv_boolean(index < size);
@@ -332,7 +332,12 @@ static zx_value array_map_method(zx_value binding, zx_value args) {
   case AM_SET_KEY:
   case AM_SET_VALUE: {
     int index = u_int(args, 0);
-    object_array_bounds(index, size, 0);
+    if (index >= size) {
+      gdx_raise("IndexOutOfBoundsException", "#", index, 0, 0);
+    }
+    if (index < 0) {
+      gdx_no_item(index, capacity);
+    }
     zx_value items = op == AM_KEY_AT || op == AM_SET_KEY ? keys : values;
     if (op == AM_KEY_AT || op == AM_VALUE_AT) {
       return u_at(items, index);
@@ -345,8 +350,11 @@ static zx_value array_map_method(zx_value binding, zx_value args) {
   case AM_PEEK_KEY:
   case AM_PEEK_VALUE: {
     int peek = op == AM_PEEK_KEY || op == AM_PEEK_VALUE;
+    if (!size && peek) {
+      gdx_no_item(-1, capacity);
+    }
     if (!size) {
-      map_error(peek ? "ArrayIndexOutOfBoundsException" : "IllegalStateException");
+      gdx_raise("IllegalStateException", "Map is empty.", 0, 0, 0);
     }
     return u_at(op == AM_FIRST_KEY || op == AM_PEEK_KEY ? keys : values,
                 peek ? size - 1 : 0);
@@ -364,9 +372,7 @@ static zx_value array_map_method(zx_value binding, zx_value args) {
     break;
   case AM_ENSURE: {
     int extra = u_int(args, 0);
-    if (extra < 0) {
-      map_error("IllegalArgumentException");
-    }
+    gdx_need_room(extra);
     if (extra > 2147483647 - size) {
       map_error("OutOfMemoryError");
     }
@@ -383,9 +389,7 @@ static zx_value array_map_method(zx_value binding, zx_value args) {
       break;
     }
     int keep = op == AM_CLEAR ? 0 : u_int(args, 0);
-    if (keep < 0) {
-      map_error("IllegalArgumentException");
-    }
+    gdx_need_size(keep);
     if (keep >= size) {
       break;
     }

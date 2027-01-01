@@ -95,7 +95,7 @@ static zx_value array_number(int kind, double value) {
 
 static zx_value array_resize(zx_value self, int capacity) {
   if (capacity < 0) {
-    array_error("NegativeArraySizeException", "negative capacity");
+    gdx_raise("NegativeArraySizeException", "#", capacity, 0, 0);
   }
   zx_value items = u_get(self, "items");
   int size = u_num(self, "size");
@@ -134,19 +134,11 @@ static zx_value array_reserve(zx_value self, int needed, float factor) {
   return array_resize(self, capacity);
 }
 
-static void array_index(int index, int size, int insertion) {
-  if (index < 0) {
-    array_error("ArrayIndexOutOfBoundsException", "negative index");
-  }
-  if (index >= size + insertion) {
-    array_error("IndexOutOfBoundsException", "index out of bounds");
-  }
-}
-
 static zx_value array_remove(zx_value self, int index) {
   int size = u_num(self, "size");
-  array_index(index, size, 0);
-  zx_value items = u_get(self, "items"), result = u_at(items, index);
+  zx_value items = u_get(self, "items");
+  gdx_check_index(items, "index", index, size, 0);
+  zx_value result = u_at(items, index);
   if (zxv_truth(u_get(self, "ordered"))) {
     zxv_method3(items, "copyWithin", zxv_number(index), zxv_number(index + 1),
                 zxv_number(size));
@@ -263,7 +255,7 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
     zx_value source = u_get(first, "items");
     for (int i = 0; i < count; i++) {
       if (i >= (int)u_num(first, "size")) {
-        array_error("IndexOutOfBoundsException", "index out of bounds");
+        gdx_check_index(source, "index", i, u_num(first, "size"), 0);
       }
       double value = u_at_number(source, i);
       for (int j = 0; j < size; j++) {
@@ -287,11 +279,11 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
   }
   case A_GET:
     index = u_int(args, 0);
-    array_index(index, size, 0);
+    gdx_check_index(items, "index", index, size, 0);
     return u_at(items, index);
   case A_SET:
     index = u_int(args, 0);
-    array_index(index, size, 0);
+    gdx_check_index(items, "index", index, size, 0);
     zxv_set(items, zxv_number(index), array_number(kind, u_at_number(args, 1)));
     break;
   case A_INCR:
@@ -300,7 +292,7 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
     double value = u_at_number(args, 0);
     if (array_arg_count(args) > 1) {
       index = u_int(args, 0);
-      array_index(index, size, 0);
+      gdx_check_index(items, "index", index, size, 0);
       begin = index;
       end = index + 1;
       value = u_at_number(args, 1);
@@ -326,7 +318,10 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
   }
   case A_INSERT:
     index = u_int(args, 0);
-    array_index(index, size, 1);
+    if (kind == A_CHAR) {
+      gdx_check_place(index, size);
+    }
+    gdx_check_index(items, "index", index, size, 1);
     items = array_reserve(self, size + 1, 1.75f);
     if (zxv_truth(u_get(self, "ordered"))) {
       zxv_method3(items, "copyWithin", zxv_number(index + 1), zxv_number(index),
@@ -340,8 +335,8 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
   case A_SWAP: {
     index = u_int(args, 0);
     int other = u_at_number(args, 1);
-    array_index(index, size, 0);
-    array_index(other, size, 0);
+    gdx_check_index(items, "first", index, size, 0);
+    gdx_check_index(items, "second", other, size, 0);
     zx_value value = u_at(items, index);
     zxv_set(items, zxv_number(index), u_at(items, other));
     zxv_set(items, zxv_number(other), value);
@@ -383,7 +378,15 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
     return op == A_REPLACE_FIRST ? zxv_boolean(count > 0) : zxv_number(count);
   }
   case A_REMOVE_INDEX:
-    return array_remove(self, u_int(args, 0));
+    index = u_int(args, 0);
+    if (kind == A_CHAR) {
+      gdx_check_place(index, size);
+      if (index >= zxv_length(items)) {
+        gdx_no_item(index, zxv_length(items));
+      }
+      gdx_need_last(index, size);
+    }
+    return array_remove(self, index);
   case A_POP:
   case A_PEEK:
     /* LongArray checks before decrementing. Other primitive arrays use
@@ -395,7 +398,7 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
       u_number(self, "size", size - 1);
     }
     if (size <= 0) {
-      array_error("ArrayIndexOutOfBoundsException", "empty array");
+      gdx_no_item(size - 1, zxv_length(items));
     }
     return u_at(items, size - 1);
   case A_FIRST:
@@ -414,18 +417,11 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
     return size == zxv_length(items) ? items : array_resize(self, size);
   case A_ENSURE:
     index = u_int(args, 0);
-    if (index < 0) {
-      zx_value message = zxv_concat(zxv_string("additionalCapacity must be >= 0: "),
-                                    zxv_to_string(zxv_number(index)));
-      zxv_throw(zxv_record("name", zxv_string("IllegalArgumentException"), "message",
-                           message));
-    }
+    gdx_need_room(index);
     return array_reserve(self, size + index, 1.75f);
   case A_SIZE:
     index = u_int(args, 0);
-    if (index < 0) {
-      array_error("IllegalArgumentException", "negative size");
-    }
+    gdx_need_size(index);
     if (index > zxv_length(items)) {
       array_resize(self, index < 8 ? 8 : index);
     }
@@ -441,9 +437,7 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
   }
   case A_TRUNCATE:
     index = u_int(args, 0);
-    if (index < 0) {
-      array_error("IllegalArgumentException", "negative size");
-    }
+    gdx_need_size(index);
     if (size > index) {
       u_number(self, "size", index);
     }
@@ -457,9 +451,7 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
     int available = zxv_is_array(first) ? zxv_length(first) : u_num(first, "size");
     int offset = part ? u_at_number(args, 1) : 0;
     int count = part ? u_at_number(args, 2) : available;
-    if (offset < 0 || count < 0 || offset + count > available) {
-      array_error("IllegalArgumentException", "invalid source range");
-    }
+    gdx_need_part("offset + length", offset, count, available);
     items = array_reserve(self, size + count, 1.75f);
     for (int i = 0; i < count; i++) {
       zxv_set(items, zxv_number(size + i),
@@ -471,11 +463,16 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
   case A_REMOVE_RANGE: {
     index = u_int(args, 0);
     int end = u_at_number(args, 1);
-    array_index(index, size, 0);
-    array_index(end, size, 0);
-    if (index > end) {
-      array_error("IndexOutOfBoundsException", "reversed range");
+    if (kind == A_CHAR) {
+      gdx_check_range(index, end, size);
+      gdx_need_last(end, size);
     }
+    gdx_check_index(items, "end", end, size, 0);
+    if (index > end) {
+      gdx_raise("IndexOutOfBoundsException", "start can't be > end: # > #", index, end,
+                0);
+    }
+    gdx_check_index(items, "start", index, size, 0);
     int count = end - index + 1;
     int start = zxv_truth(u_get(self, "ordered"))
                     ? end + 1
@@ -488,7 +485,10 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
   case A_INSERT_RANGE: {
     index = u_int(args, 0);
     int count = u_at_number(args, 1);
-    array_index(index, size, 1);
+    if (kind == A_CHAR) {
+      gdx_check_place(index, size);
+    }
+    gdx_check_index(items, "index", index, size, 1);
     if (count < 0) {
       array_error("ArrayIndexOutOfBoundsException", "negative count");
     }

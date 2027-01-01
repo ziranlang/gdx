@@ -326,7 +326,10 @@ static zx_value key_method(zx_value binding, zx_value args) {
   if (zxv_as_number(binding) == K_NAME) {
     int key = (int)u_value_number(value);
     if (key < 0 || key > 255) {
-      contract_error("IllegalArgumentException");
+      gdx_raise("IllegalArgumentException",
+                key < 0 ? "keycode cannot be negative, keycode: #"
+                        : "keycode cannot be greater than 255, keycode: #",
+                key, 0, 0);
     }
     return key_names[key] ? zxv_string(key_names[key]) : zxv_null();
   }
@@ -1206,7 +1209,8 @@ static void zx_module_init(void) {
       "getDeclaredMethods(type:unknown):Method[]; "
       "getDeclaredField(type:unknown,name:string):Field; "
       "getDeclaredMethod(type:unknown,name:string,...args:any[]):Method; "
-      "/** Knows the classes whose modules are imported. */ forName(name:string,program?:unknown):any; "
+      "/** Knows the classes whose modules are imported. */ "
+      "forName(name:string,program?:unknown):any; "
       "isArray(type:unknown):boolean; isPrimitive(type:unknown):boolean; "
       "isAnnotation(type:unknown):boolean; isInterface(type:unknown):boolean; "
       "isAbstract(type:unknown):boolean; getComponentType(type:unknown):any; "

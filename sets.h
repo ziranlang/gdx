@@ -46,12 +46,12 @@ static zx_value set_bulk(zx_value self, zx_value args) {
     int size = raw ? zxv_length(items) : u_num(source, "size");
     int start = u_int(args, 1),
         count = u_is_undefined(u_at(args, 2)) ? size : u_int(args, 2);
-    if (!raw && (double)start + count > size) {
-      map_error("IllegalArgumentException");
+    if (!raw) {
+      gdx_need_part("offset + length", start, count, size);
     }
     for (int i = 0; i < count; i++) {
       if (start < 0 || start >= size - i) {
-        map_error("ArrayIndexOutOfBoundsException");
+        gdx_no_item(start + i, size);
       }
       zxv_method1(self, "add", u_at(items, start + i));
     }
@@ -108,7 +108,16 @@ static zx_value set_method(zx_value binding, zx_value args) {
   }
   if (op == SET_FIRST) {
     if (!size) {
-      map_error("IllegalStateException");
+      const char *texts[] = {"ObjectSet is empty.", "IntSet is empty.",
+                             "LongSet is empty.", "Array is empty."};
+      int kind = u_num(self, "__gdxSetKind"),
+          ordered = !u_is_undefined(u_get(self, "__order"));
+      gdx_raise("IllegalStateException",
+                texts[ordered                 ? 3
+                      : kind == M_INT_OBJECT  ? 1
+                      : kind == M_LONG_OBJECT ? 2
+                                              : 0],
+                0, 0, 0);
     }
     return u_at(u_at(collection_pairs(self), 0), 0);
   }

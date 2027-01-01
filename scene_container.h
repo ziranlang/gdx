@@ -134,7 +134,10 @@ static zx_value container_child(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), old = u_get(self, "actor");
   int op = u_int(binding, 1);
   if (op == SG_ADD) {
-    contract_error("UnsupportedOperationException");
+    gdx_raise("UnsupportedOperationException",
+              u_int(binding, 2) ? "Use ScrollPane#setActor."
+                                : "Use Container#setActor.",
+              0, 0, 0);
   }
   if (op == SG_REMOVE_AT) {
     zx_value removed = scene_children(binding, args);
@@ -146,7 +149,7 @@ static zx_value container_child(zx_value binding, zx_value args) {
   zx_value child = scene_actor_ref(u_at(args, 0));
   if (op == SG_REMOVE) {
     if (u_is_null(child)) {
-      contract_error("IllegalArgumentException");
+      gdx_raise("IllegalArgumentException", "actor cannot be null.", 0, 0, 0);
     }
     if (!zxv_equal(child, old)) {
       return zxv_boolean(0);
@@ -155,7 +158,10 @@ static zx_value container_child(zx_value binding, zx_value args) {
     return scene_children(binding, args);
   }
   if (zxv_equal(self, child)) {
-    contract_error("IllegalArgumentException");
+    gdx_raise("IllegalArgumentException",
+              u_int(binding, 2) ? "actor cannot be the ScrollPane."
+                                : "actor cannot be the Container.",
+              0, 0, 0);
   }
   if (!zxv_equal(old, child)) {
     if (!u_is_null(old)) {

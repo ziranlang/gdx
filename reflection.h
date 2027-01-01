@@ -299,7 +299,7 @@ static zx_value reflect_elements(zx_value context, zx_value args) {
              fill = zxv_null();
     int plain = reflect_plain(name);
     if (at < 0) {
-      contract_error("NegativeArraySizeException");
+      gdx_raise("NegativeArraySizeException", "#", at, 0, 0);
     }
     if (plain >= 0 && plain < REFLECT_PRIMITIVES) {
       fill = plain ? zxv_number(0) : zxv_boolean(0);
@@ -310,13 +310,13 @@ static zx_value reflect_elements(zx_value context, zx_value args) {
     return list;
   }
   if (!zxv_is_array(array)) {
-    contract_error("IllegalArgumentException");
+    gdx_raise("IllegalArgumentException", "Argument is not an array", 0, 0, 0);
   }
   if (op == ELEMENT_LENGTH) {
     return zxv_number(zxv_length(array));
   }
   if (at < 0 || at >= (int)zxv_length(array)) {
-    contract_error("ArrayIndexOutOfBoundsException");
+    gdx_no_item(at, zxv_length(array));
   }
   if (op == ELEMENT_GET) {
     return u_at(array, at);

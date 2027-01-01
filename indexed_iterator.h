@@ -47,7 +47,7 @@ static zx_value indexed_method(zx_value binding, zx_value args) {
   }
   if (op == INDEXED_REMOVE) {
     if (!zxv_truth(u_get(self, "allowRemove"))) {
-      map_error("GdxRuntimeException");
+      gdx_raise("GdxRuntimeException", "Remove not allowed.", 0, 0, 0);
     }
     u_number(self, "index", --index);
     zxv_method1(source, "removeIndex", zxv_number(index));
@@ -55,10 +55,10 @@ static zx_value indexed_method(zx_value binding, zx_value args) {
   }
   int size = u_num(source, "size");
   if (op == INDEXED_NEXT && index >= size) {
-    map_error("NoSuchElementException");
+    gdx_raise("NoSuchElementException", "#", index, 0, 0);
   }
   if (!zxv_truth(u_get(self, "__valid"))) {
-    map_error("GdxRuntimeException");
+    map_nested();
   }
   if (op == INDEXED_HAS) {
     return zxv_boolean(index < size);

@@ -28,9 +28,14 @@ static zx_value json_find(zx_value self, zx_value key, int ignore_case) {
   return child;
 }
 
+static void json_unnamed(zx_value value) {
+  gdx_raise_with("IllegalStateException", "An object child requires a name: ",
+                 gdx_invoke(value, "toString", zxv_array()));
+}
+
 static void json_link(zx_value parent, zx_value value, int front) {
   if (json_kind(parent) == JV_OBJECT && u_is_null(u_get(value, "name"))) {
-    json_error("IllegalStateException");
+    json_unnamed(value);
   }
   zx_value edge = u_get(parent, front ? "child" : "last");
   u_set(value, "parent", parent);
@@ -249,7 +254,7 @@ static zx_value json_edit(zx_value binding, zx_value args) {
   } else if (op <= JT_FIRST) {
     zx_value v = n == 2 ? u_at(args, 1) : first;
     if (n == 2 && u_is_null(first)) {
-      json_error("IllegalArgumentException");
+      gdx_raise("IllegalArgumentException", "name cannot be null.", 0, 0, 0);
     }
     if (u_is_null(v)) {
       record_null();
@@ -260,7 +265,7 @@ static zx_value json_edit(zx_value binding, zx_value args) {
     if (op == JT_SET_CHILD) {
       zx_value name = u_get(v, "name");
       if (u_is_null(name)) {
-        json_error("IllegalStateException");
+        json_unnamed(v);
       }
       zx_value current = json_find(node, name, 0);
       if (!u_is_null(current)) {
@@ -278,7 +283,7 @@ static zx_value json_edit(zx_value binding, zx_value args) {
     return u_get(node, "valueType");
   } else if (op == JT_SET_TYPE) {
     if (u_is_null(first)) {
-      json_error("IllegalArgumentException");
+      gdx_raise("IllegalArgumentException", "type cannot be null.", 0, 0, 0);
     }
     u_set(node, "valueType", first);
   } else if (op == JT_NAME_EQUAL) {
@@ -308,7 +313,8 @@ static zx_value json_read(zx_value binding, zx_value args) {
   }
   if (mode == 1) {
     if (json_kind(self) != JV_ARRAY) {
-      json_error("IllegalStateException");
+      gdx_raise_with("IllegalStateException",
+                     "Value is not an array: ", json_kind_name(self));
     }
     zx_value array = zxv_array();
     for (zx_value v = u_get(self, "child"); !u_is_null(v); v = u_get(v, "next")) {
@@ -322,9 +328,10 @@ static zx_value json_read(zx_value binding, zx_value args) {
     return u_at(args, 1);
   }
   if (u_is_null(member)) {
-    json_missing(zxv_is_number(u_at(args, 0)) ? "Indexed value not found: "
-                                              : "Named value not found: ",
-                 u_at(args, 0));
+    /* libGDX tells the name of the object, not the index. */
+    int indexed = zxv_is_number(u_at(args, 0));
+    json_missing(indexed ? "Indexed value not found: " : "Named value not found: ",
+                 indexed ? u_get(self, "name") : u_at(args, 0));
   }
   return json_convert(member, target, zxv_null());
 }

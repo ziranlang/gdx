@@ -233,14 +233,14 @@ static zx_value scroll_new(zx_value binding, zx_value args) {
   u_set(self, "getMinHeight", u_get(self, "getMaxHeight"));
   u_set(self, "getPrefWidth", u_bind(scroll_pref, self, 0, 0));
   u_set(self, "getPrefHeight", u_bind(scroll_pref, self, 1, 0));
-  u_set(self, "setActor", u_bind(container_child, self, -1, 0));
+  u_set(self, "setActor", u_bind(container_child, self, -1, 1));
   u_set(self, "setWidget", u_get(self, "setActor"));
   const char *add[] = {"addActor", "addActorBefore", "addActorAfter", "addActorAt"};
   for (int i = 0; i < 4; i++) {
-    u_set(self, add[i], u_bind(container_child, self, SG_ADD, 0));
+    u_set(self, add[i], u_bind(container_child, self, SG_ADD, 1));
   }
-  u_set(self, "removeActor", u_bind(container_child, self, SG_REMOVE, 0));
-  u_set(self, "removeActorAt", u_bind(container_child, self, SG_REMOVE_AT, 0));
+  u_set(self, "removeActor", u_bind(container_child, self, SG_REMOVE, 1));
+  u_set(self, "removeActorAt", u_bind(container_child, self, SG_REMOVE_AT, 1));
   u_set(self, "_actorAct", u_get(self, "act"));
   u_set(self, "act", zxv_bind(scroll_tick, self));
   u_set(self, "layout", zxv_bind(scroll_layout, self));
