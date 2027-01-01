@@ -3495,7 +3495,7 @@ export interface FitViewport {
   setScaling: (arg0: Scaling) => void;
 }
 
-export interface Screen {
+export interface ScreenAdapter {
   show: () => void;
   hide: () => void;
   render: (arg0: number) => void;
@@ -3514,6 +3514,16 @@ export interface Game {
   dispose: () => void;
   setScreen: (arg0: Screen | null) => void;
   getScreen: () => Screen | null;
+}
+
+export interface Screen {
+  show: () => void;
+  hide: () => void;
+  render: (arg0: number) => void;
+  resize: (arg0: number, arg1: number) => void;
+  pause: () => void;
+  resume: () => void;
+  dispose: () => void;
 }
 
 export interface Timer {
@@ -3592,6 +3602,15 @@ export interface GestureDetector {
   setTapCountInterval: (arg0: number) => void;
   setLongPressSeconds: (arg0: number) => void;
   setMaxFlingDelay: (arg0: number) => void;
+}
+
+export interface ApplicationAdapter {
+  create: () => void;
+  resize: (arg0: number, arg1: number) => void;
+  render: () => void;
+  pause: () => void;
+  resume: () => void;
+  dispose: () => void;
 }
 
 export type EnumValue = object;
@@ -3729,7 +3748,6 @@ export declare const FitViewport: {
   new (arg0: number, arg1: number, arg2?: Camera): FitViewport;
 };
 export declare const Viewport: { new (): Viewport };
-export interface ScreenAdapter extends Screen {}
 export declare const ScreenAdapter: { new (): ScreenAdapter };
 export declare const Game: { new (): Game };
 export declare const ApplicationListener: {};
@@ -3762,7 +3780,6 @@ export declare const GestureDetector: {
     arg5: GestureListener | null
   ): GestureDetector;
 };
-export interface ApplicationAdapter extends ApplicationListener {}
 export declare const ApplicationAdapter: { new (): ApplicationAdapter };
 
 export declare function createApplication(
