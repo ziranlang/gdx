@@ -165,11 +165,11 @@ static zx_value pool_new(zx_value reflect, zx_value args) {
     if (u_is_null(factory)) {
       map_error("NullPointerException");
     }
-    zx_value info = gdx_class_info(factory);
+    zx_value info = gdx_known_class(factory);
     if (u_is_undefined(info) || !((int)u_num(info, "flags") & GDX_DEFAULT_CTOR)) {
       map_error("RuntimeException");
     }
-    factory = u_get(info, "class");
+    factory = u_get(info, u_is_undefined(u_get(info, "create")) ? "class" : "create");
   }
   zx_value self = pool_init(factory, u_at(args, 1), u_at(args, 2));
   return gdx_identify(self, zxv_truth(reflect) ? REFLECT_POOL : SUPPLIER_POOL);
@@ -223,9 +223,9 @@ static zx_value pool_manager_call(zx_value context, zx_value args) {
   }
   zx_value key;
   if (op == PM_FREE) {
-    key = u_get(value, "__gdxConcreteClass");
+    key = gdx_class_name(value);
   } else {
-    zx_value info = gdx_class_info(value);
+    zx_value info = gdx_known_class(value);
     key = u_is_undefined(info) ? value : u_get(info, "name");
   }
   zx_value pool = zxv_method1(pools, "get", key);

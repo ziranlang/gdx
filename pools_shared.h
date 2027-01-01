@@ -50,7 +50,7 @@ static zx_value pools_key(zx_value type) {
   if (u_is_null(type)) {
     map_error("IllegalArgumentException");
   }
-  zx_value info = gdx_class_info(type);
+  zx_value info = gdx_known_class(type);
   return u_is_undefined(info) ? type : u_get(info, "name");
 }
 
@@ -109,7 +109,7 @@ static zx_value pools_call(zx_value binding, zx_value args) {
     } else {
       zx_value item = u_is_function(first) ? zxv_call0(first)
                                            : gdx_invoke(first, "get", zxv_array());
-      key = u_get(item, "__gdxConcreteClass");
+      key = gdx_class_name(item);
       pool = pool_new(zxv_boolean(0),
                       zxv_list(first, zxv_number(4),
                                u_is_undefined(second) ? zxv_number(100) : second));
@@ -128,7 +128,7 @@ static zx_value pools_call(zx_value binding, zx_value args) {
         continue;
       }
       if (u_is_undefined(pool)) {
-        pool = pools_find(self, u_get(item, "__gdxConcreteClass"));
+        pool = pools_find(self, gdx_class_name(item));
         if (u_is_undefined(pool)) {
           continue;
         }
@@ -144,7 +144,7 @@ static zx_value pools_call(zx_value binding, zx_value args) {
     if (u_is_null(first)) {
       map_error("IllegalArgumentException");
     }
-    zx_value pool = pools_find(self, u_get(first, "__gdxConcreteClass"));
+    zx_value pool = pools_find(self, gdx_class_name(first));
     if (!u_is_undefined(pool)) {
       gdx_invoke(pool, "free", zxv_list(first));
     }

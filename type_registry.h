@@ -22,6 +22,59 @@ static zx_value gdx_class_info(zx_value token) {
 
 #include "type_identity.h"
 
+/* Whether TOKEN is a class object of a Java program. */
+static int gdx_from_program(zx_value token) {
+  return u_is_object(token) && u_is_function(u_get(token, "accepts"));
+}
+
+static zx_value gdx_program_new(zx_value token, zx_value args) {
+  return zxv_method0(token, "create");
+}
+
+/* A class of a Java program: its class object tells everything about it. CREATE makes
+ * an object with the constructor without parameters. */
+static zx_value gdx_program_class(zx_value token) {
+  zx_value name = zxv_method0(token, "getName"),
+           dotted = zxv_method2(name, "replaceAll", zxv_string("$"), zxv_string(".")),
+           info = zxv_get(gdx_class_table(), dotted), form = u_get(token, "form");
+  if (!u_is_undefined(info) && !u_is_undefined(u_get(info, "program"))) {
+    return info;
+  }
+  if (u_is_undefined(info)) {
+    info = zxv_record("name", dotted, "parent", zxv_null());
+    zxv_set(gdx_class_table(), dotted, info);
+  }
+  int access = zxv_as_number(u_get(token, "modifiers")),
+      created = u_is_function(u_get(token, "create"));
+  access = access < 0 ? 1 : access;
+  u_set(info, "marker",
+        zxv_concat(zxv_concat(zxv_string("[[java:"), name), zxv_string("]]")));
+  u_set(info, "program", token);
+  u_set(info, "class", token);
+  u_set(info, "create", zxv_bind(gdx_program_new, token));
+  u_set(info, "simple", zxv_method0(token, "getSimpleName"));
+  u_set(info, "access", zxv_number(access));
+  u_set(info, "flags",
+        zxv_number((u_is(form, "enum") ? GDX_ENUM : 0) | (access & 8 ? GDX_STATIC : 0) |
+                   (zxv_equal(name, dotted) ? 0 : GDX_MEMBER) |
+                   (created ? GDX_DEFAULT_CTOR : 0)));
+  return info;
+}
+
+/* What is known about a class of libGDX or of the program, or undefined. */
+static zx_value gdx_known_class(zx_value token) {
+  zx_value info = gdx_class_info(token);
+  return u_is_undefined(info) && gdx_from_program(token) ? gdx_program_class(token)
+                                                         : info;
+}
+
+/* The name of the class of an object. */
+static zx_value gdx_class_name(zx_value value) {
+  zx_value program = u_get(value, "$javaClass");
+  return gdx_from_program(program) ? u_get(gdx_program_class(program), "name")
+                                   : u_get(value, "__gdxConcreteClass");
+}
+
 /* The values of a method with any number of them, which may come as one array. */
 static zx_value gdx_items(zx_value args) {
   zx_value first = u_at(args, 0);

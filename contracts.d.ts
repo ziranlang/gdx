@@ -3461,7 +3461,7 @@ export declare const ClassReflection: {
   getDeclaredMethods: (arg0: unknown) => Method[];
   getDeclaredField: (arg0: unknown, arg1: string) => Field;
   getDeclaredMethod: (arg0: unknown, arg1: string, ...arg2: any[]) => Method;
-  forName: (arg0: string) => any;
+  forName: (arg0: string, arg1?: unknown) => any;
   isArray: (arg0: unknown) => boolean;
   isPrimitive: (arg0: unknown) => boolean;
   isAnnotation: (arg0: unknown) => boolean;
@@ -3477,7 +3477,7 @@ export declare const ClassReflection: {
   getEnumConstants: (arg0: unknown) => unknown[] | null;
   isInstance: (arg0: unknown, arg1: unknown) => boolean;
   isAssignableFrom: (arg0: unknown, arg1: unknown) => boolean;
-  newInstance: (arg0: unknown) => unknown;
+  newInstance: (arg0: unknown) => any;
 };
 export declare const ArrayReflection: {
   new (): object;

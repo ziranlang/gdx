@@ -389,6 +389,11 @@ on the pinned core JAR. Field access and calls require a corresponding ZX
 property or callable. Annotation property values are unavailable. Classes
 without descriptors raise a reflection error for member queries.
 
+The classes of a Java program need no descriptors: their fields, methods and
+constructors can be listed, read, set and called, with the checks and the
+messages of libGDX. Pools, actions, event listeners and particle controllers
+find these classes as well. Exceptions of a called method arrive unwrapped.
+
 An interpolation supports membership checks
 against its own class and each ancestor, including `BounceOut` for both
 `Bounce` and `BounceIn`. The API accepts Java class literals or their ZX

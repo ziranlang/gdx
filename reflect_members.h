@@ -4,8 +4,17 @@
 
 /* Descriptors hold kind, name, type, Java modifiers, argument types and
  * annotation names. Resolve class tokens lazily to avoid module cycles. */
-static zx_value member_token(zx_value name) {
-  zx_value info = reflect_named(name);
+static zx_value member_token(zx_value name, zx_value from) {
+  zx_value info = reflect_named(name), known = gdx_from_program(from)
+                                                   ? zxv_method1(from, "find", name)
+                                                   : zxv_null();
+  if (!u_is_null(known)) {
+    return known;
+  }
+  if (gdx_from_program(from)) {
+    return zxv_method1(from, "named",
+                       reflect_is_array(name) ? name : reflect_binary(name));
+  }
   if (!u_is_undefined(info)) {
     return u_get(info, "class");
   }
@@ -18,13 +27,13 @@ static zx_value member_token(zx_value name) {
   return token;
 }
 
-static zx_value member_types(zx_value text) {
+static zx_value member_types(zx_value text, zx_value from) {
   zx_value out = zxv_array();
   if (zxv_length(text)) {
     zx_value parts = zxv_method1(text, "split", zxv_string(","));
     for (int i = 0; i < zxv_length(parts); i++) {
       zx_value name = u_at(parts, i);
-      u_push(out, zxv_length(name) ? member_token(name) : zxv_null());
+      u_push(out, zxv_length(name) ? member_token(name, from) : zxv_null());
     }
   }
   return out;
@@ -40,8 +49,9 @@ static zx_value annotation_call(zx_value token, zx_value args) {
   return zxv_record("annotationType", zxv_bind(reflect_same, token));
 }
 
-static zx_value member_annotations(zx_value row, zx_value requested, int present) {
-  zx_value types = member_types(u_at(row, 5)), out = zxv_array();
+static zx_value member_annotations(zx_value row, zx_value requested, int present,
+                                   zx_value from) {
+  zx_value types = member_types(u_at(row, 5), from), out = zxv_array();
   int all = u_is_undefined(requested);
   for (int i = 0; i < zxv_length(types); i++) {
     zx_value type = u_at(types, i);
@@ -95,14 +105,15 @@ enum {
 
 static zx_value member_call(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), row = u_get(self, "row"),
-           owner = u_get(self, "owner"), name = u_at(row, 1), first = u_at(args, 0);
+           owner = u_get(self, "owner"), name = u_at(row, 1), first = u_at(args, 0),
+           from = u_get(self, "from");
   int op = u_int(binding, 1);
   int flags = u_int(row, 3);
   switch (op) {
   case RM_NAME:
     return name;
   case RM_CLASS:
-    return owner;
+    return reflect_seen(reflected_class(owner), from);
   case RM_ACCESS:
     return u_get(self, "accessible");
   case RM_SET_ACCESS:
@@ -111,15 +122,15 @@ static zx_value member_call(zx_value binding, zx_value args) {
   case RM_ANNOTATIONS:
   case RM_ANNOTATION:
   case RM_PRESENT:
-    return member_annotations(row, first, op == RM_PRESENT);
+    return member_annotations(row, first, op == RM_PRESENT, from);
   case RM_DEFAULT:
     return zxv_boolean(!(flags & 7));
   case RM_TYPE:
-    return member_token(u_at(row, 2));
+    return member_token(u_at(row, 2), from);
   case RM_PARAMS:
-    return member_types(u_at(row, 4));
+    return member_types(u_at(row, 4), from);
   case RM_ELEMENT: {
-    zx_value types = member_types(u_at(row, 4));
+    zx_value types = member_types(u_at(row, 4), from);
     int i = u_int(args, 0);
     return i < 0 || i >= zxv_length(types) ? zxv_null() : u_at(types, i);
   }
@@ -131,20 +142,45 @@ static zx_value member_call(zx_value binding, zx_value args) {
   default:
     return zxv_boolean((flags & u_int(binding, 2)) != 0);
   }
-  if (!(flags & 1) && !zxv_truth(u_get(self, "accessible"))) {
-    reflect_fail("Inaccessible member: ", name, "IllegalAccessException");
+  zx_value info = reflected_class(owner), program = u_get(info, "program"),
+           slot = u_at(row, 7), class = reflect_binary(u_get(info, "name"));
+  int own = !u_is_undefined(program), field = op == RM_GET || op == RM_SET;
+  if (!(own ? flags & (int)u_num(info, "access") & 1 : flags & 1) &&
+      !zxv_truth(u_get(self, "accessible"))) {
+    reflect_fail(op == RM_NEW ? "Could not instantiate instance of class: "
+                 : field      ? "Illegal access to field: "
+                              : "Illegal access to method: ",
+                 op == RM_NEW ? class : name, "IllegalAccessException");
   }
-  zx_value receiver = flags & 8 ? owner : first;
-  if (op != RM_NEW && !(flags & 8) &&
-      (!u_is_object(first) ||
-       !zxv_truth(zxv_get(first, u_get(reflected_class(owner), "marker"))))) {
-    reflect_fail("Wrong receiver: ", name, "IllegalArgumentException");
+  zx_value receiver = flags & 8 ? own ? zxv_method0(program, "value") : owner : first;
+  if (op != RM_NEW && !(flags & 8)) {
+    if (u_is_null(first)) {
+      contract_error("NullPointerException");
+    }
+    if (own ? !zxv_truth(zxv_method1(program, "isInstance", first))
+            : !u_is_object(first) ||
+                  !zxv_truth(zxv_get(first, u_get(info, "marker")))) {
+      reflect_fail(op == RM_GET   ? "Object is not an instance of "
+                   : op == RM_SET ? "Argument not valid for field: "
+                                  : "Illegal argument(s) supplied to method: ",
+                   op == RM_GET ? zxv_to_string(owner) : name,
+                   "IllegalArgumentException");
+    }
   }
+  name = u_is_undefined(slot) || !zxv_length(slot) ? name : slot;
   if (op == RM_SET) {
     if (flags & 16) {
-      reflect_fail("Final field: ", name, "IllegalAccessException");
+      reflect_fail("Illegal access to field: ", u_at(row, 1), "IllegalAccessException");
     }
-    zxv_set(receiver, name, u_at(args, 1));
+    zx_value given = u_at(args, 1);
+    int plain = reflect_plain(u_at(row, 2));
+    if (plain >= 0 && plain < REFLECT_PRIMITIVES &&
+        (plain ? !zxv_is_number(given)
+               : !zxv_equal(given, zxv_boolean(zxv_truth(given))))) {
+      reflect_fail("Argument not valid for field: ", u_at(row, 1),
+                   "IllegalArgumentException");
+    }
+    zxv_set(receiver, name, given);
     return zxv_undefined();
   }
   zx_value value = op == RM_NEW ? owner : zxv_get(receiver, name);
@@ -155,16 +191,26 @@ static zx_value member_call(zx_value binding, zx_value args) {
     return value;
   }
   zx_value values = member_arguments(args, op == RM_NEW ? 0 : 1);
-  if (zxv_length(values) != zxv_length(member_types(u_at(row, 4)))) {
-    reflect_fail("Wrong argument count: ", name, "IllegalArgumentException");
+  if (zxv_length(values) != zxv_length(member_types(u_at(row, 4), owner))) {
+    reflect_fail(op == RM_NEW
+                     ? "Illegal argument(s) supplied to constructor for class: "
+                     : "Illegal argument(s) supplied to method: ",
+                 op == RM_NEW ? class : u_at(row, 1), "IllegalArgumentException");
   }
-  return op == RM_NEW ? zxv_call(owner, values)
-                      : zxv_call_receiver(value, receiver, values);
+  if (op != RM_NEW) {
+    return zxv_call_receiver(value, receiver, values);
+  }
+  if (own && !u_is_function(u_get(program, "build"))) {
+    reflect_fail("Could not instantiate instance of class: ", class,
+                 "InstantiationException");
+  }
+  return own ? zxv_method2(program, "build", slot, values) : zxv_call(owner, values);
 }
 
-static zx_value member_wrap(zx_value owner, zx_value row) {
+static zx_value member_wrap(zx_value owner, zx_value row, zx_value from) {
   int field = u_is(u_at(row, 0), "F"), ctor = u_is(u_at(row, 0), "C");
-  zx_value self = zxv_record("row", row, "owner", owner, "accessible", zxv_boolean(0));
+  zx_value self = zxv_record("row", row, "owner", owner, "accessible", zxv_boolean(0),
+                             "from", from);
   const char *names[] = {"getName",
                          "getDeclaringClass",
                          "isAccessible",
@@ -212,33 +258,121 @@ static zx_value member_wrap(zx_value owner, zx_value row) {
                                    : REFLECT_NAME "Method");
 }
 
-static zx_value member_rows(zx_value info) {
+static zx_value member_lines(zx_value text) {
+  zx_value lines = zxv_method1(text, "split", zxv_string("\n")), rows = zxv_array();
+  for (int j = 0; j + 1 < zxv_length(lines); j++) {
+    zx_value row = zxv_method1(u_at(lines, j), "split", zxv_string("|"));
+    zx_value digits = u_at(row, 3);
+    int flags = 0;
+    for (int k = 0; k < zxv_length(digits); k++) {
+      flags = 10 * flags + zxv_char_code(digits, k) - '0';
+    }
+    zxv_set(row, zxv_number(3), zxv_number(flags));
+    u_push(rows, row);
+  }
+  return rows;
+}
+
+static zx_value member_rows(zx_value info, int needed);
+
+static int overridden(zx_value rows, zx_value row) {
+  for (int i = 1; u_is(u_at(row, 0), "M") && i < zxv_length(rows); i++) {
+    zx_value other = u_at(rows, i);
+    if (u_is(u_at(other, 0), "M") && zxv_equal(u_at(other, 1), u_at(row, 1)) &&
+        zxv_equal(u_at(other, 4), u_at(row, 4))) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
+/* The public members of the supertypes follow the own ones of a class of a program. */
+static zx_value program_rows(zx_value info) {
+  zx_value token = u_get(info, "program"), text = u_get(token, "members");
+  if (!zxv_is_string(text)) {
+    return zxv_undefined();
+  }
+  zx_value rows = member_lines(text), first = u_at(rows, 0),
+           parents = member_types(u_at(first, 4), token), base = u_get(token, "parent");
+  if (zxv_is_string(base)) {
+    zxv_method1(parents, "unshift", member_token(base, token));
+  }
+  u_set(info, "members", rows);
+  for (int i = 0; i < zxv_length(parents); i++) {
+    zx_value parent = reflected_class(u_at(parents, i)), from = member_rows(parent, 0);
+    if (u_is_undefined(from)) {
+      u_set(info, "unknown", u_get(parent, "name"));
+      continue;
+    }
+    for (int k = 1; k < zxv_length(from); k++) {
+      zx_value row = u_at(from, k);
+      if (u_is(u_at(row, 0), "C") || !(u_int(row, 3) & 1) || overridden(rows, row)) {
+        continue;
+      }
+      row = zxv_method1(row, "slice", zxv_number(0));
+      if (zxv_length(row) < 7 || !zxv_length(u_at(row, 6))) {
+        zxv_set(row, zxv_number(6), reflect_binary(u_get(parent, "name")));
+      }
+      u_push(rows, row);
+    }
+  }
+  return rows;
+}
+
+static const char object_members[] =
+    "T|||1||\nM|getClass|java.lang.Class|17|||\nM|hashCode|int|1|||\n"
+    "M|equals|boolean|1|java.lang.Object||\nM|toString|java.lang.String|1|||\n"
+    "M|notify|void|17|||\nM|notifyAll|void|17|||\nM|wait|void|17|||\n"
+    "M|wait|void|17|long||\nM|wait|void|17|long,int||\n";
+
+static zx_value member_rows(zx_value info, int needed) {
   zx_value rows = u_get(info, "members");
   if (!u_is_undefined(rows)) {
     return rows;
   }
-  for (int i = 0; i < u_count(reflect_metadata); i++) {
-    if (!u_is(u_get(info, "name"), reflect_metadata[i].name)) {
-      continue;
-    }
-    zx_value lines =
-        zxv_method1(zxv_string(reflect_metadata[i].members), "split", zxv_string("\n"));
-    rows = zxv_array();
-    for (int j = 0; j + 1 < zxv_length(lines); j++) {
-      zx_value row = zxv_method1(u_at(lines, j), "split", zxv_string("|"));
-      zx_value digits = u_at(row, 3);
-      int flags = 0;
-      for (int k = 0; k < zxv_length(digits); k++) {
-        flags = 10 * flags + zxv_char_code(digits, k) - '0';
-      }
-      zxv_set(row, zxv_number(3), zxv_number(flags));
-      u_push(rows, row);
-    }
-    u_set(info, "members", rows);
-    return rows;
+  if (!u_is_undefined(u_get(info, "program"))) {
+    rows = program_rows(info);
   }
-  reflect_fail("No member metadata for class: ", u_get(info, "name"),
-               "ClassNotFoundException");
+  if (u_is(u_get(info, "name"), "java.lang.Object")) {
+    rows = member_lines(zxv_string(object_members));
+    u_set(info, "members", rows);
+  }
+  for (int i = 0; u_is_undefined(rows) && i < u_count(reflect_metadata); i++) {
+    if (u_is(u_get(info, "name"), reflect_metadata[i].name)) {
+      rows = member_lines(zxv_string(reflect_metadata[i].members));
+      u_set(info, "members", rows);
+    }
+  }
+  if (needed && u_is_undefined(rows)) {
+    reflect_fail("No member metadata for class: ", u_get(info, "name"),
+                 "ClassNotFoundException");
+  }
+  return rows;
+}
+
+static int same_types(zx_value row, zx_value given, zx_value owner) {
+  zx_value types = member_types(u_at(row, 4), owner);
+  int same = zxv_length(types) == (zxv_is_array(given) ? zxv_length(given) : 0);
+  for (int j = 0; same && j < zxv_length(types); j++) {
+    same = zxv_equal(reflected_class(u_at(types, j)), reflected_class(u_at(given, j)));
+  }
+  return same;
+}
+
+/* DECLARED is 2 for the constructor without parameters that newInstance() calls. */
+static zx_value program_maker(zx_value info, zx_value types, int declared) {
+  zx_value rows = member_rows(info, 1), owner = u_get(info, "class");
+  for (int i = 1; i < zxv_length(rows); i++) {
+    zx_value row = u_at(rows, i);
+    if (u_is(u_at(row, 0), "C") && (declared || (u_int(row, 3) & 1)) &&
+        same_types(row, types, owner)) {
+      return member_wrap(owner, row, owner);
+    }
+  }
+  reflect_fail(declared == 2 ? "Could not instantiate instance of class: "
+                             : "Constructor not found for class: ",
+               reflect_binary(u_get(info, "name")),
+               declared == 2 ? "InstantiationException" : "NoSuchMethodException");
   return zxv_undefined();
 }
 
@@ -262,13 +396,14 @@ enum {
 
 static zx_value reflect_members(zx_value binding, zx_value args) {
   int op = zxv_as_number(binding);
-  zx_value info = reflected_class(u_at(args, 0)), rows = member_rows(info),
-           type = u_at(rows, 0), name = u_at(args, 1);
+  zx_value info = reflected_class(u_at(args, 0)), rows = member_rows(info, 1),
+           owner = u_get(info, "class"), from = u_at(args, 0), type = u_at(rows, 0),
+           name = u_at(args, 1);
   if (op == R_INTERFACES) {
-    return member_types(u_at(type, 4));
+    return member_types(u_at(type, 4), from);
   }
   if (op <= R_PRESENT) {
-    return member_annotations(type, name, op == R_PRESENT);
+    return member_annotations(type, name, op == R_PRESENT, from);
   }
   int single = op == R_FIELD || op == R_DECL_FIELD || op >= R_METHOD;
   int declared = op == R_DECL_FIELD || op == R_DECL_FIELDS || op == R_DECL_METHOD ||
@@ -277,7 +412,7 @@ static zx_value reflect_members(zx_value binding, zx_value args) {
   zx_value out = zxv_array();
   for (int i = 1; i < zxv_length(rows); i++) {
     zx_value row = u_at(rows, i);
-    int inherited = zxv_length(row) > 6;
+    int inherited = zxv_length(row) > 6 && zxv_length(u_at(row, 6));
     if ((declared && inherited) || !u_is(u_at(row, 0), kind) ||
         (!declared && !(u_int(row, 3) & 1))) {
       continue;
@@ -286,29 +421,23 @@ static zx_value reflect_members(zx_value binding, zx_value args) {
       if (!zxv_equal(name, u_at(row, 1))) {
         continue;
       }
-      if (op >= R_METHOD) {
-        zx_value types = member_types(u_at(row, 4)), params = member_arguments(args, 2);
-        if (zxv_length(types) != zxv_length(params)) {
-          continue;
-        }
-        int same = 1;
-        for (int j = 0; j < zxv_length(types); j++) {
-          same &= zxv_equal(reflected_class(u_at(types, j)),
-                            reflected_class(u_at(params, j)));
-        }
-        if (!same) {
-          continue;
-        }
+      if (op >= R_METHOD && !same_types(row, member_arguments(args, 2), from)) {
+        continue;
       }
-      return member_wrap(inherited ? member_token(u_at(row, 6)) : u_get(info, "class"),
-                         row);
+      return member_wrap(inherited ? member_token(u_at(row, 6), from) : owner, row,
+                         from);
     }
-    u_push(out,
-           member_wrap(inherited ? member_token(u_at(row, 6)) : u_get(info, "class"),
-                       row));
+    u_push(out, member_wrap(inherited ? member_token(u_at(row, 6), from) : owner, row,
+                            from));
+  }
+  zx_value unknown = u_get(info, "unknown");
+  if (op != R_CTORS && !declared && !u_is_undefined(unknown)) {
+    reflect_fail("No member metadata for class: ", unknown, "ClassNotFoundException");
   }
   if (single) {
-    reflect_fail("Member not found: ", name,
+    reflect_fail(op >= R_METHOD ? "Method not found: " : "Field not found: ",
+                 zxv_concat(name, zxv_concat(zxv_string(", for class: "),
+                                             reflect_binary(u_get(info, "name")))),
                  op >= R_METHOD ? "NoSuchMethodException" : "NoSuchFieldException");
   }
   return out;

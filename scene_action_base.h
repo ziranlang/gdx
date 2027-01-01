@@ -136,7 +136,7 @@ static zx_value base_method(zx_value binding, zx_value args) {
                zxv_list(zxv_number(percent - (float)u_num(self, "previous"))));
     u_number(self, "previous", percent);
   } else if (op == BA_LISTEN) {
-    zx_value info = gdx_class_info(u_get(self, "eventClass"));
+    zx_value info = gdx_known_class(u_get(self, "eventClass"));
     if (!zxv_truth(u_get(self, "active")) || u_is_undefined(info) ||
         !zxv_truth(zxv_get(first, u_get(info, "marker")))) {
       return zxv_boolean(0);

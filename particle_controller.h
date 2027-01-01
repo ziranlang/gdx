@@ -285,7 +285,7 @@ static zx_value controller_bounds(zx_value self) {
 }
 
 static int controller_find(zx_value self, zx_value type) {
-  zx_value parts = u_get(self, "influencers"), info = gdx_class_info(pc_present(type));
+  zx_value parts = u_get(self, "influencers"), info = gdx_known_class(pc_present(type));
   if (u_is_undefined(info)) {
     return -1;
   }
