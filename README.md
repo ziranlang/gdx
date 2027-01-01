@@ -285,12 +285,14 @@ until the outermost `end()`. During iteration, `clear()` marks only the
 current elements, additions remain visible and other edits throw.
 
 `ObjectSet`, `IntSet` and `LongSet` share portable Set storage and support
-bulk insertion, copying, removal and iterator projections. Hash iteration
-order is unspecified. Primitive sets visit zero first. `LongSet` uses the
-same exact integer range as `LongArray`. Use `hasNext()` on object cursors
+bulk insertion, copying, removal and iterator projections. Use `hasNext()` on object cursors
 and `hasNext` on primitive cursors. Java object cursors also have a mutable
 `hasNext` field, called `hasNextValue` in TypeScript.
-Table resizing and capacity-limited clearing are outside this binding.
+
+Maps and sets give their entries in the order of libGDX's hash tables, in every
+language, also after growing, `shrink`, `clear(maximum)` and removals while walking.
+Keys without a `hashCode` of their own, such as enums, and the keys of `IdentityMap`
+have no fixed order in Java. They come in the order of insertion here.
 
 `OrderedMap.orderedKeys()` and `OrderedSet.orderedItems()` expose their live
 order. Reversing or sorting that array changes traversal and formatting.
@@ -340,8 +342,6 @@ capacity. Empty arrays return the element type's default value without drawing.
 `Select` and the generic array's `selectRanked` methods use one-based ranks.
 The minimum and maximum scans preserve order. Interior ranks and `QuickSelect`
 partition the active prefix in place, leaving unused storage untouched.
-Map capacity and hash table internals and class-token constructors are outside
-the declared subset.
 
 `arrays.c` also supplies `BooleanArray` and UTF-16 `CharArray`, including text
 ranges, appending, searching and backing-storage ownership. `LongArray` supports

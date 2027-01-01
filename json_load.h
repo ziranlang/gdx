@@ -379,14 +379,30 @@ static zx_value json_underscored(zx_value name) {
   return out;
 }
 
+/* Reads CHILD into the field of a hash table that has its name. */
+static int json_load_row(zx_value self, zx_value rows, zx_value child) {
+  for (int i = 0; zxv_is_array(rows) && i < zxv_length(rows); i++) {
+    zx_value row = u_at(rows, i);
+    if (zxv_equal(u_at(row, 0), u_get(child, "name"))) {
+      zxv_set(row, zxv_number(2), json_load(self, u_at(row, 1), zxv_null(), child));
+      return 1;
+    }
+  }
+  return 0;
+}
+
 static void json_load_fields(zx_value self, zx_value object, zx_value data) {
   JsonType type = json_type_of(object);
+  zx_value rows = json_table_rows(object);
   int drop = zxv_truth(u_get(self, "_ignoreDeprecated")) &&
              !zxv_truth(u_get(self, "_readDeprecated"));
   for (zx_value child = json_child(data); !u_is_null(child);
        child = u_get(child, "next")) {
     zx_value name = u_get(child, "name"),
              field = json_stored(object, json_underscored(name));
+    if (json_load_row(self, rows, child)) {
+      continue;
+    }
     if (!json_is_field(object, field)) {
       if (zxv_equal(name, u_get(self, "_typeName")) ||
           zxv_truth(u_get(self, "_ignoreUnknown")) ||
@@ -401,6 +417,9 @@ static void json_load_fields(zx_value self, zx_value object, zx_value data) {
     if (!drop || !json_ignored(self, type, field)) {
       json_load_field(self, object, field, zxv_null(), child);
     }
+  }
+  if (!u_is_undefined(rows)) {
+    zxv_method2(zxv_import("./services.c", "services"), "tableRead", object, rows);
   }
 }
 #endif

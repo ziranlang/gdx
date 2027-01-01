@@ -39,9 +39,11 @@ static uint32_t gdx_float_color(float value) {
 /* Java's UTF-16 polynomial is an API hash contract, independent of the core
  * collection's storage hash. Both object maps and vertex aliases reuse it. */
 static uint32_t gdx_java_string_hash(zx_value text) {
+  unsigned short units[64];
+  unsigned count = zxv_unit_data(text, units, 64);
   uint32_t hash = 0;
-  for (int i = 0; i < zxv_length(text); i++) {
-    hash = hash * 31 + (unsigned)zxv_char_code(text, i);
+  for (unsigned i = 0; i < count; i++) {
+    hash = hash * 31 + (i < 64 ? units[i] : (unsigned)zxv_char_code(text, i));
   }
   return hash;
 }

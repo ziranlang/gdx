@@ -536,11 +536,38 @@ static void json_write_field(zx_value self, zx_value object, zx_value field,
       zxv_null(), field, type);
 }
 
+/* The fields of an IntIntMap, IntFloatMap, ObjectLongMap or LongSet, which Json knows
+ * only as objects with a hash table. Undefined for anything else. */
+static zx_value json_table_rows(zx_value object) {
+  if (u_is_undefined(u_get(object, "__gdxMapKind")) &&
+      u_is_undefined(u_get(object, "__gdxSetKind"))) {
+    return zxv_undefined();
+  }
+  zx_value services = zxv_import("./services.c", "services");
+  return zxv_method1(services, "tableRows", object);
+}
+
+static void json_write_table(zx_value self, zx_value rows, zx_value first) {
+  zx_value start = u_is_object(first) ? json_table_rows(first) : zxv_undefined();
+  for (int i = 0; i < zxv_length(rows); i++) {
+    zx_value row = u_at(rows, i), value = u_at(row, 2);
+    if (u_is_undefined(start) || !json_equal(value, u_at(u_at(start, i), 2))) {
+      json_name(self, u_at(row, 0));
+      json_write(self, value, u_at(row, 1), zxv_null());
+    }
+  }
+}
+
 static void json_write_fields(zx_value self, zx_value object) {
   JsonType type = json_type_of(object);
-  zx_value names = json_fields(self, object), first = json_prototype(self, type);
+  zx_value names = json_fields(self, object), first = json_prototype(self, type),
+           rows = json_table_rows(object);
   int skip = zxv_truth(u_get(self, "_usePrototypes")) && !u_is_null(first),
       drop = zxv_truth(u_get(self, "_ignoreDeprecated"));
+  if (!u_is_undefined(rows)) {
+    json_write_table(self, rows, skip ? first : zxv_null());
+    return;
+  }
   for (int i = 0; i < zxv_length(names); i++) {
     zx_value field = u_at(names, i);
     if ((drop && json_ignored(self, type, field)) ||

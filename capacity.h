@@ -1,8 +1,7 @@
 #ifndef GDX_CAPACITY_H
 #define GDX_CAPACITY_H
 
-/* The portable storage grows by itself, so a capacity only has to be a valid
- * request. The checks follow ObjectSet.tableSize(). */
+/* The checks follow ObjectSet.tableSize(). */
 static int table_valid(int capacity, float load, const char *what) {
   if (capacity < 0) {
     gdx_raise("IllegalArgumentException", what, capacity, 0, 0);
@@ -11,7 +10,7 @@ static int table_valid(int capacity, float load, const char *what) {
   return !(ceil((float)capacity / load) > 1073741824.0);
 }
 
-static const char table_capacity[] = "capacity must be >= 0: #",
+static const char table_negative[] = "capacity must be >= 0: #",
                   table_maximum[] = "maximumCapacity must be >= 0: #";
 
 static void table_overflow(void) {
@@ -29,7 +28,7 @@ static float table_load(zx_value args) {
                                     gdx_float_text(load))));
   }
   if (!copy && !table_valid(u_is_undefined(u_at(args, 0)) ? 51 : u_int(args, 0), load,
-                            table_capacity)) {
+                            table_negative)) {
     table_overflow();
   }
   return load;
@@ -49,18 +48,32 @@ static zx_value capacity_method(zx_value binding, zx_value args) {
     if (!u_is_undefined(order)) {
       zxv_method0(order, "clear");
     }
-    int valid = table_valid(count, load, table_capacity);
+    int valid = table_valid(count, load, table_negative);
     zxv_call0(u_at(binding, 2));
     if (!valid) {
       table_overflow();
     }
+    int size = table_size(count, load);
+    if (size < u_num(self, "__capacity")) {
+      table_change(self, size);
+    }
   } else if (op == CAPACITY_ENSURE) {
-    table_valid(gdx_i32(u_num(self, "size") + (double)count), load, table_capacity);
+    int wanted = gdx_i32(u_num(self, "size") + (double)count);
+    if (table_valid(wanted, load, table_negative)) {
+      table_ensure(self, count);
+    }
     if (!u_is_undefined(u_get(self, "__gdxSetKind")) && !u_is_undefined(order)) {
       zxv_method1(order, "ensureCapacity", amount);
     }
-  } else if (!table_valid(count, load, table_maximum)) {
-    table_overflow();
+  } else {
+    if (!table_valid(count, load, table_maximum)) {
+      table_overflow();
+    }
+    int held = u_num(self, "size"),
+        size = table_size(count < held ? held : count, load);
+    if (size < u_num(self, "__capacity")) {
+      table_change(self, size);
+    }
   }
   return zxv_undefined();
 }
@@ -72,8 +85,7 @@ static zx_value identity_mark(zx_value self, const char *name) {
   return gdx_identify(self, name);
 }
 
-static void capacity_bind(zx_value self, float load) {
-  u_number(self, "__load", load);
+static void capacity_bind(zx_value self) {
   zx_value clear = zxv_list(self, zxv_number(CAPACITY_CLEAR), u_get(self, "clear"));
   u_set(self, "clear", zxv_bind(capacity_method, clear));
   u_set(self, "ensureCapacity", u_bind(capacity_method, self, CAPACITY_ENSURE, 0));

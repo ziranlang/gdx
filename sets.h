@@ -23,7 +23,7 @@ static int set_insert(zx_value self, zx_value value) {
     return 0;
   }
   zxv_method1(storage, "add", key);
-  u_number(self, "size", u_num(self, "size") + 1);
+  table_added(self, key);
   return 1;
 }
 
@@ -37,7 +37,9 @@ static zx_value set_bulk(zx_value self, zx_value args) {
   }
   int raw = zxv_is_array(source);
   if (!raw && !u_is_undefined(u_get(source, "__gdxSetKind"))) {
-    zx_value pairs = collection_pairs(source);
+    zx_value pairs = u_is_undefined(u_get(self, "__order")) ? table_pairs(source, 0)
+                                                            : collection_pairs(source);
+    table_ensure(self, u_num(source, "size"));
     for (int i = 0; i < zxv_length(pairs); i++) {
       zxv_method1(self, "add", u_at(u_at(pairs, i), 0));
     }
@@ -48,6 +50,9 @@ static zx_value set_bulk(zx_value self, zx_value args) {
         count = u_is_undefined(u_at(args, 2)) ? size : u_int(args, 2);
     if (!raw) {
       gdx_need_part("offset + length", start, count, size);
+    }
+    if (count > 0) {
+      table_ensure(self, count);
     }
     for (int i = 0; i < count; i++) {
       if (start < 0 || start >= size - i) {
@@ -76,7 +81,9 @@ static zx_value set_hash(zx_value self) {
 }
 
 static zx_value set_text(zx_value self, zx_value separator) {
-  zx_value pairs = collection_pairs(self), parts = zxv_array();
+  zx_value pairs = u_is_undefined(u_get(self, "__order")) ? table_pairs(self, 1)
+                                                          : collection_pairs(self),
+           parts = zxv_array();
   for (int i = 0; i < zxv_length(pairs); i++) {
     zx_value key = u_at(u_at(pairs, i), 0);
     u_push(parts, zxv_equal(key, self) ? zxv_string("(this)") : gdx_element_text(key));
@@ -102,8 +109,7 @@ static zx_value set_method(zx_value binding, zx_value args) {
     return zxv_boolean((size == 0) == (op == SET_EMPTY));
   }
   if (op == SET_CLEAR) {
-    zxv_method0(storage, "clear");
-    u_number(self, "size", 0);
+    table_clear(self);
     return zxv_undefined();
   }
   if (op == SET_FIRST) {
@@ -149,9 +155,11 @@ static zx_value set_method(zx_value binding, zx_value args) {
   }
   zx_value key = map_key(self, first);
   if (op == SET_REMOVE) {
-    int removed = zxv_truth(zxv_method1(storage, "delete", key));
-    u_number(self, "size", size - removed);
-    return zxv_boolean(removed);
+    int held = zxv_truth(zxv_method1(storage, "has", key));
+    if (held) {
+      table_remove(self, key);
+    }
+    return zxv_boolean(held);
   }
   int present = zxv_truth(zxv_method1(storage, "has", key));
   return op == SET_GET ? (present ? key : zxv_null()) : zxv_boolean(present);
@@ -170,6 +178,8 @@ static zx_value set_new(zx_value kind, zx_value args) {
   u_set(self, "__gdxSetKind", kind);
   u_set(self, "__storage", zxv_new_set(zxv_array()));
   u_number(self, "size", 0);
+  u_number(self, "__load", load);
+  table_begin(self, table_size(zxv_is_number(first) ? u_int(args, 0) : 51, load));
   const char *names[] = {"add",      "addAll",   "remove",   "contains", "get",
                          "first",    "isEmpty",  "notEmpty", "clear",    "equals",
                          "hashCode", "toString", "iterator"};
@@ -178,8 +188,10 @@ static zx_value set_new(zx_value kind, zx_value args) {
       u_set(self, names[i], u_bind(set_method, self, i, 0));
     }
   }
-  capacity_bind(self, load);
-  if (copy) {
+  capacity_bind(self);
+  if (copy && zxv_equal(u_get(first, "__gdxSetKind"), kind)) {
+    table_copy(self, first);
+  } else if (copy) {
     set_bulk(self, args);
   }
   return gdx_identify(self, set_type_name(zxv_as_number(kind)));

@@ -4,9 +4,8 @@
 #include "array_strings.h"
 #include "long_value.h"
 
-/* libGDX semantics over the shared portable Map/Set storage. No adapter hash
- * table or host backend. Capacity APIs and unspecified hash iteration order
- * are deliberately absent from the declarations. */
+/* libGDX semantics over the shared portable Map/Set storage. hash_table.h gives the
+ * order that the hash tables of libGDX have. */
 enum {
   M_OBJECT,
   M_OBJECT_INT,
@@ -95,6 +94,9 @@ static int collection_key_kind(zx_value self) {
   return u_is_undefined(kind) ? u_num(self, "__gdxMapKind") : u_value_number(kind);
 }
 
+static zx_value table_slots(zx_value self);
+static int table_find(zx_value self, zx_value slots, zx_value key);
+
 static zx_value map_key(zx_value self, zx_value key) {
   int kind = collection_key_kind(self);
   if (kind == M_LONG_OBJECT) {
@@ -107,7 +109,15 @@ static zx_value map_key(zx_value self, zx_value key) {
     zxv_throw(zxv_record("name", zxv_string("IllegalArgumentException"), "message",
                          zxv_string("key cannot be null.")));
   }
-  if (u_is_object(key) && !zxv_truth(u_get(self, "__identity"))) {
+  if (u_is_object(key) && !zxv_truth(u_get(self, "__identity")) &&
+      !zxv_truth(zxv_method1(u_get(self, "__storage"), "has", key)) &&
+      u_is_function(u_get(key, "equals"))) {
+    zx_value slots =
+        u_is_function(u_get(key, "hashCode")) ? table_slots(self) : zxv_null();
+    if (!u_is_null(slots)) {
+      int slot = table_find(self, slots, key);
+      return slot < 0 ? key : u_at(slots, slot);
+    }
     zx_value pairs = map_pairs(u_get(self, "__storage"));
     for (int i = 0; i < zxv_length(pairs); i++) {
       zx_value current = u_at(u_at(pairs, i), 0);
@@ -142,12 +152,29 @@ static uint32_t map_identity_hash(zx_value value) {
   return (uint32_t)u_num(value, "__gdxIdentityHash");
 }
 
+/* A plain number does not tell its class. Each value has the hash of the smallest one
+ * that holds it: Integer, Long, Float or Double. */
+static uint32_t map_number_hash(double value) {
+  if (value == trunc(value) && fabs(value) < 0x1p63) {
+    int64_t whole = (int64_t)value;
+    return whole == (int32_t)whole
+               ? (uint32_t)whole
+               : (uint32_t)(whole ^ (int64_t)((uint64_t)whole >> 32));
+  }
+  if ((float)value == value) {
+    return gdx_float_bits((float)value);
+  }
+  uint64_t bits;
+  memcpy(&bits, &value, sizeof bits);
+  return (uint32_t)(bits ^ bits >> 32);
+}
+
 static uint32_t map_hash(zx_value value) {
   if (u_is_null(value) || u_is_undefined(value)) {
     return 0;
   }
   if (zxv_is_number(value)) {
-    return (uint32_t)gdx_i32(zxv_as_number(value));
+    return map_number_hash(zxv_as_number(value));
   }
   if (zxv_is_string(value)) {
     return gdx_java_string_hash(value);
@@ -170,6 +197,7 @@ static uint32_t map_key_hash(zx_value self, zx_value key) {
              : map_hash(key);
 }
 
+#include "hash_table.h"
 #include "capacity.h"
 #include "indexed_iterator.h"
 #include "array_supply.h"
@@ -181,7 +209,6 @@ static uint32_t map_key_hash(zx_value self, zx_value key) {
 
 static zx_value collection_pairs(zx_value owner);
 static zx_value ordered_cursor(zx_value owner, int mode, zx_value cursor);
-static zx_value new_map_value(int kind, zx_value source);
 static zx_value map_iteration(zx_value self, int projection);
 
 static zx_value map_method(zx_value binding, zx_value args) {
@@ -193,12 +220,14 @@ static zx_value map_method(zx_value binding, zx_value args) {
     return zxv_boolean((u_num(self, "size") == 0) == (op == M_EMPTY));
   }
   if (op == M_CLEAR) {
-    zxv_method0(storage, "clear");
-    u_number(self, "size", 0);
+    table_clear(self);
     return zxv_undefined();
   }
   if (op == M_PUT_ALL) {
-    zx_value pairs = collection_pairs(first);
+    /* Only an ordered map asks another one for its order. */
+    zx_value pairs = u_is_undefined(u_get(self, "__order")) ? table_pairs(first, 0)
+                                                            : collection_pairs(first);
+    table_ensure(self, u_num(first, "size"));
     for (int i = 0; i < zxv_length(pairs); i++) {
       zxv_call2(u_get(self, "put"), u_at(u_at(pairs, i), 0), u_at(u_at(pairs, i), 1));
     }
@@ -232,10 +261,12 @@ static zx_value map_method(zx_value binding, zx_value args) {
     zx_value pairs = map_pairs(storage);
     for (int i = 0; i < zxv_length(pairs); i++) {
       zx_value pair = u_at(pairs, i);
-      uint32_t key = map_key_hash(self, u_at(pair, 0));
+      uint32_t key = kind == M_LONG_OBJECT ? (uint32_t)gdx_long_bits(u_at(pair, 0))
+                                           : map_key_hash(self, u_at(pair, 0));
       uint32_t value = (kind == M_OBJECT_FLOAT || kind == M_INT_FLOAT)
                            ? gdx_float_bits(u_value_number(u_at(pair, 1)))
-                           : map_hash(u_at(pair, 1));
+                       : kind == M_OBJECT_LONG ? (uint32_t)gdx_long_bits(u_at(pair, 1))
+                                               : map_hash(u_at(pair, 1));
       hash += (kind >= M_INT_OBJECT ? key * 31 : key) + value;
     }
     return zxv_number(gdx_i32(hash));
@@ -244,7 +275,7 @@ static zx_value map_method(zx_value binding, zx_value args) {
     if (primitive) {
       first = map_value(kind, first);
     }
-    zx_value pairs = map_pairs(storage);
+    zx_value pairs = op == M_FIND ? table_pairs(self, 1) : map_pairs(storage);
     int identity = !primitive && zxv_truth(u_at(args, 1));
     int floating = kind == M_OBJECT_FLOAT || kind == M_INT_FLOAT;
     int epsilon =
@@ -283,8 +314,7 @@ static zx_value map_method(zx_value binding, zx_value args) {
   }
   if (op == M_REMOVE) {
     if (present) {
-      zxv_method1(storage, "delete", key);
-      u_number(self, "size", u_num(self, "size") - 1);
+      table_remove(self, key);
     }
     return present ? old : (primitive ? u_at(args, 1) : zxv_null());
   }
@@ -297,14 +327,14 @@ static zx_value map_method(zx_value binding, zx_value args) {
                             zxv_number(u_value_number(before) + u_at_number(args, 2)));
     zxv_method2(storage, "set", key, value);
     if (!present) {
-      u_number(self, "size", u_num(self, "size") + 1);
+      table_added(self, key);
     }
     return before;
   }
   if (op == M_PUT || (op == M_MISSING && !present)) {
     zxv_method2(storage, "set", key, map_value(kind, value));
     if (!present) {
-      u_number(self, "size", u_num(self, "size") + 1);
+      table_added(self, key);
     }
   }
   return primitive ? (present ? old : u_at(args, 2)) : old;
@@ -321,19 +351,7 @@ static zx_value collection_pairs(zx_value owner) {
     }
     return pairs;
   }
-  zx_value pairs = map_pairs(u_get(owner, "__storage"));
-  /* Primitive collections keep zero outside the hash table and visit it first. */
-  if (collection_key_kind(owner) >= M_INT_OBJECT) {
-    for (int i = 1; i < zxv_length(pairs); i++) {
-      zx_value pair = u_at(pairs, i);
-      if (u_at_number(pair, 0) == 0) {
-        zxv_set(pairs, zxv_number(i), u_at(pairs, 0));
-        zxv_set(pairs, zxv_number(0), pair);
-        break;
-      }
-    }
-  }
-  return pairs;
+  return table_pairs(owner, 0);
 }
 
 enum { I_NEXT, I_HAS, I_SELF, I_REMOVE, I_RESET, I_ARRAY };
@@ -346,11 +364,27 @@ static void cursor_has_next(zx_value cursor, zx_value map, int mode, int availab
   }
 }
 
+/* Puts CURSOR before the first entry: at a place of the table, which can change while
+ * the program walks through it, or before pairs where the keys have no hash. */
+static void cursor_start(zx_value cursor, zx_value map, int mode) {
+  zx_value pairs =
+      u_is_null(table_slots(map)) ? collection_pairs(map) : zxv_undefined();
+  int more = zxv_is_array(pairs) && zxv_length(pairs) > 0;
+  u_set(cursor, "__pairs", pairs);
+  u_number(cursor, "__index", 0);
+  u_number(cursor, "__last", -2);
+  if (u_is_undefined(pairs)) {
+    table_rewind(cursor, map);
+    more = u_num(cursor, "__index") < TABLE_END / 2;
+  }
+  cursor_has_next(cursor, map, mode, more);
+}
+
 static zx_value map_iterator_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), map = u_get(self, "__map"),
            pairs = u_get(self, "__pairs");
-  int op = u_int(binding, 1), index = u_num(self, "__index"),
-      mode = u_num(self, "__mode");
+  int op = u_int(binding, 1), index = table_number(self, "__index"),
+      mode = table_number(self, "__mode"), table = u_is_undefined(pairs);
   if (!zxv_truth(u_get(self, "__valid"))) {
     map_nested();
   }
@@ -359,27 +393,31 @@ static zx_value map_iterator_method(zx_value binding, zx_value args) {
   }
   if (op == I_HAS) {
     zx_value flag = u_get(self, "hasNextValue");
-    return u_is_undefined(flag) ? zxv_boolean(index < zxv_length(pairs)) : flag;
+    return !u_is_undefined(flag) ? flag
+           : table               ? zxv_boolean(index < TABLE_END / 2)
+                                 : zxv_boolean(index < zxv_length(pairs));
   }
   if (op == I_RESET) {
-    pairs = collection_pairs(map);
-    u_set(self, "__pairs", pairs);
-    cursor_has_next(self, map, mode, zxv_length(pairs) > 0);
-    u_number(self, "__index", 0);
-    u_number(self, "__last", -1);
+    cursor_start(self, map, mode);
     return zxv_undefined();
   }
   if (op == I_REMOVE) {
     int last = u_num(self, "__last");
-    if (last < 0) {
+    if (last < -1) {
       gdx_raise("IllegalStateException", "next must be called before remove.", 0, 0, 0);
+    }
+    u_number(self, "__last", -2);
+    if (table) {
+      u_number(self, "__last", last);
+      table_drop(self, map);
+      u_number(self, "__last", -2);
+      return zxv_undefined();
     }
     zx_value key = u_at(u_at(pairs, last), 0);
     zx_value storage = u_get(map, "__storage");
     if (zxv_truth(zxv_method1(storage, "delete", key))) {
       u_number(map, "size", u_num(map, "size") - 1);
     }
-    u_number(self, "__last", -1);
     return zxv_undefined();
   }
   if (op == I_ARRAY) {
@@ -402,25 +440,42 @@ static zx_value map_iterator_method(zx_value binding, zx_value args) {
               : zxv_undefined();
       target = u_is_undefined(ctor) ? object_array_new(zxv_array()) : zxv_call0(ctor);
     }
-    while (u_num(self, "__index") < zxv_length(pairs)) {
+    while (table ? u_num(self, "__index") < TABLE_END / 2
+                 : u_num(self, "__index") < zxv_length(pairs)) {
       zxv_call1(u_get(target, "add"), zxv_call0(u_get(self, "next")));
     }
     return target;
   }
-  if (index >= zxv_length(pairs) || (!u_is_undefined(u_get(self, "hasNextValue")) &&
-                                     !zxv_truth(u_get(self, "hasNextValue")))) {
+  int more = index < (table ? TABLE_END / 2 : (int)zxv_length(pairs));
+  if (more && mode == 1) {
+    zx_value flag = u_get(self, "hasNextValue");
+    more = u_is_undefined(flag) || zxv_truth(flag);
+  }
+  if (!more) {
     map_error("NoSuchElementException");
   }
-  zx_value pair = u_at(pairs, index);
-  u_number(self, "__last", index);
-  u_number(self, "__index", index + 1);
-  cursor_has_next(self, map, mode, index + 1 < zxv_length(pairs));
+  zx_value key, value = zxv_null();
+  if (table) {
+    key = table_step(self, map, index);
+    more = mode == 1 && u_num(self, "__index") < TABLE_END / 2;
+    if (mode != 1 && !u_is_null(key)) {
+      value = zxv_method1(u_get(map, "__storage"), "get", key);
+    }
+  } else {
+    zx_value pair = u_at(pairs, index);
+    key = u_at(pair, 0);
+    value = u_at(pair, 1);
+    more = index + 1 < zxv_length(pairs);
+    u_number(self, "__last", index);
+    u_number(self, "__index", index + 1);
+  }
+  cursor_has_next(self, map, mode, more);
   if (mode) {
-    return u_at(pair, mode == 1 ? 0 : 1);
+    return mode == 1 ? key : value;
   }
   zx_value entry = u_get(self, "__entry");
-  u_set(entry, "key", u_at(pair, 0));
-  u_set(entry, "value", u_at(pair, 1));
+  u_set(entry, "key", key);
+  u_set(entry, "value", value);
   return entry;
 }
 
@@ -463,10 +518,7 @@ static zx_value collection_cursor(zx_value self, int mode, zx_value iterator) {
                       "Iterator");
     }
   }
-  u_set(iterator, "__pairs", collection_pairs(self));
-  u_number(iterator, "__index", 0);
-  u_number(iterator, "__last", -1);
-  cursor_has_next(iterator, self, mode, zxv_length(u_get(iterator, "__pairs")) > 0);
+  cursor_start(iterator, self, mode);
   return iterator;
 }
 
@@ -481,8 +533,9 @@ static zx_value map_iteration(zx_value self, int mode) {
 }
 
 static zx_value map_text(zx_value self, zx_value args) {
-  zx_value pairs = collection_pairs(self), parts = zxv_array(),
-           separator = u_at(args, 0);
+  zx_value pairs = u_is_undefined(u_get(self, "__order")) ? table_pairs(self, 1)
+                                                          : collection_pairs(self),
+           parts = zxv_array(), separator = u_at(args, 0);
   int kind = u_num(self, "__gdxMapKind");
   for (int i = 0; i < zxv_length(pairs); i++) {
     zx_value key = u_at(u_at(pairs, i), 0), value = u_at(u_at(pairs, i), 1);
@@ -501,11 +554,13 @@ static zx_value map_text(zx_value self, zx_value args) {
   return zxv_concat(zxv_concat(zxv_string("{"), body), zxv_string("}"));
 }
 
-static zx_value new_map_value(int kind, zx_value source) {
+static zx_value new_map_value(int kind, zx_value source, int capacity, float load) {
   zx_value self = zxv_object();
   u_set(self, "__storage", zxv_new_map(zxv_array()));
   u_number(self, "__gdxMapKind", kind);
   u_number(self, "size", 0);
+  u_number(self, "__load", load);
+  table_begin(self, table_size(capacity, load));
   const char *names[] = {"put",         "putMissing",     "get",      "getAndIncrement",
                          "remove",      "isEmpty",        "notEmpty", "clear",
                          "containsKey", "containsValue",  "findKey",  "putAll",
@@ -524,15 +579,17 @@ static zx_value new_map_value(int kind, zx_value source) {
   }
   u_set(self, "toString", zxv_bind(map_text, self));
   if (u_is_object(source)) {
-    zxv_call1(u_get(self, "putAll"), source);
+    table_copy(self, source);
   }
   return gdx_identify(self, map_type_name(kind));
 }
 
 static zx_value map_constructor(zx_value binding, zx_value args) {
   float load = table_load(args);
-  zx_value self = new_map_value(zxv_as_number(binding), u_at(args, 0));
-  capacity_bind(self, load);
+  zx_value source = u_at(args, 0);
+  int capacity = zxv_is_number(source) ? u_int(args, 0) : 51;
+  zx_value self = new_map_value(zxv_as_number(binding), source, capacity, load);
+  capacity_bind(self);
   return self;
 }
 
@@ -1169,6 +1226,9 @@ static void zx_module_init(void) {
   u_set(array, "of", zxv_bind(object_array_constructor, zxv_undefined()));
   collections_settings = zxv_bind(collections_new, zxv_undefined());
   u_set(collections_settings, "allocateIterators", zxv_boolean(0));
+  zx_value services = zxv_import("./services.c", "services");
+  u_set(services, "tableRows", zxv_bind(table_rows, zxv_null()));
+  u_set(services, "tableRead", zxv_bind(table_read, zxv_null()));
   zxv_export("SnapshotArray",
              gdx_register(iteration_array_constructor(0), GDX_UTIL "SnapshotArray",
                           GDX_DEFAULT_CTOR, GDX_UTIL "Array"));

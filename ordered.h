@@ -123,8 +123,9 @@ static zx_value ordered_remove_index(zx_value self, zx_value args) {
   zx_value storage = u_get(self, "__storage");
   int set = !u_is_undefined(u_get(self, "__gdxSetKind"));
   zx_value result = set ? key : zxv_method1(self, "get", key);
-  if (zxv_truth(zxv_method1(storage, "delete", map_key(self, key)))) {
-    u_number(self, "size", u_num(self, "size") - 1);
+  zx_value held = map_key(self, key);
+  if (zxv_truth(zxv_method1(storage, "has", held))) {
+    table_remove(self, held);
   }
   return result;
 }
@@ -144,12 +145,13 @@ static zx_value ordered_alter(zx_value binding, zx_value args) {
   zx_value before = map_key(self, u_at(u_get(order, "items"), index));
   if (u_is_undefined(u_get(self, "__gdxSetKind"))) {
     zx_value value = zxv_method1(storage, "get", before);
-    zxv_method1(storage, "delete", before);
+    table_remove(self, before);
     zxv_method2(storage, "set", after, value);
   } else {
-    zxv_method1(storage, "delete", before);
+    table_remove(self, before);
     zxv_method1(storage, "add", after);
   }
+  table_added(self, after);
   zxv_method2(order, "set", zxv_number(index), after);
   return zxv_boolean(1);
 }
