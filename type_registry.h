@@ -82,25 +82,42 @@ static zx_value gdx_items(zx_value args) {
   return u_length(args) == 1 && zxv_is_array(first) ? first : args;
 }
 
+/* The mark that objects of a class carry, and its name without the package. Few
+ * programs ask for them, so the first question works them out. */
+static zx_value gdx_info_marker(zx_value info) {
+  zx_value marker = u_get(info, "marker");
+  if (u_is_undefined(marker)) {
+    marker = gdx_marker(u_get(info, "name"));
+    u_set(info, "marker", marker);
+  }
+  return marker;
+}
+
+static zx_value gdx_info_simple(zx_value info) {
+  zx_value simple = u_get(info, "simple");
+  if (u_is_undefined(simple)) {
+    zx_value name = u_get(info, "name");
+    int end = zxv_length(name), start = end;
+    while (start && zxv_char_code(name, start - 1) != '.') {
+      start--;
+    }
+    simple = zxv_units(name, start, end - start);
+    u_set(info, "simple", simple);
+  }
+  return simple;
+}
+
 static zx_value gdx_register(zx_value type, const char *name, int flags,
                              const char *parent) {
-  zx_value key = zxv_string(name);
-  int start = 0;
-  for (int i = 0; name[i]; i++) {
-    if (name[i] == '.') {
-      start = i + 1;
-    }
-  }
-  zx_value info =
-      zxv_record("class", type, "name", key, "simple", zxv_string(name + start),
-                 "flags", zxv_number(flags), "marker", gdx_marker(key), "parent",
-                 parent ? zxv_string(parent) : zxv_null());
+  zx_value key = zxv_string(name),
+           info = zxv_record("class", type, "name", key, "flags", zxv_number(flags),
+                             "parent", parent ? zxv_string(parent) : zxv_null());
   zxv_set(gdx_class_table(), key, info);
   u_set(type, "__gdxClass", info);
   if (flags & GDX_ENUM) {
     zx_value values = u_get(type, "__values");
     for (int i = 0; i < zxv_length(values); i++) {
-      zxv_set(u_at(values, i), u_get(info, "marker"), zxv_boolean(1));
+      zxv_set(u_at(values, i), gdx_info_marker(info), zxv_boolean(1));
     }
   }
   return type;

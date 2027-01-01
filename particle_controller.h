@@ -290,7 +290,7 @@ static int controller_find(zx_value self, zx_value type) {
     return -1;
   }
   for (int i = 0; i < u_num(parts, "size"); i++) {
-    if (zxv_truth(zxv_get(pc_item(parts, i), u_get(info, "marker")))) {
+    if (zxv_truth(zxv_get(pc_item(parts, i), gdx_info_marker(info)))) {
       return i;
     }
   }

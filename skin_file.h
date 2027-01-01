@@ -101,7 +101,7 @@ static zx_value skin_file_groups(zx_value self, zx_value args) {
       zx_value done =
           zxv_protect(zxv_bind(skin_add_body, zxv_list(self, name, object, held)));
       if (!zxv_truth(u_at(done, 0))) {
-        zx_value text = zxv_concat(zxv_string("Error reading "), u_get(info, "simple"));
+        zx_value text = zxv_concat(zxv_string("Error reading "), gdx_info_simple(info));
         skin_file_error(zxv_concat(zxv_concat(text, zxv_string(": ")), name),
                         u_at(done, 1));
       }

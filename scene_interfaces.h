@@ -85,7 +85,7 @@ static zx_value actor_first_ascendant(zx_value self, zx_value args) {
   }
   zx_value info = gdx_class_info(type);
   while (!u_is_null(self) &&
-         (u_is_undefined(info) || !zxv_truth(zxv_get(self, u_get(info, "marker"))))) {
+         (u_is_undefined(info) || !zxv_truth(zxv_get(self, gdx_info_marker(info))))) {
     self = u_get(self, "parent");
   }
   return self;

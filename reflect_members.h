@@ -213,7 +213,7 @@ static zx_value member_call(zx_value binding, zx_value args) {
     }
     if (own ? !zxv_truth(zxv_method1(program, "isInstance", first))
             : !u_is_object(first) ||
-                  !zxv_truth(zxv_get(first, u_get(info, "marker")))) {
+                  !zxv_truth(zxv_get(first, gdx_info_marker(info)))) {
       reflect_fail(op == RM_GET   ? "Object is not an instance of "
                    : op == RM_SET ? "Argument not valid for field: "
                                   : "Illegal argument(s) supplied to method: ",

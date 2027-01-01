@@ -288,7 +288,7 @@ static zx_value reflect_named(zx_value name) {
     if (u_is_undefined(part)) {
       return zxv_undefined();
     }
-    simple = zxv_concat(u_get(part, "simple"), zxv_string("[]"));
+    simple = zxv_concat(gdx_info_simple(part), zxv_string("[]"));
   } else if (reflect_plain(name) < 0) {
     return zxv_undefined();
   } else if (reflect_plain(name) >= REFLECT_PRIMITIVES) {

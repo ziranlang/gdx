@@ -91,7 +91,7 @@ static zx_value reflect_method(zx_value context, zx_value args) {
   }
   switch (op) {
   case 0:
-    return u_get(info, "simple");
+    return gdx_info_simple(info);
   case 1:
     return zxv_boolean((flags & GDX_ENUM) != 0);
   case 2:
@@ -103,7 +103,7 @@ static zx_value reflect_method(zx_value context, zx_value args) {
   case 5:
     return zxv_boolean(
         (u_is_object(other) || u_is_function(other)) &&
-        (zxv_truth(zxv_get(other, u_get(info, "marker"))) ||
+        (zxv_truth(zxv_get(other, gdx_info_marker(info))) ||
          reflect_implements(u_get(other, "__gdxConcreteClass"), u_get(info, "name"))));
   case 6: {
     zx_value cursor = reflected_class(other), from = u_get(cursor, "program");

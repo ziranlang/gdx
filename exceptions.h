@@ -59,12 +59,12 @@ static zx_value exception_call(zx_value binding, zx_value args) {
   case EXCEPTION_CAUSED: {
     /* A class from outside libGDX has no marker, only a name. */
     zx_value info = gdx_class_info(first), known = zxv_boolean(!u_is_undefined(info)),
-             name = zxv_truth(known) ? u_get(info, "simple") : exception_simple(first);
+             name = zxv_truth(known) ? gdx_info_simple(info) : exception_simple(first);
     for (zx_value cause = exception_cause(self); !u_is_null(cause);
          cause = exception_cause(cause)) {
       if (u_is_object(cause) &&
           (zxv_equal(u_get(cause, "name"), name) ||
-           (zxv_truth(known) && zxv_truth(zxv_get(cause, u_get(info, "marker")))))) {
+           (zxv_truth(known) && zxv_truth(zxv_get(cause, gdx_info_marker(info)))))) {
         return zxv_boolean(1);
       }
     }

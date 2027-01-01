@@ -331,7 +331,7 @@ static zx_value skin_class_tags(void) {
     zx_value info =
         zxv_get(gdx_class_table(),
                 zxv_concat(zxv_string("com.badlogic.gdx."), zxv_string(names[i])));
-    zxv_method2(tags, "put", u_get(info, "simple"), u_get(info, "class"));
+    zxv_method2(tags, "put", gdx_info_simple(info), u_get(info, "class"));
   }
   return tags;
 }

@@ -207,7 +207,7 @@ static void pool_manager_error(zx_value key, int op) {
       : op == PM_FREE   ? "Attempt to free pooled object with unknown class: class "
       : op == PM_OBTAIN ? "Attempt to get pooled object with unknown class: class "
                         : "Attempt to get pool with unknown class: class ";
-  zx_value simple = u_get(info, "simple"),
+  zx_value simple = gdx_info_simple(info),
            text = zxv_concat(zxv_string(start), u_get(info, "name")),
            usage =
                zxv_concat(zxv_string(", register using PoolManager#addPool("), simple);

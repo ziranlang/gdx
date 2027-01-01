@@ -308,7 +308,7 @@ static void json_write_list(zx_value self, zx_value value, JsonType actual,
                             zx_value known, zx_value element, const char *name) {
   JsonType wanted = json_type(known);
   if (wanted.kind != TY_ANY && !json_same_type(wanted, actual) &&
-      !u_is(u_get(actual.info, "simple"), name)) {
+      !u_is(gdx_info_simple(actual.info), name)) {
     zx_value text = zxv_string(u_is(zxv_string(name), "Array") ? "Serialization of an "
                                                                : "Serialization of a ");
     text = zxv_concat(text, json_join(name, zxv_string(""),
