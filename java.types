@@ -14025,3 +14025,7 @@ slice(int,int) a .
 toString()  java.lang.String
 wrap(short[]) s .
 wrap(short[],int,int) s .
+@ca java.nio.channels.FileChannel|
+@cs java.nio.channels.FileChannel.MapMode|
+=s java.nio.channels.FileChannel.MapMode PRIVATE READ_ONLY READ_WRITE
+toString()  java.lang.String

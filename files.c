@@ -164,10 +164,15 @@ static void zx_module_init(void) {
       "Map<string, string>; contains(key: string): boolean; clear(): void; remove(key: "
       "string): void; flush(): void; }\n"
       "export declare const Preferences: { new(file: FileHandle): Preferences };\n"
+      "export type MapMode = string;\n"
       "export declare const MapMode:{readonly READ_ONLY:string; readonly "
-      "PRIVATE:string;};");
-  zxv_export("MapMode", zxv_record("READ_ONLY", zxv_string("READ_ONLY"), "PRIVATE",
-                                   zxv_string("PRIVATE")));
+      "READ_WRITE:string; readonly PRIVATE:string;};\n"
+      "export declare const FileChannel:{readonly MapMode: typeof MapMode;};");
+  zx_value modes =
+      zxv_record("READ_ONLY", zxv_string("READ_ONLY"), "READ_WRITE",
+                 zxv_string("READ_WRITE"), "PRIVATE", zxv_string("PRIVATE"));
+  zxv_export("MapMode", modes);
+  zxv_export("FileChannel", zxv_record("MapMode", modes));
   zxv_export("File", file_object_class());
   zxv_export("FileFilter", gdx_register(zxv_object(), "java.io.FileFilter", 0, NULL));
   zxv_export("FilenameFilter",

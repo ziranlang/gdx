@@ -232,17 +232,11 @@ export interface DirectionalLight {
 }
 
 export type RayCastResult<T> = { readonly geometry?: T };
-export type Collider<T> = {};
-export type Octree<T> = {
-  add: (arg0: T) => void;
-  remove: (arg0: T) => void;
-  update: (arg0: T) => void;
-  getAll: <S extends OctreeResult<T>>(arg0: S) => S;
-  query: <S extends OctreeResult<T>>(arg0: BoundingBox | Frustum, arg1: S) => S;
-  rayCast: (arg0: Ray, arg1: RayCastResult<T>) => T | null;
-  getNodesBoxes: <S extends OctreeResult<BoundingBox>>(arg0: S) => S;
+export type Collider<T> = {
+  intersects: ((arg0: BoundingBox, arg1: T) => boolean) &
+    ((arg0: Frustum, arg1: T) => boolean) &
+    ((arg0: Ray, arg1: T) => number);
 };
-export type OctreeResult<T> = { size: number; add: (arg0: T) => boolean };
 
 export interface Ray {
   toString: () => string;
@@ -369,6 +363,16 @@ export interface BoundingBox {
   getCorner111: (arg0: Vector3) => Vector3;
 }
 
+export type Octree<T> = {
+  add: (arg0: T) => void;
+  remove: (arg0: T) => void;
+  update: (arg0: T) => void;
+  getAll: <S extends OctreeResult<T>>(arg0: S) => S;
+  query: <S extends OctreeResult<T>>(arg0: BoundingBox | Frustum, arg1: S) => S;
+  rayCast: (arg0: Ray, arg1: RayCastResult<T>) => T | null;
+  getNodesBoxes: <S extends OctreeResult<BoundingBox>>(arg0: S) => S;
+};
+export type OctreeResult<T> = { size: number; add: (arg0: T) => boolean };
 export type ShapeCollider<T> = {
   intersects: (arg0: BoundingBox | Frustum | Ray, arg1: T) => boolean | number;
 };

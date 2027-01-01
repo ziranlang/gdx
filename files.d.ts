@@ -333,6 +333,7 @@ export type ExternalFileHandleResolver = FileHandleResolver;
 export type AbsoluteFileHandleResolver = FileHandleResolver;
 export type LocalFileHandleResolver = FileHandleResolver;
 export type ResolutionFileResolver = FileHandleResolver;
+export type MapMode = string;
 export declare const Preferences: { new (arg0: FileHandle): Preferences };
 export declare const ResolutionFileResolver: {
   new (arg0: FileHandleResolver | null, ...arg1: Resolution[]): FileHandleResolver;
@@ -365,4 +366,9 @@ export declare const File: {
   readonly pathSeparator: string;
   readonly pathSeparatorChar: number;
 };
-export declare const MapMode: { readonly READ_ONLY: string; readonly PRIVATE: string };
+export declare const FileChannel: { readonly MapMode: any };
+export declare const MapMode: {
+  readonly READ_ONLY: string;
+  readonly READ_WRITE: string;
+  readonly PRIVATE: string;
+};

@@ -22,9 +22,9 @@ static void zx_module_init(void) {
       "import type { PlaneSide } from \"./contracts.c\";\n"
       "import type { Matrix4 } from \"./math.c\";\n"
       "interface OctreeResult<T> {size:number;add(item:T):boolean;}\n"
-      /* Java stores overloaded methods under typed names, so its colliders
-       * cannot be checked for a method called intersects. */
-      "export interface Collider<T> {}\n"
+      "export interface Collider<T> { intersects(shape:BoundingBox,value:T):"
+      "boolean; intersects(shape:Frustum,value:T):boolean; "
+      "intersects(shape:Ray,value:T):number; }\n"
       "interface ShapeCollider<T> { intersects(shape:BoundingBox|Frustum|Ray,"
       "geometry:T):boolean|number; }\n"
       "export declare const Collider:{readonly prototype:Collider<unknown>;};\n"
