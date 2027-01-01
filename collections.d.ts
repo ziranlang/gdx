@@ -191,11 +191,7 @@ export type PredicateIterable<T> = {
   set: (arg0: Source<any>, arg1: Accepts<any>) => void;
 };
 export type Source<T> = { iterator: () => Cursor<T> };
-export type Cursor<T> = {
-  hasNext: () => boolean;
-  next: () => T | null;
-  remove: () => void;
-};
+export type Cursor<T> = { hasNext: () => boolean; next: () => T; remove: () => void };
 export type PredicateIterator<T> = {
   nextValue: T | null;
   iterator: Cursor<T>;
@@ -203,7 +199,7 @@ export type PredicateIterator<T> = {
   end: boolean;
   peeked: boolean;
   hasNext: () => boolean;
-  next: () => T | null;
+  next: () => T;
   remove: () => void;
   set: (arg0: Cursor<any> | Source<any>, arg1: Accepts<any>) => void;
 };
@@ -220,7 +216,7 @@ export type ArraySupplier<T> = { get: (arg0: number) => T };
 export type PoolClass<T> = { new (...arg0: any[]): T };
 export type ArrayIterator<T = unknown> = {
   hasNext: () => boolean;
-  next: () => T | null;
+  next: () => T;
   remove: () => void;
   reset: () => void;
   iterator: () => ArrayIterator<T>;
@@ -532,7 +528,7 @@ export interface Bits {
 export type QueueIterable<T = unknown> = { iterator: () => QueueIterator<T> };
 export type QueueIterator<T = unknown> = {
   hasNext: () => boolean;
-  next: () => T | null;
+  next: () => T;
   remove: () => void;
   reset: () => void;
   iterator: () => QueueIterator<T>;
