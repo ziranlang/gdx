@@ -3,8 +3,14 @@
 #include "number_parse.h"
 
 /* The patterns of java.text.MessageFormat, as far as TextFormatter from libGDX 1.14.2
- * (Apache-2.0) passes them on: plain arguments, numbers and choices. */
-enum { LOCALE_TAG = 1, LOCALE_NUMBER = 9 };
+ * (Apache-2.0) passes them on: plain arguments, numbers, dates, times and choices. */
+enum {
+  LOCALE_TAG = 1,
+  LOCALE_ZONE = 8,
+  LOCALE_NUMBER = 9,
+  LOCALE_STYLE_PATTERN = 11,
+  LOCALE_DATE = 13
+};
 
 static zx_value locale_tag(zx_value locale) {
   zx_value language = zxv_method0(locale, "getLanguage"),
@@ -54,6 +60,40 @@ static zx_value message_number(zx_value locale, zx_value value, zx_value skeleto
   }
   value = message_digits(zxv_as_number(value));
   return u_at(zxv_locale(LOCALE_NUMBER, zxv_list(tag, skeleton, value)), 0);
+}
+
+static int message_is_date(zx_value value) {
+  return u_is_object(value) && u_is_function(u_get(value, "getTime"));
+}
+
+/* KIND is date, time or empty for both. STYLE names a length or is a pattern. */
+static zx_value message_date(zx_value locale, zx_value value, zx_value kind,
+                             zx_value style) {
+  static const char *const lengths[] = {"full", "long", "medium", "short"};
+  zx_value tag = zxv_locale(LOCALE_TAG, zxv_list(locale_tag(locale))), pattern = style,
+           name = zxv_method0(style, "toLowerCase");
+  int length = zxv_length(kind) ? 2 : 3, named = !zxv_length(name);
+  for (int i = 0; i < 4; i++) {
+    if (u_is(name, lengths[i])) {
+      length = i;
+      named = 1;
+    }
+  }
+  if (named) {
+    pattern = zxv_locale(LOCALE_STYLE_PATTERN,
+                         zxv_list(tag, zxv_number(u_is(kind, "time") ? -1 : length),
+                                  zxv_number(u_is(kind, "date") ? -1 : length)));
+  }
+  zx_value time = zxv_is_number(value) ? value : zxv_method0(value, "getTime"),
+           zone = zxv_locale(LOCALE_ZONE, zxv_array());
+  /* Without a language the JDK has the order of the numbers, and short English names.
+   */
+  if (u_is(tag, "und")) {
+    tag = zxv_string("en");
+    pattern = zxv_method2(pattern, "replaceAll", zxv_string("MMMM"), zxv_string("MMM"));
+    pattern = zxv_method2(pattern, "replaceAll", zxv_string("EEEE"), zxv_string("EEE"));
+  }
+  return u_at(zxv_locale(LOCALE_DATE, zxv_list(tag, pattern, zone, time)), 0);
 }
 
 static int message_find(zx_value text, int unit, int from) {
@@ -174,7 +214,8 @@ static zx_value message_value(zx_value locale, zx_value part, zx_value values) {
       style = zxv_units(part, next + 1, zxv_length(part) - next - 1);
     }
   }
-  if (zxv_length(kind) && !u_is(kind, "number") && !u_is(kind, "choice")) {
+  int date = u_is(kind, "date") || u_is(kind, "time");
+  if (zxv_length(kind) && !date && !u_is(kind, "number") && !u_is(kind, "choice")) {
     file_fail("IllegalArgumentException",
               zxv_concat(zxv_string("unknown format type: "), kind), zxv_null());
   }
@@ -188,6 +229,12 @@ static zx_value message_value(zx_value locale, zx_value part, zx_value values) {
   zx_value value = zxv_get(values, zxv_number(at));
   if (file_absent(value)) {
     return zxv_string("null");
+  }
+  if (date && !zxv_is_number(value) && !message_is_date(value)) {
+    message_wrong("Cannot format given Object as a Date");
+  }
+  if (date || (!zxv_length(kind) && message_is_date(value))) {
+    return message_date(locale, value, kind, message_trim(style));
   }
   if (!zxv_length(kind)) {
     return zxv_is_number(value)

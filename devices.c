@@ -116,6 +116,18 @@ static zx_value interface_type(const char *name, int flags) {
   return gdx_register(zxv_object(), name, flags, NULL);
 }
 
+/* closeTextInputField(boolean) asks for the one with a callback, which does nothing. */
+static zx_value input_close_field(zx_value unused, zx_value args) {
+  if (zxv_length(args) == 2) {
+    zxv_method2(u_at(args, 0), "closeTextInputField", u_at(args, 1), zxv_null());
+  }
+  return zxv_undefined();
+}
+
+static zx_value input_field_opened(zx_value unused, zx_value args) {
+  return zxv_boolean(0);
+}
+
 static void zx_module_init(void) {
   zxv_type_source(
       "import type { Input as GameInput, Graphics } from \"./game.c\";\n"
@@ -175,7 +187,17 @@ static void zx_module_init(void) {
   zxv_export("Monitor", gdx_register(zxv_bind(monitor_new, zxv_null()), MONITOR,
                                      GDX_MEMBER | GDX_STATIC, NULL));
   int inner = GDX_MEMBER | GDX_STATIC;
-  zxv_export("Input", interface_type("com.badlogic.gdx.Input", 0));
+  /* Methods with a body, for the classes of a Java program that leave them out. They
+   * get the object before the arguments. */
+  zx_value input = interface_type("com.badlogic.gdx.Input", 0);
+  u_set(input, "$default$closeTextInputField",
+        zxv_bind_receiver(input_close_field, zxv_null(),
+                          zxv_string("$default$closeTextInputField"), zxv_number(0)));
+  u_set(input, "$default$isTextInputFieldOpened",
+        zxv_bind_receiver(input_field_opened, zxv_null(),
+                          zxv_string("$default$isTextInputFieldOpened"),
+                          zxv_number(0)));
+  zxv_export("Input", input);
   zxv_export("Audio", interface_type("com.badlogic.gdx.Audio", 0));
   zxv_export("TextInputListener",
              interface_type("com.badlogic.gdx.Input.TextInputListener", inner));

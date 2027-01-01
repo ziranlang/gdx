@@ -71,7 +71,7 @@ static void clear_input(void) {
   u_number(state, "keyCount", 0);
 }
 
-static zx_value host_event(zx_value binding, zx_value args) {
+static zx_value host_act(zx_value binding, zx_value args) {
   zx_value host = u_at(binding, 0), listener = u_get(host, "listener"),
            app = u_get(host, "app");
   int action = u_int(binding, 1);
@@ -171,6 +171,21 @@ static zx_value host_event(zx_value binding, zx_value args) {
     return zxv_boolean(1);
   }
   return zxv_boolean(0);
+}
+
+static zx_value host_act_again(zx_value call, zx_value args) {
+  return host_act(u_at(call, 0), u_at(call, 1));
+}
+
+/* A Java program can have a handler for errors that nothing catches. */
+static zx_value host_event(zx_value binding, zx_value args) {
+  zx_value handler = u_get(services, "$uncaught");
+  if (!u_is_function(handler)) {
+    return host_act(binding, args);
+  }
+  zx_value tried = zxv_protect(zxv_bind(host_act_again, zxv_list(binding, args)));
+  return zxv_truth(u_at(tried, 0)) ? u_at(tried, 1)
+                                   : zxv_call1(handler, u_at(tried, 1));
 }
 
 static zx_value application(zx_value unused, zx_value args) {

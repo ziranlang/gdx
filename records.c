@@ -663,33 +663,42 @@ static const char *drawable_fields[] = {"leftWidth",    "rightWidth", "topHeight
                                         "bottomHeight", "minWidth",   "minHeight",
                                         "name"};
 
+static zx_value drawable_size(zx_value self, zx_value width, zx_value height) {
+  zxv_method1(self, "setMinWidth", width);
+  zxv_method1(self, "setMinHeight", height);
+  return zxv_undefined();
+}
+
+/* setPadding with four numbers, one number or another drawable. */
+static zx_value drawable_pad(zx_value self, zx_value args) {
+  static const char *const get[] = {"getTopHeight", "getLeftWidth", "getBottomHeight",
+                                    "getRightWidth"};
+  static const char *const set[] = {"setTopHeight", "setLeftWidth", "setBottomHeight",
+                                    "setRightWidth"};
+  zx_value source = u_at(args, 0), padding[4];
+  if (u_is_null(source)) {
+    record_null();
+  }
+  for (int i = 0; i < 4; i++) {
+    padding[i] = zxv_length(args) == 4 ? u_at(args, i)
+                 : zxv_is_number(source)
+                     ? source
+                     : zxv_call_this(u_get(source, get[i]), source, zxv_array());
+  }
+  for (int i = 0; i < 4; i++) {
+    zxv_call_this(u_get(self, set[i]), self, zxv_list(padding[i]));
+  }
+  return zxv_undefined();
+}
+
 static zx_value drawable_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0);
   int op = u_int(binding, 1);
   if (op == 15) {
-    zxv_method1(self, "setMinWidth", u_at(args, 0));
-    zxv_method1(self, "setMinHeight", u_at(args, 1));
-    return zxv_undefined();
+    return drawable_size(self, u_at(args, 0), u_at(args, 1));
   }
   if (op == 16) {
-    zx_value source = u_at(args, 0);
-    if (u_is_null(source)) {
-      record_null();
-    }
-    const char *get[] = {"getTopHeight", "getLeftWidth", "getBottomHeight",
-                         "getRightWidth"};
-    const char *set[] = {"setTopHeight", "setLeftWidth", "setBottomHeight",
-                         "setRightWidth"};
-    zx_value padding[4];
-    for (int i = 0; i < 4; i++) {
-      padding[i] = zxv_length(args) == 4   ? u_at(args, i)
-                   : zxv_is_number(source) ? source
-                                           : zxv_call0(u_get(source, get[i]));
-    }
-    for (int i = 0; i < 4; i++) {
-      zxv_call1(u_get(self, set[i]), padding[i]);
-    }
-    return zxv_undefined();
+    return drawable_pad(self, args);
   }
   if (op == 14) {
     zx_value name = u_get(self, "name");
@@ -746,6 +755,15 @@ static zx_value drawable_constructor(zx_value binding, zx_value args) {
 #include "bitmap_font.h"
 #include "font_file.h"
 #include "model_build.h"
+
+/* The methods with a body in the interface Drawable. */
+static zx_value drawable_min_size(zx_value unused, zx_value args) {
+  return drawable_size(u_at(args, 0), u_at(args, 1), u_at(args, 2));
+}
+
+static zx_value drawable_padding(zx_value unused, zx_value args) {
+  return drawable_pad(u_at(args, 0), zxv_method1(args, "slice", zxv_number(1)));
+}
 
 static void zx_module_init(void) {
   zxv_type_source(
@@ -2943,8 +2961,16 @@ static void zx_module_init(void) {
   zxv_export("TreeStyle", ctor_TreeStyle);
   zx_value ctor_WindowStyle = record_class(29);
   zxv_export("WindowStyle", ctor_WindowStyle);
-  zxv_export("Drawable",
-             gdx_register(zxv_object(), DRAWABLE_PACKAGE "Drawable", 0, NULL));
+  /* Methods with a body, for the classes of a Java program that leave them out. They
+   * get the object before the arguments. */
+  zx_value drawable = gdx_register(zxv_object(), DRAWABLE_PACKAGE "Drawable", 0, NULL);
+  u_set(drawable, "$default$setMinSize",
+        zxv_bind_receiver(drawable_min_size, zxv_null(),
+                          zxv_string("$default$setMinSize"), zxv_number(0)));
+  u_set(drawable, "$default$setPadding",
+        zxv_bind_receiver(drawable_padding, zxv_null(),
+                          zxv_string("$default$setPadding"), zxv_number(0)));
+  zxv_export("Drawable", drawable);
   zxv_export("TransformDrawable",
              gdx_register(zxv_object(), DRAWABLE_PACKAGE "TransformDrawable", 0,
                           DRAWABLE_PACKAGE "Drawable"));

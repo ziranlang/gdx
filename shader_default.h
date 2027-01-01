@@ -69,12 +69,26 @@ static const ShaderField shader_fields[] = {
     {"u_ambientCubemap", "ambientCube", 0},
     {"u_environmentCubemap", "environmentCubemap", 1}};
 
-static const char *light_lists[] = {"_directional", "_point", "_spot"};
+static const char *light_lists[] = {"directionalLights", "pointLights", "spotLights"};
 static const char *light_counts[] = {"numDirectionalLights", "numPointLights",
                                      "numSpotLights"};
 static const char *light_names[] = {"u_dirLights", "u_pointLights", "u_spotLights"};
 static const char *light_keys[] = {"direction",   "position", "intensity",
                                    "cutoffAngle", "exponent", "color"};
+
+/* Where the first light of a kind is, how far the next one is, and the offsets of the
+ * values in the order of light_keys. */
+enum { PLACE_FIRST, PLACE_SIZE, PLACE_COLOR, PLACE_VALUES };
+
+static const char *const light_places[3][8] = {
+    {"dirLightsLoc", "dirLightsSize", "dirLightsColorOffset",
+     "dirLightsDirectionOffset", NULL, NULL, NULL, NULL},
+    {"pointLightsLoc", "pointLightsSize", "pointLightsColorOffset", NULL,
+     "pointLightsPositionOffset", "pointLightsIntensityOffset", NULL, NULL},
+    {"spotLightsLoc", "spotLightsSize", "spotLightsColorOffset",
+     "spotLightsDirectionOffset", "spotLightsPositionOffset",
+     "spotLightsIntensityOffset", "spotLightsCutoffAngleOffset",
+     "spotLightsExponentOffset"}};
 
 static int64_t type_bits(zx_value type) {
   return gdx_long(zxv_as_number(type));
@@ -289,7 +303,7 @@ static zx_value default_lights(int kind, int count) {
 static void default_register(zx_value self, zx_value renderable, zx_value config) {
   zx_value inputs = zxv_import("./records.c", "Inputs"),
            setters = u_get(u_get(self, "_shared"), "setters");
-  int lit = zxv_truth(u_get(self, "_lighting"));
+  int lit = zxv_truth(u_get(self, "lighting"));
   for (int i = 0; i < u_count(shader_fields); i++) {
     const ShaderField *field = &shader_fields[i];
     zx_value setter =
@@ -314,7 +328,7 @@ static void default_register(zx_value self, zx_value renderable, zx_value config
                                           zxv_list(u_get(config, light_counts[0]),
                                                    u_get(config, light_counts[1])))
                      : zxv_undefined();
-      } else if (cube && !zxv_truth(u_get(self, "_cubemap"))) {
+      } else if (cube && !zxv_truth(u_get(self, "environmentCubemap"))) {
         setter = zxv_undefined();
       }
       if (!u_is_undefined(setter)) {
@@ -416,8 +430,7 @@ static int light_off(zx_value light, int kind, int set) {
   return set && off;
 }
 
-static void light_upload(zx_value self, zx_value light, zx_value places, int kind,
-                         int at) {
+static void light_upload(zx_value self, zx_value light, int kind, int at) {
   zx_value color = u_get(light, "color");
   float power = kind ? u_num(light, "intensity") : 1;
   program_call(self, "setUniformf",
@@ -427,13 +440,13 @@ static void light_upload(zx_value self, zx_value light, zx_value places, int kin
   /* The position comes first and the intensity last. */
   const int order[] = {1, 0, 3, 4, 2};
   for (int i = 0; i < u_count(order); i++) {
-    const char *key = light_keys[order[i]];
-    zx_value place = u_get(places, key), value = u_get(light, key);
-    if (u_is_null(place)) {
-      continue;
+    const char *name = light_places[kind][PLACE_VALUES + order[i]];
+    double place = name ? u_num(self, name) : -1;
+    if (name && (order[i] != 2 || place >= 0)) {
+      program_call(
+          self, "setUniformf",
+          zxv_list(zxv_number(at + place), u_get(light, light_keys[order[i]])));
     }
-    program_call(self, "setUniformf",
-                 zxv_list(zxv_number(at + zxv_as_number(place)), value));
   }
 }
 
@@ -441,9 +454,9 @@ static void default_light(zx_value self, zx_value renderable, zx_value attribute
   int set = zxv_truth(u_get(self, "_lightsSet"));
   for (int kind = 0; kind < 3; kind++) {
     zx_value held = u_get(self, light_lists[kind]),
-             sources = draw_lights(attributes, kind),
-             places = u_at(u_get(self, "_lightPlaces"), kind);
-    int base = u_num(places, "base"), size = u_num(places, "size"),
+             sources = draw_lights(attributes, kind);
+    int base = u_num(self, light_places[kind][PLACE_FIRST]),
+        size = u_num(self, light_places[kind][PLACE_SIZE]),
         count = u_is_null(sources) ? 0 : (int)u_num(sources, "size");
     for (int i = 0; base >= 0 && i < zxv_length(held); i++) {
       zx_value light = u_at(held, i);
@@ -458,7 +471,7 @@ static void default_light(zx_value self, zx_value renderable, zx_value attribute
         }
         gdx_invoke(light, "set", zxv_list(source));
       }
-      light_upload(self, light, places, kind, base + i * size);
+      light_upload(self, light, kind, base + i * size);
       if (size <= 0) {
         break;
       }
@@ -487,27 +500,37 @@ static void default_light(zx_value self, zx_value renderable, zx_value attribute
 }
 
 static void default_places(zx_value self) {
-  zx_value all = zxv_array();
   for (int kind = 0; kind < 3; kind++) {
-    zx_value start = zxv_string(light_names[kind]), places = zxv_object();
+    const char *const *places = light_places[kind];
+    zx_value start = zxv_string(light_names[kind]);
     int first = uniform_loc(self, u_num(self, kind == 0   ? "u_dirLights0color"
                                               : kind == 1 ? "u_pointLights0color"
                                                           : "u_spotLights0color"));
-    u_number(places, "base", first);
-    for (int i = 0; i < 5; i++) {
-      zx_value name = draw_text(draw_text(start, "0"), light_keys[i]),
-               id = zxv_get(self, name);
-      int location = u_is_undefined(id) ? -1 : uniform_loc(self, zxv_as_number(id));
-      int present = !u_is_undefined(id) && (i != 2 || location >= 0);
-      u_set(places, light_keys[i], present ? zxv_number(location - first) : zxv_null());
-    }
     int next = uniform_loc(self, u_num(self, kind == 0   ? "u_dirLights1color"
                                              : kind == 1 ? "u_pointLights1color"
                                                          : "u_spotLights1color"));
-    u_number(places, "size", next > first ? next - first : 0);
-    u_push(all, places);
+    u_number(self, places[PLACE_FIRST], first);
+    u_number(self, places[PLACE_SIZE], next > first ? next - first : 0);
+    u_number(self, places[PLACE_COLOR], 0);
+    for (int i = 0; i < 5; i++) {
+      if (places[PLACE_VALUES + i]) {
+        zx_value id = zxv_get(self, draw_text(draw_text(start, "0"), light_keys[i]));
+        int location = uniform_loc(self, zxv_as_number(id));
+        u_number(self, places[PLACE_VALUES + i],
+                 i == 2 && location < 0 ? -1 : location - first);
+      }
+    }
   }
-  u_set(self, "_lightPlaces", all);
+}
+
+/* The fields before init() are zero. */
+static void default_no_places(zx_value self) {
+  for (int i = 0; i < 24; i++) {
+    const char *name = light_places[i / 8][i % 8];
+    if (name) {
+      u_number(self, name, 0);
+    }
+  }
 }
 
 static void default_init(zx_value self) {
@@ -527,7 +550,7 @@ static void default_init(zx_value self) {
 static int default_can_render(zx_value self, zx_value renderable, int depth) {
   zx_value config = u_get(self, "config"), shared = u_get(self, "_shared"),
            attributes = u_get(shared, "attributes"), bones = u_get(renderable, "bones");
-  int64_t mask = gdx_long(u_num(self, "_mask"));
+  int64_t mask = gdx_long(u_num(self, "attributesMask"));
   if (!u_is_null(bones) &&
       (zxv_length(bones) > u_num(config, "numBones") ||
        layout_number(renderable, "getBoneWeights") > u_num(config, "numBoneWeights"))) {
@@ -550,7 +573,7 @@ static int default_can_render(zx_value self, zx_value renderable, int depth) {
          mask == (draw_mask(attributes) | optional) &&
          packed == u_num(self, "_vertexMask") &&
          !u_is_null(u_get(renderable, "environment")) ==
-             zxv_truth(u_get(self, "_lighting"));
+             zxv_truth(u_get(self, "lighting"));
 }
 
 static void default_render(zx_value self, zx_value renderable, zx_value combined) {
@@ -558,9 +581,10 @@ static void default_render(zx_value self, zx_value renderable, zx_value combined
     gdx_invoke(draw_need(u_get(self, "context")), "setBlending",
                zxv_list(zxv_boolean(0), zxv_number(770), zxv_number(771)));
   }
-  default_material(self, combined);
-  if (zxv_truth(u_get(self, "_lighting"))) {
-    default_light(self, renderable, combined);
+  /* A subclass can replace both. */
+  gdx_invoke(self, "bindMaterial", zxv_list(combined));
+  if (zxv_truth(u_get(self, "lighting"))) {
+    gdx_invoke(self, "bindLights", zxv_list(renderable, combined));
   }
   shader_render(self, renderable, combined);
 }
@@ -598,7 +622,9 @@ enum {
   DEFAULT_CULL,
   DEFAULT_SET_CULL,
   DEFAULT_TEST,
-  DEFAULT_SET_TEST
+  DEFAULT_SET_TEST,
+  DEFAULT_MATERIAL,
+  DEFAULT_LIGHTS
 };
 
 static zx_value default_method(zx_value binding, zx_value args) {
@@ -648,6 +674,12 @@ static zx_value default_method(zx_value binding, zx_value args) {
   case DEFAULT_SET_TEST:
     u_set(config, "defaultDepthFunc", first);
     break;
+  case DEFAULT_MATERIAL:
+    default_material(self, draw_need(first));
+    break;
+  case DEFAULT_LIGHTS:
+    default_light(self, draw_need(first), draw_need(u_at(args, 1)));
+    break;
   }
   return zxv_undefined();
 }
@@ -677,9 +709,13 @@ static zx_value default_new(zx_value binding, zx_value args) {
   u_set(self, "config", config);
   u_set(self, "program", program);
   u_set(self, "_renderable", renderable);
-  u_set(self, "_lighting", zxv_boolean(lit));
-  u_set(self, "_cubemap", zxv_boolean(attribute_has(attributes, cubemap_type())));
-  u_number(self, "_mask", mask);
+  u_set(self, "lighting", zxv_boolean(lit));
+  u_set(self, "environmentCubemap",
+        zxv_boolean(attribute_has(attributes, cubemap_type())));
+  u_number(self, "attributesMask", mask);
+  u_set(self, "shadowMap", zxv_boolean(lit && !u_is_null(u_get(lights, "shadowMap"))));
+  u_set(self, "ambientCubemap", zxv_call0(zxv_import("./vector3.c", "AmbientCubemap")));
+  default_no_places(self);
   u_number(self, "_time", 0);
   u_set(self, "_vertexMask",
         zxv_method0(draw_layout(renderable), "getMaskWithSizePacked"));
@@ -714,7 +750,9 @@ static zx_value default_new(zx_value binding, zx_value args) {
                          "getDefaultCullFace",
                          "setDefaultCullFace",
                          "getDefaultDepthFunc",
-                         "setDefaultDepthFunc"};
+                         "setDefaultDepthFunc",
+                         "bindMaterial",
+                         "bindLights"};
   for (int i = 0; i < u_count(names); i++) {
     u_set(self, names[i], u_bind(default_method, self, i, kind));
   }
