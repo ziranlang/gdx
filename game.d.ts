@@ -1055,7 +1055,7 @@ export interface GL30Calls {
     arg4: unknown
   ) => void;
   glGetBufferParameteri64v: (arg0: number, arg1: number, arg2: unknown) => void;
-  glGetBufferPointerv: (arg0: number, arg1: number) => unknown;
+  glGetBufferPointerv: (arg0: number, arg1: number) => any;
   glGetFragDataLocation: (arg0: number, arg1: string) => number;
   glGetInteger64v: (arg0: number, arg1: unknown) => void;
   glGetQueryObjectuiv: (arg0: number, arg1: number, arg2: unknown) => void;
@@ -1082,7 +1082,7 @@ export interface GL30Calls {
   glIsSampler: (arg0: number) => boolean;
   glIsTransformFeedback: (arg0: number) => boolean;
   glIsVertexArray: (arg0: number) => boolean;
-  glMapBufferRange: (arg0: number, arg1: number, arg2: number, arg3: number) => unknown;
+  glMapBufferRange: (arg0: number, arg1: number, arg2: number, arg3: number) => any;
   glPauseTransformFeedback: () => void;
   glProgramParameteri: (arg0: number, arg1: number, arg2: number) => void;
   glReadBuffer: (arg0: number) => void;
@@ -1685,7 +1685,7 @@ export interface GL31Calls {
     arg4: unknown
   ) => void;
   glGetBufferParameteri64v: (arg0: number, arg1: number, arg2: unknown) => void;
-  glGetBufferPointerv: (arg0: number, arg1: number) => unknown;
+  glGetBufferPointerv: (arg0: number, arg1: number) => any;
   glGetFragDataLocation: (arg0: number, arg1: string) => number;
   glGetInteger64v: (arg0: number, arg1: unknown) => void;
   glGetQueryObjectuiv: (arg0: number, arg1: number, arg2: unknown) => void;
@@ -1712,7 +1712,7 @@ export interface GL31Calls {
   glIsSampler: (arg0: number) => boolean;
   glIsTransformFeedback: (arg0: number) => boolean;
   glIsVertexArray: (arg0: number) => boolean;
-  glMapBufferRange: (arg0: number, arg1: number, arg2: number, arg3: number) => unknown;
+  glMapBufferRange: (arg0: number, arg1: number, arg2: number, arg3: number) => any;
   glPauseTransformFeedback: () => void;
   glProgramParameteri: (arg0: number, arg1: number, arg2: number) => void;
   glReadBuffer: (arg0: number) => void;
@@ -2515,7 +2515,7 @@ export interface GL32Calls {
     arg4: unknown
   ) => void;
   glGetBufferParameteri64v: (arg0: number, arg1: number, arg2: unknown) => void;
-  glGetBufferPointerv: (arg0: number, arg1: number) => unknown;
+  glGetBufferPointerv: (arg0: number, arg1: number) => any;
   glGetFragDataLocation: (arg0: number, arg1: string) => number;
   glGetInteger64v: (arg0: number, arg1: unknown) => void;
   glGetQueryObjectuiv: (arg0: number, arg1: number, arg2: unknown) => void;
@@ -2542,7 +2542,7 @@ export interface GL32Calls {
   glIsSampler: (arg0: number) => boolean;
   glIsTransformFeedback: (arg0: number) => boolean;
   glIsVertexArray: (arg0: number) => boolean;
-  glMapBufferRange: (arg0: number, arg1: number, arg2: number, arg3: number) => unknown;
+  glMapBufferRange: (arg0: number, arg1: number, arg2: number, arg3: number) => any;
   glPauseTransformFeedback: () => void;
   glProgramParameteri: (arg0: number, arg1: number, arg2: number) => void;
   glReadBuffer: (arg0: number) => void;

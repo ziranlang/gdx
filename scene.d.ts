@@ -95,7 +95,7 @@ export interface VerticalGroup {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
-  getChildren: () => SceneChildren;
+  getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
   addActor: (arg0: Actor) => void;
@@ -273,14 +273,6 @@ export interface SceneBounds {
   height: number;
 }
 
-export interface SceneChildren {
-  readonly size: number;
-  get: (arg0: number) => Actor;
-  indexOf: (arg0: Actor, arg1: boolean) => number;
-  begin: () => Actor[];
-  end: () => void;
-}
-
 export interface Stage {
   act: (arg0?: number) => void;
   draw: () => void;
@@ -335,8 +327,8 @@ export interface Stage {
   hit: (arg0: number, arg1: number, arg2: boolean) => Actor | null;
   getWidth: () => number;
   getHeight: () => number;
-  getBatch: () => unknown;
-  getCamera: () => unknown;
+  getBatch: () => any;
+  getCamera: () => any;
   getViewport: () => any;
   setViewport: (arg0: any) => void;
   stageToScreenCoordinates: <T extends SceneVector>(arg0: T) => T;
@@ -456,7 +448,7 @@ export interface Group {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
-  getChildren: () => SceneChildren;
+  getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
   addActor: (arg0: Actor) => void;
@@ -619,7 +611,7 @@ export interface HorizontalGroup {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
-  getChildren: () => SceneChildren;
+  getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
   addActor: (arg0: Actor) => void;
@@ -705,7 +697,7 @@ export type Node<N = any, V = any, A extends Actor = Actor> = {
   getTree: () => Tree<N, V> | null;
   setActor: (arg0: A) => void;
   getActor: () => A;
-  getChildren: () => SelectionArray<N>;
+  getChildren: () => any;
   hasChildren: () => boolean;
   updateChildren: () => void;
   getParent: () => N | null;
@@ -839,7 +831,7 @@ export type Tree<N = any, V = any> = {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
-  getChildren: () => SceneChildren;
+  getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
   addActor: (arg0: Actor) => void;
@@ -1020,10 +1012,10 @@ export interface InputEvent {
 }
 
 export type Selection<T> = {
-  items: () => SelectionItems<T>;
+  items: () => any;
   iterator: () => SelectionIterator<T>;
   toString: () => string;
-  toArray: (arg0?: SelectionArray<T>) => SelectionArray<T>;
+  toArray: (arg0?: any) => any;
   size: () => number;
   isEmpty: () => boolean;
   notEmpty: () => boolean;
@@ -1057,16 +1049,6 @@ export type SelectionIterator<T> = {
   remove: () => void;
   hasNext: () => boolean;
 };
-export type SelectionItems<T> = {
-  size: number;
-  add: (arg0: T) => boolean;
-  remove: (arg0: T) => boolean;
-  contains: (arg0: T) => boolean;
-  first: () => T;
-  clear: () => void;
-  orderedItems: () => SelectionArray<T>;
-  iterator: () => SelectionIterator<T>;
-};
 
 export interface Skin {
   getDrawable: (arg0: string) => any;
@@ -1096,7 +1078,7 @@ export interface Skin {
   setScale: (arg0: number) => void;
   setEnabled: (arg0: Actor, arg1: boolean) => void;
   setEnabledReflection: (arg0: Actor, arg1: boolean) => void;
-  getAtlas: () => unknown;
+  getAtlas: () => any | null;
   addRegions: (arg0: unknown) => void;
   load: (arg0: unknown) => void;
   getRegion: (arg0: string) => any;
@@ -1424,7 +1406,7 @@ export type Container<T = Actor> = {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
-  getChildren: () => SceneChildren;
+  getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
   addActor: (arg0: Actor) => void;
@@ -1682,7 +1664,7 @@ export interface ScrollPane {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
-  getChildren: () => SceneChildren;
+  getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
   addActor: (arg0: Actor) => void;
@@ -2037,7 +2019,7 @@ export interface Dialog {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
-  getChildren: () => SceneChildren;
+  getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
   addActor: (arg0: Actor) => void;
@@ -2259,7 +2241,7 @@ export interface Table {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
-  getChildren: () => SceneChildren;
+  getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
   addActor: (arg0: Actor) => void;
@@ -2451,7 +2433,7 @@ export interface Button {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
-  getChildren: () => SceneChildren;
+  getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
   addActor: (arg0: Actor) => void;
@@ -2557,7 +2539,7 @@ export interface Button {
   setProgrammaticChangeEvents: (arg0: boolean) => void;
   getProgrammaticChangeEvents: () => boolean;
   setStyle: (arg0: SceneButtonStyle | null) => void;
-  getStyle: () => SceneButtonStyle;
+  getStyle: () => any;
   getButtonGroup: () => ButtonGroup<Button> | null;
 }
 
@@ -2583,8 +2565,8 @@ export type ButtonGroup<T extends Button> = {
   setChecked: (arg0: string | null) => void;
   getChecked: () => T | null;
   getCheckedIndex: () => number;
-  getAllChecked: () => SelectionArray<T>;
-  getButtons: () => SelectionArray<T>;
+  getAllChecked: () => any;
+  getButtons: () => any;
   setMinCheckCount: (arg0: number) => void;
   setMaxCheckCount: (arg0: number) => void;
   setUncheckLast: (arg0: boolean) => void;
@@ -2810,7 +2792,7 @@ export interface Window {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
-  getChildren: () => SceneChildren;
+  getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
   addActor: (arg0: Actor) => void;
@@ -3027,7 +3009,7 @@ export interface SplitPane {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
-  getChildren: () => SceneChildren;
+  getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
   addActor: (arg0: Actor) => void;
@@ -3318,7 +3300,7 @@ export interface Stack {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
-  getChildren: () => SceneChildren;
+  getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
   addActor: (arg0: Actor) => void;
@@ -3651,7 +3633,7 @@ export interface Slider {
   setAnimateInterpolation: (arg0: SceneCurve | null) => void;
   setVisualInterpolation: (arg0: SceneCurve) => void;
   setAnimateDuration: (arg0: number) => void;
-  getStyle: () => SceneSliderStyle;
+  getStyle: () => any;
   setButton: (arg0: number) => void;
   isDragging: () => boolean;
   isOver: () => boolean;
@@ -3760,7 +3742,7 @@ export interface WidgetGroup {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
-  getChildren: () => SceneChildren;
+  getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
   addActor: (arg0: Actor) => void;
@@ -4110,7 +4092,7 @@ export interface ImageButton {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
-  getChildren: () => SceneChildren;
+  getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
   addActor: (arg0: Actor) => void;
@@ -4219,7 +4201,7 @@ export interface ImageButton {
   getButtonGroup: () => ButtonGroup<Button> | null;
   getImage: () => Image;
   getImageCell: () => Cell;
-  getStyle: () => SceneImageStyle;
+  getStyle: () => any;
 }
 
 export interface SceneImageStyle {
@@ -4340,7 +4322,7 @@ export interface CheckBox {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
-  getChildren: () => SceneChildren;
+  getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
   addActor: (arg0: Actor) => void;
@@ -4449,7 +4431,7 @@ export interface CheckBox {
   getButtonGroup: () => ButtonGroup<Button> | null;
   getImage: () => Image;
   getImageCell: () => Cell;
-  getStyle: () => SceneCheckStyle;
+  getStyle: () => any;
   getLabel: () => Label;
   setLabel: (arg0: Label) => void;
   getLabelCell: () => Cell;
@@ -4567,7 +4549,7 @@ export interface ImageTextButton {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
-  getChildren: () => SceneChildren;
+  getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
   addActor: (arg0: Actor) => void;
@@ -4676,7 +4658,7 @@ export interface ImageTextButton {
   getButtonGroup: () => ButtonGroup<Button> | null;
   getImage: () => Image;
   getImageCell: () => Cell;
-  getStyle: () => SceneImageTextStyle;
+  getStyle: () => any;
   getLabel: () => Label;
   setLabel: (arg0: Label) => void;
   getLabelCell: () => Cell;
@@ -4779,7 +4761,7 @@ export interface TextButton {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
-  getChildren: () => SceneChildren;
+  getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
   addActor: (arg0: Actor) => void;
@@ -4886,7 +4868,7 @@ export interface TextButton {
   getProgrammaticChangeEvents: () => boolean;
   setStyle: (arg0: SceneButtonStyle | null) => void;
   getButtonGroup: () => ButtonGroup<Button> | null;
-  getStyle: () => SceneTextStyle;
+  getStyle: () => any;
   getLabel: () => Label;
   setLabel: (arg0: Label) => void;
   getLabelCell: () => Cell;
@@ -5013,7 +4995,7 @@ export type List<T> = {
   pack: () => void;
   needsLayout: () => boolean;
   setItems: ((...arg0: T[]) => void) & ((arg0: SelectionArray<T>) => void);
-  getItems: () => SelectionArray<T>;
+  getItems: () => any;
   clearItems: () => void;
   setStyle: (arg0: SceneListStyle | null) => void;
   getStyle: () => SceneListStyle;
@@ -5178,7 +5160,7 @@ export type SelectBoxScrollPane<T> = {
   toString: () => string;
   getParent: () => Group | null;
   getStage: () => Stage | null;
-  getChildren: () => SceneChildren;
+  getChildren: () => any;
   hasChildren: () => boolean;
   getChild: (arg0: number) => Actor;
   addActor: (arg0: Actor) => void;
@@ -5400,7 +5382,7 @@ export type SelectBox<T> = {
   needsLayout: () => boolean;
   getStyle: () => SceneSelectStyle;
   setStyle: (arg0: SceneSelectStyle | null) => void;
-  getItems: () => SelectionArray<T>;
+  getItems: () => any;
   setItems: ((...arg0: T[]) => void) & ((arg0: SelectionArray<T>) => void);
   clearItems: () => void;
   getSelection: () => ArraySelection<T>;
@@ -6940,6 +6922,17 @@ export interface SkinRegion {
   getTexture: () => unknown;
 }
 
+export type SelectionItems<T> = {
+  size: number;
+  add: (arg0: T) => boolean;
+  remove: (arg0: T) => boolean;
+  contains: (arg0: T) => boolean;
+  first: () => T;
+  clear: () => void;
+  orderedItems: () => SelectionArray<T>;
+  iterator: () => SelectionIterator<T>;
+};
+
 export interface Layout {
   getMinWidth: () => number;
   getMinHeight: () => number;
@@ -7026,6 +7019,14 @@ export interface DebugColor {
   a: number;
   set: ((arg0: SceneColor) => SceneColor) &
     ((arg0: number, arg1: number, arg2: number, arg3: number) => SceneColor);
+}
+
+export interface SceneChildren {
+  readonly size: number;
+  get: (arg0: number) => Actor;
+  indexOf: (arg0: Actor, arg1: boolean) => number;
+  begin: () => Actor[];
+  end: () => void;
 }
 
 export interface SceneActionList {

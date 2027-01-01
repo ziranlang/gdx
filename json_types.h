@@ -62,7 +62,7 @@
   "reader: unknown): void; store(properties: unknown, writer: unknown, "               \
   "comment?: string | null): void };\n"                                                \
   "export interface JsonToken { chars: number[]; start: number; length: number; "      \
-  "unescape: boolean; type: AssetEnum; equalsString(text: string | null): boolean; "   \
+  "unescape: boolean; type: TokenType; equalsString(text: string | null): boolean; "   \
   "toString(): string; value(): JsonValue; }\n"                                        \
   "export declare const JsonToken: {readonly prototype: JsonToken};\n"                 \
   "export interface JsonSkimmer { parse(data: number[], offset: number, length: "      \

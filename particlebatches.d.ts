@@ -1,10 +1,10 @@
 // Generated from the ZX01 image descriptor table.
 export interface ParticleEffectSaveParameter {
-  loadedCallback: any;
+  loadedCallback: any | null;
 }
 
 export interface ParticleEffectLoadParameter {
-  loadedCallback: any;
+  loadedCallback: any | null;
 }
 
 export type ParticleEffectLoader = any & {

@@ -133,8 +133,8 @@ export interface MapLayers {
   getIndex: (arg0: MapLayer | string) => number;
   getByType: <T extends MapLayer>(
     arg0: MapClass<T> | JavaMapClass | null,
-    arg1?: MapSelection<T> | null
-  ) => MapSelection<T>;
+    arg1?: any | null
+  ) => any;
   add: (arg0: MapLayer | null) => void;
   remove: (arg0: MapLayer | number | null) => void;
   getCount: () => number;
@@ -167,14 +167,6 @@ export type MapCursor<T> = {
   hasNext: () => boolean;
   next: () => T;
   remove: () => void;
-};
-export type MapSelection<T> = {
-  size: number;
-  items: T[];
-  get: (arg0: number) => T;
-  clear: () => void;
-  add: (arg0: T | null) => void;
-  iterator: () => MapCursor<T | null>;
 };
 export type MapClass<T> = { new (...arg0: any[]): T };
 
@@ -210,8 +202,8 @@ export interface MapObjects {
   getIndex: (arg0: MapObject | string) => number;
   getByType: <T extends MapObject>(
     arg0: MapClass<T> | JavaMapClass | null,
-    arg1?: MapSelection<T> | null
-  ) => MapSelection<T>;
+    arg1?: any | null
+  ) => any;
   add: (arg0: MapObject | null) => void;
   remove: (arg0: MapObject | number | null) => void;
   getCount: () => number;

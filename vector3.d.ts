@@ -288,10 +288,10 @@ export interface Frustum {
 }
 
 export interface OrientedBoundingBox {
-  readonly transform: { val: number[] };
+  readonly transform: any;
   getVertices: () => Vector3[];
   getBounds: () => BoundingBox;
-  getTransform: () => { val: number[] };
+  getTransform: () => any;
   setBounds: (arg0: BoundingBox) => void;
   setTransform: (arg0: { val: number[] }) => void;
   set: (arg0: BoundingBox, arg1: { val: number[] }) => OrientedBoundingBox;

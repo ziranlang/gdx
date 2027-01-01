@@ -299,17 +299,8 @@ export interface Ellipse {
 
 export type BSpline<T> = SplinePath<T> & {
   degree: number;
-  knots: CurvePoints<T>;
+  knots: any;
   set: (arg0: T[], arg1: number, arg2: boolean) => any;
-};
-export type CurvePoints<T> = {
-  size: number;
-  items: T[];
-  get: (arg0: number) => T;
-  first: () => T;
-  peek: () => T;
-  add: (arg0: T) => void;
-  clear: () => void;
 };
 export type SplinePath<T> = Path<T> & {
   controlPoints: T[];
@@ -334,8 +325,17 @@ export type Path<T> = {
 export type CatmullRomSpline<T> = SplinePath<T> & {
   set: (arg0: T[], arg1: boolean) => any;
 };
+export type CurvePoints<T> = {
+  size: number;
+  items: T[];
+  get: (arg0: number) => T;
+  first: () => T;
+  peek: () => T;
+  add: (arg0: T) => void;
+  clear: () => void;
+};
 export type Bezier<T> = Path<T> & {
-  points: CurvePoints<T>;
+  points: any;
   set: ((...arg0: T[]) => any) &
     ((arg0: T[]) => any) &
     ((arg0: T[] | CurvePoints<T>, arg1: number, arg2: number) => any);

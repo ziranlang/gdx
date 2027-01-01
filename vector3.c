@@ -209,10 +209,9 @@ static void zx_module_init(void) {
       "dst2(x1: number, y1: number, z1: number, w1: number, x2: number, y2: number, "
       "z2: number, w2: number): number; "
       "};\n",
-      "export interface OrientedBoundingBox { readonly transform: "
-      "{val:number[]}; "
+      "export interface OrientedBoundingBox { readonly transform: Matrix4; "
       "getVertices():Vector3[]; getBounds():BoundingBox; "
-      "getTransform():{val:number[]}; "
+      "getTransform():Matrix4; "
       "setBounds(bounds:BoundingBox):void; "
       "setTransform(transform:{val:number[]}):void; "
       "set(bounds:BoundingBox, "

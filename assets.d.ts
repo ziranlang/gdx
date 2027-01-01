@@ -3,29 +3,13 @@ export type I18NBundleParameter = AssetLoaderParameters & {
   readonly locale: any;
   readonly encoding: string;
 };
-export type AssetLoaderParameters<T = any> = { loadedCallback: any };
-export type MusicParameter = AssetLoaderParameters & {};
-export type SoundParameter = AssetLoaderParameters & {};
-export type PixmapParameter = AssetLoaderParameters & {};
-export type ObjLoader = ModelLoader<any> & {
-  loadModel: ((arg0: any, arg1: TextureSource, arg2?: any | null) => any) &
-    ((arg0: any, arg1?: any | boolean | null) => any);
-};
+export type AssetLoaderParameters<T = any> = { loadedCallback: OnLoaded | null };
+export type OnLoaded =
+  LoadedCallback | ((arg0: AssetManager, arg1: string, arg2: any) => void);
 
-export interface TextureSource {
-  load: (arg0: string) => any;
+export interface LoadedCallback {
+  finishedLoading: (arg0: AssetManager, arg1: string, arg2: any) => void;
 }
-
-export type ModelLoader<P = any> = AsynchronousAssetLoader<any> & {
-  loadModelData: (arg0: any, arg1?: P | null) => any;
-  loadModel: ((arg0: any, arg1: TextureSource, arg2?: P | null) => any) &
-    ((arg0: any, arg1?: P | null) => any);
-};
-export type AsynchronousAssetLoader<T = any, P = any> = AssetLoader<T, P> & {
-  loadAsync: (arg0: AssetManager, arg1: string, arg2: any, arg3: any) => void;
-  loadSync: (arg0: AssetManager, arg1: string, arg2: any, arg3: any) => T;
-  unloadAsync: (arg0: AssetManager, arg1: string, arg2: any, arg3: any) => void;
-};
 
 export interface AssetManager {
   load: ((arg0: string, arg1: any, arg2?: any) => void) &
@@ -76,6 +60,28 @@ export type AssetDescriptor<T = any> = {
   toString: () => string;
 };
 export type AssetClass<T> = { new (...arg0: any[]): T };
+export type MusicParameter = AssetLoaderParameters & {};
+export type SoundParameter = AssetLoaderParameters & {};
+export type PixmapParameter = AssetLoaderParameters & {};
+export type ObjLoader = ModelLoader<any> & {
+  loadModel: ((arg0: any, arg1: TextureSource, arg2?: any | null) => any) &
+    ((arg0: any, arg1?: any | boolean | null) => any);
+};
+
+export interface TextureSource {
+  load: (arg0: string) => any;
+}
+
+export type ModelLoader<P = any> = AsynchronousAssetLoader<any> & {
+  loadModelData: (arg0: any, arg1?: P | null) => any;
+  loadModel: ((arg0: any, arg1: TextureSource, arg2?: P | null) => any) &
+    ((arg0: any, arg1?: P | null) => any);
+};
+export type AsynchronousAssetLoader<T = any, P = any> = AssetLoader<T, P> & {
+  loadAsync: (arg0: AssetManager, arg1: string, arg2: any, arg3: any) => void;
+  loadSync: (arg0: AssetManager, arg1: string, arg2: any, arg3: any) => T;
+  unloadAsync: (arg0: AssetManager, arg1: string, arg2: any, arg3: any) => void;
+};
 export type G3dModelLoader = ModelLoader & { parseModel: (arg0: any) => any };
 export type PolygonRegionLoader = AssetLoader & {
   load: ((arg0: AssetManager, arg1: string, arg2: any, arg3: any) => any) &
@@ -107,10 +113,6 @@ export type AsyncResult<T = any> = { isDone: () => boolean; get: () => T };
 export type Loaded =
   | ((arg0: AssetManager, arg1: string, arg2: any) => void)
   | { finishedLoading: (arg0: AssetManager, arg1: string, arg2: any) => void };
-
-export interface LoadedCallback {
-  finishedLoading: (arg0: AssetManager, arg1: string, arg2: any) => void;
-}
 
 export interface AssetErrorListener {
   error: (arg0: AssetDescriptor, arg1: any) => void;

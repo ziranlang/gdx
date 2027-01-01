@@ -8,13 +8,23 @@ export type Animation<T> = {
   getKeyFrame: (arg0: number, arg1?: boolean) => T;
   getKeyFrameIndex: (arg0: number) => number;
   getKeyFrames: () => T[];
-  getPlayMode: () => FrameOrder;
+  getPlayMode: () => PlayMode;
   setPlayMode: (arg0: FrameOrder) => void;
   isAnimationFinished: (arg0: number) => boolean;
   setFrameDuration: (arg0: number) => void;
   getFrameDuration: () => number;
   getAnimationDuration: () => number;
 };
+export type PlayMode = EnumValue;
+
+export interface EnumValue {
+  name: () => string;
+  ordinal: () => number;
+  equals: (arg0: unknown) => boolean;
+  compareTo: (arg0: EnumValue) => number;
+  toString: () => string;
+}
+
 export type FrameSource<T> = { readonly items: T[]; readonly size: number };
 
 export interface JustifyEnum {
@@ -42,14 +52,6 @@ export interface Justify {
   isAllLines: () => boolean;
   isBySpace: () => boolean;
   isByGlyph: () => boolean;
-}
-
-export interface EnumValue {
-  name: () => string;
-  ordinal: () => number;
-  equals: (arg0: unknown) => boolean;
-  compareTo: (arg0: EnumValue) => number;
-  toString: () => string;
 }
 
 export interface OutputTypeEnum {
@@ -153,8 +155,8 @@ export interface MapObjects {
   getIndex: (arg0: MapObject | string) => number;
   getByType: <T extends MapObject>(
     arg0: MapClass<T> | JavaMapClass | null,
-    arg1?: MapSelection<T> | null
-  ) => MapSelection<T>;
+    arg1?: any | null
+  ) => any;
   add: (arg0: MapObject | null) => void;
   remove: (arg0: MapObject | number | null) => void;
   getCount: () => number;
@@ -268,14 +270,6 @@ export type MapCursor<T> = {
   hasNext: () => boolean;
   next: () => T;
   remove: () => void;
-};
-export type MapSelection<T> = {
-  size: number;
-  items: T[];
-  get: (arg0: number) => T;
-  clear: () => void;
-  add: (arg0: T | null) => void;
-  iterator: () => MapCursor<T | null>;
 };
 export type MapClass<T> = { new (...arg0: any[]): T };
 
@@ -603,47 +597,8 @@ export interface AtlasSprite {
 
 export interface TextureAtlasData {
   getPages: () => any;
-  getRegions: () => AtlasList<AtlasEntryData>;
+  getRegions: () => any;
   load: (arg0: AtlasFile, arg1: AtlasFile, arg2: boolean) => void;
-}
-
-export interface AtlasEntryData {
-  page: AtlasPageData | null;
-  name: string | null;
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-  offsetX: number;
-  offsetY: number;
-  originalWidth: number;
-  originalHeight: number;
-  degrees: number;
-  rotate: boolean;
-  index: number;
-  flip: boolean;
-  names: string[] | null;
-  values: number[][] | null;
-}
-
-export interface AtlasPageData {
-  texture: unknown;
-  textureFile: unknown;
-  name: string | null;
-  width: number;
-  height: number;
-  useMipMaps: boolean;
-  pma: boolean;
-  format: AtlasValue | null;
-  minFilter: AtlasValue | null;
-  magFilter: AtlasValue | null;
-  uWrap: AtlasValue | null;
-  vWrap: AtlasValue | null;
-}
-
-export interface AtlasValue {
-  name: () => string;
-  ordinal: () => number;
 }
 
 export interface AtlasFile {
@@ -653,16 +608,6 @@ export interface AtlasFile {
   child: (arg0: string) => AtlasFile;
   readString: () => string;
 }
-
-export type AtlasList<T> = {
-  size: number;
-  items: T[];
-  add: (arg0: T) => void;
-  get: (arg0: number) => T;
-  first: () => T;
-  peek: () => T;
-  clear: () => void;
-};
 
 export interface TextureAtlas {
   addRegion: ((
@@ -674,7 +619,7 @@ export interface TextureAtlas {
     arg5: number
   ) => AtlasRegion) &
     ((arg0: string, arg1: TextureRegion) => AtlasRegion);
-  getRegions: () => AtlasList<AtlasRegion>;
+  getRegions: () => any;
   getTextures: () => any;
   findRegion: (arg0: string, arg1?: number) => AtlasRegion | null;
   findRegions: (arg0: string) => any;
@@ -2088,8 +2033,8 @@ export interface MapLayers {
   getIndex: (arg0: MapLayer | string) => number;
   getByType: <T extends MapLayer>(
     arg0: MapClass<T> | JavaMapClass | null,
-    arg1?: MapSelection<T> | null
-  ) => MapSelection<T>;
+    arg1?: any | null
+  ) => any;
   add: (arg0: MapLayer | null) => void;
   remove: (arg0: MapLayer | number | null) => void;
   getCount: () => number;
@@ -3227,6 +3172,15 @@ export interface PolygonBatch {
     ) => void);
 }
 
+export type MapSelection<T> = {
+  size: number;
+  items: T[];
+  get: (arg0: number) => T;
+  clear: () => void;
+  add: (arg0: T | null) => void;
+  iterator: () => MapCursor<T | null>;
+};
+
 export interface MapPoint {
   x: number;
   y: number;
@@ -3238,12 +3192,61 @@ export interface MapCircle {
   radius: number;
 }
 
+export type AtlasList<T> = {
+  size: number;
+  items: T[];
+  add: (arg0: T) => void;
+  get: (arg0: number) => T;
+  first: () => T;
+  peek: () => T;
+  clear: () => void;
+};
+
 export interface AtlasTextures {
   size: number;
   contains: (arg0: RegionTexture) => boolean;
   add: (arg0: RegionTexture) => boolean;
   remove: (arg0: RegionTexture) => boolean;
   first: () => RegionTexture;
+}
+
+export interface AtlasValue {
+  name: () => string;
+  ordinal: () => number;
+}
+
+export interface AtlasPageData {
+  texture: unknown;
+  textureFile: unknown;
+  name: string | null;
+  width: number;
+  height: number;
+  useMipMaps: boolean;
+  pma: boolean;
+  format: AtlasValue | null;
+  minFilter: AtlasValue | null;
+  magFilter: AtlasValue | null;
+  uWrap: AtlasValue | null;
+  vWrap: AtlasValue | null;
+}
+
+export interface AtlasEntryData {
+  page: AtlasPageData | null;
+  name: string | null;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  offsetX: number;
+  offsetY: number;
+  originalWidth: number;
+  originalHeight: number;
+  degrees: number;
+  rotate: boolean;
+  index: number;
+  flip: boolean;
+  names: string[] | null;
+  values: number[][] | null;
 }
 
 export type Map = GdxMap;
@@ -3260,7 +3263,6 @@ export type VertexDataType = EnumValue;
 export type Blending = EnumValue;
 export type Filter = EnumValue;
 export type TextureDataType = EnumValue;
-export type PlayMode = EnumValue;
 export type WrapState = EnumValue;
 export type SpawnEllipseSide = EnumValue;
 export type SpawnShape = EnumValue;
