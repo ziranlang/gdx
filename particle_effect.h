@@ -224,11 +224,17 @@ static zx_value effect_new(zx_value emitter, zx_value args) {
   for (int i = 0; i < 3; i++) {
     u_number(self, effect_scales[i], 1);
   }
-  for (int i = 0; i < u_count(effect_methods); i++) {
-    u_set(self, effect_methods[i], u_bind(effect_method, self, i, 0));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    for (int i = 0; i < u_count(effect_methods); i++) {
+      gdx_share(methods, effect_methods[i], effect_method, i, 0);
+    }
+    gdx_implement(methods, "com.badlogic.gdx.utils.Disposable");
+    gdx_identify(methods, EFFECT_CLASS);
   }
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
-  return gdx_identify(self, EFFECT_CLASS);
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 static zx_value effect_release(zx_value self, zx_value args) {
@@ -239,8 +245,12 @@ static zx_value effect_supply(zx_value context, zx_value args) {
   zx_value self =
       effect_new(u_get(context, "emitter"), zxv_list(u_get(context, "effect")));
   u_set(self, "_pool", u_get(context, "pool"));
-  u_set(self, "free", zxv_bind(effect_release, self));
-  gdx_identify(self, EFFECT_POOL ".PooledEffect");
+  zx_value methods;
+  if (gdx_class(self, "effect_supply", 0, &methods)) {
+    gdx_share_self(methods, "free", effect_release);
+    gdx_identify(methods, EFFECT_POOL ".PooledEffect");
+  }
+
   zxv_method0(self, "start");
   return self;
 }

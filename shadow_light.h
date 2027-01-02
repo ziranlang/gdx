@@ -105,14 +105,20 @@ static zx_value shadow_new(zx_value context, zx_value args) {
   u_set(self, "_map", map);
   u_number(self, "_halfHeight", (float)((float)u_at_number(args, 3) * 0.5f));
   u_number(self, "_halfDepth", (float)(near + 0.5f * (far - near)));
-  const char *names[] = {"update",         "begin",     "end",
-                         "getFrameBuffer", "getCamera", "getProjViewTrans",
-                         "getDepthMap",    "dispose"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(shadow_method, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "shadow", 0, &methods)) {
+    static const char *const names[] = {
+        "update",           "begin",       "end",    "getFrameBuffer", "getCamera",
+        "getProjViewTrans", "getDepthMap", "dispose"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], shadow_method, i, 0);
+    }
+    gdx_implement(methods, ENVIRONMENT "ShadowMap");
+    gdx_implement(methods, "com.badlogic.gdx.utils.Disposable");
+    gdx_identify(methods, ENVIRONMENT "DirectionalShadowLight");
   }
-  gdx_implement(self, ENVIRONMENT "ShadowMap");
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
-  return gdx_identify(self, ENVIRONMENT "DirectionalShadowLight");
+
+  return self;
 }
 #endif

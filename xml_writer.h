@@ -145,11 +145,18 @@ static zx_value xml_writer_new(zx_value context, zx_value args) {
   zx_value self =
       zxv_record("indent", zxv_number(0), "__writer", u_at(args, 0), "__stack",
                  zxv_array(), "__element", zxv_null(), "__indentNext", zxv_boolean(0));
-  const char *names[] = {"element", "attribute", "text",  "pop",
-                         "close",   "write",     "flush", "append"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(xml_out, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"element", "attribute", "text",  "pop",
+                                        "close",   "write",     "flush", "append"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], xml_out, i, 0);
+    }
+    gdx_identify(methods, XML_WRITER_NAME);
   }
-  return gdx_identify(self, XML_WRITER_NAME);
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 #endif

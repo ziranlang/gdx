@@ -35,10 +35,16 @@ static zx_value jo_buffer(zx_value binding, zx_value args) {
 
 static zx_value jo_buffer_new(void) {
   zx_value self = zxv_record("text", zxv_string(""));
-  const char *ops[] = {"append", "toString", "length", "setLength"};
-  for (int i = 0; i < u_count(ops); i++) {
-    u_set(self, ops[i], u_bind(jo_buffer, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const ops[] = {"append", "toString", "length", "setLength"};
+    for (int i = 0; i < u_count(ops); i++) {
+      gdx_share(methods, ops[i], jo_buffer, i, 0);
+    }
   }
+  zxv_set_prototype(self, methods);
+
   return self;
 }
 
@@ -296,11 +302,17 @@ static zx_value json_output_new(zx_value context, zx_value args) {
     }
     u_set(self, ops[i], u_bind(jo_operation, self, i, 0));
   }
-  const char *numbers[] = {"valueLong", "valueFloat", "valueDouble",
-                           "setLong",   "setFloat",   "setDouble"};
-  for (int i = 0; i < u_count(numbers); i++) {
-    u_set(self, numbers[i], u_bind(jo_number, self, 0, NUMBER_WHOLE + i % 3));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const numbers[] = {"valueLong", "valueFloat", "valueDouble",
+                                          "setLong",   "setFloat",   "setDouble"};
+    for (int i = 0; i < u_count(numbers); i++) {
+      gdx_share(methods, numbers[i], jo_number, 0, NUMBER_WHOLE + i % 3);
+    }
   }
+  zxv_set_prototype(self, methods);
+
   return gdx_identify(self, stream ? "com.badlogic.gdx.utils.JsonWriter"
                                    : "com.badlogic.gdx.utils.JsonString");
 }

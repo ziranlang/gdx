@@ -338,7 +338,7 @@ static void frame_build(zx_value self) {
       frame_attach(COLOR_POINT, texture);
     }
   }
-  const int points[] = {DEPTH_POINT, STENCIL_POINT, PACKED_POINT};
+  static const int points[] = {DEPTH_POINT, STENCIL_POINT, PACKED_POINT};
   for (int i = 0; i < 3; i++) {
     if (frame_flag(builder, frame_wants[i])) {
       frame_attach_render(points[i], u_get(self, frame_handles[i]));
@@ -590,30 +590,35 @@ static zx_value frame_new(int kind, zx_value builder) {
   u_set(self, "_hasPacked", zxv_boolean(0));
   /* A cube starts at its first side, also before the first bind. */
   u_number(self, "_side", 0);
-  const char *names[] = {"getColorBufferTexture",
-                         "getTextureAttachments",
-                         "dispose",
-                         "bind",
-                         "begin",
-                         "end",
-                         "transfer",
-                         "getFramebufferHandle",
-                         "getDepthBufferHandle",
-                         "getColorBufferHandle",
-                         "getStencilBufferHandle",
-                         "getHeight",
-                         "getWidth",
-                         "nextSide",
-                         "getSide"};
-  for (int i = 0; i < u_count(names) - (kind == FRAME_CUBE ? 0 : 2); i++) {
-    u_set(self, names[i], u_bind(frame_call, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "frame", kind, &methods)) {
+    static const char *const names[] = {"getColorBufferTexture",
+                                        "getTextureAttachments",
+                                        "dispose",
+                                        "bind",
+                                        "begin",
+                                        "end",
+                                        "transfer",
+                                        "getFramebufferHandle",
+                                        "getDepthBufferHandle",
+                                        "getColorBufferHandle",
+                                        "getStencilBufferHandle",
+                                        "getHeight",
+                                        "getWidth",
+                                        "nextSide",
+                                        "getSide"};
+    for (int i = 0; i < u_count(names) - (kind == FRAME_CUBE ? 0 : 2); i++) {
+      gdx_share(methods, names[i], frame_call, i, 0);
+    }
+    gdx_implement(methods, FRAME_NAME);
+    gdx_implement(methods, "com.badlogic.gdx.utils.Disposable");
+    if (kind == FRAME_FLOAT) {
+      gdx_implement(methods, frame_names[FRAME_PLAIN]);
+    }
+    gdx_identify(methods, frame_names[kind]);
   }
-  gdx_implement(self, FRAME_NAME);
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
-  if (kind == FRAME_FLOAT) {
-    gdx_implement(self, frame_names[FRAME_PLAIN]);
-  }
-  gdx_identify(self, frame_names[kind]);
+
   frame_start(self);
   if (kind == FRAME_FLOAT) {
     frame_check_float();
@@ -687,8 +692,8 @@ static zx_value frames_call(zx_value op, zx_value args) {
 
 static zx_value frame_class(int kind) {
   zx_value type = zxv_bind(frame_make, zxv_number(kind));
-  const char *names[] = {"invalidateAllFrameBuffers", "clearAllFrameBuffers",
-                         "getManagedStatus"};
+  static const char *const names[] = {"invalidateAllFrameBuffers",
+                                      "clearAllFrameBuffers", "getManagedStatus"};
   for (int i = 0; i < u_count(names); i++) {
     u_set(type, names[i], zxv_bind(frames_call, zxv_number(i)));
   }

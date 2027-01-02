@@ -18,9 +18,7 @@ static zx_value quad_storage(int n) {
     contract_error("NegativeArraySizeException");
   }
   zx_value values = zxv_array();
-  for (int i = 0; i < n; i++) {
-    u_push(values, zxv_number(0));
-  }
+  gdx_extend(values, n, zxv_number(0));
   return values;
 }
 
@@ -229,11 +227,18 @@ static zx_value quad_new(zx_value pool, zx_value args) {
   for (int i = 0; i < 4; i++) {
     u_set(self, quad_sides[i], zxv_null());
   }
-  const char *methods[] = {"setBounds", "add", "reset", "nearest", "query"};
-  for (int i = 0; i < u_count(methods); i++) {
-    u_set(self, methods[i], u_bind(quad_method, self, i, 0));
+
+  zx_value shared;
+  if (gdx_class(self, "quad", 0, &shared)) {
+    static const char *const methods[] = {"setBounds", "add", "reset", "nearest",
+                                          "query"};
+    for (int i = 0; i < u_count(methods); i++) {
+      gdx_share(shared, methods[i], quad_method, i, 0);
+    }
+    gdx_implement(shared, GDX_POOLABLE);
+    gdx_identify(shared, "com.badlogic.gdx.utils.QuadTreeFloat");
   }
-  gdx_implement(self, GDX_POOLABLE);
-  return gdx_identify(self, "com.badlogic.gdx.utils.QuadTreeFloat");
+
+  return self;
 }
 #endif

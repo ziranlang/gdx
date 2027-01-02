@@ -36,9 +36,7 @@ static zx_value queue_resize(zx_value queue, int capacity) {
   for (int i = 0; i < size; i++) {
     u_push(items, queue_item(queue, i));
   }
-  while (zxv_length(items) < capacity) {
-    u_push(items, zxv_null());
-  }
+  gdx_extend(items, capacity, zxv_null());
   u_number(queue, "__head", 0);
   u_set(queue, "__queueItems", items);
   return items;
@@ -191,15 +189,22 @@ static zx_value queue_new(zx_value binding, zx_value args) {
   if (typed) {
     u_set(self, "__queueItems", array_supply(u_at(args, 1), capacity));
   }
-  const char *names[] = {"addFirst",   "addLast", "ensureCapacity", "removeFirst",
-                         "removeLast", "indexOf", "removeValue",    "removeIndex",
-                         "notEmpty",   "isEmpty", "first",          "last",
-                         "get",        "clear",   "iterator",       "toString",
-                         "hashCode",   "equals",  "equalsIdentity"};
-  for (int i = 0; i <= Q_IDENTITY; i++) {
-    if (!longs || (i != Q_ITERATOR && i != Q_IDENTITY)) {
-      u_set(self, names[i], u_bind(queue_method, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "queue", longs, &methods)) {
+    static const char *const names[] = {
+        "addFirst",   "addLast", "ensureCapacity", "removeFirst",
+        "removeLast", "indexOf", "removeValue",    "removeIndex",
+        "notEmpty",   "isEmpty", "first",          "last",
+        "get",        "clear",   "iterator",       "toString",
+        "hashCode",   "equals",  "equalsIdentity"};
+    for (int i = 0; i <= Q_IDENTITY; i++) {
+      if (!longs || (i != Q_ITERATOR && i != Q_IDENTITY)) {
+        gdx_share(methods, names[i], queue_method, i, 0);
+      }
     }
+    gdx_identify(methods, longs ? GDX_UTIL "LongQueue" : GDX_UTIL "Queue");
   }
-  return gdx_identify(self, longs ? GDX_UTIL "LongQueue" : GDX_UTIL "Queue");
+
+  return self;
 }

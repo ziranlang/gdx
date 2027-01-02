@@ -26,7 +26,7 @@ static zx_value affine_set_product(zx_value self, zx_value left, zx_value right)
     return affine_write(self,
                         zx_affine2f_product(affine_read(left), affine_read(right)));
   }
-  const char *fields[] = {"m00", "m01", "m02", "m10", "m11", "m12"};
+  static const char *const fields[] = {"m00", "m01", "m02", "m10", "m11", "m12"};
   for (int i = 0; i < 6; ++i) {
     int row = i < 3 ? 0 : 3, col = i % 3;
     float a = u_num(left, fields[row]), b = u_num(left, fields[row + 1]);
@@ -204,47 +204,55 @@ static zx_value affine_method(zx_value binding, zx_value args) {
 }
 
 static zx_value affine_new(zx_value context, zx_value args) {
-  zx_value self = zxv_object(), storage = zxv_object();
-  u_set(self, "[[java:com.badlogic.gdx.math.Affine2]]", zxv_boolean(1));
-  const char *fields[] = {"m00", "m01", "m02", "m10", "m11", "m12"};
-  const char *methods[] = {"idt",
-                           "set",
-                           "setToProduct",
-                           "mul",
-                           "preMul",
-                           "inv",
-                           "det",
-                           "isIdt",
-                           "isTranslation",
-                           "getTranslation",
-                           "applyTo",
-                           "setToTranslation",
-                           "setToScaling",
-                           "setToShearing",
-                           "translate",
-                           "preTranslate",
-                           "scale",
-                           "preScale",
-                           "shear",
-                           "preShear",
-                           "setToTrnScl",
-                           "setToTrnRotScl",
-                           "setToTrnRotRadScl",
-                           "setToRotation",
-                           "setToRotationRad",
-                           "rotate",
-                           "rotateRad",
-                           "preRotate",
-                           "preRotateRad",
-                           "toString"};
+  zx_value self = zxv_object();
+  static zx_value shared;
+  if (gdx_new_methods(&shared)) {
+    static const char *const methods[] = {"idt",
+                                          "set",
+                                          "setToProduct",
+                                          "mul",
+                                          "preMul",
+                                          "inv",
+                                          "det",
+                                          "isIdt",
+                                          "isTranslation",
+                                          "getTranslation",
+                                          "applyTo",
+                                          "setToTranslation",
+                                          "setToScaling",
+                                          "setToShearing",
+                                          "translate",
+                                          "preTranslate",
+                                          "scale",
+                                          "preScale",
+                                          "shear",
+                                          "preShear",
+                                          "setToTrnScl",
+                                          "setToTrnRotScl",
+                                          "setToTrnRotRadScl",
+                                          "setToRotation",
+                                          "setToRotationRad",
+                                          "rotate",
+                                          "rotateRad",
+                                          "preRotate",
+                                          "preRotateRad",
+                                          "toString"};
+    u_set(shared, "[[java:com.badlogic.gdx.math.Affine2]]", zxv_boolean(1));
+    for (int i = 0; i <= AF_TEXT; ++i) {
+      gdx_share(shared, methods[i], affine_method, i, 0);
+    }
+    gdx_identify(shared, "com.badlogic.gdx.math.Affine2");
+  }
+  zxv_set_prototype(self, shared);
+
+  static const char *const fields[] = {"m00", "m01", "m02", "m10", "m11", "m12"};
+
   for (int i = 0; i < 6; ++i) {
     zx_value initial = zxv_length(args) ? u_get(u_at(args, 0), fields[i])
                                         : zxv_number(i == 0 || i == 4);
-    gdx_number_field(self, storage, fields[i], 0, initial);
+    gdx_number_field(self, fields[i], 0, initial);
   }
-  for (int i = 0; i <= AF_TEXT; ++i) {
-    u_set(self, methods[i], u_bind(affine_method, self, i, 0));
-  }
-  return gdx_identify(self, "com.badlogic.gdx.math.Affine2");
+
+  return self;
 }
 #endif

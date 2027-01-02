@@ -43,8 +43,9 @@ static zx_value time_new(zx_value context, zx_value args) {
 
 static zx_value time_type(void) {
   zx_value type = zxv_bind(time_new, zxv_null());
-  const char *names[] = {"nanoTime",      "millis",         "nanosToMillis",
-                         "millisToNanos", "timeSinceNanos", "timeSinceMillis"};
+  static const char *const names[] = {"nanoTime",       "millis",
+                                      "nanosToMillis",  "millisToNanos",
+                                      "timeSinceNanos", "timeSinceMillis"};
   for (int i = 0; i <= TIME_MILLIS_SINCE; i++) {
     u_set(type, names[i], zxv_bind(time_method, zxv_number(i)));
   }
@@ -136,11 +137,18 @@ static zx_value performance_new(zx_value context, zx_value args) {
       zxv_record("name", u_at(args, 0), "time", counter_new(context, zxv_list(window)),
                  "load", counter_new(context, zxv_list(zxv_number(1))), "valid",
                  zxv_boolean(0), "__start", zxv_number(0), "__tick", zxv_number(0));
-  gdx_number_field(self, zxv_object(), "current", 0, zxv_number(0));
-  const char *names[] = {"tick", "start", "stop", "reset", "toString"};
-  for (int i = 0; i <= PERF_TEXT; i++) {
-    u_set(self, names[i], u_bind(performance_method, self, i, 0));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"tick", "start", "stop", "reset", "toString"};
+    gdx_share_number(methods, "current", 0);
+    for (int i = 0; i <= PERF_TEXT; i++) {
+      gdx_share(methods, names[i], performance_method, i, 0);
+    }
+    gdx_identify(methods, COUNTER_NAME);
   }
-  return gdx_identify(self, COUNTER_NAME);
+  zxv_set_prototype(self, methods);
+  zxv_set(self, zxv_string("current"), gdx_field_number(zxv_number(0), 0));
+
+  return self;
 }
 #endif

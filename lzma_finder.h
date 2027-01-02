@@ -175,17 +175,18 @@ static zx_value lz_in_window_call(zx_value binding, zx_value args) {
 static zx_value lz_in_window_new(zx_value context, zx_value args) {
   zx_value self = zxv_record("_bufferBase", zxv_null(), "__stream", zxv_null(),
                              "__ended", zxv_boolean(0));
-  const char *fields[] = {"_bufferOffset", "_blockSize",  "_pos",       "_streamPos",
-                          "__keepBefore",  "__keepAfter", "__posLimit", "__lastSafe"};
+  static const char *const fields[] = {"_bufferOffset", "_blockSize",   "_pos",
+                                       "_streamPos",    "__keepBefore", "__keepAfter",
+                                       "__posLimit",    "__lastSafe"};
   for (int i = 0; i < u_count(fields); i++) {
     u_number(self, fields[i], 0);
   }
-  const char *names[] = {"MoveBlock",     "ReadBlock",
-                         "Create",        "SetStream",
-                         "ReleaseStream", "Init",
-                         "MovePos",       "GetIndexByte",
-                         "GetMatchLen",   "GetNumAvailableBytes",
-                         "ReduceOffsets"};
+  static const char *const names[] = {"MoveBlock",     "ReadBlock",
+                                      "Create",        "SetStream",
+                                      "ReleaseStream", "Init",
+                                      "MovePos",       "GetIndexByte",
+                                      "GetMatchLen",   "GetNumAvailableBytes",
+                                      "ReduceOffsets"};
   lz_bind_all(self, lz_in_window_call, names, u_count(names));
   return gdx_identify(self, LZ_NAME "lz.InWindow");
 }
@@ -325,16 +326,16 @@ static zx_value lz_tree_call(zx_value binding, zx_value args) {
 
 static zx_value lz_tree_new(zx_value context, zx_value args) {
   zx_value self = lz_in_window_new(context, args);
-  const char *fields[] = {"__cyclePos", "__cycleSize", "__longest", "__hashMask",
-                          "__hashCount"};
+  static const char *const fields[] = {"__cyclePos", "__cycleSize", "__longest",
+                                       "__hashMask", "__hashCount"};
   for (int i = 0; i < u_count(fields); i++) {
     u_number(self, fields[i], 0);
   }
   u_number(self, "__cut", 255);
   u_number(self, "__hashBytes", 4);
   u_set(self, "__tables", zxv_null());
-  const char *names[] = {"SetType",    "Init", "MovePos",    "Create",
-                         "GetMatches", "Skip", "SetCutValue"};
+  static const char *const names[] = {"SetType",    "Init", "MovePos",    "Create",
+                                      "GetMatches", "Skip", "SetCutValue"};
   lz_bind_all(self, lz_tree_call, names, u_count(names));
   return gdx_identify(self, LZ_NAME "lz.BinTree");
 }

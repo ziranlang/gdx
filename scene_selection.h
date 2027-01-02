@@ -77,8 +77,9 @@ static zx_value ui_utils(void) {
   u_set(utils, "isWindows", zxv_boolean(u_is(platform, "win32")));
   u_set(utils, "isAndroid", zxv_boolean(u_is(platform, "android")));
   u_set(utils, "isIos", zxv_boolean(u_is(platform, "ios")));
-  const char *names[] = {"left", "right", "middle", "alt", "shift", "ctrl"};
-  const int codes[] = {0, 1, 2, 57, 59, 129};
+  static const char *const names[] = {"left", "right", "middle",
+                                      "alt",  "shift", "ctrl"};
+  static const int codes[] = {0, 1, 2, 57, 59, 129};
   for (int i = 0; i < 6; i++) {
     u_set(utils, names[i], u_bind(ui_input_query, zxv_null(), codes[i], 0));
   }
@@ -226,27 +227,34 @@ static zx_value selection_new(zx_value binding, zx_value args) {
       zxv_record("selected", set, "actor", zxv_null(), "last", zxv_null(), "disabled",
                  zxv_boolean(0), "toggle", zxv_boolean(0), "multiple", zxv_boolean(0),
                  "required", zxv_boolean(0), "events", zxv_boolean(1));
-  gdx_implement(self, SCENE_BASE "utils.Disableable");
-  scene_property(self, "disabled", "isDisabled", "setDisabled", 4);
-  scene_property(self, "toggle", "getToggle", "setToggle", 4);
-  scene_property(self, "multiple", "getMultiple", "setMultiple", 4);
-  scene_property(self, "required", "getRequired", "setRequired", 4);
-  scene_property(self, "events", "getProgrammaticChangeEvents",
-                 "setProgrammaticChangeEvents", 4);
-  scene_read(self, "selected", "items");
-  u_set(self, "fireChangeEvent", zxv_bind(selection_fire, self));
+  static zx_value shared;
+  if (gdx_new_methods(&shared)) {
+    static const char *const methods[] = {
+        "size",     "isEmpty", "notEmpty", "first",  "getLastSelected",
+        "contains", "toArray", "setActor", "add",    "remove",
+        "set",      "clear",   "choose",   "addAll", "removeAll",
+        "setAll"};
+    gdx_implement(shared, SCENE_BASE "utils.Disableable");
+    gdx_share_self(shared, "fireChangeEvent", selection_fire);
+    for (int i = 0; i < u_count(methods); i++) {
+      gdx_share(shared, methods[i], selection_method, i, 0);
+    }
+    scene_share_property(shared, "disabled", "isDisabled", "setDisabled", 4);
+    scene_share_property(shared, "toggle", "getToggle", "setToggle", 4);
+    scene_share_property(shared, "multiple", "getMultiple", "setMultiple", 4);
+    scene_share_property(shared, "required", "getRequired", "setRequired", 4);
+    scene_share_property(shared, "events", "getProgrammaticChangeEvents",
+                         "setProgrammaticChangeEvents", 4);
+    scene_share_read(shared, "selected", "items");
+    gdx_share_again(shared, "hasItems", "notEmpty");
+    hook_share(shared, selection_hooks);
+    gdx_identify(shared, SCENE_BASE "utils.Selection");
+  }
+  zxv_set_prototype(self, shared);
+
   u_set(self, "iterator", u_get(set, "iterator"));
   u_set(self, "toString", u_get(set, "toString"));
-  const char *methods[] = {
-      "size",     "isEmpty", "notEmpty", "first",  "getLastSelected",
-      "contains", "toArray", "setActor", "add",    "remove",
-      "set",      "clear",   "choose",   "addAll", "removeAll",
-      "setAll"};
-  for (int i = 0; i < u_count(methods); i++) {
-    u_set(self, methods[i], u_bind(selection_method, self, i, 0));
-  }
-  u_set(self, "hasItems", u_get(self, "notEmpty"));
-  hook_share(self, selection_hooks);
-  return gdx_identify(self, SCENE_BASE "utils.Selection");
+
+  return self;
 }
 #endif

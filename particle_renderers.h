@@ -91,9 +91,10 @@ static zx_value renderer_hook(zx_value self, int kind, int op, zx_value args) {
                        "Rotation2dInitializer");
     }
   } else if (op == PC_INIT && kind == K_INSTANCE) {
-    const char *fields[] = {"modelInstanceChannel", "colorChannel", "scaleChannel",
-                            "rotationChannel"};
-    const char *names[] = {"ModelInstance", "Color", "Scale", "Rotation3D"};
+    static const char *const fields[] = {"modelInstanceChannel", "colorChannel",
+                                         "scaleChannel", "rotationChannel"};
+    static const char *const names[] = {"ModelInstance", "Color", "Scale",
+                                        "Rotation3D"};
     for (int i = 0; i < u_count(fields); i++) {
       u_set(data, fields[i],
             zxv_method1(pc_particles(self), "getChannel", pc_channel(names[i])));
@@ -131,10 +132,14 @@ static void renderer_make(zx_value self, int kind, zx_value args) {
         kind == K_CHILDREN || kind == K_RENDERER
             ? zxv_null()
             : render_data_new(zxv_number(which), zxv_array()));
-  if (kind != K_RENDERER) {
-    u_set(self, "isCompatible", u_bind(renderer_fits, self, kind, 0));
+  zx_value methods;
+  if (gdx_class(self, "renderer", kind, &methods)) {
+    if (kind != K_RENDERER) {
+      gdx_share(methods, "isCompatible", renderer_fits, kind, 0);
+    }
+    gdx_share_self(methods, "setBatch", renderer_batch_set);
   }
-  u_set(self, "setBatch", zxv_bind(renderer_batch_set, self));
+
   if (gdx_count(args)) {
     renderer_batch_set(self, args);
   }
@@ -174,14 +179,21 @@ static zx_value model_batch_method(zx_value binding, zx_value args) {
 
 static zx_value model_batch_new(zx_value unused, zx_value args) {
   zx_value self = zxv_record("__held", zxv_array(), "__count", zxv_number(0));
-  const char *names[] = {
-      "begin", "draw", "end", "save", "load", "getBufferedCount", "getRenderables"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(model_batch_method, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {
+        "begin", "draw", "end", "save", "load", "getBufferedCount", "getRenderables"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], model_batch_method, i, 0);
+    }
+    gdx_implement(methods, BATCHES "ParticleBatch");
+    gdx_implement(methods, CONFIGURABLE);
+    gdx_implement(methods, "com.badlogic.gdx.graphics.g3d.RenderableProvider");
+    gdx_identify(methods, BATCHES "ModelInstanceParticleBatch");
   }
-  gdx_implement(self, BATCHES "ParticleBatch");
-  gdx_implement(self, CONFIGURABLE);
-  gdx_implement(self, "com.badlogic.gdx.graphics.g3d.RenderableProvider");
-  return gdx_identify(self, BATCHES "ModelInstanceParticleBatch");
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 #endif

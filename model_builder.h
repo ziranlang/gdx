@@ -195,7 +195,7 @@ static zx_value build_create(zx_value binding, zx_value args) {
   if (zxv_is_number(u_at(args, at))) {
     primitive = u_at(args, at++);
   }
-  const int angles[] = {0, 360, 0, 180};
+  static const int angles[] = {0, 360, 0, 180};
   for (int i = 0; i < kind->angles; i++) {
     u_push(shape, given > at + 2 ? u_at(args, at + 2 + i) : zxv_number(angles[i]));
   }
@@ -215,7 +215,7 @@ static zx_value build_arrow(zx_value self, zx_value args) {
     }
     primitive = u_at(args, at++);
   } else {
-    const char *axes[] = {"x", "y", "z"};
+    static const char *const axes[] = {"x", "y", "z"};
     for (int i = 0; i < 6; i++) {
       u_push(numbers, u_get(draw_need(u_at(args, i / 3)), axes[i % 3]));
     }
@@ -239,7 +239,7 @@ static zx_value build_axes(zx_value self, zx_value args) {
   zx_value part =
       build_part(self, zxv_list(zxv_string("xyz"), full ? u_at(args, 4) : zxv_number(4),
                                 u_at(args, at + 1), u_at(args, at)));
-  const char *names[] = {"RED", "GREEN", "BLUE"};
+  static const char *const names[] = {"RED", "GREEN", "BLUE"};
   for (int i = 0; i < 3; i++) {
     zxv_method1(part, "setColor", u_get(colors, names[i]));
     gdx_invoke(part, "arrow",
@@ -278,17 +278,24 @@ static zx_value build_grid(zx_value self, zx_value args) {
 static zx_value build_new(zx_value context, zx_value args) {
   zx_value self =
       zxv_record("_model", zxv_null(), "_node", zxv_null(), "_builders", zxv_array());
-  const char *names[] = {"begin", "end", "node", "manage", "part"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(build_method, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"begin", "end", "node", "manage", "part"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], build_method, i, 0);
+    }
+    for (int i = 0; i < u_count(model_builders); i++) {
+      gdx_share(methods, model_builders[i].method, build_create, i, 0);
+    }
+    gdx_share_self(methods, "createArrow", build_arrow);
+    gdx_share_self(methods, "createXYZCoordinates", build_axes);
+    gdx_share_self(methods, "createLineGrid", build_grid);
+    gdx_identify(methods, G3D_UTILS "ModelBuilder");
   }
-  for (int i = 0; i < u_count(model_builders); i++) {
-    u_set(self, model_builders[i].method, u_bind(build_create, self, i, 0));
-  }
-  u_set(self, "createArrow", zxv_bind(build_arrow, self));
-  u_set(self, "createXYZCoordinates", zxv_bind(build_axes, self));
-  u_set(self, "createLineGrid", zxv_bind(build_grid, self));
-  return gdx_identify(self, G3D_UTILS "ModelBuilder");
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 static zx_value model_builder_class(void) {

@@ -65,9 +65,15 @@ static zx_value array_selection_new(zx_value binding, zx_value args) {
   u_set(self, "itemsArray", u_at(args, 0));
   u_set(self, "rangeStart", zxv_null());
   u_set(self, "rangeSelect", zxv_boolean(1));
-  scene_property(self, "rangeSelect", "getRangeSelect", "setRangeSelect", 4);
-  u_set(self, "choose", zxv_bind(array_selection_choose, self));
-  u_set(self, "validate", zxv_bind(array_selection_validate, self));
-  return gdx_identify(self, SCENE_BASE "utils.ArraySelection");
+
+  zx_value methods;
+  if (gdx_class(self, "array_selection", 0, &methods)) {
+    gdx_share_self(methods, "choose", array_selection_choose);
+    gdx_share_self(methods, "validate", array_selection_validate);
+    scene_share_property(methods, "rangeSelect", "getRangeSelect", "setRangeSelect", 4);
+    gdx_identify(methods, SCENE_BASE "utils.ArraySelection");
+  }
+
+  return self;
 }
 #endif

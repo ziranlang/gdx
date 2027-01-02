@@ -35,8 +35,8 @@ static zx_value texture_data_action(zx_value binding, zx_value args) {
 
 static zx_value only_texture_data(zx_value context, zx_value args) {
   zx_value self = zxv_object();
-  const char *keys[] = {"width",          "height", "mipLevel",
-                        "internalFormat", "format", "type"};
+  static const char *const keys[] = {"width",          "height", "mipLevel",
+                                     "internalFormat", "format", "type"};
   for (int i = 0; i < u_count(keys); i++) {
     u_set(self, keys[i], u_at(args, i));
   }
@@ -44,13 +44,19 @@ static zx_value only_texture_data(zx_value context, zx_value args) {
   u_set(self, "getWidth", getter(self, "width"));
   u_set(self, "getHeight", getter(self, "height"));
   u_set(self, "isPrepared", getter(self, "prepared"));
-  const char *actions[] = {"prepare",       "consumeCustomData", "consumePixmap",
-                           "disposePixmap", "getType",           "getFormat",
-                           "useMipMaps",    "isManaged"};
-  for (int i = 0; i < u_count(actions); i++) {
-    u_set(self, actions[i], u_bind(texture_data_action, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "only_texture_data", 0, &methods)) {
+    static const char *const actions[] = {
+        "prepare", "consumeCustomData", "consumePixmap", "disposePixmap",
+        "getType", "getFormat",         "useMipMaps",    "isManaged"};
+    for (int i = 0; i < u_count(actions); i++) {
+      gdx_share(methods, actions[i], texture_data_action, i, 0);
+    }
+    gdx_identify(methods, TEXTURE_DATA_NAME);
+    gdx_identify(methods, ONLY_DATA_NAME);
   }
-  gdx_identify(self, TEXTURE_DATA_NAME);
-  return gdx_identify(self, ONLY_DATA_NAME);
+
+  return self;
 }
 #endif

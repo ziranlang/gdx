@@ -50,11 +50,17 @@ static zx_value provider_new(zx_value binding, zx_value args) {
            self =
                zxv_record("shaders", zxv_call0(zxv_import("./collections.c", "Array")));
   int kind = u_int(binding, 1), count = gdx_count(args);
-  u_set(self, "getShader", u_bind(provider_method, self, 0, 0));
-  u_set(self, "dispose", u_bind(provider_method, self, 1, 0));
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
-  gdx_implement(self, G3D_UTILS "ShaderProvider");
-  gdx_identify(self, G3D_UTILS "BaseShaderProvider");
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share(methods, "getShader", provider_method, 0, 0);
+    gdx_share(methods, "dispose", provider_method, 1, 0);
+    gdx_implement(methods, "com.badlogic.gdx.utils.Disposable");
+    gdx_implement(methods, G3D_UTILS "ShaderProvider");
+    gdx_identify(methods, G3D_UTILS "BaseShaderProvider");
+    gdx_share(methods, "createShader", provider_method, 2, 0);
+  }
+  zxv_set_prototype(self, methods);
+
   if (kind == PROVIDER_BASE) {
     return self;
   }
@@ -72,7 +78,7 @@ static zx_value provider_new(zx_value binding, zx_value args) {
   u_set(self, "config", config);
   u_set(self, "_shared", shared);
   u_number(self, "_kind", type);
-  u_set(self, "createShader", u_bind(provider_method, self, 2, 0));
+
   return gdx_identify(self, kind == PROVIDER_DEPTH ? G3D_UTILS "DepthShaderProvider"
                                                    : G3D_UTILS "DefaultShaderProvider");
 }
@@ -151,15 +157,20 @@ static zx_value sorter_sort(zx_value self, zx_value args) {
 static zx_value sorter_new(zx_value cached, zx_value args) {
   int cache = zxv_truth(cached);
   zx_value self = zxv_record("_camera", zxv_null());
-  u_set(self, "sort", zxv_bind(sorter_sort, self));
-  if (cache) {
-    u_set(self, "compare", zxv_bind(cache_compare, self));
-  } else {
-    u_set(self, "compare", zxv_bind(sorter_compare, self));
+  zx_value methods;
+  if (gdx_class(self, "sorter", cache, &methods)) {
+    gdx_share_self(methods, "sort", sorter_sort);
+    if (cache) {
+      gdx_share_self(methods, "compare", cache_compare);
+    } else {
+      gdx_share_self(methods, "compare", sorter_compare);
+    }
+    gdx_implement(methods, G3D_UTILS "RenderableSorter");
+    gdx_identify(methods,
+                 cache ? G3D "ModelCache.Sorter" : G3D_UTILS "DefaultRenderableSorter");
   }
-  gdx_implement(self, G3D_UTILS "RenderableSorter");
-  return gdx_identify(self, cache ? G3D "ModelCache.Sorter"
-                                  : G3D_UTILS "DefaultRenderableSorter");
+
+  return self;
 }
 
 /* A pool that clears what the last frame left in a renderable. */
@@ -169,7 +180,7 @@ static zx_value renderable_make(zx_value context, zx_value args) {
 
 static zx_value renderable_obtain(zx_value pool, zx_value args) {
   zx_value item = zxv_method0(pool, "_obtain"), none = zxv_null();
-  const char *keys[] = {"environment", "material", "shader", "userData"};
+  static const char *const keys[] = {"environment", "material", "shader", "userData"};
   for (int i = 0; i < u_count(keys); i++) {
     u_set(item, keys[i], none);
   }
@@ -182,10 +193,14 @@ static zx_value renderable_obtain(zx_value pool, zx_value args) {
 static zx_value renderable_pool(int cleared) {
   zx_value pool = zxv_call0(zxv_import("./collections.c", "FlushablePool"));
   u_set(pool, "newObject", zxv_bind(renderable_make, zxv_null()));
-  if (cleared) {
-    u_set(pool, "_obtain", u_get(pool, "obtain"));
-    u_set(pool, "obtain", zxv_bind(renderable_obtain, pool));
+  zx_value methods;
+  if (gdx_class(pool, "renderable_pool", cleared, &methods)) {
+    if (cleared) {
+      gdx_share_again(methods, "_obtain", "obtain");
+      gdx_share_self(methods, "obtain", renderable_obtain);
+    }
   }
+
   return pool;
 }
 
@@ -362,21 +377,28 @@ static zx_value model_batch_new(zx_value shared, zx_value args) {
   u_set(self, "_context", context);
   u_set(self, "_provider",
         u_is_null(provider) ? provider_new(made, zxv_array()) : provider);
-  const char *names[] = {"begin",
-                         "setCamera",
-                         "getCamera",
-                         "ownsRenderContext",
-                         "getRenderContext",
-                         "getShaderProvider",
-                         "getRenderableSorter",
-                         "flush",
-                         "end",
-                         "render",
-                         "dispose"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(model_batch_method, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"begin",
+                                        "setCamera",
+                                        "getCamera",
+                                        "ownsRenderContext",
+                                        "getRenderContext",
+                                        "getShaderProvider",
+                                        "getRenderableSorter",
+                                        "flush",
+                                        "end",
+                                        "render",
+                                        "dispose"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], model_batch_method, i, 0);
+    }
+    gdx_implement(methods, "com.badlogic.gdx.utils.Disposable");
+    gdx_identify(methods, G3D "ModelBatch");
   }
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
-  return gdx_identify(self, G3D "ModelBatch");
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 #endif

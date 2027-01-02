@@ -171,15 +171,21 @@ static zx_value sound_op(zx_value binding, zx_value args) {
 }
 
 static zx_value sound_new(zx_value unused, zx_value args) {
-  static const char *const names[] = {"play",       "loop",      "stop",     "pause",
-                                      "resume",     "setVolume", "setPitch", "setPan",
-                                      "setLooping", "dispose"};
   zx_value self =
       zxv_record("_clip", clip_new(u_at(args, 0), 0), "_voices", zxv_array());
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(sound_op, self, i, 0));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"play",       "loop",      "stop",     "pause",
+                                        "resume",     "setVolume", "setPitch", "setPan",
+                                        "setLooping", "dispose"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], sound_op, i, 0);
+    }
+    gdx_identify(methods, SOUND_NAME);
   }
-  return gdx_identify(self, SOUND_NAME);
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 /* ---- Music ---- */
@@ -322,19 +328,25 @@ static zx_value music_op(zx_value binding, zx_value args) {
 }
 
 static zx_value music_new(zx_value unused, zx_value args) {
-  static const char *const names[] = {
-      "play",       "pause",       "stop",        "isPlaying",
-      "setLooping", "isLooping",   "setVolume",   "getVolume",
-      "setPan",     "setPosition", "getPosition", "setOnCompletionListener",
-      "dispose"};
   zx_value self =
       zxv_record("_clip", clip_new(u_at(args, 0), 1), "_volume", zxv_number(1), "_pan",
                  zxv_number(0), "_loop", zxv_boolean(0), "_start", zxv_number(0),
                  "_listener", zxv_null());
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(music_op, self, i, 0));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {
+        "play",       "pause",       "stop",        "isPlaying",
+        "setLooping", "isLooping",   "setVolume",   "getVolume",
+        "setPan",     "setPosition", "getPosition", "setOnCompletionListener",
+        "dispose"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], music_op, i, 0);
+    }
+    gdx_identify(methods, MUSIC_NAME);
   }
-  return gdx_identify(self, MUSIC_NAME);
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 /* ---- the host ---- */

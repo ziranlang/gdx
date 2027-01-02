@@ -56,8 +56,14 @@ static zx_value grid_line_new(zx_value context, zx_value args) {
   zx_value self = zxv_record(
       "__points", zxv_call0(zxv_import("./collections.c", "Array")), "__pool",
       zxv_call1(zxv_import("./collections.c", "DefaultPool"), factory));
-  u_set(self, "line", zxv_bind(grid_line, self));
-  return gdx_identify(self, GRID_LINE_NAME);
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_self(methods, "line", grid_line);
+    gdx_identify(methods, GRID_LINE_NAME);
+  }
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 static ZxPoint2f set_point(zx_value coords, int i) {
@@ -179,9 +185,14 @@ static zx_value hull_new(zx_value context, zx_value args) {
   zx_value self =
       zxv_record("__hull", zxv_call0(zxv_import("./arrays.c", "FloatArray")),
                  "__indices", zxv_call0(zxv_import("./arrays.c", "IntArray")));
-  u_set(self, "computePolygon", zxv_bind(hull_compute, zxv_list(self, zxv_boolean(0))));
-  u_set(self, "computeIndices", zxv_bind(hull_compute, zxv_list(self, zxv_boolean(1))));
-  return gdx_identify(self, HULL_NAME);
+  zx_value methods;
+  if (gdx_class(self, "hull", 0, &methods)) {
+    gdx_share_with(methods, "computePolygon", hull_compute, zxv_list(zxv_boolean(0)));
+    gdx_share_with(methods, "computeIndices", hull_compute, zxv_list(zxv_boolean(1)));
+    gdx_identify(methods, HULL_NAME);
+  }
+
+  return self;
 }
 
 /* The ear test uses the clockwise signed area, including points on an edge. */
@@ -277,7 +288,13 @@ static zx_value ear_compute(zx_value self, zx_value args) {
 static zx_value ear_new(zx_value context, zx_value args) {
   zx_value self =
       zxv_record("__triangles", zxv_call0(zxv_import("./arrays.c", "ShortArray")));
-  u_set(self, "computeTriangles", zxv_bind(ear_compute, self));
-  return gdx_identify(self, EAR_NAME);
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_self(methods, "computeTriangles", ear_compute);
+    gdx_identify(methods, EAR_NAME);
+  }
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 #endif

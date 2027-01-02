@@ -72,8 +72,8 @@ static void json_reader_add(zx_value self, zx_value name, zx_value child) {
 enum { READ_OBJECT, READ_ARRAY, READ_POP, READ_STRING, READ_NUMBER, READ_BOOL };
 
 static void json_reader_event(zx_value self, int op, zx_value args) {
-  const char *names[] = {"startObject", "startArray", "pop",
-                         "string",      "number",     "bool"};
+  static const char *const names[] = {"startObject", "startArray", "pop",
+                                      "string",      "number",     "bool"};
   if (u_is_function(u_get(self, names[op]))) {
     gdx_invoke(self, names[op], args);
     return;
@@ -299,10 +299,16 @@ static zx_value json_is_stopped(zx_value self, zx_value args) {
 static zx_value json_reader_new(zx_value context, zx_value args) {
   zx_value self = zxv_record("__elements", zxv_array(), "__root", zxv_null(),
                              "__current", zxv_null(), "__stopped", zxv_boolean(0));
-  u_set(self, "parse", zxv_bind(json_reader_parse, self));
-  u_set(self, "stop", zxv_bind(json_stop, self));
-  u_set(self, "isStopped", zxv_bind(json_is_stopped, self));
-  gdx_implement(self, JSON_BASE_NAME);
-  return gdx_identify(self, JSON_READER_NAME);
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_self(methods, "parse", json_reader_parse);
+    gdx_share_self(methods, "stop", json_stop);
+    gdx_share_self(methods, "isStopped", json_is_stopped);
+    gdx_implement(methods, JSON_BASE_NAME);
+    gdx_identify(methods, JSON_READER_NAME);
+  }
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 #endif

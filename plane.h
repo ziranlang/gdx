@@ -60,14 +60,23 @@ static zx_value plane_method(zx_value binding, zx_value args) {
 
 static zx_value plane_new(zx_value context, zx_value args) {
   zx_value self = zxv_object(), normal = v3_new_value(zx_vec3(0, 0, 0));
-  u_set(self, "[[java:com.badlogic.gdx.math.Plane]]", zxv_boolean(1));
-  u_set(self, "normal", normal);
-  gdx_number_field(self, zxv_object(), "d", 0, zxv_number(0));
-  const char *names[] = {"set",       "distance", "testPoint", "isFrontFacing",
-                         "getNormal", "getD",     "toString"};
-  for (int i = 0; i <= PL_TEXT; ++i) {
-    u_set(self, names[i], u_bind(plane_method, self, i, 0));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"set",           "distance",  "testPoint",
+                                        "isFrontFacing", "getNormal", "getD",
+                                        "toString"};
+    u_set(methods, "[[java:com.badlogic.gdx.math.Plane]]", zxv_boolean(1));
+    gdx_share_number(methods, "d", 0);
+    for (int i = 0; i <= PL_TEXT; ++i) {
+      gdx_share(methods, names[i], plane_method, i, 0);
+    }
+    gdx_identify(methods, "com.badlogic.gdx.math.Plane");
   }
+  zxv_set_prototype(self, methods);
+
+  u_set(self, "normal", normal);
+  zxv_set(self, zxv_string("d"), gdx_field_number(zxv_number(0), 0));
+
   if (zxv_length(args) == 2) {
     zx_value second = u_at(args, 1);
     v3_store(normal, v3_coords(u_at(args, 0)));
@@ -79,6 +88,6 @@ static zx_value plane_new(zx_value context, zx_value args) {
   } else if (zxv_length(args) == 3) {
     gdx_invoke(self, "set", args);
   }
-  return gdx_identify(self, "com.badlogic.gdx.math.Plane");
+  return self;
 }
 #endif

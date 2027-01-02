@@ -96,8 +96,8 @@ static void imm_dispose(zx_value self) {
   if (zxv_truth(u_get(self, "owns")) && !u_is_null(shader)) {
     zxv_method0(shader, "dispose");
   }
-  const int targets[] = {34962, 34963};
-  const char *buffers[] = {"vertexBuffer", "indexBuffer"};
+  static const int targets[] = {34962, 34963};
+  static const char *const buffers[] = {"vertexBuffer", "indexBuffer"};
   for (int i = 0; i < 2; i++) {
     imm_gl("glBindBuffer", zxv_list(zxv_number(targets[i]), zxv_number(0)));
     imm_gl("glDeleteBuffer", zxv_list(u_get(self, buffers[i])));
@@ -256,13 +256,20 @@ static zx_value imm_new(zx_value unused, zx_value args) {
   u_number(self, "type", 0);
   u_set(self, "vertexBuffer", imm_gl("glGenBuffer", zxv_array()));
   u_set(self, "indexBuffer", imm_gl("glGenBuffer", zxv_array()));
-  const char *names[] = {
-      "begin", "color",     "texCoord",  "normal",         "vertex",         "flush",
-      "end",   "setShader", "getShader", "getNumVertices", "getMaxVertices", "dispose"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(imm_method, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "imm", 0, &methods)) {
+    static const char *const names[] = {
+        "begin",          "color",  "texCoord",  "normal",    "vertex",
+        "flush",          "end",    "setShader", "getShader", "getNumVertices",
+        "getMaxVertices", "dispose"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], imm_method, i, 0);
+    }
+    gdx_implement(methods, GLUTILS "ImmediateModeRenderer");
+    gdx_identify(methods, GLUTILS "ImmediateModeRenderer20");
   }
-  gdx_implement(self, GLUTILS "ImmediateModeRenderer");
-  return gdx_identify(self, GLUTILS "ImmediateModeRenderer20");
+
+  return self;
 }
 #endif

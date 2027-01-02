@@ -109,9 +109,9 @@ static void emitter_restart(zx_value self, zx_value data) {
   if (!emitter_on(emitter_value(self, "getLifeOffset"), "independent")) {
     emitter_life_offset(self, data);
   }
-  const char *getters[] = {"getSpawnWidth", "getSpawnHeight"};
-  const char *fields[] = {"spawnWidth", "spawnHeight"};
-  const char *spreads[] = {"spawnWidthDiff", "spawnHeightDiff"};
+  static const char *const getters[] = {"getSpawnWidth", "getSpawnHeight"};
+  static const char *const fields[] = {"spawnWidth", "spawnHeight"};
+  static const char *const spreads[] = {"spawnWidthDiff", "spawnHeightDiff"};
   for (int i = 0; i < 2; i++) {
     zx_value value = emitter_value(self, getters[i]);
     float low = emitter_low(value);
@@ -396,9 +396,9 @@ static void emitter_activate(zx_value self, zx_value data, int index) {
     particle_start(particle, rotation, "_turn", "_turnDiff", 1);
     particle_turn(self, particle, 0, emitter_on(data, "isAligned"), angle);
   }
-  const char *forces[] = {"getWind", "getGravity"};
-  const char *bases[] = {"_wind", "_gravity"};
-  const char *diffs[] = {"_windDiff", "_gravityDiff"};
+  static const char *const forces[] = {"getWind", "getGravity"};
+  static const char *const bases[] = {"_wind", "_gravity"};
+  static const char *const diffs[] = {"_windDiff", "_gravityDiff"};
   for (int i = 0; i < 2; i++) {
     zx_value force = emitter_value(self, forces[i]);
     if (emitter_on(force, "active")) {
@@ -413,7 +413,7 @@ static void emitter_activate(zx_value self, zx_value data, int index) {
   u_number(particle, "_transparencyDiff", emitter_high(fade) - alpha);
 
   float at[2] = {(float)u_num(data, "getX"), (float)u_num(data, "getY")};
-  const char *offsets[] = {"getXOffsetValue", "getYOffsetValue"};
+  static const char *const offsets[] = {"getXOffsetValue", "getYOffsetValue"};
   for (int i = 0; i < 2; i++) {
     zx_value shift = emitter_value(self, offsets[i]);
     if (emitter_on(shift, "active")) {
@@ -624,9 +624,7 @@ static void emitter_reset(zx_value self, zx_value data, int start) {
   u_number(data, "emissionDelta", 0);
   u_set(self, "durationTimer", u_get(self, "duration"));
   zx_value active = emitter_slots(data);
-  for (int i = 0; i < zxv_length(active); i++) {
-    zxv_set(active, zxv_number(i), zxv_boolean(0));
-  }
+  zxv_method1(active, "fill", zxv_boolean(0));
   u_number(data, "activeCount", 0);
   if (start) {
     zxv_method0(self, "start");
@@ -713,10 +711,10 @@ static zx_value emitter_action(zx_value binding, zx_value args) {
 static zx_value particle_new(zx_value unused, zx_value args) {
   zx_value self = zxv_call1(zxv_import("./contracts.c", "Sprite"),
                             u_is_undefined(u_at(args, 0)) ? zxv_null() : u_at(args, 0));
-  const char *zero[] = {"_life",        "_currentLife", "_frame",      "_angleCos",
-                        "_angleSin",    "_turn",        "_turnDiff",   "_xScale",
-                        "_xScaleDiff",  "_yScale",      "_yScaleDiff", "_velocity",
-                        "_velocityDiff"};
+  static const char *const zero[] = {
+      "_life",       "_currentLife", "_frame",       "_angleCos",   "_angleSin",
+      "_turn",       "_turnDiff",    "_xScale",      "_xScaleDiff", "_yScale",
+      "_yScaleDiff", "_velocity",    "_velocityDiff"};
   for (int i = 0; i < u_count(zero); i++) {
     u_number(self, zero[i], 0);
   }
@@ -725,13 +723,13 @@ static zx_value particle_new(zx_value unused, zx_value args) {
 }
 
 static void emitter_motion_init(zx_value self, zx_value data, zx_value source) {
-  const char *zero[] = {
+  static const char *const zero[] = {
       "delay",          "delayTimer",  "emission",        "emissionDiff",
       "emissionDelta",  "accumulator", "activeCount",     "life",
       "lifeDiff",       "lifeOffset",  "lifeOffsetDiff",  "spawnWidth",
       "spawnWidthDiff", "spawnHeight", "spawnHeightDiff", "updateFlags"};
-  const char *flags[] = {"firstUpdate", "flipX", "flipY"};
-  const char *none[] = {"active", "particles", "bounds"};
+  static const char *const flags[] = {"firstUpdate", "flipX", "flipY"};
+  static const char *const none[] = {"active", "particles", "bounds"};
   for (int i = 0; i < u_count(zero); i++) {
     u_number(data, zero[i], 0);
   }
@@ -750,9 +748,12 @@ static void emitter_motion_init(zx_value self, zx_value data, zx_value source) {
     u_set(data, "getSprites", zxv_call1(list, sprites));
     emitter_allocate(data, u_num(data, "getMaxParticleCount"));
   }
-  u_set(self, "newParticle", zxv_bind(particle_new, zxv_null()));
-  for (int i = 0; i < u_count(emitter_actions); i++) {
-    u_set(self, emitter_actions[i], u_bind(emitter_action, self, i, 0));
+  zx_value methods;
+  if (gdx_class(self, "emitter_motion", 0, &methods)) {
+    gdx_share_self(methods, "newParticle", particle_new);
+    for (int i = 0; i < u_count(emitter_actions); i++) {
+      gdx_share(methods, emitter_actions[i], emitter_action, i, 0);
+    }
   }
 }
 

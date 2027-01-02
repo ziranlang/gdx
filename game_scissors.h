@@ -5,8 +5,8 @@ static zx_value scissors, scissor_view;
 static int pixel_mode;
 
 static int surface_size(int index) {
-  const char *methods[] = {"getWidth", "getHeight", "getBackBufferWidth",
-                           "getBackBufferHeight"};
+  static const char *const methods[] = {"getWidth", "getHeight", "getBackBufferWidth",
+                                        "getBackBufferHeight"};
   zx_value graphics = u_get(services, "graphics");
   return zxv_as_number(
       zxv_call_receiver(u_get(graphics, methods[index]), graphics, zxv_array()));
@@ -174,10 +174,11 @@ static zx_value scissors_new(zx_value unused, zx_value args) {
 static void scissors_init(zx_value stack, zx_value hdpi) {
   scissors = zxv_array();
   scissor_view = zxv_undefined();
-  const char *a[] = {"peekScissors", "pushScissors", "popScissors", "getViewport",
-                     "calculateScissors"};
-  const char *b[] = {"toLogicalX", "toLogicalY", "toBackBufferX", "toBackBufferY",
-                     "setMode",    "glViewport", "glScissor"};
+  static const char *const a[] = {"peekScissors", "pushScissors", "popScissors",
+                                  "getViewport", "calculateScissors"};
+  static const char *const b[] = {"toLogicalX",    "toLogicalY", "toBackBufferX",
+                                  "toBackBufferY", "setMode",    "glViewport",
+                                  "glScissor"};
   for (int i = 0; i < u_count(a); i++) {
     u_set(stack, a[i], zxv_bind(scissors_method, zxv_number(i)));
   }

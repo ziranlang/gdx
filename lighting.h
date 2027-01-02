@@ -31,7 +31,7 @@ static int light_matches(zx_value self, zx_value other, int kind) {
       !zxv_equal(u_get(self, "lightType"), u_get(other, "lightType"))) {
     return 0;
   }
-  const char *fields[] = {"color", "direction", "position"};
+  static const char *const fields[] = {"color", "direction", "position"};
   for (int i = 0; i < 3; i++) {
     if ((i == 1 && kind == LIGHT_POINT) || (i == 2 && kind == LIGHT_DIRECTIONAL)) {
       continue;
@@ -47,7 +47,7 @@ static int light_matches(zx_value self, zx_value other, int kind) {
   if (kind == LIGHT_POINT) {
     return u_num(self, "intensity") == u_num(other, "intensity");
   }
-  const char *numbers[] = {"intensity", "cutoffAngle", "exponent"};
+  static const char *const numbers[] = {"intensity", "cutoffAngle", "exponent"};
   for (int i = 0; i < 3; i++) {
     float diff = (float)u_num(self, numbers[i]) - (float)u_num(other, numbers[i]);
     if (!(fabs(diff) <= 0.000001f)) {
@@ -73,7 +73,7 @@ static void light_assign(zx_value self, zx_value args, int kind) {
     }
     index = 1;
   }
-  const char *vectors[] = {"position", "direction"};
+  static const char *const vectors[] = {"position", "direction"};
   for (int i = 0; i < 2; i++) {
     if ((!i && kind == LIGHT_DIRECTIONAL) || (i && kind == LIGHT_POINT)) {
       continue;
@@ -94,7 +94,7 @@ static void light_assign(zx_value self, zx_value args, int kind) {
     }
   }
   int count = kind == LIGHT_SPOT ? 3 : kind == LIGHT_POINT ? 1 : 0;
-  const char *keys[] = {"intensity", "cutoffAngle", "exponent"};
+  static const char *const keys[] = {"intensity", "cutoffAngle", "exponent"};
   for (int i = 0; i < count; i++) {
     u_set(self, keys[i], copy ? u_get(first, keys[i]) : u_at(args, index + i));
   }
@@ -132,36 +132,48 @@ static zx_value light_method(zx_value binding, zx_value args) {
 
 static zx_value light_new(zx_value binding, zx_value args) {
   int kind = zxv_as_number(binding);
-  zx_value self = zxv_object(), storage = zxv_object(), zero = zxv_number(0);
+  zx_value self = zxv_object(), zero = zxv_number(0);
   u_set(self, "lightType", binding);
   u_set(self, "color",
         zxv_call(zxv_import("./color.c", "Color"),
                  zxv_list(zero, zero, zero, zxv_number(1))));
-  u_set(self, "setColor", u_bind(light_method, self, kind, LIGHT_COLOR));
-  u_set(self, "set", u_bind(light_method, self, kind, LIGHT_SET));
-  u_set(self, "equals", u_bind(light_method, self, kind, LIGHT_EQUALS));
+  zx_value methods;
+  if (gdx_class(self, "light", kind, &methods)) {
+    static const char *const classes[] = {
+        NULL, "com.badlogic.gdx.graphics.g3d.environment.DirectionalLight",
+        "com.badlogic.gdx.graphics.g3d.environment.PointLight",
+        "com.badlogic.gdx.graphics.g3d.environment.SpotLight"};
+    gdx_share(methods, "setColor", light_method, kind, LIGHT_COLOR);
+    gdx_share(methods, "set", light_method, kind, LIGHT_SET);
+    gdx_share(methods, "equals", light_method, kind, LIGHT_EQUALS);
+    if (kind != LIGHT_POINT) {
+      gdx_share(methods, "setDirection", light_method, kind, LIGHT_DIRECTION);
+    }
+    if (kind != LIGHT_DIRECTIONAL) {
+      gdx_share(methods, "setPosition", light_method, kind, LIGHT_POSITION);
+      gdx_share(methods, "setIntensity", light_method, kind, LIGHT_INTENSITY);
+    }
+    if (kind == LIGHT_SPOT) {
+      gdx_share(methods, "setCutoffAngle", light_method, kind, LIGHT_CUTOFF);
+      gdx_share(methods, "setExponent", light_method, kind, LIGHT_EXPONENT);
+      gdx_share(methods, "setTarget", light_method, kind, LIGHT_TARGET);
+    }
+    gdx_implement(methods, "com.badlogic.gdx.graphics.g3d.environment.BaseLight");
+    gdx_identify(methods, classes[kind]);
+  }
+
   if (kind != LIGHT_POINT) {
     u_set(self, "direction", v3_new_value(zx_vec3(0, 0, 0)));
-    u_set(self, "setDirection", u_bind(light_method, self, kind, LIGHT_DIRECTION));
   }
   if (kind != LIGHT_DIRECTIONAL) {
     u_set(self, "position", v3_new_value(zx_vec3(0, 0, 0)));
-    gdx_number_field(self, storage, "intensity", 0, zero);
-    u_set(self, "setPosition", u_bind(light_method, self, kind, LIGHT_POSITION));
-    u_set(self, "setIntensity", u_bind(light_method, self, kind, LIGHT_INTENSITY));
+    gdx_number_field(self, "intensity", 0, zero);
   }
   if (kind == LIGHT_SPOT) {
-    gdx_number_field(self, storage, "cutoffAngle", 0, zero);
-    gdx_number_field(self, storage, "exponent", 0, zero);
-    u_set(self, "setCutoffAngle", u_bind(light_method, self, kind, LIGHT_CUTOFF));
-    u_set(self, "setExponent", u_bind(light_method, self, kind, LIGHT_EXPONENT));
-    u_set(self, "setTarget", u_bind(light_method, self, kind, LIGHT_TARGET));
+    gdx_number_field(self, "cutoffAngle", 0, zero);
+    gdx_number_field(self, "exponent", 0, zero);
   }
-  const char *classes[] = {NULL,
-                           "com.badlogic.gdx.graphics.g3d.environment.DirectionalLight",
-                           "com.badlogic.gdx.graphics.g3d.environment.PointLight",
-                           "com.badlogic.gdx.graphics.g3d.environment.SpotLight"};
-  gdx_implement(self, "com.badlogic.gdx.graphics.g3d.environment.BaseLight");
-  return gdx_identify(self, classes[kind]);
+
+  return self;
 }
 #endif

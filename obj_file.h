@@ -292,9 +292,7 @@ static void obj_model_group(zx_value self, zx_value model, zx_value group, int i
       obj_copy(vertices, size, faces, &at, u_get(self, "_uvs"), 2);
     }
   }
-  while (zxv_length(vertices) < size) {
-    u_push(vertices, zxv_number(0));
-  }
+  gdx_extend(vertices, size, zxv_number(0));
   /* Too many corners for short indices are drawn without them. */
   for (int i = 0; corners < 32767 && i < corners; i++) {
     u_push(indices, zxv_number(i));
@@ -307,7 +305,7 @@ static void obj_model_group(zx_value self, zx_value model, zx_value group, int i
     u_push(layout, zxv_method1(kind, "TexCoords", zxv_number(0)));
   }
   zx_value names[3];
-  const char *kinds[] = {"node", "mesh", "part"};
+  static const char *const kinds[] = {"node", "mesh", "part"};
   for (int i = 0; i < 3; i++) {
     char text[32];
     snprintf(text, sizeof text, "%s%d", kinds[i], id);
@@ -337,7 +335,7 @@ static void obj_model_group(zx_value self, zx_value model, zx_value group, int i
 }
 
 static void obj_clear(zx_value self) {
-  const char *lists[] = {"_places", "_normals", "_uvs", "_groups"};
+  static const char *const lists[] = {"_places", "_normals", "_uvs", "_groups"};
   for (int i = 0; i < u_count(lists); i++) {
     u_set(self, lists[i], zxv_array());
   }

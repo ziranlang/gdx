@@ -67,7 +67,7 @@ static int attribute_has(zx_value set, zx_value type) {
 /* The environment comes first, so that a material replaces its attributes. */
 static void attributes_combine(zx_value set, zx_value renderable) {
   gdx_invoke(set, "clear", zxv_array());
-  const char *keys[] = {"environment", "material"};
+  static const char *const keys[] = {"environment", "material"};
   for (int i = 0; i < 2; i++) {
     zx_value source = u_get(renderable, keys[i]);
     if (!u_is_null(source)) {
@@ -252,9 +252,7 @@ static void shader_init(zx_value self, zx_value program, zx_value renderable) {
   u_set(self, "program", program);
   zx_value names = u_get(self, "_uniforms"), checks = u_get(self, "_validators"),
            setters = u_get(self, "_setters"), locations = zxv_array();
-  for (int i = 0; i < zxv_length(names); i++) {
-    u_push(locations, zxv_number(0));
-  }
+  gdx_extend(locations, zxv_length(names), zxv_number(0));
   u_set(self, "_locations", locations);
   for (int i = 0; i < zxv_length(names); i++) {
     zx_value id = zxv_number(i), check = u_at(checks, i), setter = u_at(setters, i);
@@ -347,7 +345,8 @@ static void shader_draw(zx_value self, zx_value renderable) {
 
 static void shader_dispose(zx_value self) {
   u_set(self, "program", zxv_null());
-  const char *lists[] = {"_uniforms", "_validators", "_setters", "_local", "_global"};
+  static const char *const lists[] = {"_uniforms", "_validators", "_setters", "_local",
+                                      "_global"};
   for (int i = 0; i < u_count(lists); i++) {
     u_set(self, lists[i], zxv_array());
   }
@@ -417,9 +416,7 @@ static zx_value shader_base_method(zx_value binding, zx_value args) {
  * the other methods, by assigning them to the object. */
 static zx_value shader_base_new(zx_value context, zx_value args) {
   zx_value places = zxv_array();
-  for (int i = 0; i < 16; i++) {
-    u_push(places, zxv_number(0));
-  }
+  gdx_extend(places, 16, zxv_number(0));
   zx_value self =
       zxv_record("program", zxv_null(), "context", zxv_null(), "camera", zxv_null(),
                  "_mesh", zxv_null(), "_locations", zxv_null(), "_combined",
@@ -427,18 +424,27 @@ static zx_value shader_base_new(zx_value context, zx_value args) {
                  zxv_object(), "_instanced", zxv_object());
   u_set(self, "_places", places);
   u_set(self, "_instancePlaces", places);
-  const char *lists[] = {"_uniforms", "_validators", "_setters", "_local", "_global"};
+  static const char *const lists[] = {"_uniforms", "_validators", "_setters", "_local",
+                                      "_global"};
   for (int i = 0; i < u_count(lists); i++) {
     u_set(self, lists[i], zxv_array());
   }
-  const char *names[] = {"register", "getUniformID", "getUniformAlias", "init", "begin",
-                         "render",   "end",          "dispose",         "has",  "loc",
-                         "set"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(shader_base_method, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"register", "getUniformID", "getUniformAlias",
+                                        "init",     "begin",        "render",
+                                        "end",      "dispose",      "has",
+                                        "loc",      "set"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], shader_base_method, i, 0);
+    }
+    gdx_implement(methods, "com.badlogic.gdx.utils.Disposable");
+    gdx_implement(methods, G3D "Shader");
+    gdx_identify(methods, SHADERS "BaseShader");
   }
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
-  gdx_implement(self, G3D "Shader");
-  return gdx_identify(self, SHADERS "BaseShader");
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 #endif

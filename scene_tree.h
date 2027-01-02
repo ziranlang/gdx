@@ -343,43 +343,49 @@ static zx_value node_new(zx_value binding, zx_value args) {
   u_set(self, "_icon", zxv_null());
   u_set(self, "_value", zxv_null());
   u_number(self, "_height", 0);
-  scene_read(self, "_actor", "getActor");
-  scene_read(self, "_parent", "getParent");
-  scene_read(self, "_children", "getChildren");
-  scene_read(self, "_expanded", "isExpanded");
-  scene_read(self, "_height", "getHeight");
-  scene_property(self, "_selectable", "isSelectable", "setSelectable", 4);
-  scene_property(self, "_icon", "getIcon", "setIcon", 5);
-  scene_property(self, "_value", "getValue", "setValue", 5);
-  const char *names[] = {"setExpanded",
-                         "add",
-                         "addAll",
-                         "insert",
-                         "remove",
-                         "clearChildren",
-                         "getTree",
-                         "setActor",
-                         "hasChildren",
-                         "updateChildren",
-                         "getLevel",
-                         "findNode",
-                         "collapseAll",
-                         "expandAll",
-                         "expandTo",
-                         "findExpandedValues",
-                         "restoreExpandedValues",
-                         "isAscendantOf",
-                         "isDescendantOf"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(node_method, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "node", 0, &methods)) {
+    static const char *const names[] = {"setExpanded",
+                                        "add",
+                                        "addAll",
+                                        "insert",
+                                        "remove",
+                                        "clearChildren",
+                                        "getTree",
+                                        "setActor",
+                                        "hasChildren",
+                                        "updateChildren",
+                                        "getLevel",
+                                        "findNode",
+                                        "collapseAll",
+                                        "expandAll",
+                                        "expandTo",
+                                        "findExpandedValues",
+                                        "restoreExpandedValues",
+                                        "isAscendantOf",
+                                        "isDescendantOf"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], node_method, i, 0);
+    }
+    scene_share_read(methods, "_actor", "getActor");
+    scene_share_read(methods, "_parent", "getParent");
+    scene_share_read(methods, "_children", "getChildren");
+    scene_share_read(methods, "_expanded", "isExpanded");
+    scene_share_read(methods, "_height", "getHeight");
+    scene_share_property(methods, "_selectable", "isSelectable", "setSelectable", 4);
+    scene_share_property(methods, "_icon", "getIcon", "setIcon", 5);
+    scene_share_property(methods, "_value", "getValue", "setValue", 5);
+    hook_share(methods, node_hooks);
+    gdx_identify(methods, TREE_NAME ".Node");
   }
-  hook_share(self, node_hooks);
-  return gdx_identify(self, TREE_NAME ".Node");
+
+  return self;
 }
 
 static float tree_marker(zx_value self) {
   zx_value style = u_get(self, "_style");
-  const char *names[] = {"plus", "minus", "plusOver", "minusOver"};
+  static const char *const names[] = {"plus", "minus", "plusOver", "minusOver"};
   float width = 0;
   for (int i = 0; i < 4; i++) {
     zx_value art = u_get(style, names[i]);
@@ -862,48 +868,56 @@ static zx_value tree_new(zx_value binding, zx_value args) {
   u_set(self, "_rootNodes", zxv_call0(zxv_import("./collections.c", "Array")));
   u_set(self, "_overNode", zxv_null());
   u_set(self, "_sizeInvalid", zxv_boolean(1));
-  const char *numbers[] = {"_left", "_right", "_indent", "_iconLeft", "_iconRight"};
+  static const char *const numbers[] = {"_left", "_right", "_indent", "_iconLeft",
+                                        "_iconRight"};
   for (int i = 0; i < u_count(numbers); i++) {
     u_number(self, numbers[i], i < 3 ? 0 : 2);
   }
   u_number(self, "_ySpacing", 4);
-  scene_read(self, "_style", "getStyle");
-  scene_read(self, "_selection", "getSelection");
-  scene_read(self, "_click", "getClickListener");
-  scene_read(self, "_rootNodes", "getRootNodes");
-  scene_read(self, "_rootNodes", "getNodes");
-  scene_property(self, "_overNode", "getOverNode", "setOverNode", 5);
-  scene_property(self, "_indent", "getIndentSpacing", "setIndentSpacing", 0);
-  scene_property(self, "_ySpacing", "getYSpacing", "setYSpacing", 0);
-  const char *names[] = {"setStyle",
-                         "add",
-                         "insert",
-                         "remove",
-                         "clearChildren",
-                         "invalidate",
-                         "layout",
-                         "getNodeAt",
-                         "getSelectedNode",
-                         "getSelectedValue",
-                         "updateRootNodes",
-                         "getOverValue",
-                         "setPadding",
-                         "setIconSpacing",
-                         "getPrefWidth",
-                         "getPrefHeight",
-                         "findExpandedValues",
-                         "restoreExpandedValues",
-                         "findNode",
-                         "collapseAll",
-                         "expandAll"};
+
+  static const char *const names[] = {"setStyle",
+                                      "add",
+                                      "insert",
+                                      "remove",
+                                      "clearChildren",
+                                      "invalidate",
+                                      "layout",
+                                      "getNodeAt",
+                                      "getSelectedNode",
+                                      "getSelectedValue",
+                                      "updateRootNodes",
+                                      "getOverValue",
+                                      "setPadding",
+                                      "setIconSpacing",
+                                      "getPrefWidth",
+                                      "getPrefHeight",
+                                      "findExpandedValues",
+                                      "restoreExpandedValues",
+                                      "findNode",
+                                      "collapseAll",
+                                      "expandAll"};
   zx_value remove = u_get(self, "remove");
   for (int i = 0; i < u_count(names); i++) {
     zx_value base = u_get(self, names[i]);
     u_set(self, names[i], zxv_bind(tree_method, zxv_list(self, zxv_number(i), base)));
   }
   u_set(self, "remove", zxv_bind(tree_remove, zxv_list(remove, u_get(self, "remove"))));
-  u_set(self, "draw", zxv_bind(tree_draw, self));
-  hook_share(self, tree_hooks);
+  zx_value methods;
+  if (gdx_class(self, "tree", 0, &methods)) {
+    gdx_share_self(methods, "draw", tree_draw);
+    gdx_implement(methods, SCENE_BASE "ui.Styleable");
+    scene_share_read(methods, "_style", "getStyle");
+    scene_share_read(methods, "_selection", "getSelection");
+    scene_share_read(methods, "_click", "getClickListener");
+    scene_share_read(methods, "_rootNodes", "getRootNodes");
+    scene_share_read(methods, "_rootNodes", "getNodes");
+    scene_share_property(methods, "_overNode", "getOverNode", "setOverNode", 5);
+    scene_share_property(methods, "_indent", "getIndentSpacing", "setIndentSpacing", 0);
+    scene_share_property(methods, "_ySpacing", "getYSpacing", "setYSpacing", 0);
+    hook_share(methods, tree_hooks);
+    gdx_identify(methods, TREE_NAME);
+  }
+
   u_set(click, "clicked", zxv_bind(tree_clicked, self));
   int hover[] = {INPUT_MOUSE, INPUT_ENTER, INPUT_EXIT};
   for (int i = 0; i < 3; i++) {
@@ -914,7 +928,7 @@ static zx_value tree_new(zx_value binding, zx_value args) {
   }
   zxv_method1(self, "addListener", click);
   zxv_method1(self, "setStyle", skin_style(args, 0, TREE_NAME ".TreeStyle", "default"));
-  gdx_implement(self, SCENE_BASE "ui.Styleable");
-  return gdx_identify(self, TREE_NAME);
+
+  return self;
 }
 #endif

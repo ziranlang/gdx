@@ -59,16 +59,21 @@ static zx_value stack_method(zx_value binding, zx_value args) {
 
 static zx_value stack_new(zx_value binding, zx_value args) {
   zx_value self = widget_new(binding, args);
-  for (int i = 0; i < 6; i++) {
-    u_set(self, stack_dimensions[i], u_bind(stack_method, self, i, 0));
+  zx_value methods;
+  if (gdx_class(self, "stack", 0, &methods)) {
+    for (int i = 0; i < 6; i++) {
+      gdx_share(methods, stack_dimensions[i], stack_method, i, 0);
+    }
+    gdx_share_again(methods, "add", "addActor");
+    gdx_share(methods, "invalidate", stack_method, 6, 0);
+    gdx_share(methods, "layout", stack_method, 7, 0);
+    gdx_identify(methods, SCENE_BASE "ui.Stack");
   }
-  u_set(self, "invalidate", u_bind(stack_method, self, 6, 0));
-  u_set(self, "layout", u_bind(stack_method, self, 7, 0));
-  u_set(self, "add", u_get(self, "addActor"));
+
   zxv_method1(self, "setTransform", zxv_boolean(0));
   zxv_method2(self, "setSize", zxv_number(150), zxv_number(150));
   zxv_method1(self, "setTouchable", u_get(u_at(binding, 0), "childrenOnly"));
-  gdx_identify(self, SCENE_BASE "ui.Stack");
+
   return self;
 }
 
@@ -295,58 +300,65 @@ static zx_value bar_make(zx_value binding, zx_value args, int slider) {
         step = u_at_number(args, 2);
   zx_value self = widget_new(binding, zxv_array()),
            linear = u_get(zxv_import("./math.c", "Interpolation"), "linear");
-  u_set(self, "_actorAct", u_get(self, "act"));
+  zx_value methods;
+  if (gdx_class(self, "bar", 0, &methods)) {
+    static const char *const ops[] = {"getPrefWidth",
+                                      "getPrefHeight",
+                                      "setStyle",
+                                      "setValue",
+                                      "setRange",
+                                      "setStepSize",
+                                      "getVisualValue",
+                                      "getPercent",
+                                      "getVisualPercent",
+                                      "act",
+                                      "isAnimating",
+                                      "updateVisualValue",
+                                      "setAnimateInterpolation",
+                                      "setVisualInterpolation",
+                                      "setAnimateDuration"};
+    gdx_share_again(methods, "_actorAct", "act");
+    gdx_share_self(methods, "draw", bar_draw);
+    for (int i = 0; i < u_count(ops); i++) {
+      gdx_share(methods, ops[i], bar_operation, i, 0);
+    }
+    gdx_implement(methods, SCENE_BASE "ui.Styleable");
+    gdx_implement(methods, SCENE_BASE "utils.Disableable");
+    gdx_identify(methods, SCENE_BASE "ui.ProgressBar");
+    scene_share_set(methods, "_round", "setRound", 4);
+    scene_share_read(methods, "_style", "getStyle");
+    scene_share_read(methods, "_min", "getMinValue");
+    scene_share_read(methods, "_max", "getMaxValue");
+    scene_share_read(methods, "_step", "getStepSize");
+    scene_share_read(methods, "_value", "getValue");
+    scene_share_read(methods, "_vertical", "isVertical");
+    scene_share_property(methods, "_events", "getProgrammaticChangeEvents",
+                         "setProgrammaticChangeEvents", 4);
+    scene_share_property(methods, "_disabled", "isDisabled", "setDisabled", 4);
+    hook_share(methods, bar_hooks);
+  }
+
   u_set(self, "_curve", linear);
   u_set(self, "_animation", linear);
   u_set(self, "_vertical", u_at(args, 3));
   u_set(self, "_events", zxv_boolean(1));
   u_set(self, "_disabled", zxv_boolean(0));
   u_set(self, "_round", zxv_boolean(1));
-  u_set(self, "draw", zxv_bind(bar_draw, self));
-  u_set(self, "setRound",
-        zxv_bind(scene_set, zxv_list(self, zxv_string("_round"), zxv_number(4))));
+
   u_number(self, "_min", min);
   u_number(self, "_max", max);
   u_number(self, "_step", step);
   u_number(self, "_value", min);
   u_number(self, "_duration", 0);
   u_number(self, "_remaining", 0);
-  scene_read(self, "_style", "getStyle");
-  scene_read(self, "_min", "getMinValue");
-  scene_read(self, "_max", "getMaxValue");
-  scene_read(self, "_step", "getStepSize");
-  scene_read(self, "_value", "getValue");
-  scene_read(self, "_vertical", "isVertical");
-  scene_property(self, "_events", "getProgrammaticChangeEvents",
-                 "setProgrammaticChangeEvents", 4);
-  scene_property(self, "_disabled", "isDisabled", "setDisabled", 4);
-  const char *ops[] = {"getPrefWidth",
-                       "getPrefHeight",
-                       "setStyle",
-                       "setValue",
-                       "setRange",
-                       "setStepSize",
-                       "getVisualValue",
-                       "getPercent",
-                       "getVisualPercent",
-                       "act",
-                       "isAnimating",
-                       "updateVisualValue",
-                       "setAnimateInterpolation",
-                       "setVisualInterpolation",
-                       "setAnimateDuration"};
-  for (int i = 0; i < u_count(ops); i++) {
-    u_set(self, ops[i], u_bind(bar_operation, self, i, 0));
-  }
+
   u_number(self, "_position", 0);
-  hook_share(self, bar_hooks);
+
   if (slider) {
     u_number(self, "_draggingPointer", -1);
     u_set(self, "_mouseOver", zxv_boolean(0));
   }
-  gdx_implement(self, SCENE_BASE "ui.Styleable");
-  gdx_implement(self, SCENE_BASE "utils.Disableable");
-  gdx_identify(self, SCENE_BASE "ui.ProgressBar");
+
   u_set(self, "_given", args);
   scene_start(self, zxv_bind(bar_begin, self));
   return self;

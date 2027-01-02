@@ -14,7 +14,7 @@ static zx_value logger_method(zx_value binding, zx_value args) {
   } else if (op == LOGGER_GET) {
     return u_get(self, "__level");
   } else if (u_num(self, "__level") >= op) {
-    const char *names[] = {"", "error", "log", "debug"};
+    static const char *const names[] = {"", "error", "log", "debug"};
     zx_value app = u_get(zxv_import("./services.c", "services"), "app"),
              line = zxv_list(u_get(self, "__tag"), u_at(args, 0));
     if (!u_is_undefined(exception)) {
@@ -29,11 +29,19 @@ static zx_value logger_new(zx_value context, zx_value args) {
   zx_value level = u_at(args, 1);
   zx_value self = zxv_record("__tag", u_at(args, 0), "__level",
                              u_is_undefined(level) ? zxv_number(LOGGER_ERROR) : level);
-  const char *names[] = {"", "error", "info", "debug", "setLevel", "getLevel"};
-  for (int i = LOGGER_ERROR; i <= LOGGER_GET; i++) {
-    u_set(self, names[i], u_bind(logger_method, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"",      "error",    "info",
+                                        "debug", "setLevel", "getLevel"};
+    for (int i = LOGGER_ERROR; i <= LOGGER_GET; i++) {
+      gdx_share(methods, names[i], logger_method, i, 0);
+    }
+    gdx_identify(methods, LOGGER_NAME);
   }
-  return gdx_identify(self, LOGGER_NAME);
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 static zx_value logger_type(void) {

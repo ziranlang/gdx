@@ -175,15 +175,19 @@ static void tint_init(zx_value self) {
   u_set(self, "data", zxv_array());
   u_number(self, "renderCalls", 0);
   u_number(self, "totalRenderCalls", 0);
-  const char *names[] = {"setColor",
-                         "getColor",
-                         "setPackedColor",
-                         "getPackedColor",
-                         "getProjectionMatrix",
-                         "getTransformMatrix",
-                         "isDrawing"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(tint_method, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "tint_init", 0, &methods)) {
+    static const char *const names[] = {"setColor",
+                                        "getColor",
+                                        "setPackedColor",
+                                        "getPackedColor",
+                                        "getProjectionMatrix",
+                                        "getTransformMatrix",
+                                        "isDrawing"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], tint_method, i, 0);
+    }
   }
 }
 
@@ -209,7 +213,7 @@ static void mesh_init(zx_value self, int client) {
 }
 
 static void mesh_quads(zx_value indices, int vertex, int count) {
-  const int order[] = {0, 1, 2, 2, 3, 0};
+  static const int order[] = {0, 1, 2, 2, 3, 0};
   for (int i = 0; i < count * 6; i++) {
     u_push(indices, zxv_number((short)(vertex + i / 6 * 4 + order[i % 6])));
   }
@@ -224,8 +228,8 @@ static void mesh_dispose(zx_value self) {
   if (zxv_truth(u_get(self, "client"))) {
     return;
   }
-  const int targets[] = {34962, 34963};
-  const char *buffers[] = {"vertexBuffer", "indexBuffer"};
+  static const int targets[] = {34962, 34963};
+  static const char *const buffers[] = {"vertexBuffer", "indexBuffer"};
   for (int i = 0; i < 2; i++) {
     imm_gl("glBindBuffer", zxv_list(zxv_number(targets[i]), zxv_number(0)));
     imm_gl("glDeleteBuffer", zxv_list(u_get(self, buffers[i])));

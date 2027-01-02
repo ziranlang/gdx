@@ -36,20 +36,30 @@ static zx_value atlas_region_method(zx_value binding, zx_value args) {
 }
 
 static void atlas_properties(zx_value self, zx_value src) {
-  const char *fields[] = {"name",    "index",   "originalWidth", "originalHeight",
-                          "offsetX", "offsetY", "rotate",        "degrees",
-                          "names",   "values"};
+  static const char *const fields[] = {
+      "name",    "index",  "originalWidth", "originalHeight", "offsetX",
+      "offsetY", "rotate", "degrees",       "names",          "values"};
   for (int i = 0; i < u_count(fields); i++) {
     u_set(self, fields[i], u_get(src, fields[i]));
   }
 }
 
 static zx_value atlas_region(zx_value args, int copy) {
-  zx_value self = region_new(zxv_null(), args), storage = zxv_object(),
-           src = u_at(args, 0);
-  const char *keys[] = {"offsetX",      "offsetY",       "packedWidth",
-                        "packedHeight", "originalWidth", "originalHeight",
-                        "degrees",      "index",         "rotate"};
+  zx_value self = region_new(zxv_null(), args), src = u_at(args, 0);
+  static const char *const names[] = {"getRotatedPackedWidth", "getRotatedPackedHeight",
+                                      "toString", "flip"};
+  zx_value methods;
+  if (gdx_class(self, "atlas_region", 0, &methods)) {
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], atlas_region_method, i, 0);
+    }
+    gdx_share_self(methods, "findValue", asset_find);
+    gdx_identify(methods, ATLAS_REGION_CLASS);
+  }
+
+  static const char *const keys[] = {"offsetX",      "offsetY",       "packedWidth",
+                                     "packedHeight", "originalWidth", "originalHeight",
+                                     "degrees",      "index",         "rotate"};
   for (int i = 0; i < u_count(keys); i++) {
     int value = i == 7 ? -1 : 0;
     if (i >= 2 && i < 6) {
@@ -57,11 +67,7 @@ static zx_value atlas_region(zx_value args, int copy) {
                   ? u_int(args, 3 + (i & 1))
                   : (int)u_num(src, i & 1 ? "regionHeight" : "regionWidth");
     }
-    gdx_number_field(self, storage, keys[i],
-                     i < 2    ? 0
-                     : i == 8 ? 4
-                              : 1,
-                     zxv_number(value));
+    gdx_number_field(self, keys[i], i < 2 ? 0 : i == 8 ? 4 : 1, zxv_number(value));
   }
   u_set(self, "name", zxv_null());
   u_set(self, "names", zxv_null());
@@ -71,13 +77,8 @@ static zx_value atlas_region(zx_value args, int copy) {
     u_set(self, "packedWidth", u_get(src, "packedWidth"));
     u_set(self, "packedHeight", u_get(src, "packedHeight"));
   }
-  const char *names[] = {"getRotatedPackedWidth", "getRotatedPackedHeight", "toString",
-                         "flip"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(atlas_region_method, self, i, 0));
-  }
-  u_set(self, "findValue", zxv_bind(asset_find, self));
-  return gdx_identify(self, ATLAS_REGION_CLASS);
+
+  return self;
 }
 
 static zx_value atlas_region_new(zx_value context, zx_value args) {
@@ -231,14 +232,21 @@ static zx_value atlas_sprite_new(zx_value context, zx_value args) {
   u_set(self, "_atlasRegion", region);
   u_set(self, "_baseX", u_get(source, copy ? "_baseX" : "offsetX"));
   u_set(self, "_baseY", u_get(source, copy ? "_baseY" : "offsetY"));
-  const char *names[] = {"getAtlasRegion",  "toString",       "getX",      "getY",
-                         "getOriginX",      "getOriginY",     "getWidth",  "getHeight",
-                         "getWidthRatio",   "getHeightRatio", "setX",      "setY",
-                         "setPosition",     "setSize",        "setBounds", "setOrigin",
-                         "setOriginCenter", "flip",           "rotate90"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(atlas_sprite_method, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "atlas_sprite", 0, &methods)) {
+    static const char *const names[] = {
+        "getAtlasRegion",  "toString",       "getX",      "getY",
+        "getOriginX",      "getOriginY",     "getWidth",  "getHeight",
+        "getWidthRatio",   "getHeightRatio", "setX",      "setY",
+        "setPosition",     "setSize",        "setBounds", "setOrigin",
+        "setOriginCenter", "flip",           "rotate90"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], atlas_sprite_method, i, 0);
+    }
+    gdx_identify(methods, ATLAS_SPRITE_CLASS);
   }
+
   if (!copy) {
     zxv_method2(self, "setOrigin",
                 zxv_number((float)u_num(region, "originalWidth") / 2),
@@ -252,7 +260,7 @@ static zx_value atlas_sprite_new(zx_value context, zx_value args) {
                         u_get(source, rotate ? "regionHeight" : "regionWidth"),
                         u_get(source, rotate ? "regionWidth" : "regionHeight")));
   }
-  return gdx_identify(self, ATLAS_SPRITE_CLASS);
+  return self;
 }
 
 static zx_value atlas_list(void) {
@@ -282,8 +290,13 @@ static zx_value atlas_data_new(zx_value context, zx_value args) {
   zx_value data = zxv_object();
   u_set(data, "getPages", zxv_bind(atlas_list_get, atlas_list()));
   u_set(data, "getRegions", zxv_bind(atlas_list_get, atlas_list()));
-  u_set(data, "load", zxv_bind(atlas_data_read, data));
-  gdx_identify(data, ATLAS_DATA_CLASS);
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_self(methods, "load", atlas_data_read);
+    gdx_identify(methods, ATLAS_DATA_CLASS);
+  }
+  zxv_set_prototype(data, methods);
+
   if (zxv_length(args)) {
     atlas_data_read(data, args);
   }
@@ -466,17 +479,25 @@ static zx_value atlas_new(zx_value context, zx_value args) {
   u_set(self, "_regions", regions);
   u_set(self, "getTextures", zxv_bind(atlas_list_get, textures));
   u_set(self, "getRegions", zxv_bind(atlas_list_get, regions));
-  const char *names[] = {"addRegion",     "findRegion",  "findRegions", "createSprite",
-                         "createSprites", "createPatch", "load",        "dispose"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(atlas_method, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"addRegion",    "findRegion",    "findRegions",
+                                        "createSprite", "createSprites", "createPatch",
+                                        "load",         "dispose"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], atlas_method, i, 0);
+    }
+    gdx_identify(methods, ATLAS_CLASS);
   }
+  zxv_set_prototype(self, methods);
+
   zx_value first = u_at(args, 0);
   if (!u_is_undefined(first)) {
     atlas_load(self, is_file_handle(first) || zxv_is_string(first)
                          ? atlas_data_from(args)
                          : first);
   }
-  return gdx_identify(self, ATLAS_CLASS);
+  return self;
 }
 #endif

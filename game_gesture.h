@@ -295,48 +295,54 @@ static zx_value gesture_new(zx_value unused, zx_value args) {
   u_number(self, "_pressSeconds", n > 1 ? (float)u_at_number(args, at + 2) : 1.1f);
   u_number(self, "_flingDelay",
            gesture_nanos(n > 1 ? u_at_number(args, at + 3) : 2147483647.0));
-  const char *flags[] = {"_inTap", "_fired", "_pinching", "_panning"};
+  static const char *const flags[] = {"_inTap", "_fired", "_pinching", "_panning"};
   for (int i = 0; i < u_count(flags); i++) {
     u_set(self, flags[i], zxv_boolean(0));
   }
-  const char *numbers[] = {"_taps",       "_tapTime",   "_tapX",
-                           "_tapY",       "_tapButton", "_downTime",
-                           "_tapPointer", "_centerX",   "_centerY"};
+  static const char *const numbers[] = {"_taps",       "_tapTime",   "_tapX",
+                                        "_tapY",       "_tapButton", "_downTime",
+                                        "_tapPointer", "_centerX",   "_centerY"};
   for (int i = 0; i < u_count(numbers); i++) {
     u_number(self, numbers[i], 0);
   }
   track_start(self, 0, 0, 0);
-  const char *points[] = {"_pointer1", "_pointer2", "_first1", "_first2"};
+  static const char *const points[] = {"_pointer1", "_pointer2", "_first1", "_first2"};
   for (int i = 0; i < u_count(points); i++) {
     u_set(self, points[i], zxv_call0(zxv_import("./gdx.c", "Vector2")));
   }
   zx_value task = task_new(zxv_null(), zxv_array());
   u_set(task, "run", zxv_bind(gesture_press, self));
   u_set(self, "_task", task);
-  const char *names[] = {"touchDown",
-                         "touchDragged",
-                         "touchUp",
-                         "touchCancelled",
-                         "cancel",
-                         "isLongPressed",
-                         "reset",
-                         "invalidateTapSquare",
-                         "setTapSquareSize",
-                         "setTapRectangleSize",
-                         "setTapCountInterval",
-                         "setLongPressSeconds",
-                         "setMaxFlingDelay"};
-  for (int i = 0; i <= GD_FLING_DELAY; i++) {
-    u_set(self, names[i], u_bind(gesture_method, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "gesture", 0, &methods)) {
+    static const char *const names[] = {"touchDown",
+                                        "touchDragged",
+                                        "touchUp",
+                                        "touchCancelled",
+                                        "cancel",
+                                        "isLongPressed",
+                                        "reset",
+                                        "invalidateTapSquare",
+                                        "setTapSquareSize",
+                                        "setTapRectangleSize",
+                                        "setTapCountInterval",
+                                        "setLongPressSeconds",
+                                        "setMaxFlingDelay"};
+    for (int i = 0; i <= GD_FLING_DELAY; i++) {
+      gdx_share(methods, names[i], gesture_method, i, 0);
+    }
+    gdx_identify(methods, GESTURE_NAME);
   }
+
   u_set(self, "isPanning", getter(self, "_panning"));
-  return gdx_identify(self, GESTURE_NAME);
+  return self;
 }
 
 static zx_value gesture_adapter_new(zx_value unused, zx_value args) {
   zx_value self = zxv_object();
-  const char *names[] = {"touchDown", "tap",     "longPress", "fling",
-                         "pan",       "panStop", "zoom",      "pinch"};
+  static const char *const names[] = {"touchDown", "tap",     "longPress", "fling",
+                                      "pan",       "panStop", "zoom",      "pinch"};
   for (int i = 0; i < u_count(names); i++) {
     u_set(self, names[i], zxv_bind(constant_value, zxv_boolean(0)));
   }

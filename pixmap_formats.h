@@ -11,8 +11,8 @@ static const int pixmap_codes[] = {1, 1, 2, 5, 6, 3, 4};
 static zx_value pixmap_convert(zx_value binding, zx_value args) {
   zx_value type = u_at(binding, 0), first = u_at(args, 0);
   int op = u_int(binding, 1), raw = u_int(binding, 2);
-  const int layouts[] = {6406, 6410, 6407, 6408, 6407, 6408};
-  const int elements[] = {5121, 5121, 5121, 5121, 33635, 32819};
+  static const int layouts[] = {6406, 6410, 6407, 6408, 6407, 6408};
+  static const int elements[] = {5121, 5121, 5121, 5121, 33635, 32819};
   int code = 0;
   if (raw || op == PIXMAP_DECODE) {
     code = gdx_i32(u_at_number(args, 0));
@@ -47,8 +47,8 @@ static zx_value pixmap_methods(zx_value type, int raw) {
       u_number(u_at(values, i), "__gdxPixmapCode", pixmap_codes[i]);
     }
   }
-  const char *names[] = {"toGdx2DPixmapFormat", "fromGdx2DPixmapFormat", "toGlFormat",
-                         "toGlType"};
+  static const char *const names[] = {"toGdx2DPixmapFormat", "fromGdx2DPixmapFormat",
+                                      "toGlFormat", "toGlType"};
   for (int i = raw ? PIXMAP_LAYOUT : PIXMAP_ENCODE; i <= PIXMAP_TYPE; ++i) {
     u_set(type, names[i], u_bind(pixmap_convert, type, i, raw));
   }

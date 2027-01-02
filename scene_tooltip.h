@@ -141,9 +141,10 @@ static zx_value tip_manage(zx_value binding, zx_value args) {
 
 static zx_value tip_manager_new(zx_value actions, zx_value args) {
   zx_value self = zxv_object(), task = zxv_import("./game.c", "Task");
-  const char *numbers[] = {"initialTime", "subsequentTime", "resetTime",   "maxWidth",
-                           "offsetX",     "offsetY",        "edgeDistance"};
-  const float values[] = {2, 0, 1.5f, 2147483648.0f, 15, 19, 7};
+  static const char *const numbers[] = {"initialTime", "subsequentTime", "resetTime",
+                                        "maxWidth",    "offsetX",        "offsetY",
+                                        "edgeDistance"};
+  static const float values[] = {2, 0, 1.5f, 2147483648.0f, 15, 19, 7};
   for (int i = 0; i < u_count(numbers); i++) {
     u_number(self, numbers[i], values[i]);
   }
@@ -153,17 +154,23 @@ static zx_value tip_manager_new(zx_value actions, zx_value args) {
   u_set(self, "_shown", zxv_array());
   u_set(self, "_tip", zxv_null());
   tip_reset(self, args);
-  const char *names[] = {"touchDown", "enter",      "hide",      "hideAll",
-                         "instant",   "showAction", "hideAction"};
-  for (int i = 0; i <= TIP_GONE; i++) {
-    u_set(self, names[i], u_bind(tip_manage, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "tip_manager", 0, &methods)) {
+    static const char *const names[] = {
+        "touchDown", "enter", "hide", "hideAll", "instant", "showAction", "hideAction"};
+    for (int i = 0; i <= TIP_GONE; i++) {
+      gdx_share(methods, names[i], tip_manage, i, 0);
+    }
+    gdx_identify(methods, SCENE_BASE "ui.TooltipManager");
   }
+
   zx_value show = zxv_call0(task), reset = zxv_call0(task);
   u_set(show, "run", zxv_bind(tip_show, self));
   u_set(reset, "run", zxv_bind(tip_reset, self));
   u_set(self, "_show", show);
   u_set(self, "_reset", reset);
-  return gdx_identify(self, SCENE_BASE "ui.TooltipManager");
+  return self;
 }
 
 /* One manager per running application, as its timer belongs to that host. */
@@ -288,22 +295,29 @@ static zx_value tooltip_new(zx_value binding, zx_value args) {
   u_set(self, "_always", zxv_boolean(0));
   u_set(self, "_touchIndependent", zxv_boolean(0));
   u_set(box, "act", zxv_bind(tip_act, zxv_list(self, u_get(box, "act"))));
-  scene_read(self, "_manager", "getManager");
-  scene_read(self, "_container", "getContainer");
+
   u_set(self, "getActor", u_get(box, "getActor"));
   u_set(self, "setActor", u_get(box, "setActor"));
-  const char *flags[] = {"_instant", "_always", "_touchIndependent"};
-  const char *setters[] = {"setInstant", "setAlways", "setTouchIndependent"};
-  for (int i = 0; i < 3; i++) {
-    u_set(self, setters[i],
-          zxv_bind(scene_set, zxv_list(self, zxv_string(flags[i]), zxv_number(4))));
-  }
+
   int events[] = {INPUT_DOWN, INPUT_MOUSE, INPUT_ENTER, INPUT_EXIT};
-  for (int i = 0; i < u_count(events); i++) {
-    u_set(self, input_methods[events[i]], u_bind(tip_event, self, events[i], 0));
+  zx_value methods;
+  if (gdx_class(self, "tooltip", 0, &methods)) {
+    for (int i = 0; i < u_count(events); i++) {
+      gdx_share(methods, input_methods[events[i]], tip_event, events[i], 0);
+    }
+    gdx_share_self(methods, "hide", tip_hide);
+    static const char *const flags[] = {"_instant", "_always", "_touchIndependent"};
+    static const char *const setters[] = {"setInstant", "setAlways",
+                                          "setTouchIndependent"};
+    scene_share_read(methods, "_manager", "getManager");
+    scene_share_read(methods, "_container", "getContainer");
+    for (int i = 0; i < 3; i++) {
+      scene_share_set(methods, flags[i], setters[i], 4);
+    }
+    gdx_identify(methods, TOOLTIP_NAME);
   }
-  u_set(self, "hide", zxv_bind(tip_hide, self));
-  return gdx_identify(self, TOOLTIP_NAME);
+
+  return self;
 }
 
 static zx_value tip_style(zx_value self, zx_value args) {
@@ -345,11 +359,18 @@ static zx_value text_tooltip_new(zx_value binding, zx_value args) {
                                                         : zxv_list(zxv_null()));
   u_number(self, "_styleAt", managed ? 2 : 1);
   u_set(self, "_given", args);
-  scene_read(self, "_style", "getStyle");
-  u_set(self, "setStyle", zxv_bind(tip_style, self));
+
+  zx_value methods;
+  if (gdx_class(self, "text_tooltip", 0, &methods)) {
+    gdx_share_self(methods, "setStyle", tip_style);
+    gdx_implement(methods, SCENE_BASE "ui.Styleable");
+    scene_share_read(methods, "_style", "getStyle");
+    gdx_identify(methods, SCENE_BASE "ui.TextTooltip");
+  }
+
   u_set(self, "newLabel", u_at(window_hooks, 1));
-  gdx_implement(self, SCENE_BASE "ui.Styleable");
+
   scene_start(self, zxv_bind(text_tooltip_begin, self));
-  return gdx_identify(self, SCENE_BASE "ui.TextTooltip");
+  return self;
 }
 #endif

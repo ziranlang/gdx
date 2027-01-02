@@ -60,11 +60,16 @@ static zx_value mesh_pool_method(zx_value binding, zx_value args) {
 static zx_value mesh_pool_new(zx_value tight, zx_value args) {
   zx_value self =
       zxv_record("_tight", tight, "_free", zxv_array(), "_used", zxv_array());
-  u_set(self, "flush", u_bind(mesh_pool_method, self, 0, 0));
-  u_set(self, "obtain", u_bind(mesh_pool_method, self, 1, 0));
-  u_set(self, "dispose", u_bind(mesh_pool_method, self, 2, 0));
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
-  gdx_implement(self, G3D "ModelCache.MeshPool");
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share(methods, "flush", mesh_pool_method, 0, 0);
+    gdx_share(methods, "obtain", mesh_pool_method, 1, 0);
+    gdx_share(methods, "dispose", mesh_pool_method, 2, 0);
+    gdx_implement(methods, "com.badlogic.gdx.utils.Disposable");
+    gdx_implement(methods, G3D "ModelCache.MeshPool");
+  }
+  zxv_set_prototype(self, methods);
+
   return gdx_identify(self, zxv_truth(tight) ? G3D "ModelCache.TightMeshPool"
                                              : G3D "ModelCache.SimpleMeshPool");
 }
@@ -76,7 +81,7 @@ static zx_value cache_part_make(zx_value context, zx_value args) {
 static zx_value cache_renderable(zx_value self, zx_value material, zx_value primitive) {
   zx_value item = zxv_method0(u_get(self, "_pool"), "obtain"), none = zxv_null(),
            part = u_get(item, "meshPart"), zero = zxv_number(0);
-  const char *keys[] = {"bones", "environment", "shader", "userData"};
+  static const char *const keys[] = {"bones", "environment", "shader", "userData"};
   for (int i = 0; i < u_count(keys); i++) {
     u_set(item, keys[i], none);
   }
@@ -250,13 +255,20 @@ static zx_value cache_new(zx_value context, zx_value args) {
         given ? u_at(args, 0) : sorter_new(zxv_boolean(1), zxv_array()));
   u_set(self, "_meshes",
         given ? u_at(args, 1) : mesh_pool_new(zxv_boolean(0), zxv_array()));
-  const char *names[] = {"begin", "end", "add", "getRenderables", "dispose"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(cache_method, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "cache", 0, &methods)) {
+    static const char *const names[] = {"begin", "end", "add", "getRenderables",
+                                        "dispose"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], cache_method, i, 0);
+    }
+    gdx_implement(methods, "com.badlogic.gdx.utils.Disposable");
+    gdx_implement(methods, G3D "RenderableProvider");
+    gdx_identify(methods, G3D "ModelCache");
   }
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
-  gdx_implement(self, G3D "RenderableProvider");
-  return gdx_identify(self, G3D "ModelCache");
+
+  return self;
 }
 
 static zx_value cache_class(void) {
@@ -330,13 +342,21 @@ static zx_value shape_cache_new(zx_value context, zx_value args) {
   zx_value self = zxv_record("_mesh", mesh, "_renderable", item, "_builder",
                              zxv_call0(zxv_import("./records.c", "MeshBuilder")),
                              "_building", zxv_boolean(0));
-  const char *names[] = {
-      "begin", "end", "getRenderables", "getMaterial", "getWorldTransform", "dispose"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(shape_cache_method, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {
+        "begin",  "end", "getRenderables", "getMaterial", "getWorldTransform",
+        "dispose"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], shape_cache_method, i, 0);
+    }
+    gdx_implement(methods, "com.badlogic.gdx.utils.Disposable");
+    gdx_implement(methods, G3D "RenderableProvider");
+    gdx_identify(methods, G3D_UTILS "ShapeCache");
   }
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
-  gdx_implement(self, G3D "RenderableProvider");
-  return gdx_identify(self, G3D_UTILS "ShapeCache");
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 #endif

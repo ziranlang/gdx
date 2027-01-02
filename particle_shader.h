@@ -98,13 +98,20 @@ static zx_value particle_inputs(void) {
 static zx_value particle_config_new(zx_value context, zx_value args) {
   zx_value first = u_at(args, 0), second = u_at(args, 1),
            aligns = zxv_import("./contracts.c", "AlignMode"),
-           types = zxv_import("./contracts.c", "ParticleType"), storage = zxv_object(),
+           types = zxv_import("./contracts.c", "ParticleType"),
            self = zxv_record("vertexShader", zxv_null(), "fragmentShader", zxv_null());
   int count = gdx_count(args), kind = zxv_equal(first, u_get(types, "Billboard")) ||
                                       zxv_equal(first, u_get(types, "Point"));
-  gdx_number_field(self, storage, "ignoreUnimplemented", 4, zxv_boolean(1));
-  gdx_number_field(self, storage, "defaultCullFace", 1, zxv_number(-1));
-  gdx_number_field(self, storage, "defaultDepthFunc", 1, zxv_number(-1));
+  zx_value methods;
+  if (gdx_class(self, "particle_config", 0, &methods)) {
+    gdx_share_number(methods, "ignoreUnimplemented", GDX_BOOLEAN);
+    gdx_share_number(methods, "defaultCullFace", GDX_INT);
+    gdx_share_number(methods, "defaultDepthFunc", GDX_INT);
+    gdx_identify(methods, PARTICLE_SHADER ".Config");
+  }
+  u_set(self, "ignoreUnimplemented", zxv_boolean(1));
+  u_number(self, "defaultCullFace", -1);
+  u_number(self, "defaultDepthFunc", -1);
   u_set(self, "align", u_get(aligns, "Screen"));
   u_set(self, "type", u_get(types, "Billboard"));
   if (count == 2 && (zxv_is_string(first) || zxv_is_string(second))) {
@@ -118,7 +125,7 @@ static zx_value particle_config_new(zx_value context, zx_value args) {
       u_set(self, "type", second);
     }
   }
-  return gdx_identify(self, PARTICLE_SHADER ".Config");
+  return self;
 }
 
 static zx_value particle_source(zx_value vertex, zx_value args) {

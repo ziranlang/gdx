@@ -244,9 +244,15 @@ static zx_value ub_reader_parse(zx_value self, zx_value args) {
 
 static zx_value ub_reader_new(zx_value context, zx_value args) {
   zx_value self = zxv_record("oldFormat", zxv_boolean(1));
-  u_set(self, "parse", zxv_bind(ub_reader_parse, self));
-  gdx_implement(self, JSON_BASE_NAME);
-  return gdx_identify(self, UBJSON_NAME "Reader");
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_self(methods, "parse", ub_reader_parse);
+    gdx_implement(methods, JSON_BASE_NAME);
+    gdx_identify(methods, UBJSON_NAME "Reader");
+  }
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 /* The writer keeps one entry in "stack" for each open container: 1 for an array. */
@@ -518,20 +524,27 @@ static zx_value ub_writer_new(zx_value context, zx_value args) {
     out = zxv_call1(zxv_import("./contracts.c", "DataOutput"), out);
   }
   zx_value self = zxv_record("out", out, "stack", zxv_array(), "named", zxv_boolean(0));
-  const char *names[] = {"object", "array", "name",  "value",
-                         "set",    "pop",   "flush", "close"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(ub_writer_call, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"object", "array", "name",  "value",
+                                        "set",    "pop",   "flush", "close"};
+    static const char *const values[] = {"valueByte", "valueShort", "valueChar",
+                                         "valueLong", "valueFloat", "valueDouble"};
+    static const char *const sets[] = {"setByte", "setShort", "setChar",
+                                       "setLong", "setFloat", "setDouble"};
+    static const int types[] = {'i', 'I', 'C', 'L', 'd', 'D'};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], ub_writer_call, i, 0);
+    }
+    for (int i = 0; i < u_count(types); i++) {
+      gdx_share(methods, values[i], ub_writer_call, UB_VALUE, types[i]);
+      gdx_share(methods, sets[i], ub_writer_call, UB_SET, types[i]);
+    }
+    gdx_identify(methods, UBJSON_NAME "Writer");
   }
-  const char *values[] = {"valueByte", "valueShort", "valueChar",
-                          "valueLong", "valueFloat", "valueDouble"};
-  const char *sets[] = {"setByte", "setShort", "setChar",
-                        "setLong", "setFloat", "setDouble"};
-  const int types[] = {'i', 'I', 'C', 'L', 'd', 'D'};
-  for (int i = 0; i < u_count(types); i++) {
-    u_set(self, values[i], u_bind(ub_writer_call, self, UB_VALUE, types[i]));
-    u_set(self, sets[i], u_bind(ub_writer_call, self, UB_SET, types[i]));
-  }
-  return gdx_identify(self, UBJSON_NAME "Writer");
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 #endif

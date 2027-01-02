@@ -54,10 +54,16 @@ static zx_value timer_group(void) {
   zx_value group =
       zxv_record("app", app, "instances", zxv_array(), "posted", zxv_array(),
                  "instance", zxv_null(), "paused", zxv_number(0));
-  const char *names[] = {"pause", "resume", "dispose"};
-  for (int i = 0; i <= LIFE_DISPOSE; i++) {
-    u_set(group, names[i], u_bind(timer_life, group, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"pause", "resume", "dispose"};
+    for (int i = 0; i <= LIFE_DISPOSE; i++) {
+      gdx_share(methods, names[i], timer_life, i, 0);
+    }
   }
+  zxv_set_prototype(group, methods);
+
   zxv_method1(app, "addLifecycleListener", group);
   timers = group;
   return group;
@@ -143,10 +149,15 @@ static zx_value task_new(zx_value unused, zx_value args) {
   u_number(self, "_interval", 0);
   u_number(self, "_repeat", 0);
   task_reset(self);
-  u_set(self, "cancel", zxv_bind(task_cancel, self));
-  u_set(self, "isScheduled", zxv_bind(task_scheduled, self));
+  zx_value methods;
+  if (gdx_class(self, "task", 0, &methods)) {
+    gdx_share_self(methods, "cancel", task_cancel);
+    gdx_share_self(methods, "isScheduled", task_scheduled);
+    gdx_identify(methods, TIMER_NAME ".Task");
+  }
+
   u_set(self, "getExecuteTimeMillis", getter(self, "_execute"));
-  return gdx_identify(self, TIMER_NAME ".Task");
+  return self;
 }
 
 enum { TM_SCHEDULE, TM_POST, TM_STOP, TM_START, TM_CLEAR, TM_EMPTY, TM_DELAY };
@@ -212,13 +223,20 @@ static zx_value timer_method(zx_value binding, zx_value args) {
 
 static zx_value timer_new(zx_value unused, zx_value args) {
   zx_value self = zxv_record("_tasks", zxv_array(), "_stopped", zxv_number(0));
-  const char *names[] = {"scheduleTask", "postTask", "stop", "start",
-                         "clear",        "isEmpty",  "delay"};
-  for (int i = 0; i <= TM_DELAY; i++) {
-    u_set(self, names[i], u_bind(timer_method, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"scheduleTask", "postTask", "stop", "start",
+                                        "clear",        "isEmpty",  "delay"};
+    for (int i = 0; i <= TM_DELAY; i++) {
+      gdx_share(methods, names[i], timer_method, i, 0);
+    }
+    gdx_identify(methods, TIMER_NAME);
   }
+  zxv_set_prototype(self, methods);
+
   zxv_method0(self, "start");
-  return gdx_identify(self, TIMER_NAME);
+  return self;
 }
 
 static zx_value timer_shared(zx_value unused, zx_value args) {

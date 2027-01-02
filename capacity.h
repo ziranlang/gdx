@@ -38,18 +38,18 @@ enum { CAPACITY_CLEAR, CAPACITY_ENSURE, CAPACITY_SHRINK };
 
 static zx_value capacity_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), order = u_get(self, "__order"),
-           amount = u_at(args, 0);
+           amount = u_at(args, 0), clear = u_at(binding, 2);
   int op = u_int(binding, 1), count = u_int(args, 0);
   float load = u_num(self, "__load");
   if (op == CAPACITY_CLEAR) {
     if (u_is_undefined(amount)) {
-      return zxv_call0(u_at(binding, 2));
+      return zxv_call_receiver(clear, self, zxv_array());
     }
     if (!u_is_undefined(order)) {
       zxv_method0(order, "clear");
     }
     int valid = table_valid(count, load, table_negative);
-    zxv_call0(u_at(binding, 2));
+    zxv_call_receiver(clear, self, zxv_array());
     if (!valid) {
       table_overflow();
     }
@@ -85,10 +85,9 @@ static zx_value identity_mark(zx_value self, const char *name) {
   return gdx_identify(self, name);
 }
 
-static void capacity_bind(zx_value self) {
-  zx_value clear = zxv_list(self, zxv_number(CAPACITY_CLEAR), u_get(self, "clear"));
-  u_set(self, "clear", zxv_bind(capacity_method, clear));
-  u_set(self, "ensureCapacity", u_bind(capacity_method, self, CAPACITY_ENSURE, 0));
-  u_set(self, "shrink", u_bind(capacity_method, self, CAPACITY_SHRINK, 0));
+static void capacity_share(zx_value methods) {
+  gdx_share_over(methods, "clear", capacity_method, CAPACITY_CLEAR);
+  gdx_share(methods, "ensureCapacity", capacity_method, CAPACITY_ENSURE, 0);
+  gdx_share(methods, "shrink", capacity_method, CAPACITY_SHRINK, 0);
 }
 #endif

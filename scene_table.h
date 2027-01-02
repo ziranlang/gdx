@@ -248,7 +248,7 @@ static zx_value table_background(zx_value binding, zx_value args) {
 static zx_value table_debug(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), modes = zxv_import("./contracts.c", "Debug");
   int op = u_int(binding, 1);
-  const char *names[] = {"none", "all", "table", "cell", "actor", "all"};
+  static const char *const names[] = {"none", "all", "table", "cell", "actor", "all"};
   zx_value mode = u_get(modes, names[op]);
   if (op == 0 && zxv_truth(u_at(args, 0))) {
     mode = u_get(modes, "all");
@@ -288,7 +288,66 @@ static zx_value table_reset(zx_value self, zx_value args) {
 static zx_value table_new(zx_value state, zx_value args) {
   zx_value modes = u_at(state, 0),
            self = widget_new(zxv_list(modes, zxv_number(1)), zxv_array());
-  gdx_identify(self, SCENE_BASE "ui.Table");
+  zx_value methods;
+  if (gdx_class(self, "table", 0, &methods)) {
+    static const char *const dimensions[] = {"getMinWidth",        "getMinHeight",
+                                             "getPrefWidth",       "getPrefHeight",
+                                             "getColumnMinWidth",  "getRowMinHeight",
+                                             "getColumnPrefWidth", "getRowPrefHeight",
+                                             "getColumnWidth",     "getRowHeight"};
+    gdx_identify(methods, SCENE_BASE "ui.Table");
+    gdx_share(methods, "add", table_add, 0, 0);
+    gdx_share(methods, "stack", table_add, 1, 0);
+    gdx_share_self(methods, "row", table_row);
+    gdx_share_self(methods, "columnDefaults", table_column);
+    gdx_share_self(methods, "getCell", table_lookup);
+    gdx_share_self(methods, "getRow", table_row_at);
+    gdx_share(methods, "removeActor", table_children, SG_REMOVE, 0);
+    gdx_share(methods, "removeActorAt", table_children, SG_REMOVE_AT, 0);
+    gdx_share(methods, "clearChildren", table_children, SG_CLEAR, 0);
+    gdx_share_self(methods, "reset", table_reset);
+    gdx_share_self(methods, "invalidate", table_invalidate);
+    gdx_share_self(methods, "layout", table_layout);
+    gdx_share_self(methods, "draw", table_draw);
+    gdx_share(methods, "setClip", container_clip, 0, 0);
+    gdx_share(methods, "clip", container_clip, 1, 0);
+    gdx_share(methods, "background", table_background, 1, 0);
+    gdx_share(methods, "setBackground", table_background, 0, 0);
+    gdx_share(methods, "pad", layout_constrain, 10, 4);
+    for (int i = 0; i < 10; i++) {
+      gdx_share(methods, dimensions[i], table_dimension, i, 0);
+    }
+    static const char *const debug[] = {"setDebug",  "debug",      "debugTable",
+                                        "debugCell", "debugActor", "debugAll"};
+    static const char *const align[] = {"align",  "center", "top",
+                                        "bottom", "left",   "right"};
+    static const char *const getters[] = {"getPadTop",   "getPadLeft", "getPadBottom",
+                                          "getPadRight", "getPadX",    "getPadY"};
+    static const char *const setters[] = {"padTop", "padLeft", "padBottom", "padRight"};
+
+    for (int i = 0; i < 6; i++) {
+      gdx_share(methods, debug[i], table_debug, i, 0);
+      gdx_share(methods, align[i], layout_flags, LC_ALIGN + i, 0);
+      gdx_share(methods, getters[i], container_measure, 10 + i, 0);
+      if (i < 4) {
+        gdx_share(methods, setters[i], layout_constrain, 10 + i, 1);
+        gdx_share(methods, layout_value_getters[10 + i], layout_read, 10 + i, 1);
+      }
+    }
+
+    hook_share(methods, table_hooks);
+    scene_share_set(methods, "_round", "setRound", 4);
+    scene_share_property(methods, "skin", "getSkin", "setSkin", 5);
+    scene_share_read(methods, "_background", "getBackground");
+    scene_share_read(methods, "_clip", "getClip");
+    scene_share_read(methods, "_align", "getAlign");
+    scene_share_read(methods, "cells", "getCells");
+    scene_share_read(methods, "cellDefaults", "defaults");
+    scene_share_read(methods, "rows", "getRows");
+    scene_share_read(methods, "columns", "getColumns");
+    scene_share_read(methods, "tableDebug", "getTableDebug");
+  }
+
   u_set(self, "modes", modes);
   u_set(self, "cache", u_at(state, 1));
   u_set(self, "tableClass", u_at(state, 4));
@@ -308,59 +367,7 @@ static zx_value table_new(zx_value state, zx_value args) {
   u_number(self, "rows", 0);
   u_number(self, "columns", 0);
   table_defaults(self);
-  u_set(self, "add", u_bind(table_add, self, 0, 0));
-  u_set(self, "stack", u_bind(table_add, self, 1, 0));
-  u_set(self, "row", zxv_bind(table_row, self));
-  u_set(self, "columnDefaults", zxv_bind(table_column, self));
-  u_set(self, "getCell", zxv_bind(table_lookup, self));
-  u_set(self, "getRow", zxv_bind(table_row_at, self));
-  u_set(self, "removeActor", u_bind(table_children, self, SG_REMOVE, 0));
-  u_set(self, "removeActorAt", u_bind(table_children, self, SG_REMOVE_AT, 0));
-  u_set(self, "clearChildren", u_bind(table_children, self, SG_CLEAR, 0));
-  u_set(self, "reset", zxv_bind(table_reset, self));
-  u_set(self, "invalidate", zxv_bind(table_invalidate, self));
-  u_set(self, "layout", zxv_bind(table_layout, self));
-  u_set(self, "draw", zxv_bind(table_draw, self));
-  hook_share(self, table_hooks);
-  u_set(self, "setClip", u_bind(container_clip, self, 0, 0));
-  u_set(self, "clip", u_bind(container_clip, self, 1, 0));
-  u_set(self, "setRound",
-        zxv_bind(scene_set, zxv_list(self, zxv_string("_round"), zxv_number(4))));
-  u_set(self, "background", u_bind(table_background, self, 1, 0));
-  u_set(self, "setBackground", u_bind(table_background, self, 0, 0));
-  scene_property(self, "skin", "getSkin", "setSkin", 5);
-  scene_read(self, "_background", "getBackground");
-  scene_read(self, "_clip", "getClip");
-  scene_read(self, "_align", "getAlign");
-  scene_read(self, "cells", "getCells");
-  scene_read(self, "cellDefaults", "defaults");
-  scene_read(self, "rows", "getRows");
-  scene_read(self, "columns", "getColumns");
-  scene_read(self, "tableDebug", "getTableDebug");
-  const char *debug[] = {"setDebug",  "debug",      "debugTable",
-                         "debugCell", "debugActor", "debugAll"};
-  const char *align[] = {"align", "center", "top", "bottom", "left", "right"};
-  const char *getters[] = {"getPadTop",   "getPadLeft", "getPadBottom",
-                           "getPadRight", "getPadX",    "getPadY"};
-  const char *setters[] = {"padTop", "padLeft", "padBottom", "padRight"};
-  u_set(self, "pad", u_bind(layout_constrain, self, 10, 4));
-  for (int i = 0; i < 6; i++) {
-    u_set(self, debug[i], u_bind(table_debug, self, i, 0));
-    u_set(self, align[i], u_bind(layout_flags, self, LC_ALIGN + i, 0));
-    u_set(self, getters[i], u_bind(container_measure, self, 10 + i, 0));
-    if (i < 4) {
-      u_set(self, setters[i], u_bind(layout_constrain, self, 10 + i, 1));
-      zxv_set(self, zxv_concat(zxv_string(getters[i]), zxv_string("Value")),
-              u_bind(layout_read, self, 10 + i, 1));
-    }
-  }
-  const char *dimensions[] = {
-      "getMinWidth",       "getMinHeight",    "getPrefWidth",       "getPrefHeight",
-      "getColumnMinWidth", "getRowMinHeight", "getColumnPrefWidth", "getRowPrefHeight",
-      "getColumnWidth",    "getRowHeight"};
-  for (int i = 0; i < 10; i++) {
-    u_set(self, dimensions[i], u_bind(table_dimension, self, i, 0));
-  }
+
   return self;
 }
 
@@ -369,19 +376,18 @@ static zx_value table_constructor(zx_value modes, zx_value cache, zx_value cells
   zx_value state = zxv_list(modes, cache, cells, padding),
            ctor = zxv_bind(table_new, state);
   u_push(state, ctor);
-  const char *edges[] = {"backgroundTop", "backgroundLeft", "backgroundBottom",
-                         "backgroundRight"};
-  const char *getters[] = {"getTopHeight", "getLeftWidth", "getBottomHeight",
-                           "getRightWidth"};
-  for (int i = 0; i < 10; i++) {
-    u_push(padding, zxv_null());
-  }
+  static const char *const edges[] = {"backgroundTop", "backgroundLeft",
+                                      "backgroundBottom", "backgroundRight"};
+  static const char *const getters[] = {"getTopHeight", "getLeftWidth",
+                                        "getBottomHeight", "getRightWidth"};
+  gdx_extend(padding, zxv_length(padding) + 10, zxv_null());
   for (int i = 0; i < 4; i++) {
     zx_value value = zxv_record("get", zxv_bind(table_edge, zxv_string(getters[i])));
     u_push(padding, value);
     u_set(ctor, edges[i], value);
   }
-  const char *colors[] = {"debugTableColor", "debugCellColor", "debugActorColor"};
+  static const char *const colors[] = {"debugTableColor", "debugCellColor",
+                                       "debugActorColor"};
   for (int i = 0; i < 3; i++) {
     zx_value rgba = zxv_list(zxv_number(i == 1), zxv_number(i == 2), zxv_number(i == 0),
                              zxv_number(1));

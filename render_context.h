@@ -62,7 +62,7 @@ static int binder_recent(zx_value self, zx_value texture, int count, int *reused
 
 static zx_value binder_bind(zx_value self, zx_value texture) {
   int method = u_num(self, "_method"), count = u_num(self, "_count"), reused = 0;
-  const char *keys[] = {"uWrap", "vWrap", "minFilter", "magFilter"};
+  static const char *const keys[] = {"uWrap", "vWrap", "minFilter", "magFilter"};
   zx_value settings[4];
   int described = !u_is_undefined(u_get(draw_need(texture), "magFilter")) &&
                   u_is_undefined(u_get(texture, "glTarget"));
@@ -144,13 +144,19 @@ static zx_value binder_new(zx_value context, zx_value args) {
     u_push(u_get(self, "_textures"), zxv_null());
     u_push(u_get(self, "_units"), zxv_number(0));
   }
-  const char *names[] = {"begin",        "end",           "bind",
-                         "getBindCount", "getReuseCount", "resetCounts"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(binder_method, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "binder", 0, &methods)) {
+    static const char *const names[] = {"begin",        "end",           "bind",
+                                        "getBindCount", "getReuseCount", "resetCounts"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], binder_method, i, 0);
+    }
+    gdx_implement(methods, G3D_UTILS "TextureBinder");
+    gdx_identify(methods, G3D_UTILS "DefaultTextureBinder");
   }
-  gdx_implement(self, G3D_UTILS "TextureBinder");
-  return gdx_identify(self, G3D_UTILS "DefaultTextureBinder");
+
+  return self;
 }
 
 /* A render context skips driver calls that would not change the state. */
@@ -284,11 +290,18 @@ static zx_value context_new(zx_value context, zx_value args) {
                              zero, "_far", zero, "_cull", zero, "_mask", zxv_boolean(0),
                              "_blending", zxv_boolean(0));
   u_set(self, "_factors", zxv_list(zero, zero, zero, zero));
-  const char *names[] = {"begin",        "end",         "setDepthMask",
-                         "setDepthTest", "setBlending", "setCullFace"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(context_method, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"begin",        "end",         "setDepthMask",
+                                        "setDepthTest", "setBlending", "setCullFace"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], context_method, i, 0);
+    }
+    gdx_identify(methods, G3D_UTILS "RenderContext");
   }
-  return gdx_identify(self, G3D_UTILS "RenderContext");
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 #endif

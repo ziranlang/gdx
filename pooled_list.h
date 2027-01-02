@@ -114,11 +114,19 @@ static zx_value pooled_list_new(zx_value binding, zx_value args) {
   u_set(list, "__tail", zxv_null());
   u_set(list, "__cursor", zxv_null());
   u_set(list, "__current", zxv_null());
-  const char *names[] = {"add",  "addFirst", "size",   "iter",       "iterReverse",
-                         "next", "previous", "remove", "removeLast", "clear"};
-  for (int i = 0; i <= PL_CLEAR; i++) {
-    u_set(list, names[i], u_bind(pooled_list_method, list, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"add",         "addFirst", "size",     "iter",
+                                        "iterReverse", "next",     "previous", "remove",
+                                        "removeLast",  "clear"};
+    for (int i = 0; i <= PL_CLEAR; i++) {
+      gdx_share(methods, names[i], pooled_list_method, i, 0);
+    }
+    gdx_identify(methods, GDX_UTIL "PooledLinkedList");
   }
-  return gdx_identify(list, GDX_UTIL "PooledLinkedList");
+  zxv_set_prototype(list, methods);
+
+  return list;
 }
 #endif

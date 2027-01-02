@@ -431,8 +431,9 @@ static zx_value exact_method(zx_value binding, zx_value args) {
 
 static zx_value exact_new(zx_value context, zx_value args) {
   zx_value self = zxv_object();
-  const char *names[] = {"orient2d", "orient2dfast", "orient3d", "orient3dfast",
-                         "incircle", "incirclefast", "insphere", "inspherefast"};
+  static const char *const names[] = {"orient2d",     "orient2dfast", "orient3d",
+                                      "orient3dfast", "incircle",     "incirclefast",
+                                      "insphere",     "inspherefast"};
   for (int i = 0; i < 8; i++) {
     u_set(self, names[i], zxv_bind(exact_method, zxv_number(i)));
   }

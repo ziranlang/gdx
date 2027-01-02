@@ -404,16 +404,21 @@ static zx_value view_new(zx_value context, zx_value args) {
       u_set(self, methods[i].name, u_bind(view_call, self, methods[i].op, kind));
     }
   }
-  if (kind != DRAW_BATCH) {
-    u_set(self, "renderTileLayer", u_bind(view_call, self, VIEW_TILES, kind));
+  zx_value shared;
+  if (gdx_class(self, "view", kind, &shared)) {
+    if (kind != DRAW_BATCH) {
+      gdx_share(shared, "renderTileLayer", view_call, VIEW_TILES, kind);
+    }
+    gdx_implement(shared, MAP_PACKAGE "MapRenderer");
+    gdx_implement(shared, MAP_PACKAGE "tiled.TiledMapRenderer");
+    gdx_implement(shared, "com.badlogic.gdx.utils.Disposable");
+    gdx_identify(shared, renderer_names[kind]);
   }
-  gdx_implement(self, MAP_PACKAGE "MapRenderer");
-  gdx_implement(self, MAP_PACKAGE "tiled.TiledMapRenderer");
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
+
   if (!cached) {
     gdx_implement(self, renderer_names[DRAW_BATCH]);
   }
-  return gdx_identify(self, renderer_names[kind]);
+  return self;
 }
 
 static zx_value view_class(int kind) {

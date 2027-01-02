@@ -7,7 +7,7 @@
 #define LZ_NAME "com.badlogic.gdx.utils.compression."
 
 static void lz_bind_all(zx_value self, zx_value (*call)(zx_value, zx_value),
-                        const char **names, int count) {
+                        const char *const *names, int count) {
   for (int i = 0; i < count; i++) {
     u_set(self, names[i], u_bind(call, self, i, 0));
   }
@@ -17,11 +17,7 @@ static zx_value lz_zeros(int count) {
   if (count < 0) {
     lz_throw("NegativeArraySizeException", NULL);
   }
-  zx_value list = zxv_array();
-  while (count-- > 0) {
-    u_push(list, zxv_number(0));
-  }
-  return list;
+  return gdx_extend(zxv_array(), count, zxv_number(0));
 }
 
 static zx_value lz_init_models(zx_value context, zx_value args) {
@@ -119,9 +115,10 @@ static zx_value lz_out_new(zx_value context, zx_value args) {
   u_number(self, "_cacheSize", 0);
   u_number(self, "_cache", 0);
   u_number(self, "_position", 0);
-  const char *names[] = {"SetStream",        "ReleaseStream",       "Init",
-                         "FlushData",        "FlushStream",         "ShiftLow",
-                         "EncodeDirectBits", "GetProcessedSizeAdd", "Encode"};
+  static const char *const names[] = {
+      "SetStream",        "ReleaseStream",       "Init",
+      "FlushData",        "FlushStream",         "ShiftLow",
+      "EncodeDirectBits", "GetProcessedSizeAdd", "Encode"};
   lz_bind_all(self, lz_out_call, names, u_count(names));
   return gdx_identify(self, LZ_NAME "rangecoder.Encoder");
 }
@@ -139,7 +136,7 @@ static zx_value lz_price_call(zx_value op, zx_value args) {
 static zx_value lz_out_class(void) {
   zx_value type = gdx_register(zxv_bind(lz_out_new, zxv_null()),
                                LZ_NAME "rangecoder.Encoder", GDX_DEFAULT_CTOR, NULL);
-  const char *names[] = {"GetPrice", "GetPrice0", "GetPrice1"};
+  static const char *const names[] = {"GetPrice", "GetPrice0", "GetPrice1"};
   for (int i = 0; i < 3; i++) {
     u_set(type, names[i], zxv_bind(lz_price_call, zxv_number(i)));
   }
@@ -185,8 +182,8 @@ static zx_value lz_in_call(zx_value binding, zx_value args) {
 static zx_value lz_in_new(zx_value context, zx_value args) {
   zx_value self =
       zxv_record("Stream", zxv_null(), "Range", zxv_number(0), "Code", zxv_number(0));
-  const char *names[] = {"SetStream", "ReleaseStream", "Init", "DecodeDirectBits",
-                         "DecodeBit"};
+  static const char *const names[] = {"SetStream", "ReleaseStream", "Init",
+                                      "DecodeDirectBits", "DecodeBit"};
   lz_bind_all(self, lz_in_call, names, u_count(names));
   return gdx_identify(self, LZ_NAME "rangecoder.Decoder");
 }
@@ -238,14 +235,19 @@ static zx_value lz_bits_new(zx_value decoder, zx_value args) {
   int decode = zxv_truth(decoder), levels = u_int(args, 0);
   zx_value self = zxv_record("NumBitLevels", zxv_number(levels), "Models",
                              lz_zeros((int)(1u << (levels & 31))));
-  const char *names[][5] = {
+  static const char *const names[][5] = {
       {"Init", "Encode", "ReverseEncode", "GetPrice", "ReverseGetPrice"},
       {"Init", "Decode", "ReverseDecode"}};
-  for (int i = 0; i < (decode ? 3 : 5); i++) {
-    u_set(self, names[decode][i], u_bind(lz_bits_call, self, i, decode));
+  zx_value methods;
+  if (gdx_class(self, "lz_bits", decode, &methods)) {
+    for (int i = 0; i < (decode ? 3 : 5); i++) {
+      gdx_share(methods, names[decode][i], lz_bits_call, i, decode);
+    }
+    gdx_identify(methods, decode ? LZ_NAME "rangecoder.BitTreeDecoder"
+                                 : LZ_NAME "rangecoder.BitTreeEncoder");
   }
-  return gdx_identify(self, decode ? LZ_NAME "rangecoder.BitTreeDecoder"
-                                   : LZ_NAME "rangecoder.BitTreeEncoder");
+
+  return self;
 }
 
 static zx_value lz_bits_static(zx_value op, zx_value args) {

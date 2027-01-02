@@ -10,7 +10,7 @@ typedef enum { FRAME_PLAIN, FRAME_FLOAT, FRAME_CUBE } FrameKind;
 static zx_value frame_new(int kind, zx_value builder);
 
 static zx_value frame_texture_spec(zx_value args, const char *flag) {
-  const char *flags[] = {"isFloat", "isGpuOnly", "isDepth", "isStencil"};
+  static const char *const flags[] = {"isFloat", "isGpuOnly", "isDepth", "isStencil"};
   zx_value spec = zxv_record("internalFormat", u_at(args, 0), "format", u_at(args, 1),
                              "type", u_at(args, 2));
   for (int i = 0; i < u_count(flags); i++) {
@@ -55,10 +55,12 @@ static const char *builder_methods[] = {"addColorTextureAttachment",
 /* One render buffer of each of these kinds, with the flag that says it is there. */
 static zx_value builder_buffer(zx_value self, int op, zx_value format) {
   int kind = (op - ADD_DEPTH_BUFFER) % 4;
-  const char *specs[] = {"depthRenderBufferSpec", "", "stencilRenderBufferSpec",
-                         "packedStencilDepthRenderBufferSpec"};
-  const char *flags[] = {"hasDepthRenderBuffer", "", "hasStencilRenderBuffer",
-                         "hasPackedStencilDepthRenderBuffer"};
+  static const char *const specs[] = {"depthRenderBufferSpec", "",
+                                      "stencilRenderBufferSpec",
+                                      "packedStencilDepthRenderBufferSpec"};
+  static const char *const flags[] = {"hasDepthRenderBuffer", "",
+                                      "hasStencilRenderBuffer",
+                                      "hasPackedStencilDepthRenderBuffer"};
   u_set(self, specs[kind], zxv_record("internalFormat", format));
   u_set(self, flags[kind], zxv_boolean(1));
   return self;
@@ -121,18 +123,24 @@ static zx_value builder_new(zx_value kind, zx_value args) {
                  "samples", u_is_undefined(samples) ? zxv_number(0) : samples);
   u_set(self, "textureAttachmentSpecs", zxv_call0(list));
   u_set(self, "colorRenderBufferSpecs", zxv_call0(list));
-  const char *specs[] = {"stencilRenderBufferSpec", "depthRenderBufferSpec",
-                         "packedStencilDepthRenderBufferSpec"};
-  const char *flags[] = {"hasStencilRenderBuffer", "hasDepthRenderBuffer",
-                         "hasPackedStencilDepthRenderBuffer"};
+  static const char *const specs[] = {"stencilRenderBufferSpec",
+                                      "depthRenderBufferSpec",
+                                      "packedStencilDepthRenderBufferSpec"};
+  static const char *const flags[] = {"hasStencilRenderBuffer", "hasDepthRenderBuffer",
+                                      "hasPackedStencilDepthRenderBuffer"};
   for (int i = 0; i < u_count(specs); i++) {
     u_set(self, specs[i], zxv_null());
     u_set(self, flags[i], zxv_boolean(0));
   }
-  for (int i = 0; i < u_count(builder_methods); i++) {
-    u_set(self, builder_methods[i], u_bind(builder_call, self, i, 0));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    for (int i = 0; i < u_count(builder_methods); i++) {
+      gdx_share(methods, builder_methods[i], builder_call, i, 0);
+    }
+    gdx_implement(methods, FRAME_NAME ".GLFrameBufferBuilder");
   }
-  gdx_implement(self, FRAME_NAME ".GLFrameBufferBuilder");
+  zxv_set_prototype(self, methods);
+
   return gdx_identify(self, builder_names[(int)zxv_as_number(kind)]);
 }
 

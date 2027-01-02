@@ -125,7 +125,7 @@ static zx_value layout_flags(zx_value binding, zx_value args) {
   } else if (op == LC_COLSPAN) {
     u_number(self, "_colspan", u_int(args, 0));
   } else if (op == LC_BOUNDS) {
-    const char *keys[] = {"actorX", "actorY", "actorWidth", "actorHeight"};
+    static const char *const keys[] = {"actorX", "actorY", "actorWidth", "actorHeight"};
     for (int i = 0; i < 4; i++) {
       u_number(self, keys[i], (float)u_at_number(args, i));
     }
@@ -160,6 +160,9 @@ static const char *cell_flags[] = {"_fillX",    "_fillY",    "_expandX", "_expan
                                    "_uniformX", "_uniformY", "_colspan", "_align"};
 static const char *cell_edges[] = {"computedTop", "computedLeft", "computedBottom",
                                    "computedRight"};
+
+static const char *const cell_bounds[] = {"actorX", "actorY", "actorWidth",
+                                          "actorHeight"};
 
 static zx_value layout_actor(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), table = u_get(self, "table"),
@@ -209,12 +212,19 @@ static zx_value layout_reset(zx_value self, zx_value args) {
 
 static zx_value container_measure(zx_value binding, zx_value args);
 
-static void layout_methods(zx_value self, int container) {
-  const char *names[] = {"minWidth",    "minHeight",  "prefWidth", "prefHeight",
-                         "maxWidth",    "maxHeight",  "spaceTop",  "spaceLeft",
-                         "spaceBottom", "spaceRight", "padTop",    "padLeft",
-                         "padBottom",   "padRight"};
-  const char *getters[] = {
+static const char *const layout_value_getters[] = {
+    "getMinWidthValue",   "getMinHeightValue", "getPrefWidthValue",
+    "getPrefHeightValue", "getMaxWidthValue",  "getMaxHeightValue",
+    "getSpaceTopValue",   "getSpaceLeftValue", "getSpaceBottomValue",
+    "getSpaceRightValue", "getPadTopValue",    "getPadLeftValue",
+    "getPadBottomValue",  "getPadRightValue"};
+
+static void layout_methods(zx_value methods, int container) {
+  static const char *const names[] = {
+      "minWidth",  "minHeight", "prefWidth", "prefHeight",  "maxWidth",
+      "maxHeight", "spaceTop",  "spaceLeft", "spaceBottom", "spaceRight",
+      "padTop",    "padLeft",   "padBottom", "padRight"};
+  static const char *const getters[] = {
       "getMinWidth",    "getMinHeight",  "getPrefWidth", "getPrefHeight",
       "getMaxWidth",    "getMaxHeight",  "getSpaceTop",  "getSpaceLeft",
       "getSpaceBottom", "getSpaceRight", "getPadTop",    "getPadLeft",
@@ -224,50 +234,50 @@ static void layout_methods(zx_value self, int container) {
       continue;
     }
     if (container) {
-      u_set(self, getters[i], u_bind(container_measure, self, i, 0));
+      gdx_share(methods, getters[i], container_measure, i, 0);
     } else {
-      u_set(self, getters[i], u_bind(layout_read, self, i, 0));
+      gdx_share(methods, getters[i], layout_read, i, 0);
     }
     if (i < 14) {
       if (!container || i != 0) {
-        zxv_set(self, zxv_concat(zxv_string(getters[i]), zxv_string("Value")),
-                u_bind(layout_read, self, i, 1));
+        gdx_share(methods, layout_value_getters[i], layout_read, i, 1);
       }
-      u_set(self, names[i], u_bind(layout_constrain, self, i, 1));
+      gdx_share(methods, names[i], layout_constrain, i, 1);
     }
   }
-  const char *groups[] = {"size",     "width",   "height", "minSize",
-                          "prefSize", "maxSize", "space",  "pad"};
-  int offsets[] = {0, 0, 1, 0, 2, 4, 6, 10};
-  int spans[] = {6, 3, 3, 2, 2, 2, 4, 4};
+  static const char *const groups[] = {"size",     "width",   "height", "minSize",
+                                       "prefSize", "maxSize", "space",  "pad"};
+  static const int offsets[] = {0, 0, 1, 0, 2, 4, 6, 10};
+  static const int spans[] = {6, 3, 3, 2, 2, 2, 4, 4};
   for (int i = 0; i < 8; i++) {
     if (container && i == 6) {
       continue;
     }
-    u_set(self, groups[i], u_bind(layout_constrain, self, offsets[i], spans[i]));
+    gdx_share(methods, groups[i], layout_constrain, offsets[i], spans[i]);
   }
-  const char *flags[] = {"fill",  "grow",   "expand",  "uniform",
-                         "align", "center", "top",     "bottom",
-                         "left",  "right",  "colspan", "setActorBounds"};
+  static const char *const flags[] = {"fill",  "grow",   "expand",  "uniform",
+                                      "align", "center", "top",     "bottom",
+                                      "left",  "right",  "colspan", "setActorBounds"};
+  static const char *const across[] = {"fillX", "growX", "expandX", "uniformX"};
+  static const char *const along[] = {"fillY", "growY", "expandY", "uniformY"};
   for (int i = 0; i < 12; i++) {
     if (container && i != LC_FILL && (i < LC_ALIGN || i > LC_RIGHT)) {
       continue;
     }
-    u_set(self, flags[i], u_bind(layout_flags, self, i, 0));
+    gdx_share(methods, flags[i], layout_flags, i, 0);
     if (i < 4) {
-      zxv_set(self, zxv_concat(zxv_string(flags[i]), zxv_string("X")),
-              u_bind(layout_flags, self, i, 1));
-      zxv_set(self, zxv_concat(zxv_string(flags[i]), zxv_string("Y")),
-              u_bind(layout_flags, self, i, 2));
+      gdx_share(methods, across[i], layout_flags, i, 1);
+      gdx_share(methods, along[i], layout_flags, i, 2);
     }
   }
-  const char *reads[] = {"getFillX",    "getFillY",    "getExpandX", "getExpandY",
-                         "getUniformX", "getUniformY", "getColspan", "getAlign"};
+  static const char *const reads[] = {"getFillX",   "getFillY",    "getExpandX",
+                                      "getExpandY", "getUniformX", "getUniformY",
+                                      "getColspan", "getAlign"};
   for (int i = 0; i < 8; i++) {
     if (container && i > 1 && i != 7) {
       continue;
     }
-    scene_read(self, cell_flags[i], reads[i]);
+    scene_share_read(methods, cell_flags[i], reads[i]);
   }
 }
 
@@ -276,41 +286,49 @@ static zx_value layout_cell_new(zx_value state, zx_value args) {
   u_set(self, "cache", u_get(state, "cache"));
   u_set(self, "defaults", defaults);
   layout_reset(self, args);
-  u_set(self, "reset", zxv_bind(layout_reset, self));
-  layout_methods(self, 0);
-  scene_property(self, "table", "getTable", "setTable", 7);
-  scene_read(self, "actor", "getActor");
-  scene_read(self, "endRow", "isEndRow");
+  zx_value methods;
+  if (gdx_class(self, "layout_cell", 0, &methods)) {
+    gdx_share_self(methods, "reset", layout_reset);
+    gdx_share(methods, "setActor", layout_actor, 0, 0);
+    gdx_share_again(methods, "clearActor", "setActor");
+    gdx_share(methods, "hasActor", layout_actor, 1, 0);
+    gdx_share(methods, "row", layout_actor, 2, 0);
+    gdx_share(methods, "toString", layout_actor, 3, 0);
+    scene_share_property(methods, "table", "getTable", "setTable", 7);
+    scene_share_read(methods, "actor", "getActor");
+    scene_share_read(methods, "endRow", "isEndRow");
+    scene_share_read(methods, "_row", "getRow");
+    scene_share_read(methods, "column", "getColumn");
+    layout_methods(methods, 0);
+    static const char *const padding[] = {"getComputedPadTop", "getComputedPadLeft",
+                                          "getComputedPadBottom",
+                                          "getComputedPadRight"};
+    static const char *const setters[] = {"setActorX", "setActorY", "setActorWidth",
+                                          "setActorHeight"};
+    static const char *const measure[] = {"getActorX", "getActorY", "getActorWidth",
+                                          "getActorHeight"};
+    for (int i = 0; i < 4; i++) {
+      scene_share_read(methods, cell_edges[i], padding[i]);
+      scene_share_property(methods, cell_bounds[i], measure[i], setters[i], 0);
+    }
+    gdx_identify(methods, SCENE_BASE "ui.Cell");
+  }
+
   u_number(self, "_row", 0);
   u_number(self, "column", 0);
-  scene_read(self, "_row", "getRow");
-  scene_read(self, "column", "getColumn");
-  u_set(self, "setActor", u_bind(layout_actor, self, 0, 0));
-  u_set(self, "clearActor", u_get(self, "setActor"));
-  u_set(self, "hasActor", u_bind(layout_actor, self, 1, 0));
-  u_set(self, "row", u_bind(layout_actor, self, 2, 0));
-  u_set(self, "toString", u_bind(layout_actor, self, 3, 0));
-  const char *padding[] = {"getComputedPadTop", "getComputedPadLeft",
-                           "getComputedPadBottom", "getComputedPadRight"};
-  const char *bounds[] = {"actorX", "actorY", "actorWidth", "actorHeight"};
-  const char *setters[] = {"setActorX", "setActorY", "setActorWidth", "setActorHeight"};
-  const char *measure[] = {"getActorX", "getActorY", "getActorWidth", "getActorHeight"};
+
   for (int i = 0; i < 4; i++) {
     u_number(self, cell_edges[i], 0);
-    scene_read(self, cell_edges[i], padding[i]);
-    u_number(self, bounds[i], 0);
-    scene_property(self, bounds[i], measure[i], setters[i], 0);
+    u_number(self, cell_bounds[i], 0);
   }
-  return gdx_identify(self, SCENE_BASE "ui.Cell");
+  return self;
 }
 
 static zx_value layout_cell_constructor(zx_value cache, zx_value values) {
   zx_value sizes = zxv_list(u_get(values, "minWidth"), u_get(values, "minHeight"),
                             u_get(values, "prefWidth"), u_get(values, "prefHeight"),
                             u_get(values, "maxWidth"), u_get(values, "maxHeight"));
-  for (int i = 0; i < 8; i++) {
-    u_push(sizes, u_get(values, "zero"));
-  }
+  gdx_extend(sizes, zxv_length(sizes) + 8, u_get(values, "zero"));
   zx_value base = zxv_record(
       "constraints", sizes, "_fillX", zxv_number(0), "_fillY", zxv_number(0),
       "_expandX", zxv_number(0), "_expandY", zxv_number(0), "_uniformX", zxv_null(),

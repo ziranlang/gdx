@@ -3,8 +3,8 @@
 
 /* The pooled input event retains its coordinates and key data across reset. */
 static void scene_reset(zx_value event) {
-  const char *references[] = {"stage", "target", "listenerActor"};
-  const char *flags[] = {"capture", "handled", "stopped", "cancelled"};
+  static const char *const references[] = {"stage", "target", "listenerActor"};
+  static const char *const flags[] = {"capture", "handled", "stopped", "cancelled"};
   for (int i = 0; i < 3; i++) {
     u_set(event, references[i], zxv_null());
   }
@@ -59,41 +59,52 @@ static zx_value scene_event_method(zx_value binding, zx_value args) {
 static zx_value scene_event_new(zx_value binding, zx_value args) {
   int input = zxv_truth(binding);
   zx_value self = zxv_object();
-  gdx_identify(self, GDX_POOLABLE);
-  gdx_identify(self, SCENE_BASE "Event");
-  if (input) {
-    gdx_identify(self, SCENE_BASE "InputEvent");
+  zx_value shared;
+  if (gdx_class(self, "scene_event", input, &shared)) {
+    static const char *const methods[] = {
+        "handle",  "stop", "cancel", "reset", "toCoordinates", "isTouchFocusCancel",
+        "toString"};
+    gdx_identify(shared, GDX_POOLABLE);
+    gdx_identify(shared, SCENE_BASE "Event");
+    if (input) {
+      gdx_identify(shared, SCENE_BASE "InputEvent");
+    }
+    for (int i = 0; i < (input ? 7 : 4); i++) {
+      gdx_share(shared, methods[i], scene_event_method, i, input);
+    }
+    scene_share_property(shared, "stage", "getStage", "setStage", 5);
+    scene_share_property(shared, "target", "getTarget", "setTarget", 7);
+    scene_share_property(shared, "listenerActor", "getListenerActor",
+                         "setListenerActor", 7);
+    scene_share_property(shared, "capture", "isCapture", "setCapture", 4);
+    scene_share_property(shared, "bubbles", "getBubbles", "setBubbles", 4);
+    scene_share_read(shared, "handled", "isHandled");
+    scene_share_read(shared, "stopped", "isStopped");
+    scene_share_read(shared, "cancelled", "isCancelled");
+    if (input) {
+      scene_share_property(shared, "type", "getType", "setType", 5);
+      scene_share_property(shared, "relatedActor", "getRelatedActor", "setRelatedActor",
+                           7);
+      scene_share_property(shared, "touchFocus", "getTouchFocus", "setTouchFocus", 4);
+    }
   }
+
   scene_reset(self);
-  const char *methods[] = {"handle",  "stop",          "cancel",
-                           "reset",   "toCoordinates", "isTouchFocusCancel",
-                           "toString"};
-  for (int i = 0; i < (input ? 7 : 4); i++) {
-    u_set(self, methods[i], u_bind(scene_event_method, self, i, input));
-  }
-  scene_property(self, "stage", "getStage", "setStage", 5);
-  scene_property(self, "target", "getTarget", "setTarget", 7);
-  scene_property(self, "listenerActor", "getListenerActor", "setListenerActor", 7);
-  scene_property(self, "capture", "isCapture", "setCapture", 4);
-  scene_property(self, "bubbles", "getBubbles", "setBubbles", 4);
-  scene_read(self, "handled", "isHandled");
-  scene_read(self, "stopped", "isStopped");
-  scene_read(self, "cancelled", "isCancelled");
+
   if (input) {
     u_set(self, "type", zxv_null());
     u_set(self, "relatedActor", zxv_null());
     u_set(self, "touchFocus", zxv_boolean(1));
-    scene_property(self, "type", "getType", "setType", 5);
-    scene_property(self, "relatedActor", "getRelatedActor", "setRelatedActor", 7);
-    scene_property(self, "touchFocus", "getTouchFocus", "setTouchFocus", 4);
-    const char *keys[] = {"stageX",  "stageY",  "scrollAmountX", "scrollAmountY",
-                          "pointer", "keyCode", "button",        "character"};
-    const char *getters[] = {"getStageX",        "getStageY",   "getScrollAmountX",
-                             "getScrollAmountY", "getPointer",  "getKeyCode",
-                             "getButton",        "getCharacter"};
-    const char *setters[] = {"setStageX",        "setStageY",   "setScrollAmountX",
-                             "setScrollAmountY", "setPointer",  "setKeyCode",
-                             "setButton",        "setCharacter"};
+
+    static const char *const keys[] = {"stageX",        "stageY",   "scrollAmountX",
+                                       "scrollAmountY", "pointer",  "keyCode",
+                                       "button",        "character"};
+    static const char *const getters[] = {
+        "getStageX",  "getStageY",  "getScrollAmountX", "getScrollAmountY",
+        "getPointer", "getKeyCode", "getButton",        "getCharacter"};
+    static const char *const setters[] = {
+        "setStageX",  "setStageY",  "setScrollAmountX", "setScrollAmountY",
+        "setPointer", "setKeyCode", "setButton",        "setCharacter"};
     for (int i = 0; i < 8; i++) {
       u_number(self, keys[i], 0);
       scene_property(self, keys[i], getters[i], setters[i], i < 4 ? 0 : i == 7 ? 6 : 1);
@@ -106,13 +117,19 @@ static zx_value scene_event_new(zx_value binding, zx_value args) {
 
 static zx_value focus_event_new(zx_value binding, zx_value args) {
   zx_value self = scene_event_new(zxv_boolean(0), args);
-  gdx_identify(self, FOCUS_EVENT);
+  zx_value methods;
+  if (gdx_class(self, "focus_event", 0, &methods)) {
+    gdx_identify(methods, FOCUS_EVENT);
+    scene_share_property(methods, "focused", "isFocused", "setFocused", 4);
+    scene_share_property(methods, "type", "getType", "setType", 5);
+    scene_share_property(methods, "relatedActor", "getRelatedActor", "setRelatedActor",
+                         7);
+  }
+
   u_set(self, "focused", zxv_boolean(0));
   u_set(self, "type", zxv_null());
   u_set(self, "relatedActor", zxv_null());
-  scene_property(self, "focused", "isFocused", "setFocused", 4);
-  scene_property(self, "type", "getType", "setType", 5);
-  scene_property(self, "relatedActor", "getRelatedActor", "setRelatedActor", 7);
+
   return self;
 }
 

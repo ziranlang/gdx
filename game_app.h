@@ -142,11 +142,17 @@ static zx_value clipboard_method(zx_value binding, zx_value args) {
 
 static zx_value clipboard_new(void) {
   zx_value self = zxv_record("_text", zxv_null());
-  const char *names[] = {"getContents", "setContents", "hasContents"};
-  for (int i = 0; i < 3; i++) {
-    u_set(self, names[i], u_bind(clipboard_method, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"getContents", "setContents", "hasContents"};
+    for (int i = 0; i < 3; i++) {
+      gdx_share(methods, names[i], clipboard_method, i, 0);
+    }
+    gdx_implement(methods, GDX_CLIPBOARD);
   }
-  gdx_implement(self, GDX_CLIPBOARD);
+  zxv_set_prototype(self, methods);
+
   return self;
 }
 
@@ -176,12 +182,19 @@ static zx_value app_new(zx_value host, zx_value type) {
     u_set(logger, log_names[i], zxv_bind(log_line, zxv_number(i)));
     u_set(app, log_names[i], u_bind(app_log, app, i, 0));
   }
-  const char *names[] = {"postRunnable",         "exit",
-                         "addLifecycleListener", "removeLifecycleListener",
-                         "setLogLevel",          "setApplicationLogger"};
-  for (int i = 0; i <= APP_LOGGER; i++) {
-    u_set(app, names[i], u_bind(app_method, app, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {
+        "postRunnable",         "exit",
+        "addLifecycleListener", "removeLifecycleListener",
+        "setLogLevel",          "setApplicationLogger"};
+    for (int i = 0; i <= APP_LOGGER; i++) {
+      gdx_share(methods, names[i], app_method, i, 0);
+    }
   }
+  zxv_set_prototype(app, methods);
+
   u_set(app, "getType", getter(app, "_type"));
   u_set(app, "getLogLevel", getter(app, "_level"));
   u_set(app, "getApplicationLogger", getter(app, "_logger"));
@@ -205,8 +218,8 @@ static zx_value adapter_ignore(zx_value unused, zx_value args) {
 
 static zx_value screen_adapter_new(zx_value unused, zx_value args) {
   zx_value self = zxv_object();
-  const char *names[] = {"render", "resize", "show",   "hide",
-                         "pause",  "resume", "dispose"};
+  static const char *const names[] = {"render", "resize", "show",   "hide",
+                                      "pause",  "resume", "dispose"};
   for (int i = 0; i < u_count(names); i++) {
     u_set(self, names[i], zxv_bind(adapter_ignore, zxv_null()));
   }
@@ -216,7 +229,8 @@ static zx_value screen_adapter_new(zx_value unused, zx_value args) {
 
 static zx_value adapter_new(zx_value unused, zx_value args) {
   zx_value self = zxv_object();
-  const char *names[] = {"create", "resize", "render", "pause", "resume", "dispose"};
+  static const char *const names[] = {"create", "resize", "render",
+                                      "pause",  "resume", "dispose"};
   for (int i = 0; i < u_count(names); i++) {
     u_set(self, names[i], zxv_bind(adapter_ignore, zxv_null()));
   }

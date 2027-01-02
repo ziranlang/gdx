@@ -87,17 +87,24 @@ static zx_value effect_new(zx_value unused, zx_value args) {
     items = pc_copies(u_get(first, "controllers"));
   }
   u_set(self, "controllers", pc_list(items));
-  const char *names[] = {
-      "init",           "start",          "end",      "reset",      "update",
-      "draw",           "setTransform",   "rotate",   "translate",  "scale",
-      "dispose",        "save",           "load",     "isComplete", "getControllers",
-      "findController", "getBoundingBox", "setBatch", "copy"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(effect_method, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {
+        "init",           "start",          "end",      "reset",      "update",
+        "draw",           "setTransform",   "rotate",   "translate",  "scale",
+        "dispose",        "save",           "load",     "isComplete", "getControllers",
+        "findController", "getBoundingBox", "setBatch", "copy"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], effect_method, i, 0);
+    }
+    gdx_implement(methods, "com.badlogic.gdx.utils.Disposable");
+    gdx_implement(methods, CONFIGURABLE);
+    gdx_identify(methods, PARTICLES "ParticleEffect");
   }
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
-  gdx_implement(self, CONFIGURABLE);
-  return gdx_identify(self, PARTICLES "ParticleEffect");
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 enum {
@@ -155,14 +162,21 @@ static zx_value system_new(zx_value unused, zx_value args) {
   zx_value self = zxv_object();
   u_set(self, "__effects", pc_list(zxv_array()));
   u_set(self, "__batches", pc_list(zxv_array()));
-  const char *names[] = {
-      "add",   "remove", "removeAll", "update",         "updateAndDraw",
-      "begin", "draw",   "end",       "getRenderables", "getBatches"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(system_method, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {
+        "add",   "remove", "removeAll", "update",         "updateAndDraw",
+        "begin", "draw",   "end",       "getRenderables", "getBatches"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], system_method, i, 0);
+    }
+    gdx_implement(methods, "com.badlogic.gdx.graphics.g3d.RenderableProvider");
+    gdx_identify(methods, PARTICLES "ParticleSystem");
   }
-  gdx_implement(self, "com.badlogic.gdx.graphics.g3d.RenderableProvider");
-  return gdx_identify(self, PARTICLES "ParticleSystem");
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 static zx_value system_shared(zx_value type, zx_value args) {

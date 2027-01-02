@@ -131,9 +131,7 @@ static void setter_ambient(zx_value setter, zx_value shader, int id,
            cube = u_get(setter, "_cube"), data = u_get(cube, "data");
   if (u_is_null(u_get(draw_need(renderable), "environment"))) {
     zx_value ones = zxv_array();
-    for (int i = 0; i < 18; i++) {
-      u_push(ones, zxv_number(1));
-    }
+    gdx_extend(ones, 18, zxv_number(1));
     program_call(shader, "setUniform3fv",
                  zxv_list(location, ones, zxv_number(0), zxv_number(18)));
     return;
@@ -255,7 +253,11 @@ static zx_value setter_new(int op, int index) {
   } else if (op == SET_NORMALS) {
     u_set(self, "_temp", zxv_call0(zxv_import("./math.c", "Matrix3")));
   }
-  u_set(self, "set", zxv_bind(setter_set, self));
+  zx_value methods;
+  if (gdx_class(self, "setter", 0, &methods)) {
+    gdx_share_self(methods, "set", setter_set);
+  }
+
   return self;
 }
 
@@ -265,9 +267,7 @@ static zx_value setter_bones_new(zx_value context, zx_value args) {
   if (count < 0) {
     draw_error("NegativeArraySizeException", zxv_null());
   }
-  for (int i = 0; i < count * 16; i++) {
-    u_push(values, zxv_number(0));
-  }
+  gdx_extend(values, count * 16, zxv_number(0));
   u_set(self, "bones", values);
   return gdx_identify(self, SHADERS "DefaultShader.Setters.Bones");
 }

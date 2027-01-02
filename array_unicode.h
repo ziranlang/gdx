@@ -134,20 +134,23 @@ static zx_value char_extra(zx_value binding, zx_value args) {
 }
 
 static void char_extra_bind(zx_value self) {
-  u_set(self, "appendSeparatorOrDefault", u_bind(char_extra, self, CHAR_SEPARATOR, 1));
-  const char *names[] = {"codePointAt",
-                         "codePointBefore",
-                         "codePointCount",
-                         "offsetByCodePoints",
-                         "appendCodePoint",
-                         "appendPadding",
-                         "appendFixedWidthPadLeft",
-                         "appendFixedWidthPadRight",
-                         "appendNull",
-                         "appendLine",
-                         "appendln",
-                         "appendSeparator"};
-  for (int i = 0; i <= CHAR_SEPARATOR; i++) {
-    u_set(self, names[i], u_bind(char_extra, self, i, 0));
+  zx_value methods;
+  if (gdx_class(self, "char_extra_bind", 0, &methods)) {
+    static const char *const names[] = {"codePointAt",
+                                        "codePointBefore",
+                                        "codePointCount",
+                                        "offsetByCodePoints",
+                                        "appendCodePoint",
+                                        "appendPadding",
+                                        "appendFixedWidthPadLeft",
+                                        "appendFixedWidthPadRight",
+                                        "appendNull",
+                                        "appendLine",
+                                        "appendln",
+                                        "appendSeparator"};
+    gdx_share(methods, "appendSeparatorOrDefault", char_extra, CHAR_SEPARATOR, 1);
+    for (int i = 0; i <= CHAR_SEPARATOR; i++) {
+      gdx_share(methods, names[i], char_extra, i, 0);
+    }
   }
 }

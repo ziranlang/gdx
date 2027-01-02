@@ -379,16 +379,6 @@ static zx_value json_class_call(zx_value self, zx_value args) {
 }
 
 static zx_value json_new_json(zx_value context, zx_value args) {
-  static const char *names[] = {
-      "addClassTag",     "getClass",         "getTag",
-      "setSerializer",   "getSerializer",    "setElementType",
-      "setDeprecated",   "sortFields",       "toJson",
-      "setWriter",       "writeFields",      "writeField",
-      "writeValue",      "writeObjectStart", "writeObjectEnd",
-      "writeArrayStart", "writeType",        "fromJson",
-      "readField",       "readFields",       "ignoreUnknownField",
-      "readValue",       "copyFields",       "newInstance",
-      "prettyPrint"};
   zx_value modes = zxv_import("./contracts.c", "OutputType"),
            self = zxv_record("_ignoreUnknown", zxv_boolean(0), "_ignoreDeprecated",
                              zxv_boolean(0), "_readDeprecated", zxv_boolean(0),
@@ -399,15 +389,32 @@ static zx_value json_new_json(zx_value context, zx_value args) {
   u_set(self, "_outputType", gdx_count(args) ? u_at(args, 0) : u_get(modes, "minimal"));
   u_set(self, "_reader", zxv_call0(zxv_import("./records.c", "JsonReader")));
   u_set(self, "_named", zxv_object());
-  const char *tables[] = {"_tags", "_serializers", "_prototypes", "_notes"};
+  static const char *const tables[] = {"_tags", "_serializers", "_prototypes",
+                                       "_notes"};
   for (int i = 0; i < u_count(tables); i++) {
     u_set(self, tables[i], zxv_array());
   }
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(json_call, self, i, 0));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *names[] = {
+        "addClassTag",     "getClass",         "getTag",
+        "setSerializer",   "getSerializer",    "setElementType",
+        "setDeprecated",   "sortFields",       "toJson",
+        "setWriter",       "writeFields",      "writeField",
+        "writeValue",      "writeObjectStart", "writeObjectEnd",
+        "writeArrayStart", "writeType",        "fromJson",
+        "readField",       "readFields",       "ignoreUnknownField",
+        "readValue",       "copyFields",       "newInstance",
+        "prettyPrint"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], json_call, i, 0);
+    }
+    gdx_share_self(methods, "_named_class", json_class_call);
+    gdx_share_again(methods, "writeArrayEnd", "writeObjectEnd");
+    gdx_identify(methods, JSON_NAME);
   }
-  u_set(self, "_named_class", zxv_bind(json_class_call, self));
-  u_set(self, "writeArrayEnd", u_get(self, "writeObjectEnd"));
+  zxv_set_prototype(self, methods);
+
   for (int i = 0; i < u_count(json_options); i++) {
     const JsonOption *option = &json_options[i];
     zx_value field = zxv_string(option->field);
@@ -420,7 +427,7 @@ static zx_value json_new_json(zx_value context, zx_value args) {
             zxv_bind(json_option, zxv_list(self, field, zxv_boolean(0))));
     }
   }
-  return gdx_identify(self, JSON_NAME);
+  return self;
 }
 
 static zx_value json_reader_only(zx_value context, zx_value args) {

@@ -128,8 +128,6 @@ static zx_value ip_new(zx_value context, zx_value args) {
   if (kind == IP_QUEUE) {
     u_set(self, "_pending", zxv_array());
     u_number(self, "_time", 0);
-    u_set(self, "drain", zxv_bind(ip_drain, self));
-    u_set(self, "getCurrentEventTime", zxv_bind(ip_time, self));
   } else if (kind == IP_MULTIPLEXER) {
     zx_value list =
         zxv_call1(zxv_import("./collections.c", "SnapshotArray"), zxv_number(4));
@@ -137,23 +135,33 @@ static zx_value ip_new(zx_value context, zx_value args) {
     if (gdx_count(args)) {
       zxv_method1(list, "addAll", zxv_is_array(u_at(args, 0)) ? u_at(args, 0) : args);
     }
-    const char *ops[] = {"addProcessor", "removeProcessor", "size",
-                         "clear",        "setProcessors",   "getProcessors"};
+    static const char *const ops[] = {"addProcessor",  "removeProcessor",
+                                      "size",          "clear",
+                                      "setProcessors", "getProcessors"};
     for (int i = 0; i < u_count(ops); i++) {
       u_set(self, ops[i], u_bind(ip_list_method, list, i, 0));
     }
   }
-  for (int i = 0; i < u_count(ip_names); i++) {
-    if (kind != IP_QUEUE || i != IP_CANCEL) {
-      u_set(self, ip_names[i], u_bind(ip_event, self, kind, i));
+  zx_value methods;
+  if (gdx_class(self, "ip", kind, &methods)) {
+    for (int i = 0; i < u_count(ip_names); i++) {
+      if (kind != IP_QUEUE || i != IP_CANCEL) {
+        gdx_share(methods, ip_names[i], ip_event, kind, i);
+      }
     }
+    if (kind != IP_QUEUE) {
+      gdx_implement(methods, "com.badlogic.gdx.InputProcessor");
+    }
+    static const char *const classes[] = {"com.badlogic.gdx.InputAdapter",
+                                          "com.badlogic.gdx.InputMultiplexer",
+                                          "com.badlogic.gdx.InputEventQueue"};
+    if (kind == IP_QUEUE) {
+      gdx_share_self(methods, "drain", ip_drain);
+      gdx_share_self(methods, "getCurrentEventTime", ip_time);
+    }
+    gdx_identify(methods, classes[kind]);
   }
-  const char *classes[] = {"com.badlogic.gdx.InputAdapter",
-                           "com.badlogic.gdx.InputMultiplexer",
-                           "com.badlogic.gdx.InputEventQueue"};
-  if (kind != IP_QUEUE) {
-    gdx_implement(self, "com.badlogic.gdx.InputProcessor");
-  }
-  return gdx_identify(self, classes[kind]);
+
+  return self;
 }
 #endif

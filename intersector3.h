@@ -391,7 +391,7 @@ static zx_value ix3_method(zx_value binding, zx_value args) {
 }
 
 static void ix3_register(zx_value type) {
-  const char *methods[] = {
+  static const char *const methods[] = {
       "intersectSegmentPlane",      "intersectLinePlane",
       "intersectRayPlane",          "intersectPlanes",
       "intersectBoundsPlaneFast",   "intersectRayTriangle",

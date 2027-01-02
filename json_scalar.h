@@ -46,7 +46,8 @@ static void json_scalar(zx_value self, zx_value value, zx_value text) {
   } else if (!u_is_undefined(u_get(value, "ordinal"))) {
     u_set(self, "valueType", value);
   } else {
-    const char *fields[] = {"valueType", "stringValue", "longValue", "doubleValue"};
+    static const char *const fields[] = {"valueType", "stringValue", "longValue",
+                                         "doubleValue"};
     for (int i = 0; i < u_count(fields); i++) {
       u_set(self, fields[i], u_get(value, fields[i]));
     }
@@ -75,8 +76,8 @@ static zx_value json_convert(zx_value self, int target, zx_value array) {
   zx_value text = u_get(self, "stringValue");
   if (kind < JV_STRING || (kind == JV_NULL && target != J_STRING)) {
     /* In the order of the kinds above. */
-    const char *names[] = {"string",  "float", "double", "long", "int",
-                           "boolean", "byte",  "short",  "char"};
+    static const char *const names[] = {"string",  "float", "double", "long", "int",
+                                        "boolean", "byte",  "short",  "char"};
     zx_value what = zxv_concat(zxv_string(names[target]), zxv_string(": "));
     gdx_raise_with("IllegalStateException", "Value cannot be converted to ",
                    zxv_concat(what, json_kind_name(self)));

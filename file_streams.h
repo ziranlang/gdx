@@ -120,9 +120,9 @@ static zx_value file_input(zx_value data, int chars, int buffered) {
   zx_value self = zxv_record("data", data, "at", zxv_number(0), "saved", zxv_number(-1),
                              "chars", zxv_boolean(chars), "buffered",
                              zxv_boolean(buffered), "closed", zxv_boolean(0));
-  const char *names[] = {"read",      "readAllBytes", "readLine",
-                         "available", "skip",         "markSupported",
-                         "mark",      "reset",        "close"};
+  static const char *const names[] = {"read",      "readAllBytes", "readLine",
+                                      "available", "skip",         "markSupported",
+                                      "mark",      "reset",        "close"};
   for (int i = 0; i < u_count(names); i++) {
     if (chars ? i == INPUT_READ_ALL : i == INPUT_LINE) {
       continue;
@@ -201,10 +201,15 @@ static zx_value file_output_call(zx_value binding, zx_value args) {
 static zx_value file_output(zx_value file, zx_value charset) {
   zx_value self = zxv_record("file", file, "charset", charset, "held", zxv_string(""),
                              "started", zxv_boolean(0), "closed", zxv_boolean(0));
-  const char *names[] = {"write", "flush", "close", "append"};
-  for (int i = 0; i < (u_is_null(charset) ? OUTPUT_APPEND : OUTPUT_APPEND + 1); i++) {
-    u_set(self, names[i], u_bind(file_output_call, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "file_output", !u_is_null(charset), &methods)) {
+    static const char *const names[] = {"write", "flush", "close", "append"};
+    for (int i = 0; i < (u_is_null(charset) ? OUTPUT_APPEND : OUTPUT_APPEND + 1); i++) {
+      gdx_share(methods, names[i], file_output_call, i, 0);
+    }
   }
+
   return self;
 }
 

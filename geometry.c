@@ -38,7 +38,7 @@ static zx_value shape_string(zx_value self, zx_value args) {
     const char *fields[] = {"x", "y", "radius"};
     return gdx_float_fields(self, fields, 3, "", "");
   }
-  const char *fields[] = {"x", "y", "z"};
+  static const char *const fields[] = {"x", "y", "z"};
   zx_value text = zxv_string("(");
   for (int i = 0; i < (kind == SH_GRID3 ? 3 : 2); ++i) {
     if (i) {
@@ -80,14 +80,16 @@ static zx_value shape_method(zx_value captured, zx_value args) {
         return zxv_boolean(0);
       }
     }
-    return zxv_boolean(kind != SH_GRID3 || u_num(self, "z") == u_num(first, "z"));
+    return zxv_boolean((kind != SH_GRID3 || u_num(self, "z") == u_num(first, "z")) &&
+                       gdx_same_class(self, first));
   }
   if (op == SH_HASH) {
-    const char *circle[] = {"radius", "x", "y"},
-               *ellipse[] = {"height", "width", "x", "y"}, *grid[] = {"x", "y", "z"};
-    const char **keys = kind == SH_CIRCLE    ? circle
-                        : kind == SH_ELLIPSE ? ellipse
-                                             : grid;
+    static const char *const circle[] = {"radius", "x", "y"},
+                             *const ellipse[] = {"height", "width", "x", "y"},
+                             *const grid[] = {"x", "y", "z"};
+    const char *const *keys = kind == SH_CIRCLE    ? circle
+                              : kind == SH_ELLIPSE ? ellipse
+                                                   : grid;
     uint32_t hash = 1, prime = kind == SH_CIRCLE ? 41 : kind == SH_GRID3 ? 17 : 53;
     int n = kind == SH_ELLIPSE ? 4 : kind == SH_GRID2 ? 2 : 3;
     for (int i = 0; i < n; i++) {
@@ -98,7 +100,7 @@ static zx_value shape_method(zx_value captured, zx_value args) {
   }
   if (kind >= SH_GRID2) {
     int n = kind == SH_GRID2 ? 2 : 3;
-    const char *keys[] = {"x", "y", "z"};
+    static const char *const keys[] = {"x", "y", "z"};
     double input[] = {point.x, point.y, point.z};
     if (op == SH_COPY) {
       return shape_new(zxv_number(kind), zxv_list(self));
@@ -179,12 +181,47 @@ static zx_value shape_method(zx_value captured, zx_value args) {
   return kind == SH_ELLIPSE ? self : zxv_undefined();
 }
 
+static void shape_share(zx_value methods, int kind) {
+  gdx_share_self(methods, "toString", shape_string);
+  static const char *const names[] = {
+      "set",      "setPosition", "setX", "setY",          "setRadius", "setSize",
+      "contains", "overlaps",    "area", "circumference", "equals",    "hashCode",
+      "add",      "sub",         "cpy",  "dst",           "dst2"};
+  for (int i = 0; i <= SH_DISTANCE2; i++) {
+    int supported = kind >= SH_GRID2
+                        ? (i == SH_SET || i == SH_EQUAL || i == SH_HASH || i >= SH_ADD)
+                        : i <= SH_HASH && (kind == SH_CIRCLE ? i != SH_SIZE
+                                                             : i != SH_X && i != SH_Y &&
+                                                                   i != SH_RADIUS &&
+                                                                   i != SH_OVERLAPS);
+    if (supported) {
+      gdx_share(methods, names[i], shape_method, i, kind);
+    }
+  }
+  static const char *const classes[] = {
+      "com.badlogic.gdx.math.Circle", "com.badlogic.gdx.math.Ellipse",
+      "com.badlogic.gdx.math.GridPoint2", "com.badlogic.gdx.math.GridPoint3"};
+  static const char *const fields[] = {"x", "y", "z", "radius", "width", "height"};
+  int holds = kind >= SH_GRID2 ? GDX_INT : GDX_FLOAT;
+  for (int i = 0; i < u_count(fields); i++) {
+    if (i < 2 || (i == 2 && kind == SH_GRID3) || (i == 3 && kind == SH_CIRCLE) ||
+        (i > 3 && kind == SH_ELLIPSE)) {
+      gdx_share_number(methods, fields[i], holds);
+    }
+  }
+  gdx_identify(methods, classes[kind]);
+}
+
 static zx_value shape_new(zx_value context, zx_value args) {
   int kind = zxv_as_number(context);
   zx_value self = zxv_object(), first = u_at(args, 0), second = u_at(args, 1);
   ZxMathVec3 point = shape_point(args);
   u_number(self, "__gdxShape", kind);
-  u_set(self, "toString", zxv_bind(shape_string, self));
+  zx_value methods;
+  if (gdx_class(self, "shape", kind, &methods)) {
+    shape_share(methods, kind);
+  }
+
   /* A conditional mixing int32_t and float rounds large grid coordinates. */
   if (kind >= SH_GRID2) {
     u_number(self, "x", gdx_i32(point.x));
@@ -230,25 +267,7 @@ static zx_value shape_new(zx_value context, zx_value args) {
     u_number(self, "width", w);
     u_number(self, "height", h);
   }
-  const char *names[] = {"set",     "setPosition", "setX",     "setY", "setRadius",
-                         "setSize", "contains",    "overlaps", "area", "circumference",
-                         "equals",  "hashCode",    "add",      "sub",  "cpy",
-                         "dst",     "dst2"};
-  for (int i = 0; i <= SH_DISTANCE2; i++) {
-    int supported = kind >= SH_GRID2
-                        ? (i == SH_SET || i == SH_EQUAL || i == SH_HASH || i >= SH_ADD)
-                        : i <= SH_HASH && (kind == SH_CIRCLE ? i != SH_SIZE
-                                                             : i != SH_X && i != SH_Y &&
-                                                                   i != SH_RADIUS &&
-                                                                   i != SH_OVERLAPS);
-    if (supported) {
-      u_set(self, names[i], u_bind(shape_method, self, i, kind));
-    }
-  }
-  const char *classes[] = {
-      "com.badlogic.gdx.math.Circle", "com.badlogic.gdx.math.Ellipse",
-      "com.badlogic.gdx.math.GridPoint2", "com.badlogic.gdx.math.GridPoint3"};
-  return gdx_identify(self, classes[kind]);
+  return self;
 }
 
 #include "point_sets.h"

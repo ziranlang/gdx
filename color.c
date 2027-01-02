@@ -8,25 +8,23 @@
 static const char *color_axes[] = {"r", "g", "b", "a"};
 static zx_value color_value(zx_value args);
 
+static float color_limit(float x) {
+  return x < 0 ? 0 : x > 1 ? 1 : x;
+}
+
 static zx_value color_store(zx_value self, const float *v, int clamp) {
-  for (int i = 0; i < 4; i++) {
-    float x = v[i];
-    if (clamp) {
-      if (x < 0) {
-        x = 0;
-      } else if (x > 1) {
-        x = 1;
-      }
-    }
-    u_number(self, color_axes[i], x);
-  }
+  u_number(self, "r", clamp ? color_limit(v[0]) : v[0]);
+  u_number(self, "g", clamp ? color_limit(v[1]) : v[1]);
+  u_number(self, "b", clamp ? color_limit(v[2]) : v[2]);
+  u_number(self, "a", clamp ? color_limit(v[3]) : v[3]);
   return self;
 }
 
 static void color_read(zx_value color, float *out) {
-  for (int i = 0; i < 4; i++) {
-    out[i] = (float)u_num(color, color_axes[i]);
-  }
+  out[0] = u_num(color, "r");
+  out[1] = u_num(color, "g");
+  out[2] = u_num(color, "b");
+  out[3] = u_num(color, "a");
 }
 
 static uint32_t color_pack(const float *v, int format) {
@@ -148,7 +146,8 @@ static zx_value color_method(zx_value binding, zx_value args) {
     if (!u_is_object(first) || !zxv_truth(u_get(first, "__gdxColor"))) {
       return zxv_boolean(0);
     }
-    return zxv_boolean(color_pack(a, 0) == color_pack(b, 0));
+    return zxv_boolean(color_pack(a, 0) == color_pack(b, 0) &&
+                       gdx_same_class(self, first));
   }
   if (op == C_HASH) {
     uint32_t hash = 0;
@@ -211,7 +210,7 @@ static zx_value color_method(zx_value binding, zx_value args) {
 }
 
 static zx_value color_value(zx_value args) {
-  zx_value self = zxv_object(), first = u_at(args, 0);
+  zx_value first = u_at(args, 0);
   float v[4] = {0, 0, 0, 0};
   if (u_is_null(first)) {
     zxv_throw(zxv_record("name", zxv_string("NullPointerException")));
@@ -225,31 +224,42 @@ static zx_value color_value(zx_value args) {
       v[i] = (float)u_at_number(args, i);
     }
   }
-  zx_value storage = zxv_object();
-  for (int i = 0; i < 4; i++) {
-    gdx_number_field(self, storage, color_axes[i], 0, zxv_number(0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"set",
+                                        "mul",
+                                        "add",
+                                        "sub",
+                                        "clamp",
+                                        "lerp",
+                                        "premultiplyAlpha",
+                                        "equals",
+                                        "hashCode",
+                                        "toFloatBits",
+                                        "toIntBits",
+                                        "toString",
+                                        "cpy"};
+    for (int i = 0; i < 4; i++) {
+      gdx_share_number(methods, color_axes[i], 0);
+    }
+    u_set(methods, "__gdxColor", zxv_boolean(1));
+    for (int i = 0; i < 13; i++) {
+      gdx_share(methods, names[i], color_method, i, 0);
+    }
+    gdx_share_self(methods, "fromHsv", color_from_hsv);
+    gdx_share_self(methods, "toHsv", color_to_hsv);
+    gdx_identify(methods, "com.badlogic.gdx.graphics.Color");
   }
-  color_store(self, v, !u_is_object(first) && !u_is_undefined(u_at(args, 1)));
-  u_set(self, "__gdxColor", zxv_boolean(1));
-  const char *names[] = {"set",
-                         "mul",
-                         "add",
-                         "sub",
-                         "clamp",
-                         "lerp",
-                         "premultiplyAlpha",
-                         "equals",
-                         "hashCode",
-                         "toFloatBits",
-                         "toIntBits",
-                         "toString",
-                         "cpy"};
-  for (int i = 0; i < 13; i++) {
-    u_set(self, names[i], u_bind(color_method, self, i, 0));
+  if (!u_is_object(first) && !u_is_undefined(u_at(args, 1))) {
+    for (int i = 0; i < 4; i++) {
+      v[i] = color_limit(v[i]);
+    }
   }
-  u_set(self, "fromHsv", zxv_bind(color_from_hsv, self));
-  u_set(self, "toHsv", zxv_bind(color_to_hsv, self));
-  return gdx_identify(self, "com.badlogic.gdx.graphics.Color");
+  zx_value self = zxv_record("r", zxv_number(v[0]), "g", zxv_number(v[1]), "b",
+                             zxv_number(v[2]), "a", zxv_number(v[3]));
+  zxv_set_prototype(self, methods);
+  return self;
 }
 
 static zx_value color_constructor(zx_value binding, zx_value args) {
@@ -445,7 +455,7 @@ static zx_value number_convert(zx_value binding, zx_value args) {
 static void zx_module_init(void) {
   zx_value numbers = gdx_register(zxv_bind(number_new, zxv_null()), NUMBER_UTILS,
                                   GDX_DEFAULT_CTOR, NULL);
-  const char *conversions[] = {
+  static const char *const conversions[] = {
       "floatToIntBits", "floatToRawIntBits", "floatToIntColor", "intToFloatColor",
       "intBitsToFloat", "doubleToLongBits",  "longBitsToDouble"};
   for (int i = 0; i < u_count(conversions); i++) {
@@ -504,9 +514,9 @@ static void zx_module_init(void) {
       "readonly VIOLET: Color; readonly MAROON: Color; }\n"
       "export declare const Color: ColorConstructor;\n");
   zx_value ctor = zxv_bind(color_constructor, zxv_undefined());
-  const char *names[] = {"rgb565",    "rgba4444",    "rgb888", "rgba8888",
-                         "argb8888",  "abgr8888",    "alpha",  "luminanceAlpha",
-                         "toIntBits", "toFloatBits", "valueOf"};
+  static const char *const names[] = {
+      "rgb565", "rgba4444",       "rgb888",    "rgba8888",    "argb8888", "abgr8888",
+      "alpha",  "luminanceAlpha", "toIntBits", "toFloatBits", "valueOf"};
   /* Static callbacks capture the operation directly, in the same portable
    * value shape as the typed constructor. */
   for (int i = 1; i <= 11; i++) {
@@ -520,8 +530,9 @@ static void zx_module_init(void) {
   for (int i = 0; i < 4; i++) {
     u_set(ctor, kinds[i], zxv_bind(color_kind, zxv_number(i)));
   }
-  const char *unpack[] = {"rgb565ToColor",   "rgba4444ToColor", "rgb888ToColor",
-                          "rgba8888ToColor", "argb8888ToColor", "abgr8888ToColor"};
+  static const char *const unpack[] = {"rgb565ToColor",   "rgba4444ToColor",
+                                       "rgb888ToColor",   "rgba8888ToColor",
+                                       "argb8888ToColor", "abgr8888ToColor"};
   for (int i = 1; i <= 6; i++) {
     u_set(ctor, unpack[i - 1],
           zxv_bind(color_static, zxv_list(zxv_number(i), zxv_number(1))));

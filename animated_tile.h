@@ -135,32 +135,39 @@ static zx_value animated_new(zx_value clock, zx_value args) {
                              clock, "_objects", zxv_null(), "_properties", zxv_null());
   u_set(self, "_blend", u_get(zxv_import("./contracts.c", "BlendMode"), "ALPHA"));
 
-  const struct {
-    const char *name;
-    int op;
-  } methods[] = {{"getCurrentFrameIndex", ANIMATED_INDEX},
-                 {"getCurrentFrame", ANIMATED_FRAME},
-                 {"getTextureRegion", ANIMATED_REGION},
-                 {"setTextureRegion", ANIMATED_NO_REGION},
-                 {"getOffsetX", ANIMATED_X},
-                 {"setOffsetX", ANIMATED_NO_OFFSET},
-                 {"getOffsetY", ANIMATED_Y},
-                 {"setOffsetY", ANIMATED_NO_OFFSET},
-                 {"getAnimationIntervals", ANIMATED_TIMES},
-                 {"setAnimationIntervals", ANIMATED_SET_TIMES},
-                 {"getFrameTiles", ANIMATED_FRAMES},
-                 {"getProperties", ANIMATED_PROPERTIES},
-                 {"getObjects", ANIMATED_OBJECTS}};
+  static zx_value shared;
+  if (gdx_new_methods(&shared)) {
+    const struct {
+      const char *name;
+      int op;
+    } methods[] = {{"getCurrentFrameIndex", ANIMATED_INDEX},
+                   {"getCurrentFrame", ANIMATED_FRAME},
+                   {"getTextureRegion", ANIMATED_REGION},
+                   {"setTextureRegion", ANIMATED_NO_REGION},
+                   {"getOffsetX", ANIMATED_X},
+                   {"setOffsetX", ANIMATED_NO_OFFSET},
+                   {"getOffsetY", ANIMATED_Y},
+                   {"setOffsetY", ANIMATED_NO_OFFSET},
+                   {"getAnimationIntervals", ANIMATED_TIMES},
+                   {"setAnimationIntervals", ANIMATED_SET_TIMES},
+                   {"getFrameTiles", ANIMATED_FRAMES},
+                   {"getProperties", ANIMATED_PROPERTIES},
+                   {"getObjects", ANIMATED_OBJECTS}};
 
-  for (int i = 0; i < u_count(methods); i++) {
-    u_set(self, methods[i].name, u_bind(animated_call, self, methods[i].op, 0));
+    static const char *const fields[] = {"getId", "setId", "getBlendMode",
+                                         "setBlendMode"};
+    for (int i = 0; i < u_count(methods); i++) {
+      gdx_share(shared, methods[i].name, animated_call, methods[i].op, 0);
+    }
+    for (int i = 0; i < 4; i++) {
+      gdx_share(shared, fields[i], animated_field, i / 2, i % 2);
+    }
+    gdx_implement(shared, MAP_TILED "TiledMapTile");
+    gdx_identify(shared, ANIMATED_TILE);
   }
-  const char *fields[] = {"getId", "setId", "getBlendMode", "setBlendMode"};
-  for (int i = 0; i < 4; i++) {
-    u_set(self, fields[i], u_bind(animated_field, self, i / 2, i % 2));
-  }
-  gdx_implement(self, MAP_TILED "TiledMapTile");
-  return gdx_identify(self, ANIMATED_TILE);
+  zxv_set_prototype(self, shared);
+
+  return self;
 }
 
 static zx_value animated_class(void) {

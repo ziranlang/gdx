@@ -91,7 +91,7 @@ static void gdx_need_part(const char *what, int offset, int count, int size) {
   if ((double)offset + count > size) {
     zx_value text = zxv_concat(zxv_string(what), zxv_string(" must be <= size: "));
     int numbers[] = {offset, count, size};
-    const char *between[] = {"", " + ", " <= "};
+    static const char *const between[] = {"", " + ", " <= "};
     for (int i = 0; i < 3; i++) {
       text = zxv_concat(text, zxv_string(between[i]));
       text = zxv_concat(text, zxv_to_string(zxv_number(numbers[i])));

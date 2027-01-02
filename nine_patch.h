@@ -33,11 +33,11 @@ static void patch_fail(const char *type, const char *message) {
 }
 
 static void patch_validate(zx_value tiles[], float sizes[]) {
-  const int first[] = {0, 2, 6, 0}, step[] = {3, 3, 1, 1}, dim[] = {0, 1, 3, 2};
-  const char *errors[] = {"Left side patches must have the same width",
-                          "Right side patches must have the same width",
-                          "Bottom side patches must have the same height",
-                          "Top side patches must have the same height"};
+  static const int first[] = {0, 2, 6, 0}, step[] = {3, 3, 1, 1}, dim[] = {0, 1, 3, 2};
+  static const char *const errors[] = {"Left side patches must have the same width",
+                                       "Right side patches must have the same width",
+                                       "Bottom side patches must have the same height",
+                                       "Top side patches must have the same height"};
   for (int edge = 0; edge < 4; edge++) {
     for (int j = 0; j < 3; j++) {
       zx_value r = tiles[first[edge] + step[edge] * j];
@@ -51,7 +51,7 @@ static void patch_validate(zx_value tiles[], float sizes[]) {
 
 static void patch_load(zx_value self, zx_value tiles[], int validate) {
   zx_value texture = zxv_null(), vertices = zxv_array(), slots = zxv_array();
-  const int across[] = {0, 4, 1}, down[] = {2, 5, 3};
+  static const int across[] = {0, 4, 1}, down[] = {2, 5, 3};
   float sizes[6] = {0};
   for (int row = 2; row >= 0; row--) {
     for (int col = 0; col < 3; col++) {
@@ -91,9 +91,7 @@ static void patch_load(zx_value self, zx_value tiles[], int validate) {
       }
       u_push(slots, zxv_number(i));
       for (int j = 0; j < 4; j++) {
-        for (int k = 0; k < 3; k++) {
-          u_push(vertices, zxv_number(0));
-        }
+        gdx_extend(vertices, zxv_length(vertices) + 3, zxv_number(0));
         u_push(vertices, zxv_number(j < 2 ? u : u2));
         u_push(vertices, zxv_number(j == 0 || j == 3 ? v : v2));
       }
@@ -241,24 +239,30 @@ static zx_value patch_new(zx_value context, zx_value args) {
   u_set(self, "_color", tint);
   u_set(self, "getColor", zxv_bind(contract_constant, tint));
   u_set(self, "getTexture", zxv_bind(contract_constant, u_get(self, "_texture")));
-  u_set(self, "draw", zxv_bind(patch_draw, self));
-  const char *getters[] = {"getLeftWidth",    "getRightWidth",  "getTopHeight",
-                           "getBottomHeight", "getMiddleWidth", "getMiddleHeight",
-                           "getPadLeft",      "getPadRight",    "getPadTop",
-                           "getPadBottom"};
-  const char *setters[] = {"setLeftWidth",    "setRightWidth",  "setTopHeight",
-                           "setBottomHeight", "setMiddleWidth", "setMiddleHeight",
-                           "setPadLeft",      "setPadRight",    "setPadTop",
-                           "setPadBottom"};
+  zx_value shared;
+  if (gdx_class(self, "patch", 0, &shared)) {
+    static const char *const methods[] = {"getTotalWidth", "getTotalHeight",
+                                          "setPadding", "scale", "setColor"};
+    gdx_share_self(shared, "draw", patch_draw);
+    for (int i = 0; i < u_count(methods); i++) {
+      gdx_share(shared, methods[i], patch_edit, i, 0);
+    }
+    gdx_identify(shared, PATCH_CLASS);
+  }
+
+  static const char *const getters[] = {
+      "getLeftWidth",   "getRightWidth",   "getTopHeight", "getBottomHeight",
+      "getMiddleWidth", "getMiddleHeight", "getPadLeft",   "getPadRight",
+      "getPadTop",      "getPadBottom"};
+  static const char *const setters[] = {
+      "setLeftWidth",   "setRightWidth",   "setTopHeight", "setBottomHeight",
+      "setMiddleWidth", "setMiddleHeight", "setPadLeft",   "setPadRight",
+      "setPadTop",      "setPadBottom"};
   for (int i = 0; i < u_count(getters); i++) {
     u_set(self, getters[i], u_bind(patch_dimension, u_get(self, "_dimensions"), i, 0));
     u_set(self, setters[i], u_bind(patch_dimension, u_get(self, "_dimensions"), i, 1));
   }
-  const char *methods[] = {"getTotalWidth", "getTotalHeight", "setPadding", "scale",
-                           "setColor"};
-  for (int i = 0; i < u_count(methods); i++) {
-    u_set(self, methods[i], u_bind(patch_edit, self, i, 0));
-  }
-  return gdx_identify(self, PATCH_CLASS);
+
+  return self;
 }
 #endif

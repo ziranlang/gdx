@@ -26,9 +26,7 @@ static zx_value channel_storage(int kind, int count, zx_value supplier) {
     return gdx_invoke(supplier, "get", zxv_list(zxv_number(count)));
   }
   zx_value items = zxv_array(), empty = kind == CH_OBJECT ? zxv_null() : zxv_number(0);
-  for (int i = 0; i < count; i++) {
-    u_push(items, empty);
-  }
+  gdx_extend(items, count, empty);
   return items;
 }
 
@@ -94,19 +92,26 @@ static zx_value channel_resize(zx_value binding, zx_value args) {
 
 static zx_value channel_make(zx_value owner, int kind, zx_value id, int stride,
                              int size, zx_value supplier) {
-  const char *classes[] = {PARALLEL ".FloatChannel", PARALLEL ".IntChannel",
-                           PARALLEL ".ObjectChannel"};
-  zx_value self = zxv_object(), state = zxv_object();
-  gdx_number_field(self, state, "id", 1, id);
-  gdx_number_field(self, state, "strideSize", 1, zxv_number(stride));
+  zx_value self = zxv_object();
+  zx_value methods;
+  if (gdx_class(self, "channel", kind, &methods)) {
+    gdx_share_number(methods, "id", 1);
+    gdx_share_number(methods, "strideSize", 1);
+    gdx_share(methods, "add", channel_add, kind, 0);
+    gdx_share_self(methods, "swap", channel_swap);
+    gdx_share(methods, "setCapacity", channel_resize, kind, 0);
+    gdx_implement(methods, PARALLEL ".Channel");
+    static const char *const classes[] = {
+        PARALLEL ".FloatChannel", PARALLEL ".IntChannel", PARALLEL ".ObjectChannel"};
+    gdx_identify(methods, classes[kind]);
+  }
+  zxv_set(self, zxv_string("id"), gdx_field_number(id, 1));
+  zxv_set(self, zxv_string("strideSize"), gdx_field_number(zxv_number(stride), 1));
   zx_value data = channel_storage(kind, size * stride, supplier);
   u_set(self, "data", data);
   u_set(self, "__owner", owner);
-  u_set(self, "add", u_bind(channel_add, self, kind, 0));
-  u_set(self, "swap", zxv_bind(channel_swap, self));
-  u_set(self, "setCapacity", u_bind(channel_resize, self, kind, 0));
-  gdx_implement(self, PARALLEL ".Channel");
-  return gdx_identify(self, classes[kind]);
+
+  return self;
 }
 
 /* The array that a channel belongs to comes first, as for Java's inner classes. */
@@ -132,15 +137,18 @@ static zx_value channel_supply(zx_value type, zx_value args) {
 
 /* A type names the numbers of a channel or is a class. A supplier makes the array. */
 static zx_value descriptor_make(zx_value unused, zx_value args) {
-  zx_value self = zxv_object(), state = zxv_object(), type = u_at(args, 1);
-  gdx_number_field(self, state, "id", 1, u_at(args, 0));
-  gdx_number_field(self, state, "count", 1, u_at(args, 2));
+  zx_value self = zxv_object(), type = u_at(args, 1), methods;
+  if (gdx_class(self, "channel_descriptor", 0, &methods)) {
+    gdx_identify(methods, PARALLEL ".ChannelDescriptor");
+  }
+  gdx_number_field(self, "id", 1, u_at(args, 0));
+  gdx_number_field(self, "count", 1, u_at(args, 2));
   int named = zxv_is_string(type) || !u_is_undefined(u_get(type, "__gdxClass")) ||
               u_is_function(u_get(type, "getName"));
   u_set(self, "type", named ? type : zxv_null());
   u_set(self, "arraySupplier",
         named ? zxv_record("get", zxv_bind(channel_supply, type)) : type);
-  return gdx_identify(self, PARALLEL ".ChannelDescriptor");
+  return self;
 }
 
 enum {
@@ -235,16 +243,25 @@ static zx_value parallel_method(zx_value binding, zx_value args) {
 }
 
 static zx_value parallel_new(zx_value unused, zx_value args) {
-  zx_value self = zxv_object(), state = zxv_object();
-  gdx_number_field(self, state, "capacity", 1, u_at(args, 0));
-  gdx_number_field(self, state, "size", 1, zxv_number(0));
-  u_set(self, "arrays", zxv_array());
-  const char *names[] = {"addChannel",    "getChannel", "removeArray", "addElement",
-                         "removeElement", "clear",      "setCapacity"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(parallel_method, self, i, 0));
+  zx_value self = zxv_object();
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"addChannel", "getChannel",    "removeArray",
+                                        "addElement", "removeElement", "clear",
+                                        "setCapacity"};
+    gdx_share_number(methods, "capacity", 1);
+    gdx_share_number(methods, "size", 1);
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], parallel_method, i, 0);
+    }
+    gdx_identify(methods, PARALLEL);
   }
-  return gdx_identify(self, PARALLEL);
+  zxv_set_prototype(self, methods);
+  zxv_set(self, zxv_string("capacity"), gdx_field_number(u_at(args, 0), 1));
+  zxv_set(self, zxv_string("size"), gdx_field_number(zxv_number(0), 1));
+  u_set(self, "arrays", zxv_array());
+
+  return self;
 }
 
 static zx_value parallel_class(void) {

@@ -31,8 +31,8 @@ static zx_value version_call(zx_value binding, zx_value args) {
     return zxv_boolean(major > wanted || (major == wanted && u_num(self, "_minor") >=
                                                                  u_at_number(args, 1)));
   }
-  const char *labels[] = {"Type: ", "\nVersion: ", ":",           ":",
-                          "",       "\nVendor: ",  "\nRenderer: "};
+  static const char *const labels[] = {"Type: ", "\nVersion: ", ":",           ":",
+                                       "",       "\nVendor: ",  "\nRenderer: "};
   zx_value text = zxv_string("");
   for (int i = 0; i <= VERSION_RENDERER; i++) {
     if (i != VERSION_TEXT) {
@@ -74,7 +74,7 @@ static zx_value version_new(zx_value types, zx_value args) {
              : u_is(name, "Desktop") || u_is(name, "Applet") ? 0
              : u_is(name, "WebGL")                           ? 2
                                                              : 3;
-  const char *prefixes[] = {"", "OpenGL ES ", "WebGL "};
+  static const char *const prefixes[] = {"", "OpenGL ES ", "WebGL "};
   int numbers[3] = {0, 0, 0};
   if (kind == 3) {
     numbers[0] = numbers[1] = numbers[2] = -1;
@@ -91,14 +91,21 @@ static zx_value version_new(zx_value types, zx_value args) {
   u_set(self, "_text", text);
   u_set(self, "_vendor", kind == 3 ? zxv_string("") : u_at(args, 2));
   u_set(self, "_renderer", kind == 3 ? zxv_string("") : u_at(args, 3));
-  const char *names[] = {
-      "getType",           "getMajorVersion",          "getMinorVersion",
-      "getReleaseVersion", "getVersionString",         "getVendorString",
-      "getRendererString", "isVersionEqualToOrHigher", "getDebugVersionString"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(version_call, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {
+        "getType",           "getMajorVersion",          "getMinorVersion",
+        "getReleaseVersion", "getVersionString",         "getVendorString",
+        "getRendererString", "isVersionEqualToOrHigher", "getDebugVersionString"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], version_call, i, 0);
+    }
+    gdx_identify(methods, GL_VERSION_NAME);
   }
-  return gdx_identify(self, GL_VERSION_NAME);
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 static zx_value version_types(void) {

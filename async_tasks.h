@@ -11,10 +11,10 @@ static zx_value asset_error_text(zx_value error) {
   if (!zxv_is_string(name)) {
     return zxv_to_string(message);
   }
-  const char *java[] = {"IllegalArgumentException", "NullPointerException",
-                        "NumberFormatException",    "IllegalStateException",
-                        "ArithmeticException",      "ClassCastException",
-                        "RuntimeException"};
+  static const char *const java[] = {
+      "IllegalArgumentException", "NullPointerException", "NumberFormatException",
+      "IllegalStateException",    "ArithmeticException",  "ClassCastException",
+      "RuntimeException"};
   zx_value home = zxv_string("");
   if (u_is(name, "GdxRuntimeException") || u_is(name, "SerializationException")) {
     home = zxv_string("com.badlogic.gdx.utils.");
@@ -66,10 +66,16 @@ static zx_value async_new(zx_value context, zx_value args) {
     file_fail("IllegalArgumentException", zxv_null(), zxv_null());
   }
   zx_value self = zxv_record("_closed", zxv_boolean(0));
-  u_set(self, "submit", zxv_bind(async_submit, self));
-  u_set(self, "dispose", zxv_bind(async_close, self));
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
-  return gdx_identify(self, ASYNC_NAME "AsyncExecutor");
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_self(methods, "submit", async_submit);
+    gdx_share_self(methods, "dispose", async_close);
+    gdx_implement(methods, "com.badlogic.gdx.utils.Disposable");
+    gdx_identify(methods, ASYNC_NAME "AsyncExecutor");
+  }
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 static zx_value async_yield(zx_value context, zx_value args) {

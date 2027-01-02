@@ -64,15 +64,21 @@ static zx_value contract_enum(zx_value names) {
     u_set(value, "__name", u_at(names, i));
     u_number(value, "__ordinal", i);
     u_set(value, "__enum", result);
-    const char *methods[] = {"name", "ordinal", "equals", "compareTo", "toString"};
+    static const char *const methods[] = {"name", "ordinal", "equals", "compareTo",
+                                          "toString"};
     for (int j = 0; j < 5; j++) {
       u_set(value, methods[j], u_bind(contract_method, value, j == 4 ? E_NAME : j, 0));
     }
     zxv_set(result, u_at(names, i), value);
     u_push(values, value);
   }
-  u_set(result, "values", u_bind(contract_method, result, E_VALUES, 0));
-  u_set(result, "valueOf", u_bind(contract_method, result, E_VALUE_OF, 0));
+  static zx_value shared;
+  if (gdx_new_methods(&shared)) {
+    gdx_share(shared, "values", contract_method, E_VALUES, 0);
+    gdx_share(shared, "valueOf", contract_method, E_VALUE_OF, 0);
+  }
+  zxv_set_prototype(result, shared);
+
   return result;
 }
 

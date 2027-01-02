@@ -85,7 +85,7 @@ static void font_padding(zx_value self, zx_value line) {
     font_bad("Invalid padding.");
   }
   zx_value parts = zxv_method1(text_part(line, 0, end), "split", zxv_string(","));
-  const char *names[] = {"padTop", "padRight", "padBottom", "padLeft"};
+  static const char *const names[] = {"padTop", "padRight", "padBottom", "padLeft"};
   if (zxv_length(parts) != 4) {
     font_bad("Invalid padding.");
   }
@@ -165,7 +165,7 @@ static float font_char(zx_value self, zx_value line, int flip, float base, float
     font_glyph(self, code, 1, glyph);
   }
   u_number(glyph, "id", code);
-  const char *names[] = {"srcX", "srcY", "width", "height", "xoffset"};
+  static const char *const names[] = {"srcX", "srcY", "width", "height", "xoffset"};
   for (int i = 0; i < u_count(names); i++) {
     u_number(glyph, names[i], font_number(words, 4 + i * 2));
   }
@@ -243,8 +243,9 @@ static float font_caps(zx_value self) {
 }
 
 static void font_metrics_line(zx_value self, zx_value line) {
-  const char *names[] = {"ascent",     "descent",       "down",   "capHeight",
-                         "lineHeight", "spaceXadvance", "xHeight"};
+  static const char *const names[] = {"ascent",    "descent",    "down",
+                                      "capHeight", "lineHeight", "spaceXadvance",
+                                      "xHeight"};
   zx_value words = font_words(line);
   float values[7];
   for (int i = 0; i < 7; i++) {
@@ -312,7 +313,11 @@ static zx_value font_load(zx_value self, zx_value args) {
 
 static zx_value font_from_file(zx_value context, zx_value args) {
   zx_value self = font_new(context, args);
-  u_set(self, "load", zxv_bind(font_load, self));
+  zx_value methods;
+  if (gdx_class(self, "font_from_file", 0, &methods)) {
+    gdx_share_self(methods, "load", font_load);
+  }
+
   if (gdx_count(args) > 1) {
     u_set(self, "fontFile", u_at(args, 0));
     u_set(self, "flipped", u_at(args, 1));

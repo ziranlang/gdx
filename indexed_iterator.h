@@ -72,7 +72,8 @@ static zx_value indexed_init(zx_value self, zx_value source, zx_value allow) {
   if (u_is_undefined(u_get(self, "source"))) {
     u_set(self, "source", source);
     u_set(self, "allowRemove", u_is_undefined(allow) ? zxv_boolean(1) : allow);
-    const char *names[] = {"hasNext", "next", "remove", "reset", "iterator"};
+    static const char *const names[] = {"hasNext", "next", "remove", "reset",
+                                        "iterator"};
     for (int i = 0; i <= INDEXED_SELF; i++) {
       u_set(self, names[i], u_bind(indexed_method, self, i, 0));
     }
@@ -97,7 +98,12 @@ static zx_value indexed_acquire(zx_value self, zx_value args) {
 
 static zx_value indexed_iterable_new(zx_value binding, zx_value args) {
   zx_value self = zxv_record("source", u_at(args, 0), "allowRemove", u_at(args, 1));
-  u_set(self, "iterator", zxv_bind(indexed_acquire, self));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_self(methods, "iterator", indexed_acquire);
+  }
+  zxv_set_prototype(self, methods);
+
   int queue = zxv_is_array(u_get(u_at(args, 0), "__queueItems"));
   return cursor_identify(self, queue ? GDX_UTIL "Queue.Queue" : GDX_UTIL "Array.Array",
                          "Iterable");

@@ -303,9 +303,7 @@ static zx_value char_text_method(zx_value binding, zx_value args) {
       gdx_raise("IndexOutOfBoundsException", "length: #", index, 0, 0);
     }
     items = array_reserve(self, index, 1.75f);
-    for (int i = size; i < index; i++) {
-      zxv_set(items, zxv_number(i), zxv_number(0));
-    }
+    zxv_method3(items, "fill", zxv_number(0), zxv_number(size), zxv_number(index));
     u_number(self, "size", index);
     return self;
   }
@@ -516,10 +514,9 @@ static zx_value char_stream_method(zx_value binding, zx_value args) {
 static zx_value char_stream(zx_value array, int writes) {
   zx_value self =
       zxv_record("__array", array, "__at", zxv_number(0), "__mark", zxv_number(0));
-  const char *names[] = {"read", "ready",         "mark", "reset",
-                         "skip", "markSupported", "close"};
+
   if (writes) {
-    const char *output[] = {"write", "append", "flush", "close"};
+    static const char *const output[] = {"write", "append", "flush", "close"};
     for (int i = 0; i < u_count(output); i++) {
       u_set(self, output[i],
             u_bind(char_stream_method, self,
@@ -530,9 +527,16 @@ static zx_value char_stream(zx_value array, int writes) {
     }
     return self;
   }
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(char_stream_method, self, i, 0));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"read", "ready",         "mark", "reset",
+                                        "skip", "markSupported", "close"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], char_stream_method, i, 0);
+    }
   }
+  zxv_set_prototype(self, methods);
+
   return self;
 }
 
@@ -614,17 +618,23 @@ static void char_bind_numbers(zx_value self) {
       {"appendWhole", "appendFloat", "appendDouble"},
       {"appendlnWhole", "appendlnFloat", "appendlnDouble"},
       {"insertWhole", "insertFloat", "insertDouble"}};
-  for (int op = 0; op < 3; op++) {
-    for (int kind = NUMBER_WHOLE; kind <= NUMBER_DOUBLE; kind++) {
-      u_set(self, names[op][kind - 1], u_bind(char_number, self, op, kind));
+  zx_value methods;
+  if (gdx_class(self, "char_bind_numbers", 0, &methods)) {
+    for (int op = 0; op < 3; op++) {
+      for (int kind = NUMBER_WHOLE; kind <= NUMBER_DOUBLE; kind++) {
+        gdx_share(methods, names[op][kind - 1], char_number, op, kind);
+      }
     }
   }
 }
 
 static void char_bind_transfer(zx_value self) {
-  const char *names[] = {"reader", "writer", "readFrom", "appendTo"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(char_transfer, self, i, 0));
+  zx_value methods;
+  if (gdx_class(self, "char_bind_transfer", 0, &methods)) {
+    static const char *const names[] = {"reader", "writer", "readFrom", "appendTo"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], char_transfer, i, 0);
+    }
   }
 }
 #endif

@@ -181,21 +181,22 @@ static zx_value curve(int kind, int direction, zx_value params) {
   zx_value value = zxv_record("apply", u_bind(curve_apply, params, kind, direction));
   gdx_identify(value, "com.badlogic.gdx.math.Interpolation");
   if (kind >= I_POW && kind <= I_BOUNCE) {
-    const char *classes[] = {"com.badlogic.gdx.math.Interpolation.Pow",
-                             "com.badlogic.gdx.math.Interpolation.PowIn",
-                             "com.badlogic.gdx.math.Interpolation.PowOut",
-                             "com.badlogic.gdx.math.Interpolation.Exp",
-                             "com.badlogic.gdx.math.Interpolation.ExpIn",
-                             "com.badlogic.gdx.math.Interpolation.ExpOut",
-                             "com.badlogic.gdx.math.Interpolation.Elastic",
-                             "com.badlogic.gdx.math.Interpolation.ElasticIn",
-                             "com.badlogic.gdx.math.Interpolation.ElasticOut",
-                             "com.badlogic.gdx.math.Interpolation.Swing",
-                             "com.badlogic.gdx.math.Interpolation.SwingIn",
-                             "com.badlogic.gdx.math.Interpolation.SwingOut",
-                             "com.badlogic.gdx.math.Interpolation.Bounce",
-                             "com.badlogic.gdx.math.Interpolation.BounceIn",
-                             "com.badlogic.gdx.math.Interpolation.BounceOut"};
+    static const char *const classes[] = {
+        "com.badlogic.gdx.math.Interpolation.Pow",
+        "com.badlogic.gdx.math.Interpolation.PowIn",
+        "com.badlogic.gdx.math.Interpolation.PowOut",
+        "com.badlogic.gdx.math.Interpolation.Exp",
+        "com.badlogic.gdx.math.Interpolation.ExpIn",
+        "com.badlogic.gdx.math.Interpolation.ExpOut",
+        "com.badlogic.gdx.math.Interpolation.Elastic",
+        "com.badlogic.gdx.math.Interpolation.ElasticIn",
+        "com.badlogic.gdx.math.Interpolation.ElasticOut",
+        "com.badlogic.gdx.math.Interpolation.Swing",
+        "com.badlogic.gdx.math.Interpolation.SwingIn",
+        "com.badlogic.gdx.math.Interpolation.SwingOut",
+        "com.badlogic.gdx.math.Interpolation.Bounce",
+        "com.badlogic.gdx.math.Interpolation.BounceIn",
+        "com.badlogic.gdx.math.Interpolation.BounceOut"};
     int index = 3 * (kind - I_POW);
     if (kind <= I_ELASTIC && direction != I_BOTH) {
       gdx_identify(value, classes[index]);
@@ -229,19 +230,19 @@ static zx_value own_curve_new(zx_value unused, zx_value args) {
 
 static zx_value interpolation_curves(void) {
   zx_value curves = zxv_bind(own_curve_new, zxv_null());
-  const char *simple[] = {"linear",        "smooth",        "smooth2",
-                          "smoother",      "pow2InInverse", "pow2OutInverse",
-                          "pow3InInverse", "pow3OutInverse"};
+  static const char *const simple[] = {
+      "linear",        "smooth",         "smooth2",       "smoother",
+      "pow2InInverse", "pow2OutInverse", "pow3InInverse", "pow3OutInverse"};
   for (int i = 0; i <= I_ROOT3_OUT; i++) {
     u_set(curves, simple[i], curve(i, I_BOTH, zxv_undefined()));
   }
-  const char *names[] = {"sine",      "sineIn",     "sineOut",  "circle",   "circleIn",
-                         "circleOut", "pow2",       "pow2In",   "pow2Out",  "pow3",
-                         "pow3In",    "pow3Out",    "pow4",     "pow4In",   "pow4Out",
-                         "pow5",      "pow5In",     "pow5Out",  "exp5",     "exp5In",
-                         "exp5Out",   "exp10",      "exp10In",  "exp10Out", "elastic",
-                         "elasticIn", "elasticOut", "swing",    "swingIn",  "swingOut",
-                         "bounce",    "bounceIn",   "bounceOut"};
+  static const char *const names[] = {
+      "sine",    "sineIn",    "sineOut",    "circle", "circleIn", "circleOut",
+      "pow2",    "pow2In",    "pow2Out",    "pow3",   "pow3In",   "pow3Out",
+      "pow4",    "pow4In",    "pow4Out",    "pow5",   "pow5In",   "pow5Out",
+      "exp5",    "exp5In",    "exp5Out",    "exp10",  "exp10In",  "exp10Out",
+      "elastic", "elasticIn", "elasticOut", "swing",  "swingIn",  "swingOut",
+      "bounce",  "bounceIn",  "bounceOut"};
   int kinds[] = {I_SINE, I_CIRCLE, I_POW,     I_POW,   I_POW,   I_POW,
                  I_EXP,  I_EXP,    I_ELASTIC, I_SWING, I_BOUNCE};
   for (int i = 0; i < u_count(names); i++) {

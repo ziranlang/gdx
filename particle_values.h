@@ -147,7 +147,7 @@ static void particle_scale(zx_value data, float factor, int high) {
 }
 
 static zx_value particle_value_method(zx_value binding, zx_value args) {
-  zx_value data = u_at(binding, 0), first = u_at(args, 0);
+  zx_value data = u_get(u_at(binding, 0), "__particleValue"), first = u_at(args, 0);
   int op = u_int(binding, 1), field = u_int(binding, 2);
   if (op == PV_GET) {
     if (field == PV_ACTIVE && zxv_truth(u_get(data, "alwaysActive"))) {
@@ -188,60 +188,122 @@ static zx_value particle_value_method(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
-static zx_value particle_curve_value(int kind, zx_value scratch, int spatial) {
-  zx_value self = zxv_object(), data = zxv_object();
-  u_set(self, "__particleValue", data);
+/* What a new value of KIND has in the field I. */
+enum {
+  PARTICLE_ABSENT,
+  PARTICLE_OFF,
+  PARTICLE_ON,
+  PARTICLE_ZERO,
+  PARTICLE_START,
+  PARTICLE_FULL,
+  PARTICLE_WHITE,
+  PARTICLE_NONE
+};
+
+static int particle_initial(int kind, int spatial, int i) {
+  int range = kind >= PV_RANGE && kind <= PV_INDEPENDENT,
+      scaled = range && kind != PV_RANGE;
+  if (i == PV_ACTIVE || (i == PV_ALWAYS && !spatial)) {
+    return i == PV_ALWAYS && kind == PV_GRADIENT ? PARTICLE_ON : PARTICLE_OFF;
+  }
+  if ((kind == PV_NUMERIC && i == PV_VALUE) ||
+      (range && (i == PV_MIN || i == PV_MAX)) ||
+      (scaled && (i == PV_HIGH_MIN || i == PV_HIGH_MAX))) {
+    return PARTICLE_ZERO;
+  }
+  if ((i == PV_RELATIVE && scaled) ||
+      (i == PV_INDEPENDENCE && kind == PV_INDEPENDENT) ||
+      (i == PV_EDGES && kind == PV_SHAPE)) {
+    return PARTICLE_OFF;
+  }
+  if (i == PV_TIMELINE && (scaled || kind == PV_GRADIENT)) {
+    return PARTICLE_START;
+  }
+  if (i == PV_SCALING && scaled) {
+    return PARTICLE_FULL;
+  }
+  if (i == PV_COLORS && kind == PV_GRADIENT) {
+    return PARTICLE_WHITE;
+  }
+  return (i == PV_FORM || i == PV_SIDE) && kind == PV_SHAPE ? PARTICLE_NONE
+                                                            : PARTICLE_ABSENT;
+}
+
+static zx_value particle_first(int initial) {
+  switch (initial) {
+  case PARTICLE_OFF:
+  case PARTICLE_ON:
+    return zxv_boolean(initial == PARTICLE_ON);
+  case PARTICLE_ZERO:
+    return zxv_number(0);
+  case PARTICLE_START:
+    return zxv_list(zxv_number(0));
+  case PARTICLE_FULL:
+    return zxv_list(zxv_number(1));
+  case PARTICLE_WHITE:
+    return zxv_list(zxv_number(1), zxv_number(1), zxv_number(1));
+  }
+  return zxv_null();
+}
+
+static void particle_share(zx_value methods, int kind, int spatial) {
   int range = kind >= PV_RANGE && kind <= PV_INDEPENDENT,
       scaled = range && kind != PV_RANGE;
   for (int i = 0; i < u_count(particle_keys); i++) {
-    zx_value initial = zxv_boolean(0);
-    if (i == PV_ACTIVE || (i == PV_ALWAYS && !spatial)) {
-      initial = zxv_boolean(i == PV_ALWAYS && kind == PV_GRADIENT);
-    } else if ((kind == PV_NUMERIC && i == PV_VALUE) ||
-               (range && (i == PV_MIN || i == PV_MAX)) ||
-               (scaled && (i == PV_HIGH_MIN || i == PV_HIGH_MAX))) {
-      initial = zxv_number(0);
-    } else if ((i == PV_RELATIVE && scaled) ||
-               (i == PV_INDEPENDENCE && kind == PV_INDEPENDENT) ||
-               (i == PV_EDGES && kind == PV_SHAPE)) {
-      initial = zxv_boolean(0);
-    } else if (i == PV_TIMELINE && (scaled || kind == PV_GRADIENT)) {
-      initial = zxv_list(zxv_number(0));
-    } else if (i == PV_SCALING && scaled) {
-      initial = zxv_list(zxv_number(1));
-    } else if (i == PV_COLORS && kind == PV_GRADIENT) {
-      initial = zxv_list(zxv_number(1), zxv_number(1), zxv_number(1));
-    } else if ((i == PV_FORM || i == PV_SIDE) && kind == PV_SHAPE) {
-      initial = zxv_null();
-    } else {
-      continue;
+    if (particle_initial(kind, spatial, i)) {
+      gdx_share(methods, particle_getters[i], particle_value_method, PV_GET, i);
+      gdx_share(methods, particle_setters[i], particle_value_method, PV_PUT, i);
     }
+  }
+  gdx_share(methods, "load", particle_value_method, PV_LOAD, 0);
+  if (range) {
+    gdx_share(methods, "setLow", particle_value_method, PV_LOW, 0);
+    gdx_share(methods, "newLowValue", particle_value_method, PV_SAMPLE, PV_MIN);
+  }
+  if (range && !spatial) {
+    gdx_share(methods, "set", particle_value_method, PV_SET, 0);
+    gdx_share(methods, "scale", particle_value_method, PV_SCALE, scaled);
+  }
+  if (scaled) {
+    gdx_share(methods, "setHigh", particle_value_method, PV_HIGH, 0);
+    gdx_share(methods, "newHighValue", particle_value_method, PV_SAMPLE, PV_HIGH_MIN);
+    gdx_share(methods, "getScale", particle_value_method, PV_CURVE, 0);
+  }
+  if (kind == PV_GRADIENT) {
+    gdx_share(methods, "getColor", particle_value_method, PV_CURVE, 1);
+  }
+}
+
+static zx_value particle_curve_value(int kind, zx_value scratch, int spatial) {
+  zx_value data = zxv_object(), self = zxv_record("__particleValue", data), methods;
+  if (gdx_class(self, "particle_value", 2 * kind + spatial, &methods)) {
+    particle_share(methods, kind, spatial);
+  }
+  /* The fields of each kind, as 1 + the number of the field. */
+  static unsigned char plans[2 * PV_SHAPE + 2][u_count(particle_keys) + 1],
+      firsts[2 * PV_SHAPE + 2][u_count(particle_keys)];
+  unsigned char *plan = plans[2 * kind + spatial], *first = firsts[2 * kind + spatial];
+  if (!plan[0]) {
+    for (int i = 0, count = 0; i < u_count(particle_keys); i++) {
+      int initial = particle_initial(kind, spatial, i);
+      if (initial) {
+        plan[count] = i + 1;
+        first[count++] = initial;
+      }
+    }
+  }
+  for (int at = 0; plan[at]; at++) {
+    int i = plan[at] - 1;
+    zx_value initial = particle_first(first[at]);
     if (spatial && (i == PV_ACTIVE || i == PV_TIMELINE)) {
-      gdx_number_field(self, data, particle_keys[i], i == PV_ACTIVE ? 4 : 5, initial);
+      gdx_number_accessor(self, data, particle_keys[i], i == PV_ACTIVE ? 4 : 5,
+                          initial);
     } else {
       u_set(data, particle_keys[i], initial);
     }
-    u_set(self, particle_getters[i], u_bind(particle_value_method, data, PV_GET, i));
-    u_set(self, particle_setters[i], u_bind(particle_value_method, data, PV_PUT, i));
-  }
-  u_set(self, "load", u_bind(particle_value_method, data, PV_LOAD, 0));
-  if (range) {
-    u_set(self, "setLow", u_bind(particle_value_method, data, PV_LOW, 0));
-    u_set(self, "newLowValue", u_bind(particle_value_method, data, PV_SAMPLE, PV_MIN));
-    if (!spatial) {
-      u_set(self, "set", u_bind(particle_value_method, data, PV_SET, 0));
-      u_set(self, "scale", u_bind(particle_value_method, data, PV_SCALE, scaled));
-    }
-  }
-  if (scaled) {
-    u_set(self, "setHigh", u_bind(particle_value_method, data, PV_HIGH, 0));
-    u_set(self, "newHighValue",
-          u_bind(particle_value_method, data, PV_SAMPLE, PV_HIGH_MIN));
-    u_set(self, "getScale", u_bind(particle_value_method, data, PV_CURVE, 0));
   }
   if (kind == PV_GRADIENT) {
     u_set(data, "scratch", scratch);
-    u_set(self, "getColor", u_bind(particle_value_method, data, PV_CURVE, 1));
   }
   return self;
 }

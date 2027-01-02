@@ -8,14 +8,14 @@ enum { HEADLESS_SOUND, HEADLESS_MUSIC, HEADLESS_DEVICE, HEADLESS_RECORDER };
 
 static zx_value headless_resource(zx_value binding, zx_value args) {
   zx_value result = zxv_object();
-  const char *common[] = {"pause", "resume", "setVolume"};
-  const char *sound[] = {"stop", "setPitch", "setPan", "setLooping"};
-  const char *starts[] = {"play", "loop"};
-  const char *music[] = {
+  static const char *const common[] = {"pause", "resume", "setVolume"};
+  static const char *const sound[] = {"stop", "setPitch", "setPan", "setLooping"};
+  static const char *const starts[] = {"play", "loop"};
+  static const char *const music[] = {
       "play",       "stop",   "pause",       "setVolume",
       "setLooping", "setPan", "setPosition", "setOnCompletionListener"};
-  const char *numbers[] = {"getVolume", "getPosition"};
-  const char *flags[] = {"isPlaying", "isLooping"};
+  static const char *const numbers[] = {"getVolume", "getPosition"};
+  static const char *const flags[] = {"isPlaying", "isLooping"};
   u_set(result, "dispose", zxv_bind(device_nothing, zxv_null()));
   switch ((int)zxv_as_number(binding)) {
   case HEADLESS_SOUND:
@@ -47,7 +47,8 @@ static zx_value headless_outputs(zx_value binding, zx_value args) {
 
 static void headless_audio_begin(zx_value host) {
   zx_value audio = gdx_identify(zxv_object(), "com.badlogic.gdx.Audio");
-  const char *names[] = {"newSound", "newMusic", "newAudioDevice", "newAudioRecorder"};
+  static const char *const names[] = {"newSound", "newMusic", "newAudioDevice",
+                                      "newAudioRecorder"};
   for (int i = 0; i < u_count(names); i++) {
     u_set(audio, names[i], zxv_bind(headless_resource, zxv_number(i)));
   }

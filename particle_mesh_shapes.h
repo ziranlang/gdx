@@ -39,9 +39,7 @@ static void mesh_load(zx_value self, zx_value manager, zx_value data) {
 
 static zx_value mesh_zeros(int count) {
   zx_value out = zxv_array();
-  for (int i = 0; i < count; i++) {
-    u_push(out, zxv_number(0));
-  }
+  gdx_extend(out, count, zxv_number(0));
   return out;
 }
 
@@ -138,18 +136,24 @@ static zx_value mesh_weigh(zx_value self, zx_value args) {
 static void mesh_shape(zx_value self, int kind) {
   u_set(self, "mesh", zxv_null());
   u_set(self, "model", zxv_null());
-  u_set(self, "setMesh", zxv_bind(mesh_set, self));
+  zx_value methods;
+  if (gdx_class(self, "mesh_shape", kind, &methods)) {
+    gdx_share_self(methods, "setMesh", mesh_set);
+    if (kind != SPAWN_MESH) {
+      gdx_share_self(methods, "spawnAux", mesh_aux);
+      gdx_implement(methods, SPATIAL_VALUES "MeshSpawnShapeValue");
+    }
+    if (kind == SPAWN_WEIGHT) {
+      gdx_share_self(methods, "calculateWeights", mesh_weigh);
+    }
+  }
+
   u_set(self, "__order", zxv_null());
   u_number(self, "__count", 0);
   u_number(self, "__stride", 0);
   if (kind == SPAWN_WEIGHT) {
     u_set(self, "__weights",
           zxv_call0(zxv_import("./math.c", "CumulativeDistribution")));
-    u_set(self, "calculateWeights", zxv_bind(mesh_weigh, self));
-  }
-  if (kind != SPAWN_MESH) {
-    u_set(self, "spawnAux", zxv_bind(mesh_aux, self));
-    gdx_implement(self, SPATIAL_VALUES "MeshSpawnShapeValue");
   }
 }
 #endif

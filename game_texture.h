@@ -36,8 +36,8 @@ static void texture_bind(zx_value self, zx_value unit) {
 }
 
 static void texture_params(zx_value self, zx_value args, int wrap, int unsafe) {
-  const char *keys[] = {"minFilter", "magFilter", "uWrap", "vWrap"};
-  const int parameters[] = {10241, 10240, 10242, 10243};
+  static const char *const keys[] = {"minFilter", "magFilter", "uWrap", "vWrap"};
+  static const int parameters[] = {10241, 10240, 10242, 10243};
   int start = wrap ? 2 : 0;
   if (!unsafe) {
     u_set(self, keys[start], u_at(args, 0));
@@ -89,9 +89,7 @@ static zx_value texture_max_filter(zx_value context, zx_value args) {
     if (zxv_truth(zxv_method1(graphics, "supportsExtension",
                               zxv_string("GL_EXT_texture_filter_anisotropic")))) {
       zx_value values = zxv_array();
-      for (int i = 0; i < 16; i++) {
-        u_push(values, zxv_number(0));
-      }
+      gdx_extend(values, 16, zxv_number(0));
       zxv_method2(u_get(services, "gl20"), "glGetFloatv", zxv_number(34047), values);
       texture_max_anisotropy = u_at_number(values, 0);
     } else {
@@ -230,10 +228,10 @@ static void texture_load(zx_value self, zx_value data) {
 
 static void texture_reload(zx_value self) {
   if (!zxv_truth(gdx_invoke(self, "isManaged", zxv_array()))) {
-    const char *names[] = {"Tried to reload unmanaged Texture",
-                           "Tried to reload an unmanaged Cubemap",
-                           "Tried to reload an unmanaged TextureArray",
-                           "Tried to reload an unmanaged TextureArray"};
+    static const char *const names[] = {"Tried to reload unmanaged Texture",
+                                        "Tried to reload an unmanaged Cubemap",
+                                        "Tried to reload an unmanaged TextureArray",
+                                        "Tried to reload an unmanaged TextureArray"};
     texture_error(names[texture_kind(self)]);
   }
   u_set(self, "glHandle", zxv_method0(texture_driver(), "glGenTexture"));
@@ -386,28 +384,36 @@ static zx_value texture_base(zx_value context, zx_value args) {
   u_set(self, "uWrap", clamp);
   u_set(self, "vWrap", clamp);
   u_number(self, "anisotropy", 1);
-  const char *names[] = {"bind",
-                         "setFilter",
-                         "unsafeSetFilter",
-                         "setWrap",
-                         "unsafeSetWrap",
-                         "setAnisotropicFilter",
-                         "unsafeSetAnisotropicFilter"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(texture_method, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"bind",
+                                        "setFilter",
+                                        "unsafeSetFilter",
+                                        "setWrap",
+                                        "unsafeSetWrap",
+                                        "setAnisotropicFilter",
+                                        "unsafeSetAnisotropicFilter"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], texture_method, i, 0);
+    }
+    gdx_share_self(methods, "hashCode", texture_hash);
+    gdx_share_self(methods, "dispose", texture_delete);
+    gdx_implement(methods, "com.badlogic.gdx.utils.Disposable");
+    gdx_identify(methods, GL_TEXTURE_NAME);
   }
-  const char *getters[] = {
+  zxv_set_prototype(self, methods);
+
+  static const char *const getters[] = {
       "getMinFilter", "getMagFilter",           "getUWrap",
       "getVWrap",     "getTextureObjectHandle", "getAnisotropicFilter"};
-  const char *keys[] = {"minFilter", "magFilter", "uWrap",
-                        "vWrap",     "glHandle",  "anisotropy"};
+  static const char *const keys[] = {"minFilter", "magFilter", "uWrap",
+                                     "vWrap",     "glHandle",  "anisotropy"};
   for (int i = 0; i < u_count(getters); i++) {
     u_set(self, getters[i], getter(self, keys[i]));
   }
-  u_set(self, "hashCode", zxv_bind(texture_hash, self));
-  u_set(self, "dispose", zxv_bind(texture_delete, self));
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
-  return gdx_identify(self, GL_TEXTURE_NAME);
+
+  return self;
 }
 
 /* The driver gets DATA now, and again whenever it lost its textures. */
@@ -425,16 +431,26 @@ static zx_value texture_create(zx_value state, zx_value data, const char *name) 
                       : "Texture3D requires a device running with GLES 3.0 "
                         "compatibilty");
   }
-  const char *names[] = {"dispose", "getWidth", "getHeight", "getDepth", "isManaged"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(texture_method, self, T_DISPOSE + i, 0));
+
+  zx_value shared;
+  if (gdx_class(self, "texture", kind, &shared)) {
+    static const char *const names[] = {"dispose", "getWidth", "getHeight", "getDepth",
+                                        "isManaged"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(shared, names[i], texture_method, T_DISPOSE + i, 0);
+    }
+    if (kind < TEXTURE_ARRAY) {
+      gdx_share(shared, "load", texture_method, T_LOAD, 0);
+    }
+    if (kind == TEXTURE_2D) {
+      gdx_share(shared, "draw", texture_method, T_DRAW, 0);
+      gdx_share(shared, "toString", texture_method, T_TEXT, 0);
+    } else if (kind == TEXTURE_VOLUME) {
+      gdx_share(shared, "upload", texture_method, T_UPLOAD, 0);
+    }
   }
-  if (kind < TEXTURE_ARRAY) {
-    u_set(self, "load", u_bind(texture_method, self, T_LOAD, 0));
-  }
+
   if (kind == TEXTURE_2D) {
-    u_set(self, "draw", u_bind(texture_method, self, T_DRAW, 0));
-    u_set(self, "toString", u_bind(texture_method, self, T_TEXT, 0));
     u_set(self, "getTextureData", getter(self, "data"));
   } else if (kind == TEXTURE_CUBE) {
     u_set(self, "getCubemapData", getter(self, "data"));
@@ -442,7 +458,6 @@ static zx_value texture_create(zx_value state, zx_value data, const char *name) 
   } else if (kind == TEXTURE_VOLUME) {
     u_set(self, "rWrap", u_get(self, "uWrap"));
     u_set(self, "getData", getter(self, "data"));
-    u_set(self, "upload", u_bind(texture_method, self, T_UPLOAD, 0));
   }
   u_set(self, "__shelves", state);
   gdx_identify(self, name);
@@ -557,7 +572,7 @@ static zx_value texture_shelf_call(zx_value binding, zx_value args) {
 /* The constructor of one kind of texture, with the functions that care for its managed
  * textures. NAMES follow the order of the SHELF numbers, and can leave out some. */
 static zx_value texture_class(zx_value (*make)(zx_value, zx_value), int target,
-                              const char *title, const char **names) {
+                              const char *title, const char *const *names) {
   zx_value state = zxv_record("shelves", zxv_array(), "manager", zxv_null(), "title",
                               zxv_string(title), "target", zxv_number(target));
   zx_value type = zxv_bind(make, state);

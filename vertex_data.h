@@ -413,29 +413,35 @@ static zx_value vertex_data_new(int form, int instanced, zx_value usage, zx_valu
     u_set(self, "_locations", zxv_array());
     data_vertex_array(self);
   }
-  const char *names[] = {instanced ? "getNumInstances" : "getNumVertices",
-                         instanced ? "getNumMaxInstances" : "getNumMaxVertices",
-                         "getAttributes",
-                         instanced ? "setInstanceData" : "setVertices",
-                         instanced ? "updateInstanceData" : "updateVertices",
-                         "getBuffer",
-                         "bind",
-                         "unbind",
-                         "invalidate",
-                         "dispose",
-                         "getBufferHandle"};
-  for (int i = 0; i < VERTEX_HANDLE + (form == DATA_SUB); i++) {
-    u_set(self, names[i], u_bind(vertex_data_method, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "vertex_data", 2 * form + instanced, &methods)) {
+    const char *names[] = {instanced ? "getNumInstances" : "getNumVertices",
+                           instanced ? "getNumMaxInstances" : "getNumMaxVertices",
+                           "getAttributes",
+                           instanced ? "setInstanceData" : "setVertices",
+                           instanced ? "updateInstanceData" : "updateVertices",
+                           "getBuffer",
+                           "bind",
+                           "unbind",
+                           "invalidate",
+                           "dispose",
+                           "getBufferHandle"};
+    for (int i = 0; i < VERTEX_HANDLE + (form == DATA_SUB); i++) {
+      gdx_share(methods, names[i], vertex_data_method, i, 0);
+    }
+    gdx_implement(methods, "com.badlogic.gdx.utils.Disposable");
+    gdx_identify(methods, vertex_classes[form]);
+    gdx_implement(methods,
+                  instanced ? GLUTILS_NAME "InstanceData" : GLUTILS_NAME "VertexData");
+    if (instanced) {
+      gdx_identify(methods, form == DATA_SUB ? GLUTILS_NAME
+                                "InstanceBufferObjectSubData"
+                                             : GLUTILS_NAME "InstanceBufferObject");
+    }
   }
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
-  gdx_implement(self,
-                instanced ? GLUTILS_NAME "InstanceData" : GLUTILS_NAME "VertexData");
-  if (instanced) {
-    return gdx_identify(self, form == DATA_SUB ? GLUTILS_NAME
-                                  "InstanceBufferObjectSubData"
-                                               : GLUTILS_NAME "InstanceBufferObject");
-  }
-  return gdx_identify(self, vertex_classes[form]);
+
+  return self;
 }
 
 static zx_value vertex_data_make(zx_value binding, zx_value args) {
@@ -562,14 +568,19 @@ static zx_value index_data_new(int form, zx_value usage, zx_value size) {
     nio_flip(bytes);
   }
   data_renew(self);
-  const char *names[] = {"getNumIndices", "getNumMaxIndices", "setIndices",
-                         "updateIndices", "getBuffer",        "bind",
-                         "unbind",        "invalidate",       "dispose"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(index_data_method, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "index_data", 0, &methods)) {
+    static const char *const names[] = {
+        "getNumIndices", "getNumMaxIndices", "setIndices", "updateIndices", "getBuffer",
+        "bind",          "unbind",           "invalidate", "dispose"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], index_data_method, i, 0);
+    }
+    gdx_implement(methods, "com.badlogic.gdx.utils.Disposable");
+    gdx_implement(methods, GLUTILS_NAME "IndexData");
   }
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
-  gdx_implement(self, GLUTILS_NAME "IndexData");
+
   return gdx_identify(self, form == DATA_ARRAY ? GLUTILS_NAME "IndexArray"
                             : form == DATA_SUB ? GLUTILS_NAME "IndexBufferObjectSubData"
                                                : GLUTILS_NAME "IndexBufferObject");

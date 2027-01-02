@@ -192,29 +192,29 @@ static zx_value viewport_new(zx_value context, zx_value args) {
     u_set(view, "scaling",
           offset ? u_at(args, 0) : u_get(zxv_import("./gdx.c", "Scaling"), mode));
   }
-  const char *keys[] = {"x",
-                        "y",
-                        "width",
-                        "height",
-                        "camera",
-                        "worldWidth",
-                        "worldHeight",
-                        "scaling",
-                        "minWorldWidth",
-                        "minWorldHeight",
-                        "maxWorldWidth",
-                        "maxWorldHeight",
-                        "unitsPerPixel"};
-  const char *reads[] = {"getScreenX",        "getScreenY",       "getScreenWidth",
-                         "getScreenHeight",   "getCamera",        "getWorldWidth",
-                         "getWorldHeight",    "getScaling",       "getMinWorldWidth",
-                         "getMinWorldHeight", "getMaxWorldWidth", "getMaxWorldHeight",
-                         "getUnitsPerPixel"};
-  const char *writes[] = {"setScreenX",        "setScreenY",       "setScreenWidth",
-                          "setScreenHeight",   "setCamera",        "setWorldWidth",
-                          "setWorldHeight",    "setScaling",       "setMinWorldWidth",
-                          "setMinWorldHeight", "setMaxWorldWidth", "setMaxWorldHeight",
-                          "setUnitsPerPixel"};
+  static const char *const keys[] = {"x",
+                                     "y",
+                                     "width",
+                                     "height",
+                                     "camera",
+                                     "worldWidth",
+                                     "worldHeight",
+                                     "scaling",
+                                     "minWorldWidth",
+                                     "minWorldHeight",
+                                     "maxWorldWidth",
+                                     "maxWorldHeight",
+                                     "unitsPerPixel"};
+  static const char *const reads[] = {
+      "getScreenX",       "getScreenY",        "getScreenWidth",   "getScreenHeight",
+      "getCamera",        "getWorldWidth",     "getWorldHeight",   "getScaling",
+      "getMinWorldWidth", "getMinWorldHeight", "getMaxWorldWidth", "getMaxWorldHeight",
+      "getUnitsPerPixel"};
+  static const char *const writes[] = {
+      "setScreenX",       "setScreenY",        "setScreenWidth",   "setScreenHeight",
+      "setCamera",        "setWorldWidth",     "setWorldHeight",   "setScaling",
+      "setMinWorldWidth", "setMinWorldHeight", "setMaxWorldWidth", "setMaxWorldHeight",
+      "setUnitsPerPixel"};
   for (int i = 0; i < u_count(keys); i++) {
     if (u_is_undefined(u_get(view, keys[i]))) {
       continue;
@@ -226,38 +226,45 @@ static zx_value viewport_new(zx_value context, zx_value args) {
           zxv_bind(viewport_set,
                    zxv_list(view, zxv_string(keys[i]), zxv_number(i >= 5 && i != 7))));
   }
-  const char *ops[] = {"update",
-                       "apply",
-                       "project",
-                       "unproject",
-                       "getPickRay",
-                       "calculateScissors",
-                       "toScreenCoordinates",
-                       "setWorldSize",
-                       "setScreenPosition",
-                       "setScreenSize",
-                       "setScreenBounds",
-                       "getLeftGutterWidth",
-                       "getRightGutterX",
-                       "getRightGutterWidth",
-                       "getBottomGutterHeight",
-                       "getTopGutterY",
-                       "getTopGutterHeight"};
-  for (int i = 0; i < u_count(ops); i++) {
-    u_set(view, ops[i], u_bind(viewport_event, view, i, kind));
+
+  zx_value methods;
+  if (gdx_class(view, "viewport", kind, &methods)) {
+    static const char *const ops[] = {"update",
+                                      "apply",
+                                      "project",
+                                      "unproject",
+                                      "getPickRay",
+                                      "calculateScissors",
+                                      "toScreenCoordinates",
+                                      "setWorldSize",
+                                      "setScreenPosition",
+                                      "setScreenSize",
+                                      "setScreenBounds",
+                                      "getLeftGutterWidth",
+                                      "getRightGutterX",
+                                      "getRightGutterWidth",
+                                      "getBottomGutterHeight",
+                                      "getTopGutterY",
+                                      "getTopGutterHeight"};
+    for (int i = 0; i < u_count(ops); i++) {
+      gdx_share(methods, ops[i], viewport_event, i, kind);
+    }
+    gdx_implement(methods, "com.badlogic.gdx.utils.viewport.Viewport");
+    if (kind >= VIEW_FIT && kind <= VIEW_SCALE) {
+      gdx_implement(methods, "com.badlogic.gdx.utils.viewport.ScalingViewport");
+    }
+    static const char *const classes[] = {
+        "com.badlogic.gdx.utils.viewport.Viewport",
+        "com.badlogic.gdx.utils.viewport.FitViewport",
+        "com.badlogic.gdx.utils.viewport.FillViewport",
+        "com.badlogic.gdx.utils.viewport.StretchViewport",
+        "com.badlogic.gdx.utils.viewport.ScalingViewport",
+        "com.badlogic.gdx.utils.viewport.ExtendViewport",
+        "com.badlogic.gdx.utils.viewport.ScreenViewport"};
+    gdx_identify(methods, classes[kind]);
   }
-  const char *classes[] = {"com.badlogic.gdx.utils.viewport.Viewport",
-                           "com.badlogic.gdx.utils.viewport.FitViewport",
-                           "com.badlogic.gdx.utils.viewport.FillViewport",
-                           "com.badlogic.gdx.utils.viewport.StretchViewport",
-                           "com.badlogic.gdx.utils.viewport.ScalingViewport",
-                           "com.badlogic.gdx.utils.viewport.ExtendViewport",
-                           "com.badlogic.gdx.utils.viewport.ScreenViewport"};
-  gdx_implement(view, "com.badlogic.gdx.utils.viewport.Viewport");
-  if (kind >= VIEW_FIT && kind <= VIEW_SCALE) {
-    gdx_implement(view, "com.badlogic.gdx.utils.viewport.ScalingViewport");
-  }
-  return gdx_identify(view, classes[kind]);
+
+  return view;
 }
 
 #endif

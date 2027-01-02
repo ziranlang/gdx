@@ -42,8 +42,9 @@ static zx_value layout_dimension(zx_value binding, zx_value args) {
   if (u_is_null(actor) || u_is_undefined(actor)) {
     return zxv_number(0);
   }
-  const char *methods[] = {"getMinWidth",   "getMinHeight", "getPrefWidth",
-                           "getPrefHeight", "getMaxWidth",  "getMaxHeight"};
+  static const char *const methods[] = {"getMinWidth",  "getMinHeight",
+                                        "getPrefWidth", "getPrefHeight",
+                                        "getMaxWidth",  "getMaxHeight"};
   zx_value getter = u_get(actor, methods[index]);
   if (u_is_function(getter)) {
     return zxv_call0(getter);
@@ -79,8 +80,8 @@ static zx_value layout_percent(zx_value vertical, zx_value args) {
 static zx_value layout_values(zx_value cache) {
   zx_value values = zxv_bind(value_new, zxv_null());
   u_set(values, "zero", layout_cached(cache, 0));
-  const char *names[] = {"minWidth",   "minHeight", "prefWidth",
-                         "prefHeight", "maxWidth",  "maxHeight"};
+  static const char *const names[] = {"minWidth",   "minHeight", "prefWidth",
+                                      "prefHeight", "maxWidth",  "maxHeight"};
   for (int i = 0; i < 6; i++) {
     u_set(values, names[i],
           gdx_identify(zxv_record("get", u_bind(layout_dimension, zxv_null(), i, 0)),

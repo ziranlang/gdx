@@ -17,9 +17,7 @@ static void array_map_resize(zx_value map, int capacity) {
     const char *name = v ? "values" : "keys";
     zx_value items =
         zxv_method2(u_get(map, name), "slice", zxv_number(0), zxv_number(capacity));
-    while (zxv_length(items) < capacity) {
-      u_push(items, zxv_null());
-    }
+    gdx_extend(items, capacity, zxv_null());
     u_set(map, name, items);
   }
 }
@@ -257,12 +255,12 @@ static zx_value array_map_cursor(zx_value map, int mode, zx_value cursor) {
       u_set(entry, "toString", u_bind(map_entry_text, entry, M_OBJECT, 0));
       u_set(cursor, "__entry", entry);
     }
-    const char *methods[] = {"next",   "hasNext", "iterator",
-                             "remove", "reset",   "toArray"};
+    static const char *const methods[] = {"next",   "hasNext", "iterator",
+                                          "remove", "reset",   "toArray"};
     for (int i = 0; i <= (mode ? I_ARRAY : I_RESET); i++) {
       u_set(cursor, methods[i], u_bind(array_map_cursor_method, cursor, i, 0));
     }
-    const char *views[] = {".Entries", ".Keys", ".Values"};
+    static const char *const views[] = {".Entries", ".Keys", ".Values"};
     cursor_identify(cursor, GDX_UTIL "ArrayMap", views[mode]);
   }
   u_number(cursor, "__index", 0);
@@ -393,10 +391,8 @@ static zx_value array_map_method(zx_value binding, zx_value args) {
     if (keep >= size) {
       break;
     }
-    for (int i = keep; i < size; i++) {
-      zxv_set(keys, zxv_number(i), zxv_null());
-      zxv_set(values, zxv_number(i), zxv_null());
-    }
+    zxv_method3(keys, "fill", zxv_null(), zxv_number(keep), zxv_number(size));
+    zxv_method3(values, "fill", zxv_null(), zxv_number(keep), zxv_number(size));
     u_number(map, "size", keep);
     break;
   }
@@ -439,20 +435,26 @@ static zx_value array_map_new(zx_value binding, zx_value args) {
     u_set(map, "values", zxv_array());
     array_map_resize(map, capacity);
   }
-  const char *methods[] = {
-      "put",          "putMissing",     "insert",      "putAll",
-      "get",          "getKey",         "getKeyAt",    "getValueAt",
-      "firstKey",     "firstValue",     "peekKey",     "peekValue",
-      "setKey",       "setValue",       "containsKey", "containsValue",
-      "indexOfKey",   "indexOfValue",   "removeKey",   "removeValue",
-      "removeIndex",  "isEmpty",        "notEmpty",    "clear",
-      "shrink",       "ensureCapacity", "reverse",     "shuffle",
-      "truncate",     "hashCode",       "equals",      "equalsIdentity",
-      "toString",     "entries",        "iterator",    "keyIterator",
-      "valueIterator"};
-  for (int i = 0; i <= AM_VALUES; i++) {
-    u_set(map, methods[i], u_bind(array_map_method, map, i, 0));
+
+  zx_value shared;
+  if (gdx_class(map, "array_map", 0, &shared)) {
+    static const char *const methods[] = {
+        "put",          "putMissing",     "insert",      "putAll",
+        "get",          "getKey",         "getKeyAt",    "getValueAt",
+        "firstKey",     "firstValue",     "peekKey",     "peekValue",
+        "setKey",       "setValue",       "containsKey", "containsValue",
+        "indexOfKey",   "indexOfValue",   "removeKey",   "removeValue",
+        "removeIndex",  "isEmpty",        "notEmpty",    "clear",
+        "shrink",       "ensureCapacity", "reverse",     "shuffle",
+        "truncate",     "hashCode",       "equals",      "equalsIdentity",
+        "toString",     "entries",        "iterator",    "keyIterator",
+        "valueIterator"};
+    for (int i = 0; i <= AM_VALUES; i++) {
+      gdx_share(shared, methods[i], array_map_method, i, 0);
+    }
+    gdx_identify(shared, GDX_UTIL "ArrayMap");
   }
-  return gdx_identify(map, GDX_UTIL "ArrayMap");
+
+  return map;
 }
 #endif

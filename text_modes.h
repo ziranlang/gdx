@@ -15,8 +15,9 @@ static zx_value justify_method(zx_value binding, zx_value args) {
 
 static zx_value justify_enum(zx_value names) {
   zx_value type = contract_enum(names), values = u_get(type, "__values");
-  const char *methods[] = {"matchChar",  "isNone",    "isParagraph", "isWrappedLines",
-                           "isAllLines", "isBySpace", "isByGlyph"};
+  static const char *const methods[] = {"matchChar",      "isNone",     "isParagraph",
+                                        "isWrappedLines", "isAllLines", "isBySpace",
+                                        "isByGlyph"};
   for (int i = 0; i < zxv_length(values); i++) {
     for (int j = 0; j < 7; j++) {
       u_set(u_at(values, i), methods[j], u_bind(justify_method, zxv_number(i), j, 0));

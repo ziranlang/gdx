@@ -62,14 +62,16 @@ static zx_value input_validate(zx_value self, zx_value args) {
 
 static zx_value input_config_new(zx_value binding, zx_value args) {
   zx_value self = zxv_object();
-  const char *get[] = {"getType",         "isPreventCorrection", "getTextInputWrapper",
-                       "isMultiLine",     "getMaxLength",        "getValidator",
-                       "getPlaceholder",  "isMaskInput",         "isShowUnmaskButton",
-                       "getAutoComplete", "getCloseCallback"};
-  const char *set[] = {"setType",         "setPreventCorrection", "setTextInputWrapper",
-                       "setMultiLine",    "setMaxLength",         "setValidator",
-                       "setPlaceholder",  "setMaskInput",         "setShowUnmaskButton",
-                       "setAutoComplete", "setCloseCallback"};
+  static const char *const get[] = {
+      "getType",         "isPreventCorrection", "getTextInputWrapper",
+      "isMultiLine",     "getMaxLength",        "getValidator",
+      "getPlaceholder",  "isMaskInput",         "isShowUnmaskButton",
+      "getAutoComplete", "getCloseCallback"};
+  static const char *const set[] = {
+      "setType",         "setPreventCorrection", "setTextInputWrapper",
+      "setMultiLine",    "setMaxLength",         "setValidator",
+      "setPlaceholder",  "setMaskInput",         "setShowUnmaskButton",
+      "setAutoComplete", "setCloseCallback"};
   zx_value callback = zxv_record("onClose", zxv_bind(input_default_close, zxv_null()));
   zx_value defaults[] = {
       u_get(zxv_import("./contracts.c", "OnscreenKeyboardType"), "Default"),
@@ -88,7 +90,13 @@ static zx_value input_config_new(zx_value binding, zx_value args) {
     u_set(self, get[i], u_bind(input_config_access, self, i, 0));
     u_set(self, set[i], u_bind(input_config_access, self, i, 1));
   }
-  u_set(self, "validate", zxv_bind(input_validate, self));
-  return gdx_identify(self, "com.badlogic.gdx.input.NativeInputConfiguration");
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_self(methods, "validate", input_validate);
+    gdx_identify(methods, "com.badlogic.gdx.input.NativeInputConfiguration");
+  }
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 #endif

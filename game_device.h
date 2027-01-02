@@ -175,7 +175,7 @@ static zx_value graphics_version(void) {
                u_get(zxv_import("./contracts.c", "ApplicationType"), "HeadlessDesktop");
   zx_value parts[] = {empty, empty, empty};
   if (u_is_object(gl)) {
-    const int asked[] = {7938, 7936, 7937};
+    static const int asked[] = {7938, 7936, 7937};
     for (int i = 0; i < 3; i++) {
       parts[i] = zxv_method1(gl, "glGetString", zxv_number(asked[i]));
     }

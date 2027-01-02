@@ -65,18 +65,23 @@ static zx_value spatial_io(zx_value binding, zx_value args) {
 
 static zx_value spatial_value(int kind, zx_value scratch) {
   zx_value self = particle_curve_value(kind, scratch, 1);
-  gdx_implement(self, SPATIAL_VALUES "ParticleValue");
-  gdx_implement(self, SAVED_SERIAL);
-  u_set(self, "write", u_bind(spatial_io, self, 0, 0));
-  u_set(self, "read", u_bind(spatial_io, self, 1, 0));
-  if (kind == PV_SCALED) {
-    gdx_implement(self, SPATIAL_VALUES "RangedNumericValue");
+  zx_value methods;
+  if (gdx_class(self, "spatial", kind, &methods)) {
+    gdx_implement(methods, SPATIAL_VALUES "ParticleValue");
+    gdx_implement(methods, SAVED_SERIAL);
+    gdx_share(methods, "write", spatial_io, 0, 0);
+    gdx_share(methods, "read", spatial_io, 1, 0);
+    if (kind == PV_SCALED) {
+      gdx_implement(methods, SPATIAL_VALUES "RangedNumericValue");
+    }
+    gdx_identify(methods, kind == PV_SCALED     ? SPATIAL_VALUES "ScaledNumericValue"
+                          : kind == PV_RANGE    ? SPATIAL_VALUES "RangedNumericValue"
+                          : kind == PV_NUMERIC  ? SPATIAL_VALUES "NumericValue"
+                          : kind == PV_GRADIENT ? SPATIAL_VALUES "GradientColorValue"
+                                                : SPATIAL_VALUES "ParticleValue");
   }
-  return gdx_identify(self, kind == PV_SCALED     ? SPATIAL_VALUES "ScaledNumericValue"
-                            : kind == PV_RANGE    ? SPATIAL_VALUES "RangedNumericValue"
-                            : kind == PV_NUMERIC  ? SPATIAL_VALUES "NumericValue"
-                            : kind == PV_GRADIENT ? SPATIAL_VALUES "GradientColorValue"
-                                                  : SPATIAL_VALUES "ParticleValue");
+
+  return self;
 }
 
 static zx_value spatial_value_new(zx_value binding, zx_value args) {
@@ -301,8 +306,6 @@ static zx_value spawn_method(zx_value binding, zx_value args) {
 }
 
 static void spawn_primitive(zx_value self, zx_value side, int kind) {
-  static const char *getters[] = {"getSpawnWidth", "getSpawnHeight", "getSpawnDepth",
-                                  "isEdges", "getSide"};
   zx_value zero = zxv_number(0);
   int ellipse = kind == SPAWN_ELLIPSE;
   u_set(self, "edges", zxv_boolean(0));
@@ -311,16 +314,24 @@ static void spawn_primitive(zx_value self, zx_value side, int kind) {
   for (int i = 0; i < 3; i++) {
     u_set(self, spawn_sizes[i], spatial_value(PV_SCALED, zxv_null()));
   }
-  for (int i = 0; i < (ellipse ? 5 : 4); i++) {
-    u_set(self, getters[i], u_bind(spawn_method, self, SPAWN_GET, i));
+  zx_value methods;
+  if (gdx_class(self, "spawn_primitive", ellipse, &methods)) {
+    static const char *getters[] = {"getSpawnWidth", "getSpawnHeight", "getSpawnDepth",
+                                    "isEdges", "getSide"};
+    for (int i = 0; i < (ellipse ? 5 : 4); i++) {
+      gdx_share(methods, getters[i], spawn_method, SPAWN_GET, i);
+    }
+    gdx_share(methods, "setEdges", spawn_method, SPAWN_SET_EDGE, 0);
+    gdx_share(methods, "setDimensions", spawn_method, SPAWN_DIMENSIONS, 0);
+    gdx_implement(methods, SPATIAL_VALUES "PrimitiveSpawnShapeValue");
+    if (ellipse) {
+      gdx_share(methods, "setSide", spawn_method, SPAWN_SET_SIDE, 0);
+    }
   }
+
   if (ellipse) {
     u_set(self, "side", side);
-    u_set(self, "setSide", u_bind(spawn_method, self, SPAWN_SET_SIDE, 0));
   }
-  u_set(self, "setEdges", u_bind(spawn_method, self, SPAWN_SET_EDGE, 0));
-  u_set(self, "setDimensions", u_bind(spawn_method, self, SPAWN_DIMENSIONS, 0));
-  gdx_implement(self, SPATIAL_VALUES "PrimitiveSpawnShapeValue");
 }
 
 static const char *spawn_classes[] = {SPATIAL_VALUES "PointSpawnShapeValue",
@@ -349,20 +360,26 @@ static zx_value spawn_new(zx_value binding, zx_value args) {
       u_set(self, names[i], u_bind(spawn_method, self, i, 0));
     }
   }
-  u_set(self, "spawn", zxv_bind(spawn_position, self));
-  gdx_implement(self, SPATIAL_VALUES "SpawnShapeValue");
-  gdx_implement(self,
-                "com.badlogic.gdx.graphics.g3d.particles.ResourceData.Configurable");
+  zx_value methods;
+  if (gdx_class(self, "spawn", kind, &methods)) {
+    gdx_share_self(methods, "spawn", spawn_position);
+    gdx_implement(methods, SPATIAL_VALUES "SpawnShapeValue");
+    gdx_implement(methods,
+                  "com.badlogic.gdx.graphics.g3d.particles.ResourceData.Configurable");
+    if (kind < SPAWN_PRIMITIVE) {
+      gdx_share_self(methods, "spawnAux", spawn_aux);
+    }
+    gdx_identify(methods, spawn_classes[kind]);
+  }
+
   if (kind < SPAWN_ANY) {
     spawn_primitive(self, u_at(binding, 0), kind);
   }
-  if (kind < SPAWN_PRIMITIVE) {
-    u_set(self, "spawnAux", zxv_bind(spawn_aux, self));
-  }
+
   if (kind >= SPAWN_MESH) {
     mesh_shape(self, kind);
   }
-  gdx_identify(self, spawn_classes[kind]);
+
   if (!plain && !u_is_undefined(u_at(args, 0))) {
     zxv_method1(self, "load", u_at(args, 0));
   }

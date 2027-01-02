@@ -85,6 +85,15 @@ static zx_value input_default(zx_value binding, zx_value args) {
                                                                      : zxv_undefined();
 }
 
+static zx_value input_nothing(zx_value binding, zx_value args) {
+  return input_default(u_at(binding, 1), args);
+}
+
+/* A method of a listener that does nothing until a program replaces it. */
+static void input_share(zx_value methods, const char *name, int op) {
+  gdx_share(methods, name, input_nothing, op, 0);
+}
+
 static void drag_cancel(zx_value self) {
   u_set(self, "dragging", zxv_boolean(0));
   u_number(self, "pressedPointer", -1);

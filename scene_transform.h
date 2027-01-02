@@ -235,38 +235,32 @@ static zx_value scene_coordinates(zx_value binding, zx_value args) {
   return point;
 }
 
-static void scene_geometry_init(zx_value self) {
-  const char *keys[] = {"_width",   "_height", "originX", "originY",
-                        "rotation", "scaleX",  "scaleY"};
-  const char *getters[] = {"getWidth",    "getHeight", "getOriginX", "getOriginY",
-                           "getRotation", "getScaleX", "getScaleY"};
+static void scene_geometry_share(zx_value shared) {
+  static const char *const keys[] = {"_width",   "_height", "originX", "originY",
+                                     "rotation", "scaleX",  "scaleY"};
+  static const char *const getters[] = {"getWidth",   "getHeight",   "getOriginX",
+                                        "getOriginY", "getRotation", "getScaleX",
+                                        "getScaleY"};
   for (int i = 0; i < 7; i++) {
-    u_number(self, keys[i], i >= 5 ? 1 : 0);
-    scene_read(self, keys[i], getters[i]);
+    scene_share_read(shared, keys[i], getters[i]);
   }
-  u_set(self, "setOriginX",
-        zxv_bind(scene_set, zxv_list(self, zxv_string("originX"), zxv_number(0))));
-  u_set(self, "setOriginY",
-        zxv_bind(scene_set, zxv_list(self, zxv_string("originY"), zxv_number(0))));
-  u_number(self, "x", 0);
-  u_number(self, "y", 0);
-  zx_value one = zxv_number(1);
-  u_set(self, "color",
-        zxv_call(zxv_import("./color.c", "Color"), zxv_list(one, one, one, one)));
-  scene_read(self, "color", "getColor");
-  const char *methods[] = {
+  static const char *const methods[] = {
       "getX",        "getY",      "setX",     "setY",     "getRight",  "getTop",
       "setPosition", "moveBy",    "setSize",  "sizeBy",   "setBounds", "setOrigin",
       "setScale",    "scaleBy",   "rotateBy", "setColor", "setWidth",  "setHeight",
       "setRotation", "setScaleX", "setScaleY"};
+  static const char *const coords[] = {
+      "parentToLocalCoordinates",    "localToParentCoordinates",
+      "stageToLocalCoordinates",     "localToStageCoordinates",
+      "localToAscendantCoordinates", "localToActorCoordinates"};
   for (int i = 0; i < u_count(methods); i++) {
-    u_set(self, methods[i], u_bind(scene_geometry, self, i, 0));
+    gdx_share(shared, methods[i], scene_geometry, i, 0);
   }
-  const char *coords[] = {"parentToLocalCoordinates",    "localToParentCoordinates",
-                          "stageToLocalCoordinates",     "localToStageCoordinates",
-                          "localToAscendantCoordinates", "localToActorCoordinates"};
   for (int i = 0; i < 6; i++) {
-    u_set(self, coords[i], u_bind(scene_coordinates, self, i, 0));
+    gdx_share(shared, coords[i], scene_coordinates, i, 0);
   }
+  scene_share_set(shared, "originX", "setOriginX", 0);
+  scene_share_set(shared, "originY", "setOriginY", 0);
+  scene_share_read(shared, "color", "getColor");
 }
 #endif

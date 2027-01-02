@@ -25,7 +25,7 @@ static zx_value vector_compare(zx_value binding, zx_value args) {
   if (op == VECTOR_IDT && u_is_null(other)) {
     zxv_throw(zxv_record("name", zxv_string("NullPointerException")));
   }
-  const char *fields[] = {"x", "y", "z", "w"};
+  static const char *const fields[] = {"x", "y", "z", "w"};
   uint32_t hash = 1;
   for (int i = 0; i < dim; i++) {
     float a = u_num(self, fields[i]);
@@ -38,26 +38,38 @@ static zx_value vector_compare(zx_value binding, zx_value args) {
       }
     }
   }
-  return op == VECTOR_HASH ? zxv_number((int32_t)hash) : zxv_boolean(1);
+  return op == VECTOR_HASH
+             ? zxv_number((int32_t)hash)
+             : zxv_boolean(op != VECTOR_EQUALS || gdx_same_class(self, other));
 }
 
-static zx_value vector_fields(int dim) {
-  zx_value self = zxv_object(), storage = zxv_object();
-  const char *fields[] = {"x", "y", "z", "w"};
-  u_number(self, "__gdxVectorDimension", dim);
+static const char *const vector_fields_of[] = {"x", "y", "z", "w"};
+
+/* The methods and marks that the vectors of DIM coordinates have in common. */
+static void vector_share(zx_value methods, int dim) {
+  static const char *const names[] = {"com.badlogic.gdx.math.Vector2",
+                                      "com.badlogic.gdx.math.Vector3",
+                                      "com.badlogic.gdx.math.Vector4"};
+  u_number(methods, "__gdxVectorDimension", dim);
+  gdx_identify(methods, names[dim - 2]);
   for (int i = 0; i < dim; i++) {
-    gdx_number_field(self, storage, fields[i], 0, zxv_number(0));
+    gdx_share_number(methods, vector_fields_of[i], GDX_FLOAT);
   }
-  u_set(self, "setToRandomDirection", u_bind(gdx_random_direction, self, 0, dim));
-  u_set(self, "toString", u_bind(vector_string_method, self, 0, dim));
-  u_set(self, "fromString", u_bind(vector_string_method, self, 1, dim));
-  u_set(self, "idt", u_bind(vector_compare, self, VECTOR_IDT, dim));
-  u_set(self, "equals", u_bind(vector_compare, self, VECTOR_EQUALS, dim));
-  u_set(self, "hashCode", u_bind(vector_compare, self, VECTOR_HASH, dim));
-  const char *names[] = {"com.badlogic.gdx.math.Vector2",
-                         "com.badlogic.gdx.math.Vector3",
-                         "com.badlogic.gdx.math.Vector4"};
-  return gdx_identify(self, names[dim - 2]);
+  gdx_share(methods, "setToRandomDirection", gdx_random_direction, 0, dim);
+  gdx_share(methods, "toString", vector_string_method, 0, dim);
+  gdx_share(methods, "fromString", vector_string_method, 1, dim);
+  gdx_share(methods, "idt", vector_compare, VECTOR_IDT, dim);
+  gdx_share(methods, "equals", vector_compare, VECTOR_EQUALS, dim);
+  gdx_share(methods, "hashCode", vector_compare, VECTOR_HASH, dim);
+}
+
+static zx_value vector_fields(int dim, zx_value methods) {
+  zx_value zero = zxv_number(0);
+  zx_value self = dim == 2   ? zxv_record("x", zero, "y", zero)
+                  : dim == 3 ? zxv_record("x", zero, "y", zero, "z", zero)
+                             : zxv_record("x", zero, "y", zero, "z", zero, "w", zero);
+  zxv_set_prototype(self, methods);
+  return self;
 }
 
 enum { VS_LEN, VS_LEN2, VS_DST, VS_DST2, VS_DOT, VS_DEG, VS_RAD };
@@ -154,7 +166,8 @@ static zx_value vector_static(zx_value binding, zx_value args) {
 }
 
 static void vector_statics(zx_value constructor, int dim) {
-  const char *names[] = {"len", "len2", "dst", "dst2", "dot", "angleDeg", "angleRad"};
+  static const char *const names[] = {"len", "len2",     "dst",     "dst2",
+                                      "dot", "angleDeg", "angleRad"};
   for (int i = 0; i <= (dim == 2 ? VS_RAD : VS_DOT); i++) {
     u_set(constructor, names[i], u_bind(vector_static, zxv_undefined(), i, dim));
   }

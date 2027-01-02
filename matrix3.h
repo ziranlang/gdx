@@ -154,47 +154,53 @@ static zx_value mat3_method(zx_value binding, zx_value args) {
   return mat3_write(self, compose ? zx_mat3f_product(m, t) : t);
 }
 
+static zx_value mat3_methods(void) {
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"idt",
+                                        "set",
+                                        "getValues",
+                                        "mul",
+                                        "mulLeft",
+                                        "inv",
+                                        "det",
+                                        "transpose",
+                                        "getRotation",
+                                        "getRotationRad",
+                                        "getTranslation",
+                                        "getScale",
+                                        "trn",
+                                        "scl",
+                                        "setToTranslation",
+                                        "translate",
+                                        "setToScaling",
+                                        "scale",
+                                        "setToRotation",
+                                        "setToRotationRad",
+                                        "rotate",
+                                        "rotateRad",
+                                        "toString"};
+    gdx_identify(methods, "com.badlogic.gdx.math.Matrix3");
+    for (int i = 0; i <= M3_TEXT; ++i) {
+      gdx_share(methods, names[i], mat3_method, i, 0);
+    }
+  }
+  return methods;
+}
+
 static zx_value mat3_new(zx_value context, zx_value args) {
-  zx_value self = gdx_identify(zxv_object(), "com.badlogic.gdx.math.Matrix3"),
-           values = zxv_array();
-  u_set(self, "[[java:com.badlogic.gdx.math.Matrix3]]", zxv_boolean(1));
-  for (int i = 0; i < 9; ++i) {
-    zxv_method1(values, "push", zxv_number(i % 4 == 0));
-  }
-  u_set(self, "val", values);
-  const char *methods[] = {"idt",
-                           "set",
-                           "getValues",
-                           "mul",
-                           "mulLeft",
-                           "inv",
-                           "det",
-                           "transpose",
-                           "getRotation",
-                           "getRotationRad",
-                           "getTranslation",
-                           "getScale",
-                           "trn",
-                           "scl",
-                           "setToTranslation",
-                           "translate",
-                           "setToScaling",
-                           "scale",
-                           "setToRotation",
-                           "setToRotationRad",
-                           "rotate",
-                           "rotateRad",
-                           "toString"};
-  for (int i = 0; i <= M3_TEXT; ++i) {
-    u_set(self, methods[i], u_bind(mat3_method, self, i, 0));
-  }
+  zx_value zero = zxv_number(0), one = zxv_number(1);
+  zx_value self =
+      zxv_record("val", zxv_list(one, zero, zero, zero, one, zero, zero, zero, one));
+  zxv_set_prototype(self, mat3_methods());
   zx_value source = u_at(args, 0);
   return u_is_undefined(source) ? self : mat3_set(self, source);
 }
 
 static zx_value mat3_constructor(void) {
   zx_value ctor = zxv_bind(mat3_new, zxv_undefined());
-  const char *names[] = {"M00", "M10", "M20", "M01", "M11", "M21", "M02", "M12", "M22"};
+  static const char *const names[] = {"M00", "M10", "M20", "M01", "M11",
+                                      "M21", "M02", "M12", "M22"};
   for (int i = 0; i < 9; ++i) {
     u_number(ctor, names[i], i);
   }

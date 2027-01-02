@@ -300,11 +300,21 @@ static zx_value path_method(zx_value binding, zx_value args) {
 
 static zx_value path_new(zx_value context, zx_value args) {
   int kind = zxv_as_number(context);
-  const char *classes[] = {"com.badlogic.gdx.math.Bezier",
-                           "com.badlogic.gdx.math.CatmullRomSpline",
-                           "com.badlogic.gdx.math.BSpline"};
+  static const char *const classes[] = {"com.badlogic.gdx.math.Bezier",
+                                        "com.badlogic.gdx.math.CatmullRomSpline",
+                                        "com.badlogic.gdx.math.BSpline"};
   zx_value self = gdx_identify(zxv_object(), classes[kind]);
-  gdx_implement(self, "com.badlogic.gdx.math.Path");
+  zx_value methods;
+  if (gdx_class(self, "path", kind, &methods)) {
+    static const char *const ops[] = {"set",         "valueAt",      "derivativeAt",
+                                      "approximate", "approxLength", "nearest"};
+    gdx_implement(methods, "com.badlogic.gdx.math.Path");
+    for (int i = 0; i < u_count(ops) - (kind == PATH_BEZIER); i++) {
+      gdx_share(methods, ops[i], path_method, i, kind);
+    }
+    gdx_share_again(methods, "locate", "approximate");
+  }
+
   if (kind == PATH_BEZIER) {
     u_set(self, "points", zxv_call0(zxv_import("./collections.c", "Array")));
   } else {
@@ -316,12 +326,7 @@ static zx_value path_new(zx_value context, zx_value args) {
       u_set(self, "knots", zxv_null());
     }
   }
-  const char *ops[] = {"set",         "valueAt",      "derivativeAt",
-                       "approximate", "approxLength", "nearest"};
-  for (int i = 0; i < u_count(ops) - (kind == PATH_BEZIER); i++) {
-    u_set(self, ops[i], u_bind(path_method, self, i, kind));
-  }
-  u_set(self, "locate", u_get(self, "approximate"));
+
   if (gdx_count(args)) {
     return path_set(self, kind, args);
   }
@@ -330,10 +335,11 @@ static zx_value path_new(zx_value context, zx_value args) {
 
 static zx_value path_type(int kind) {
   zx_value ctor = zxv_bind(path_new, zxv_number(kind));
-  const char *bezier[] = {"linear",    "linear_derivative",
-                          "quadratic", "quadratic_derivative",
-                          "cubic",     "cubic_derivative"};
-  const char *spline[] = {"calculate", "derivative", "cubic", "cubic_derivative"};
+  static const char *const bezier[] = {"linear",    "linear_derivative",
+                                       "quadratic", "quadratic_derivative",
+                                       "cubic",     "cubic_derivative"};
+  static const char *const spline[] = {"calculate", "derivative", "cubic",
+                                       "cubic_derivative"};
   int count = kind == PATH_BEZIER ? 6 : kind == PATH_CATMULL ? 2 : 4;
   for (int i = 0; i < count; i++) {
     u_set(ctor, kind == PATH_BEZIER ? bezier[i] : spline[i],

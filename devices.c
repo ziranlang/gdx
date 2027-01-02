@@ -36,23 +36,26 @@ static zx_value input_key(zx_value binding, zx_value args) {
 }
 
 static zx_value input_new(zx_value context, zx_value args) {
-  static const char *const names[] = {"isKeyPressed", "isKeyJustPressed", "setCatchKey",
-                                      "isCatchKey"};
-  zx_value held = zxv_array(), just = zxv_array();
-  for (int i = 0; i <= MAX_KEY; i++) {
-    u_push(held, zxv_boolean(0));
-    u_push(just, zxv_boolean(0));
-  }
+  zx_value held = gdx_extend(zxv_array(), MAX_KEY + 1, zxv_boolean(0)),
+           just = gdx_extend(zxv_array(), MAX_KEY + 1, zxv_boolean(0));
   zx_value self =
       zxv_record("pressedKeys", held, "justPressedKeys", just, "pressedKeyCount",
                  zxv_number(0), "keyJustPressed", zxv_boolean(0), "_caught",
                  zxv_construct(zxv_import("./collections.c", "IntSet"), zxv_array(),
                                zxv_import("./collections.c", "IntSet")));
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(input_key, self, i, 0));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"isKeyPressed", "isKeyJustPressed",
+                                        "setCatchKey", "isCatchKey"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], input_key, i, 0);
+    }
+    gdx_implement(methods, "com.badlogic.gdx.Input");
+    gdx_identify(methods, ABSTRACT_INPUT);
   }
-  gdx_implement(self, "com.badlogic.gdx.Input");
-  return gdx_identify(self, ABSTRACT_INPUT);
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 enum { SCREEN_RAW, SCREEN_DENSITY, SCREEN_SCALE };
@@ -77,14 +80,20 @@ static zx_value graphics_answer(zx_value binding, zx_value args) {
 }
 
 static zx_value graphics_new(zx_value context, zx_value args) {
-  static const char *const names[] = {"getRawDeltaTime", "getDensity",
-                                      "getBackBufferScale"};
   zx_value self = zxv_object();
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(graphics_answer, self, i, 0));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"getRawDeltaTime", "getDensity",
+                                        "getBackBufferScale"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], graphics_answer, i, 0);
+    }
+    gdx_implement(methods, "com.badlogic.gdx.Graphics");
+    gdx_identify(methods, ABSTRACT_GRAPHICS);
   }
-  gdx_implement(self, "com.badlogic.gdx.Graphics");
-  return gdx_identify(self, ABSTRACT_GRAPHICS);
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 static zx_value mode_text(zx_value self, zx_value args) {
@@ -102,8 +111,14 @@ static zx_value mode_new(zx_value context, zx_value args) {
   zx_value self =
       zxv_record("width", u_at(args, 0), "height", u_at(args, 1), "refreshRate",
                  u_at(args, 2), "bitsPerPixel", u_at(args, 3));
-  u_set(self, "toString", zxv_bind(mode_text, self));
-  return gdx_identify(self, DISPLAY_MODE);
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_self(methods, "toString", mode_text);
+    gdx_identify(methods, DISPLAY_MODE);
+  }
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 static zx_value monitor_new(zx_value context, zx_value args) {

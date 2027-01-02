@@ -396,7 +396,7 @@ static zx_value source_new(zx_value kind, zx_value args) {
     u_set(self, "_dispose", u_at(args, 3));
     u_set(self, "_managed", zxv_boolean(zxv_truth(u_at(args, 4))));
   } else if (type == SOURCE_FILE) {
-    const char *keys[] = {"_file", "_pixmap", "_format", "_mips"};
+    static const char *const keys[] = {"_file", "_pixmap", "_format", "_mips"};
     for (int i = 0; i < u_count(keys); i++) {
       u_set(self, keys[i], u_at(args, i));
     }
@@ -406,18 +406,14 @@ static zx_value source_new(zx_value kind, zx_value args) {
     if (!u_is_null(u_at(args, 1))) {
       source_measure(self);
     }
-    u_set(self, "getFileHandle",
-          zxv_bind(source_field, zxv_list(self, zxv_string("_file"))));
-    u_set(self, "toString", zxv_bind(source_text, self));
   } else if (type == SOURCE_FLOATS) {
-    const char *keys[] = {"_width", "_height", "_internal", "_format", "_type", "_gpu"};
+    static const char *const keys[] = {"_width",  "_height", "_internal",
+                                       "_format", "_type",   "_gpu"};
     for (int i = 0; i < u_count(keys); i++) {
       u_set(self, keys[i], u_at(args, i));
     }
     u_set(self, "_buffer", zxv_null());
     u_set(self, "_ready", zxv_boolean(0));
-    u_set(self, "getBuffer",
-          zxv_bind(source_field, zxv_list(self, zxv_string("_buffer"))));
   } else {
     zx_value images = args;
     if (zxv_length(args) == 1 && zxv_is_array(u_at(args, 0))) {
@@ -425,9 +421,21 @@ static zx_value source_new(zx_value kind, zx_value args) {
     }
     u_set(self, "_images", zxv_method0(images, "slice"));
   }
-  for (int i = 0; i < u_count(source_names); i++) {
-    u_set(self, source_names[i], u_bind(source_call, self, i, type));
+  zx_value methods;
+  if (gdx_class(self, "source", type, &methods)) {
+    for (int i = 0; i < u_count(source_names); i++) {
+      gdx_share(methods, source_names[i], source_call, i, type);
+    }
+    if (type == SOURCE_FILE) {
+      gdx_share_with(methods, "getFileHandle", source_field,
+                     zxv_list(zxv_string("_file")));
+      gdx_share_self(methods, "toString", source_text);
+    } else if (type == SOURCE_FLOATS) {
+      gdx_share_with(methods, "getBuffer", source_field,
+                     zxv_list(zxv_string("_buffer")));
+    }
   }
+
   return source_identify(self, source_classes[type]);
 }
 

@@ -131,7 +131,7 @@ static zx_value attributes_compare(zx_value self, zx_value other, int op, int va
 }
 
 static void environment_light(zx_value self, zx_value light, int add) {
-  const char *names[] = {"directionalLights", "pointLights", "spotLights"};
+  static const char *const names[] = {"directionalLights", "pointLights", "spotLights"};
   if (!u_is_object(light) || !zxv_is_number(u_get(light, "lightType"))) {
     gdx_raise("GdxRuntimeException", "Unknown light type", 0, 0, 0);
   }
@@ -266,27 +266,39 @@ static zx_value attributes_method(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
+static void attributes_share(zx_value methods, int kind) {
+  static const char *const names[] = {"getMask",   "has",
+                                      "size",      "get",
+                                      "set",       "clear",
+                                      "remove",    "compare",
+                                      "compareTo", "iterator",
+                                      "same",      "equals",
+                                      "hashCode",  "attributesHash",
+                                      "sort",      "copy",
+                                      "add"};
+  for (int i = 0; i < u_count(names); i++) {
+    if ((i == AS_COPY && kind != AS_MATERIAL) ||
+        (i == AS_ADD && kind != AS_ENVIRONMENT)) {
+      continue;
+    }
+    gdx_share(methods, names[i], attributes_method, i, 0);
+  }
+  static const char *const classes[] = {"com.badlogic.gdx.graphics.g3d.Attributes",
+                                        "com.badlogic.gdx.graphics.g3d.Material",
+                                        "com.badlogic.gdx.graphics.g3d.Environment"};
+  gdx_implement(methods, "com.badlogic.gdx.graphics.g3d.Attributes");
+  gdx_identify(methods, classes[kind]);
+}
+
 static zx_value attributes_new(zx_value binding, zx_value args) {
   zx_value registry = u_at(binding, 0), first = u_at(args, 0);
   int kind = u_int(binding, 1);
   zx_value list = zxv_call0(zxv_import("./collections.c", "Array"));
   zx_value self = zxv_record("__attributes", list, "mask", zxv_number(0), "__setKind",
                              zxv_number(kind), "__registry", registry);
-  const char *methods[] = {"getMask",   "has",
-                           "size",      "get",
-                           "set",       "clear",
-                           "remove",    "compare",
-                           "compareTo", "iterator",
-                           "same",      "equals",
-                           "hashCode",  "attributesHash",
-                           "sort",      "copy",
-                           "add"};
-  for (int i = 0; i < u_count(methods); i++) {
-    if ((i == AS_COPY && kind != AS_MATERIAL) ||
-        (i == AS_ADD && kind != AS_ENVIRONMENT)) {
-      continue;
-    }
-    u_set(self, methods[i], u_bind(attributes_method, self, i, 0));
+  zx_value methods;
+  if (gdx_class(self, "attributes", kind, &methods)) {
+    attributes_share(methods, kind);
   }
   if (kind == AS_ENVIRONMENT) {
     u_set(self, "shadowMap", zxv_null());
@@ -308,10 +320,6 @@ static zx_value attributes_new(zx_value binding, zx_value args) {
     u_set(self, "id", id);
     attributes_apply(self, args, named, AS_SET, copy);
   }
-  const char *classes[] = {"com.badlogic.gdx.graphics.g3d.Attributes",
-                           "com.badlogic.gdx.graphics.g3d.Material",
-                           "com.badlogic.gdx.graphics.g3d.Environment"};
-  gdx_implement(self, "com.badlogic.gdx.graphics.g3d.Attributes");
-  return gdx_identify(self, classes[u_int(binding, 1)]);
+  return self;
 }
 #endif

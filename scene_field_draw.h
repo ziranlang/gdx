@@ -292,8 +292,11 @@ static void field_render_init(zx_value self) {
   u_set(self, "_blinkTask", zxv_null());
   u_set(self, "_focused", zxv_boolean(0));
   u_set(self, "_shown", zxv_boolean(0));
-  u_set(self, "setBlinkTime",
-        zxv_bind(scene_set, zxv_list(self, zxv_string("_blink"), zxv_number(0))));
-  u_set(self, "draw", zxv_bind(field_draw, self));
+
+  zx_value methods;
+  if (gdx_class(self, "field_render_init", 0, &methods)) {
+    gdx_share_self(methods, "draw", field_draw);
+    scene_share_set(methods, "_blink", "setBlinkTime", 0);
+  }
 }
 #endif

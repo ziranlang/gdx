@@ -6,7 +6,7 @@ enum { CELL_TILE, CELL_HORIZONTAL, CELL_VERTICAL, CELL_ROTATION };
 static zx_value cell_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0);
   int field = u_int(binding, 1);
-  const char *keys[] = {"tile", "horizontal", "vertical", "rotation"};
+  static const char *const keys[] = {"tile", "horizontal", "vertical", "rotation"};
   if (!u_int(binding, 2)) {
     return u_get(self, keys[field]);
   }
@@ -21,18 +21,25 @@ static zx_value cell_method(zx_value binding, zx_value args) {
 static zx_value cell_new(zx_value binding, zx_value args) {
   zx_value self = zxv_record("tile", zxv_null(), "horizontal", zxv_boolean(0),
                              "vertical", zxv_boolean(0), "rotation", zxv_number(0));
-  const char *methods[] = {"getTile",
-                           "setTile",
-                           "getFlipHorizontally",
-                           "setFlipHorizontally",
-                           "getFlipVertically",
-                           "setFlipVertically",
-                           "getRotation",
-                           "setRotation"};
-  for (int i = 0; i < 8; i++) {
-    u_set(self, methods[i], u_bind(cell_method, self, i / 2, i % 2));
+
+  static zx_value shared;
+  if (gdx_new_methods(&shared)) {
+    static const char *const methods[] = {"getTile",
+                                          "setTile",
+                                          "getFlipHorizontally",
+                                          "setFlipHorizontally",
+                                          "getFlipVertically",
+                                          "setFlipVertically",
+                                          "getRotation",
+                                          "setRotation"};
+    for (int i = 0; i < 8; i++) {
+      gdx_share(shared, methods[i], cell_method, i / 2, i % 2);
+    }
+    gdx_identify(shared, CELL_NAME);
   }
-  return gdx_identify(self, CELL_NAME);
+  zxv_set_prototype(self, shared);
+
+  return self;
 }
 
 /* A child refresh forces a new calculation all the way up the parent chain.
@@ -72,8 +79,9 @@ enum {
 static zx_value map_layer_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), value = u_at(args, 0);
   int op = u_int(binding, 1);
-  const char *keys[] = {"name",    "visible", "parent",    "opacity",  "tint",
-                        "offsetX", "offsetY", "parallaxX", "parallaxY"};
+  static const char *const keys[] = {"name",    "visible",   "parent",
+                                     "opacity", "tint",      "offsetX",
+                                     "offsetY", "parallaxX", "parallaxY"};
   if (op == MAP_INVALIDATE) {
     u_set(self, "dirty", zxv_boolean(1));
     zx_value layers = u_get(self, "children");
@@ -135,7 +143,23 @@ static zx_value map_layer_method(zx_value binding, zx_value args) {
 static zx_value map_layer_new(zx_value binding, zx_value args) {
   zx_value self = zxv_object(), color = zxv_import("./color.c", "Color");
   map_type(self, "com.badlogic.gdx.maps.MapLayer");
-  u_set(self, "__calculateRenderOffsets", zxv_bind(map_render_offsets, self));
+  zx_value shared;
+  if (gdx_class(self, "map_layer", 0, &shared)) {
+    static const char *const methods[] = {
+        "getName",      "setName",      "isVisible",   "setVisible",   "getParent",
+        "setParent",    "getOpacity",   "setOpacity",  "getTintColor", "setTintColor",
+        "getOffsetX",   "setOffsetX",   "getOffsetY",  "setOffsetY",   "getParallaxX",
+        "setParallaxX", "getParallaxY", "setParallaxY"};
+    gdx_share_self(shared, "__calculateRenderOffsets", map_render_offsets);
+    for (int i = 0; i < 18; i++) {
+      gdx_share(shared, methods[i], map_layer_method, i / 2, i % 2);
+    }
+    gdx_share(shared, "getCombinedTintColor", map_layer_method, MAP_COMBINED, 0);
+    gdx_share(shared, "getRenderOffsetX", map_layer_method, MAP_RENDER_X, 0);
+    gdx_share(shared, "getRenderOffsetY", map_layer_method, MAP_RENDER_Y, 0);
+    gdx_share(shared, "invalidateRenderOffset", map_layer_method, MAP_INVALIDATE, 0);
+  }
+
   u_set(self, "getProperties",
         zxv_bind(contract_constant, properties_new(binding, args)));
   u_set(self, "getObjects",
@@ -151,19 +175,7 @@ static zx_value map_layer_new(zx_value binding, zx_value args) {
   u_number(self, "parallaxX", 1);
   u_number(self, "parallaxY", 1);
   u_set(self, "dirty", zxv_boolean(1));
-  const char *methods[] = {
-      "getName",      "setName",      "isVisible",   "setVisible",   "getParent",
-      "setParent",    "getOpacity",   "setOpacity",  "getTintColor", "setTintColor",
-      "getOffsetX",   "setOffsetX",   "getOffsetY",  "setOffsetY",   "getParallaxX",
-      "setParallaxX", "getParallaxY", "setParallaxY"};
-  for (int i = 0; i < 18; i++) {
-    u_set(self, methods[i], u_bind(map_layer_method, self, i / 2, i % 2));
-  }
-  u_set(self, "getCombinedTintColor", u_bind(map_layer_method, self, MAP_COMBINED, 0));
-  u_set(self, "getRenderOffsetX", u_bind(map_layer_method, self, MAP_RENDER_X, 0));
-  u_set(self, "getRenderOffsetY", u_bind(map_layer_method, self, MAP_RENDER_Y, 0));
-  u_set(self, "invalidateRenderOffset",
-        u_bind(map_layer_method, self, MAP_INVALIDATE, 0));
+
   return self;
 }
 
@@ -205,7 +217,8 @@ static zx_value tiled_layer_new(zx_value binding, zx_value args) {
   }
   zx_value self = map_layer_new(binding, args);
   map_type(self, "com.badlogic.gdx.maps.tiled.TiledMapTileLayer");
-  const char *getters[] = {"getWidth", "getHeight", "getTileWidth", "getTileHeight"};
+  static const char *const getters[] = {"getWidth", "getHeight", "getTileWidth",
+                                        "getTileHeight"};
   for (int i = 0; i < 4; i++) {
     u_set(self, getters[i],
           zxv_bind(contract_constant, gdx_field_number(u_at(args, i), 1)));
@@ -213,8 +226,12 @@ static zx_value tiled_layer_new(zx_value binding, zx_value args) {
   u_number(self, "width", u_int(args, 0));
   u_number(self, "height", u_int(args, 1));
   u_set(self, "cells", zxv_object());
-  u_set(self, "getCell", u_bind(map_cell_at, self, 0, 0));
-  u_set(self, "setCell", u_bind(map_cell_at, self, 1, 0));
+  zx_value methods;
+  if (gdx_class(self, "tiled_layer", 0, &methods)) {
+    gdx_share(methods, "getCell", map_cell_at, 0, 0);
+    gdx_share(methods, "setCell", map_cell_at, 1, 0);
+  }
+
   return self;
 }
 #endif

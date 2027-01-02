@@ -356,13 +356,14 @@ static zx_value map_load(zx_value self, zx_value file, zx_value params,
   if (!u_is_null(orientation)) {
     map_put_named(properties, "orientation", orientation);
   }
-  const char *sizes[] = {"width", "height", "tilewidth", "tileheight", "hexsidelength"};
+  static const char *const sizes[] = {"width", "height", "tilewidth", "tileheight",
+                                      "hexsidelength"};
   int size[5];
   for (int i = 0; i < 5; i++) {
     size[i] = node_int(root, sizes[i], 0);
     map_put_named(properties, sizes[i], zxv_number(size[i]));
   }
-  const char *words[] = {"staggeraxis", "staggerindex", "backgroundcolor"};
+  static const char *const words[] = {"staggeraxis", "staggerindex", "backgroundcolor"};
   for (int i = 0; i < 3; i++) {
     zx_value word = node_text(root, words[i], zxv_null());
     if (!u_is_null(word)) {

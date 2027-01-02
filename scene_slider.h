@@ -116,19 +116,27 @@ static zx_value slider_input(zx_value binding, zx_value args) {
 
 static zx_value slider_new(zx_value binding, zx_value args) {
   zx_value self = bar_make(binding, args, 1);
+  zx_value methods;
+  if (gdx_class(self, "slider", 0, &methods)) {
+    static const char *const names[] = {"setSnapToValues",
+                                        "setVisualInterpolationInverse",
+                                        "setVisualPercent", "setButton", "isDragging"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], slider_config, i, 0);
+    }
+    hook_share(methods, slider_hooks);
+    scene_share_read(methods, "_snaps", "getSnapToValues");
+    scene_share_read(methods, "_threshold", "getSnapToValuesThreshold");
+    scene_share_read(methods, "_mouseOver", "isOver");
+    gdx_identify(methods, SCENE_BASE "ui.Slider");
+  }
+
   u_set(self, "_inverse", u_get(self, "_curve"));
   u_set(self, "_snaps", zxv_null());
   u_number(self, "_threshold", 0);
-  hook_share(self, slider_hooks);
+
   u_number(self, "_button", -1);
-  scene_read(self, "_snaps", "getSnapToValues");
-  scene_read(self, "_threshold", "getSnapToValuesThreshold");
-  scene_read(self, "_mouseOver", "isOver");
-  const char *names[] = {"setSnapToValues", "setVisualInterpolationInverse",
-                         "setVisualPercent", "setButton", "isDragging"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(slider_config, self, i, 0));
-  }
+
   zx_value listener =
       listener_new(zxv_list(zxv_null(), zxv_number(INPUT_BASE)), zxv_array());
   int events[] = {INPUT_DOWN, INPUT_UP, INPUT_MOVE, INPUT_ENTER, INPUT_EXIT};
@@ -136,6 +144,6 @@ static zx_value slider_new(zx_value binding, zx_value args) {
     u_set(listener, input_methods[events[i]], u_bind(slider_input, self, events[i], 0));
   }
   zxv_method1(self, "addListener", listener);
-  return gdx_identify(self, SCENE_BASE "ui.Slider");
+  return self;
 }
 #endif

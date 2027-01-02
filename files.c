@@ -26,16 +26,16 @@ static zx_value files_call(zx_value binding, zx_value args) {
 
 static zx_value files_new(zx_value context, zx_value args) {
   zx_value self = zxv_object();
-  const char *names[] = {"classpath",
-                         "internal",
-                         "external",
-                         "absolute",
-                         "local",
-                         "getFileHandle",
-                         "getExternalStoragePath",
-                         "getLocalStoragePath",
-                         "isExternalStorageAvailable",
-                         "isLocalStorageAvailable"};
+  static const char *const names[] = {"classpath",
+                                      "internal",
+                                      "external",
+                                      "absolute",
+                                      "local",
+                                      "getFileHandle",
+                                      "getExternalStoragePath",
+                                      "getLocalStoragePath",
+                                      "isExternalStorageAvailable",
+                                      "isLocalStorageAvailable"};
   for (int i = 0; i < u_count(names); i++) {
     int op = i < FILES_AVAILABLE ? i : FILES_AVAILABLE;
     u_set(self, names[i], zxv_bind(files_call, zxv_list(zxv_number(op))));

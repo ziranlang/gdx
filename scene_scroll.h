@@ -69,7 +69,7 @@ static zx_value scroll_method(zx_value binding, zx_value args) {
     u_set(self, "style", first);
     zxv_method0(self, "invalidateHierarchy");
   } else if (op <= SCROLL_SIDES) {
-    const char *keys[] = {"disabled", "force", "over", "lowSide"};
+    static const char *const keys[] = {"disabled", "force", "over", "lowSide"};
     const char *key = keys[op - SCROLL_DISABLE];
     int changed = 0;
     for (int i = 0; i < 2; i++) {
@@ -132,22 +132,30 @@ static zx_value scroll_method(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
-static void scroll_init_axis(zx_value self, int y) {
-  zx_value a =
-      zxv_record("active", zxv_boolean(0), "disabled", zxv_boolean(0), "force",
-                 zxv_boolean(0), "over", zxv_boolean(1), "lowSide", zxv_boolean(!y),
-                 "max", zxv_number(0), "extent", zxv_number(0), "visual", zxv_number(0),
-                 "amount", zxv_number(0), "velocity", zxv_number(0));
-  u_set(self, y ? "_yScroll" : "_xScroll", a);
-  const char *reads[] = {"amount", "extent",   "max",     "force",
-                         "active", "disabled", "velocity"};
-  const char *horizontal[] = {
+/* What an axis holds, by the name of its getter. */
+static zx_value scroll_read(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0);
+  return zxv_get(u_get(self, u_int(binding, 2) ? "_yScroll" : "_xScroll"),
+                 u_at(binding, 1));
+}
+
+static zx_value scroll_velocity(zx_value binding, zx_value args) {
+  zx_value self = u_at(binding, 0);
+  u_set(u_get(self, u_int(binding, 1) ? "_yScroll" : "_xScroll"), "velocity",
+        gdx_field_number(u_at(args, 0), 0));
+  return zxv_undefined();
+}
+
+static void scroll_share_axis(zx_value methods, int y) {
+  static const char *const reads[] = {"amount", "extent",   "max",     "force",
+                                      "active", "disabled", "velocity"};
+  static const char *const horizontal[] = {
       "getScrollX",       "getScrollWidth",    "getMaxX",
       "isForceScrollX",   "isScrollX",         "isScrollingDisabledX",
       "getVelocityX",     "setScrollX",        "setScrollPercentX",
       "getVisualScrollX", "getScrollPercentX", "getVisualScrollPercentX",
       "isLeftEdge",       "isRightEdge",       "getScrollBarHeight"};
-  const char *vertical[] = {
+  static const char *const vertical[] = {
       "getScrollY",       "getScrollHeight",   "getMaxY",
       "isForceScrollY",   "isScrollY",         "isScrollingDisabledY",
       "getVelocityY",     "setScrollY",        "setScrollPercentY",
@@ -156,13 +164,21 @@ static void scroll_init_axis(zx_value self, int y) {
   for (int i = 0; i < u_count(horizontal); i++) {
     const char *name = y ? vertical[i] : horizontal[i];
     if (i < u_count(reads)) {
-      u_set(self, name, zxv_bind(scene_get, zxv_list(a, zxv_string(reads[i]))));
+      gdx_share_with(methods, name, scroll_read,
+                     zxv_list(zxv_string(reads[i]), zxv_number(y)));
     } else {
-      u_set(self, name, u_bind(scroll_property, self, i - u_count(reads), y));
+      gdx_share(methods, name, scroll_property, i - u_count(reads), y);
     }
   }
-  u_set(self, y ? "setVelocityY" : "setVelocityX",
-        zxv_bind(scene_set, zxv_list(a, zxv_string("velocity"), zxv_number(0))));
+  gdx_share(methods, y ? "setVelocityY" : "setVelocityX", scroll_velocity, y, 0);
+}
+
+static void scroll_init_axis(zx_value self, int y) {
+  zx_value no = zxv_boolean(0), zero = zxv_number(0);
+  u_set(self, y ? "_yScroll" : "_xScroll",
+        zxv_record("active", no, "disabled", no, "force", no, "over", zxv_boolean(1),
+                   "lowSide", zxv_boolean(!y), "max", zero, "extent", zero, "visual",
+                   zero, "amount", zero, "velocity", zero));
 }
 
 static zx_value scroll_is_panning(zx_value self, zx_value args) {
@@ -197,7 +213,68 @@ static zx_value scroll_begin(zx_value self, zx_value args) {
 
 static zx_value scroll_new(zx_value binding, zx_value args) {
   zx_value self = widget_new(binding, zxv_array());
-  gdx_identify(self, SCENE_BASE "ui.ScrollPane");
+  zx_value shared;
+  if (gdx_class(self, "scroll", 0, &shared)) {
+    static const char *const methods[] = {"setStyle",
+                                          "setScrollingDisabled",
+                                          "setForceScroll",
+                                          "setOverscroll",
+                                          "setScrollBarPositions",
+                                          "setScrollbarsOnTop",
+                                          "setFadeScrollBars",
+                                          "setFlickScroll",
+                                          "setupOverscroll",
+                                          "setupFadeScrollBars",
+                                          "setScrollbarsVisible",
+                                          "fling",
+                                          "isFlinging",
+                                          "isDragging",
+                                          "updateVisualScroll"};
+    static const char *const add[] = {"addActor", "addActorBefore", "addActorAfter",
+                                      "addActorAt"};
+    gdx_identify(shared, SCENE_BASE "ui.ScrollPane");
+    for (int i = 0; i < u_count(methods); i++) {
+      gdx_share(shared, methods[i], scroll_method, i, 0);
+    }
+    gdx_share_self(shared, "isPanning", scroll_is_panning);
+    gdx_share_self(shared, "setFlickScrollTapSquareSize", scroll_tap_square);
+    gdx_share(shared, "getPrefWidth", scroll_pref, 0, 0);
+    gdx_share(shared, "getPrefHeight", scroll_pref, 1, 0);
+    gdx_share(shared, "setActor", container_child, -1, 1);
+    gdx_share_again(shared, "setWidget", "setActor");
+    for (int i = 0; i < 4; i++) {
+      gdx_share(shared, add[i], container_child, SG_ADD, 1);
+    }
+    gdx_share(shared, "removeActor", container_child, SG_REMOVE, 1);
+    gdx_share(shared, "removeActorAt", container_child, SG_REMOVE_AT, 1);
+    gdx_share_again(shared, "_actorAct", "act");
+    gdx_share_again(shared, "_addCapture", "addCaptureListener");
+    gdx_share_again(shared, "getMinWidth", "getMaxWidth");
+    gdx_share_again(shared, "getMinHeight", "getMaxHeight");
+    gdx_share_self(shared, "act", scroll_tick);
+    gdx_share_self(shared, "layout", scroll_layout);
+    gdx_share_self(shared, "draw", scroll_draw);
+    gdx_share_self(shared, "scrollTo", scroll_to);
+    gdx_share_self(shared, "cancel", scroll_cancel);
+    gdx_implement(shared, SCENE_BASE "ui.Styleable");
+    gdx_share_self(shared, "cancelTouchFocus", scroll_release_focus);
+    scene_share_read(shared, "style", "getStyle");
+    scene_share_read(shared, "actor", "getActor");
+    scene_share_read(shared, "actor", "getWidget");
+    scene_share_read(shared, "variable", "getVariableSizeKnobs");
+    scene_share_read(shared, "distance", "getOverscrollDistance");
+    scene_share_read(shared, "fade", "getFadeScrollBars");
+    scene_share_set(shared, "cancelFocus", "setCancelTouchFocus", 4);
+    scroll_share_axis(shared, 0);
+    scroll_share_axis(shared, 1);
+    hook_share(shared, scroll_hooks);
+    scene_share_set(shared, "barTouch", "setScrollBarTouch", 4);
+    scene_share_set(shared, "smooth", "setSmoothScrolling", 4);
+    scene_share_set(shared, "variable", "setVariableSizeKnobs", 4);
+    scene_share_set(shared, "clamp", "setClamp", 4);
+    scene_share_set(shared, "flingTime", "setFlingTime", 0);
+  }
+
   u_set(self, "_clip", zxv_boolean(1));
   u_set(self, "style", zxv_null());
   u_set(self, "actor", zxv_null());
@@ -216,66 +293,13 @@ static zx_value scroll_new(zx_value binding, zx_value args) {
   u_number(self, "pointer", -1);
   scroll_init_axis(self, 0);
   scroll_init_axis(self, 1);
-  const char *keys[] = {"barTouch", "smooth", "variable", "clamp", "flingTime"};
-  const char *setters[] = {"setScrollBarTouch", "setSmoothScrolling",
-                           "setVariableSizeKnobs", "setClamp", "setFlingTime"};
+  static const char *const keys[] = {"barTouch", "smooth", "variable", "clamp"};
   for (int i = 0; i < u_count(keys); i++) {
-    u_set(self, keys[i], i < 4 ? zxv_boolean(1) : zxv_number(1));
-    u_set(self, setters[i],
-          zxv_bind(scene_set,
-                   zxv_list(self, zxv_string(keys[i]), zxv_number(i < 4 ? 4 : 0))));
+    u_set(self, keys[i], zxv_boolean(1));
   }
-  const char *methods[] = {"setStyle",
-                           "setScrollingDisabled",
-                           "setForceScroll",
-                           "setOverscroll",
-                           "setScrollBarPositions",
-                           "setScrollbarsOnTop",
-                           "setFadeScrollBars",
-                           "setFlickScroll",
-                           "setupOverscroll",
-                           "setupFadeScrollBars",
-                           "setScrollbarsVisible",
-                           "fling",
-                           "isFlinging",
-                           "isDragging",
-                           "updateVisualScroll"};
-  for (int i = 0; i < u_count(methods); i++) {
-    u_set(self, methods[i], u_bind(scroll_method, self, i, 0));
-  }
-  scene_read(self, "style", "getStyle");
-  scene_read(self, "actor", "getActor");
-  scene_read(self, "actor", "getWidget");
-  scene_read(self, "variable", "getVariableSizeKnobs");
-  scene_read(self, "distance", "getOverscrollDistance");
-  scene_read(self, "fade", "getFadeScrollBars");
-  u_set(self, "isPanning", zxv_bind(scroll_is_panning, self));
-  u_set(self, "setFlickScrollTapSquareSize", zxv_bind(scroll_tap_square, self));
-  u_set(self, "getMinWidth", u_get(self, "getMaxWidth"));
-  u_set(self, "getMinHeight", u_get(self, "getMaxHeight"));
-  u_set(self, "getPrefWidth", u_bind(scroll_pref, self, 0, 0));
-  u_set(self, "getPrefHeight", u_bind(scroll_pref, self, 1, 0));
-  u_set(self, "setActor", u_bind(container_child, self, -1, 1));
-  u_set(self, "setWidget", u_get(self, "setActor"));
-  const char *add[] = {"addActor", "addActorBefore", "addActorAfter", "addActorAt"};
-  for (int i = 0; i < 4; i++) {
-    u_set(self, add[i], u_bind(container_child, self, SG_ADD, 1));
-  }
-  u_set(self, "removeActor", u_bind(container_child, self, SG_REMOVE, 1));
-  u_set(self, "removeActorAt", u_bind(container_child, self, SG_REMOVE_AT, 1));
-  u_set(self, "_actorAct", u_get(self, "act"));
-  u_set(self, "act", zxv_bind(scroll_tick, self));
-  u_set(self, "layout", zxv_bind(scroll_layout, self));
-  u_set(self, "draw", zxv_bind(scroll_draw, self));
-  u_set(self, "scrollTo", zxv_bind(scroll_to, self));
-  u_set(self, "cancel", zxv_bind(scroll_cancel, self));
-  gdx_implement(self, SCENE_BASE "ui.Styleable");
+  u_number(self, "flingTime", 1);
   u_set(self, "cancelFocus", zxv_boolean(1));
-  u_set(self, "setCancelTouchFocus",
-        zxv_bind(scene_set, zxv_list(self, zxv_string("cancelFocus"), zxv_number(4))));
-  u_set(self, "cancelTouchFocus", zxv_bind(scroll_release_focus, self));
-  u_set(self, "_addCapture", u_get(self, "addCaptureListener"));
-  hook_share(self, scroll_hooks);
+
   u_set(self, "_given", args);
   scene_start(self, zxv_bind(scroll_begin, self));
   return self;

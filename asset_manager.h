@@ -83,8 +83,14 @@ static zx_value descriptor_new(zx_value context, zx_value args) {
   zx_value self = zxv_record(
       "fileName", u_is_null(file) ? name : zxv_method0(file, "path"), "type",
       u_at(args, 1), "params", file_absent(params) ? zxv_null() : params, "file", file);
-  u_set(self, "toString", zxv_bind(descriptor_text, self));
-  return gdx_identify(self, DESCRIPTOR_NAME);
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_self(methods, "toString", descriptor_text);
+    gdx_identify(methods, DESCRIPTOR_NAME);
+  }
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 /* What a loader needs: a file of a class that this package has. */

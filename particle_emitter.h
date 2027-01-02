@@ -16,19 +16,22 @@ static const char *const particle_classes[] = {EMITTER_CLASS ".ParticleValue",
 
 static zx_value particle_value(int kind, zx_value scratch) {
   zx_value self = particle_curve_value(kind, scratch, 0),
-           data = u_get(self, "__particleValue");
-  u_set(self, "save", zxv_bind(particle_value_save, data));
-  u_set(self, "load", zxv_bind(particle_value_load, data));
+           data = u_get(self, "__particleValue"), methods;
+  if (gdx_class(self, "emitter_value", 0, &methods)) {
+    int range = kind == PV_SCALED || kind == PV_INDEPENDENT;
+    gdx_share_self(methods, "save", particle_value_save);
+    gdx_share_self(methods, "load", particle_value_load);
+    gdx_identify(methods, particle_classes[PV_BASE]);
+    for (int i = PV_RANGE; range && i < kind; i++) {
+      gdx_identify(methods, particle_classes[i]);
+    }
+    gdx_identify(methods, particle_classes[kind]);
+  }
   if (kind == PV_SHAPE) {
     u_set(data, "shape", u_get(zxv_import("./contracts.c", "SpawnShape"), "point"));
     u_set(data, "side", u_get(zxv_import("./contracts.c", "SpawnEllipseSide"), "both"));
   }
-  int range = kind == PV_SCALED || kind == PV_INDEPENDENT;
-  gdx_identify(self, particle_classes[PV_BASE]);
-  for (int i = PV_RANGE; range && i < kind; i++) {
-    gdx_identify(self, particle_classes[i]);
-  }
-  return gdx_identify(self, particle_classes[kind]);
+  return self;
 }
 
 static zx_value particle_value_new(zx_value binding, zx_value args) {
@@ -228,13 +231,45 @@ static zx_value emitter_transform(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
-static zx_value particle_channel(zx_value value, zx_value args) {
-  return value;
+/* A value that the emitter keeps under the name of its getter. */
+static zx_value particle_channel(zx_value binding, zx_value args) {
+  return zxv_get(u_get(u_at(binding, 0), "__channels"), u_at(binding, 1));
+}
+
+static void emitter_share(zx_value methods) {
+  static const char *const ops[] = {
+      "setPosition", "allowCompletion", "isComplete",  "getPercentComplete",
+      "flipY",       "scaleSize",       "scaleMotion", "matchSize",
+      "matchXSize",  "matchYSize",      "matchMotion"};
+  gdx_share_number(methods, "duration", GDX_FLOAT);
+  gdx_share_number(methods, "durationTimer", GDX_FLOAT);
+  for (int i = 0; i < u_count(emitter_getters); i++) {
+    gdx_share(methods, emitter_getters[i], emitter_config, EM_GET, i);
+  }
+  for (int i = 0; i < u_count(emitter_setters); i++) {
+    gdx_share(methods, emitter_setters[i], emitter_config, EM_PUT, i);
+  }
+  for (int i = 0; i < u_count(ops); i++) {
+    int op = i + EM_POSITION;
+    if (op < EM_FLIP) {
+      gdx_share(methods, ops[i], emitter_config, op, 0);
+    } else {
+      gdx_share(methods, ops[i], emitter_transform, op, 0);
+    }
+  }
+  for (int i = 0; i < u_count(particle_channels); i++) {
+    const char *getter = particle_channels[i].getter;
+    gdx_share_with(methods, getter, particle_channel, zxv_list(zxv_string(getter)));
+  }
+  gdx_identify(methods, EMITTER_CLASS);
 }
 
 static zx_value emitter_new(zx_value scratch, zx_value args) {
-  zx_value self = zxv_object(), data = zxv_object(), storage = zxv_object(),
-           source = u_at(args, 0);
+  zx_value self = zxv_object(), data = zxv_object(), channels = zxv_object(),
+           source = u_at(args, 0), methods;
+  if (gdx_class(self, "emitter", 0, &methods)) {
+    emitter_share(methods);
+  }
   int copy = !u_is_undefined(source);
   if (copy && u_is_null(source)) {
     record_null();
@@ -242,8 +277,9 @@ static zx_value emitter_new(zx_value scratch, zx_value args) {
   int reads = copy && u_is_undefined(u_get(source, "__emitter"));
   copy = copy && !reads;
   u_set(self, "__emitter", data);
-  gdx_number_field(self, storage, "duration", 0, zxv_number(1));
-  gdx_number_field(self, storage, "durationTimer", 0, zxv_number(0));
+  u_set(self, "__channels", channels);
+  u_number(self, "duration", 1);
+  u_number(self, "durationTimer", 0);
   for (int i = 0; i < u_count(emitter_getters); i++) {
     const char *key = emitter_getters[i];
     zx_value value = zxv_boolean(i == EM_ADDITIVE || i == EM_CLEAN);
@@ -266,24 +302,8 @@ static zx_value emitter_new(zx_value scratch, zx_value args) {
       value = copy ? zxv_call1(ctor, value) : zxv_call0(ctor);
     }
     u_set(data, key, value);
-    u_set(self, key, u_bind(emitter_config, self, EM_GET, i));
-    if (i < u_count(emitter_setters)) {
-      u_set(self, emitter_setters[i], u_bind(emitter_config, self, EM_PUT, i));
-    }
   }
   emitter_motion_init(self, data, copy ? source : zxv_undefined());
-  const char *ops[] = {"setPosition",        "allowCompletion", "isComplete",
-                       "getPercentComplete", "flipY",           "scaleSize",
-                       "scaleMotion",        "matchSize",       "matchXSize",
-                       "matchYSize",         "matchMotion"};
-  for (int i = 0; i < u_count(ops); i++) {
-    int op = i + EM_POSITION;
-    if (op < EM_FLIP) {
-      u_set(self, ops[i], u_bind(emitter_config, self, op, 0));
-    } else {
-      u_set(self, ops[i], u_bind(emitter_transform, self, op, 0));
-    }
-  }
   for (int i = 0; i < u_count(particle_channels); i++) {
     const ParticleChannel *channel = &particle_channels[i];
     zx_value value = particle_value(channel->kind, scratch);
@@ -305,9 +325,8 @@ static zx_value emitter_new(zx_value scratch, zx_value args) {
     } else if (channel->always) {
       zxv_method1(value, "setAlwaysActive", zxv_boolean(1));
     }
-    u_set(self, channel->getter, zxv_bind(particle_channel, value));
+    u_set(channels, channel->getter, value);
   }
-  gdx_identify(self, EMITTER_CLASS);
   if (reads) {
     zxv_method1(self, "load", source);
   }

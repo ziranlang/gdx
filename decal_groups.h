@@ -153,10 +153,14 @@ static const char group_fragment[] =
     "}";
 
 static zx_value group_make(zx_value self, int count, const char *name) {
-  for (int i = 0; i < count; i++) {
-    u_set(self, group_methods[i], u_bind(group_call, self, i, 0));
+  zx_value methods;
+  if (gdx_class(self, "group", count, &methods)) {
+    for (int i = 0; i < count; i++) {
+      gdx_share(methods, group_methods[i], group_call, i, 0);
+    }
+    gdx_implement(methods, DECALS "GroupStrategy");
   }
-  gdx_implement(self, DECALS "GroupStrategy");
+
   return gdx_identify(self, name);
 }
 
@@ -179,7 +183,12 @@ static zx_value group_camera_new(zx_value context, zx_value args) {
 
 static zx_value group_simple_new(zx_value context, zx_value args) {
   zx_value self = zxv_object();
-  u_set(self, "_sorter", zxv_bind(group_low_first, self));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_self(methods, "_sorter", group_low_first);
+  }
+  zxv_set_prototype(self, methods);
+
   return group_make(self, GROUP_SHADER + 1, DECALS "SimpleOrthoGroupStrategy");
 }
 
@@ -208,7 +217,7 @@ static zx_value plug_call(zx_value binding, zx_value args) {
 static zx_value plug_new(zx_value context, zx_value args) {
   zx_value self = zxv_object(),
            plugs = zxv_call0(zxv_import("./collections.c", "IntMap"));
-  const char *names[] = {"beforeGroup", "afterGroup", "plugIn", "unPlug"};
+  static const char *const names[] = {"beforeGroup", "afterGroup", "plugIn", "unPlug"};
   for (int i = 0; i < u_count(names); i++) {
     u_set(self, names[i], u_bind(plug_call, plugs, i, 0));
   }

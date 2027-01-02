@@ -52,7 +52,7 @@ static GdxVec4 v4_args(zx_value args, int setting) {
 }
 
 static zx_value v4_store(zx_value self, GdxVec4 v) {
-  const char *fields[] = {"x", "y", "z", "w"};
+  static const char *const fields[] = {"x", "y", "z", "w"};
   for (int i = 0; i < 4; ++i) {
     u_number(self, fields[i], v.v[i]);
   }
@@ -280,13 +280,20 @@ static const char *const v4_methods[] = {"len",
                                          "hasSameDirection",
                                          "hasOppositeDirection"};
 
-static zx_value v4_create(GdxVec4 value) {
-  zx_value self = v4_store(vector_fields(4), value);
-  u_set(self, "[[java:com.badlogic.gdx.math.Vector4]]", zxv_boolean(1));
-  for (int i = 0; i <= V4_OPPOSITE; ++i) {
-    u_set(self, v4_methods[i], u_bind(v4_method, self, i, 0));
+static zx_value v4_shared(void) {
+  static zx_value methods;
+  if (!gdx_new_methods(&methods)) {
+    return methods;
   }
-  return self;
+  vector_share(methods, 4);
+  for (int i = 0; i <= V4_OPPOSITE; ++i) {
+    gdx_share(methods, v4_methods[i], v4_method, i, 0);
+  }
+  return methods;
+}
+
+static zx_value v4_create(GdxVec4 value) {
+  return v4_store(vector_fields(4, v4_shared()), value);
 }
 
 static zx_value v4_new(zx_value context, zx_value args) {
@@ -295,7 +302,7 @@ static zx_value v4_new(zx_value context, zx_value args) {
 
 static zx_value v4_constructor(void) {
   zx_value ctor = zxv_bind(v4_new, zxv_undefined());
-  const char *names[] = {"X", "Y", "Z", "W"};
+  static const char *const names[] = {"X", "Y", "Z", "W"};
   for (int i = 0; i < 4; ++i) {
     GdxVec4 axis = v4_splat(0);
     axis.v[i] = 1;

@@ -126,7 +126,7 @@ static zx_value ix_shapes(zx_value args, int op) {
   }
   zx_value overlap = zxv_method1(a, "overlaps", b);
   if (op == IX_RECT && zxv_truth(overlap)) {
-    const char *axes[] = {"x", "y"}, *spans[] = {"width", "height"};
+    static const char *const axes[] = {"x", "y"}, *const spans[] = {"width", "height"};
     for (int i = 0; i < 2; i++) {
       float low = fmaxf(u_num(a, axes[i]), u_num(b, axes[i]));
       u_number(out, axes[i], low);
@@ -199,21 +199,21 @@ static zx_value ix_method(zx_value binding, zx_value args) {
 
 static zx_value intersector_type(void) {
   zx_value type = zxv_object();
-  const char *names[] = {"pointLineSide",
-                         "isPointInTriangle",
-                         "isPointInPolygon",
-                         "distanceLinePoint",
-                         "distanceSegmentPoint",
-                         "nearestSegmentPoint",
-                         "intersectSegmentCircle",
-                         "intersectLines",
-                         "intersectSegments",
-                         "intersectRayRay",
-                         "intersectSegmentRectangle",
-                         "intersectLinePolygon",
-                         "intersectSegmentPolygon",
-                         "intersectRectangles",
-                         "overlaps"};
+  static const char *const names[] = {"pointLineSide",
+                                      "isPointInTriangle",
+                                      "isPointInPolygon",
+                                      "distanceLinePoint",
+                                      "distanceSegmentPoint",
+                                      "nearestSegmentPoint",
+                                      "intersectSegmentCircle",
+                                      "intersectLines",
+                                      "intersectSegments",
+                                      "intersectRayRay",
+                                      "intersectSegmentRectangle",
+                                      "intersectLinePolygon",
+                                      "intersectSegmentPolygon",
+                                      "intersectRectangles",
+                                      "overlaps"};
   for (int i = 0; i < u_count(names); i++) {
     u_set(type, names[i], zxv_bind(ix_method, zxv_number(i)));
   }

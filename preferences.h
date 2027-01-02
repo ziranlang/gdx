@@ -296,18 +296,23 @@ static zx_value preferences_new(zx_value context, zx_value args) {
       zxv_method0(values, "clear");
     }
   }
-  const char *names[] = {"putBoolean", "putInteger", "putLong",    "putFloat",
-                         "putString",  "getBoolean", "getInteger", "getLong",
-                         "getFloat",   "getString",  "get",        "put",
-                         "contains",   "clear",      "flush",      "remove"};
+
   int ops[] = {PREFERENCES_ALL,   PREFERENCES_MAP,   PREFERENCES_CONTAINS,
                PREFERENCES_CLEAR, PREFERENCES_FLUSH, PREFERENCES_REMOVE};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i],
-          u_bind(preferences_call, self,
-                 i < PREFERENCES_PUT ? i : ops[i - PREFERENCES_PUT], 0));
+  zx_value methods;
+  if (gdx_class(self, "preferences", 0, &methods)) {
+    static const char *const names[] = {
+        "putBoolean", "putInteger", "putLong",  "putFloat",  "putString", "getBoolean",
+        "getInteger", "getLong",    "getFloat", "getString", "get",       "put",
+        "contains",   "clear",      "flush",    "remove"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], preferences_call,
+                i < PREFERENCES_PUT ? i : ops[i - PREFERENCES_PUT], 0);
+    }
+    gdx_identify(methods, PREFERENCES_NAME);
   }
-  return gdx_identify(self, PREFERENCES_NAME);
+
+  return self;
 }
 
 /* Application.getPreferences(). The desktop backend keeps them in ~/.prefs. */

@@ -42,8 +42,11 @@ static void countdown_init(zx_value self, zx_value args) {
   u_number(self, "threshold", u_int(args, 1));
   u_number(self, "current", 0);
   u_set(self, "listener", zxv_record("handle", zxv_bind(countdown_listen, self)));
-  u_set(self, "handle", zxv_bind(countdown_handle, self));
-  u_set(self, "setTarget", zxv_bind(countdown_target, self));
-  scene_property(self, "active", "isActive", "setActive", 4);
+  zx_value methods;
+  if (gdx_class(self, "countdown_init", 0, &methods)) {
+    gdx_share_self(methods, "handle", countdown_handle);
+    gdx_share_self(methods, "setTarget", countdown_target);
+    scene_share_property(methods, "active", "isActive", "setActive", 4);
+  }
 }
 #endif

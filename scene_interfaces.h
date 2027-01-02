@@ -33,17 +33,24 @@ static zx_value focus_handle(zx_value self, zx_value args) {
 
 static zx_value plain_listener_new(zx_value focus, zx_value args) {
   zx_value self = zxv_object(), noop = zxv_bind(input_default, zxv_number(INPUT_UP));
-  u_set(self, "__sceneListener", zxv_bind(scene_identity, self));
-  gdx_identify(self, SCENE_BASE "EventListener");
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_self(methods, "__sceneListener", scene_identity);
+    gdx_identify(methods, SCENE_BASE "EventListener");
+    gdx_share_self(methods, "handle", change_handle);
+    gdx_identify(methods, CHANGE_LISTENER);
+  }
+  zxv_set_prototype(self, methods);
+
   if (zxv_truth(focus)) {
     u_set(self, "handle", zxv_bind(focus_handle, self));
     u_set(self, "keyboardFocusChanged", noop);
     u_set(self, "scrollFocusChanged", noop);
     return gdx_identify(self, FOCUS_LISTENER);
   }
-  u_set(self, "handle", zxv_bind(change_handle, self));
+
   u_set(self, "changed", noop);
-  return gdx_identify(self, CHANGE_LISTENER);
+  return self;
 }
 
 static zx_value touch_focus_reset(zx_value self, zx_value args) {
@@ -56,9 +63,14 @@ static zx_value touch_focus_reset(zx_value self, zx_value args) {
 static zx_value touch_focus_new(zx_value unused, zx_value args) {
   zx_value self = zxv_record("pointer", zxv_number(0), "button", zxv_number(0));
   touch_focus_reset(self, args);
-  u_set(self, "reset", zxv_bind(touch_focus_reset, self));
-  gdx_identify(self, GDX_POOLABLE);
-  return gdx_identify(self, SCENE_BASE "Stage.TouchFocus");
+  zx_value methods;
+  if (gdx_class(self, "touch_focus", 0, &methods)) {
+    gdx_share_self(methods, "reset", touch_focus_reset);
+    gdx_identify(methods, GDX_POOLABLE);
+    gdx_identify(methods, SCENE_BASE "Stage.TouchFocus");
+  }
+
+  return self;
 }
 
 static zx_value debug_rect_new(zx_value unused, zx_value args) {

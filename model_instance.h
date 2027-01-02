@@ -57,7 +57,7 @@ static void instance_animation(zx_value self, zx_value source, int share) {
            tracks = u_get(source, "nodeAnimations");
   u_set(copy, "id", u_get(source, "id"));
   u_set(copy, "duration", u_get(source, "duration"));
-  const char *fields[] = {"translation", "rotation", "scaling"};
+  static const char *const fields[] = {"translation", "rotation", "scaling"};
   for (int i = 0; i < u_num(tracks, "size"); i++) {
     zx_value track = u_at(u_get(tracks, "items"), i);
     if (u_is_null(track) || u_is_null(u_get(track, "node"))) {
@@ -200,17 +200,25 @@ static zx_value instance_new(zx_value state, zx_value args) {
                              copy ? u_get(source, "model") : source, "transform",
                              transform, "userData", zxv_null(), "nodes", nodes,
                              "animations", model_list(16), "materials", model_list(16));
-  const char *common[] = {"calculateTransforms", "calculateBoundingBox",
-                          "extendBoundingBox",   "getAnimation",
-                          "getMaterial",         "getNode"};
-  for (int i = 0; i < u_count(common); i++) {
-    u_set(self, common[i], u_bind(model_method, self, i + 3, 0));
+
+  static zx_value shared;
+  if (gdx_new_methods(&shared)) {
+    static const char *const common[] = {"calculateTransforms", "calculateBoundingBox",
+                                         "extendBoundingBox",   "getAnimation",
+                                         "getMaterial",         "getNode"};
+    static const char *const methods[] = {"copy", "copyAnimation", "copyAnimations",
+                                          "getRenderable", "getRenderables"};
+    for (int i = 0; i < u_count(common); i++) {
+      gdx_share(shared, common[i], model_method, i + 3, 0);
+    }
+    for (int i = 0; i < u_count(methods); i++) {
+      gdx_share(shared, methods[i], instance_method, i, 0);
+    }
+    gdx_implement(shared, "com.badlogic.gdx.graphics.g3d.RenderableProvider");
+    gdx_identify(shared, "com.badlogic.gdx.graphics.g3d.ModelInstance");
   }
-  const char *methods[] = {"copy", "copyAnimation", "copyAnimations", "getRenderable",
-                           "getRenderables"};
-  for (int i = 0; i < u_count(methods); i++) {
-    u_set(self, methods[i], u_bind(instance_method, self, i, 0));
-  }
+  zxv_set_prototype(self, shared);
+
   int share = zxv_truth(u_get(u_get(state, "ctor"), "defaultShareKeyframes"));
   zx_value arg = u_at(args, at);
   if (!copy && zxv_is_string(arg) && n > at + 1 &&
@@ -267,8 +275,8 @@ static zx_value instance_new(zx_value state, zx_value args) {
   }
   instance_animations(self, u_get(source, "animations"), share);
   zxv_method0(self, "calculateTransforms");
-  gdx_implement(self, "com.badlogic.gdx.graphics.g3d.RenderableProvider");
-  return gdx_identify(self, "com.badlogic.gdx.graphics.g3d.ModelInstance");
+
+  return self;
 }
 
 static zx_value instance_class(void) {

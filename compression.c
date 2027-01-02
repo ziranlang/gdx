@@ -217,23 +217,23 @@ static zx_value lz_encoder_call(zx_value binding, zx_value args) {
 
 static zx_value lz_encoder_new(zx_value context, zx_value args) {
   zx_value self = zxv_object();
-  const char *fields[] = {"__dictionary", "__fastBytes", "__finder",
-                          "__lc",         "__lp",        "__pb"};
+  static const char *const fields[] = {"__dictionary", "__fastBytes", "__finder",
+                                       "__lc",         "__lp",        "__pb"};
   int values[] = {1 << 22, 32, 1, 3, 0, 2};
   for (int i = 0; i < u_count(fields); i++) {
     u_number(self, fields[i], values[i]);
   }
   u_set(self, "__endMark", zxv_boolean(0));
   u_set(self, "__coded", zxv_boolean(0));
-  const char *names[] = {"Code",
-                         "CodeOneBlock",
-                         "SetAlgorithm",
-                         "SetDictionarySize",
-                         "SetEndMarkerMode",
-                         "SetLcLpPb",
-                         "SetMatchFinder",
-                         "SetNumFastBytes",
-                         "WriteCoderProperties"};
+  static const char *const names[] = {"Code",
+                                      "CodeOneBlock",
+                                      "SetAlgorithm",
+                                      "SetDictionarySize",
+                                      "SetEndMarkerMode",
+                                      "SetLcLpPb",
+                                      "SetMatchFinder",
+                                      "SetNumFastBytes",
+                                      "WriteCoderProperties"};
   lz_bind_all(self, lz_encoder_call, names, u_count(names));
   return gdx_identify(self, LZ_NAME "lzma.Encoder");
 }
@@ -307,7 +307,7 @@ static zx_value lz_decoder_call(zx_value binding, zx_value args) {
 
 static zx_value lz_decoder_new(zx_value context, zx_value args) {
   zx_value self = zxv_record("__properties", zxv_null());
-  const char *names[] = {"Code", "SetDecoderProperties"};
+  static const char *const names[] = {"Code", "SetDecoderProperties"};
   lz_bind_all(self, lz_decoder_call, names, 2);
   return gdx_identify(self, LZ_NAME "lzma.Decoder");
 }
@@ -432,8 +432,8 @@ static void zx_module_init(void) {
                                        LZ_NAME "lz.OutWindow", GDX_DEFAULT_CTOR, NULL));
   zx_value encoder = gdx_register(zxv_bind(lz_encoder_new, zxv_null()),
                                   LZ_NAME "lzma.Encoder", GDX_DEFAULT_CTOR, NULL);
-  const char *names[] = {"EMatchFinderTypeBT2", "EMatchFinderTypeBT4",
-                         "kNumLenSpecSymbols", "kPropSize"};
+  static const char *const names[] = {"EMatchFinderTypeBT2", "EMatchFinderTypeBT4",
+                                      "kNumLenSpecSymbols", "kPropSize"};
   int values[] = {0, 1, 16, 5};
   for (int i = 0; i < 4; i++) {
     u_number(encoder, names[i], values[i]);

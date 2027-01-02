@@ -396,31 +396,38 @@ static zx_value list_new(zx_value binding, zx_value args) {
   u_set(self, "_typeToSelect", zxv_boolean(0));
   u_set(self, "_prefix", zxv_string(""));
   u_number(self, "_timeout", 0);
-  scene_read(self, "_items", "getItems");
-  scene_read(self, "_style", "getStyle");
-  scene_read(self, "_row", "getItemHeight");
-  scene_property(self, "_alignment", "getAlignment", "setAlignment", 1);
-  scene_property(self, "_selection", "getSelection", "setSelection", 5);
-  scene_property(self, "_cull", "getCullingArea", "setCullingArea", 5);
-  u_set(
-      self, "setTypeToSelect",
-      zxv_bind(scene_set, zxv_list(self, zxv_string("_typeToSelect"), zxv_number(4))));
-  u_set(self, "draw", zxv_bind(list_draw, self));
-  u_set(self, "_actorString", u_get(self, "toString"));
-  u_set(self, "toString", zxv_bind(list_caption, self));
-  u_set(self, "setStyle", zxv_bind(list_style, self));
-  u_set(self, "layout", zxv_bind(list_layout, self));
-  u_set(self, "getPrefWidth", u_bind(list_pref, self, 0, 0));
-  u_set(self, "getPrefHeight", u_bind(list_pref, self, 1, 0));
-  u_set(self, "setItems", u_bind(list_items, self, 0, 0));
-  u_set(self, "clearItems", u_bind(list_items, self, 1, 0));
-  const char *methods[] = {"getSelected",      "getSelectedIndex", "setSelected",
-                           "setSelectedIndex", "getItemAt",        "getItemIndexAt",
-                           "getOverItem",      "getPressedItem"};
-  for (int i = 0; i < u_count(methods); i++) {
-    u_set(self, methods[i], u_bind(list_select, self, i, 0));
+
+  zx_value shared;
+  if (gdx_class(self, "list", 0, &shared)) {
+    static const char *const methods[] = {
+        "getSelected", "getSelectedIndex", "setSelected", "setSelectedIndex",
+        "getItemAt",   "getItemIndexAt",   "getOverItem", "getPressedItem"};
+    gdx_share_self(shared, "draw", list_draw);
+    gdx_share_again(shared, "_actorString", "toString");
+    gdx_share_self(shared, "toString", list_caption);
+    gdx_share_self(shared, "setStyle", list_style);
+    gdx_share_self(shared, "layout", list_layout);
+    gdx_share(shared, "getPrefWidth", list_pref, 0, 0);
+    gdx_share(shared, "getPrefHeight", list_pref, 1, 0);
+    gdx_share(shared, "setItems", list_items, 0, 0);
+    gdx_share(shared, "clearItems", list_items, 1, 0);
+    for (int i = 0; i < u_count(methods); i++) {
+      gdx_share(shared, methods[i], list_select, i, 0);
+    }
+    gdx_implement(shared, SCENE_BASE "ui.Styleable");
+    gdx_implement(shared, SCENE_BASE "utils.Cullable");
+    scene_share_read(shared, "_items", "getItems");
+    scene_share_read(shared, "_style", "getStyle");
+    scene_share_read(shared, "_row", "getItemHeight");
+    scene_share_property(shared, "_alignment", "getAlignment", "setAlignment", 1);
+    scene_share_property(shared, "_selection", "getSelection", "setSelection", 5);
+    scene_share_property(shared, "_cull", "getCullingArea", "setCullingArea", 5);
+    scene_share_set(shared, "_typeToSelect", "setTypeToSelect", 4);
+    hook_share(shared, list_hooks);
+    scene_share_read(shared, "_keys", "getKeyListener");
+    gdx_identify(shared, SCENE_BASE "ui.List");
   }
-  hook_share(self, list_hooks);
+
   u_set(self, "_given", args);
   zx_value keys =
                listener_new(zxv_list(zxv_null(), zxv_number(INPUT_BASE)), zxv_array()),
@@ -434,12 +441,11 @@ static zx_value list_new(zx_value binding, zx_value args) {
           u_bind(list_input, self, op, 0));
   }
   u_set(self, "_keys", keys);
-  scene_read(self, "_keys", "getKeyListener");
+
   zxv_method1(self, "addListener", keys);
   zxv_method1(self, "addListener", pointer);
   scene_start(self, zxv_bind(list_begin, self));
-  gdx_implement(self, SCENE_BASE "ui.Styleable");
-  gdx_implement(self, SCENE_BASE "utils.Cullable");
-  return gdx_identify(self, SCENE_BASE "ui.List");
+
+  return self;
 }
 #endif

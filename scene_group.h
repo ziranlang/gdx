@@ -394,74 +394,87 @@ static zx_value scene_actor_method(zx_value binding, zx_value args) {
 }
 
 static zx_value scene_actor_new(zx_value binding, zx_value args) {
-  zx_value self = zxv_object(), modes = u_at(binding, 0);
-  scene_open(self);
-  gdx_identify(self, SCENE_BASE "Actor");
-  u_set(self, "__sceneActor", zxv_bind(scene_identity, self));
-  u_set(self, "drawDebug", zxv_bind(actor_draw_debug, self));
-  u_set(self, "firstAscendant", zxv_bind(actor_first_ascendant, self));
-  hook_share(self, actor_hooks);
-  scene_geometry_init(self);
-  scene_ticks_init(self);
-  scene_dispatch_init(self);
-  u_set(self, "parent", zxv_null());
-  u_set(self, "children", zxv_null());
-  u_set(self, "name", zxv_null());
-  u_set(self, "userObject", zxv_null());
-  u_set(self, "debugEnabled", zxv_boolean(0));
-  u_set(self, "visible", zxv_boolean(1));
-  u_set(self, "enabled", u_get(modes, "enabled"));
-  u_set(self, "disabled", u_get(modes, "disabled"));
-  u_set(self, "touchable", u_get(modes, "enabled"));
-  scene_property(self, "touchable", "getTouchable", "setTouchable", 5);
-  scene_property(self, "name", "getName", "setName", 5);
-  scene_property(self, "userObject", "getUserObject", "setUserObject", 5);
-  scene_property(self, "visible", "isVisible", "setVisible", 4);
-  scene_read(self, "debugEnabled", "getDebug");
-  scene_read(self, "parent", "getParent");
-  u_set(self, "stage", zxv_null());
-  scene_read(self, "stage", "getStage");
-  const char *queries[] = {"hasKeyboardFocus",         "hasScrollFocus",
-                           "screenToLocalCoordinates", "localToScreenCoordinates",
-                           "isTouchFocusListener",     "isTouchFocusTarget"};
-  for (int i = 0; i < 6; i++) {
-    u_set(self, queries[i], u_bind(scene_stage_query, self, i, 0));
-  }
-  const char *methods[] = {
-      "hasParent",        "isDescendantOf", "isAscendantOf", "ascendantsVisible",
-      "ancestorsVisible", "isTouchable",    "hit",           "toString",
-      "setDebug",         "debug",          "debugAll",      "remove",
-      "getZIndex",        "setZIndex",      "toFront",       "toBack"};
+  zx_value modes = u_at(binding, 0), none = zxv_null(), zero = zxv_number(0),
+           one = zxv_number(1), on = zxv_boolean(1), four = zxv_number(4),
+           enabled = u_get(modes, "enabled");
+  zx_value color =
+      zxv_call(zxv_import("./color.c", "Color"), zxv_list(one, one, one, one));
+  zx_value actions = zxv_call2(zxv_import("./collections.c", "Array"), on, four);
   int group = u_int(binding, 1);
-  u_set(self, "draw", zxv_bind(group ? group_draw : actor_draw, self));
-  u_set(self, "clipBegin", u_bind(scene_clip, self, 0, 0));
-  u_set(self, "clipEnd", u_bind(scene_clip, self, 1, 0));
-  for (int i = 0; i < 16; i++) {
-    if (i != SA_ALL || group) {
-      u_set(self, methods[i], u_bind(scene_actor_method, self, i, 0));
+  zx_value children =
+      group ? zxv_call2(zxv_import("./collections.c", "SnapshotArray"), on, four)
+            : none;
+  zx_value self =
+      zxv_record("_width", zero, "_height", zero, "originX", zero, "originY", zero,
+                 "rotation", zero, "scaleX", one, "scaleY", one, "x", zero, "y", zero,
+                 "color", color, "actions", actions, "parent", none, "children",
+                 children, "name", none, "userObject", none, "debugEnabled",
+                 zxv_boolean(0), "visible", on, "enabled", enabled, "disabled",
+                 u_get(modes, "disabled"), "touchable", enabled, "stage", none);
+  scene_open(self);
+  zx_value shared;
+  if (gdx_class(self, "scene_actor", group, &shared)) {
+    static const char *const queries[] = {
+        "hasKeyboardFocus",         "hasScrollFocus",       "screenToLocalCoordinates",
+        "localToScreenCoordinates", "isTouchFocusListener", "isTouchFocusTarget"};
+    static const char *const methods[] = {
+        "hasParent",        "isDescendantOf", "isAscendantOf", "ascendantsVisible",
+        "ancestorsVisible", "isTouchable",    "hit",           "toString",
+        "setDebug",         "debug",          "debugAll",      "remove",
+        "getZIndex",        "setZIndex",      "toFront",       "toBack"};
+    scene_geometry_share(shared);
+    scene_ticks_share(shared);
+    scene_dispatch_share(shared);
+    gdx_identify(shared, SCENE_BASE "Actor");
+    gdx_share_self(shared, "__sceneActor", scene_identity);
+    gdx_share_self(shared, "drawDebug", actor_draw_debug);
+    gdx_share_self(shared, "firstAscendant", actor_first_ascendant);
+    for (int i = 0; i < 6; i++) {
+      gdx_share(shared, queries[i], scene_stage_query, i, 0);
+    }
+    if (group) {
+      gdx_share_self(shared, "draw", group_draw);
+    } else {
+      gdx_share_self(shared, "draw", actor_draw);
+    }
+    gdx_share(shared, "clipBegin", scene_clip, 0, 0);
+    gdx_share(shared, "clipEnd", scene_clip, 1, 0);
+    for (int i = 0; i < 16; i++) {
+      if (i != SA_ALL || group) {
+        gdx_share(shared, methods[i], scene_actor_method, i, 0);
+      }
+    }
+    hook_share(shared, actor_hooks);
+    scene_share_property(shared, "touchable", "getTouchable", "setTouchable", 5);
+    scene_share_property(shared, "name", "getName", "setName", 5);
+    scene_share_property(shared, "userObject", "getUserObject", "setUserObject", 5);
+    scene_share_property(shared, "visible", "isVisible", "setVisible", 4);
+    scene_share_read(shared, "debugEnabled", "getDebug");
+    scene_share_read(shared, "parent", "getParent");
+    scene_share_read(shared, "stage", "getStage");
+    if (group) {
+      gdx_identify(shared, SCENE_BASE "Group");
+      gdx_implement(shared, SCENE_BASE "utils.Cullable");
+      scene_share_property(shared, "transform", "isTransform", "setTransform", 4);
+      scene_share_property(shared, "cullingArea", "getCullingArea", "setCullingArea",
+                           5);
+      scene_share_read(shared, "children", "getChildren");
+      hook_share(shared, group_hooks);
+      static const char *const edits[] = {
+          "addActor",    "addActorAt",    "addActorBefore", "addActorAfter",
+          "removeActor", "removeActorAt", "clearChildren",  "findActor",
+          "swapActor",   "getChild",      "hasChildren"};
+      for (int i = 0; i < 11; i++) {
+        gdx_share(shared, edits[i], scene_children, i, 0);
+      }
+      gdx_share(shared, "localToDescendantCoordinates", scene_coordinates, SC_DESCEND,
+                0);
     }
   }
+
   if (group) {
-    gdx_identify(self, SCENE_BASE "Group");
-    gdx_implement(self, SCENE_BASE "utils.Cullable");
-    u_set(self, "children",
-          zxv_call2(zxv_import("./collections.c", "SnapshotArray"), zxv_boolean(1),
-                    zxv_number(4)));
-    u_set(self, "transform", zxv_boolean(1));
-    u_set(self, "cullingArea", zxv_null());
-    scene_property(self, "transform", "isTransform", "setTransform", 4);
-    scene_property(self, "cullingArea", "getCullingArea", "setCullingArea", 5);
-    scene_read(self, "children", "getChildren");
-    hook_share(self, group_hooks);
-    const char *edits[] = {"addActor",      "addActorAt",  "addActorBefore",
-                           "addActorAfter", "removeActor", "removeActorAt",
-                           "clearChildren", "findActor",   "swapActor",
-                           "getChild",      "hasChildren"};
-    for (int i = 0; i < 11; i++) {
-      u_set(self, edits[i], u_bind(scene_children, self, i, 0));
-    }
-    u_set(self, "localToDescendantCoordinates",
-          u_bind(scene_coordinates, self, SC_DESCEND, 0));
+    u_set(self, "transform", on);
+    u_set(self, "cullingArea", none);
   }
   return self;
 }

@@ -13,7 +13,7 @@ static void frustum_update(zx_value self, zx_value matrix) {
                         i >= 4 ? 1 : -1));
     gdx_transform3(p, values, GDX_PRJ);
   }
-  const int order[] = {1, 0, 2, 4, 5, 7, 0, 4, 3, 5, 1, 6, 2, 3, 6, 4, 0, 1};
+  static const int order[] = {1, 0, 2, 4, 5, 7, 0, 4, 3, 5, 1, 6, 2, 3, 6, 4, 0, 1};
   for (int i = 0; i < 6; ++i) {
     zxv_method3(u_at(planes, i), "set", u_at(points, order[3 * i]),
                 u_at(points, order[3 * i + 1]), u_at(points, order[3 * i + 2]));
@@ -94,11 +94,19 @@ static zx_value frustum_new(zx_value context, zx_value args) {
   }
   u_set(self, "planes", planes);
   u_set(self, "planePoints", points);
-  const char *names[] = {"update", "pointInFrustum", "sphereInFrustum",
-                         "sphereInFrustumWithoutNearFar", "boundsInFrustum"};
-  for (int i = 0; i <= FR_BOUNDS; ++i) {
-    u_set(self, names[i], u_bind(frustum_method, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"update", "pointInFrustum", "sphereInFrustum",
+                                        "sphereInFrustumWithoutNearFar",
+                                        "boundsInFrustum"};
+    for (int i = 0; i <= FR_BOUNDS; ++i) {
+      gdx_share(methods, names[i], frustum_method, i, 0);
+    }
+    gdx_identify(methods, "com.badlogic.gdx.math.Frustum");
   }
-  return gdx_identify(self, "com.badlogic.gdx.math.Frustum");
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 #endif

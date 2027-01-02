@@ -64,11 +64,17 @@ static zx_value locale_new(zx_value context, zx_value args) {
                                         : part);
   }
   zx_value self = zxv_record("_parts", parts);
-  const char *names[] = {"getLanguage", "getCountry", "getVariant", "toString",
-                         "equals"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(locale_call, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"getLanguage", "getCountry", "getVariant",
+                                        "toString", "equals"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], locale_call, i, 0);
+    }
   }
+  zxv_set_prototype(self, methods);
+
   return self;
 }
 
@@ -185,11 +191,18 @@ static zx_value bundle_new(zx_value context, zx_value args) {
   zx_value self =
       zxv_record("_parent", zxv_null(), "_locale", zxv_null(), "_properties",
                  zxv_null(), "_simple", u_get(settings, "simple"));
-  const char *names[] = {"get", "format", "getLocale", "keys", "debug"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(bundle_call, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"get", "format", "getLocale", "keys", "debug"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], bundle_call, i, 0);
+    }
+    gdx_identify(methods, BUNDLE_NAME);
   }
-  return gdx_identify(self, BUNDLE_NAME);
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 static zx_value bundle_load(zx_value file, zx_value encoding, zx_value locale) {

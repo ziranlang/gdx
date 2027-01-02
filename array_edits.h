@@ -175,10 +175,13 @@ static zx_value char_edit(zx_value binding, zx_value args) {
 }
 
 static void char_bind_edits(zx_value self) {
-  const char *names[] = {"reverseCodePoints", "drainChar", "drainChars",
-                         "deleteFirst",       "deleteAll", "replace"};
-  for (int i = 0; i <= CE_REPLACE; ++i) {
-    u_set(self, names[i], u_bind(char_edit, self, i, 0));
+  zx_value methods;
+  if (gdx_class(self, "char_bind_edits", 0, &methods)) {
+    static const char *const names[] = {"reverseCodePoints", "drainChar", "drainChars",
+                                        "deleteFirst",       "deleteAll", "replace"};
+    for (int i = 0; i <= CE_REPLACE; ++i) {
+      gdx_share(methods, names[i], char_edit, i, 0);
+    }
   }
 }
 #endif

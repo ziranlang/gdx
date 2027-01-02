@@ -279,34 +279,41 @@ static zx_value font_text(zx_value self, zx_value args) {
 static zx_value bitmap_region(zx_value data, zx_value args);
 
 static zx_value font_new(zx_value context, zx_value args) {
-  zx_value self = zxv_object(), storage = zxv_object();
+  zx_value self = zxv_object();
+  zx_value methods;
+  if (gdx_class(self, "font", 0, &methods)) {
+    static const char *const names[] = {
+        "getGlyph",      "setGlyph",     "getFirstGlyph", "hasGlyph",   "isWhitespace",
+        "isBreakChar",   "getWrapIndex", "getGlyphs",     "setScale",   "scale",
+        "setLineHeight", "getImagePath", "getImagePaths", "getFontFile"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], font_method, i, 0);
+    }
+    gdx_share_self(methods, "setGlyphRegion", bitmap_region);
+    gdx_share_self(methods, "toString", font_text);
+    gdx_identify(methods, FONT_DATA_NAME);
+  }
+
   for (int i = 0; i < u_count(font_metrics); i++) {
     const char *key = font_metrics[i];
-    gdx_number_field(self, storage, key, 0,
+    gdx_number_field(self, key, 0,
                      zxv_number(!strcmp(key, "capHeight") || !strcmp(key, "xHeight")));
   }
-  const char *other[] = {"scaleX",  "scaleY",  "blankLineScale",
-                         "cursorX", "flipped", "markupEnabled"};
+  static const char *const other[] = {"scaleX",  "scaleY",  "blankLineScale",
+                                      "cursorX", "flipped", "markupEnabled"};
   for (int i = 0; i < u_count(other); i++) {
-    gdx_number_field(self, storage, other[i], i >= 4 ? 4 : 0, zxv_number(i < 3));
+    gdx_number_field(self, other[i], i >= 4 ? 4 : 0, zxv_number(i < 3));
   }
-  const char *refs[] = {"name", "imagePaths", "fontFile", "missingGlyph", "breakChars"};
+  static const char *const refs[] = {"name", "imagePaths", "fontFile", "missingGlyph",
+                                     "breakChars"};
   for (int i = 0; i < u_count(refs); i++) {
     u_set(self, refs[i], zxv_null());
   }
   u_set(self, "glyphs", glyph_array(GLYPH_PAGES, zxv_null()));
   u_set(self, "xChars", font_chars("xeaonsrcumvwz"));
   u_set(self, "capChars", font_chars("MNBDCEFKAGHIJLOPQRSTUVWXYZ"));
-  const char *names[] = {
-      "getGlyph",      "setGlyph",     "getFirstGlyph", "hasGlyph",   "isWhitespace",
-      "isBreakChar",   "getWrapIndex", "getGlyphs",     "setScale",   "scale",
-      "setLineHeight", "getImagePath", "getImagePaths", "getFontFile"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(font_method, self, i, 0));
-  }
-  u_set(self, "setGlyphRegion", zxv_bind(bitmap_region, self));
-  u_set(self, "toString", zxv_bind(font_text, self));
-  return gdx_identify(self, FONT_DATA_NAME);
+
+  return self;
 }
 
 static zx_value glyph_run_reset(zx_value self, zx_value args) {
@@ -326,7 +333,7 @@ static zx_value glyph_run_text(zx_value self, zx_value args) {
     }
     text = zxv_concat(text, zxv_char((uint16_t)u_num(glyph, "id")));
   }
-  const char *names[] = {"x", "y", "width"};
+  static const char *const names[] = {"x", "y", "width"};
   for (int i = 0; i < 3; i++) {
     text = zxv_concat(zxv_concat(text, zxv_string(", ")),
                       gdx_float_text(u_num(self, names[i])));
@@ -338,18 +345,27 @@ static zx_value glyph_run_text(zx_value self, zx_value args) {
 }
 
 static zx_value glyph_run_new(zx_value context, zx_value args) {
-  zx_value self = zxv_object(), storage = zxv_object();
-  const char *names[] = {"x", "y", "width"};
+  zx_value self = zxv_object();
+  static const char *const names[] = {"x", "y", "width"};
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    for (int i = 0; i < 3; i++) {
+      gdx_share_number(methods, names[i], 0);
+    }
+    gdx_share_self(methods, "reset", glyph_run_reset);
+    gdx_share_self(methods, "toString", glyph_run_text);
+    gdx_identify(methods, GDX_POOLABLE);
+    gdx_identify(methods, GLYPH_RUN_NAME);
+  }
+  zxv_set_prototype(self, methods);
   for (int i = 0; i < 3; i++) {
-    gdx_number_field(self, storage, names[i], 0, zxv_number(0));
+    zxv_set(self, zxv_string(names[i]), gdx_field_number(zxv_number(0), 0));
   }
   u_set(self, "wrapState", zxv_null());
   u_set(self, "glyphs", zxv_call0(zxv_import("./collections.c", "Array")));
   u_set(self, "xAdvances", zxv_call0(zxv_import("./arrays.c", "FloatArray")));
-  u_set(self, "reset", zxv_bind(glyph_run_reset, self));
-  u_set(self, "toString", zxv_bind(glyph_run_text, self));
-  gdx_identify(self, GDX_POOLABLE);
-  return gdx_identify(self, GLYPH_RUN_NAME);
+
+  return self;
 }
 
 static zx_value glyph_free_runs;
@@ -393,20 +409,30 @@ static zx_value glyph_layout_text(zx_value self, zx_value args) {
 #include "glyph_layout.h"
 
 static zx_value glyph_layout_new(zx_value context, zx_value args) {
-  zx_value self = zxv_object(), storage = zxv_object();
-  gdx_number_field(self, storage, "width", 0, zxv_number(0));
-  gdx_number_field(self, storage, "height", 0, zxv_number(0));
-  gdx_number_field(self, storage, "glyphCount", 1, zxv_number(0));
+  zx_value self = zxv_object();
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_number(methods, "width", 0);
+    gdx_share_number(methods, "height", 0);
+    gdx_share_number(methods, "glyphCount", 1);
+    gdx_share_self(methods, "reset", glyph_layout_reset);
+    gdx_share_self(methods, "toString", glyph_layout_text);
+    gdx_share_self(methods, "setText", glyph_set_text);
+    gdx_identify(methods, GDX_POOLABLE);
+    gdx_identify(methods, GLYPH_LAYOUT_NAME);
+  }
+  zxv_set_prototype(self, methods);
+  zxv_set(self, zxv_string("width"), gdx_field_number(zxv_number(0), 0));
+  zxv_set(self, zxv_string("height"), gdx_field_number(zxv_number(0), 0));
+  zxv_set(self, zxv_string("glyphCount"), gdx_field_number(zxv_number(0), 1));
   u_set(self, "runs", model_list(1));
   u_set(self, "colors", zxv_call1(zxv_import("./arrays.c", "IntArray"), zxv_number(2)));
-  u_set(self, "reset", zxv_bind(glyph_layout_reset, self));
-  u_set(self, "toString", zxv_bind(glyph_layout_text, self));
-  u_set(self, "setText", zxv_bind(glyph_set_text, self));
+
   if (zxv_length(args)) {
     glyph_set_text(self, args);
   }
-  gdx_identify(self, GDX_POOLABLE);
-  return gdx_identify(self, GLYPH_LAYOUT_NAME);
+
+  return self;
 }
 
 static zx_value glyph_poolable_class(zx_value type, const char *name, int flags) {

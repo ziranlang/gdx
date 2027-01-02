@@ -284,32 +284,40 @@ static zx_value label_new(zx_value binding, zx_value args) {
   u_set(self, "_scaled", zxv_boolean(0));
   u_set(self, "_ellipsis", zxv_null());
   u_set(self, "_justify", u_get(zxv_import("./contracts.c", "Justify"), "None"));
-  const char *fields[] = {"_text", "_style",      "_glyphs",    "_fontX",  "_fontY",
-                          "_wrap", "_labelAlign", "_lineAlign", "_justify"};
-  const char *getters[] = {"getText",       "getStyle",      "getGlyphLayout",
-                           "getFontScaleX", "getFontScaleY", "getWrap",
-                           "getLabelAlign", "getLineAlign",  "getJustify"};
-  for (int i = 0; i < u_count(fields); i++) {
-    scene_read(self, fields[i], getters[i]);
+
+  zx_value methods;
+  if (gdx_class(self, "label", 0, &methods)) {
+    static const char *const config[] = {
+        "invalidate",  "setAlignment", "setWrap",       "setJustify",
+        "setEllipsis", "setFontScale", "setFontScaleX", "setFontScaleY"};
+    for (int i = 0; i < u_count(config); i++) {
+      gdx_share(methods, config[i], label_config, i, 0);
+    }
+    gdx_share_self(methods, "setStyle", label_style);
+    gdx_share_self(methods, "draw", label_draw);
+    gdx_share(methods, "setText", label_text, 0, 0);
+    gdx_share(methods, "textEquals", label_text, 1, 0);
+    gdx_share(methods, "toString", label_text, 2, 0);
+    gdx_share(methods, "getPrefWidth", label_measure, 0, 0);
+    gdx_share(methods, "getPrefHeight", label_measure, 1, 0);
+    gdx_share(methods, "layout", label_measure, 2, 0);
+    gdx_implement(methods, SCENE_BASE "ui.Styleable");
+    static const char *const fields[] = {"_text",       "_style",     "_glyphs",
+                                         "_fontX",      "_fontY",     "_wrap",
+                                         "_labelAlign", "_lineAlign", "_justify"};
+    static const char *const getters[] = {
+        "getText", "getStyle",      "getGlyphLayout", "getFontScaleX", "getFontScaleY",
+        "getWrap", "getLabelAlign", "getLineAlign",   "getJustify"};
+    for (int i = 0; i < u_count(fields); i++) {
+      scene_share_read(methods, fields[i], getters[i]);
+    }
+    hook_share(methods, label_hooks);
+    gdx_identify(methods, SCENE_BASE "ui.Label");
   }
-  const char *config[] = {"invalidate",    "setAlignment", "setWrap",
-                          "setJustify",    "setEllipsis",  "setFontScale",
-                          "setFontScaleX", "setFontScaleY"};
-  for (int i = 0; i < u_count(config); i++) {
-    u_set(self, config[i], u_bind(label_config, self, i, 0));
-  }
-  u_set(self, "setStyle", zxv_bind(label_style, self));
-  u_set(self, "draw", zxv_bind(label_draw, self));
-  u_set(self, "setText", u_bind(label_text, self, 0, 0));
-  u_set(self, "textEquals", u_bind(label_text, self, 1, 0));
-  u_set(self, "toString", u_bind(label_text, self, 2, 0));
-  u_set(self, "getPrefWidth", u_bind(label_measure, self, 0, 0));
-  u_set(self, "getPrefHeight", u_bind(label_measure, self, 1, 0));
-  u_set(self, "layout", u_bind(label_measure, self, 2, 0));
-  hook_share(self, label_hooks);
+
   u_set(self, "_given", args);
   scene_start(self, zxv_bind(label_begin, self));
-  gdx_implement(self, SCENE_BASE "ui.Styleable");
-  return gdx_identify(self, SCENE_BASE "ui.Label");
+
+  return self;
 }
 #endif

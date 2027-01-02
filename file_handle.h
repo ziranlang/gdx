@@ -13,7 +13,8 @@
 enum { FILES_CLASSPATH, FILES_INTERNAL, FILES_EXTERNAL, FILES_ABSOLUTE, FILES_LOCAL };
 
 static zx_value file_type_value(int type) {
-  const char *names[] = {"Classpath", "Internal", "External", "Absolute", "Local"};
+  static const char *const names[] = {"Classpath", "Internal", "External", "Absolute",
+                                      "Local"};
   return u_get(zxv_import("./contracts.c", "FileType"), names[type]);
 }
 
@@ -108,9 +109,7 @@ static zx_value file_contents(zx_value self) {
 /* The rest of a stream's bytes, for a stream of ours or one that a program made. */
 static zx_value file_drain(zx_value context, zx_value args) {
   zx_value input = u_at(context, 0), chunk = zxv_array(), text = zxv_string("");
-  for (int i = 0; i < 4096; i++) {
-    u_push(chunk, zxv_number(0));
-  }
+  gdx_extend(chunk, 4096, zxv_number(0));
   for (;;) {
     int count = zxv_as_number(zxv_method3(input, "read", chunk, zxv_number(0),
                                           zxv_number(zxv_length(chunk))));
@@ -610,10 +609,16 @@ static zx_value file_handle_call(zx_value binding, zx_value args) {
 
 static zx_value file_handle(zx_value path, zx_value type) {
   zx_value self = zxv_record("__path", path, "__type", type);
-  for (int i = 0; i < HANDLE_COUNT; i++) {
-    u_set(self, file_handle_methods[i], u_bind(file_handle_call, self, i, 0));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    for (int i = 0; i < HANDLE_COUNT; i++) {
+      gdx_share(methods, file_handle_methods[i], file_handle_call, i, 0);
+    }
+    gdx_identify(methods, FILE_HANDLE_NAME);
   }
-  return gdx_identify(self, FILE_HANDLE_NAME);
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 static zx_value file_handle_new(zx_value context, zx_value args) {
@@ -667,17 +672,23 @@ static zx_value file_answer(zx_value value, zx_value args) {
 /* A program assigns read() or write() to make a stream-backed file. */
 static zx_value file_stream_new(zx_value context, zx_value args) {
   zx_value self = file_handle_new(context, args);
-  const char *refused[] = {"child",  "sibling",         "parent",        "read",
-                           "list",   "mkdirs",          "delete",        "copyTo",
-                           "moveTo", "deleteDirectory", "emptyDirectory"};
+  static const char *const refused[] = {
+      "child",  "sibling",         "parent",        "read",
+      "list",   "mkdirs",          "delete",        "copyTo",
+      "moveTo", "deleteDirectory", "emptyDirectory"};
   for (int i = 0; i < u_count(refused); i++) {
     u_set(self, refused[i], zxv_bind(file_unsupported, zxv_null()));
   }
-  u_set(self, "write", zxv_bind(file_stream_write, self));
+  zx_value methods;
+  if (gdx_class(self, "file_stream", 0, &methods)) {
+    gdx_share_self(methods, "write", file_stream_write);
+    gdx_identify(methods, FILE_STREAM_NAME);
+  }
+
   u_set(self, "isDirectory", zxv_bind(file_answer, zxv_boolean(0)));
   u_set(self, "exists", zxv_bind(file_answer, zxv_boolean(1)));
   u_set(self, "length", zxv_bind(file_answer, zxv_number(0)));
-  return gdx_identify(self, FILE_STREAM_NAME);
+  return self;
 }
 
 static zx_value file_handle_class(void) {

@@ -126,7 +126,7 @@ static void batch_copy(zx_value self, zx_value source, int from, int count) {
   }
   int moved = zxv_truth(u_get(self, "adjusting"));
   float m[6] = {0};
-  const char *fields[] = {"m00", "m01", "m02", "m10", "m11", "m12"};
+  static const char *const fields[] = {"m00", "m01", "m02", "m10", "m11", "m12"};
   for (int i = 0; moved && i < 6; i++) {
     m[i] = u_num(adjust, fields[i]);
   }
@@ -316,8 +316,8 @@ static zx_value batch_draw(zx_value self, zx_value args) {
 /* A CpuSpriteBatch moves vertices itself, so changing its transform does not flush. */
 static int batch_same_transform(zx_value matrix, zx_value other) {
   zx_value a = u_get(matrix, "val"), b = u_get(other, "val");
-  const int at[] = {0, 1, 4, 5, 12, 13};
-  const char *fields[] = {"m00", "m10", "m01", "m11", "m02", "m12"};
+  static const int at[] = {0, 1, 4, 5, 12, 13};
+  static const char *const fields[] = {"m00", "m10", "m01", "m11", "m02", "m12"};
   for (int i = 0; i < 6; i++) {
     double value = u_is_undefined(b) ? u_num(other, fields[i]) : u_at_number(b, at[i]);
     if (u_at_number(a, at[i]) != value) {
@@ -547,33 +547,39 @@ static zx_value batch_new(zx_value context, zx_value args) {
       imm_gl("glBindBuffer", zxv_list(target, zxv_number(0)));
     }
   }
-  const char *names[] = {"begin",
-                         "end",
-                         "flush",
-                         "dispose",
-                         "enableBlending",
-                         "disableBlending",
-                         "isBlendingEnabled",
-                         "setBlendFunction",
-                         "setBlendFunctionSeparate",
-                         "setShader",
-                         "getShader",
-                         "setProjectionMatrix",
-                         "setTransformMatrix",
-                         "getBlendSrcFunc",
-                         "getBlendDstFunc",
-                         "getBlendSrcFuncAlpha",
-                         "getBlendDstFuncAlpha"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(batch_method, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "batch", 0, &methods)) {
+    static const char *const names[] = {"begin",
+                                        "end",
+                                        "flush",
+                                        "dispose",
+                                        "enableBlending",
+                                        "disableBlending",
+                                        "isBlendingEnabled",
+                                        "setBlendFunction",
+                                        "setBlendFunctionSeparate",
+                                        "setShader",
+                                        "getShader",
+                                        "setProjectionMatrix",
+                                        "setTransformMatrix",
+                                        "getBlendSrcFunc",
+                                        "getBlendDstFunc",
+                                        "getBlendSrcFuncAlpha",
+                                        "getBlendDstFuncAlpha"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], batch_method, i, 0);
+    }
+    gdx_share_self(methods, "draw", batch_draw);
+    gdx_implement(methods, G2D "Batch");
+    gdx_identify(methods, G2D "SpriteBatch");
   }
-  u_set(self, "draw", zxv_bind(batch_draw, self));
-  gdx_implement(self, G2D "Batch");
+
   if (polygon) {
     gdx_implement(self, G2D "PolygonBatch");
     return gdx_identify(self, G2D "PolygonSpriteBatch");
   }
-  gdx_identify(self, G2D "SpriteBatch");
+
   if (kind == BATCH_CPU) {
     u_set(self, "virtual", zxv_call0(zxv_import("./math.c", "Matrix4")));
     u_set(self, "adjust", zxv_call0(zxv_import("./math.c", "Affine2")));

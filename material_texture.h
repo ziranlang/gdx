@@ -93,11 +93,17 @@ static zx_value descriptor_method(zx_value binding, zx_value args) {
 static zx_value descriptor_new(zx_value binding, zx_value args) {
   zx_value self = zxv_record("__textureDescriptor", zxv_boolean(1));
   descriptor_set(self, args, 0);
-  const char *methods[] = {"set", "hashCode", "compareTo", "equals"};
-  for (int i = 0; i < u_count(methods); i++) {
-    u_set(self, methods[i], u_bind(descriptor_method, self, i, 0));
+
+  zx_value shared;
+  if (gdx_class(self, "descriptor", 0, &shared)) {
+    static const char *const methods[] = {"set", "hashCode", "compareTo", "equals"};
+    for (int i = 0; i < u_count(methods); i++) {
+      gdx_share(shared, methods[i], descriptor_method, i, 0);
+    }
+    gdx_identify(shared, "com.badlogic.gdx.graphics.g3d.utils.TextureDescriptor");
   }
-  return gdx_identify(self, "com.badlogic.gdx.graphics.g3d.utils.TextureDescriptor");
+
+  return self;
 }
 
 static zx_value material_region(zx_value self, zx_value args) {
@@ -116,22 +122,26 @@ static zx_value material_region(zx_value self, zx_value args) {
   return zxv_undefined();
 }
 
-static void material_texture(zx_value self, zx_value storage, zx_value args, int copy,
-                             int cube) {
+static void material_texture(zx_value self, zx_value args, int copy, int cube) {
   zx_value first = u_at(args, 0),
            source = copy ? u_get(first, "textureDescription") : u_at(args, 1);
   zx_value desc = descriptor_new(zxv_undefined(), zxv_array());
   u_set(self, "textureDescription", desc);
   int n = zxv_length(args);
+  zx_value methods;
+  if (gdx_class(self, "material_texture", cube, &methods)) {
+    if (!cube) {
+      gdx_share_self(methods, "set", material_region);
+    }
+  }
   if (!cube) {
     for (int i = 0; i < 5; i++) {
       const char *key = uv_fields[i];
       zx_value value = copy        ? u_get(first, key)
                        : n > i + 2 ? u_at(args, i + 2)
                                    : zxv_number(i == 2 || i == 3);
-      gdx_number_field(self, storage, key, i == 4, value);
+      gdx_number_field(self, key, i == 4, value);
     }
-    u_set(self, "set", zxv_bind(material_region, self));
   }
   if (!copy && n == 1) {
     return;
@@ -148,7 +158,7 @@ static void material_texture(zx_value self, zx_value storage, zx_value args, int
 }
 
 static uint32_t material_light_hash(zx_value lights, uint32_t h, int kind) {
-  const uint32_t factors[] = {1229, 1231, 1237};
+  static const uint32_t factors[] = {1229, 1231, 1237};
   for (int i = 0; i < u_num(lights, "size"); i++) {
     zx_value light = zxv_method1(lights, "get", zxv_number(i));
     h *= factors[kind - MA_DIRECTIONAL];

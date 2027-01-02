@@ -132,22 +132,32 @@ static zx_value pad_draw(zx_value self, zx_value args) {
 
 static zx_value pad_new(zx_value binding, zx_value args) {
   zx_value self = widget_new(binding, zxv_array());
-  const char *methods[] = {"setDeadzone", "setStyle", "getPrefWidth", "getPrefHeight"};
-  for (int i = 0; i < 4; i++) {
-    u_set(self, methods[i], u_bind(pad_config, self, i, 0));
+
+  zx_value shared;
+  if (gdx_class(self, "pad", 0, &shared)) {
+    static const char *const methods[] = {"setDeadzone", "setStyle", "getPrefWidth",
+                                          "getPrefHeight"};
+    for (int i = 0; i < 4; i++) {
+      gdx_share(shared, methods[i], pad_config, i, 0);
+    }
+    gdx_share_self(shared, "layout", pad_layout);
+    gdx_share_self(shared, "hit", pad_hit);
+    gdx_share_self(shared, "draw", pad_draw);
+    gdx_implement(shared, SCENE_BASE "ui.Styleable");
+    scene_share_property(shared, "resetOnUp", "getResetOnTouchUp", "setResetOnTouchUp",
+                         4);
+    scene_share_read(shared, "_style", "getStyle");
+    scene_share_read(shared, "touched", "isTouched");
+    scene_share_read(shared, "knobX", "getKnobX");
+    scene_share_read(shared, "knobY", "getKnobY");
+    scene_share_read(shared, "percentX", "getKnobPercentX");
+    scene_share_read(shared, "percentY", "getKnobPercentY");
+    gdx_identify(shared, SCENE_BASE "ui.Touchpad");
   }
-  u_set(self, "layout", zxv_bind(pad_layout, self));
-  u_set(self, "hit", zxv_bind(pad_hit, self));
-  u_set(self, "draw", zxv_bind(pad_draw, self));
+
   u_set(self, "touched", zxv_boolean(0));
   u_set(self, "resetOnUp", zxv_boolean(1));
-  scene_property(self, "resetOnUp", "getResetOnTouchUp", "setResetOnTouchUp", 4);
-  scene_read(self, "_style", "getStyle");
-  scene_read(self, "touched", "isTouched");
-  scene_read(self, "knobX", "getKnobX");
-  scene_read(self, "knobY", "getKnobY");
-  scene_read(self, "percentX", "getKnobPercentX");
-  scene_read(self, "percentY", "getKnobPercentY");
+
   pad_position(self, 0, 0, 0, 0);
   zxv_method1(self, "setDeadzone", u_at(args, 0));
   zxv_method1(self, "setStyle",
@@ -160,7 +170,7 @@ static zx_value pad_new(zx_value binding, zx_value args) {
     u_set(listener, input_methods[i], u_bind(pad_event, self, i, 0));
   }
   zxv_method1(self, "addListener", listener);
-  gdx_implement(self, SCENE_BASE "ui.Styleable");
-  return gdx_identify(self, SCENE_BASE "ui.Touchpad");
+
+  return self;
 }
 #endif

@@ -333,25 +333,6 @@ static zx_value connection_setting(zx_value binding, zx_value args) {
 
 /* HttpURLConnection(url, make): MAKE turns the address of a redirect into a URL. */
 static zx_value connection_new(zx_value unused, zx_value args) {
-  static const char *const names[] = {"connect",
-                                      "disconnect",
-                                      "getInputStream",
-                                      "getOutputStream",
-                                      "getErrorStream",
-                                      "getResponseCode",
-                                      "getResponseMessage",
-                                      "getHeaderField",
-                                      "getHeaderFieldKey",
-                                      "getHeaderFields",
-                                      "getHeaderFieldInt",
-                                      "getContentLength",
-                                      "getContentType",
-                                      "getContentEncoding",
-                                      "setRequestProperty",
-                                      "addRequestProperty",
-                                      "getRequestProperty",
-                                      "setRequestMethod",
-                                      "toString"};
   zx_value url = u_at(args, 0), text = http_lower(url_text(url, 0));
   if (!zxv_truth(zxv_method1(text, "startsWith", zxv_string("http://"))) &&
       !zxv_truth(zxv_method1(text, "startsWith", zxv_string("https://")))) {
@@ -371,18 +352,42 @@ static zx_value connection_new(zx_value unused, zx_value args) {
   u_set(self, "connectTimeout", none);
   u_set(self, "readTimeout", none);
   u_set(self, "instanceFollowRedirects", url_follows);
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(connection_call, self, i, 0));
-  }
-  u_set(self, "getContentLengthLong",
-        u_bind(connection_call, self, CONNECTION_LENGTH, 0));
-  for (int i = 0; i < u_count(connection_settings); i++) {
-    u_set(self, connection_settings[i][1], u_bind(connection_setting, self, i, 0));
-    if (connection_settings[i][2]) {
-      u_set(self, connection_settings[i][2], u_bind(connection_setting, self, i, 1));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"connect",
+                                        "disconnect",
+                                        "getInputStream",
+                                        "getOutputStream",
+                                        "getErrorStream",
+                                        "getResponseCode",
+                                        "getResponseMessage",
+                                        "getHeaderField",
+                                        "getHeaderFieldKey",
+                                        "getHeaderFields",
+                                        "getHeaderFieldInt",
+                                        "getContentLength",
+                                        "getContentType",
+                                        "getContentEncoding",
+                                        "setRequestProperty",
+                                        "addRequestProperty",
+                                        "getRequestProperty",
+                                        "setRequestMethod",
+                                        "toString"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], connection_call, i, 0);
     }
+    gdx_share(methods, "getContentLengthLong", connection_call, CONNECTION_LENGTH, 0);
+    for (int i = 0; i < u_count(connection_settings); i++) {
+      gdx_share(methods, connection_settings[i][1], connection_setting, i, 0);
+      if (connection_settings[i][2]) {
+        gdx_share(methods, connection_settings[i][2], connection_setting, i, 1);
+      }
+    }
+    gdx_identify(methods, HTTP_CONNECTION_NAME);
   }
-  return gdx_identify(self, HTTP_CONNECTION_NAME);
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 /* HttpURLConnection.setFollowRedirects and getFollowRedirects. */

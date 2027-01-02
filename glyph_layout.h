@@ -46,7 +46,7 @@ static zx_value glyph_color_method(zx_value op, zx_value args) {
 static zx_value glyph_colors_type(void) {
   glyph_colors = zxv_null();
   zx_value type = zxv_object();
-  const char *names[] = {"getColors", "get", "put", "reset"};
+  static const char *const names[] = {"getColors", "get", "put", "reset"};
   for (int i = 0; i < u_count(names); i++) {
     u_set(type, names[i], zxv_bind(glyph_color_method, zxv_number(i)));
   }

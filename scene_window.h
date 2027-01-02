@@ -39,9 +39,10 @@ static void window_drag(zx_value self, float x, float y) {
   int edge = u_num(self, "edge"),
       clamp = zxv_truth(u_get(self, "_keepWithin")) && !u_is_null(stage) &&
               zxv_equal(u_get(self, "parent"), zxv_method0(stage, "getRoot"));
-  const char *low[] = {"getMinWidth", "getMinHeight"};
-  const char *room[] = {"getWidth", "getHeight"};
-  const char *start[] = {"_startX", "_startY"}, *last[] = {"_lastX", "_lastY"};
+  static const char *const low[] = {"getMinWidth", "getMinHeight"};
+  static const char *const room[] = {"getWidth", "getHeight"};
+  static const char *const start[] = {"_startX", "_startY"}, *const last[] = {"_lastX",
+                                                                              "_lastY"};
   float point[] = {x, y}, at[] = {u_num(self, "x"), u_num(self, "y")},
         size[] = {u_num(self, "_width"), u_num(self, "_height")};
   for (int i = 0; i < 2; i++) {
@@ -149,7 +150,7 @@ static zx_value window_keep(zx_value self, zx_value args) {
   float room[] = {zxv_as_number(zxv_method0(stage, "getWidth")),
                   zxv_as_number(zxv_method0(stage, "getHeight"))};
   if (!u_is_undefined(zoom)) {
-    const int sides[] = {EDGE_RIGHT, EDGE_LEFT, EDGE_TOP, EDGE_BOTTOM};
+    static const int sides[] = {EDGE_RIGHT, EDGE_LEFT, EDGE_TOP, EDGE_BOTTOM};
     for (int i = 0; i < 4; i++) {
       int vertical = i > 1, high = !(i & 1);
       zx_value side = zxv_number(sides[i]);
@@ -165,8 +166,8 @@ static zx_value window_keep(zx_value self, zx_value args) {
       }
     }
   } else if (zxv_equal(u_get(self, "parent"), zxv_method0(stage, "getRoot"))) {
-    const char *at[] = {"x", "y"}, *size[] = {"_width", "_height"},
-               *set[] = {"setX", "setY"};
+    static const char *const at[] = {"x", "y"}, *const size[] = {"_width", "_height"},
+                             *const set[] = {"setX", "setY"};
     for (int i = 0; i < 2; i++) {
       if (u_num(self, at[i]) < 0) {
         gdx_invoke(self, set[i], zxv_list(zxv_number(0)));
@@ -318,28 +319,32 @@ static zx_value window_new(zx_value binding, zx_value args) {
   u_set(self, "dragging", zxv_boolean(0));
   u_number(self, "_resizeBorder", 8);
   u_number(self, "edge", 0);
-  scene_read(self, "_style", "getStyle");
-  scene_read(self, "_titleLabel", "getTitleLabel");
-  scene_read(self, "_titleTable", "getTitleTable");
-  scene_read(self, "dragging", "isDragging");
-  scene_property(self, "_modal", "isModal", "setModal", 4);
-  scene_property(self, "_movable", "isMovable", "setMovable", 4);
-  scene_property(self, "_resizable", "isResizable", "setResizable", 4);
-  u_set(self, "setKeepWithinStage",
-        zxv_bind(scene_set, zxv_list(self, zxv_string("_keepWithin"), zxv_number(4))));
-  u_set(
-      self, "setResizeBorder",
-      zxv_bind(scene_set, zxv_list(self, zxv_string("_resizeBorder"), zxv_number(1))));
-  u_set(self, "keepWithinStage", zxv_bind(window_keep, self));
-  u_set(self, "setStyle", zxv_bind(window_style, self));
-  u_set(self, "draw", zxv_bind(window_draw, self));
-  hook_share(self, window_hooks);
+
+  zx_value methods;
+  if (gdx_class(self, "window", 0, &methods)) {
+    gdx_share_self(methods, "keepWithinStage", window_keep);
+    gdx_share_self(methods, "setStyle", window_style);
+    gdx_share_self(methods, "draw", window_draw);
+    gdx_implement(methods, SCENE_BASE "ui.Styleable");
+    scene_share_read(methods, "_style", "getStyle");
+    scene_share_read(methods, "_titleLabel", "getTitleLabel");
+    scene_share_read(methods, "_titleTable", "getTitleTable");
+    scene_share_read(methods, "dragging", "isDragging");
+    scene_share_property(methods, "_modal", "isModal", "setModal", 4);
+    scene_share_property(methods, "_movable", "isMovable", "setMovable", 4);
+    scene_share_property(methods, "_resizable", "isResizable", "setResizable", 4);
+    scene_share_set(methods, "_keepWithin", "setKeepWithinStage", 4);
+    scene_share_set(methods, "_resizeBorder", "setResizeBorder", 1);
+    hook_share(methods, window_hooks);
+    gdx_identify(methods, WINDOW_NAME);
+  }
+
   u_set(self, "hit", zxv_bind(window_hit, zxv_list(self, u_get(self, "hit"))));
   u_set(self, "getPrefWidth",
         zxv_bind(window_width, zxv_list(self, u_get(self, "getPrefWidth"))));
-  gdx_implement(self, SCENE_BASE "ui.Styleable");
+
   u_set(self, "_given", args);
   scene_start(self, zxv_bind(window_begin, self));
-  return gdx_identify(self, WINDOW_NAME);
+  return self;
 }
 #endif

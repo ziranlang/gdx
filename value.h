@@ -3,8 +3,19 @@
 #include "../ui/components.h"
 #include "../bytes/ieee754.h"
 
+/* These read a number without a call. The fields here are numbers, never functions that
+ * give them. */
+#undef u_num
+#define u_value_number(value) zxv_plain_number(value)
+#define u_at_number(array, index) u_value_number(u_at((array), (index)))
+#define u_int(array, index) ((int)u_at_number((array), (index)))
+#define u_num(object, key) u_value_number(u_get((object), (key)))
+
 /* Java numeric representation at the compatibility boundary. */
 static int32_t gdx_i32(double value) {
+  if (value > -2147483649.0 && value < 2147483648.0) {
+    return (int32_t)value;
+  }
   double word = fmod(trunc(value), 4294967296.0);
   if (word < 0) {
     word += 4294967296.0;
@@ -80,8 +91,9 @@ static zx_value gdx_field_set(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
-static void gdx_number_field(zx_value object, zx_value storage, const char *name,
-                             int kind, zx_value initial) {
+/* A number field whose value STORAGE holds, for code that shares the storage. */
+static void gdx_number_accessor(zx_value object, zx_value storage, const char *name,
+                                int kind, zx_value initial) {
   zx_value key = zxv_string(name), binding = zxv_list(storage, key, zxv_number(kind));
   zxv_set(storage, key, gdx_field_number(initial, kind));
   zx_value descriptor = zxv_record("get", zxv_bind(gdx_field_get, binding), "set",
@@ -89,6 +101,25 @@ static void gdx_number_field(zx_value object, zx_value storage, const char *name
                                    zxv_boolean(1), "configurable", zxv_boolean(1));
   zxv_define_property(object, key, descriptor);
 }
+
+/* Makes ITEMS at least COUNT long. The new places hold VALUE. */
+static zx_value gdx_extend(zx_value items, int count, zx_value value) {
+  double length = zxv_length(items);
+  if (count > length) {
+    u_number(items, "length", count);
+    zxv_method2(items, "fill", value, zxv_number(length));
+  }
+  return items;
+}
+
+/* Reads COUNT numbers of an array, which is most of the work with a matrix. */
+#define gdx_read_numbers(out, array, count)                                            \
+  for (int number_at = 0; number_at < (count); number_at++) {                          \
+    zx_value number_held = u_at(array, number_at);                                     \
+    (out)[number_at] = zxv_value_type(number_held) == ZXV_NUMBER                       \
+                           ? zxv_as_number(number_held)                                \
+                           : u_value_number(number_held);                              \
+  }
 
 /* A typed client passes undefined for arguments that it leaves out. */
 static int gdx_count(zx_value args) {
@@ -142,4 +173,6 @@ static int gdx_is_character(zx_value value) {
   zx_value name = gdx_box_class(value);
   return !u_is_undefined(name) && u_is(name, "Character");
 }
+
+#include "shared_methods.h"
 #endif

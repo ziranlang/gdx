@@ -156,7 +156,7 @@ static zx_value tileset_animation(zx_value set, zx_value tile, zx_value element,
 
 static void tileset_details(zx_value self, zx_value tile, zx_value element) {
   zx_value properties = zxv_method0(tile, "getProperties"), type = zxv_null();
-  const char *words[] = {"terrain", "probability", "type"};
+  static const char *const words[] = {"terrain", "probability", "type"};
   for (int i = 0; i < 3; i++) {
     type = node_text(element, words[i], zxv_null());
     if (!u_is_null(type)) {

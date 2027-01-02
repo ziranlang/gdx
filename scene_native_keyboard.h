@@ -104,9 +104,15 @@ static zx_value native_close(zx_value self, zx_value args) {
 
 static zx_value native_keyboard_new(zx_value binding, zx_value args) {
   zx_value self = zxv_object();
-  u_set(self, "show", zxv_bind(native_show, self));
-  u_set(self, "close", zxv_bind(native_close, self));
-  gdx_identify(self, FIELD_KEYBOARD);
-  return gdx_identify(self, NATIVE_KEYBOARD);
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_self(methods, "show", native_show);
+    gdx_share_self(methods, "close", native_close);
+    gdx_identify(methods, FIELD_KEYBOARD);
+    gdx_identify(methods, NATIVE_KEYBOARD);
+  }
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 #endif

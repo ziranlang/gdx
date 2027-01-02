@@ -188,7 +188,7 @@ static zx_value shader_prefix(zx_value shared, zx_value renderable, zx_value con
   if (mask_has(mask, type_bits(blending_type()))) {
     text = prefix_flag(text, "blended");
   }
-  const char *textures[][2] = {
+  static const char *const textures[][2] = {
       {"Diffuse", "diffuseTexture"},       {"Specular", "specularTexture"},
       {"Normal", "normalTexture"},         {"Emissive", "emissiveTexture"},
       {"Reflection", "reflectionTexture"}, {"Ambient", "ambientTexture"}};
@@ -199,10 +199,10 @@ static zx_value shader_prefix(zx_value shared, zx_value renderable, zx_value con
       text = draw_text(text, "Coord texCoord0\n");
     }
   }
-  const char *colors[][2] = {{"Diffuse", "diffuseColor"},
-                             {"Specular", "specularColor"},
-                             {"Emissive", "emissiveColor"},
-                             {"Reflection", "reflectionColor"}};
+  static const char *const colors[][2] = {{"Diffuse", "diffuseColor"},
+                                          {"Specular", "specularColor"},
+                                          {"Emissive", "emissiveColor"},
+                                          {"Reflection", "reflectionColor"}};
   for (int i = 0; i < u_count(colors); i++) {
     if (mask_has(mask, type_bits(color_type(colors[i][0])))) {
       text = prefix_flag(text, colors[i][1]);
@@ -229,13 +229,17 @@ static zx_value depth_prefix(zx_value shared, zx_value renderable, zx_value conf
 static zx_value shader_default_config(int kind, zx_value args) {
   zx_value config = zxv_call(zxv_import("./records.c", "Config"), args);
   if (kind == SHADER_DEPTH) {
-    zx_value storage = zxv_object();
-    gdx_number_field(config, storage, "depthBufferOnly", 4, zxv_boolean(0));
-    gdx_number_field(config, storage, "defaultAlphaTest", 0, zxv_number(0.5));
+    zx_value methods;
+    if (gdx_class(config, "depth_config", 0, &methods)) {
+      gdx_share_number(methods, "depthBufferOnly", GDX_BOOLEAN);
+      gdx_share_number(methods, "defaultAlphaTest", GDX_FLOAT);
+      gdx_identify(methods, SHADERS "DepthShader.Config");
+    }
+    u_set(config, "depthBufferOnly", zxv_boolean(0));
+    u_number(config, "defaultAlphaTest", 0.5);
     if (!gdx_count(args)) {
       u_number(config, "defaultCullFace", 1028);
     }
-    gdx_identify(config, SHADERS "DepthShader.Config");
   }
   return config;
 }
@@ -265,7 +269,7 @@ static zx_value default_program(zx_value shared, int kind, zx_value args,
                   : shader_prefix(shared, renderable, config);
   }
   zx_value sources[2];
-  const char *keys[] = {"vertexShader", "fragmentShader"};
+  static const char *const keys[] = {"vertexShader", "fragmentShader"};
   for (int i = 0; i < 2; i++) {
     zx_value source = count > 3 ? u_at(args, 3 + i) : u_get(config, keys[i]);
     if (count <= 3 && u_is_null(source)) {
@@ -344,10 +348,10 @@ static void default_begin(zx_value self) {
   for (int kind = 0; kind < 3; kind++) {
     zx_value lights = u_get(self, light_lists[kind]);
     for (int i = 0; i < zxv_length(lights); i++) {
-      const double values[3][12] = {{0, 0, 0, 0, -1, 0},
-                                    {0, 0, 0, 0, 0, 0, 0},
-                                    {0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0}};
-      const int sizes[] = {6, 7, 12};
+      static const double values[3][12] = {{0, 0, 0, 0, -1, 0},
+                                           {0, 0, 0, 0, 0, 0, 0},
+                                           {0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0}};
+      static const int sizes[] = {6, 7, 12};
       zx_value list = zxv_array();
       for (int k = 0; k < sizes[kind]; k++) {
         u_push(list, zxv_number(values[kind][k]));
@@ -438,7 +442,7 @@ static void light_upload(zx_value self, zx_value light, int kind, int at) {
                         zxv_number((float)u_num(color, "g") * power),
                         zxv_number((float)u_num(color, "b") * power)));
   /* The position comes first and the intensity last. */
-  const int order[] = {1, 0, 3, 4, 2};
+  static const int order[] = {1, 0, 3, 4, 2};
   for (int i = 0; i < u_count(order); i++) {
     const char *name = light_places[kind][PLACE_VALUES + order[i]];
     double place = name ? u_num(self, name) : -1;
@@ -734,35 +738,40 @@ static zx_value default_new(zx_value binding, zx_value args) {
   zx_value weights = zxv_null();
   if (!u_is_null(bones)) {
     weights = zxv_array();
-    for (int i = 0; i < u_num(config, "numBoneWeights"); i++) {
-      u_push(weights, zxv_number(0));
-    }
+    gdx_extend(weights, u_num(config, "numBoneWeights"), zxv_number(0));
   }
   u_set(self, "_weights", weights);
   default_register(self, renderable, config);
-  const char *names[] = {"init",
-                         "begin",
-                         "render",
-                         "dispose",
-                         "canRender",
-                         "compareTo",
-                         "equals",
-                         "getDefaultCullFace",
-                         "setDefaultCullFace",
-                         "getDefaultDepthFunc",
-                         "setDefaultDepthFunc",
-                         "bindMaterial",
-                         "bindLights"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(default_method, self, i, kind));
+
+  zx_value methods;
+  if (gdx_class(self, "default", kind, &methods)) {
+    static const char *const names[] = {"init",
+                                        "begin",
+                                        "render",
+                                        "dispose",
+                                        "canRender",
+                                        "compareTo",
+                                        "equals",
+                                        "getDefaultCullFace",
+                                        "setDefaultCullFace",
+                                        "getDefaultDepthFunc",
+                                        "setDefaultDepthFunc",
+                                        "bindMaterial",
+                                        "bindLights"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], default_method, i, kind);
+    }
+    gdx_identify(methods, SHADERS "DefaultShader");
+    if (kind == SHADER_DEPTH) {
+      gdx_identify(methods, SHADERS "DepthShader");
+    }
   }
-  gdx_identify(self, SHADERS "DefaultShader");
+
   if (kind == SHADER_DEPTH) {
     u_number(self, "numBones", u_is_null(bones) ? 0 : u_num(config, "numBones"));
     u_set(self, "_alpha",
           zxv_call2(zxv_import("./records.c", "FloatAttribute"),
                     float_type("AlphaTest"), u_get(config, "defaultAlphaTest")));
-    gdx_identify(self, SHADERS "DepthShader");
   }
   return self;
 }
@@ -781,8 +790,8 @@ static zx_value default_static(zx_value binding, zx_value args) {
 
 static zx_value default_class(zx_value shared, int kind) {
   zx_value type = u_bind(default_new, shared, kind, 0);
-  const char *names[] = {"getDefaultVertexShader", "getDefaultFragmentShader",
-                         "createPrefix"};
+  static const char *const names[] = {"getDefaultVertexShader",
+                                      "getDefaultFragmentShader", "createPrefix"};
   for (int i = 0; i < 3; i++) {
     u_set(type, names[i], u_bind(default_static, shared, kind, i));
   }

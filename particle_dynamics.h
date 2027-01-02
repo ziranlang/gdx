@@ -72,7 +72,7 @@ static void face_update(zx_value self) {
     zxv_method1(x, "crs", z);
     zxv_method0(x, "nor");
     zx_value axes = zxv_list(zxv_boolean(0));
-    const char *names[] = {"x", "y", "z"};
+    static const char *const names[] = {"x", "y", "z"};
     for (int k = 0; k < 3; k++) {
       u_push(axes, u_get(x, names[k]));
       u_push(axes, u_get(y, names[k]));

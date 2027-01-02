@@ -271,15 +271,21 @@ static zx_value dialog_new(zx_value binding, zx_value args) {
   u_set(ignore, "touchDown", zxv_bind(dialog_ignore, zxv_null()));
   u_set(self, "ignoreTouchDown", ignore);
   u_set(self, "_focusListener", dialog_listener(zxv_bind(dialog_focus, self)));
-  hook_share(self, dialog_hooks);
-  const char *names[] = {"text",      "button", "show",   "hide",
-                         "setObject", "key",    "cancel", "result"};
-  for (int i = 0; i <= DG_RESULT; i++) {
-    u_set(self, names[i], u_bind(dialog_method, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "dialog", 0, &methods)) {
+    static const char *const names[] = {"text",      "button", "show",   "hide",
+                                        "setObject", "key",    "cancel", "result"};
+    for (int i = 0; i <= DG_RESULT; i++) {
+      gdx_share(methods, names[i], dialog_method, i, 0);
+    }
+    hook_share(methods, dialog_hooks);
+    scene_share_read(methods, "_contentTable", "getContentTable");
+    scene_share_read(methods, "_buttonTable", "getButtonTable");
+    gdx_identify(methods, SCENE_BASE "ui.Dialog");
   }
-  scene_read(self, "_contentTable", "getContentTable");
-  scene_read(self, "_buttonTable", "getButtonTable");
+
   scene_start(self, zxv_bind(dialog_begin, self));
-  return gdx_identify(self, SCENE_BASE "ui.Dialog");
+  return self;
 }
 #endif

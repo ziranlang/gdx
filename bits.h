@@ -219,13 +219,20 @@ static zx_value bits_new(zx_value binding, zx_value args) {
   zx_value words =
       zxv_new_map(copy ? map_pairs(u_get(first, "__gdxBits")) : zxv_array());
   zx_value self = zxv_record("__gdxBits", words, "__capacity", zxv_number(capacity));
-  const char *names[] = {"get",        "getAndClear", "getAndSet",  "set",
-                         "flip",       "clear",       "numBits",    "length",
-                         "notEmpty",   "isEmpty",     "nextSetBit", "nextClearBit",
-                         "and",        "andNot",      "or",         "xor",
-                         "intersects", "containsAll", "hashCode",   "equals"};
-  for (int i = 0; i <= B_EQUALS; i++) {
-    u_set(self, names[i], u_bind(bits_method, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {
+        "get",        "getAndClear",  "getAndSet",   "set",      "flip",
+        "clear",      "numBits",      "length",      "notEmpty", "isEmpty",
+        "nextSetBit", "nextClearBit", "and",         "andNot",   "or",
+        "xor",        "intersects",   "containsAll", "hashCode", "equals"};
+    for (int i = 0; i <= B_EQUALS; i++) {
+      gdx_share(methods, names[i], bits_method, i, 0);
+    }
+    gdx_identify(methods, GDX_UTIL "Bits");
   }
-  return gdx_identify(self, GDX_UTIL "Bits");
+  zxv_set_prototype(self, methods);
+
+  return self;
 }

@@ -115,7 +115,7 @@ static zx_value mat4_rotate(zx_value self, zx_value args, int op) {
 static zx_value mat4_transform_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), values = u_get(self, "val"), first = u_at(args, 0);
   int op = u_int(binding, 1);
-  const char *axes[] = {"x", "y", "z"};
+  static const char *const axes[] = {"x", "y", "z"};
   if (op >= M4_TO_ROTATION) {
     return mat4_rotate(self, args, op);
   }
@@ -173,30 +173,30 @@ static zx_value mat4_transform_method(zx_value binding, zx_value args) {
   return self;
 }
 
-static void mat4_bind_transforms(zx_value self) {
-  const char *methods[] = {"scl",
-                           "scale",
-                           "translate",
-                           "lerp",
-                           "det3x3",
-                           "getScaleX",
-                           "getScaleY",
-                           "getScaleZ",
-                           "getScaleXSquared",
-                           "getScaleYSquared",
-                           "getScaleZSquared",
-                           "getScale",
-                           "setToOrtho",
-                           "setToOrtho2D",
-                           "setToProjection",
-                           "setFromEulerAngles",
-                           "setFromEulerAnglesRad",
-                           "setToRotation",
-                           "setToRotationRad",
-                           "rotate",
-                           "rotateRad"};
+static void mat4_share_transforms(zx_value methods) {
+  static const char *const names[] = {"scl",
+                                      "scale",
+                                      "translate",
+                                      "lerp",
+                                      "det3x3",
+                                      "getScaleX",
+                                      "getScaleY",
+                                      "getScaleZ",
+                                      "getScaleXSquared",
+                                      "getScaleYSquared",
+                                      "getScaleZSquared",
+                                      "getScale",
+                                      "setToOrtho",
+                                      "setToOrtho2D",
+                                      "setToProjection",
+                                      "setFromEulerAngles",
+                                      "setFromEulerAnglesRad",
+                                      "setToRotation",
+                                      "setToRotationRad",
+                                      "rotate",
+                                      "rotateRad"};
   for (int i = 0; i <= M4_ROTATE_RAD; ++i) {
-    u_set(self, methods[i], u_bind(mat4_transform_method, self, i, 0));
+    gdx_share(methods, names[i], mat4_transform_method, i, 0);
   }
 }
 #endif

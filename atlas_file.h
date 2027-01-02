@@ -53,7 +53,7 @@ static int atlas_has(zx_value text, int letter) {
 
 static void atlas_page_field(zx_value page, zx_value entry) {
   zx_value key = u_at(entry, 0), value = u_at(entry, 1);
-  const char *size[] = {"width", "height"};
+  static const char *const size[] = {"width", "height"};
   zx_value filters = zxv_import("./contracts.c", "TextureFilter"),
            repeat = u_get(zxv_import("./contracts.c", "TextureWrap"), "Repeat");
   if (u_is(key, "size")) {
@@ -165,9 +165,7 @@ static zx_value atlas_read_all(zx_value state, zx_value none) {
   zx_value data = u_get(state, "data"), entry = zxv_array(), page = zxv_null(),
            pages = zxv_method0(data, "getPages"),
            regions = zxv_method0(data, "getRegions");
-  for (int i = 0; i < 5; i++) {
-    u_push(entry, zxv_null());
-  }
+  gdx_extend(entry, 5, zxv_null());
   zx_value line = atlas_line(state);
   while (!u_is_null(line) && atlas_blank(line)) {
     line = atlas_line(state);

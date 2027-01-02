@@ -19,7 +19,7 @@ static void json_hook(zx_value self, const char *name, zx_value args) {
 }
 
 static void json_token_type(zx_value token, int type) {
-  const char *names[] = {"nullValue", "trueValue", "falseValue", "other"};
+  static const char *const names[] = {"nullValue", "trueValue", "falseValue", "other"};
   u_set(token, "type", u_get(zxv_import("./contracts.c", "TokenType"), names[type]));
 }
 
@@ -111,10 +111,15 @@ static zx_value json_token_new(zx_value context, zx_value args) {
   zx_value token = zxv_record("chars", zxv_null(), "start", zxv_number(0), "length",
                               zxv_number(0), "unescape", zxv_boolean(0));
   json_token_type(token, TOKEN_OTHER);
-  u_set(token, "equalsString", zxv_bind(json_token_test, token));
-  u_set(token, "toString", zxv_bind(json_token_string, token));
-  u_set(token, "value", zxv_bind(json_token_value, token));
-  return gdx_identify(token, JSON_TOKEN_NAME);
+  zx_value methods;
+  if (gdx_class(token, "json_token", 0, &methods)) {
+    gdx_share_self(methods, "equalsString", json_token_test);
+    gdx_share_self(methods, "toString", json_token_string);
+    gdx_share_self(methods, "value", json_token_value);
+    gdx_identify(methods, JSON_TOKEN_NAME);
+  }
+
+  return token;
 }
 
 /* The last position before END that is not a space or tab. An empty word ends
@@ -264,9 +269,15 @@ static zx_value json_skimmer_new(zx_value context, zx_value args) {
   zx_value self = zxv_record("__stopped", zxv_boolean(0), "__name",
                              json_token_new(zxv_null(), zxv_array()), "__value",
                              json_token_new(zxv_null(), zxv_array()));
-  u_set(self, "parse", zxv_bind(json_skimmer_parse, self));
-  u_set(self, "stop", zxv_bind(json_stop, self));
-  u_set(self, "isStopped", zxv_bind(json_is_stopped, self));
-  return gdx_identify(self, JSON_SKIMMER_NAME);
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_self(methods, "parse", json_skimmer_parse);
+    gdx_share_self(methods, "stop", json_stop);
+    gdx_share_self(methods, "isStopped", json_is_stopped);
+    gdx_identify(methods, JSON_SKIMMER_NAME);
+  }
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 #endif

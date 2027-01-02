@@ -152,13 +152,19 @@ static zx_value animation_new(zx_value context, zx_value args) {
   zx_value self = zxv_record("__frames", frames, "__mode", normal, "__last",
                              zxv_number(0), "__lastTime", zxv_number(0));
   animation_length(self, u_at_number(args, 0));
-  const char *names[] = {
-      "getKeyFrame",      "getKeyFrameIndex", "getKeyFrames",
-      "getPlayMode",      "setPlayMode",      "isAnimationFinished",
-      "setFrameDuration", "getFrameDuration", "getAnimationDuration"};
-  for (int i = 0; i <= ANIM_TOTAL; i++) {
-    u_set(self, names[i], u_bind(animation_method, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "animation", 0, &methods)) {
+    static const char *const names[] = {
+        "getKeyFrame",      "getKeyFrameIndex", "getKeyFrames",
+        "getPlayMode",      "setPlayMode",      "isAnimationFinished",
+        "setFrameDuration", "getFrameDuration", "getAnimationDuration"};
+    for (int i = 0; i <= ANIM_TOTAL; i++) {
+      gdx_share(methods, names[i], animation_method, i, 0);
+    }
+    gdx_identify(methods, ANIMATION_NAME);
   }
-  return gdx_identify(self, ANIMATION_NAME);
+
+  return self;
 }
 #endif

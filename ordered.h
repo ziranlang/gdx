@@ -91,13 +91,13 @@ static zx_value ordered_cursor(zx_value owner, int mode, zx_value cursor) {
       u_set(entry, "toString", u_bind(map_entry_text, entry, M_OBJECT, 0));
       u_set(cursor, "__entry", entry);
     }
-    const char *methods[] = {"next",   "hasNext", "iterator",
-                             "remove", "reset",   "toArray"};
+    static const char *const methods[] = {"next",   "hasNext", "iterator",
+                                          "remove", "reset",   "toArray"};
     for (int i = 0; i <= (mode ? I_ARRAY : I_RESET); i++) {
       u_set(cursor, methods[i], u_bind(ordered_cursor_method, cursor, i, 0));
     }
     if (u_is_undefined(u_get(owner, "__gdxSetKind"))) {
-      const char *views[] = {".Entries", ".Keys", ".Values"};
+      static const char *const views[] = {".Entries", ".Keys", ".Values"};
       cursor_identify(cursor, GDX_UTIL "ObjectMap", views[mode]);
       cursor_identify(cursor, GDX_UTIL "OrderedMap.OrderedMap", views[mode] + 1);
     } else {
@@ -180,7 +180,7 @@ static zx_value ordered_add(zx_value self, zx_value args) {
 static zx_value ordered_mutation(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), order = u_get(self, "__order");
   int before = u_num(self, "size");
-  zx_value result = zxv_call(u_at(binding, 2), args);
+  zx_value result = zxv_call_receiver(u_at(binding, 2), self, args);
   if (u_int(binding, 1)) {
     zxv_method0(order, "clear");
   } else if (before > u_num(self, "size")) {
@@ -201,22 +201,26 @@ static zx_value ordered_new(zx_value binding, zx_value args) {
   zx_value order = object_array_new(copy ? zxv_list(zxv_number(u_num(first, "size")))
                                          : zxv_list(first));
   u_set(self, "__order", order);
-  u_set(self, set ? "orderedItems" : "orderedKeys", zxv_bind(ordered_view, self));
-  u_set(self, "removeIndex", zxv_bind(ordered_remove_index, self));
-  u_set(self, "alter", u_bind(ordered_alter, self, 0, 0));
-  u_set(self, "alterIndex", u_bind(ordered_alter, self, 1, 0));
-  const char *names[] = {"clear", "remove", "put", "putMissing"};
-  for (int i = 0; i < (set ? 2 : 4); i++) {
-    zx_value bound = zxv_list(self, zxv_number(i == 0), u_get(self, names[i]));
-    u_set(self, names[i], zxv_bind(ordered_mutation, bound));
+  zx_value methods;
+  if (gdx_class(self, "ordered", set, &methods)) {
+    gdx_share_self(methods, set ? "orderedItems" : "orderedKeys", ordered_view);
+    gdx_share_self(methods, "removeIndex", ordered_remove_index);
+    gdx_share(methods, "alter", ordered_alter, 0, 0);
+    gdx_share(methods, "alterIndex", ordered_alter, 1, 0);
+    if (set) {
+      gdx_share_self(methods, "add", ordered_add);
+    }
+    static const char *const names[] = {"clear", "remove", "put", "putMissing"};
+    for (int i = 0; i < (set ? 2 : 4); i++) {
+      gdx_share_over(methods, names[i], ordered_mutation, i == 0);
+    }
+    gdx_identify(methods, set ? GDX_UTIL "OrderedSet" : GDX_UTIL "OrderedMap");
   }
-  if (set) {
-    u_set(self, "add", zxv_bind(ordered_add, self));
-  }
+
   if (copy) {
     gdx_invoke(self, set ? "addAll" : "putAll", zxv_list(first));
   }
-  return gdx_identify(self, set ? GDX_UTIL "OrderedSet" : GDX_UTIL "OrderedMap");
+  return self;
 }
 
 static zx_value ordered_with(zx_value binding, zx_value args) {

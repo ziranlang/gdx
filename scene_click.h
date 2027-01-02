@@ -135,28 +135,67 @@ static zx_value click_query(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
+static void listener_share(zx_value methods, int kind) {
+  static const char *const drags[] = {"cancel", "getDeltaX", "getDeltaY",
+                                      "getDragDistance"};
+  static const char *const clicks[] = {
+      "cancel", "isVisualPressed", "setVisualPressed",   "setTapCountInterval",
+      "isOver", "inTapSquare",     "invalidateTapSquare"};
+  gdx_share_self(methods, "__sceneListener", scene_identity);
+  gdx_share_self(methods, "handle", input_handle);
+  gdx_identify(methods, SCENE_BASE "EventListener");
+  gdx_identify(methods, SCENE_BASE "InputListener");
+  for (int i = 0; i < u_count(input_methods); i++) {
+    if (kind == INPUT_DRAG && i <= INPUT_MOVE) {
+      gdx_share(methods, input_methods[i], drag_event, i, 0);
+    } else if (kind == INPUT_CLICK &&
+               (i <= INPUT_MOVE || i == INPUT_ENTER || i == INPUT_EXIT)) {
+      gdx_share(methods, input_methods[i], click_event, i, 0);
+    } else {
+      input_share(methods, input_methods[i], i);
+    }
+  }
+  if (kind == INPUT_BASE) {
+    return;
+  }
+  scene_share_property(methods, "button", "getButton", "setButton", 1);
+  scene_share_property(methods, "tapSquareSize", "getTapSquareSize", "setTapSquareSize",
+                       0);
+  scene_share_read(methods, "touchDownX", "getTouchDownX");
+  scene_share_read(methods, "touchDownY", "getTouchDownY");
+  if (kind == INPUT_DRAG) {
+    gdx_identify(methods, SCENE_BASE "utils.DragListener");
+    scene_share_read(methods, "stageTouchDownX", "getStageTouchDownX");
+    scene_share_read(methods, "stageTouchDownY", "getStageTouchDownY");
+    scene_share_read(methods, "dragging", "isDragging");
+    scene_share_read(methods, "dragX", "getDragX");
+    scene_share_read(methods, "dragY", "getDragY");
+    scene_share_property(methods, "dragStartX", "getDragStartX", "setDragStartX", 0);
+    scene_share_property(methods, "dragStartY", "getDragStartY", "setDragStartY", 0);
+    for (int i = 0; i < u_count(drags); i++) {
+      gdx_share(methods, drags[i], drag_query, i, 0);
+    }
+    input_share(methods, "dragStart", INPUT_UP);
+    input_share(methods, "dragStop", INPUT_UP);
+    input_share(methods, "drag", INPUT_UP);
+    return;
+  }
+  gdx_identify(methods, SCENE_BASE "utils.ClickListener");
+  scene_share_read(methods, "pressed", "isPressed");
+  scene_share_read(methods, "pressedPointer", "getPressedPointer");
+  scene_share_read(methods, "pressedButton", "getPressedButton");
+  scene_share_property(methods, "tapCount", "getTapCount", "setTapCount", 1);
+  for (int i = 0; i < u_count(clicks); i++) {
+    gdx_share(methods, clicks[i], click_query, i, 0);
+  }
+  input_share(methods, "clicked", INPUT_UP);
+}
+
 static zx_value listener_new(zx_value binding, zx_value args) {
   int kind = u_int(binding, 1);
-  zx_value self = zxv_object();
-  gdx_identify(self, SCENE_BASE "EventListener");
-  gdx_identify(self, SCENE_BASE "InputListener");
-  if (kind == INPUT_CLICK) {
-    gdx_identify(self, SCENE_BASE "utils.ClickListener");
-  } else if (kind == INPUT_DRAG) {
-    gdx_identify(self, SCENE_BASE "utils.DragListener");
-  }
-  u_set(self, "__sceneListener", zxv_bind(scene_identity, self));
-  u_set(self, "handle", zxv_bind(input_handle, self));
-  for (int i = 0; i < u_count(input_methods); i++) {
-    zx_value method = zxv_bind(input_default, zxv_number(i));
-    if (kind == INPUT_DRAG && i <= INPUT_MOVE) {
-      method = u_bind(drag_event, self, i, 0);
-    }
-    if (kind == INPUT_CLICK &&
-        (i <= INPUT_MOVE || i == INPUT_ENTER || i == INPUT_EXIT)) {
-      method = u_bind(click_event, self, i, 0);
-    }
-    u_set(self, input_methods[i], method);
+  zx_value self = zxv_object(), no = zxv_boolean(0), methods;
+  if (gdx_class(self, "listener", kind, &methods)) {
+    listener_share(methods, kind);
   }
   if (kind == INPUT_BASE) {
     return self;
@@ -165,71 +204,47 @@ static zx_value listener_new(zx_value binding, zx_value args) {
   u_number(self, "pressedPointer", -1);
   u_number(self, "tapSquareSize", 14);
   u_number(self, "button", zxv_length(args) ? u_int(args, 0) : 0);
-  scene_property(self, "button", "getButton", "setButton", 1);
-  scene_property(self, "tapSquareSize", "getTapSquareSize", "setTapSquareSize", 0);
-  scene_read(self, "touchDownX", "getTouchDownX");
-  scene_read(self, "touchDownY", "getTouchDownY");
-  zx_value noop = zxv_bind(input_default, zxv_number(INPUT_UP));
   if (kind == INPUT_DRAG) {
     drag_cancel(self);
     u_number(self, "stageTouchDownX", -1);
     u_number(self, "stageTouchDownY", -1);
-    const char *keys[] = {"dragX",      "dragY",     "dragStartX",
-                          "dragStartY", "dragLastX", "dragLastY"};
+    static const char *const keys[] = {"dragX",      "dragY",     "dragStartX",
+                                       "dragStartY", "dragLastX", "dragLastY"};
     for (int i = 0; i < u_count(keys); i++) {
       u_number(self, keys[i], 0);
     }
-    scene_read(self, "stageTouchDownX", "getStageTouchDownX");
-    scene_read(self, "stageTouchDownY", "getStageTouchDownY");
-    scene_read(self, "dragging", "isDragging");
-    scene_read(self, "dragX", "getDragX");
-    scene_read(self, "dragY", "getDragY");
-    scene_property(self, "dragStartX", "getDragStartX", "setDragStartX", 0);
-    scene_property(self, "dragStartY", "getDragStartY", "setDragStartY", 0);
-    const char *names[] = {"cancel", "getDeltaX", "getDeltaY", "getDragDistance"};
-    for (int i = 0; i < u_count(names); i++) {
-      u_set(self, names[i], u_bind(drag_query, self, i, 0));
-    }
-    u_set(self, "dragStart", noop);
-    u_set(self, "dragStop", noop);
-    u_set(self, "drag", noop);
   } else {
     u_set(self, "clickConstructor", u_get(u_at(binding, 0), "click"));
-    u_set(self, "clicked", noop);
     u_number(self, "interval", 400);
     u_number(self, "visualEnd", 0);
     u_number(self, "lastTap", 0);
     u_number(self, "tapCount", 0);
     u_number(self, "pressedButton", -1);
-    u_set(self, "pressed", zxv_boolean(0));
-    u_set(self, "over", zxv_boolean(0));
-    u_set(self, "cancelled", zxv_boolean(0));
-    scene_read(self, "pressed", "isPressed");
-    scene_read(self, "pressedPointer", "getPressedPointer");
-    scene_read(self, "pressedButton", "getPressedButton");
-    scene_property(self, "tapCount", "getTapCount", "setTapCount", 1);
-    const char *names[] = {
-        "cancel", "isVisualPressed", "setVisualPressed",   "setTapCountInterval",
-        "isOver", "inTapSquare",     "invalidateTapSquare"};
-    for (int i = 0; i < u_count(names); i++) {
-      u_set(self, names[i], u_bind(click_query, self, i, 0));
-    }
+    u_set(self, "pressed", no);
+    u_set(self, "over", no);
+    u_set(self, "cancelled", no);
   }
   return self;
 }
 
 static zx_value payload_new(zx_value binding, zx_value args) {
   zx_value self = zxv_object();
-  gdx_identify(self, SCENE_BASE "utils.DragAndDrop.Payload");
+  zx_value methods;
+  if (gdx_class(self, "payload", 0, &methods)) {
+    gdx_identify(methods, SCENE_BASE "utils.DragAndDrop.Payload");
+    scene_share_property(methods, "object", "getObject", "setObject", 5);
+    scene_share_property(methods, "dragActor", "getDragActor", "setDragActor", 7);
+    scene_share_property(methods, "validDragActor", "getValidDragActor",
+                         "setValidDragActor", 7);
+    scene_share_property(methods, "invalidDragActor", "getInvalidDragActor",
+                         "setInvalidDragActor", 7);
+  }
+
   u_set(self, "object", zxv_null());
   u_set(self, "dragActor", zxv_null());
   u_set(self, "validDragActor", zxv_null());
   u_set(self, "invalidDragActor", zxv_null());
-  scene_property(self, "object", "getObject", "setObject", 5);
-  scene_property(self, "dragActor", "getDragActor", "setDragActor", 7);
-  scene_property(self, "validDragActor", "getValidDragActor", "setValidDragActor", 7);
-  scene_property(self, "invalidDragActor", "getInvalidDragActor", "setInvalidDragActor",
-                 7);
+
   return self;
 }
 #endif

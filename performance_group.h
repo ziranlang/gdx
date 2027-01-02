@@ -45,9 +45,15 @@ static zx_value counters_new(zx_value context, zx_value args) {
   zx_value self =
       zxv_record("counters", zxv_call0(zxv_import("./collections.c", "Array")),
                  "__tick", zxv_number(0));
-  u_set(self, "add", zxv_bind(counters_add, self));
-  u_set(self, "tick", zxv_bind(counters_tick, self));
-  u_set(self, "toString", zxv_bind(counters_text, self));
-  return gdx_identify(self, COUNTERS_NAME);
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_self(methods, "add", counters_add);
+    gdx_share_self(methods, "tick", counters_tick);
+    gdx_share_self(methods, "toString", counters_text);
+    gdx_identify(methods, COUNTERS_NAME);
+  }
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 #endif

@@ -21,7 +21,8 @@ enum {
 static zx_value region_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0);
   int op = u_int(binding, 1);
-  const char *keys[] = {"u", "v", "u2", "v2", "texture", "regionWidth", "regionHeight"};
+  static const char *const keys[] = {"u",       "v",           "u2",          "v2",
+                                     "texture", "regionWidth", "regionHeight"};
   if (op == REGION_FLIP) {
     for (int i = 0; i < 2; i++) {
       if (zxv_truth(u_at(args, i))) {
@@ -67,18 +68,26 @@ static zx_value region_new(zx_value binding, zx_value args) {
   u_number(self, "v2", 0);
   u_number(self, "regionWidth", 0);
   u_number(self, "regionHeight", 0);
-  const char *methods[] = {"getU",  "setU",  "getV",  "setV",       "getU2",
-                           "setU2", "getV2", "setV2", "getTexture", "setTexture"};
-  for (int i = 0; i < 10; i++) {
-    u_set(self, methods[i], u_bind(region_method, self, i / 2, i % 2));
+
+  static zx_value shared;
+  if (gdx_new_methods(&shared)) {
+    static const char *const methods[] = {"getU",       "setU",      "getV",  "setV",
+                                          "getU2",      "setU2",     "getV2", "setV2",
+                                          "getTexture", "setTexture"};
+    for (int i = 0; i < 10; i++) {
+      gdx_share(shared, methods[i], region_method, i / 2, i % 2);
+    }
+    gdx_share(shared, "getRegionWidth", region_method, REGION_WIDTH, 0);
+    gdx_share(shared, "getRegionHeight", region_method, REGION_HEIGHT, 0);
+    gdx_share(shared, "isFlipX", region_method, REGION_FLIP_X, 0);
+    gdx_share(shared, "isFlipY", region_method, REGION_FLIP_Y, 0);
+    gdx_share(shared, "flip", region_method, REGION_FLIP, 0);
+    gdx_identify(shared, REGION_CLASS);
   }
-  u_set(self, "getRegionWidth", u_bind(region_method, self, REGION_WIDTH, 0));
-  u_set(self, "getRegionHeight", u_bind(region_method, self, REGION_HEIGHT, 0));
-  u_set(self, "isFlipX", u_bind(region_method, self, REGION_FLIP_X, 0));
-  u_set(self, "isFlipY", u_bind(region_method, self, REGION_FLIP_Y, 0));
-  u_set(self, "flip", u_bind(region_method, self, REGION_FLIP, 0));
+  zxv_set_prototype(self, shared);
+
   region_geometry(self, args);
-  return gdx_identify(self, REGION_CLASS);
+  return self;
 }
 
 enum { TILE_ID, TILE_OFFSET_X, TILE_OFFSET_Y, TILE_BLEND, TILE_REGION };
@@ -86,7 +95,7 @@ enum { TILE_ID, TILE_OFFSET_X, TILE_OFFSET_Y, TILE_BLEND, TILE_REGION };
 static zx_value tile_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0);
   int op = u_int(binding, 1);
-  const char *fields[] = {"id", "offsetX", "offsetY", "blend", "region"};
+  static const char *const fields[] = {"id", "offsetX", "offsetY", "blend", "region"};
   if (!u_int(binding, 2)) {
     return u_get(self, fields[op]);
   }
@@ -118,10 +127,25 @@ static zx_value tile_new(zx_value alpha, zx_value args) {
   u_set(self, "blend", alpha);
   u_set(self, "properties", zxv_null());
   u_set(self, "objects", zxv_null());
-  u_set(self, "getProperties", u_bind(tile_metadata, self, 0, 0));
-  u_set(self, "getObjects", u_bind(tile_metadata, self, 1, 0));
-  u_set(self, "__peekProperties", u_bind(tile_metadata, self, 0, 1));
-  u_set(self, "__peekObjects", u_bind(tile_metadata, self, 1, 1));
+  static zx_value shared;
+  if (gdx_new_methods(&shared)) {
+    static const char *const methods[] = {
+        "getId",           "setId",        "getOffsetX",
+        "setOffsetX",      "getOffsetY",   "setOffsetY",
+        "getBlendMode",    "setBlendMode", "getTextureRegion",
+        "setTextureRegion"};
+    gdx_share(shared, "getProperties", tile_metadata, 0, 0);
+    gdx_share(shared, "getObjects", tile_metadata, 1, 0);
+    gdx_share(shared, "__peekProperties", tile_metadata, 0, 1);
+    gdx_share(shared, "__peekObjects", tile_metadata, 1, 1);
+    for (int i = 0; i < 10; i++) {
+      gdx_share(shared, methods[i], tile_method, i / 2, i % 2);
+    }
+    gdx_identify(shared, TILE_NAME);
+    gdx_identify(shared, STATIC_TILE_NAME);
+  }
+  zxv_set_prototype(self, shared);
+
   if (copy) {
     zx_value properties = zxv_method0(source, "__peekProperties");
     if (!u_is_null(properties)) {
@@ -132,14 +156,7 @@ static zx_value tile_new(zx_value alpha, zx_value args) {
   }
   u_number(self, "offsetX", 0);
   u_number(self, "offsetY", 0);
-  const char *methods[] = {"getId",           "setId",        "getOffsetX",
-                           "setOffsetX",      "getOffsetY",   "setOffsetY",
-                           "getBlendMode",    "setBlendMode", "getTextureRegion",
-                           "setTextureRegion"};
-  for (int i = 0; i < 10; i++) {
-    u_set(self, methods[i], u_bind(tile_method, self, i / 2, i % 2));
-  }
-  gdx_identify(self, TILE_NAME);
-  return gdx_identify(self, STATIC_TILE_NAME);
+
+  return self;
 }
 #endif

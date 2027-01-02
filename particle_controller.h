@@ -68,7 +68,7 @@ static zx_value component_hook(zx_value binding, zx_value args) {
 }
 
 static void component_values(zx_value self, int kind, zx_value first) {
-  const char *fields[] = {"strengthValue", "thetaValue", "phiValue"};
+  static const char *const fields[] = {"strengthValue", "thetaValue", "phiValue"};
   int count = kind >= K_ANGULAR ? 3 : kind >= K_STRENGTH ? 1 : 0;
   int copied = u_is_object(first);
   u_set(self, "isGlobal", copied ? u_get(first, "isGlobal") : zxv_boolean(0));
@@ -463,10 +463,51 @@ static void callable_vector(zx_value method, zx_value vector) {
   }
 }
 
+static void controller_share(zx_value methods) {
+  static const char *const names[] = {"init",
+                                      "start",
+                                      "reset",
+                                      "end",
+                                      "activateParticles",
+                                      "killParticles",
+                                      "update",
+                                      "draw",
+                                      "copy",
+                                      "dispose",
+                                      "isComplete",
+                                      "getBoundingBox",
+                                      "findInfluencer",
+                                      "removeInfluencer",
+                                      "replaceInfluencer",
+                                      "setTransform",
+                                      "rotate",
+                                      "translate",
+                                      "setTranslation",
+                                      "scale",
+                                      "mul",
+                                      "getTransform",
+                                      "write",
+                                      "read",
+                                      "save",
+                                      "load"};
+  for (int i = 0; i < u_count(names); i++) {
+    if (i != CT_SCALE) {
+      gdx_share(methods, names[i], controller_method, i, 0);
+    }
+  }
+  gdx_implement(methods, CONFIGURABLE);
+  gdx_implement(methods, "com.badlogic.gdx.utils.Json.Serializable");
+  gdx_identify(methods, PARTICLES "ParticleController");
+}
+
 static zx_value controller_new(zx_value unused, zx_value args) {
   zx_value self = zxv_record("name", zxv_null(), "emitter", zxv_null(), "renderer",
                              zxv_null(), "particles", zxv_null()),
-           held = zxv_object(), one = zxv_number(1), parts = zxv_array();
+           one = zxv_number(1), parts = zxv_array();
+  zx_value methods;
+  if (gdx_class(self, "particle_controller", 0, &methods)) {
+    controller_share(methods);
+  }
   int count = gdx_count(args);
   if (count == 4 && zxv_is_array(u_at(args, 3))) {
     parts = u_at(args, 3);
@@ -485,45 +526,14 @@ static zx_value controller_new(zx_value unused, zx_value args) {
         count ? zxv_call0(zxv_import("./contracts.c", "ParticleChannels"))
               : zxv_null());
   u_set(self, "transform", zxv_call0(zxv_import("./math.c", "Matrix4")));
-  gdx_number_field(self, held, "deltaTime", 0, zxv_number(0));
-  gdx_number_field(self, held, "deltaTimeSqr", 0, zxv_number(0));
+  gdx_number_field(self, "deltaTime", 0, zxv_number(0));
+  gdx_number_field(self, "deltaTimeSqr", 0, zxv_number(0));
   controller_step(self, 1.0f / 60);
-  const char *names[] = {"init",
-                         "start",
-                         "reset",
-                         "end",
-                         "activateParticles",
-                         "killParticles",
-                         "update",
-                         "draw",
-                         "copy",
-                         "dispose",
-                         "isComplete",
-                         "getBoundingBox",
-                         "findInfluencer",
-                         "removeInfluencer",
-                         "replaceInfluencer",
-                         "setTransform",
-                         "rotate",
-                         "translate",
-                         "setTranslation",
-                         "scale",
-                         "mul",
-                         "getTransform",
-                         "write",
-                         "read",
-                         "save",
-                         "load"};
-  for (int i = 0; i < u_count(names); i++) {
-    zx_value method = u_bind(controller_method, self, i, 0);
-    if (i == CT_SCALE) {
-      callable_vector(method,
-                      zxv_call3(zxv_import("./vector3.c", "Vector3"), one, one, one));
-    }
-    u_set(self, names[i], method);
-  }
-  gdx_implement(self, CONFIGURABLE);
-  gdx_implement(self, "com.badlogic.gdx.utils.Json.Serializable");
-  return gdx_identify(self, PARTICLES "ParticleController");
+  /* scale is a method and the vector of this object. */
+  zx_value scale = u_bind(controller_method, self, CT_SCALE, 0);
+  callable_vector(scale,
+                  zxv_call3(zxv_import("./vector3.c", "Vector3"), one, one, one));
+  u_set(self, "scale", scale);
+  return self;
 }
 #endif

@@ -38,9 +38,7 @@ static void polygon_assign_region(zx_value self, zx_value region) {
   int count = zxv_length(uv) / 2;
   if (u_is_null(v) || zxv_length(v) != count * 5) {
     v = zxv_array();
-    for (int i = 0; i < count * 5; i++) {
-      u_push(v, zxv_number(0));
-    }
+    gdx_extend(v, count * 5, zxv_number(0));
     u_set(self, "_vertices", v);
   }
   zx_value packed = zxv_method0(u_get(self, "_color"), "toFloatBits");
@@ -184,29 +182,36 @@ static zx_value polygon_sprite_new(zx_value context, zx_value args) {
   for (int i = 0; i < 9; i++) {
     u_number(self, sprite_fields[i], i >= 7 ? 1 : 0);
   }
-  const char *methods[] = {
-      "getRegion",     "setRegion", "set", "getVertices", "getBoundingRectangle",
-      "getPackedColor"};
-  for (int i = 0; i < u_count(methods); i++) {
-    u_set(self, methods[i], u_bind(polygon_sprite_method, self, i, 0));
-  }
-  const char *gets[] = {"getX",       "getY",       "getWidth",    "getHeight",
-                        "getOriginX", "getOriginY", "getRotation", "getScaleX",
-                        "getScaleY",  "getColor"};
-  for (int i = 0; i < u_count(gets); i++) {
-    u_set(self, gets[i], u_bind(sprite_query, self, i, 0));
-  }
-  const char *edits[] = {
-      "setBounds", "setSize", "setPosition", NULL,        NULL,         NULL,
-      NULL,        "setX",    "setY",        "translate", "translateX", "translateY",
-      "setOrigin", NULL,      "setRotation", "rotate",    "setScale",   "scale"};
-  for (int i = 0; i < u_count(edits); i++) {
-    if (edits[i]) {
-      u_set(self, edits[i], u_bind(polygon_sprite_edit, self, i, 0));
+
+  static zx_value shared;
+  if (gdx_new_methods(&shared)) {
+    static const char *const methods[] = {
+        "getRegion",     "setRegion", "set", "getVertices", "getBoundingRectangle",
+        "getPackedColor"};
+    static const char *const gets[] = {
+        "getX",       "getY",        "getWidth",  "getHeight", "getOriginX",
+        "getOriginY", "getRotation", "getScaleX", "getScaleY", "getColor"};
+    static const char *const edits[] = {
+        "setBounds", "setSize", "setPosition", NULL,        NULL,         NULL,
+        NULL,        "setX",    "setY",        "translate", "translateX", "translateY",
+        "setOrigin", NULL,      "setRotation", "rotate",    "setScale",   "scale"};
+    for (int i = 0; i < u_count(methods); i++) {
+      gdx_share(shared, methods[i], polygon_sprite_method, i, 0);
     }
+    for (int i = 0; i < u_count(gets); i++) {
+      gdx_share(shared, gets[i], sprite_query, i, 0);
+    }
+    for (int i = 0; i < u_count(edits); i++) {
+      if (edits[i]) {
+        gdx_share(shared, edits[i], polygon_sprite_edit, i, 0);
+      }
+    }
+    gdx_share(shared, "setColor", sprite_tint, 0, 0);
+    gdx_share_self(shared, "draw", polygon_sprite_draw);
+    gdx_identify(shared, POLYGON_SPRITE_NAME);
   }
-  u_set(self, "setColor", u_bind(sprite_tint, self, 0, 0));
-  u_set(self, "draw", zxv_bind(polygon_sprite_draw, self));
+  zxv_set_prototype(self, shared);
+
   if (!u_is_null(source) && u_is_function(u_get(source, "getTextureCoords"))) {
     polygon_assign_region(self, source);
     zx_value r = zxv_method0(source, "getRegion");
@@ -218,6 +223,6 @@ static zx_value polygon_sprite_new(zx_value context, zx_value args) {
   } else {
     polygon_assign_sprite(self, source);
   }
-  return gdx_identify(self, POLYGON_SPRITE_NAME);
+  return self;
 }
 #endif

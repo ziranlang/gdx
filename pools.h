@@ -104,16 +104,21 @@ static zx_value pool_init(zx_value factory, zx_value capacity, zx_value max) {
       zxv_record("__factory", factory, "__free", zxv_array(), "peak", zxv_number(0));
   u_number(self, "max",
            u_is_undefined(max) ? 2147483647 : gdx_i32(u_value_number(max)));
-  if (!u_is_undefined(factory)) {
-    u_set(self, "newObject", zxv_bind(pool_new_object, self));
+  zx_value methods;
+  if (gdx_class(self, "pool", !u_is_undefined(factory), &methods)) {
+    if (!u_is_undefined(factory)) {
+      gdx_share_self(methods, "newObject", pool_new_object);
+    }
+    gdx_share_self(methods, "obtain", pool_obtain);
+    gdx_share_self(methods, "fill", pool_fill);
+    gdx_share_self(methods, "free", pool_free);
+    gdx_share_self(methods, "freeAll", pool_free_all);
+    gdx_share_self(methods, "clear", pool_clear);
+    gdx_share_self(methods, "getFree", pool_count);
+    gdx_identify(methods, POOL_NAME);
   }
-  u_set(self, "obtain", zxv_bind(pool_obtain, self));
-  u_set(self, "fill", zxv_bind(pool_fill, self));
-  u_set(self, "free", zxv_bind(pool_free, self));
-  u_set(self, "freeAll", zxv_bind(pool_free_all, self));
-  u_set(self, "clear", zxv_bind(pool_clear, self));
-  u_set(self, "getFree", zxv_bind(pool_count, self));
-  return gdx_identify(self, POOL_NAME);
+
+  return self;
 }
 
 static zx_value pool_base_new(zx_value binding, zx_value args) {
@@ -152,11 +157,17 @@ static zx_value flushable_call(zx_value binding, zx_value args) {
 static zx_value flushable_new(zx_value binding, zx_value args) {
   zx_value self = pool_base_new(binding, args);
   u_set(self, "obtained", object_array_new(zxv_array()));
-  const char *names[] = {"obtain", "free", "freeAll", "flush"};
-  for (int i = 0; i <= FLUSH_ALL; i++) {
-    u_set(self, names[i], u_bind(flushable_call, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "flushable", 0, &methods)) {
+    static const char *const names[] = {"obtain", "free", "freeAll", "flush"};
+    for (int i = 0; i <= FLUSH_ALL; i++) {
+      gdx_share(methods, names[i], flushable_call, i, 0);
+    }
+    gdx_identify(methods, FLUSHABLE_POOL);
   }
-  return gdx_identify(self, FLUSHABLE_POOL);
+
+  return self;
 }
 
 /* A nested class follows its owner with a "$". */
@@ -272,8 +283,9 @@ static zx_value pool_manager_call(zx_value context, zx_value args) {
 
 static zx_value pool_manager_new(zx_value context, zx_value args) {
   zx_value pools = zxv_new_map(zxv_array()), self = zxv_object();
-  const char *names[] = {"addPool", "getPool",      "getPoolOrNull", "hasPool",
-                         "obtain",  "obtainOrNull", "free",          "clear"};
+  static const char *const names[] = {"addPool", "getPool", "getPoolOrNull",
+                                      "hasPool", "obtain",  "obtainOrNull",
+                                      "free",    "clear"};
   for (int i = 0; i < u_count(names); i++) {
     u_set(self, names[i],
           zxv_bind(pool_manager_call, zxv_record("pools", pools, "op", zxv_number(i))));

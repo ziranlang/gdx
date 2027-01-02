@@ -217,15 +217,20 @@ static zx_value region_of_coordinates(zx_value binding, zx_value args) {
 }
 
 static void region_geometry(zx_value self, zx_value args) {
-  const char *names[] = {"getRegionX", "getRegionY",     "setRegionX",
-                         "setRegionY", "setRegionWidth", "setRegionHeight"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(region_pixel_field, self, i, 0));
+  zx_value methods;
+  if (gdx_class(self, "region_geometry", 0, &methods)) {
+    static const char *const names[] = {"getRegionX",     "getRegionY",
+                                        "setRegionX",     "setRegionY",
+                                        "setRegionWidth", "setRegionHeight"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], region_pixel_field, i, 0);
+    }
+    gdx_share_self(methods, "setRegion", region_set);
+    gdx_share_self(methods, "setRegionFloat", region_set_coordinates);
+    gdx_share_self(methods, "scroll", region_scroll);
+    gdx_share_self(methods, "split", region_split);
   }
-  u_set(self, "setRegion", zxv_bind(region_set, self));
-  u_set(self, "setRegionFloat", zxv_bind(region_set_coordinates, self));
-  u_set(self, "scroll", zxv_bind(region_scroll, self));
-  u_set(self, "split", zxv_bind(region_split, self));
+
   if (!u_is_undefined(u_at(args, 0))) {
     if (zxv_length(args) == 1 && u_is_null(u_at(args, 0))) {
       zxv_throw(zxv_record("name", zxv_string("IllegalArgumentException"), "message",

@@ -151,13 +151,19 @@ static zx_value tile_new(zx_value binding, zx_value args) {
   u_number(self, "tileAlign", 12);
   zx_value color = zxv_import("./color.c", "Color");
   u_set(self, "tileColor", zxv_call1(color, u_get(color, "WHITE")));
-  const char *names[] = {"getScale", "setScale", "getAlign",
-                         "setAlign", "getColor", "tint"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(tile_property, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "tile", 0, &methods)) {
+    static const char *const names[] = {"getScale", "setScale", "getAlign",
+                                        "setAlign", "getColor", "tint"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], tile_property, i, 0);
+    }
+    gdx_share_self(methods, "draw", tile_draw);
+    gdx_identify(methods, TILED_CLASS);
   }
-  u_set(self, "draw", zxv_bind(tile_draw, self));
-  return gdx_identify(self, TILED_CLASS);
+
+  return self;
 }
 
 static zx_value tile_class(void) {

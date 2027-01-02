@@ -367,56 +367,63 @@ static zx_value quat_method(zx_value binding, zx_value args) {
 }
 
 static zx_value quat_new(zx_value context, zx_value args) {
-  zx_value self = zxv_object(), storage = zxv_object();
-  u_set(self, "[[java:com.badlogic.gdx.math.Quaternion]]", zxv_boolean(1));
-  const char *fields[] = {"x", "y", "z", "w"};
-  for (int i = 0; i < 4; ++i) {
-    gdx_number_field(self, storage, fields[i], 0, zxv_number(i == 3));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"set",
+                                        "cpy",
+                                        "idt",
+                                        "isIdentity",
+                                        "nor",
+                                        "conjugate",
+                                        "setFromAxis",
+                                        "setFromAxisRad",
+                                        "setEulerAngles",
+                                        "setEulerAnglesRad",
+                                        "mul",
+                                        "mulLeft",
+                                        "add",
+                                        "len",
+                                        "len2",
+                                        "dot",
+                                        "transform",
+                                        "toMatrix",
+                                        "equals",
+                                        "hashCode",
+                                        "getGimbalPole",
+                                        "getYaw",
+                                        "getYawRad",
+                                        "getPitch",
+                                        "getPitchRad",
+                                        "getRoll",
+                                        "getRollRad",
+                                        "getAngle",
+                                        "getAngleRad",
+                                        "getAxisAngle",
+                                        "getAxisAngleRad",
+                                        "setFromCross",
+                                        "exp",
+                                        "slerp",
+                                        "getSwingTwist",
+                                        "getAngleAround",
+                                        "getAngleAroundRad",
+                                        "setFromAxes",
+                                        "setFromMatrix",
+                                        "toString"};
+    u_set(methods, "[[java:com.badlogic.gdx.math.Quaternion]]", zxv_boolean(1));
+    for (int i = 0; i <= Q_TEXT; ++i) {
+      gdx_share(methods, names[i], quat_method, i, 0);
+    }
+    gdx_share_number(methods, "x", GDX_FLOAT);
+    gdx_share_number(methods, "y", GDX_FLOAT);
+    gdx_share_number(methods, "z", GDX_FLOAT);
+    gdx_share_number(methods, "w", GDX_FLOAT);
+    gdx_identify(methods, "com.badlogic.gdx.math.Quaternion");
   }
-  const char *names[] = {"set",
-                         "cpy",
-                         "idt",
-                         "isIdentity",
-                         "nor",
-                         "conjugate",
-                         "setFromAxis",
-                         "setFromAxisRad",
-                         "setEulerAngles",
-                         "setEulerAnglesRad",
-                         "mul",
-                         "mulLeft",
-                         "add",
-                         "len",
-                         "len2",
-                         "dot",
-                         "transform",
-                         "toMatrix",
-                         "equals",
-                         "hashCode",
-                         "getGimbalPole",
-                         "getYaw",
-                         "getYawRad",
-                         "getPitch",
-                         "getPitchRad",
-                         "getRoll",
-                         "getRollRad",
-                         "getAngle",
-                         "getAngleRad",
-                         "getAxisAngle",
-                         "getAxisAngleRad",
-                         "setFromCross",
-                         "exp",
-                         "slerp",
-                         "getSwingTwist",
-                         "getAngleAround",
-                         "getAngleAroundRad",
-                         "setFromAxes",
-                         "setFromMatrix",
-                         "toString"};
-  for (int i = 0; i <= Q_TEXT; ++i) {
-    u_set(self, names[i], u_bind(quat_method, self, i, 0));
-  }
-  gdx_identify(self, "com.badlogic.gdx.math.Quaternion");
+
+  zx_value zero = zxv_number(0),
+           self = zxv_record("x", zero, "y", zero, "z", zero, "w", zxv_number(1));
+  zxv_set_prototype(self, methods);
+
   return u_is_undefined(u_at(args, 0)) ? self : gdx_invoke(self, "set", args);
 }
 

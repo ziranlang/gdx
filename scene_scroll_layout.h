@@ -75,8 +75,8 @@ static float scroll_inset(zx_value bg, int edge) {
   if (u_is_null(bg)) {
     return 0;
   }
-  const char *getters[] = {"getLeftWidth", "getBottomHeight", "getRightWidth",
-                           "getTopHeight"};
+  static const char *const getters[] = {"getLeftWidth", "getBottomHeight",
+                                        "getRightWidth", "getTopHeight"};
   return zxv_as_number(gdx_invoke(bg, getters[edge], zxv_array()));
 }
 
@@ -100,8 +100,9 @@ static void scroll_track(zx_value self, int y, float inset, float cross, float b
   zx_value knob = u_get(u_get(self, "style"), y ? "vScrollKnob" : "hScrollKnob");
   int overlay = zxv_truth(u_get(self, "overlay"));
   if (u_is_null(knob) || !zxv_truth(u_get(axis, "active"))) {
-    const char *empty[] = {"trackOrigin", "trackLength", "cross",     "thickness",
-                           "knob",        "knobSize",    "knobCross", "knobThickness"};
+    static const char *const empty[] = {"trackOrigin", "trackLength",  "cross",
+                                        "thickness",   "knob",         "knobSize",
+                                        "knobCross",   "knobThickness"};
     for (int i = 0; i < u_count(empty); i++) {
       u_number(axis, empty[i], 0);
     }

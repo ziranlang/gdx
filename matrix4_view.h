@@ -120,11 +120,12 @@ static zx_value mat4_view_method(zx_value binding, zx_value args) {
   return mat4_view(self, args, op);
 }
 
-static void mat4_bind_views(zx_value self) {
-  const char *methods[] = {"setToLookAt",        "setToWorld", "rotateTowardDirection",
-                           "rotateTowardTarget", "avg",        "toString"};
+static void mat4_share_views(zx_value methods) {
+  static const char *const names[] = {
+      "setToLookAt",        "setToWorld", "rotateTowardDirection",
+      "rotateTowardTarget", "avg",        "toString"};
   for (int i = 0; i <= M4_TEXT; ++i) {
-    u_set(self, methods[i], u_bind(mat4_view_method, self, i, 0));
+    gdx_share(methods, names[i], mat4_view_method, i, 0);
   }
 }
 #endif

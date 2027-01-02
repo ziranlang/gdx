@@ -233,45 +233,52 @@ static zx_value xml_edit(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
-static zx_value xml_new(zx_value binding, zx_value args) {
-  zx_value self = zxv_object();
-  u_set(self, "name", u_at(args, 0));
-  u_set(self, "parent", u_at(args, 1));
-  u_set(self, "children", zxv_null());
-  u_set(self, "attributes", zxv_null());
-  u_set(self, "text", zxv_null());
-  const char *edits[] = {"getName",
-                         "getAttributes",
-                         "hasAttribute",
-                         "setAttribute",
-                         "getChildCount",
-                         "getChildren",
-                         "getChild",
-                         "addChild",
-                         "getText",
-                         "setText",
-                         "removeChild",
-                         "remove",
-                         "replaceChild",
-                         "getParent",
-                         "toString",
-                         "getChildByName",
-                         "hasChild",
-                         "getChildrenByName",
-                         "getChildByNameRecursive",
-                         "hasChildRecursive",
-                         "getChildrenByNameRecursively"};
+static zx_value xml_methods(void) {
+  static zx_value methods;
+  if (!gdx_new_methods(&methods)) {
+    return methods;
+  }
+
+  static const char *const edits[] = {"getName",
+                                      "getAttributes",
+                                      "hasAttribute",
+                                      "setAttribute",
+                                      "getChildCount",
+                                      "getChildren",
+                                      "getChild",
+                                      "addChild",
+                                      "getText",
+                                      "setText",
+                                      "removeChild",
+                                      "remove",
+                                      "replaceChild",
+                                      "getParent",
+                                      "toString",
+                                      "getChildByName",
+                                      "hasChild",
+                                      "getChildrenByName",
+                                      "getChildByNameRecursive",
+                                      "hasChildRecursive",
+                                      "getChildrenByNameRecursively"};
   for (int i = 0; i < u_count(edits); i++) {
-    u_set(self, edits[i], u_bind(xml_edit, self, i, 0));
+    gdx_share(methods, edits[i], xml_edit, i, 0);
   }
-  const int types[] = {J_STRING, J_FLOAT, J_INT, J_BOOLEAN};
-  const char *get[] = {"get", "getFloat", "getInt", "getBoolean"};
-  const char *attr[] = {"getAttribute", "getFloatAttribute", "getIntAttribute",
-                        "getBooleanAttribute"};
+  static const int types[] = {J_STRING, J_FLOAT, J_INT, J_BOOLEAN};
+  static const char *const get[] = {"get", "getFloat", "getInt", "getBoolean"};
+  static const char *const attr[] = {"getAttribute", "getFloatAttribute",
+                                     "getIntAttribute", "getBooleanAttribute"};
   for (int i = 0; i < u_count(types); i++) {
-    u_set(self, get[i], u_bind(xml_read, self, types[i], 0));
-    u_set(self, attr[i], u_bind(xml_read, self, types[i], 1));
+    gdx_share(methods, get[i], xml_read, types[i], 0);
+    gdx_share(methods, attr[i], xml_read, types[i], 1);
   }
-  return gdx_identify(self, "com.badlogic.gdx.utils.XmlReader.Element");
+  return gdx_identify(methods, "com.badlogic.gdx.utils.XmlReader.Element");
+}
+
+static zx_value xml_new(zx_value binding, zx_value args) {
+  zx_value none = zxv_null(),
+           self = zxv_record("name", u_at(args, 0), "parent", u_at(args, 1), "children",
+                             none, "attributes", none, "text", none);
+  zxv_set_prototype(self, xml_methods());
+  return self;
 }
 #endif

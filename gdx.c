@@ -212,57 +212,65 @@ static zx_value vector_method(zx_value binding, zx_value args) {
   return position(self, vec2f_rotate(a, b.x));
 }
 
-static zx_value vector(Vec2f p) {
-  const char *names[] = {"set",
-                         "cpy",
-                         "add",
-                         "sub",
-                         "scl",
-                         "nor",
-                         "len",
-                         "len2",
-                         "dst",
-                         "dst2",
-                         "dot",
-                         "crs",
-                         "isZero",
-                         "setZero",
-                         "lerp",
-                         "interpolate",
-                         "rotateRad",
-                         "rotateDeg",
-                         "mulAdd",
-                         "limit",
-                         "limit2",
-                         "clamp",
-                         "setLength",
-                         "setLength2",
-                         "angle",
-                         "angleDeg",
-                         "angleRad",
-                         "setAngleDeg",
-                         "setAngleRad",
-                         "rotateAroundDeg",
-                         "rotateAroundRad",
-                         "rotate90",
-                         "epsilonEquals",
-                         "isUnit",
-                         "isOnLine",
-                         "isCollinear",
-                         "isCollinearOpposite",
-                         "isPerpendicular",
-                         "hasSameDirection",
-                         "hasOppositeDirection"};
-  zx_value self = position(vector_fields(2), p);
-  /* Match the nominal class marker emitted for Java source instances. */
-  u_set(self, "[[java:com.badlogic.gdx.math.Vector2]]", zxv_boolean(1));
-  u_set(self, "mul", u_bind(gdx_matrix_vector, self, 2, 0));
-  for (int i = 0; i <= OPPOSITE_DIRECTION; ++i) {
-    u_set(self, names[i], u_bind(vector_method, self, i, 0));
+static zx_value vector_methods(void) {
+  static zx_value methods;
+  static const char *const names[] = {"set",
+                                      "cpy",
+                                      "add",
+                                      "sub",
+                                      "scl",
+                                      "nor",
+                                      "len",
+                                      "len2",
+                                      "dst",
+                                      "dst2",
+                                      "dot",
+                                      "crs",
+                                      "isZero",
+                                      "setZero",
+                                      "lerp",
+                                      "interpolate",
+                                      "rotateRad",
+                                      "rotateDeg",
+                                      "mulAdd",
+                                      "limit",
+                                      "limit2",
+                                      "clamp",
+                                      "setLength",
+                                      "setLength2",
+                                      "angle",
+                                      "angleDeg",
+                                      "angleRad",
+                                      "setAngleDeg",
+                                      "setAngleRad",
+                                      "rotateAroundDeg",
+                                      "rotateAroundRad",
+                                      "rotate90",
+                                      "epsilonEquals",
+                                      "isUnit",
+                                      "isOnLine",
+                                      "isCollinear",
+                                      "isCollinearOpposite",
+                                      "isPerpendicular",
+                                      "hasSameDirection",
+                                      "hasOppositeDirection"};
+  if (!gdx_new_methods(&methods)) {
+    return methods;
   }
-  u_set(self, "setAngle", u_get(self, "setAngleDeg"));
-  u_set(self, "rotate", u_get(self, "rotateDeg"));
-  u_set(self, "rotateAround", u_get(self, "rotateAroundDeg"));
+  vector_share(methods, 2);
+  gdx_share(methods, "mul", gdx_matrix_vector, 2, 0);
+  for (int i = 0; i <= OPPOSITE_DIRECTION; ++i) {
+    gdx_share(methods, names[i], vector_method, i, 0);
+  }
+  gdx_share_again(methods, "setAngle", "setAngleDeg");
+  gdx_share_again(methods, "rotate", "rotateDeg");
+  gdx_share_again(methods, "rotateAround", "rotateAroundDeg");
+  return methods;
+}
+
+static zx_value vector(Vec2f p) {
+  zx_value self = zxv_record("x", zxv_number(p.x), "y", zxv_number(p.y));
+  zxv_set_prototype(self, vector_methods());
   return self;
 }
 
@@ -303,7 +311,7 @@ static zx_value rect_method(zx_value binding, zx_value args) {
   int op = u_int(binding, 1);
   Vec2f a = coords(self), b = pair(args);
   float w = u_num(self, "width"), h = u_num(self, "height");
-  const char *keys[] = {"x", "y", "width", "height"};
+  static const char *const keys[] = {"x", "y", "width", "height"};
   if (op >= SET_X) {
     u_number(self, keys[op - SET_X], (float)u_at_number(args, 0));
     return self;
@@ -318,7 +326,7 @@ static zx_value rect_method(zx_value binding, zx_value args) {
         (!u_is_object(first) || u_is_undefined(u_get(first, "__gdxRectangle")))) {
       return zxv_boolean(0);
     }
-    const char *order[] = {"height", "width", "x", "y"};
+    static const char *const order[] = {"height", "width", "x", "y"};
     uint32_t hash = 1;
     for (int i = 0; i < 4; i++) {
       uint32_t bits = gdx_float_bits(u_num(self, order[i]));
@@ -328,7 +336,8 @@ static zx_value rect_method(zx_value binding, zx_value args) {
         return zxv_boolean(0);
       }
     }
-    return op == RECT_HASH ? zxv_number(gdx_i32(hash)) : zxv_boolean(1);
+    return op == RECT_HASH ? zxv_number(gdx_i32(hash))
+                           : zxv_boolean(gdx_same_class(self, first));
   }
   case RECT_SET:
     position(self, b);
@@ -427,24 +436,31 @@ static zx_value rect_method(zx_value binding, zx_value args) {
 }
 
 static zx_value new_rectangle(zx_value context, zx_value args) {
-  const char *names[] = {
-      "set",       "setPosition",    "setSize", "setCenter", "getCenter",
-      "contains",  "overlaps",       "area",    "perimeter", "getPosition",
-      "getSize",   "getAspectRatio", "merge",   "fitInside", "fitOutside",
-      "hashCode",  "equals",         "getX",    "getY",      "getWidth",
-      "getHeight", "setX",           "setY",    "setWidth",  "setHeight"};
-  zx_value self = gdx_identify(zxv_object(), "com.badlogic.gdx.math.Rectangle"),
-           storage = zxv_object();
-  u_set(self, "__gdxRectangle", zxv_boolean(1));
-  const char *fields[] = {"x", "y", "width", "height"};
-  for (int i = 0; i < 4; i++) {
-    gdx_number_field(self, storage, fields[i], 0, zxv_number(0));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {
+        "set",       "setPosition",    "setSize", "setCenter", "getCenter",
+        "contains",  "overlaps",       "area",    "perimeter", "getPosition",
+        "getSize",   "getAspectRatio", "merge",   "fitInside", "fitOutside",
+        "hashCode",  "equals",         "getX",    "getY",      "getWidth",
+        "getHeight", "setX",           "setY",    "setWidth",  "setHeight"};
+    u_set(methods, "__gdxRectangle", zxv_boolean(1));
+    for (int i = 0; i <= SET_H; ++i) {
+      gdx_share(methods, names[i], rect_method, i, 0);
+    }
+    gdx_share(methods, "toString", vector_string_method, 0, 4);
+    gdx_share(methods, "fromString", vector_string_method, 1, 4);
+    gdx_share_number(methods, "x", GDX_FLOAT);
+    gdx_share_number(methods, "y", GDX_FLOAT);
+    gdx_share_number(methods, "width", GDX_FLOAT);
+    gdx_share_number(methods, "height", GDX_FLOAT);
+    gdx_identify(methods, "com.badlogic.gdx.math.Rectangle");
   }
-  for (int i = 0; i <= SET_H; ++i) {
-    u_set(self, names[i], u_bind(rect_method, self, i, 0));
-  }
-  u_set(self, "toString", u_bind(vector_string_method, self, 0, 4));
-  u_set(self, "fromString", u_bind(vector_string_method, self, 1, 4));
+
+  zx_value zero = zxv_number(0),
+           self = zxv_record("x", zero, "y", zero, "width", zero, "height", zero);
+  zxv_set_prototype(self, methods);
+
   return gdx_invoke(self, "set", args);
 }
 
@@ -503,8 +519,9 @@ static zx_value scaling_new(zx_value binding, zx_value args) {
 
 static zx_value scaling_modes(void) {
   zx_value modes = zxv_bind(scaling_new, zxv_null()), out = vector((Vec2f){0, 0});
-  const char *names[] = {"fit",     "contain",  "fill",     "fillX", "fillY",
-                         "stretch", "stretchX", "stretchY", "none"};
+  static const char *const names[] = {"fit",      "contain",  "fill",
+                                      "fillX",    "fillY",    "stretch",
+                                      "stretchX", "stretchY", "none"};
   for (int i = 0; i <= SCALE_NONE; i++) {
     zx_value mode = zxv_record("apply", u_bind(scale_size, out, i, 0));
     u_set(modes, names[i], gdx_identify(mode, SCALING_NAME));

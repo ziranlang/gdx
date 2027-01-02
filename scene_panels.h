@@ -116,27 +116,36 @@ static zx_value image_new(zx_value binding, zx_value args) {
     }
   }
   u_set(self, "_drawable", drawable);
-  u_set(self, "draw", zxv_bind(image_draw, self));
+  zx_value methods;
+  if (gdx_class(self, "image", 0, &methods)) {
+    static const char *const names[] = {"getPrefWidth", "getPrefHeight", "setDrawable",
+                                        "setScaling",   "setAlign",      "toString",
+                                        "layout"};
+    gdx_share_self(methods, "draw", image_draw);
+    gdx_share_again(methods, "getMinWidth", "getMaxWidth");
+    gdx_share_again(methods, "getMinHeight", "getMaxHeight");
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], image_method, i, 0);
+    }
+    gdx_identify(methods, SCENE_BASE "ui.Image");
+    scene_share_read(methods, "_drawable", "getDrawable");
+    scene_share_read(methods, "_align", "getAlign");
+  }
+
   u_set(self, "_scaling",
         n > 1 ? u_at(args, 1) : u_get(zxv_import("./gdx.c", "Scaling"), "stretch"));
   u_number(self, "_align", n > 2 ? u_int(args, 2) : 1);
-  scene_read(self, "_drawable", "getDrawable");
-  scene_read(self, "_align", "getAlign");
-  const char *keys[] = {"_imageX", "_imageY", "_imageW", "_imageH"};
-  const char *read[] = {"getImageX", "getImageY", "getImageWidth", "getImageHeight"};
+
+  static const char *const keys[] = {"_imageX", "_imageY", "_imageW", "_imageH"};
+  static const char *const read[] = {"getImageX", "getImageY", "getImageWidth",
+                                     "getImageHeight"};
   for (int i = 0; i < 4; i++) {
     u_number(self, keys[i], 0);
     scene_read(self, keys[i], read[i]);
   }
-  u_set(self, "getMinWidth", u_get(self, "getMaxWidth"));
-  u_set(self, "getMinHeight", u_get(self, "getMaxHeight"));
-  const char *names[] = {"getPrefWidth", "getPrefHeight", "setDrawable", "setScaling",
-                         "setAlign",     "toString",      "layout"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(image_method, self, i, 0));
-  }
+
   widget_resize(self, self, 1);
-  gdx_identify(self, SCENE_BASE "ui.Image");
+
   return self;
 }
 
@@ -327,10 +336,33 @@ static zx_value pane_begin(zx_value self, zx_value args) {
 
 static zx_value pane_new(zx_value binding, zx_value args) {
   zx_value self = widget_new(binding, zxv_array());
-  u_set(self, "draw", zxv_bind(pane_draw, self));
-  u_set(self, "_groupAdd", u_get(self, "addActor"));
-  u_set(self, "_groupRemove", u_get(self, "removeActor"));
-  u_set(self, "_groupAt", u_get(self, "removeActorAt"));
+  zx_value methods;
+  if (gdx_class(self, "pane", 0, &methods)) {
+    static const char *const names[] = {
+        "getMinWidth",       "getMinHeight",   "getPrefWidth",
+        "getPrefHeight",     "layout",         "setStyle",
+        "setVertical",       "setSplitAmount", "setMinSplitAmount",
+        "setMaxSplitAmount", "setFirstWidget", "setSecondWidget",
+        "removeActor",       "removeActorAt",  "addActor",
+        "addActorAt",        "addActorBefore"};
+    gdx_share_self(methods, "draw", pane_draw);
+    gdx_share_again(methods, "_groupAdd", "addActor");
+    gdx_share_again(methods, "_groupRemove", "removeActor");
+    gdx_share_again(methods, "_groupAt", "removeActorAt");
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], pane_method, i, 0);
+    }
+    gdx_implement(methods, SCENE_BASE "ui.Styleable");
+    gdx_identify(methods, SCENE_BASE "ui.SplitPane");
+    scene_share_read(methods, "_split", "getSplitAmount");
+    scene_share_read(methods, "_minSplit", "getMinSplitAmount");
+    scene_share_read(methods, "_maxSplit", "getMaxSplitAmount");
+    scene_share_read(methods, "_vertical", "isVertical");
+    scene_share_read(methods, "_over", "isCursorOverHandle");
+    scene_share_read(methods, "_style", "getStyle");
+    hook_share(methods, split_hooks);
+  }
+
   u_set(self, "_first", zxv_null());
   u_set(self, "_second", zxv_null());
   u_set(self, "_vertical", u_at(args, 2));
@@ -344,22 +376,7 @@ static zx_value pane_new(zx_value binding, zx_value args) {
   u_number(self, "_hy", 0);
   u_number(self, "_hw", 0);
   u_number(self, "_hh", 0);
-  scene_read(self, "_split", "getSplitAmount");
-  scene_read(self, "_minSplit", "getMinSplitAmount");
-  scene_read(self, "_maxSplit", "getMaxSplitAmount");
-  scene_read(self, "_vertical", "isVertical");
-  scene_read(self, "_over", "isCursorOverHandle");
-  scene_read(self, "_style", "getStyle");
-  const char *names[] = {"getMinWidth",       "getMinHeight",   "getPrefWidth",
-                         "getPrefHeight",     "layout",         "setStyle",
-                         "setVertical",       "setSplitAmount", "setMinSplitAmount",
-                         "setMaxSplitAmount", "setFirstWidget", "setSecondWidget",
-                         "removeActor",       "removeActorAt",  "addActor",
-                         "addActorAt",        "addActorBefore"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(pane_method, self, i, 0));
-  }
-  hook_share(self, split_hooks);
+
   u_set(self, "_given", args);
   scene_start(self, zxv_bind(pane_begin, self));
   zx_value listener = listener_new(zxv_list(self, zxv_number(INPUT_BASE)), zxv_array());
@@ -367,8 +384,7 @@ static zx_value pane_new(zx_value binding, zx_value args) {
     u_set(listener, input_methods[i], u_bind(pane_pointer, self, i, 0));
   }
   zxv_method1(self, "addListener", listener);
-  gdx_implement(self, SCENE_BASE "ui.Styleable");
-  gdx_identify(self, SCENE_BASE "ui.SplitPane");
+
   return self;
 }
 #endif

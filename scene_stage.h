@@ -165,23 +165,30 @@ static zx_value stage_new(zx_value binding, zx_value args) {
   zx_value self = zxv_record("root", root, "viewport", view, "batch", batch,
                              "focusTypes", u_at(binding, 1));
   u_set(self, "ownsBatch", zxv_boolean(owns));
-  hook_share(self, stage_hooks);
+
   stage_input_init(self, u_at(binding, 2));
   scene_attach(root, self);
   u_set(self, "keyboard", zxv_null());
   u_set(self, "scroll", zxv_null());
-  scene_read(self, "keyboard", "getKeyboardFocus");
-  scene_read(self, "scroll", "getScrollFocus");
-  scene_read(self, "root", "getRoot");
-  scene_read(self, "batch", "getBatch");
-  scene_property(self, "viewport", "getViewport", "setViewport", 5);
-  for (int i = 0; i <= ST_RELEASE; i++) {
-    u_set(self, stage_methods[i], u_bind(stage_op, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "stage", 0, &methods)) {
+    for (int i = 0; i <= ST_RELEASE; i++) {
+      gdx_share(methods, stage_methods[i], stage_op, i, 0);
+    }
+    hook_share(methods, stage_hooks);
+    scene_share_read(methods, "keyboard", "getKeyboardFocus");
+    scene_share_read(methods, "scroll", "getScrollFocus");
+    scene_share_read(methods, "root", "getRoot");
+    scene_share_read(methods, "batch", "getBatch");
+    scene_share_property(methods, "viewport", "getViewport", "setViewport", 5);
+    gdx_identify(methods, SCENE_BASE "Stage");
   }
+
   zx_value graphics = u_get(zxv_import("./game.c", "Gdx"), "graphics");
   stage_update_init(self);
   zxv_method3(view, "update", zxv_method0(graphics, "getWidth"),
               zxv_method0(graphics, "getHeight"), zxv_boolean(1));
-  return gdx_identify(self, SCENE_BASE "Stage");
+  return self;
 }
 #endif

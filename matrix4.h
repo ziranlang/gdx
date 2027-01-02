@@ -10,8 +10,9 @@ static zx_value mat4_store(zx_value self, int index, float value) {
 }
 
 static zx_value mat4_identity(zx_value self) {
+  zx_value values = u_get(self, "val"), zero = zxv_number(0), one = zxv_number(1);
   for (int i = 0; i < 16; ++i) {
-    mat4_store(self, i, i % 5 == 0);
+    zxv_set(values, zxv_number(i), i % 5 == 0 ? one : zero);
   }
   return self;
 }
@@ -57,8 +58,10 @@ static zx_value mat4_set(zx_value self, zx_value source, int affine_only) {
   if (affine_only) {
     return mat4_affine(self, gdx_mat4_affine(from));
   }
+  ZxMat4f m = mat4_read(from);
+  zx_value values = u_get(self, "val");
   for (int i = 0; i < 16; ++i) {
-    mat4_store(self, i, u_at_number(from, i));
+    zxv_set(values, zxv_number(i), zxv_number(m.v[i]));
   }
   return self;
 }
@@ -88,7 +91,7 @@ static zx_value mat4_pose(zx_value self, zx_value args) {
   ZxQuatf q = quat_args(args, translated ? (scalar ? 3 : 1) : 0);
   zx_value values = u_get(self, "val");
   quat_matrix(values, q);
-  const char *axes[] = {"x", "y", "z"};
+  static const char *const axes[] = {"x", "y", "z"};
   for (int col = 0; col < 3; ++col) {
     if (translated) {
       mat4_store(self, col + 12,
@@ -109,7 +112,7 @@ static zx_value mat4_pose(zx_value self, zx_value args) {
 static zx_value mat4_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), first = u_at(args, 0), values = u_get(self, "val");
   int op = u_int(binding, 1);
-  const char *axes[] = {"x", "y", "z"};
+  static const char *const axes[] = {"x", "y", "z"};
   switch (op) {
   case M4_IDT:
     return mat4_identity(self);
@@ -196,35 +199,41 @@ static zx_value mat4_method(zx_value binding, zx_value args) {
   return self;
 }
 
+static zx_value mat4_methods(void) {
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"idt",
+                                        "set",
+                                        "setAsAffine",
+                                        "cpy",
+                                        "getValues",
+                                        "extract4x3Matrix",
+                                        "trn",
+                                        "setTranslation",
+                                        "setToTranslation",
+                                        "setToScaling",
+                                        "setToTranslationAndScaling",
+                                        "getTranslation",
+                                        "hasRotationOrScaling",
+                                        "tra",
+                                        "getRotation"};
+    gdx_identify(methods, "com.badlogic.gdx.math.Matrix4");
+    for (int i = 0; i <= M4_GET_ROTATION; ++i) {
+      gdx_share(methods, names[i], mat4_method, i, 0);
+    }
+    mat4_share_transforms(methods);
+    mat4_share_views(methods);
+    mat4_share_algebra(methods);
+  }
+  return methods;
+}
+
 static zx_value mat4_new(zx_value context, zx_value args) {
-  zx_value self = gdx_identify(zxv_object(), "com.badlogic.gdx.math.Matrix4"),
-           values = zxv_array();
-  u_set(self, "[[java:com.badlogic.gdx.math.Matrix4]]", zxv_boolean(1));
-  u_set(self, "val", values);
-  for (int i = 0; i < 16; ++i) {
-    zxv_method1(values, "push", zxv_number(i % 5 == 0));
-  }
-  const char *methods[] = {"idt",
-                           "set",
-                           "setAsAffine",
-                           "cpy",
-                           "getValues",
-                           "extract4x3Matrix",
-                           "trn",
-                           "setTranslation",
-                           "setToTranslation",
-                           "setToScaling",
-                           "setToTranslationAndScaling",
-                           "getTranslation",
-                           "hasRotationOrScaling",
-                           "tra",
-                           "getRotation"};
-  for (int i = 0; i <= M4_GET_ROTATION; ++i) {
-    u_set(self, methods[i], u_bind(mat4_method, self, i, 0));
-  }
-  mat4_bind_transforms(self);
-  mat4_bind_views(self);
-  mat4_bind_algebra(self, 0);
+  zx_value zero = zxv_number(0), one = zxv_number(1);
+  zx_value values = zxv_list(one, zero, zero, zero, zero, one, zero, zero, zero, zero,
+                             one, zero, zero, zero, zero, one);
+  zx_value self = zxv_record("val", values);
+  zxv_set_prototype(self, mat4_methods());
   zx_value source = u_at(args, 0);
   if (gdx_is_quaternion(source) || gdx_is_quaternion(u_at(args, 1))) {
     return mat4_pose(self, args);
@@ -264,12 +273,13 @@ static zx_value mat4_array_transform(zx_value binding, zx_value args) {
 
 static zx_value mat4_constructor(void) {
   zx_value ctor = zxv_bind(mat4_new, zxv_undefined());
-  mat4_bind_algebra(ctor, 1);
+  mat4_bind_arrays(ctor);
   u_set(ctor, "mulVec", zxv_bind(mat4_array_transform, zxv_number(GDX_MUL)));
   u_set(ctor, "prj", zxv_bind(mat4_array_transform, zxv_number(GDX_PRJ)));
   u_set(ctor, "rot", zxv_bind(mat4_array_transform, zxv_number(GDX_ROT)));
-  const char *names[] = {"M00", "M10", "M20", "M30", "M01", "M11", "M21", "M31",
-                         "M02", "M12", "M22", "M32", "M03", "M13", "M23", "M33"};
+  static const char *const names[] = {"M00", "M10", "M20", "M30", "M01", "M11",
+                                      "M21", "M31", "M02", "M12", "M22", "M32",
+                                      "M03", "M13", "M23", "M33"};
   for (int i = 0; i < 16; ++i) {
     u_number(ctor, names[i], i);
   }

@@ -128,7 +128,7 @@ static void cache_put(zx_value self, zx_value texture, zx_value source, int from
 
 static void cache_quad(zx_value self, zx_value texture, zx_value corners) {
   int indexed = zxv_truth(u_get(self, "indexed"));
-  const int order[] = {0, 1, 2, 2, 3, 0};
+  static const int order[] = {0, 1, 2, 2, 3, 0};
   zx_value list = indexed ? corners : zxv_array();
   for (int i = 0; !indexed && i < 30; i++) {
     u_push(list, u_at(corners, order[i / 5] * 5 + i % 5));
@@ -320,21 +320,27 @@ static zx_value cache_new(zx_value unused, zx_value args) {
   u_number(self, "position", 0);
   u_number(self, "limit", 0);
   u_set(self, "dirty", zxv_boolean(0));
-  const char *names[] = {"beginCache",
-                         "endCache",
-                         "clear",
-                         "add",
-                         "begin",
-                         "end",
-                         "draw",
-                         "dispose",
-                         "setProjectionMatrix",
-                         "setTransformMatrix",
-                         "setShader",
-                         "getCustomShader"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(cache_method, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "cache", 0, &methods)) {
+    static const char *const names[] = {"beginCache",
+                                        "endCache",
+                                        "clear",
+                                        "add",
+                                        "begin",
+                                        "end",
+                                        "draw",
+                                        "dispose",
+                                        "setProjectionMatrix",
+                                        "setTransformMatrix",
+                                        "setShader",
+                                        "getCustomShader"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], cache_method, i, 0);
+    }
+    gdx_identify(methods, G2D "SpriteCache");
   }
-  return gdx_identify(self, G2D "SpriteCache");
+
+  return self;
 }
 #endif

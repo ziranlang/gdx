@@ -15,10 +15,15 @@ static zx_value asset_data_new(zx_value context, zx_value args) {
     u_set(self, "filename", u_at(args, 0));
     u_set(self, "type", u_at(args, 1));
   }
-  u_set(self, "write", u_bind(asset_data_io, self, 0, 0));
-  u_set(self, "read", u_bind(asset_data_io, self, 1, 0));
-  gdx_implement(self, JSON_SERIAL);
-  return gdx_identify(self, RESOURCES ".AssetData");
+  zx_value methods;
+  if (gdx_class(self, "asset_data", 0, &methods)) {
+    gdx_share(methods, "write", asset_data_io, 0, 0);
+    gdx_share(methods, "read", asset_data_io, 1, 0);
+    gdx_implement(methods, JSON_SERIAL);
+    gdx_identify(methods, RESOURCES ".AssetData");
+  }
+
+  return self;
 }
 
 /* A nested class follows its owner with a "$" in a file, as Class.getName has it. */
@@ -145,18 +150,24 @@ static zx_value save_data_io(zx_value binding, zx_value args) {
 }
 
 static zx_value save_data_new(zx_value context, zx_value args) {
-  static const char *names[] = {"saveAsset", "save", "loadAsset", "load"};
   zx_value self = zxv_record(
       "data", zxv_call0(zxv_import("./collections.c", "ObjectMap")), "assets",
       zxv_call0(zxv_import("./arrays.c", "IntArray")), "_next", zxv_number(0),
       "resources", gdx_count(args) ? u_at(args, 0) : zxv_null());
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(saved_call, self, i, 0));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *names[] = {"saveAsset", "save", "loadAsset", "load"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], saved_call, i, 0);
+    }
+    gdx_share(methods, "write", save_data_io, 0, 0);
+    gdx_share(methods, "read", save_data_io, 1, 0);
+    gdx_implement(methods, JSON_SERIAL);
+    gdx_identify(methods, RESOURCES ".SaveData");
   }
-  u_set(self, "write", u_bind(save_data_io, self, 0, 0));
-  u_set(self, "read", u_bind(save_data_io, self, 1, 0));
-  gdx_implement(self, JSON_SERIAL);
-  return gdx_identify(self, RESOURCES ".SaveData");
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 enum { KEPT_DESCRIPTORS, KEPT_ASSETS, KEPT_CREATE, KEPT_GET };
@@ -233,21 +244,27 @@ static zx_value resources_io(zx_value binding, zx_value args) {
 }
 
 static zx_value resources_new(zx_value context, zx_value args) {
-  static const char *names[] = {"getAssetDescriptors", "getAssets", "createSaveData",
-                                "getSaveData"};
   zx_value list = zxv_import("./collections.c", "Array"),
            self = zxv_record("resource", gdx_count(args) ? u_at(args, 0) : zxv_null(),
                              "sharedAssets", zxv_call0(list), "_data", zxv_call0(list),
                              "_unique",
                              zxv_call0(zxv_import("./collections.c", "ObjectMap")),
                              "_next", zxv_number(0));
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(resources_call, self, i, 0));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *names[] = {"getAssetDescriptors", "getAssets", "createSaveData",
+                                  "getSaveData"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], resources_call, i, 0);
+    }
+    gdx_share(methods, "write", resources_io, 0, 0);
+    gdx_share(methods, "read", resources_io, 1, 0);
+    gdx_implement(methods, JSON_SERIAL);
+    gdx_identify(methods, RESOURCES);
   }
-  u_set(self, "write", u_bind(resources_io, self, 0, 0));
-  u_set(self, "read", u_bind(resources_io, self, 1, 0));
-  gdx_implement(self, JSON_SERIAL);
-  return gdx_identify(self, RESOURCES);
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 static zx_value resources_class(void) {

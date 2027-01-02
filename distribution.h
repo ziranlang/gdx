@@ -122,7 +122,7 @@ static zx_value dist_new(zx_value math, zx_value args) {
   zx_value state =
       zxv_record("items", zxv_array(), "math", math, "capacity", zxv_number(10));
   zx_value self = zxv_object();
-  const char *names[] = {
+  static const char *const names[] = {
       "add",  "generate",    "generateNormalized", "generateUniform", "value",
       "size", "getInterval", "getValue",           "setInterval",     "clear"};
   for (int i = 0; i <= DIST_CLEAR; ++i) {

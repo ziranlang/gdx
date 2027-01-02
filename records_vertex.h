@@ -39,7 +39,7 @@ static zx_value vertex_method(zx_value binding, zx_value args) {
   if (!u_is_object(other) || !zxv_truth(u_get(other, "__gdxVertexAttribute"))) {
     return zxv_boolean(0);
   }
-  const char *fields[] = {"usage", "numComponents", "type", "normalized"};
+  static const char *const fields[] = {"usage", "numComponents", "type", "normalized"};
   for (int i = 0; i < 4; i++) {
     if (!zxv_equal(u_get(self, fields[i]), u_get(other, fields[i]))) {
       return zxv_boolean(0);
@@ -54,23 +54,41 @@ static zx_value vertex_method(zx_value binding, zx_value args) {
 }
 
 static zx_value vertex_value(zx_value args) {
-  zx_value self = zxv_object(), storage = zxv_object();
+  zx_value self = zxv_object();
   int explicit_type = zxv_length(args) >= 5;
   int usage = gdx_i32(u_at_number(args, 0));
-  gdx_number_field(self, storage, "usage", 1, zxv_number(usage));
-  gdx_number_field(self, storage, "numComponents", 1, u_at(args, 1));
-  gdx_number_field(self, storage, "type", 1,
-                   explicit_type ? u_at(args, 2)
-                                 : zxv_number(usage == 4 ? 5121 : 5126));
-  gdx_number_field(self, storage, "normalized", 4,
-                   explicit_type ? u_at(args, 3) : zxv_boolean(usage == 4));
-  gdx_number_field(self, storage, "offset", 1, zxv_number(0));
-  gdx_number_field(self, storage, "unit", 1,
-                   u_is_undefined(u_at(args, explicit_type ? 5 : 3))
-                       ? zxv_number(0)
-                       : u_at(args, explicit_type ? 5 : 3));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"copy", "equals", "getKey", "getSizeInBytes",
+                                        "hashCode"};
+    gdx_share_number(methods, "usage", 1);
+    gdx_share_number(methods, "numComponents", 1);
+    gdx_share_number(methods, "type", 1);
+    gdx_share_number(methods, "normalized", 4);
+    gdx_share_number(methods, "offset", 1);
+    gdx_share_number(methods, "unit", 1);
+    u_set(methods, "__gdxVertexAttribute", zxv_boolean(1));
+    for (int i = 0; i < 5; i++) {
+      gdx_share(methods, names[i], vertex_method, i, 0);
+    }
+    gdx_identify(methods, "com.badlogic.gdx.graphics.VertexAttribute");
+  }
+  zxv_set_prototype(self, methods);
+  zxv_set(self, zxv_string("usage"), gdx_field_number(zxv_number(usage), 1));
+  zxv_set(self, zxv_string("numComponents"), gdx_field_number(u_at(args, 1), 1));
+  zxv_set(self, zxv_string("type"),
+          gdx_field_number(
+              explicit_type ? u_at(args, 2) : zxv_number(usage == 4 ? 5121 : 5126), 1));
+  zxv_set(self, zxv_string("normalized"),
+          gdx_field_number(explicit_type ? u_at(args, 3) : zxv_boolean(usage == 4), 4));
+  zxv_set(self, zxv_string("offset"), gdx_field_number(zxv_number(0), 1));
+  zxv_set(self, zxv_string("unit"),
+          gdx_field_number(u_is_undefined(u_at(args, explicit_type ? 5 : 3))
+                               ? zxv_number(0)
+                               : u_at(args, explicit_type ? 5 : 3),
+                           1));
   u_set(self, "alias", u_at(args, explicit_type ? 4 : 2));
-  u_set(self, "__gdxVertexAttribute", zxv_boolean(1));
+
   uint32_t bits = (uint32_t)usage;
   int index = 0;
   if (!bits) {
@@ -82,11 +100,8 @@ static zx_value vertex_value(zx_value args) {
     }
   }
   u_number(self, "__usageIndex", index);
-  const char *names[] = {"copy", "equals", "getKey", "getSizeInBytes", "hashCode"};
-  for (int i = 0; i < 5; i++) {
-    u_set(self, names[i], u_bind(vertex_method, self, i, 0));
-  }
-  return gdx_identify(self, "com.badlogic.gdx.graphics.VertexAttribute");
+
+  return self;
 }
 
 static zx_value vertex_constructor(zx_value binding, zx_value args) {
@@ -95,10 +110,11 @@ static zx_value vertex_constructor(zx_value binding, zx_value args) {
 
 static zx_value vertex_static(zx_value binding, zx_value args) {
   int op = zxv_as_number(binding), unit = gdx_i32(u_at_number(args, 0));
-  const int usage[] = {1, 16, 8, 4, 2, 128, 256, 64},
-            components[] = {3, 2, 3, 4, 4, 3, 3, 2};
-  const char *aliases[] = {"a_position", "a_texCoord", "a_normal",   "a_color",
-                           "a_color",    "a_tangent",  "a_binormal", "a_boneWeight"};
+  static const int usage[] = {1, 16, 8, 4, 2, 128, 256, 64},
+                   components[] = {3, 2, 3, 4, 4, 3, 3, 2};
+  static const char *const aliases[] = {"a_position", "a_texCoord",  "a_normal",
+                                        "a_color",    "a_color",     "a_tangent",
+                                        "a_binormal", "a_boneWeight"};
   zx_value alias = zxv_string(aliases[op]);
   if (op == 1 || op == 7) {
     alias = zxv_concat(alias, zxv_to_string(zxv_number(unit)));
@@ -111,8 +127,9 @@ static zx_value vertex_static(zx_value binding, zx_value args) {
 
 static zx_value vertex_class(void) {
   zx_value ctor = zxv_bind(vertex_constructor, zxv_undefined());
-  const char *names[] = {"Position",      "TexCoords", "Normal",   "ColorPacked",
-                         "ColorUnpacked", "Tangent",   "Binormal", "BoneWeight"};
+  static const char *const names[] = {"Position",    "TexCoords",     "Normal",
+                                      "ColorPacked", "ColorUnpacked", "Tangent",
+                                      "Binormal",    "BoneWeight"};
   for (int i = 0; i < 8; i++) {
     u_set(ctor, names[i], zxv_bind(vertex_static, zxv_number(i)));
   }

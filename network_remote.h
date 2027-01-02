@@ -28,11 +28,7 @@ enum {
 };
 
 static zx_value remote_filled(int count, zx_value value) {
-  zx_value list = zxv_array();
-  while (count--) {
-    u_push(list, value);
-  }
-  return list;
+  return gdx_extend(zxv_array(), count, value);
 }
 
 static void remote_put(zx_value self, const char *name, int at, zx_value value) {
@@ -327,7 +323,8 @@ static zx_value remote_value(zx_value binding, zx_value args) {
   zx_value list = u_get(u_at(binding, 0), "_x"), first = u_at(args, 0);
   int axis = u_int(binding, 2),
       at = u_is_undefined(first) ? 0 : (int)u_value_number(first);
-  const char *names[] = {"_x", "_y", "_dx", "_dy", "_accel", "_gyro", "_compass"};
+  static const char *const names[] = {"_x",     "_y",    "_dx",     "_dy",
+                                      "_accel", "_gyro", "_compass"};
   list = u_get(u_at(binding, 0), names[u_int(binding, 1)]);
   if (axis >= 0) {
     return u_at(list, axis);
@@ -515,19 +512,24 @@ static zx_value sender_update(zx_value self, zx_value args) {
 }
 
 static zx_value sender_new(zx_value unused, zx_value args) {
-  static const char *const names[] = {"keyDown",        "keyUp",      "keyTyped",
-                                      "touchDown",      "touchUp",    "touchDragged",
-                                      "touchCancelled", "mouseMoved", "isConnected"};
   zx_value address = net_address(u_at(args, 0)), link = zxv_null(),
            input = remote_service("input"),
            self = zxv_record("_connected", zxv_boolean(0));
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(sender_call, self, i, 0));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"keyDown",        "keyUp",      "keyTyped",
+                                        "touchDown",      "touchUp",    "touchDragged",
+                                        "touchCancelled", "mouseMoved", "isConnected"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], sender_call, i, 0);
+    }
+    gdx_share(methods, "scrolled", sender_call, SENDER_NOTHING, 0);
+    gdx_share_self(methods, "sendUpdate", sender_update);
+    gdx_implement(methods, "com.badlogic.gdx.InputProcessor");
+    gdx_identify(methods, SENDER_NAME);
   }
-  u_set(self, "scrolled", u_bind(sender_call, self, SENDER_NOTHING, 0));
-  u_set(self, "sendUpdate", zxv_bind(sender_update, self));
-  gdx_implement(self, "com.badlogic.gdx.InputProcessor");
-  gdx_identify(self, SENDER_NAME);
+  zxv_set_prototype(self, methods);
+
   if (!u_is_null(address)) {
     link = net_connect(address, u_at(args, 1));
   }

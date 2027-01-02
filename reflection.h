@@ -174,8 +174,7 @@ static zx_value reflect_maker(zx_value info, zx_value types, int declared) {
   if (!u_is_undefined(u_get(info, "program"))) {
     return program_maker(info, types, declared);
   }
-  const char *names[] = {"getDeclaringClass", "getParameterTypes", "isAccessible",
-                         "setAccessible", "newInstance"};
+
   if (zxv_is_array(types) && zxv_length(types)) {
     reflect_fail("Constructor parameters are unknown for class: ",
                  reflect_binary(u_get(info, "name")), "NoSuchMethodException");
@@ -188,10 +187,18 @@ static zx_value reflect_maker(zx_value info, zx_value types, int declared) {
   }
   zx_value self = zxv_record("_info", info, "_accessible", zxv_boolean(0), "_abstract",
                              zxv_boolean(abstract));
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(maker_call, self, i, 0));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"getDeclaringClass", "getParameterTypes",
+                                        "isAccessible", "setAccessible", "newInstance"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], maker_call, i, 0);
+    }
+    gdx_identify(methods, REFLECT_NAME "Constructor");
   }
-  return gdx_identify(self, REFLECT_NAME "Constructor");
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 enum {
@@ -328,7 +335,7 @@ static zx_value reflect_elements(zx_value context, zx_value args) {
 }
 
 static zx_value array_reflection(void) {
-  const char *names[] = {"newInstance", "getLength", "get", "set"};
+  static const char *const names[] = {"newInstance", "getLength", "get", "set"};
   zx_value api = reflect_static(REFLECT_NAME "ArrayReflection");
   for (int i = 0; i < u_count(names); i++) {
     u_set(api, names[i], zxv_bind(reflect_elements, zxv_number(i)));
@@ -341,14 +348,15 @@ static zx_value array_reflection(void) {
 static zx_value class_reflection(void) {
   zx_value api = reflect_static(REFLECT_NAME "ClassReflection");
   bind_members(api);
-  const char *methods[] = {"getSimpleName",    "isEnum",           "isMemberClass",
-                           "isStaticClass",    "getEnumConstants", "isInstance",
-                           "isAssignableFrom", "newInstance"},
-             *kinds[] = {"isArray",        "isPrimitive",
-                         "isAnnotation",   "isInterface",
-                         "isAbstract",     "getComponentType",
-                         "getConstructor", "getDeclaredConstructor",
-                         "forName"};
+  static const char *const methods[] = {"getSimpleName",    "isEnum",
+                                        "isMemberClass",    "isStaticClass",
+                                        "getEnumConstants", "isInstance",
+                                        "isAssignableFrom", "newInstance"},
+                           *const kinds[] = {"isArray",        "isPrimitive",
+                                             "isAnnotation",   "isInterface",
+                                             "isAbstract",     "getComponentType",
+                                             "getConstructor", "getDeclaredConstructor",
+                                             "forName"};
   for (int i = 0; i < u_count(methods); i++) {
     u_set(api, methods[i], zxv_bind(reflect_method, zxv_number(i)));
   }

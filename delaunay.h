@@ -268,8 +268,14 @@ static zx_value mesh_new(zx_value context, zx_value args) {
   zx_value self =
       zxv_record("__triangles", zxv_call2(zxv_import("./arrays.c", "ShortArray"),
                                           zxv_boolean(0), zxv_number(16)));
-  u_set(self, "computeTriangles", zxv_bind(mesh_compute, self));
-  u_set(self, "trim", zxv_bind(mesh_trim, self));
-  return gdx_identify(self, DELAUNAY_NAME);
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_self(methods, "computeTriangles", mesh_compute);
+    gdx_share_self(methods, "trim", mesh_trim);
+    gdx_identify(methods, DELAUNAY_NAME);
+  }
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 #endif

@@ -17,10 +17,16 @@ static zx_value heap_node_method(zx_value binding, zx_value args) {
 static zx_value heap_node_new(zx_value binding, zx_value args) {
   zx_value self = zxv_record("priority", zxv_number((float)u_at_number(args, 0)),
                              "index", zxv_number(0));
-  u_set(self, "getValue", u_bind(heap_node_method, self, 0, 0));
-  u_set(self, "toString", u_bind(heap_node_method, self, 1, 0));
-  u_set(self, "_heapRef", u_bind(heap_node_method, self, 2, 0));
-  return gdx_identify(self, HEAP_NAME ".Node");
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share(methods, "getValue", heap_node_method, 0, 0);
+    gdx_share(methods, "toString", heap_node_method, 1, 0);
+    gdx_share(methods, "_heapRef", heap_node_method, 2, 0);
+    gdx_identify(methods, HEAP_NAME ".Node");
+  }
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 static void heap_place(zx_value nodes, int index, zx_value node) {
@@ -92,9 +98,7 @@ static zx_value heap_method(zx_value binding, zx_value args) {
     return u_at(nodes, 0);
   }
   if (op == HEAP_CLEAR) {
-    for (int i = 0; i < n; i++) {
-      zxv_set(nodes, zxv_number(i), zxv_null());
-    }
+    zxv_method3(nodes, "fill", zxv_null(), zxv_number(0), zxv_number(n));
     u_number(self, "size", 0);
     return zxv_undefined();
   }
@@ -205,12 +209,19 @@ static zx_value heap_new(zx_value binding, zx_value args) {
   zx_value self =
       zxv_record("size", zxv_number(0), "_capacity", zxv_number(capacity), "_nodes",
                  zxv_array(), "_max", zxv_boolean(zxv_truth(u_at(args, 1))));
-  const char *methods[] = {"add",      "contains", "peek",     "pop",
-                           "remove",   "notEmpty", "isEmpty",  "clear",
-                           "setValue", "equals",   "hashCode", "toString"};
-  for (int i = 0; i < u_count(methods); i++) {
-    u_set(self, methods[i], u_bind(heap_method, self, i, 0));
+
+  static zx_value shared;
+  if (gdx_new_methods(&shared)) {
+    static const char *const methods[] = {
+        "add",     "contains", "peek",     "pop",    "remove",   "notEmpty",
+        "isEmpty", "clear",    "setValue", "equals", "hashCode", "toString"};
+    for (int i = 0; i < u_count(methods); i++) {
+      gdx_share(shared, methods[i], heap_method, i, 0);
+    }
+    gdx_identify(shared, HEAP_NAME);
   }
-  return gdx_identify(self, HEAP_NAME);
+  zxv_set_prototype(self, shared);
+
+  return self;
 }
 #endif

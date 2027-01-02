@@ -39,8 +39,12 @@ static zx_value provider_new(zx_value assets, zx_value args) {
     u_set(self, "_v", given ? u_at(args, 3) : repeat);
     u_set(self, "_mips", given ? u_at(args, 4) : zxv_boolean(0));
   }
-  u_set(self, "load", zxv_bind(provider_load, self));
-  gdx_implement(self, PROVIDER_NAME);
+  zx_value methods;
+  if (gdx_class(self, "provider", 0, &methods)) {
+    gdx_share_self(methods, "load", provider_load);
+    gdx_implement(methods, PROVIDER_NAME);
+  }
+
   return gdx_identify(self, zxv_truth(assets) ? PROVIDER_NAME ".AssetTextureProvider"
                                               : PROVIDER_NAME ".FileTextureProvider");
 }

@@ -146,7 +146,7 @@ static zx_value model_node_new(zx_value binding, zx_value args);
 
 static zx_value node_copy(zx_value self) {
   zx_value copy = model_node_new(zxv_null(), zxv_array());
-  const char *keys[] = {
+  static const char *const keys[] = {
       "id",       "isAnimated", "inheritTransform", "translation",
       "rotation", "scale",      "localTransform",   "globalTransform"};
   for (int i = 0; i < u_count(keys); i++) {
@@ -271,10 +271,39 @@ static zx_value model_node_method(zx_value binding, zx_value args) {
 
 static zx_value model_node_new(zx_value binding, zx_value args) {
   zx_value self = zxv_record("id", zxv_null(), "parent", zxv_null(), "parts",
-                             model_list(2), "children", model_list(2)),
-           storage = zxv_object();
-  gdx_number_field(self, storage, "isAnimated", 4, zxv_boolean(0));
-  gdx_number_field(self, storage, "inheritTransform", 4, zxv_boolean(1));
+                             model_list(2), "children", model_list(2));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"calculateLocalTransform",
+                                        "calculateWorldTransform",
+                                        "calculateTransforms",
+                                        "calculateBoneTransforms",
+                                        "calculateBoundingBox",
+                                        "extendBoundingBox",
+                                        "attachTo",
+                                        "detach",
+                                        "hasChildren",
+                                        "getChildCount",
+                                        "getChild",
+                                        "addChild",
+                                        "addChildren",
+                                        "insertChild",
+                                        "insertChildren",
+                                        "removeChild",
+                                        "getChildren",
+                                        "getParent",
+                                        "hasParent",
+                                        "copy"};
+    gdx_share_number(methods, "isAnimated", 4);
+    gdx_share_number(methods, "inheritTransform", 4);
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], model_node_method, i, 0);
+    }
+    gdx_identify(methods, "com.badlogic.gdx.graphics.g3d.model.Node");
+  }
+  zxv_set_prototype(self, methods);
+  zxv_set(self, zxv_string("isAnimated"), gdx_field_number(zxv_boolean(0), 4));
+  zxv_set(self, zxv_string("inheritTransform"), gdx_field_number(zxv_boolean(1), 4));
   u_set(self, "translation", model_vec3());
   u_set(self, "rotation", zxv_call0(zxv_import("./math.c", "Quaternion")));
   zx_value scale = model_vec3(), one = zxv_number(1);
@@ -282,30 +311,8 @@ static zx_value model_node_new(zx_value binding, zx_value args) {
   u_set(self, "scale", scale);
   u_set(self, "localTransform", model_matrix());
   u_set(self, "globalTransform", model_matrix());
-  const char *names[] = {"calculateLocalTransform",
-                         "calculateWorldTransform",
-                         "calculateTransforms",
-                         "calculateBoneTransforms",
-                         "calculateBoundingBox",
-                         "extendBoundingBox",
-                         "attachTo",
-                         "detach",
-                         "hasChildren",
-                         "getChildCount",
-                         "getChild",
-                         "addChild",
-                         "addChildren",
-                         "insertChild",
-                         "insertChildren",
-                         "removeChild",
-                         "getChildren",
-                         "getParent",
-                         "hasParent",
-                         "copy"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(model_node_method, self, i, 0));
-  }
-  return gdx_identify(self, "com.badlogic.gdx.graphics.g3d.model.Node");
+
+  return self;
 }
 
 static zx_value model_node_class(void) {
@@ -364,19 +371,25 @@ static void model_build(zx_value self, zx_value data, zx_value provider);
 
 static zx_value model_new(zx_value binding, zx_value args) {
   zx_value self = zxv_object();
-  const char *arrays[] = {"materials", "nodes",     "animations",
-                          "meshes",    "meshParts", "managed"};
+  static const char *const arrays[] = {"materials", "nodes",     "animations",
+                                       "meshes",    "meshParts", "managed"};
   for (int i = 0; i < u_count(arrays); i++) {
     u_set(self, arrays[i], model_list(16));
   }
-  const char *methods[] = {
-      "manageDisposable",    "getManagedDisposables", "dispose",
-      "calculateTransforms", "calculateBoundingBox",  "extendBoundingBox",
-      "getAnimation",        "getMaterial",           "getNode"};
-  for (int i = 0; i < u_count(methods); i++) {
-    u_set(self, methods[i], u_bind(model_method, self, i, 0));
+
+  static zx_value shared;
+  if (gdx_new_methods(&shared)) {
+    static const char *const methods[] = {
+        "manageDisposable",    "getManagedDisposables", "dispose",
+        "calculateTransforms", "calculateBoundingBox",  "extendBoundingBox",
+        "getAnimation",        "getMaterial",           "getNode"};
+    for (int i = 0; i < u_count(methods); i++) {
+      gdx_share(shared, methods[i], model_method, i, 0);
+    }
+    gdx_identify(shared, "com.badlogic.gdx.graphics.g3d.Model");
   }
-  gdx_identify(self, "com.badlogic.gdx.graphics.g3d.Model");
+  zxv_set_prototype(self, shared);
+
   if (gdx_count(args)) {
     model_build(self, u_at(args, 0), u_at(args, 1));
   }

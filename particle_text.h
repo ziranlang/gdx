@@ -206,9 +206,7 @@ static void particle_load(zx_value data, zx_value in) {
         particle_error("NegativeArraySizeException", zxv_to_string(zxv_number(n)));
       }
       value = zxv_array();
-      for (int j = 0; j < n; j++) {
-        u_push(value, zxv_number(0));
-      }
+      gdx_extend(value, n, zxv_number(0));
       zxv_set(data, name, value);
       for (int j = 0; j < n; j++) {
         zx_value key = zxv_concat(name, zxv_to_string(zxv_number(j)));
@@ -234,14 +232,14 @@ static void particle_load(zx_value data, zx_value in) {
   }
 }
 
-static zx_value particle_value_save(zx_value data, zx_value args) {
-  particle_save(data, u_at(args, 0));
+static zx_value particle_value_save(zx_value self, zx_value args) {
+  particle_save(u_get(self, "__particleValue"), u_at(args, 0));
   return zxv_undefined();
 }
 
 /* load() copies another value or reads lines. */
-static zx_value particle_value_load(zx_value data, zx_value args) {
-  zx_value source = u_at(args, 0);
+static zx_value particle_value_load(zx_value self, zx_value args) {
+  zx_value data = u_get(self, "__particleValue"), source = u_at(args, 0);
   if (u_is_null(source)) {
     particle_null();
   }

@@ -13,14 +13,15 @@ enum {
 };
 
 static const char *map_shape_type(int kind) {
-  const char *types[] = {"com.badlogic.gdx.maps.objects.RectangleMapObject",
-                         "com.badlogic.gdx.maps.objects.CircleMapObject",
-                         "com.badlogic.gdx.maps.objects.EllipseMapObject",
-                         "com.badlogic.gdx.maps.objects.PointMapObject",
-                         "com.badlogic.gdx.maps.objects.PolygonMapObject",
-                         "com.badlogic.gdx.maps.objects.PolylineMapObject",
-                         "com.badlogic.gdx.maps.objects.TextMapObject",
-                         "com.badlogic.gdx.maps.objects.TextureMapObject"};
+  static const char *const types[] = {
+      "com.badlogic.gdx.maps.objects.RectangleMapObject",
+      "com.badlogic.gdx.maps.objects.CircleMapObject",
+      "com.badlogic.gdx.maps.objects.EllipseMapObject",
+      "com.badlogic.gdx.maps.objects.PointMapObject",
+      "com.badlogic.gdx.maps.objects.PolygonMapObject",
+      "com.badlogic.gdx.maps.objects.PolylineMapObject",
+      "com.badlogic.gdx.maps.objects.TextMapObject",
+      "com.badlogic.gdx.maps.objects.TextureMapObject"};
   return types[kind];
 }
 
@@ -48,7 +49,7 @@ static void object_accessors(zx_value self, const char *get, const char *set, in
 }
 
 static void map_text_fields(zx_value self, zx_value rectangle, zx_value text) {
-  const char *bounds[] = {"getX", "getY", "getWidth", "getHeight"};
+  static const char *const bounds[] = {"getX", "getY", "getWidth", "getHeight"};
   for (int i = 0; i < 4; i++) {
     u_set(self, bounds[i], u_get(rectangle, bounds[i]));
   }
@@ -60,19 +61,20 @@ static void map_text_fields(zx_value self, zx_value rectangle, zx_value text) {
                    zxv_string("left"));
   object_accessors(self, "getVerticalAlign", "setVerticalAlign", OBJ_REF,
                    zxv_string("top"));
-  const char *flags[] = {"isBold",      "setBold",      "isItalic",    "setItalic",
-                         "isUnderline", "setUnderline", "isStrikeout", "setStrikeout",
-                         "isKerning",   "setKerning",   "isWrap",      "setWrap"};
+  static const char *const flags[] = {"isBold",      "setBold",      "isItalic",
+                                      "setItalic",   "isUnderline",  "setUnderline",
+                                      "isStrikeout", "setStrikeout", "isKerning",
+                                      "setKerning",  "isWrap",       "setWrap"};
   for (int i = 0; i < 12; i += 2) {
     object_accessors(self, flags[i], flags[i + 1], OBJ_REF, zxv_boolean(i >= 8));
   }
 }
 
 static void map_texture_fields(zx_value self, zx_value region) {
-  const char *pairs[] = {"getX",        "setX",       "getY",       "setY",
-                         "getOriginX",  "setOriginX", "getOriginY", "setOriginY",
-                         "getScaleX",   "setScaleX",  "getScaleY",  "setScaleY",
-                         "getRotation", "setRotation"};
+  static const char *const pairs[] = {
+      "getX",       "setX",       "getY",        "setY",       "getOriginX",
+      "setOriginX", "getOriginY", "setOriginY",  "getScaleX",  "setScaleX",
+      "getScaleY",  "setScaleY",  "getRotation", "setRotation"};
   for (int i = 0; i < 14; i += 2) {
     object_accessors(self, pairs[i], pairs[i + 1], OBJ_FLOAT,
                      zxv_number(i == 8 || i == 10 ? 1 : 0));

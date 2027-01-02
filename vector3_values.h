@@ -11,14 +11,15 @@ static ZxMathVec3 v3_coords(zx_value value) {
 
 static ZxMathVec3 v3_args(zx_value args) {
   zx_value first = u_at(args, 0);
-  if (zxv_is_array(first)) {
+  double type = zxv_value_type(first);
+  if (type == ZXV_ARRAY || (type > ZXV_OBJECT && zxv_is_array(first))) {
     if (zxv_length(first) < 3) {
       zxv_throw(zxv_record("name", zxv_string("ArrayIndexOutOfBoundsException")));
     }
     return zx_vec3((float)u_at_number(first, 0), (float)u_at_number(first, 1),
                    (float)u_at_number(first, 2));
   }
-  if (u_is_object(first)) {
+  if (type == ZXV_OBJECT || (type > ZXV_OBJECT && u_is_object(first))) {
     ZxMathVec3 result = v3_coords(first);
     if (u_is_undefined(u_get(first, "z")) && zxv_is_number(u_at(args, 1))) {
       result.z = (float)u_at_number(args, 1);
@@ -101,6 +102,9 @@ static zx_value v3_new_value(ZxMathVec3 value);
 static zx_value v3_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), first = u_at(args, 0);
   int op = u_int(binding, 1);
+  if (op == V3_SET) {
+    return v3_store(self, v3_args(args));
+  }
   ZxMathVec3 a = v3_coords(self), b = v3_args(args);
   float length2 = vector_float_dot(a, a);
   switch (op) {
@@ -126,8 +130,6 @@ static zx_value v3_method(zx_value binding, zx_value args) {
                                   zx_mat3f_component(m, 1, a.x, a.y, a.z),
                                   zx_mat3f_component(m, 2, a.x, a.y, a.z)));
   }
-  case V3_SET:
-    return v3_store(self, b);
   case V3_COPY:
     return v3_new_value(a);
   case V3_ADD:
@@ -242,51 +244,62 @@ static zx_value v3_method(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
-static zx_value v3_new_value(ZxMathVec3 value) {
-  const char *names[] = {"set",
-                         "cpy",
-                         "add",
-                         "sub",
-                         "scl",
-                         "nor",
-                         "len",
-                         "len2",
-                         "dst",
-                         "dst2",
-                         "dot",
-                         "crs",
-                         "setZero",
-                         "lerp",
-                         "interpolate",
-                         "mulAdd",
-                         "limit",
-                         "limit2",
-                         "clamp",
-                         "setLength",
-                         "setLength2",
-                         "isUnit",
-                         "isZero",
-                         "epsilonEquals",
-                         "isOnLine",
-                         "isCollinear",
-                         "isCollinearOpposite",
-                         "isPerpendicular",
-                         "hasSameDirection",
-                         "hasOppositeDirection",
-                         "rotate",
-                         "rotateRad",
-                         "setFromSpherical",
-                         "slerp"};
-  zx_value self = v3_store(vector_fields(3), value);
-  u_set(self, "[[java:com.badlogic.gdx.math.Vector3]]", zxv_boolean(1));
-  const char *transforms[] = {"mul",         "traMul", "rot",   "unrotate",
-                              "untransform", "prj",    "mul4x3"};
+static zx_value v3_methods(void) {
+  static zx_value methods;
+  static const char *const names[] = {"set",
+                                      "cpy",
+                                      "add",
+                                      "sub",
+                                      "scl",
+                                      "nor",
+                                      "len",
+                                      "len2",
+                                      "dst",
+                                      "dst2",
+                                      "dot",
+                                      "crs",
+                                      "setZero",
+                                      "lerp",
+                                      "interpolate",
+                                      "mulAdd",
+                                      "limit",
+                                      "limit2",
+                                      "clamp",
+                                      "setLength",
+                                      "setLength2",
+                                      "isUnit",
+                                      "isZero",
+                                      "epsilonEquals",
+                                      "isOnLine",
+                                      "isCollinear",
+                                      "isCollinearOpposite",
+                                      "isPerpendicular",
+                                      "hasSameDirection",
+                                      "hasOppositeDirection",
+                                      "rotate",
+                                      "rotateRad",
+                                      "setFromSpherical",
+                                      "slerp"};
+  static const char *const transforms[] = {"mul",         "traMul", "rot",   "unrotate",
+                                           "untransform", "prj",    "mul4x3"};
+  if (!gdx_new_methods(&methods)) {
+    return methods;
+  }
+  vector_share(methods, 3);
   for (int i = 0; i <= GDX_MUL43; ++i) {
-    u_set(self, transforms[i], u_bind(gdx_matrix_vector, self, 3, i));
+    gdx_share(methods, transforms[i], gdx_matrix_vector, 3, i);
   }
   for (int i = 0; i <= V3_SLERP; i++) {
-    u_set(self, names[i], u_bind(v3_method, self, i, 0));
+    gdx_share(methods, names[i], v3_method, i, 0);
   }
+  return methods;
+}
+
+static zx_value v3_new_value(ZxMathVec3 value) {
+  zx_value self =
+      zxv_record("x", zxv_number((float)value.x), "y", zxv_number((float)value.y), "z",
+                 zxv_number((float)value.z));
+  zxv_set_prototype(self, v3_methods());
   return self;
 }
 

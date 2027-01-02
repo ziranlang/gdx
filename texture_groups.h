@@ -152,14 +152,21 @@ static zx_value cube_new(zx_value context, zx_value args) {
     u_push(faces, face);
   }
   u_set(self, "_faces", faces);
-  const char *names[] = {"isManaged",      "load",     "isComplete",
-                         "getTextureData", "getWidth", "getHeight",
-                         "isPrepared",     "prepare",  "consumeCubemapData"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(cube_call, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {
+        "isManaged", "load",       "isComplete", "getTextureData",    "getWidth",
+        "getHeight", "isPrepared", "prepare",    "consumeCubemapData"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], cube_call, i, 0);
+    }
+    gdx_implement(methods, CUBE_SOURCE);
+    gdx_identify(methods, SOURCES "FacedCubemapData");
   }
-  gdx_implement(self, CUBE_SOURCE);
-  return gdx_identify(self, SOURCES "FacedCubemapData");
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 enum {
@@ -274,14 +281,22 @@ static zx_value layers_new(zx_value context, zx_value args) {
   u_set(self, "_mips", u_at(args, 1));
   u_set(self, "_images", images);
   u_set(self, "_ready", zxv_boolean(0));
-  const char *names[] = {"isPrepared",        "prepare",   "consumeTextureArrayData",
-                         "getWidth",          "getHeight", "getDepth",
-                         "getInternalFormat", "getGLType", "isManaged"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(layers_call, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {
+        "isPrepared",        "prepare",   "consumeTextureArrayData",
+        "getWidth",          "getHeight", "getDepth",
+        "getInternalFormat", "getGLType", "isManaged"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], layers_call, i, 0);
+    }
+    gdx_implement(methods, ARRAY_SOURCE);
+    gdx_identify(methods, SOURCES "FileTextureArrayData");
   }
-  gdx_implement(self, ARRAY_SOURCE);
-  return gdx_identify(self, SOURCES "FileTextureArrayData");
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 enum {
@@ -377,23 +392,29 @@ static zx_value volume_call(zx_value binding, zx_value args) {
 
 static zx_value volume_new(zx_value context, zx_value args) {
   zx_value self = zxv_record("_pixels", zxv_null());
-  const char *keys[] = {"_width",  "_height",   "_depth", "_level",
-                        "_format", "_internal", "_type"};
-  const char *getters[] = {"getWidth",       "getHeight",   "getDepth",
-                           "getMipMapLevel", "getGLFormat", "getInternalFormat",
-                           "getGLType"};
+  static const char *const keys[] = {"_width",  "_height",   "_depth", "_level",
+                                     "_format", "_internal", "_type"};
+  static const char *const getters[] = {
+      "getWidth",    "getHeight",         "getDepth", "getMipMapLevel",
+      "getGLFormat", "getInternalFormat", "getGLType"};
   for (int i = 0; i < u_count(keys); i++) {
     u_set(self, keys[i], u_at(args, i));
     u_set(self, getters[i],
           zxv_bind(source_field, zxv_list(self, zxv_string(keys[i]))));
   }
-  const char *names[] = {"isPrepared", "prepare",   "useMipMaps",
-                         "isManaged",  "getPixels", "consume3DData"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(volume_call, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "volume", 0, &methods)) {
+    static const char *const names[] = {"isPrepared", "prepare",   "useMipMaps",
+                                        "isManaged",  "getPixels", "consume3DData"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], volume_call, i, 0);
+    }
+    gdx_implement(methods, VOLUME_SOURCE);
+    gdx_identify(methods, SOURCES "CustomTexture3DData");
   }
-  gdx_implement(self, VOLUME_SOURCE);
-  return gdx_identify(self, SOURCES "CustomTexture3DData");
+
+  return self;
 }
 
 static zx_value factory_class(const char *owner, const char *name, const char *method,

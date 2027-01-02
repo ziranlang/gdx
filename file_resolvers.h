@@ -26,7 +26,8 @@ static zx_value resolver_ask(zx_value resolver, zx_value name) {
 }
 
 static zx_value resolver_typed(zx_value kind, zx_value args) {
-  const char *methods[] = {"classpath", "internal", "external", "absolute", "local"};
+  static const char *const methods[] = {"classpath", "internal", "external", "absolute",
+                                        "local"};
   return gdx_invoke(resolver_service("files"), methods[(int)zxv_as_number(kind)], args);
 }
 
@@ -41,11 +42,12 @@ static zx_value resolver_typed_new(zx_value kind, zx_value args) {
 }
 
 static zx_value resolver_class(int kind) {
-  const char *names[] = {LOADERS_NAME "resolvers.ClasspathFileHandleResolver",
-                         LOADERS_NAME "resolvers.InternalFileHandleResolver",
-                         LOADERS_NAME "resolvers.ExternalFileHandleResolver",
-                         LOADERS_NAME "resolvers.AbsoluteFileHandleResolver",
-                         LOADERS_NAME "resolvers.LocalFileHandleResolver"};
+  static const char *const names[] = {
+      LOADERS_NAME "resolvers.ClasspathFileHandleResolver",
+      LOADERS_NAME "resolvers.InternalFileHandleResolver",
+      LOADERS_NAME "resolvers.ExternalFileHandleResolver",
+      LOADERS_NAME "resolvers.AbsoluteFileHandleResolver",
+      LOADERS_NAME "resolvers.LocalFileHandleResolver"};
   return gdx_register(zxv_bind(resolver_typed_new, zxv_number(kind)), names[kind],
                       GDX_DEFAULT_CTOR, NULL);
 }
@@ -74,13 +76,20 @@ static zx_value resolver_prefix(zx_value binding, zx_value args) {
 
 static zx_value resolver_prefix_new(zx_value context, zx_value args) {
   zx_value self = zxv_record("__base", u_at(args, 0), "__prefix", u_at(args, 1));
-  const char *names[] = {"resolve", "getBaseResolver", "setBaseResolver", "getPrefix",
-                         "setPrefix"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(resolver_prefix, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"resolve", "getBaseResolver", "setBaseResolver",
+                                        "getPrefix", "setPrefix"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], resolver_prefix, i, 0);
+    }
+    gdx_implement(methods, RESOLVER_NAME);
+    gdx_identify(methods, LOADERS_NAME "resolvers.PrefixFileHandleResolver");
   }
-  gdx_implement(self, RESOLVER_NAME);
-  return gdx_identify(self, LOADERS_NAME "resolvers.PrefixFileHandleResolver");
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 /* The largest resolution that the back buffer holds. The first is the default. */
@@ -131,8 +140,14 @@ static zx_value resolution_resolver_new(zx_value context, zx_value args) {
               zxv_string("At least one Resolution needs to be supplied."), zxv_null());
   }
   zx_value self = zxv_record("baseResolver", u_at(args, 0), "descriptors", list);
-  u_set(self, "resolve", zxv_bind(resolution_resolve, self));
-  gdx_implement(self, RESOLVER_NAME);
-  return gdx_identify(self, RESOLUTION_NAME);
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_self(methods, "resolve", resolution_resolve);
+    gdx_implement(methods, RESOLVER_NAME);
+    gdx_identify(methods, RESOLUTION_NAME);
+  }
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 #endif

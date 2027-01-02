@@ -37,12 +37,13 @@ static void outline_line(zx_value target, zx_value from, zx_value to, zx_value c
 
 static void outline_frustum(zx_value target, zx_value points, zx_value color,
                             zx_value cross) {
-  const int edges[][2] = {{0, 1}, {1, 2}, {2, 3}, {3, 0}, {4, 5}, {5, 6},
-                          {6, 7}, {7, 4}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
+  static const int edges[][2] = {{0, 1}, {1, 2}, {2, 3}, {3, 0}, {4, 5}, {5, 6},
+                                 {6, 7}, {7, 4}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
   for (int i = 0; i < 12; i++) {
     outline_line(target, u_at(points, edges[i][0]), u_at(points, edges[i][1]), color);
   }
-  const int crosses[][4] = {{1, 0, 3, 2}, {2, 1, 3, 0}, {5, 4, 7, 6}, {6, 5, 7, 4}};
+  static const int crosses[][4] = {
+      {1, 0, 3, 2}, {2, 1, 3, 0}, {5, 4, 7, 6}, {6, 5, 7, 4}};
   for (int i = 0; i < 4; i++) {
     const int *c = crosses[i];
     /* Both ends share one scratch vector in libGDX, so the line is a point. */
@@ -59,7 +60,7 @@ static zx_value frustum_build(zx_value context, zx_value args) {
     outline_frustum(target, points, u_at(args, 2), u_at(args, 3));
     return zxv_undefined();
   }
-  const double defaults[][3] = {
+  static const double defaults[][3] = {
       {1, 0.66f, 0}, {1, 0, 0}, {0, 0.66f, 1}, {1, 1, 1}, {0.2f, 0.2f, 0.2f}};
   zx_value colors = zxv_array(), eye = u_get(source, "position");
   for (int i = 0; i < 5; i++) {
@@ -106,9 +107,7 @@ static zx_value outline_buffer(zx_value state, const char *key, int size) {
   zx_value held = u_get(state, key);
   if (zxv_length(held) < size) {
     held = zxv_array();
-    for (int i = 0; i < size; i++) {
-      u_push(held, zxv_number(0));
-    }
+    gdx_extend(held, size, zxv_number(0));
     u_set(state, key, held);
   }
   return held;
@@ -119,7 +118,7 @@ static zx_value outline_buffer(zx_value state, const char *key, int size) {
 static void outline_normals(zx_value state, zx_value target, zx_value renderable,
                             double length, zx_value args) {
   zx_value part = u_get(renderable, "meshPart"), mesh = draw_need(u_get(part, "mesh"));
-  const int usages[] = {8, 128, 256};
+  static const int usages[] = {8, 128, 256};
   int position = outline_offset(mesh, 1), offsets[3];
   for (int i = 0; i < 3; i++) {
     offsets[i] = outline_offset(mesh, usages[i]);

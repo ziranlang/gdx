@@ -59,7 +59,7 @@ static zx_value page_update(zx_value self, zx_value args) {
 enum { PAGE_PIXMAP, PAGE_RECTS, PAGE_TEXTURE };
 
 static zx_value page_get(zx_value binding, zx_value args) {
-  const char *fields[] = {"_image", "_rects", "_texture"};
+  static const char *const fields[] = {"_image", "_rects", "_texture"};
   return u_get(u_at(binding, 0), fields[u_int(binding, 1)]);
 }
 
@@ -76,12 +76,19 @@ static zx_value page_new(zx_value context, zx_value args) {
   u_set(self, "_dirty", zxv_boolean(0));
   u_set(self, "_rects", zxv_call0(zxv_import("./collections.c", "OrderedMap")));
   u_set(self, "_added", zxv_call0(zxv_import("./collections.c", "Array")));
-  const char *names[] = {"getPixmap", "getRects", "getTexture"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(page_get, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"getPixmap", "getRects", "getTexture"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], page_get, i, 0);
+    }
+    gdx_share_self(methods, "updateTexture", page_update);
+    gdx_identify(methods, PACKER_NAME ".Page");
   }
-  u_set(self, "updateTexture", zxv_bind(page_update, self));
-  return gdx_identify(self, PACKER_NAME ".Page");
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 static zx_value packer_page(zx_value packer) {
@@ -91,26 +98,38 @@ static zx_value packer_page(zx_value packer) {
 /* The place of one image */
 
 static zx_value rect_get(zx_value binding, zx_value args) {
-  const char *fields[] = {"x", "y", "width", "height"};
+  static const char *const fields[] = {"x", "y", "width", "height"};
   return u_get(u_get(u_at(binding, 0), "bounds"), fields[u_int(binding, 1)]);
 }
 
 static zx_value rect_new(int width, int height, int left, int top, int full_width,
                          int full_height) {
-  zx_value none = zxv_null(), zero = zxv_number(0), storage = zxv_object();
+  zx_value none = zxv_null(), zero = zxv_number(0);
   zx_value self = zxv_record("page", none, "splits", none, "pads", none);
-  gdx_number_field(self, storage, "offsetX", 1, zxv_number(left));
-  gdx_number_field(self, storage, "offsetY", 1, zxv_number(top));
-  gdx_number_field(self, storage, "originalWidth", 1, zxv_number(full_width));
-  gdx_number_field(self, storage, "originalHeight", 1, zxv_number(full_height));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"getX", "getY", "getWidth", "getHeight"};
+    gdx_share_number(methods, "offsetX", 1);
+    gdx_share_number(methods, "offsetY", 1);
+    gdx_share_number(methods, "originalWidth", 1);
+    gdx_share_number(methods, "originalHeight", 1);
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], rect_get, i, 0);
+    }
+    gdx_identify(methods, PACKER_NAME ".PixmapPackerRectangle");
+  }
+  zxv_set_prototype(self, methods);
+  zxv_set(self, zxv_string("offsetX"), gdx_field_number(zxv_number(left), 1));
+  zxv_set(self, zxv_string("offsetY"), gdx_field_number(zxv_number(top), 1));
+  zxv_set(self, zxv_string("originalWidth"),
+          gdx_field_number(zxv_number(full_width), 1));
+  zxv_set(self, zxv_string("originalHeight"),
+          gdx_field_number(zxv_number(full_height), 1));
   u_set(self, "bounds",
         zxv_invoke_values(zxv_import("./records.c", "Bounds"),
                           zxv_list(zero, zero, zxv_number(width), zxv_number(height))));
-  const char *names[] = {"getX", "getY", "getWidth", "getHeight"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(rect_get, self, i, 0));
-  }
-  return gdx_identify(self, PACKER_NAME ".PixmapPackerRectangle");
+
+  return self;
 }
 
 static zx_value rect_find(zx_value self, zx_value name, int *index) {
@@ -486,32 +505,39 @@ static zx_value packer_new(zx_value context, zx_value args) {
         zxv_invoke_values(zxv_import("./color.c", "Color"),
                           zxv_list(zero, zero, zero, zero)));
   u_set(self, "_pages", zxv_call0(zxv_import("./collections.c", "Array")));
-  const char *names[] = {"sort",
-                         "pack",
-                         "getPages",
-                         "getRect",
-                         "getPage",
-                         "getPageIndex",
-                         "dispose",
-                         "generateTextureAtlas",
-                         "updateTextureAtlas",
-                         "updateTextureRegions",
-                         "updatePageTextures",
-                         "getTransparentColor",
-                         "setTransparentColor"};
-  const char *fields[] = {
-      "getPageWidth",       "setPageWidth",     "getPageHeight",
-      "setPageHeight",      "getPageFormat",    "setPageFormat",
-      "getPadding",         "setPadding",       "getDuplicateBorder",
-      "setDuplicateBorder", "getPackToTexture", "setPackToTexture"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(packer_call, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"sort",
+                                        "pack",
+                                        "getPages",
+                                        "getRect",
+                                        "getPage",
+                                        "getPageIndex",
+                                        "dispose",
+                                        "generateTextureAtlas",
+                                        "updateTextureAtlas",
+                                        "updateTextureRegions",
+                                        "updatePageTextures",
+                                        "getTransparentColor",
+                                        "setTransparentColor"};
+    static const char *const fields[] = {
+        "getPageWidth",       "setPageWidth",     "getPageHeight",
+        "setPageHeight",      "getPageFormat",    "setPageFormat",
+        "getPadding",         "setPadding",       "getDuplicateBorder",
+        "setDuplicateBorder", "getPackToTexture", "setPackToTexture"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], packer_call, i, 0);
+    }
+    for (int i = 0; i < u_count(fields); i++) {
+      gdx_share(methods, fields[i], packer_field, i, 0);
+    }
+    gdx_implement(methods, "com.badlogic.gdx.utils.Disposable");
+    gdx_identify(methods, PACKER_NAME);
   }
-  for (int i = 0; i < u_count(fields); i++) {
-    u_set(self, fields[i], u_bind(packer_field, self, i, 0));
-  }
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
-  return gdx_identify(self, PACKER_NAME);
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 /* Saving a packer as an atlas file with one picture for every page */
@@ -619,8 +645,14 @@ static zx_value save_call(zx_value self, zx_value args) {
 
 static zx_value save_new(zx_value context, zx_value args) {
   zx_value self = zxv_object();
-  u_set(self, "save", zxv_bind(save_call, self));
-  return gdx_identify(self, PACKER_IO);
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_self(methods, "save", save_call);
+    gdx_identify(methods, PACKER_IO);
+  }
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 /* Many small images on a few large pages, while the program runs. */

@@ -65,11 +65,15 @@ static zx_value atlas_resolver_new(zx_value context, zx_value args) {
   if (manager) {
     u_set(self, "_name", u_at(args, 1));
   }
-  u_set(self, "getAtlas", u_bind(atlas_resolver_call, self, 0, 0));
-  u_set(self, "getImage", u_bind(atlas_resolver_call, self, 1, 0));
-  gdx_implement(self, RESOLVER);
-  gdx_implement(self, json ? MAP_TILED "AtlasTmjMapLoader.AtlasResolver"
-                           : MAP_TILED "AtlasTmxMapLoader.AtlasResolver");
+  zx_value methods;
+  if (gdx_class(self, "atlas_resolver", json, &methods)) {
+    gdx_share(methods, "getAtlas", atlas_resolver_call, 0, 0);
+    gdx_share(methods, "getImage", atlas_resolver_call, 1, 0);
+    gdx_implement(methods, RESOLVER);
+    gdx_implement(methods, json ? MAP_TILED "AtlasTmjMapLoader.AtlasResolver"
+                                : MAP_TILED "AtlasTmxMapLoader.AtlasResolver");
+  }
+
   char name[128];
   snprintf(name, sizeof name, "%sAtlasTm%sMapLoader.AtlasResolver.%sAtlasResolver",
            MAP_TILED, json ? "j" : "x", manager ? "AssetManager" : "Direct");
@@ -151,7 +155,7 @@ static zx_value map_files(zx_value self, zx_value file) {
     map_layer_files(node_child(root, "layers"), file, files);
     return files;
   }
-  const char *tags[] = {"tileset", "imagelayer"};
+  static const char *const tags[] = {"tileset", "imagelayer"};
   for (int k = 0; k < 2; k++) {
     zx_value all =
         zxv_method1(root, "getChildrenByNameRecursively", zxv_string(tags[k]));
@@ -387,8 +391,8 @@ static zx_value map_loader_new(zx_value context, zx_value args) {
   int json = kind == MAPS_BASE_JSON || kind == MAPS_JSON || kind == MAPS_ATLAS_JSON;
   int packed = kind == MAPS_ATLAS_XML || kind == MAPS_ATLAS_JSON,
       plain = kind == MAPS_XML || kind == MAPS_JSON;
-  const char *empty[] = {"_root",      "_map",    "_ids",     "_later",
-                         "_templates", "_sheets", "_classes", "_atlas"};
+  static const char *const empty[] = {"_root",      "_map",    "_ids",     "_later",
+                                      "_templates", "_sheets", "_classes", "_atlas"};
   for (int i = 0; i < u_count(empty); i++) {
     u_set(self, empty[i], zxv_null());
   }
@@ -400,7 +404,7 @@ static zx_value map_loader_new(zx_value context, zx_value args) {
         json ? zxv_call0(zxv_import("./records.c", "JsonReader"))
              : zxv_call0(zxv_import("./records.c", "XmlReader")));
   if (kind == MAPS_ANY) {
-    const char *names[] = {"_tmx", "_tmj", "_atlasTmx", "_atlasTmj"};
+    static const char *const names[] = {"_tmx", "_tmj", "_atlasTmx", "_atlasTmj"};
     for (int i = 0; i < 4; i++) {
       u_set(self, names[i],
             map_loader_new(zxv_number(MAPS_XML + i), zxv_list(resolver)));

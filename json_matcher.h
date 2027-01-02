@@ -176,7 +176,7 @@ static void json_process_with(zx_value processor, zx_value capture) {
 static zx_value json_process_run(zx_value context, zx_value args) {
   zx_value self = u_at(context, 0), pattern = u_at(context, 1),
            capture = u_get(pattern, "capture");
-  const char *owners[] = {"processor", "__processor"};
+  static const char *const owners[] = {"processor", "__processor"};
   for (int i = 0; i < 2; i++) {
     zx_value processor = u_get(i ? self : pattern, owners[i]);
     if (!u_is_null(processor)) {
@@ -569,12 +569,12 @@ static zx_value json_matcher_call(zx_value binding, zx_value args) {
 
 static zx_value json_matcher_new(zx_value context, zx_value args) {
   zx_value self = json_skimmer_new(zxv_null(), zxv_array());
-  const char *lists[] = {"__original", "__everything", "__data", "__processing",
-                         "__processor"};
+  static const char *const lists[] = {"__original", "__everything", "__data",
+                                      "__processing", "__processor"};
   for (int i = 0; i < u_count(lists); i++) {
     u_set(self, lists[i], zxv_null());
   }
-  const char *counts[] = {"__depth", "__captured", "__total", "__ends"};
+  static const char *const counts[] = {"__depth", "__captured", "__total", "__ends"};
   for (int i = 0; i < u_count(counts); i++) {
     u_number(self, counts[i], 0);
   }
@@ -582,18 +582,23 @@ static zx_value json_matcher_new(zx_value context, zx_value args) {
   u_set(self, "__path", zxv_array());
   u_set(self, "__stoppable", zxv_boolean(1));
   u_set(self, "__rejected", zxv_boolean(0));
-  u_set(self, "push", zxv_bind(json_matcher_push, self));
-  u_set(self, "pop", zxv_bind(json_matcher_pop, self));
-  u_set(self, "value", zxv_bind(json_matcher_value, self));
-  u_set(self, "parse", zxv_bind(json_matcher_parse, self));
-  u_set(self, "parseValue", zxv_bind(json_matcher_parse_value, self));
-  u_set(self, "addPattern", zxv_bind(json_add_pattern, self));
-  const char *names[] = {"setProcessor", "stop",  "end",      "reject",
-                         "rejectAll",    "clear", "clearAll", "depth",
-                         "pattern",      "path",  "parent"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(json_matcher_call, self, i, 0));
+  zx_value methods;
+  if (gdx_class(self, "json_matcher", 0, &methods)) {
+    static const char *const names[] = {"setProcessor", "stop",  "end",      "reject",
+                                        "rejectAll",    "clear", "clearAll", "depth",
+                                        "pattern",      "path",  "parent"};
+    gdx_share_self(methods, "push", json_matcher_push);
+    gdx_share_self(methods, "pop", json_matcher_pop);
+    gdx_share_self(methods, "value", json_matcher_value);
+    gdx_share_self(methods, "parse", json_matcher_parse);
+    gdx_share_self(methods, "parseValue", json_matcher_parse_value);
+    gdx_share_self(methods, "addPattern", json_add_pattern);
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], json_matcher_call, i, 0);
+    }
+    gdx_identify(methods, JSON_MATCHER_NAME);
   }
+
   /* Java passes the patterns as one array and other languages as arguments. */
   zx_value patterns = zxv_is_array(u_at(args, 0)) ? u_at(args, 0) : args;
   for (int i = 0; i < (int)zxv_length(patterns); i++) {
@@ -601,6 +606,6 @@ static zx_value json_matcher_new(zx_value context, zx_value args) {
       json_add_pattern(self, zxv_list(u_at(patterns, i)));
     }
   }
-  return gdx_identify(self, JSON_MATCHER_NAME);
+  return self;
 }
 #endif

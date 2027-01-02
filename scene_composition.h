@@ -229,11 +229,16 @@ static void composition_init(zx_value self, int kind, zx_value args) {
   int many = kind == ACT_PARALLEL || kind == ACT_SEQUENCE;
   u_set(self, "child", zxv_null());
   u_number(self, "index", 0);
-  u_set(self, "act", zxv_bind(composition_tick, self));
-  const char *names[] = {"setActor", "setTarget", "restart", "reset", "toString"};
-  for (int i = 0; i < 5; i++) {
-    u_set(self, names[i], u_bind(composition_method, self, i, 0));
+  zx_value methods;
+  if (gdx_class(self, "composition_init", 0, &methods)) {
+    static const char *const names[] = {"setActor", "setTarget", "restart", "reset",
+                                        "toString"};
+    gdx_share_self(methods, "act", composition_tick);
+    for (int i = 0; i < 5; i++) {
+      gdx_share(methods, names[i], composition_method, i, 0);
+    }
   }
+
   if (many) {
     u_set(self, "steps",
           zxv_call1(zxv_import("./collections.c", "Array"), zxv_number(4)));

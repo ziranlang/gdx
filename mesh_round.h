@@ -6,7 +6,7 @@
 static zx_value ring_point(zx_value center, zx_value normal, zx_value tangent,
                            zx_value binormal, float w, float h, float x, float y,
                            float u, float v) {
-  const char *axis[] = {"x", "y", "z"};
+  static const char *const axis[] = {"x", "y", "z"};
   float point[3];
   for (int i = 0; i < 3; i++) {
     float dx = (float)u_num(tangent, axis[i]) * w * x,

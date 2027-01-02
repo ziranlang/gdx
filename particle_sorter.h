@@ -114,13 +114,19 @@ static zx_value sorter_method(zx_value binding, zx_value args) {
 static zx_value sorter_new(zx_value distance, zx_value args) {
   zx_value self = zxv_record("camera", zxv_null(), "__capacity", zxv_number(0),
                              "__indices", zxv_null());
-  const char *names[] = {"ensureCapacity", "sort", "setCamera", "qsort"};
+
   int far = zxv_as_number(distance);
-  for (int i = 0; i < u_count(names) - !far; i++) {
-    u_set(self, names[i], u_bind(sorter_method, self, i, far));
+  zx_value methods;
+  if (gdx_class(self, "sorter", far, &methods)) {
+    static const char *const names[] = {"ensureCapacity", "sort", "setCamera", "qsort"};
+    for (int i = 0; i < u_count(names) - !far; i++) {
+      gdx_share(methods, names[i], sorter_method, i, far);
+    }
+    gdx_implement(methods, SORTER);
+    gdx_identify(methods, far ? SORTER ".Distance" : SORTER ".None");
   }
-  gdx_implement(self, SORTER);
-  return gdx_identify(self, far ? SORTER ".Distance" : SORTER ".None");
+
+  return self;
 }
 
 static zx_value sorter_class(void) {
@@ -137,10 +143,10 @@ static zx_value sorter_class(void) {
 #define RENDERERS PARTICLES "renderers."
 
 static zx_value render_data_new(zx_value kind, zx_value args) {
-  const char *classes[] = {RENDERERS "ParticleControllerRenderData",
-                           RENDERERS "BillboardControllerRenderData",
-                           RENDERERS "PointSpriteControllerRenderData",
-                           RENDERERS "ModelInstanceControllerRenderData"};
+  static const char *const classes[] = {RENDERERS "ParticleControllerRenderData",
+                                        RENDERERS "BillboardControllerRenderData",
+                                        RENDERERS "PointSpriteControllerRenderData",
+                                        RENDERERS "ModelInstanceControllerRenderData"};
   int which = zxv_as_number(kind);
   zx_value self = zxv_record("controller", zxv_null(), "positionChannel", zxv_null(),
                              "colorChannel", zxv_null(), "scaleChannel", zxv_null(),

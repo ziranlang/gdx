@@ -114,8 +114,8 @@ static zx_value set_method(zx_value binding, zx_value args) {
   }
   if (op == SET_FIRST) {
     if (!size) {
-      const char *texts[] = {"ObjectSet is empty.", "IntSet is empty.",
-                             "LongSet is empty.", "Array is empty."};
+      static const char *const texts[] = {"ObjectSet is empty.", "IntSet is empty.",
+                                          "LongSet is empty.", "Array is empty."};
       int kind = u_num(self, "__gdxSetKind"),
           ordered = !u_is_undefined(u_get(self, "__order"));
       gdx_raise("IllegalStateException",
@@ -180,21 +180,27 @@ static zx_value set_new(zx_value kind, zx_value args) {
   u_number(self, "size", 0);
   u_number(self, "__load", load);
   table_begin(self, table_size(zxv_is_number(first) ? u_int(args, 0) : 51, load));
-  const char *names[] = {"add",      "addAll",   "remove",   "contains", "get",
-                         "first",    "isEmpty",  "notEmpty", "clear",    "equals",
-                         "hashCode", "toString", "iterator"};
-  for (int i = 0; i <= SET_ITERATOR; i++) {
-    if (i != SET_GET || u_value_number(kind) == M_OBJECT) {
-      u_set(self, names[i], u_bind(set_method, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "set", (int)zxv_as_number(kind), &methods)) {
+    static const char *const names[] = {
+        "add",      "addAll", "remove", "contains", "get",      "first",   "isEmpty",
+        "notEmpty", "clear",  "equals", "hashCode", "toString", "iterator"};
+    for (int i = 0; i <= SET_ITERATOR; i++) {
+      if (i != SET_GET || u_value_number(kind) == M_OBJECT) {
+        gdx_share(methods, names[i], set_method, i, 0);
+      }
     }
+    capacity_share(methods);
+    gdx_identify(methods, set_type_name(zxv_as_number(kind)));
   }
-  capacity_bind(self);
+
   if (copy && zxv_equal(u_get(first, "__gdxSetKind"), kind)) {
     table_copy(self, first);
   } else if (copy) {
     set_bulk(self, args);
   }
-  return gdx_identify(self, set_type_name(zxv_as_number(kind)));
+  return self;
 }
 
 static zx_value set_with(zx_value kind, zx_value args) {

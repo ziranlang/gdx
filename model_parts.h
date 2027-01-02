@@ -17,7 +17,7 @@ static zx_value mesh_set(zx_value self, zx_value args) {
   if (copy && u_is_null(other)) {
     record_null();
   }
-  const char *names[] = {"id", "mesh", "offset", "size", "primitiveType"};
+  static const char *const names[] = {"id", "mesh", "offset", "size", "primitiveType"};
   for (int i = 0; i < 5; i++) {
     u_set(self, names[i], copy ? u_get(other, names[i]) : u_at(args, i));
   }
@@ -37,7 +37,7 @@ static zx_value mesh_equals(zx_value self, zx_value args) {
   if (!u_is_object(other) || !zxv_truth(u_get(other, "__meshPart"))) {
     return zxv_boolean(0);
   }
-  const char *keys[] = {"mesh", "primitiveType", "offset", "size"};
+  static const char *const keys[] = {"mesh", "primitiveType", "offset", "size"};
   for (int i = 0; i < 4; i++) {
     if (!zxv_equal(u_get(self, keys[i]), u_get(other, keys[i]))) {
       return zxv_boolean(0);
@@ -80,22 +80,31 @@ static zx_value mesh_part_render(zx_value self, zx_value args) {
 }
 
 static zx_value mesh_part_new(zx_value binding, zx_value args) {
-  zx_value self = zxv_record("__meshPart", zxv_boolean(1), "id", zxv_null(), "mesh",
-                             zxv_null(), "center", model_vec3(), "halfExtents",
-                             model_vec3()),
-           storage = zxv_object();
-  gdx_number_field(self, storage, "offset", 1, zxv_number(0));
-  gdx_number_field(self, storage, "size", 1, zxv_number(0));
-  gdx_number_field(self, storage, "primitiveType", 1, zxv_number(0));
-  gdx_number_field(self, storage, "radius", 0, zxv_number(-1));
-  u_set(self, "update", zxv_bind(mesh_part_update, self));
-  u_set(self, "set", zxv_bind(mesh_set, self));
-  u_set(self, "render", zxv_bind(mesh_part_render, self));
-  u_set(self, "equals", zxv_bind(mesh_equals, self));
+  zx_value self =
+      zxv_record("__meshPart", zxv_boolean(1), "id", zxv_null(), "mesh", zxv_null(),
+                 "center", model_vec3(), "halfExtents", model_vec3());
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_number(methods, "offset", 1);
+    gdx_share_number(methods, "size", 1);
+    gdx_share_number(methods, "primitiveType", 1);
+    gdx_share_number(methods, "radius", 0);
+    gdx_share_self(methods, "update", mesh_part_update);
+    gdx_share_self(methods, "set", mesh_set);
+    gdx_share_self(methods, "render", mesh_part_render);
+    gdx_share_self(methods, "equals", mesh_equals);
+    gdx_identify(methods, "com.badlogic.gdx.graphics.g3d.model.MeshPart");
+  }
+  zxv_set_prototype(self, methods);
+  zxv_set(self, zxv_string("offset"), gdx_field_number(zxv_number(0), 1));
+  zxv_set(self, zxv_string("size"), gdx_field_number(zxv_number(0), 1));
+  zxv_set(self, zxv_string("primitiveType"), gdx_field_number(zxv_number(0), 1));
+  zxv_set(self, zxv_string("radius"), gdx_field_number(zxv_number(-1), 0));
+
   if (!u_is_undefined(u_at(args, 0))) {
     mesh_set(self, args);
   }
-  return gdx_identify(self, "com.badlogic.gdx.graphics.g3d.model.MeshPart");
+  return self;
 }
 
 static zx_value renderable_set(zx_value self, zx_value args) {
@@ -105,7 +114,8 @@ static zx_value renderable_set(zx_value self, zx_value args) {
   }
   zxv_method1(u_get(self, "worldTransform"), "set", u_get(other, "worldTransform"));
   zxv_method1(u_get(self, "meshPart"), "set", u_get(other, "meshPart"));
-  const char *refs[] = {"material", "environment", "shader", "bones", "userData"};
+  static const char *const refs[] = {"material", "environment", "shader", "bones",
+                                     "userData"};
   for (int i = 0; i < u_count(refs); i++) {
     u_set(self, refs[i], u_get(other, refs[i]));
   }
@@ -117,8 +127,14 @@ static zx_value renderable_new(zx_value binding, zx_value args) {
                              mesh_part_new(binding, zxv_array()), "material",
                              zxv_null(), "environment", zxv_null(), "shader",
                              zxv_null(), "bones", zxv_null(), "userData", zxv_null());
-  u_set(self, "set", zxv_bind(renderable_set, self));
-  return gdx_identify(self, "com.badlogic.gdx.graphics.g3d.Renderable");
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_self(methods, "set", renderable_set);
+    gdx_identify(methods, "com.badlogic.gdx.graphics.g3d.Renderable");
+  }
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 static zx_value node_part_new(zx_value binding, zx_value args);
@@ -158,17 +174,29 @@ static zx_value node_part_new(zx_value binding, zx_value args) {
       zxv_record("meshPart", u_is_undefined(u_at(args, 0)) ? zxv_null() : u_at(args, 0),
                  "material", u_is_undefined(u_at(args, 1)) ? zxv_null() : u_at(args, 1),
                  "invBoneBindTransforms", zxv_null(), "bones", zxv_null());
-  gdx_number_field(self, zxv_object(), "enabled", 4, zxv_boolean(1));
-  u_set(self, "copy", u_bind(node_part_method, self, 0, 0));
-  u_set(self, "setRenderable", u_bind(node_part_method, self, 1, 0));
-  return gdx_identify(self, "com.badlogic.gdx.graphics.g3d.model.NodePart");
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_number(methods, "enabled", 4);
+    gdx_share(methods, "copy", node_part_method, 0, 0);
+    gdx_share(methods, "setRenderable", node_part_method, 1, 0);
+    gdx_identify(methods, "com.badlogic.gdx.graphics.g3d.model.NodePart");
+  }
+  zxv_set_prototype(self, methods);
+  zxv_set(self, zxv_string("enabled"), gdx_field_number(zxv_boolean(1), 4));
+
+  return self;
 }
 
 static zx_value model_animation_new(zx_value binding, zx_value args) {
   zx_value self = zxv_record("id", zxv_null(), "nodeAnimations",
                              zxv_call0(zxv_import("./collections.c", "Array")));
-  gdx_number_field(self, zxv_object(), "duration", 0, zxv_number(0));
-  return gdx_identify(self, "com.badlogic.gdx.graphics.g3d.model.Animation");
+  zx_value methods;
+  if (gdx_class(self, "model_animation", 0, &methods)) {
+    gdx_share_number(methods, "duration", GDX_FLOAT);
+    gdx_identify(methods, "com.badlogic.gdx.graphics.g3d.model.Animation");
+  }
+  u_number(self, "duration", 0);
+  return self;
 }
 
 static zx_value node_animation_new(zx_value binding, zx_value args) {
@@ -179,8 +207,13 @@ static zx_value node_animation_new(zx_value binding, zx_value args) {
 
 static zx_value node_keyframe_new(zx_value binding, zx_value args) {
   zx_value self = zxv_record("value", u_at(args, 1));
-  gdx_number_field(self, zxv_object(), "keytime", 0, u_at(args, 0));
-  return gdx_identify(self, "com.badlogic.gdx.graphics.g3d.model.NodeKeyframe");
+  zx_value methods;
+  if (gdx_class(self, "node_keyframe", 0, &methods)) {
+    gdx_share_number(methods, "keytime", GDX_FLOAT);
+    gdx_identify(methods, "com.badlogic.gdx.graphics.g3d.model.NodeKeyframe");
+  }
+  u_set(self, "keytime", u_at(args, 0));
+  return self;
 }
 
 static const char *info_keys[] = {"position", "normal", "color", "uv"};
@@ -239,21 +272,30 @@ static zx_value info_method(zx_value binding, zx_value args) {
 }
 
 static zx_value vertex_info_new(zx_value binding, zx_value args) {
-  zx_value self = zxv_record("position", model_vec3(), "normal", model_vec3(), "color",
-                             zxv_call0(zxv_import("./color.c", "Color")), "uv",
-                             zxv_call0(zxv_import("./gdx.c", "Vector2"))),
-           storage = zxv_object();
-  const char *methods[] = {"setPos", "setNor", "setCol", "setUV",
-                           "reset",  "set",    "lerp"};
-  for (int i = 0; i < 4; i++) {
-    gdx_number_field(self, storage, info_flags[i], 4, zxv_boolean(0));
+  zx_value vector = zxv_import("./vector3.c", "Vector3"), zero = zxv_number(0),
+           one = zxv_number(1), off = zxv_boolean(0);
+  zx_value color =
+      zxv_call(zxv_import("./color.c", "Color"), zxv_list(one, one, one, one));
+  zx_value self = zxv_record("position", zxv_call0(vector), "normal",
+                             zxv_call3(vector, zero, one, zero), "color", color, "uv",
+                             zxv_call0(zxv_import("./gdx.c", "Vector2")), "hasPosition",
+                             off, "hasNormal", off, "hasColor", off, "hasUV", off);
+
+  static zx_value shared;
+  if (gdx_new_methods(&shared)) {
+    static const char *const methods[] = {"setPos", "setNor", "setCol", "setUV",
+                                          "reset",  "set",    "lerp"};
+    for (int i = 0; i < 4; i++) {
+      gdx_share_number(shared, info_flags[i], 4);
+    }
+    for (int i = 0; i < u_count(methods); i++) {
+      gdx_share(shared, methods[i], info_method, i, 0);
+    }
+    gdx_implement(shared, "com.badlogic.gdx.utils.Pool.Poolable");
+    gdx_identify(shared,
+                 "com.badlogic.gdx.graphics.g3d.utils.MeshPartBuilder.VertexInfo");
   }
-  for (int i = 0; i < u_count(methods); i++) {
-    u_set(self, methods[i], u_bind(info_method, self, i, 0));
-  }
-  info_reset(self);
-  gdx_implement(self, "com.badlogic.gdx.utils.Pool.Poolable");
-  return gdx_identify(self,
-                      "com.badlogic.gdx.graphics.g3d.utils.MeshPartBuilder.VertexInfo");
+  zxv_set_prototype(self, shared);
+  return self;
 }
 #endif

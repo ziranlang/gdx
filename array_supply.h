@@ -16,11 +16,7 @@ static zx_value array_nulls(int size) {
   if (size < 0) {
     gdx_raise("NegativeArraySizeException", "#", size, 0, 0);
   }
-  zx_value items = zxv_array();
-  for (int i = 0; i < size; i++) {
-    u_push(items, zxv_null());
-  }
-  return items;
+  return gdx_extend(zxv_array(), size, zxv_null());
 }
 
 static zx_value array_supply(zx_value type, int size) {

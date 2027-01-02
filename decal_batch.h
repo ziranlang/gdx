@@ -49,7 +49,7 @@ static void batch_initialize(zx_value self, int size) {
           zxv_call3(kind, zxv_number(1), zxv_number(3), zxv_string("a_position")),
           zxv_call3(kind, zxv_number(4), zxv_number(4), zxv_string("a_color")),
           zxv_call3(kind, zxv_number(16), zxv_number(2), zxv_string("a_texCoord0"))));
-  const int corners[] = {0, 2, 1, 1, 2, 3};
+  static const int corners[] = {0, 2, 1, 1, 2, 3};
   for (int i = 0; i < size * 6; i++) {
     u_push(indices, zxv_number((int16_t)(i / 6 * 4 + corners[i % 6])));
   }
@@ -159,13 +159,21 @@ static zx_value batch_call(zx_value binding, zx_value args) {
 static zx_value batch_new(zx_value context, zx_value args) {
   int sized = gdx_count(args) > 1;
   zx_value self = zxv_record("_groups", zxv_array(), "_strategy", u_at(args, sized));
-  const char *names[] = {"setGroupStrategy", "initialize", "getSize", "add", "flush",
-                         "dispose"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(batch_call, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {
+        "setGroupStrategy", "initialize", "getSize", "add", "flush", "dispose"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], batch_call, i, 0);
+    }
+    gdx_implement(methods, "com.badlogic.gdx.utils.Disposable");
+    gdx_identify(methods, DECALS "DecalBatch");
   }
+  zxv_set_prototype(self, methods);
+
   batch_initialize(self, sized ? u_int(args, 0) : 1000);
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
-  return gdx_identify(self, DECALS "DecalBatch");
+
+  return self;
 }
 #endif

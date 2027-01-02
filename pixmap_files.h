@@ -256,12 +256,20 @@ static zx_value png_new(zx_value context, zx_value args) {
   }
   zx_value self = zxv_record("_flip", zxv_boolean(1), "_level", zxv_number(-1),
                              "_ended", zxv_boolean(0));
-  const char *names[] = {"setFlipY", "setCompression", "write", "dispose"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(png_call, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"setFlipY", "setCompression", "write",
+                                        "dispose"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], png_call, i, 0);
+    }
+    gdx_implement(methods, "com.badlogic.gdx.utils.Disposable");
+    gdx_identify(methods, PIXMAP_IO ".PNG");
   }
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
-  return gdx_identify(self, PIXMAP_IO ".PNG");
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 static zx_value pixmap_io_new(zx_value context, zx_value args) {

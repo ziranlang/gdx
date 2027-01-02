@@ -59,7 +59,7 @@ static zx_value image_button_begin(zx_value self, zx_value args) {
     style = skin_style(args, 0, IMAGE_BUTTON_STYLE, "default");
   } else if (u_is_null(first) || u_is_function(u_get(first, "getMinWidth"))) {
     style = zxv_call0(zxv_import("./records.c", "ImageButtonStyle"));
-    const char *states[] = {"imageUp", "imageDown", "imageChecked"};
+    static const char *const states[] = {"imageUp", "imageDown", "imageChecked"};
     for (int i = 0; i < 3; i++) {
       if (!i || !u_is_undefined(u_at(args, i))) {
         u_set(style, states[i], u_at(args, i));
@@ -81,13 +81,19 @@ static zx_value image_button_begin(zx_value self, zx_value args) {
 
 static zx_value image_button_new(zx_value binding, zx_value args) {
   zx_value self = button_new(binding, zxv_array());
-  hook_share(self, image_button_hooks);
-  scene_read(self, "_image", "getImage");
-  u_set(self, "getImageCell", zxv_bind(image_button_cell, self));
-  u_set(self, "setStyle", zxv_bind(image_button_style, self));
-  u_set(self, "toString", zxv_bind(image_button_text, self));
+
+  zx_value methods;
+  if (gdx_class(self, "image_button", 0, &methods)) {
+    gdx_share_self(methods, "getImageCell", image_button_cell);
+    gdx_share_self(methods, "setStyle", image_button_style);
+    gdx_share_self(methods, "toString", image_button_text);
+    hook_share(methods, image_button_hooks);
+    scene_share_read(methods, "_image", "getImage");
+    gdx_identify(methods, SCENE_BASE "ui.ImageButton");
+  }
+
   u_set(self, "_given", args);
   scene_start(self, zxv_bind(image_button_begin, self));
-  return gdx_identify(self, SCENE_BASE "ui.ImageButton");
+  return self;
 }
 #endif

@@ -480,9 +480,7 @@ enum { GLYPH_PAGE_SIZE = 512, GLYPH_PAGES = 65536 / GLYPH_PAGE_SIZE };
 
 static zx_value glyph_array(int length, zx_value initial) {
   zx_value values = zxv_array();
-  for (int i = 0; i < length; i++) {
-    zxv_set(values, zxv_number(i), initial);
-  }
+  gdx_extend(values, length, initial);
   return values;
 }
 
@@ -554,27 +552,40 @@ static zx_value model_add_mesh(zx_value self, zx_value args) {
   return zxv_method1(meshes, "add", mesh);
 }
 
+static void record_share(zx_value methods, int kind) {
+  const GdxRecordType *type = &record_types[kind];
+  if (strcmp(type->name, "Glyph") == 0) {
+    gdx_share(methods, "getKerning", glyph_kerning, 0, 0);
+    gdx_share(methods, "setKerning", glyph_kerning, 1, 0);
+    gdx_share_self(methods, "toString", glyph_text);
+  } else if (strcmp(type->name, "ModelData") == 0) {
+    gdx_share_self(methods, "addMesh", model_add_mesh);
+  }
+  for (int i = 0; i < type->count; i++) {
+    if (type->fields[i].type <= 4) {
+      gdx_share_number(methods, type->fields[i].name, type->fields[i].type);
+    }
+  }
+  for (int id = kind; id >= 0; id = record_types[id].parent) {
+    zxv_set(methods, gdx_marker(zxv_string(record_types[id].class_name)),
+            zxv_boolean(1));
+  }
+  u_set(methods, "__gdxConcreteClass", zxv_string(type->class_name));
+}
+
 static zx_value record_value(int kind, zx_value args) {
   const GdxRecordType *type = &record_types[kind];
-  zx_value self = zxv_object(), storage = zxv_object();
+  zx_value self = zxv_object(), methods;
+  if (gdx_class(self, "record", kind, &methods)) {
+    record_share(methods, kind);
+  }
+
   u_number(self, "__gdxRecord", kind);
-  for (int id = kind; id >= 0; id = record_types[id].parent) {
-    zxv_set(self, gdx_marker(zxv_string(record_types[id].class_name)), zxv_boolean(1));
-  }
-  u_set(self, "__gdxConcreteClass", zxv_string(type->class_name));
-  if (strcmp(type->name, "Glyph") == 0) {
-    u_set(self, "getKerning", u_bind(glyph_kerning, self, 0, 0));
-    u_set(self, "setKerning", u_bind(glyph_kerning, self, 1, 0));
-    u_set(self, "toString", zxv_bind(glyph_text, self));
-  } else if (strcmp(type->name, "ModelData") == 0) {
-    u_set(self, "addMesh", zxv_bind(model_add_mesh, self));
-  }
   for (int i = 0; i < type->count; i++) {
     const GdxRecordField *field = &type->fields[i];
     zx_value initial = zxv_null();
     if (field->type <= 4) {
-      gdx_number_field(self, storage, field->name, field->type,
-                       zxv_number(field->initial));
+      u_number(self, field->name, field->initial);
     } else {
       if (field->type == 6 && field->initial == 1) {
         initial = record_color(
@@ -714,25 +725,34 @@ static zx_value drawable_method(zx_value binding, zx_value args) {
 
 static zx_value drawable_constructor(zx_value binding, zx_value args) {
   zx_value self = zxv_object(), source = u_at(args, 0);
-  const char *methods[] = {"getLeftWidth",    "setLeftWidth",    "getRightWidth",
-                           "setRightWidth",   "getTopHeight",    "setTopHeight",
-                           "getBottomHeight", "setBottomHeight", "getMinWidth",
-                           "setMinWidth",     "getMinHeight",    "setMinHeight",
-                           "getName",         "setName",         "toString",
-                           "setMinSize",      "setPadding"};
+
   for (int i = 0; i < 7; i++) {
     u_set(self, drawable_fields[i], i == 6 ? zxv_null() : zxv_number(0));
   }
-  for (int i = 0; i < u_count(methods); i++) {
-    u_set(self, methods[i], u_bind(drawable_method, self, i, 0));
+  static zx_value shared;
+  if (gdx_new_methods(&shared)) {
+    static const char *const methods[] = {
+        "getLeftWidth", "setLeftWidth", "getRightWidth",   "setRightWidth",
+        "getTopHeight", "setTopHeight", "getBottomHeight", "setBottomHeight",
+        "getMinWidth",  "setMinWidth",  "getMinHeight",    "setMinHeight",
+        "getName",      "setName",      "toString",        "setMinSize",
+        "setPadding"};
+    for (int i = 0; i < u_count(methods); i++) {
+      gdx_share(shared, methods[i], drawable_method, i, 0);
+    }
+    gdx_share_self(shared, "draw", base_draw);
+    gdx_identify(shared, "com.badlogic.gdx.scenes.scene2d.utils.Drawable");
+    gdx_identify(shared, "com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable");
   }
+  zxv_set_prototype(self, shared);
+
   if (!u_is_undefined(source)) {
     if (u_is_null(source)) {
       record_null();
     }
-    const char *getters[] = {"getLeftWidth",    "getRightWidth", "getTopHeight",
-                             "getBottomHeight", "getMinWidth",   "getMinHeight",
-                             "getName"};
+    static const char *const getters[] = {
+        "getLeftWidth", "getRightWidth", "getTopHeight", "getBottomHeight",
+        "getMinWidth",  "getMinHeight",  "getName"};
     for (int i = 0; i < 7; i++) {
       zx_value getter = u_get(source, getters[i]);
       if (!u_is_undefined(getter)) {
@@ -740,9 +760,8 @@ static zx_value drawable_constructor(zx_value binding, zx_value args) {
       }
     }
   }
-  u_set(self, "draw", zxv_bind(base_draw, self));
-  gdx_identify(self, "com.badlogic.gdx.scenes.scene2d.utils.Drawable");
-  return gdx_identify(self, "com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable");
+
+  return self;
 }
 
 #include "records_drawable.h"

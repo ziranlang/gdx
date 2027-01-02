@@ -469,18 +469,23 @@ static zx_value field_listener_new(zx_value binding, zx_value args) {
   int area = u_int(binding, 1);
   u_set(listener, "_field", u_at(args, 0));
   u_set(listener, "_area", zxv_boolean(area));
-  hook_share(listener, field_listener_hooks);
-  u_set(listener, "clicked", zxv_bind(listener_clicked, listener));
-  const int pointers[] = {INPUT_DOWN, INPUT_UP, INPUT_MOVE};
-  for (int i = 0; i < u_count(pointers); i++) {
-    u_set(listener, input_methods[pointers[i]],
-          u_bind(listener_pointer, listener, pointers[i], 0));
+
+  zx_value methods;
+  if (gdx_class(listener, "field_listener", 0, &methods)) {
+    static const int pointers[] = {INPUT_DOWN, INPUT_UP, INPUT_MOVE};
+    gdx_share_self(methods, "clicked", listener_clicked);
+    for (int i = 0; i < u_count(pointers); i++) {
+      gdx_share(methods, input_methods[pointers[i]], listener_pointer, pointers[i], 0);
+    }
+    gdx_share(methods, "keyDown", listener_keys, INPUT_KEY_DOWN, 0);
+    gdx_share(methods, "keyUp", listener_keys, INPUT_KEY_UP, 0);
+    gdx_identify(methods, FIELD_LISTENER);
+    hook_share(methods, field_listener_hooks);
   }
-  u_set(listener, "keyDown", u_bind(listener_keys, listener, INPUT_KEY_DOWN, 0));
-  u_set(listener, "keyUp", u_bind(listener_keys, listener, INPUT_KEY_UP, 0));
+
   u_set(listener, "keyTyped",
         area ? zxv_bind(area_typed, listener) : zxv_bind(listener_typed, listener));
-  gdx_identify(listener, FIELD_LISTENER);
+
   if (area) {
     hook_share(listener, area_listener_hooks);
     gdx_identify(listener, AREA_LISTENER);
@@ -501,14 +506,17 @@ static zx_value area_create_listener(zx_value unused, zx_value args) {
 }
 
 static void field_input_init(zx_value self) {
-  const char *nothing[] = {"_inputListener", "_fieldListener", "_repeat", "_repeatKey"};
+  static const char *const nothing[] = {"_inputListener", "_fieldListener", "_repeat",
+                                        "_repeatKey"};
   for (int i = 0; i < u_count(nothing); i++) {
     u_set(self, nothing[i], zxv_null());
   }
-  scene_read(self, "_inputListener", "getDefaultInputListener");
-  u_set(
-      self, "setTextFieldListener",
-      zxv_bind(scene_set, zxv_list(self, zxv_string("_fieldListener"), zxv_number(5))));
-  u_set(self, "next", zxv_bind(field_next, self));
+
+  zx_value methods;
+  if (gdx_class(self, "field_input_init", 0, &methods)) {
+    gdx_share_self(methods, "next", field_next);
+    scene_share_read(methods, "_inputListener", "getDefaultInputListener");
+    scene_share_set(methods, "_fieldListener", "setTextFieldListener", 5);
+  }
 }
 #endif

@@ -101,13 +101,16 @@ static zx_value attribute_method(zx_value binding, zx_value args) {
 }
 
 static zx_value attribute_new(zx_value names, zx_value args) {
-  zx_value self = zxv_record("type", u_at(args, 0));
-  const char *methods[] = {"hashCode", "toString", "equals"};
-  for (int i = 0; i < u_count(methods); i++) {
-    u_set(self, methods[i],
-          zxv_bind(attribute_method, zxv_list(self, zxv_number(i), names)));
+  zx_value self = zxv_record("type", u_at(args, 0)), methods;
+  if (gdx_class(self, "attribute", 0, &methods)) {
+    static const char *const shared[] = {"hashCode", "toString", "equals"};
+    for (int i = 0; i < u_count(shared); i++) {
+      gdx_share_with(methods, shared[i], attribute_method,
+                     zxv_list(zxv_number(i), names));
+    }
+    gdx_identify(methods, "com.badlogic.gdx.graphics.g3d.Attribute");
   }
-  return gdx_identify(self, "com.badlogic.gdx.graphics.g3d.Attribute");
+  return self;
 }
 
 /* A name keeps the bit that it has. */
@@ -303,7 +306,7 @@ static zx_value material_method(zx_value binding, zx_value args) {
                       material_hash(self) == material_hash(other)));
 }
 
-static void material_blend(zx_value self, zx_value storage, zx_value args, int copy) {
+static void material_blend(zx_value self, zx_value args, int copy) {
   zx_value first = u_at(args, 0), blend = zxv_boolean(1), source = zxv_number(770),
            dest = zxv_number(771), opacity = zxv_number(1);
   int n = zxv_length(args);
@@ -328,13 +331,13 @@ static void material_blend(zx_value self, zx_value storage, zx_value args, int c
       opacity = u_at(args, i + 2);
     }
   }
-  gdx_number_field(self, storage, "blended", 4, blend);
-  gdx_number_field(self, storage, "sourceFunction", 1, source);
-  gdx_number_field(self, storage, "destFunction", 1, dest);
-  gdx_number_field(self, storage, "opacity", 0, opacity);
+  gdx_number_field(self, "blended", 4, blend);
+  gdx_number_field(self, "sourceFunction", 1, source);
+  gdx_number_field(self, "destFunction", 1, dest);
+  gdx_number_field(self, "opacity", 0, opacity);
 }
 
-static void material_depth(zx_value self, zx_value storage, zx_value args, int copy) {
+static void material_depth(zx_value self, zx_value args, int copy) {
   zx_value first = u_at(args, 0), func = zxv_number(515), near = zxv_number(0),
            far = zxv_number(1), mask = zxv_boolean(1);
   int n = zxv_length(args), i = n == 5;
@@ -358,10 +361,10 @@ static void material_depth(zx_value self, zx_value storage, zx_value args, int c
       mask = u_at(args, i + 3);
     }
   }
-  gdx_number_field(self, storage, "depthFunc", 1, func);
-  gdx_number_field(self, storage, "depthRangeNear", 0, near);
-  gdx_number_field(self, storage, "depthRangeFar", 0, far);
-  gdx_number_field(self, storage, "depthMask", 4, mask);
+  gdx_number_field(self, "depthFunc", 1, func);
+  gdx_number_field(self, "depthRangeNear", 0, near);
+  gdx_number_field(self, "depthRangeFar", 0, far);
+  gdx_number_field(self, "depthMask", 4, mask);
 }
 
 static const char *material_classes[] = {
@@ -380,7 +383,7 @@ static const char *material_classes[] = {
 static zx_value material_new(zx_value cls, zx_value args) {
   unsigned start = material_init(cls);
   int kind = u_num(cls, "kind"), n = gdx_count(args);
-  zx_value first = u_at(args, 0), self = zxv_object(), storage = zxv_object();
+  zx_value first = u_at(args, 0), self = zxv_object();
   int copy = n == 1 && u_is_object(first);
   if (n == 1 && u_is_null(first) && kind != MA_BLEND) {
     record_null();
@@ -392,6 +395,16 @@ static zx_value material_new(zx_value cls, zx_value args) {
   if ((kind == MA_COLOR || kind == MA_DEPTH || kind >= MA_TEXTURE) &&
       !material_is(cls, (uint64_t)gdx_long(u_value_number(type)))) {
     gdx_raise("GdxRuntimeException", "Invalid type specified", 0, 0, 0);
+  }
+  zx_value shared;
+  if (gdx_class(self, "material", kind, &shared)) {
+    static const char *const methods[] = {"copy", "hashCode", "compareTo", "toString",
+                                          "equals"};
+    for (int i = 0; i < u_count(methods); i++) {
+      gdx_share(shared, methods[i], material_method, i, 0);
+    }
+    gdx_implement(shared, "com.badlogic.gdx.graphics.g3d.Attribute");
+    gdx_identify(shared, material_classes[kind]);
   }
   u_set(self, "type", type);
   u_set(self, "__attribute", cls);
@@ -407,16 +420,16 @@ static zx_value material_new(zx_value cls, zx_value args) {
     }
     u_set(self, "color", color);
   } else if (kind == MA_INT || kind == MA_FLOAT) {
-    gdx_number_field(self, storage, "value", kind == MA_INT,
+    gdx_number_field(self, "value", kind == MA_INT,
                      copy     ? u_get(first, "value")
                      : n == 2 ? u_at(args, 1)
                               : zxv_number(0));
   } else if (kind == MA_BLEND) {
-    material_blend(self, storage, args, copy);
+    material_blend(self, args, copy);
   } else if (kind == MA_DEPTH) {
-    material_depth(self, storage, args, copy);
+    material_depth(self, args, copy);
   } else if (kind >= MA_TEXTURE) {
-    material_texture(self, storage, args, copy, kind == MA_CUBEMAP);
+    material_texture(self, args, copy, kind == MA_CUBEMAP);
   } else {
     zx_value lights = zxv_call1(zxv_import("./collections.c", "Array"), zxv_number(1));
     if (copy) {
@@ -424,12 +437,8 @@ static zx_value material_new(zx_value cls, zx_value args) {
     }
     u_set(self, "lights", lights);
   }
-  const char *methods[] = {"copy", "hashCode", "compareTo", "toString", "equals"};
-  for (int i = 0; i < u_count(methods); i++) {
-    u_set(self, methods[i], u_bind(material_method, self, i, 0));
-  }
-  gdx_implement(self, "com.badlogic.gdx.graphics.g3d.Attribute");
-  return gdx_identify(self, material_classes[kind]);
+
+  return self;
 }
 
 static zx_value material_factory(zx_value binding, zx_value args) {

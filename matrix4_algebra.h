@@ -12,10 +12,7 @@ static ZxMat4f mat4_read(zx_value values) {
     zxv_throw(zxv_record("name", zxv_string("ArrayIndexOutOfBoundsException")));
   }
   ZxMat4f m;
-  for (int i = 0; i < 16; ++i) {
-    m.v[i] = u_at_number(values, i);
-  }
-  return m;
+  gdx_read_numbers(m.v, values, 16) return m;
 }
 
 static zx_value mat4_algebra(zx_value binding, zx_value args) {
@@ -55,12 +52,19 @@ static zx_value mat4_algebra(zx_value binding, zx_value args) {
   return self;
 }
 
-static void mat4_bind_algebra(zx_value object, int arrays) {
-  const char *methods[] = {"det", "inv", "mul", "mulLeft", "toNormalMatrix"};
-  for (int i = 0; i <= (arrays ? M4_MUL : M4_NORMAL); ++i) {
-    u_set(object, methods[i],
-          arrays ? zxv_bind(mat4_algebra, zxv_number(i))
-                 : u_bind(mat4_algebra, object, i, 0));
+static const char *const mat4_operations[] = {"det", "inv", "mul", "mulLeft",
+                                              "toNormalMatrix"};
+
+static void mat4_share_algebra(zx_value methods) {
+  for (int i = 0; i <= M4_NORMAL; ++i) {
+    gdx_share(methods, mat4_operations[i], mat4_algebra, i, 0);
+  }
+}
+
+/* The functions of the class work on arrays. */
+static void mat4_bind_arrays(zx_value type) {
+  for (int i = 0; i <= M4_MUL; ++i) {
+    u_set(type, mat4_operations[i], zxv_bind(mat4_algebra, zxv_number(i)));
   }
 }
 #endif

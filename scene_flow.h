@@ -212,9 +212,9 @@ static zx_value flow_layout(zx_value binding, zx_value args) {
 static zx_value flow_option(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0);
   int op = u_int(binding, 1), n = zxv_length(args);
-  const char *keys[] = {"_padTop", "_padLeft",   "_padBottom",  "_padRight",
-                        "_space",  "_wrapSpace", "_fill",       "_reverse",
-                        "_expand", "_wrap",      "_wrapReverse"};
+  static const char *const keys[] = {
+      "_padTop", "_padLeft", "_padBottom", "_padRight", "_space",      "_wrapSpace",
+      "_fill",   "_reverse", "_expand",    "_wrap",     "_wrapReverse"};
   if (op == 11) {
     for (int i = 0; i < 4; i++) {
       u_number(self, keys[i], (float)u_at_number(args, n == 1 ? 0 : i));
@@ -230,55 +230,69 @@ static zx_value flow_option(zx_value binding, zx_value args) {
   return self;
 }
 
+static void flow_share(zx_value methods, int vertical) {
+  static const char *const names[] = {"padTop", "padLeft",   "padBottom",  "padRight",
+                                      "space",  "wrapSpace", "fill",       "reverse",
+                                      "expand", "wrap",      "wrapReverse"};
+  static const char *const keys[] = {
+      "_padTop", "_padLeft", "_padBottom", "_padRight", "_space",      "_wrapSpace",
+      "_fill",   "_reverse", "_expand",    "_wrap",     "_wrapReverse"};
+  static const char *const getters[] = {"getPadTop",   "getPadLeft",    "getPadBottom",
+                                        "getPadRight", "getSpace",      "getWrapSpace",
+                                        "getFill",     "getReverse",    "getExpand",
+                                        "getWrap",     "getWrapReverse"};
+  static const char *const align[] = {"align",  "center", "top",
+                                      "bottom", "left",   "right"};
+  static const char *const row[] = {"rowAlign",  "rowCenter", "rowTop",
+                                    "rowBottom", "rowLeft",   "rowRight"};
+  static const char *const column[] = {"columnAlign",  "columnCenter", "columnTop",
+                                       "columnBottom", "columnLeft",   "columnRight"};
+  gdx_identify(methods, vertical ? SCENE_BASE "ui.VerticalGroup"
+                                 : SCENE_BASE "ui.HorizontalGroup");
+  scene_share_set(methods, "_round", "setRound", 4);
+  gdx_share_self(methods, "invalidate", flow_invalidate);
+  gdx_share(methods, "layout", flow_layout, vertical, 0);
+  gdx_share(methods, "getPrefWidth", flow_preferred, vertical, 0);
+  gdx_share(methods, "getPrefHeight", flow_preferred, vertical, 1);
+  gdx_share_self(methods, vertical ? "getColumns" : "getRows", flow_count);
+  for (int i = 0; i < 11 - vertical; i++) {
+    gdx_share(methods, names[i], flow_option, i, 0);
+    scene_share_read(methods, keys[i], getters[i]);
+  }
+  gdx_share(methods, "pad", flow_option, 11, 0);
+  gdx_share(methods, "grow", flow_option, 12, 0);
+  scene_share_read(methods, "_align", "getAlign");
+  for (int i = 0; i < 6; i++) {
+    gdx_share(methods, align[i], layout_flags, LC_ALIGN + i, 0);
+    gdx_share(methods, vertical ? column[i] : row[i], layout_flags, LC_ALIGN + i, 1);
+  }
+}
+
 static zx_value flow_new(zx_value binding, zx_value args) {
-  zx_value modes = u_at(binding, 0);
+  zx_value modes = u_at(binding, 0), zero = zxv_number(0), no = zxv_boolean(0);
   int vertical = u_int(binding, 1);
-  zx_value self = widget_new(zxv_list(modes, zxv_number(1)), zxv_array());
-  gdx_identify(self, vertical ? SCENE_BASE "ui.VerticalGroup"
-                              : SCENE_BASE "ui.HorizontalGroup");
+  zx_value self = widget_new(zxv_list(modes, zxv_number(1)), zxv_array()), methods;
+  if (gdx_class(self, "flow", vertical, &methods)) {
+    flow_share(methods, vertical);
+  }
   u_set(self, "touchable", u_get(modes, "childrenOnly"));
-  u_set(self, "transform", zxv_boolean(0));
+  u_set(self, "transform", no);
   u_set(self, "_round", zxv_boolean(1));
-  u_set(self, "setRound",
-        zxv_bind(scene_set, zxv_list(self, zxv_string("_round"), zxv_number(4))));
   u_set(self, "sizeInvalid", zxv_boolean(1));
   u_set(self, "lines", zxv_null());
-  u_number(self, "lastCross", 0);
-  u_set(self, "invalidate", zxv_bind(flow_invalidate, self));
-  u_set(self, "layout", u_bind(flow_layout, self, vertical, 0));
-  u_set(self, "getPrefWidth", u_bind(flow_preferred, self, vertical, 0));
-  u_set(self, "getPrefHeight", u_bind(flow_preferred, self, vertical, 1));
-  u_set(self, vertical ? "getColumns" : "getRows", zxv_bind(flow_count, self));
-  const char *names[] = {"padTop", "padLeft",   "padBottom",  "padRight",
-                         "space",  "wrapSpace", "fill",       "reverse",
-                         "expand", "wrap",      "wrapReverse"};
-  const char *getters[] = {"getPadTop", "getPadLeft",   "getPadBottom",  "getPadRight",
-                           "getSpace",  "getWrapSpace", "getFill",       "getReverse",
-                           "getExpand", "getWrap",      "getWrapReverse"};
-  for (int i = 0; i < 11; i++) {
-    zx_value key = zxv_concat(zxv_string("_"), zxv_string(names[i]));
-    zxv_set(self, key, i < 7 ? zxv_number(0) : zxv_boolean(0));
-    if (i == 10 && vertical) {
-      continue;
-    }
-    u_set(self, names[i], u_bind(flow_option, self, i, 0));
-    u_set(self, getters[i], zxv_bind(scene_get, zxv_list(self, key)));
+  u_set(self, "lastCross", zero);
+  static const char *const numbers[] = {"_padTop",   "_padLeft", "_padBottom",
+                                        "_padRight", "_space",   "_wrapSpace",
+                                        "_fill"};
+  for (int i = 0; i < u_count(numbers); i++) {
+    u_set(self, numbers[i], zero);
   }
-  u_set(self, "pad", u_bind(flow_option, self, 11, 0));
-  u_set(self, "grow", u_bind(flow_option, self, 12, 0));
+  u_set(self, "_reverse", no);
+  u_set(self, "_expand", no);
+  u_set(self, "_wrap", no);
+  u_set(self, "_wrapReverse", no);
   u_number(self, "_align", vertical ? 2 : 8);
-  u_number(self, "lineAlign", 0);
-  scene_read(self, "_align", "getAlign");
-  const char *align[] = {"align", "center", "top", "bottom", "left", "right"};
-  const char *row[] = {"rowAlign",  "rowCenter", "rowTop",
-                       "rowBottom", "rowLeft",   "rowRight"};
-  const char *column[] = {"columnAlign",  "columnCenter", "columnTop",
-                          "columnBottom", "columnLeft",   "columnRight"};
-  for (int i = 0; i < 6; i++) {
-    u_set(self, align[i], u_bind(layout_flags, self, LC_ALIGN + i, 0));
-    u_set(self, vertical ? column[i] : row[i],
-          u_bind(layout_flags, self, LC_ALIGN + i, 1));
-  }
+  u_set(self, "lineAlign", zero);
   return self;
 }
 #endif

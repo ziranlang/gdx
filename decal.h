@@ -62,12 +62,20 @@ static zx_value decal_material_method(zx_value binding, zx_value args) {
 static zx_value decal_material_new(zx_value context, zx_value args) {
   zx_value self = zxv_record("textureRegion", zxv_null(), "srcBlendFactor",
                              zxv_number(0), "dstBlendFactor", zxv_number(0));
-  const char *methods[] = {"isOpaque", "getSrcBlendFactor", "getDstBlendFactor",
-                           "equals",   "hashCode",          "set"};
-  for (int i = 0; i < u_count(methods); i++) {
-    u_set(self, methods[i], u_bind(decal_material_method, self, i, 0));
+
+  static zx_value shared;
+  if (gdx_new_methods(&shared)) {
+    static const char *const methods[] = {"isOpaque",          "getSrcBlendFactor",
+                                          "getDstBlendFactor", "equals",
+                                          "hashCode",          "set"};
+    for (int i = 0; i < u_count(methods); i++) {
+      gdx_share(shared, methods[i], decal_material_method, i, 0);
+    }
+    gdx_identify(shared, DECAL_MATERIAL_CLASS);
   }
-  return gdx_identify(self, DECAL_MATERIAL_CLASS);
+  zxv_set_prototype(self, shared);
+
+  return self;
 }
 
 /* Keep the same 4 x (x,y,z,ABGR,u,v) buffer. Direct edits survive until
@@ -146,7 +154,7 @@ static void decal_orient(zx_value self, zx_value args, int look) {
   zx_value right = zxv_method0(up, "cpy"), vertical = zxv_method0(dir, "cpy");
   zxv_method0(zxv_method1(right, "crs", dir), "nor");
   zxv_method0(zxv_method1(vertical, "crs", right), "nor");
-  const char *keys[] = {"x", "y", "z"};
+  static const char *const keys[] = {"x", "y", "z"};
   zx_value axes = zxv_array();
   for (int i = 0; i < 3; i++) {
     u_push(axes, u_get(right, keys[i]));
@@ -259,9 +267,7 @@ static zx_value decal_edit(zx_value binding, zx_value args) {
 
 static zx_value decal_new(zx_value context, zx_value args) {
   zx_value self = zxv_object(), v = zxv_array();
-  for (int i = 0; i < 24; i++) {
-    u_push(v, zxv_number(0));
-  }
+  gdx_extend(v, 24, zxv_number(0));
   u_set(self, "_vertices", v);
   u_set(self, "_dirty", zxv_boolean(1));
   zx_value material = u_at(args, 0);
@@ -277,27 +283,35 @@ static zx_value decal_new(zx_value context, zx_value args) {
   for (int i = D_WIDTH; i <= D_SY; i++) {
     u_number(self, decal_keys[i], i >= D_SX ? 1 : 0);
   }
-  const char *gets[] = {"getX",        "getY",        "getZ",        "getWidth",
-                        "getHeight",   "getScaleX",   "getScaleY",   "getColor",
-                        "getPosition", "getRotation", "getMaterial", "getTextureRegion",
-                        "getVertices"};
-  const char *sets[] = {
-      "setX",         "setY",          "setZ",           "setWidth",
-      "setHeight",    "setScaleX",     "setScaleY",      "setColor",
-      "setPosition",  "setRotation",   "setMaterial",    "setTextureRegion",
-      NULL,           "setBlending",   "setPackedColor", "translate",
-      "setScale",     "setDimensions", "lookAt",         "translateX",
-      "translateY",   "translateZ",    "setRotationX",   "setRotationY",
-      "setRotationZ", "rotateX",       "rotateY",        "rotateZ"};
-  for (int i = 0; i < u_count(gets); i++) {
-    u_set(self, gets[i], u_bind(decal_get, self, i, 0));
-  }
-  for (int i = 0; i < u_count(sets); i++) {
-    if (sets[i]) {
-      u_set(self, sets[i], u_bind(decal_edit, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const gets[] = {"getX",        "getY",        "getZ",
+                                       "getWidth",    "getHeight",   "getScaleX",
+                                       "getScaleY",   "getColor",    "getPosition",
+                                       "getRotation", "getMaterial", "getTextureRegion",
+                                       "getVertices"};
+    static const char *const sets[] = {
+        "setX",         "setY",          "setZ",           "setWidth",
+        "setHeight",    "setScaleX",     "setScaleY",      "setColor",
+        "setPosition",  "setRotation",   "setMaterial",    "setTextureRegion",
+        NULL,           "setBlending",   "setPackedColor", "translate",
+        "setScale",     "setDimensions", "lookAt",         "translateX",
+        "translateY",   "translateZ",    "setRotationX",   "setRotationY",
+        "setRotationZ", "rotateX",       "rotateY",        "rotateZ"};
+    for (int i = 0; i < u_count(gets); i++) {
+      gdx_share(methods, gets[i], decal_get, i, 0);
     }
+    for (int i = 0; i < u_count(sets); i++) {
+      if (sets[i]) {
+        gdx_share(methods, sets[i], decal_edit, i, 0);
+      }
+    }
+    gdx_identify(methods, DECAL_CLASS);
   }
-  return gdx_identify(self, DECAL_CLASS);
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 static zx_value decal_factory(zx_value context, zx_value args) {

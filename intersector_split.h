@@ -18,7 +18,7 @@ static zx_value ix_split_text(zx_value self, zx_value args) {
       text = zxv_concat(text, gdx_float_text(u_at_number(data, i)));
     }
   }
-  const char *keys[] = {"numFront", "numBack", "total"};
+  static const char *const keys[] = {"numFront", "numBack", "total"};
   text = zxv_concat(text, zxv_string("]"));
   for (int i = 0; i < 3; i++) {
     text = zxv_concat(text, zxv_string(", "));
@@ -37,16 +37,20 @@ static zx_value ix_split_new(zx_value context, zx_value args) {
   zx_value self = zxv_object();
   for (int side = 0; side < 2; side++) {
     zx_value data = zxv_array();
-    for (int i = 0; i < 6 * size; i++) {
-      u_push(data, zxv_number(0));
-    }
+    gdx_extend(data, 6 * size, zxv_number(0));
     u_set(self, side ? "back" : "front", data);
   }
   u_number(self, "numFront", 0);
   u_number(self, "numBack", 0);
   u_number(self, "total", 0);
-  u_set(self, "toString", zxv_bind(ix_split_text, self));
-  return gdx_identify(self, "com.badlogic.gdx.math.Intersector.SplitTriangle");
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_self(methods, "toString", ix_split_text);
+    gdx_identify(methods, "com.badlogic.gdx.math.Intersector.SplitTriangle");
+  }
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 static void ix_copy(zx_value dest, int start, zx_value src, int from, int count) {

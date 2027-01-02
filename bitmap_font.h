@@ -532,30 +532,36 @@ static zx_value font_cache_new(zx_value context, zx_value args) {
     font_error("IllegalArgumentException",
                "The specified font must contain at least one texture page.");
   }
-  const char *names[] = {"getFont",
-                         "usesIntegerPositions",
-                         "setUseIntegerPositions",
-                         "getPageCount",
-                         "getVertices",
-                         "getVertexCount",
-                         "getLayouts",
-                         "getX",
-                         "getY",
-                         "setPosition",
-                         "translate",
-                         "getColor",
-                         "setColor",
-                         "setColors",
-                         "setAlphas",
-                         "tint",
-                         "clear",
-                         "setText",
-                         "addText",
-                         "draw"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(cache_method, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "font_cache", 0, &methods)) {
+    static const char *const names[] = {"getFont",
+                                        "usesIntegerPositions",
+                                        "setUseIntegerPositions",
+                                        "getPageCount",
+                                        "getVertices",
+                                        "getVertexCount",
+                                        "getLayouts",
+                                        "getX",
+                                        "getY",
+                                        "setPosition",
+                                        "translate",
+                                        "getColor",
+                                        "setColor",
+                                        "setColors",
+                                        "setAlphas",
+                                        "tint",
+                                        "clear",
+                                        "setText",
+                                        "addText",
+                                        "draw"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], cache_method, i, 0);
+    }
+    gdx_identify(methods, FONT_CACHE_NAME);
   }
-  return gdx_identify(self, FONT_CACHE_NAME);
+
+  return self;
 }
 
 enum {
@@ -634,8 +640,9 @@ static zx_value bitmap_method(zx_value binding, zx_value args) {
     return u_is_null(u_get(data, "name")) ? font_identity(self, BITMAP_NAME "@")
                                           : u_get(data, "name");
   default: {
-    const char *fields[] = {"scaleX",  "scaleY",    "lineHeight", "spaceXadvance",
-                            "xHeight", "capHeight", "ascent",     "descent"};
+    static const char *const fields[] = {"scaleX",        "scaleY",  "lineHeight",
+                                         "spaceXadvance", "xHeight", "capHeight",
+                                         "ascent",        "descent"};
     return u_get(data, fields[op - BF_METRIC]);
   }
   }
@@ -643,10 +650,8 @@ static zx_value bitmap_method(zx_value binding, zx_value args) {
 }
 
 static void bitmap_load_glyph(zx_value data, zx_value regions, zx_value glyph) {
-  if (!u_is_null(glyph)) {
-    bitmap_region(data,
-                  zxv_list(glyph, zxv_method1(regions, "get", u_get(glyph, "page"))));
-  }
+  bitmap_region(data,
+                zxv_list(glyph, zxv_method1(regions, "get", u_get(glyph, "page"))));
 }
 
 static zx_value font_arguments(zx_value args);
@@ -686,48 +691,62 @@ static zx_value bitmap_new(zx_value context, zx_value args) {
       continue;
     }
     for (int j = 0; j < zxv_length(page); j++) {
-      bitmap_load_glyph(data, regions, u_at(page, j));
+      zx_value glyph = u_at(page, j);
+      if (zxv_value_type(glyph) == ZXV_OBJECT) {
+        bitmap_load_glyph(data, regions, glyph);
+      }
     }
   }
-  bitmap_load_glyph(data, regions, u_get(data, "missingGlyph"));
+  zx_value missing = u_get(data, "missingGlyph");
+  if (!u_is_null(missing)) {
+    bitmap_load_glyph(data, regions, missing);
+  }
   if (distance) {
     font_smooth(regions);
     u_number(self, "_smoothing", 0);
-    u_set(self, "getDistanceFieldSmoothing", u_bind(font_smoothing, self, 0, 0));
-    u_set(self, "setDistanceFieldSmoothing", u_bind(font_smoothing, self, 1, 0));
   }
-  const char *names[] = {"getData",
-                         "getRegion",
-                         "getRegions",
-                         "getCache",
-                         "newFontCache",
-                         "usesIntegerPositions",
-                         "setUseIntegerPositions",
-                         "isFlipped",
-                         "ownsTexture",
-                         "setOwnsTexture",
-                         "dispose",
-                         "getColor",
-                         "setColor",
-                         "setFixedWidthGlyphs",
-                         "draw",
-                         "toString",
-                         "getScaleX",
-                         "getScaleY",
-                         "getLineHeight",
-                         "getSpaceXadvance",
-                         "getXHeight",
-                         "getCapHeight",
-                         "getAscent",
-                         "getDescent"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(bitmap_method, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "bitmap", distance, &methods)) {
+    static const char *const names[] = {"getData",
+                                        "getRegion",
+                                        "getRegions",
+                                        "getCache",
+                                        "newFontCache",
+                                        "usesIntegerPositions",
+                                        "setUseIntegerPositions",
+                                        "isFlipped",
+                                        "ownsTexture",
+                                        "setOwnsTexture",
+                                        "dispose",
+                                        "getColor",
+                                        "setColor",
+                                        "setFixedWidthGlyphs",
+                                        "draw",
+                                        "toString",
+                                        "getScaleX",
+                                        "getScaleY",
+                                        "getLineHeight",
+                                        "getSpaceXadvance",
+                                        "getXHeight",
+                                        "getCapHeight",
+                                        "getAscent",
+                                        "getDescent"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], bitmap_method, i, 0);
+    }
+    gdx_implement(methods, "com.badlogic.gdx.utils.Disposable");
+    if (distance) {
+      gdx_implement(methods, BITMAP_NAME);
+    }
+    if (distance) {
+      gdx_share(methods, "getDistanceFieldSmoothing", font_smoothing, 0, 0);
+      gdx_share(methods, "setDistanceFieldSmoothing", font_smoothing, 1, 0);
+    }
+    gdx_identify(methods, distance ? DISTANCE_NAME : BITMAP_NAME);
   }
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
-  if (distance) {
-    gdx_implement(self, BITMAP_NAME);
-  }
-  return gdx_identify(self, distance ? DISTANCE_NAME : BITMAP_NAME);
+
+  return self;
 }
 
 static zx_value font_shader(zx_value context, zx_value args) {

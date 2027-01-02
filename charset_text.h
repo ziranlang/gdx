@@ -25,8 +25,9 @@ typedef enum {
 } FileCharset;
 
 static FileCharset file_charset(zx_value name) {
-  const char *names[] = {"UTF-8",    "ISO-8859-1", "US-ASCII", "UTF-16", "UTF-16BE",
-                         "UTF-16LE", "UTF8",       "LATIN1",   "ASCII"};
+  static const char *const names[] = {"UTF-8",  "ISO-8859-1", "US-ASCII",
+                                      "UTF-16", "UTF-16BE",   "UTF-16LE",
+                                      "UTF8",   "LATIN1",     "ASCII"};
   if (file_absent(name)) {
     return CHARSET_UTF8;
   }

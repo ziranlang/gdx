@@ -7,7 +7,7 @@
 #define LZ_NAME "com.badlogic.gdx.utils.compression."
 
 static void lz_bind_all(zx_value self, zx_value (*call)(zx_value, zx_value),
-                        const char **names, int count) {
+                        const char *const *names, int count) {
   for (int i = 0; i < count; i++) {
     u_set(self, names[i], u_bind(call, self, i, 0));
   }
@@ -17,11 +17,7 @@ static zx_value lz_zeros(int count) {
   if (count < 0) {
     lz_throw("NegativeArraySizeException", NULL);
   }
-  zx_value list = zxv_array();
-  while (count-- > 0) {
-    u_push(list, zxv_number(0));
-  }
-  return list;
+  return gdx_extend(zxv_array(), count, zxv_number(0));
 }
 
 enum { OW_CREATE, OW_STREAM, OW_RELEASE, OW_INIT, OW_FLUSH, OW_COPY, OW_PUT, OW_GET };
@@ -115,8 +111,9 @@ static zx_value lz_window_new(zx_value context, zx_value args) {
       zxv_record("_buffer", zxv_null(), "_stream", zxv_null(), "_pos", zxv_number(0));
   u_number(self, "_windowSize", 0);
   u_number(self, "_streamPos", 0);
-  const char *names[] = {"Create", "SetStream", "ReleaseStream", "Init",
-                         "Flush",  "CopyBlock", "PutByte",       "GetByte"};
+  static const char *const names[] = {"Create",  "SetStream", "ReleaseStream",
+                                      "Init",    "Flush",     "CopyBlock",
+                                      "PutByte", "GetByte"};
   lz_bind_all(self, lz_window_call, names, u_count(names));
   return gdx_identify(self, LZ_NAME "lz.OutWindow");
 }

@@ -16,7 +16,8 @@ static void debug_color(zx_value self, zx_value shapes) {
 }
 
 static void debug_rect(zx_value self, zx_value shapes, const float *edge) {
-  const char *keys[] = {"originX", "originY", "scaleX", "scaleY", "rotation"};
+  static const char *const keys[] = {"originX", "originY", "scaleX", "scaleY",
+                                     "rotation"};
   zx_value args =
       zxv_list(zxv_number(edge[0]), zxv_number(edge[1]), u_get(self, keys[0]),
                u_get(self, keys[1]), zxv_number(edge[2]), zxv_number(edge[3]));

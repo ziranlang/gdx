@@ -132,19 +132,22 @@ static void zx_module_init(void) {
       "invalidateAllTextureArrays(app: Application): void; "
       "getManagedStatus(): string; getNumManagedTextures3D(): number; };\n");
   services = zxv_import("./services.c", "services");
-  const char *cubes[] = {"clearAllCubemaps", "invalidateAllCubemaps", "setAssetManager",
-                         "getManagedStatus", "getNumManagedCubemaps"};
+  static const char *const cubes[] = {"clearAllCubemaps", "invalidateAllCubemaps",
+                                      "setAssetManager", "getManagedStatus",
+                                      "getNumManagedCubemaps"};
   zxv_export("Cubemap", gdx_register(texture_class(cubemap_new, 34067,
                                                    "Managed cubemap/app: { ", cubes),
                                      CUBEMAP_NAME, 0, GL_TEXTURE_NAME));
-  const char *arrays[] = {"clearAllTextureArrays", "invalidateAllTextureArrays", NULL,
-                          "getManagedStatus", "getNumManagedTextureArrays"};
+  static const char *const arrays[] = {
+      "clearAllTextureArrays", "invalidateAllTextureArrays", NULL, "getManagedStatus",
+      "getNumManagedTextureArrays"};
   zxv_export("TextureArray",
              gdx_register(texture_class(texture_array_new, 35866,
                                         "Managed TextureArrays/app: { ", arrays),
                           TEXTURE_ARRAY_NAME, 0, GL_TEXTURE_NAME));
-  const char *volumes[] = {"clearAllTextureArrays", "invalidateAllTextureArrays", NULL,
-                           "getManagedStatus", "getNumManagedTextures3D"};
+  static const char *const volumes[] = {"clearAllTextureArrays",
+                                        "invalidateAllTextureArrays", NULL,
+                                        "getManagedStatus", "getNumManagedTextures3D"};
   zxv_export("Texture3D",
              gdx_register(texture_class(volume_texture_new, 32879,
                                         "Managed TextureArrays/app: { ", volumes),

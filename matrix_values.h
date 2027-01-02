@@ -34,10 +34,7 @@ static ZxMat3f gdx_mat3_read(zx_value values) {
   if (zxv_length(values) < 9) {
     zxv_throw(zxv_record("name", zxv_string("ArrayIndexOutOfBoundsException")));
   }
-  for (int i = 0; i < 9; ++i) {
-    m.v[i] = u_at_number(values, i);
-  }
-  return m;
+  gdx_read_numbers(m.v, values, 9) return m;
 }
 
 enum {
@@ -53,6 +50,14 @@ enum {
 static zx_value gdx_transform3(zx_value v, zx_value values, int op) {
   if (u_is_null(values)) {
     zxv_throw(zxv_record("name", zxv_string("NullPointerException")));
+  }
+  if (op == GDX_MUL && zxv_length(values) >= 15) {
+    float m[15], x = u_num(v, "x"), y = u_num(v, "y"), z = u_num(v, "z");
+    gdx_read_numbers(m, values, 15)
+        u_number(v, "x", x * m[0] + y * m[4] + z * m[8] + m[12]);
+    u_number(v, "y", x * m[1] + y * m[5] + z * m[9] + m[13]);
+    u_number(v, "z", x * m[2] + y * m[6] + z * m[10] + m[14]);
+    return v;
   }
   int packed = op == GDX_MUL43;
   int required = packed ? 12 : op == GDX_ROT ? 11 : op == GDX_MUL ? 15 : 16;
@@ -77,7 +82,7 @@ static zx_value gdx_transform3(zx_value v, zx_value values, int op) {
     float c = u_at_number(values, 11), d = u_at_number(values, 15);
     reciprocal = 1.0f / (x * a + y * b + z * c + d);
   }
-  const char *axes[] = {"x", "y", "z"};
+  static const char *const axes[] = {"x", "y", "z"};
   for (int i = 0; i < 3; ++i) {
     float result = zx_mat3f_component(basis, i, x, y, z);
     if (op == GDX_MUL || op == GDX_PRJ || packed) {

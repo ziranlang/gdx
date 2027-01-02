@@ -31,47 +31,54 @@ static zx_value manager_new(zx_value context, zx_value args) {
   u_number(self, "_toLoad", 0);
   u_number(self, "_peak", 0);
 
-  const struct {
-    const char *name;
-    int op;
-  } methods[] = {{"load", MANAGER_LOAD},
-                 {"get", MANAGER_GET},
-                 {"getAll", MANAGER_GET_ALL},
-                 {"contains", MANAGER_CONTAINS},
-                 {"unload", MANAGER_UNLOAD},
-                 {"containsAsset", MANAGER_CONTAINS_ASSET},
-                 {"getAssetFileName", MANAGER_FILE_NAME},
-                 {"isLoaded", MANAGER_IS_LOADED},
-                 {"getLoader", MANAGER_GET_LOADER},
-                 {"setLoader", MANAGER_SET_LOADER},
-                 {"update", MANAGER_UPDATE},
-                 {"isFinished", MANAGER_FINISHED},
-                 {"finishLoading", MANAGER_FINISH},
-                 {"finishLoadingAsset", MANAGER_FINISH_ASSET},
-                 {"getLoadedAssets", MANAGER_LOADED_COUNT},
-                 {"getQueuedAssets", MANAGER_QUEUED_COUNT},
-                 {"getProgress", MANAGER_PROGRESS},
-                 {"setErrorListener", MANAGER_LISTENER},
-                 {"dispose", MANAGER_DISPOSE},
-                 {"clear", MANAGER_CLEAR},
-                 {"getLogger", MANAGER_LOGGER},
-                 {"setLogger", MANAGER_SET_LOGGER},
-                 {"getReferenceCount", MANAGER_REFERENCES},
-                 {"setReferenceCount", MANAGER_SET_REFERENCES},
-                 {"getDiagnostics", MANAGER_DIAGNOSTICS},
-                 {"getAssetNames", MANAGER_NAMES},
-                 {"getDependencies", MANAGER_DEPENDENCIES},
-                 {"getAssetType", MANAGER_TYPE},
-                 {"getFileHandleResolver", MANAGER_RESOLVER}};
+  static zx_value shared;
+  if (gdx_new_methods(&shared)) {
+    const struct {
+      const char *name;
+      int op;
+    } methods[] = {{"load", MANAGER_LOAD},
+                   {"get", MANAGER_GET},
+                   {"getAll", MANAGER_GET_ALL},
+                   {"contains", MANAGER_CONTAINS},
+                   {"unload", MANAGER_UNLOAD},
+                   {"containsAsset", MANAGER_CONTAINS_ASSET},
+                   {"getAssetFileName", MANAGER_FILE_NAME},
+                   {"isLoaded", MANAGER_IS_LOADED},
+                   {"getLoader", MANAGER_GET_LOADER},
+                   {"setLoader", MANAGER_SET_LOADER},
+                   {"update", MANAGER_UPDATE},
+                   {"isFinished", MANAGER_FINISHED},
+                   {"finishLoading", MANAGER_FINISH},
+                   {"finishLoadingAsset", MANAGER_FINISH_ASSET},
+                   {"getLoadedAssets", MANAGER_LOADED_COUNT},
+                   {"getQueuedAssets", MANAGER_QUEUED_COUNT},
+                   {"getProgress", MANAGER_PROGRESS},
+                   {"setErrorListener", MANAGER_LISTENER},
+                   {"dispose", MANAGER_DISPOSE},
+                   {"clear", MANAGER_CLEAR},
+                   {"getLogger", MANAGER_LOGGER},
+                   {"setLogger", MANAGER_SET_LOGGER},
+                   {"getReferenceCount", MANAGER_REFERENCES},
+                   {"setReferenceCount", MANAGER_SET_REFERENCES},
+                   {"getDiagnostics", MANAGER_DIAGNOSTICS},
+                   {"getAssetNames", MANAGER_NAMES},
+                   {"getDependencies", MANAGER_DEPENDENCIES},
+                   {"getAssetType", MANAGER_TYPE},
+                   {"getFileHandleResolver", MANAGER_RESOLVER}};
 
-  for (int i = 0; i < u_count(methods); i++) {
-    u_set(self, methods[i].name, u_bind(manager_call, self, methods[i].op, 0));
+    for (int i = 0; i < u_count(methods); i++) {
+      gdx_share(shared, methods[i].name, manager_call, methods[i].op, 0);
+    }
+    gdx_implement(shared, "com.badlogic.gdx.utils.Disposable");
+    gdx_identify(shared, MANAGER_NAME);
   }
+  zxv_set_prototype(self, shared);
+
   if (u_is_undefined(wanted) || zxv_truth(wanted)) {
     loader_defaults(self, resolver);
   }
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
-  return gdx_identify(self, MANAGER_NAME);
+
+  return self;
 }
 
 /* Parameters that hold no more than what to call after loading. */

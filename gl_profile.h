@@ -445,20 +445,7 @@ static zx_value gl_forward(zx_value binding, zx_value args) {
   return result;
 }
 
-static zx_value gl_profile_new(zx_value level, zx_value args) {
-  zx_value self = zxv_record("driver", u_at(args, 1), "profiler", u_at(args, 0));
-  u_set(self, "vertexCount",
-        zxv_call1(zxv_import("./math.c", "FloatCounter"), zxv_number(0)));
-  for (int i = 0; i < 4; i++) {
-    u_number(self, gl_stats[i], 0);
-  }
-  for (int i = 0; i < u_count(gl_getters); i++) {
-    u_set(self, gl_getters[i], u_bind(gl_stat, self, i, 0));
-  }
-  for (int i = 0;
-       i < u_count(gl_methods) && gl_methods[i].level <= zxv_as_number(level); i++) {
-    u_set(self, gl_methods[i].name, u_bind(gl_forward, self, i, 0));
-  }
+static void gl_classes(zx_value methods, int top) {
   static const char
       *classes[] = {"com.badlogic.gdx.graphics.profiling.GL20Interceptor",
                     "com.badlogic.gdx.graphics.profiling.GL30Interceptor",
@@ -466,14 +453,34 @@ static zx_value gl_profile_new(zx_value level, zx_value args) {
                     "com.badlogic.gdx.graphics.profiling.GL32Interceptor"},
       *calls[] = {"com.badlogic.gdx.graphics.GL20", "com.badlogic.gdx.graphics.GL30",
                   "com.badlogic.gdx.graphics.GL31", "com.badlogic.gdx.graphics.GL32"};
-  int version = zxv_as_number(level), top = version == 20 ? 0 : version - 29;
-  gdx_implement(self, "com.badlogic.gdx.graphics.profiling.GLInterceptor");
   for (int i = 0; i <= top; i++) {
-    gdx_implement(self, calls[i]);
+    gdx_implement(methods, calls[i]);
     if (i) {
-      gdx_implement(self, classes[i]);
+      gdx_implement(methods, classes[i]);
     }
   }
-  return gdx_identify(self, classes[top]);
+  gdx_identify(methods, classes[top]);
+}
+
+static zx_value gl_profile_new(zx_value level, zx_value args) {
+  zx_value self = zxv_record("driver", u_at(args, 1), "profiler", u_at(args, 0));
+  u_set(self, "vertexCount",
+        zxv_call1(zxv_import("./math.c", "FloatCounter"), zxv_number(0)));
+  for (int i = 0; i < 4; i++) {
+    u_number(self, gl_stats[i], 0);
+  }
+  zx_value methods;
+  int version = zxv_as_number(level), top = version == 20 ? 0 : version - 29;
+  if (gdx_class(self, "gl_profile", top, &methods)) {
+    for (int i = 0; i < u_count(gl_getters); i++) {
+      gdx_share(methods, gl_getters[i], gl_stat, i, 0);
+    }
+    gdx_implement(methods, "com.badlogic.gdx.graphics.profiling.GLInterceptor");
+    for (int i = 0; i < u_count(gl_methods) && gl_methods[i].level <= version; i++) {
+      gdx_share(methods, gl_methods[i].name, gl_forward, i, 0);
+    }
+    gl_classes(methods, top);
+  }
+  return self;
 }
 #endif

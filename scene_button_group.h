@@ -142,19 +142,25 @@ static zx_value button_group_new(zx_value data, zx_value args) {
   u_number(group, "min", 0);
   u_number(group, "max", 1);
   u_set(group, "uncheckLast", zxv_boolean(1));
-  u_set(group, "setChecked", zxv_bind(button_group_named, group));
-  scene_read(group, "buttons", "getButtons");
-  scene_read(group, "checked", "getAllChecked");
-  u_set(group, "add", u_bind(button_members, group, 0, 0));
-  u_set(group, "remove", u_bind(button_members, group, 1, 0));
-  const char *methods[] = {"clear",           "uncheckAll",       "getChecked",
-                           "getCheckedIndex", "setMinCheckCount", "setMaxCheckCount",
-                           "setUncheckLast"};
-  for (int i = 0; i <= BG_LAST; i++) {
-    u_set(group, methods[i], u_bind(button_group_op, group, i, 0));
+  static zx_value shared;
+  if (gdx_new_methods(&shared)) {
+    static const char *const methods[] = {
+        "clear",           "uncheckAll",       "getChecked",
+        "getCheckedIndex", "setMinCheckCount", "setMaxCheckCount",
+        "setUncheckLast"};
+    gdx_share_self(shared, "setChecked", button_group_named);
+    gdx_share(shared, "add", button_members, 0, 0);
+    gdx_share(shared, "remove", button_members, 1, 0);
+    for (int i = 0; i <= BG_LAST; i++) {
+      gdx_share(shared, methods[i], button_group_op, i, 0);
+    }
+    gdx_identify(shared, SCENE_BASE "ui.ButtonGroup");
+    scene_share_read(shared, "buttons", "getButtons");
+    scene_share_read(shared, "checked", "getAllChecked");
+    hook_share(shared, button_group_hooks);
   }
-  gdx_identify(group, SCENE_BASE "ui.ButtonGroup");
-  hook_share(group, button_group_hooks);
+  zxv_set_prototype(group, shared);
+
   scene_open(group);
   scene_start(group, zxv_bind(button_group_start, zxv_list(group, args)));
   return group;

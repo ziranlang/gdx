@@ -247,8 +247,9 @@ static zx_value link_call(zx_value binding, zx_value args) {
 }
 
 static zx_value link_stream(zx_value link, int output) {
-  const char *names[] = {"read",         "available", "skip",  "markSupported",
-                         "readAllBytes", "write",     "flush", "close"};
+  static const char *const names[] = {"read",          "available",    "skip",
+                                      "markSupported", "readAllBytes", "write",
+                                      "flush",         "close"};
   zx_value stream = zxv_object();
   int from = output ? LINK_WRITE : LINK_READ, to = output ? LINK_FLUSH : LINK_ALL;
   for (int i = from; i <= to; i++) {
@@ -352,16 +353,23 @@ static zx_value socket_call(zx_value binding, zx_value args) {
 }
 
 static zx_value socket_of(zx_value link, zx_value address) {
-  const char *names[] = {"isConnected", "getInputStream", "getOutputStream",
-                         "getRemoteAddress", "dispose"};
   zx_value self = zxv_record("_link", link, "_address", address, "_input",
                              link_stream(link, 0), "_output", link_stream(link, 1));
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(socket_call, self, i, 0));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"isConnected", "getInputStream",
+                                        "getOutputStream", "getRemoteAddress",
+                                        "dispose"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], socket_call, i, 0);
+    }
+    gdx_implement(methods, "com.badlogic.gdx.net.Socket");
+    gdx_implement(methods, "com.badlogic.gdx.utils.Disposable");
+    gdx_identify(methods, SOCKET_NAME);
   }
-  gdx_implement(self, "com.badlogic.gdx.net.Socket");
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
-  return gdx_identify(self, SOCKET_NAME);
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 static zx_value net_text(zx_value first, const char *second, zx_value third) {
@@ -424,7 +432,6 @@ static zx_value server_call(zx_value binding, zx_value args) {
 
 /* (protocol, port, hints) or (protocol, host, port, hints) */
 static zx_value server_new(zx_value unused, zx_value args) {
-  const char *names[] = {"getProtocol", "accept", "dispose"};
   int named = !zxv_is_number(u_at(args, 1));
   zx_value port = u_at(args, named ? 2 : 1),
            host = named ? net_address(u_at(args, 1)) : zxv_string("0.0.0.0"),
@@ -437,11 +444,18 @@ static zx_value server_new(zx_value unused, zx_value args) {
                          zxv_string("Address already in use"), "cause", zxv_null()));
   }
   zx_value self = zxv_record("_id", id, "_protocol", u_at(args, 0));
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(server_call, self, i, 0));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"getProtocol", "accept", "dispose"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], server_call, i, 0);
+    }
+    gdx_implement(methods, "com.badlogic.gdx.net.ServerSocket");
+    gdx_implement(methods, "com.badlogic.gdx.utils.Disposable");
+    gdx_identify(methods, SERVER_NAME);
   }
-  gdx_implement(self, "com.badlogic.gdx.net.ServerSocket");
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
-  return gdx_identify(self, SERVER_NAME);
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 #endif

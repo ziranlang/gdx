@@ -78,8 +78,9 @@ static zx_value reply_call(zx_value binding, zx_value args) {
 }
 
 static zx_value reply_new(zx_value done) {
-  const char *names[] = {"getResult", "getResultAsString", "getResultAsStream",
-                         "getStatus", "getHeader",         "getHeaders"};
+  static const char *const names[] = {"getResult",         "getResultAsString",
+                                      "getResultAsStream", "getStatus",
+                                      "getHeader",         "getHeaders"};
   zx_value bytes = u_get(done, "bytes"),
            code = zxv_import("./contracts.c", "HttpStatus");
   int size = zxv_length(bytes);
@@ -356,9 +357,15 @@ static const char *const http_client_names[] = {"sendHttpRequest", "cancelHttpRe
 /* The number of threads is accepted; one thread runs every request here. */
 static zx_value http_client_new(zx_value unused, zx_value args) {
   zx_value self = zxv_record("_waiting", zxv_array());
-  for (int i = 0; i < u_count(http_client_names); i++) {
-    u_set(self, http_client_names[i], u_bind(http_client_call, self, i, 0));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    for (int i = 0; i < u_count(http_client_names); i++) {
+      gdx_share(methods, http_client_names[i], http_client_call, i, 0);
+    }
+    gdx_identify(methods, HTTP_CLIENT_NAME);
   }
-  return gdx_identify(self, HTTP_CLIENT_NAME);
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 #endif

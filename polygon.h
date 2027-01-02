@@ -84,9 +84,7 @@ static zx_value poly_world(zx_value state, int line) {
   if (u_is_undefined(world) || zxv_length(world) < n ||
       (!line && zxv_length(world) != n)) {
     world = zxv_array();
-    for (int i = 0; i < n; ++i) {
-      u_push(world, zxv_number(0));
-    }
+    gdx_extend(world, n, zxv_number(0));
     u_set(state, "world", world);
   }
   ZxPoint2f pivot = {u_num(state, "ox"), u_num(state, "oy")};
@@ -194,7 +192,7 @@ static zx_value poly_method(zx_value binding, zx_value args) {
   zx_value state = u_at(binding, 0), v = u_get(state, "local"), first = u_at(args, 0);
   int op = u_int(binding, 1), line = u_int(binding, 2);
   if (op >= P_X && op <= P_ANGLE) {
-    const char *fields[] = {"x", "y", "ox", "oy", "sx", "sy", "angle"};
+    static const char *const fields[] = {"x", "y", "ox", "oy", "sx", "sy", "angle"};
     return u_get(state, fields[op - P_X]);
   }
   switch (op) {
@@ -304,36 +302,36 @@ static zx_value poly_method(zx_value binding, zx_value args) {
 }
 
 static zx_value poly_new(zx_value context, zx_value args) {
-  const char *names[] = {"getVertices",
-                         "getTransformedVertices",
-                         "getBoundingRectangle",
-                         "contains",
-                         "dirty",
-                         "setVertices",
-                         "setOrigin",
-                         "setPosition",
-                         "translate",
-                         "setRotation",
-                         "rotate",
-                         "setScale",
-                         "scale",
-                         "getX",
-                         "getY",
-                         "getOriginX",
-                         "getOriginY",
-                         "getScaleX",
-                         "getScaleY",
-                         "getRotation",
-                         "area",
-                         "getVertexCount",
-                         "setVertex",
-                         "getVertex",
-                         "getCentroid",
-                         "resetTransformations",
-                         "getLength",
-                         "getScaledLength",
-                         "calculateLength",
-                         "calculateScaledLength"};
+  static const char *const names[] = {"getVertices",
+                                      "getTransformedVertices",
+                                      "getBoundingRectangle",
+                                      "contains",
+                                      "dirty",
+                                      "setVertices",
+                                      "setOrigin",
+                                      "setPosition",
+                                      "translate",
+                                      "setRotation",
+                                      "rotate",
+                                      "setScale",
+                                      "scale",
+                                      "getX",
+                                      "getY",
+                                      "getOriginX",
+                                      "getOriginY",
+                                      "getScaleX",
+                                      "getScaleY",
+                                      "getRotation",
+                                      "area",
+                                      "getVertexCount",
+                                      "setVertex",
+                                      "getVertex",
+                                      "getCentroid",
+                                      "resetTransformations",
+                                      "getLength",
+                                      "getScaledLength",
+                                      "calculateLength",
+                                      "calculateScaledLength"};
   int line = zxv_truth(context);
   zx_value self = zxv_object(), state = zxv_object();
   poly_reset(state);

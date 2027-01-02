@@ -33,7 +33,12 @@ static zx_value shader_store(zx_value self, zx_value args) {
 
 static zx_value shader_slot(void) {
   zx_value out = zxv_record("value", zxv_number(0));
-  u_set(out, "put", zxv_bind(shader_store, out));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_self(methods, "put", shader_store);
+  }
+  zxv_set_prototype(out, methods);
+
   return out;
 }
 
@@ -158,8 +163,9 @@ static zx_value shader_info(zx_value binding, zx_value args) {
     u_set(self, "log",
           shader_gl("glGetProgramInfoLog", zxv_list(u_get(self, "handle"))));
   }
-  const char *fields[] = {"log",      "compiled",       "handle",      "vertex",
-                          "fragment", "attributeNames", "uniformNames"};
+  static const char *const fields[] = {"log",         "compiled", "handle",
+                                       "vertex",      "fragment", "attributeNames",
+                                       "uniformNames"};
   return u_get(self, fields[op - 9]);
 }
 
@@ -252,8 +258,9 @@ static zx_value shader_attribute(zx_value binding, zx_value args) {
   if (zxv_is_string(key) && zxv_as_number(location) == -1 && op != 3) {
     return zxv_undefined();
   }
-  const char *calls[] = {"glEnableVertexAttribArray", "glDisableVertexAttribArray",
-                         "glVertexAttribPointer", "glVertexAttrib4f"};
+  static const char *const calls[] = {"glEnableVertexAttribArray",
+                                      "glDisableVertexAttribArray",
+                                      "glVertexAttribPointer", "glVertexAttrib4f"};
   zx_value call = zxv_list(location);
   for (int i = 1; i < zxv_length(args); i++) {
     u_push(call, u_at(args, i));
@@ -265,7 +272,8 @@ static zx_value shader_attribute(zx_value binding, zx_value args) {
 static void shader_scalars(zx_value location, int integer, zx_value args) {
   zx_value values = zxv_list(location), first = u_at(args, 1);
   if (u_is_object(first)) {
-    const char *xyzw[] = {"x", "y", "z", "w"}, *rgba[] = {"r", "g", "b", "a"};
+    static const char *const xyzw[] = {"x", "y", "z", "w"}, *const rgba[] = {"r", "g",
+                                                                             "b", "a"};
     int color = !u_is_undefined(u_get(first, "r"));
     for (int i = 0; i < 4; i++) {
       zx_value value = u_get(first, color ? rgba[i] : xyzw[i]);
@@ -280,8 +288,10 @@ static void shader_scalars(zx_value location, int integer, zx_value args) {
       u_push(values, zxv_number(integer ? gdx_i32(value) : (double)(float)value));
     }
   }
-  const char *ints[] = {"glUniform1i", "glUniform2i", "glUniform3i", "glUniform4i"};
-  const char *floats[] = {"glUniform1f", "glUniform2f", "glUniform3f", "glUniform4f"};
+  static const char *const ints[] = {"glUniform1i", "glUniform2i", "glUniform3i",
+                                     "glUniform4i"};
+  static const char *const floats[] = {"glUniform1f", "glUniform2f", "glUniform3f",
+                                       "glUniform4f"};
   int n = zxv_length(values) - 1;
   if (n < 1 || n > 4) {
     contract_error("IllegalArgumentException");
@@ -297,9 +307,9 @@ static zx_value shader_uniform(zx_value binding, zx_value args) {
   if (op < 2) {
     shader_scalars(location, op == 0, args);
   } else if (op < 10) {
-    const char *arrays[] = {"glUniform1iv", "glUniform2iv", "glUniform3iv",
-                            "glUniform4iv", "glUniform1fv", "glUniform2fv",
-                            "glUniform3fv", "glUniform4fv"};
+    static const char *const arrays[] = {"glUniform1iv", "glUniform2iv", "glUniform3iv",
+                                         "glUniform4iv", "glUniform1fv", "glUniform2fv",
+                                         "glUniform3fv", "glUniform4fv"};
     int width = 1 + (op - 2) % 4;
     shader_gl(arrays[op - 2], zxv_list(location, zxv_number(u_int(args, 3) / width),
                                        data, u_at(args, 2)));
@@ -349,43 +359,50 @@ static zx_value shader_new(zx_value context, zx_value args) {
     shader_scan(self, 1);
     u_push(shader_group(type, shader_service("app"), 1), self);
   }
-  const char *info[] = {"hasAttribute",
-                        "getAttributeLocation",
-                        "getAttributeType",
-                        "getAttributeSize",
-                        "hasUniform",
-                        "getUniformLocation",
-                        "getUniformType",
-                        "getUniformSize",
-                        "fetchUniformLocation",
-                        "getLog",
-                        "isCompiled",
-                        "getHandle",
-                        "getVertexShaderSource",
-                        "getFragmentShaderSource",
-                        "getAttributes",
-                        "getUniforms"};
-  const char *usage[] = {"begin", "bind", "end", "dispose"};
-  const char *attributes[] = {"enableVertexAttribute", "disableVertexAttribute",
-                              "setVertexAttribute", "setAttributef"};
-  const char *uniforms[] = {
+
+  static const char *const attributes[] = {"enableVertexAttribute",
+                                           "disableVertexAttribute",
+                                           "setVertexAttribute", "setAttributef"};
+  static const char *const uniforms[] = {
       "setUniformi",        "setUniformf",   "setUniform1iv",    "setUniform2iv",
       "setUniform3iv",      "setUniform4iv", "setUniform1fv",    "setUniform2fv",
       "setUniform3fv",      "setUniform4fv", "setUniformMatrix", "setUniformMatrix4fv",
       "setUniformMatrix3fv"};
-  for (int i = 0; i < u_count(info); i++) {
-    u_set(self, info[i], u_bind(shader_info, self, i, 0));
+  zx_value methods;
+  if (gdx_class(self, "shader", 0, &methods)) {
+    static const char *const info[] = {"hasAttribute",
+                                       "getAttributeLocation",
+                                       "getAttributeType",
+                                       "getAttributeSize",
+                                       "hasUniform",
+                                       "getUniformLocation",
+                                       "getUniformType",
+                                       "getUniformSize",
+                                       "fetchUniformLocation",
+                                       "getLog",
+                                       "isCompiled",
+                                       "getHandle",
+                                       "getVertexShaderSource",
+                                       "getFragmentShaderSource",
+                                       "getAttributes",
+                                       "getUniforms"};
+    static const char *const usage[] = {"begin", "bind", "end", "dispose"};
+    for (int i = 0; i < u_count(info); i++) {
+      gdx_share(methods, info[i], shader_info, i, 0);
+    }
+    for (int i = 0; i < u_count(usage); i++) {
+      gdx_share(methods, usage[i], shader_use, i, 0);
+    }
+    for (int i = 0; i < u_count(attributes); i++) {
+      gdx_share(methods, attributes[i], shader_attribute, i, 0);
+    }
+    for (int i = 0; i < u_count(uniforms); i++) {
+      gdx_share(methods, uniforms[i], shader_uniform, i, 0);
+    }
+    gdx_identify(methods, SHADER_NAME);
   }
-  for (int i = 0; i < u_count(usage); i++) {
-    u_set(self, usage[i], u_bind(shader_use, self, i, 0));
-  }
-  for (int i = 0; i < u_count(attributes); i++) {
-    u_set(self, attributes[i], u_bind(shader_attribute, self, i, 0));
-  }
-  for (int i = 0; i < u_count(uniforms); i++) {
-    u_set(self, uniforms[i], u_bind(shader_uniform, self, i, 0));
-  }
-  return gdx_identify(self, SHADER_NAME);
+
+  return self;
 }
 
 static zx_value shader_constructor(void) {
@@ -395,8 +412,9 @@ static zx_value shader_constructor(void) {
   u_set(type, "pedantic", zxv_boolean(1));
   u_set(type, "prependVertexCode", zxv_string(""));
   u_set(type, "prependFragmentCode", zxv_string(""));
-  const char *methods[] = {"getNumManagedShaderPrograms", "getManagedStatus",
-                           "clearAllShaderPrograms", "invalidateAllShaderPrograms"};
+  static const char *const methods[] = {"getNumManagedShaderPrograms",
+                                        "getManagedStatus", "clearAllShaderPrograms",
+                                        "invalidateAllShaderPrograms"};
   for (int i = 0; i < u_count(methods); i++) {
     u_set(type, methods[i], u_bind(shader_managed, type, i, 0));
   }

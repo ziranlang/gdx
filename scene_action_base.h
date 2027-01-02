@@ -198,18 +198,32 @@ static zx_value base_action_new(zx_value binding, zx_value args) {
   }
   zx_value self = zxv_record("actor", zxv_null(), "target", zxv_null(), "pool",
                              zxv_null(), "child", zxv_null());
-  u_set(self, "__sceneAction", zxv_bind(scene_identity, self));
-  gdx_identify(self, GDX_POOLABLE);
-  gdx_identify(self, SCENE_BASE "Action");
-  scene_read(self, "actor", "getActor");
-  scene_read(self, "target", "getTarget");
-  scene_property(self, "pool", "getPool", "setPool", 5);
-  const char *methods[] = {"act",   "setActor", "setTarget", "restart",
-                           "reset", "toString", "finish"};
+
+  static const char *const methods[] = {"act",   "setActor", "setTarget", "restart",
+                                        "reset", "toString", "finish"};
   int temporal = kind == BASE_TEMPORAL || kind == BASE_RELATIVE;
   for (int i = 0; i < u_count(methods); i++) {
     if (i < BA_FINISH || temporal) {
       u_set(self, methods[i], u_bind(base_method, self, i, kind));
+    }
+  }
+  zx_value shared;
+  if (gdx_class(self, "base_action", temporal, &shared)) {
+    gdx_share_self(shared, "__sceneAction", scene_identity);
+    gdx_identify(shared, GDX_POOLABLE);
+    gdx_identify(shared, SCENE_BASE "Action");
+    scene_share_read(shared, "actor", "getActor");
+    scene_share_read(shared, "target", "getTarget");
+    scene_share_property(shared, "pool", "getPool", "setPool", 5);
+    if (temporal) {
+      scene_share_property(shared, "time", "getTime", "setTime", 0);
+      scene_share_property(shared, "duration", "getDuration", "setDuration", 0);
+      scene_share_property(shared, "reverse", "isReverse", "setReverse", 4);
+      scene_share_property(shared, "interpolation", "getInterpolation",
+                           "setInterpolation", 5);
+      scene_share_read(shared, "complete", "isComplete");
+      gdx_identify(shared, SCENE_ACTIONS "FinishableAction");
+      gdx_identify(shared, SCENE_ACTIONS "TemporalAction");
     }
   }
   if (temporal) {
@@ -219,14 +233,9 @@ static zx_value base_action_new(zx_value binding, zx_value args) {
     u_number(self, "previous", 0);
     u_set(self, "interpolation", n > 1 ? u_at(args, 1) : zxv_null());
     u_set(self, "reverse", zxv_boolean(0));
-    scene_property(self, "time", "getTime", "setTime", 0);
-    scene_property(self, "duration", "getDuration", "setDuration", 0);
-    scene_property(self, "reverse", "isReverse", "setReverse", 4);
-    scene_property(self, "interpolation", "getInterpolation", "setInterpolation", 5);
-    scene_read(self, "complete", "isComplete");
+
     base_restart(self, kind);
-    gdx_identify(self, SCENE_ACTIONS "FinishableAction");
-    gdx_identify(self, SCENE_ACTIONS "TemporalAction");
+
     if (kind == BASE_RELATIVE) {
       gdx_identify(self, SCENE_ACTIONS "RelativeTemporalAction");
     }

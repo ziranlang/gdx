@@ -28,9 +28,8 @@ static zx_value gdx_array_random(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
-static void gdx_array_random_bind(zx_value self, zx_value empty) {
-  u_set(self, "random",
-        zxv_bind(gdx_array_random, zxv_list(self, zxv_number(0), empty)));
-  u_set(self, "shuffle", u_bind(gdx_array_random, self, 1, 0));
+static void gdx_array_random_share(zx_value methods, zx_value empty) {
+  gdx_share_with(methods, "random", gdx_array_random, zxv_list(zxv_number(0), empty));
+  gdx_share(methods, "shuffle", gdx_array_random, 1, 0);
 }
 #endif

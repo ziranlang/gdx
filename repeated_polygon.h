@@ -154,19 +154,27 @@ static zx_value repeated_position(zx_value self, zx_value args) {
 }
 
 static zx_value repeated_new(zx_value context, zx_value args) {
-  zx_value self = zxv_object(), storage = zxv_object();
-  gdx_number_field(self, storage, "x", 0, zxv_number(0));
-  gdx_number_field(self, storage, "y", 0, zxv_number(0));
+  zx_value self = zxv_object();
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_number(methods, "x", 0);
+    gdx_share_number(methods, "y", 0);
+    gdx_share_self(methods, "setPolygon", repeated_set);
+    gdx_share_self(methods, "draw", repeated_draw);
+    gdx_share_self(methods, "setColor", repeated_color);
+    gdx_share_self(methods, "setPosition", repeated_position);
+    gdx_identify(methods, REPEATED_NAME);
+  }
+  zxv_set_prototype(self, methods);
+  zxv_set(self, zxv_string("x"), gdx_field_number(zxv_number(0), 0));
+  zxv_set(self, zxv_string("y"), gdx_field_number(zxv_number(0), 0));
   u_set(self, "_color", u_get(zxv_import("./color.c", "Color"), "WHITE"));
   u_set(self, "_dirty", zxv_boolean(1));
-  const char *lists[] = {"_parts", "_vertices", "_indices"};
+  static const char *const lists[] = {"_parts", "_vertices", "_indices"};
   for (int i = 0; i < 3; i++) {
     u_set(self, lists[i], zxv_array());
   }
-  u_set(self, "setPolygon", zxv_bind(repeated_set, self));
-  u_set(self, "draw", zxv_bind(repeated_draw, self));
-  u_set(self, "setColor", zxv_bind(repeated_color, self));
-  u_set(self, "setPosition", zxv_bind(repeated_position, self));
-  return gdx_identify(self, REPEATED_NAME);
+
+  return self;
 }
 #endif

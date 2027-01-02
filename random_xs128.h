@@ -228,9 +228,9 @@ static zx_value xs_new(zx_value context, zx_value args) {
   zx_value state = zxv_object();
   /* MathUtils.random is a generator and a method, so each generator can be called. */
   zx_value self = u_bind(xs_method, state, XS_RANGE, 0);
-  const char *methods[] = {"setSeed",     "setState",    "nextFloat", "nextDouble",
-                           "nextBoolean", "nextInt",     "nextLong",  "nextBytes",
-                           "getState",    "nextGaussian"};
+  static const char *const methods[] = {
+      "setSeed", "setState", "nextFloat", "nextDouble", "nextBoolean",
+      "nextInt", "nextLong", "nextBytes", "getState",   "nextGaussian"};
   /* The names that a Java program uses if it knows a java.util.Random. */
   static const char *const counted[] = {"nextInt$$arity0", "nextInt$$arity1",
                                         "nextInt$$arity2"};

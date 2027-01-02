@@ -126,7 +126,8 @@ static zx_value etc_data_new(zx_value context, zx_value args) {
     u_number(self, "dataOffset", 16);
     zxv_method1(buffer, "position", zxv_number(16));
   } else {
-    const char *keys[] = {"width", "height", "compressedData", "dataOffset"};
+    static const char *const keys[] = {"width", "height", "compressedData",
+                                       "dataOffset"};
     for (int i = 0; i < u_count(keys); i++) {
       u_set(self, keys[i], u_at(args, i));
     }
@@ -136,12 +137,18 @@ static zx_value etc_data_new(zx_value context, zx_value args) {
     zxv_print(zxv_string("ETC1Data warning: non-power-of-two ETC1 textures may crash "
                          "the driver of PowerVR GPUs"));
   }
-  const char *names[] = {"hasPKMHeader", "write", "dispose", "toString"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(etc_data_call, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "etc_data", 0, &methods)) {
+    static const char *const names[] = {"hasPKMHeader", "write", "dispose", "toString"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], etc_data_call, i, 0);
+    }
+    gdx_implement(methods, "com.badlogic.gdx.utils.Disposable");
+    gdx_identify(methods, ETC1_NAME ".ETC1Data");
   }
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
-  return gdx_identify(self, ETC1_NAME ".ETC1Data");
+
+  return self;
 }
 
 static int etc_pixel(int format) {
@@ -220,8 +227,8 @@ static zx_value etc_call(zx_value binding, zx_value args) {
 
 static zx_value etc_class(zx_value data) {
   zx_value type = zxv_bind(source_static_new, zxv_string(ETC1_NAME));
-  const char *names[] = {"getCompressedDataSize", "formatHeader", "encodeImage",
-                         "encodeImagePKM", "decodeImage"};
+  static const char *const names[] = {"getCompressedDataSize", "formatHeader",
+                                      "encodeImage", "encodeImagePKM", "decodeImage"};
   for (int i = 0; i < u_count(names); i++) {
     u_set(type, names[i], u_bind(etc_call, zxv_null(), i, 0));
   }
@@ -315,9 +322,14 @@ static zx_value etc_source_new(zx_value context, zx_value args) {
   u_number(self, "_width", 0);
   u_number(self, "_height", 0);
   u_set(self, "_ready", zxv_boolean(0));
-  for (int i = 0; i < u_count(source_names); i++) {
-    u_set(self, source_names[i], u_bind(etc_source_call, self, i, 0));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    for (int i = 0; i < u_count(source_names); i++) {
+      gdx_share(methods, source_names[i], etc_source_call, i, 0);
+    }
   }
+  zxv_set_prototype(self, methods);
+
   return source_identify(self, SOURCES "ETC1TextureData");
 }
 
@@ -596,16 +608,21 @@ static zx_value ktx_new(zx_value context, zx_value args) {
   for (int i = 0; i < u_count(ktx_fields); i++) {
     u_number(self, ktx_fields[i], i > 4 && i < 8 ? -1 : 0);
   }
-  for (int i = 0; i < u_count(source_names); i++) {
-    u_set(self, source_names[i], u_bind(ktx_call, self, i, 0));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {
+        "consumeCubemapData", "disposePreparedData", "getNumberOfMipMapLevels",
+        "getNumberOfFaces",   "getGlInternalFormat", "getData"};
+    for (int i = 0; i < u_count(source_names); i++) {
+      gdx_share(methods, source_names[i], ktx_call, i, 0);
+    }
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], ktx_call, KTX_CUBEMAP + i, 0);
+    }
+    gdx_implement(methods, "com.badlogic.gdx.graphics.CubemapData");
   }
-  const char *names[] = {"consumeCubemapData",      "disposePreparedData",
-                         "getNumberOfMipMapLevels", "getNumberOfFaces",
-                         "getGlInternalFormat",     "getData"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(ktx_call, self, KTX_CUBEMAP + i, 0));
-  }
-  gdx_implement(self, "com.badlogic.gdx.graphics.CubemapData");
+  zxv_set_prototype(self, methods);
+
   return source_identify(self, SOURCES "KTXTextureData");
 }
 #endif

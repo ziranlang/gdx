@@ -56,7 +56,7 @@ static void shape_begin(zx_value self, int type) {
     zxv_method1(both, "mul", u_get(self, "transform"));
     u_set(self, "dirty", zxv_boolean(0));
   }
-  const int primitive[] = {0, 1, 4};
+  static const int primitive[] = {0, 1, 4};
   imm_begin(u_get(self, "renderer"), both, zxv_number(primitive[type]));
 }
 
@@ -129,14 +129,14 @@ static void shape_need_segments(int segments) {
 }
 
 static void shape_quad(zx_value self, const ShapeCorner *at) {
-  const int line[] = {0, 1, 1, 2, 2, 3, 3, 0}, fill[] = {0, 1, 2, 2, 3, 0};
+  static const int line[] = {0, 1, 1, 2, 2, 3, 3, 0}, fill[] = {0, 1, 2, 2, 3, 0};
   int lines = shape_type(self) == SHAPE_LINE;
   shape_corners(self, at, lines ? line : fill, lines ? 8 : 6);
 }
 
 static void shape_rect_line(zx_value self, float x1, float y1, float x2, float y2,
                             float width, double first, double second) {
-  const int line[] = {0, 1, 2, 3, 2, 0, 3, 1}, fill[] = {0, 1, 2, 3, 2, 1};
+  static const int line[] = {0, 1, 2, 3, 2, 0, 3, 1}, fill[] = {0, 1, 2, 3, 2, 1};
   shape_check(self, SHAPE_LINE, SHAPE_FILL, 8);
   float tx = y2 - y1, ty = x1 - x2, length = (float)sqrt(tx * tx + ty * ty);
   if (length != 0) {
@@ -385,7 +385,7 @@ static void shape_rect(zx_value self, zx_value args, int n, zx_value color) {
 }
 
 static void shape_triangle(zx_value self, zx_value args, int n, zx_value color) {
-  const int line[] = {0, 1, 1, 2, 2, 0}, fill[] = {0, 1, 2};
+  static const int line[] = {0, 1, 1, 2, 2, 0}, fill[] = {0, 1, 2};
   shape_check(self, SHAPE_LINE, SHAPE_FILL, 6);
   ShapeCorner at[3];
   for (int i = 0; i < 3; i++) {
@@ -427,7 +427,7 @@ static void shape_draw(zx_value self, int op, zx_value args, int n) {
     float at[6] = {p[0], p[1], p[2], p[3], p[4], p[5]};
     int flat = n < 6 || u_is_object(u_at(args, 4)), colors = flat ? 4 : 6;
     if (points) {
-      const char *axes[] = {"x", "y", "z"};
+      static const char *const axes[] = {"x", "y", "z"};
       for (int i = 0; i < 6; i++) {
         at[i] = shape_axis(u_at(args, i / 3), axes[i % 3]);
       }
@@ -610,46 +610,53 @@ static zx_value shape_new(zx_value unused, zx_value args) {
   gdx_invoke(u_get(self, "projection"), "setToOrtho2D",
              zxv_list(zero, zero, zxv_method0(graphics, "getWidth"),
                       zxv_method0(graphics, "getHeight")));
-  const char *names[] = {"setColor",
-                         "updateMatrices",
-                         "setProjectionMatrix",
-                         "setTransformMatrix",
-                         "identity",
-                         "translate",
-                         "rotate",
-                         "scale",
-                         "setAutoShapeType",
-                         "begin",
-                         "set",
-                         "end",
-                         "flush",
-                         "getCurrentType",
-                         "isDrawing",
-                         "dispose",
-                         "point",
-                         "line",
-                         "curve",
-                         "triangle",
-                         "rect",
-                         "rectLine",
-                         "box",
-                         "x",
-                         "arc",
-                         "circle",
-                         "ellipse",
-                         "cone",
-                         "polygon",
-                         "polyline"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(shape_method, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "shape", 0, &methods)) {
+    static const char *const names[] = {"setColor",
+                                        "updateMatrices",
+                                        "setProjectionMatrix",
+                                        "setTransformMatrix",
+                                        "identity",
+                                        "translate",
+                                        "rotate",
+                                        "scale",
+                                        "setAutoShapeType",
+                                        "begin",
+                                        "set",
+                                        "end",
+                                        "flush",
+                                        "getCurrentType",
+                                        "isDrawing",
+                                        "dispose",
+                                        "point",
+                                        "line",
+                                        "curve",
+                                        "triangle",
+                                        "rect",
+                                        "rectLine",
+                                        "box",
+                                        "x",
+                                        "arc",
+                                        "circle",
+                                        "ellipse",
+                                        "cone",
+                                        "polygon",
+                                        "polyline"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], shape_method, i, 0);
+    }
+    gdx_share_self(methods, "ellipseRotated", shape_rotated_ellipse);
+    static const char *const fields[] = {"color", "projection", "transform",
+                                         "renderer"};
+    static const char *const getters[] = {"getColor", "getProjectionMatrix",
+                                          "getTransformMatrix", "getRenderer"};
+    for (int i = 0; i < 4; i++) {
+      gdx_share_with(methods, getters[i], shape_get, zxv_list(zxv_string(fields[i])));
+    }
+    gdx_identify(methods, SHAPE_NAME);
   }
-  u_set(self, "ellipseRotated", zxv_bind(shape_rotated_ellipse, self));
-  const char *fields[] = {"color", "projection", "transform", "renderer"};
-  const char *getters[] = {"getColor", "getProjectionMatrix", "getTransformMatrix",
-                           "getRenderer"};
-  for (int i = 0; i < 4; i++) {
-    u_set(self, getters[i], zxv_bind(shape_get, zxv_list(self, zxv_string(fields[i]))));
-  }
-  return gdx_identify(self, SHAPE_NAME);
+
+  return self;
 }
 #endif

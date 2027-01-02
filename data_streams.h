@@ -106,11 +106,16 @@ static zx_value data_read(zx_value binding, zx_value args) {
 
 static zx_value data_input_new(zx_value context, zx_value args) {
   zx_value self = little_new(context, args);
-  for (int i = 0; i < u_count(little_names); i++) {
-    u_set(self, little_names[i], u_bind(data_read, self, i, 0));
+  zx_value methods;
+  if (gdx_class(self, "data_input", 0, &methods)) {
+    for (int i = 0; i < u_count(little_names); i++) {
+      gdx_share(methods, little_names[i], data_read, i, 0);
+    }
+    gdx_share(methods, "readString", data_read, LITTLE_UTF + 1, 0);
+    gdx_identify(methods, DATA_NAME "Input");
   }
-  u_set(self, "readString", u_bind(data_read, self, LITTLE_UTF + 1, 0));
-  return gdx_identify(self, DATA_NAME "Input");
+
+  return self;
 }
 
 enum {
@@ -286,14 +291,22 @@ static zx_value data_write(zx_value binding, zx_value args) {
 
 static zx_value data_output_new(zx_value context, zx_value args) {
   zx_value self = zxv_record("out", u_at(args, 0), "written", zxv_number(0));
-  const char *names[] = {"write",       "writeByte",  "writeBoolean", "writeShort",
-                         "writeChar",   "writeInt",   "writeLong",    "writeFloat",
-                         "writeDouble", "writeChars", "writeBytes",   "writeUTF",
-                         "writeString", "size",       "flush",        "close"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(data_write, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {
+        "write",       "writeByte",  "writeBoolean", "writeShort",
+        "writeChar",   "writeInt",   "writeLong",    "writeFloat",
+        "writeDouble", "writeChars", "writeBytes",   "writeUTF",
+        "writeString", "size",       "flush",        "close"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], data_write, i, 0);
+    }
+    gdx_identify(methods, DATA_NAME "Output");
   }
-  return gdx_identify(self, DATA_NAME "Output");
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 static zx_value data_buffer_new(zx_value context, zx_value args) {
@@ -344,11 +357,18 @@ static zx_value crc_call(zx_value binding, zx_value args) {
 
 static zx_value crc_new(zx_value context, zx_value args) {
   zx_value self = zxv_record("_value", zxv_number(-1));
-  const char *names[] = {"Init", "Update", "UpdateByte", "GetDigest"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(crc_call, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"Init", "Update", "UpdateByte", "GetDigest"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], crc_call, i, 0);
+    }
+    gdx_identify(methods, CRC_NAME);
   }
-  return gdx_identify(self, CRC_NAME);
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 static zx_value crc_class(void) {

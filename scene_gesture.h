@@ -109,10 +109,19 @@ static zx_value gesture_handle(zx_value self, zx_value args) {
 static zx_value gesture_listener_new(zx_value unused, zx_value args) {
   zx_value self = zxv_object(),
            relay = zxv_call0(zxv_import("./game.c", "GestureAdapter"));
-  gdx_identify(self, SCENE_BASE "EventListener");
-  u_set(self, "__sceneListener", zxv_bind(scene_identity, self));
-  const char *names[] = {"tap",     "longPress", "fling", "pan",
-                         "panStop", "zoom",      "pinch"};
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_identify(methods, SCENE_BASE "EventListener");
+    gdx_share_self(methods, "__sceneListener", scene_identity);
+    gdx_share_self(methods, "handle", gesture_handle);
+    scene_share_read(methods, "_detector", "getGestureDetector");
+    scene_share_read(methods, "_target", "getTouchDownTarget");
+    gdx_identify(methods, SCENE_BASE "utils.ActorGestureListener");
+  }
+  zxv_set_prototype(self, methods);
+
+  static const char *const names[] = {"tap",     "longPress", "fling", "pan",
+                                      "panStop", "zoom",      "pinch"};
   zx_value noop = zxv_bind(input_default, zxv_number(INPUT_UP));
   for (int i = 0; i <= GA_PINCH; i++) {
     u_set(relay, names[i], u_bind(gesture_relay, self, i, 0));
@@ -121,7 +130,7 @@ static zx_value gesture_listener_new(zx_value unused, zx_value args) {
   u_set(self, "longPress", zxv_bind(input_default, zxv_number(INPUT_DOWN)));
   u_set(self, "touchDown", noop);
   u_set(self, "touchUp", noop);
-  u_set(self, "handle", zxv_bind(gesture_handle, self));
+
   zx_value full = zxv_array();
   for (int i = 0; i < zxv_length(args) && !u_is_undefined(u_at(args, i)); i++) {
     u_push(full, u_at(args, i));
@@ -131,8 +140,7 @@ static zx_value gesture_listener_new(zx_value unused, zx_value args) {
   u_set(self, "_event", zxv_null());
   u_set(self, "_actor", zxv_null());
   u_set(self, "_target", zxv_null());
-  scene_read(self, "_detector", "getGestureDetector");
-  scene_read(self, "_target", "getTouchDownTarget");
-  return gdx_identify(self, SCENE_BASE "utils.ActorGestureListener");
+
+  return self;
 }
 #endif

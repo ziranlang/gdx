@@ -96,8 +96,8 @@ static zx_value xml_code(zx_value name) {
 }
 
 static zx_value xml_entity(zx_value name) {
-  const char *names[] = {"lt", "gt", "amp", "apos", "quot"},
-             *values[] = {"<", ">", "&", "'", "\""};
+  static const char *const names[] = {"lt", "gt", "amp", "apos", "quot"},
+                           *const values[] = {"<", ">", "&", "'", "\""};
   for (int i = 0; i < u_count(names); i++) {
     if (u_is(name, names[i])) {
       return zxv_string(values[i]);
@@ -365,11 +365,18 @@ static zx_value xml_parse(zx_value self, zx_value args) {
 static zx_value xml_reader_new(zx_value context, zx_value args) {
   zx_value self = zxv_record("__elements", zxv_array(), "__root", zxv_null(),
                              "__current", zxv_null(), "__held", zxv_string(""));
-  const char *names[] = {"open", "attribute", "entity", "text", "close"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(xml_event, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"open", "attribute", "entity", "text", "close"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], xml_event, i, 0);
+    }
+    gdx_share_self(methods, "parse", xml_parse);
+    gdx_identify(methods, XML_READER_NAME);
   }
-  u_set(self, "parse", zxv_bind(xml_parse, self));
-  return gdx_identify(self, XML_READER_NAME);
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 #endif

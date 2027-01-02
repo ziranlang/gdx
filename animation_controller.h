@@ -74,12 +74,20 @@ static zx_value transform_new(zx_value unused, zx_value args) {
   zx_value self = zxv_record("translation", ctl_vector(0, 0, 0), "rotation",
                              zxv_call0(zxv_import("./math.c", "Quaternion")), "scale",
                              ctl_vector(1, 1, 1));
-  const char *names[] = {"idt", "reset", "set", "lerp", "toMatrix4", "toString"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(transform_method, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"idt",  "reset",     "set",
+                                        "lerp", "toMatrix4", "toString"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], transform_method, i, 0);
+    }
+    gdx_implement(methods, GDX_POOLABLE);
+    gdx_identify(methods, CONTROLLER_PACKAGE "BaseAnimationController.Transform");
   }
-  gdx_implement(self, GDX_POOLABLE);
-  return gdx_identify(self, CONTROLLER_PACKAGE "BaseAnimationController.Transform");
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 static float frame_time(zx_value frames, int index) {
@@ -107,8 +115,8 @@ static int frame_index(zx_value frames, int size, float time) {
 /* One property of a node at a time: 0 moves, 1 turns and 2 scales. */
 static void frame_apply(zx_value track, zx_value node, float time, int property,
                         zx_value out) {
-  const char *tracks[] = {"translation", "rotation", "scaling"};
-  const char *fields[] = {"translation", "rotation", "scale"};
+  static const char *const tracks[] = {"translation", "rotation", "scaling"};
+  static const char *const fields[] = {"translation", "rotation", "scale"};
   zx_value frames = u_get(track, tracks[property]),
            target = u_get(out, fields[property]);
   if (u_is_null(frames)) {
@@ -292,15 +300,18 @@ static float desc_update(zx_value desc, float delta) {
 #define DESC_NAME CONTROLLER_PACKAGE "AnimationController.AnimationDesc"
 
 static zx_value desc_new(void) {
-  zx_value self = zxv_object(), state = zxv_object();
+  zx_value self = zxv_object(), methods;
+  if (gdx_class(self, "animation_desc", 0, &methods)) {
+    gdx_identify(methods, DESC_NAME);
+  }
   u_set(self, "listener", zxv_null());
   u_set(self, "animation", zxv_null());
-  const char *floats[] = {"speed", "time", "offset", "duration"};
+  static const char *const floats[] = {"speed", "time", "offset", "duration"};
   for (int i = 0; i < u_count(floats); i++) {
-    gdx_number_field(self, state, floats[i], 0, zxv_number(0));
+    gdx_number_field(self, floats[i], 0, zxv_number(0));
   }
-  gdx_number_field(self, state, "loopCount", 1, zxv_number(0));
-  return gdx_identify(self, DESC_NAME);
+  gdx_number_field(self, "loopCount", 1, zxv_number(0));
+  return self;
 }
 
 static void desc_free(zx_value self, zx_value desc) {
@@ -539,26 +550,35 @@ static zx_value base_controller_new(zx_value unused, zx_value args) {
 }
 
 static zx_value controller_new(zx_value unused, zx_value args) {
-  zx_value self = base_controller_new(unused, args), state = zxv_object();
-  const char *names[] = {"current", "queued", "previous"};
+  zx_value self = base_controller_new(unused, args);
+  static const char *const names[] = {"current", "queued", "previous"};
   for (int i = 0; i < u_count(names); i++) {
     u_set(self, names[i], zxv_null());
   }
-  const char *flags[] = {"inAction", "paused", "allowSameAnimation", "__changed"};
+  static const char *const flags[] = {"inAction", "paused", "allowSameAnimation",
+                                      "__changed"};
   for (int i = 0; i < u_count(flags); i++) {
     u_set(self, flags[i], zxv_boolean(0));
   }
-  const char *times[] = {"queuedTransitionTime", "transitionCurrentTime",
-                         "transitionTargetTime"};
+  static const char *const times[] = {"queuedTransitionTime", "transitionCurrentTime",
+                                      "transitionTargetTime"};
+  zx_value methods;
+  if (gdx_class(self, "controller", 0, &methods)) {
+    static const char *const plays[] = {"setAnimation", "animate", "queue", "action"};
+    for (int i = 0; i < u_count(times); i++) {
+      gdx_share_number(methods, times[i], 0);
+    }
+    for (int i = 0; i < u_count(plays); i++) {
+      gdx_share(methods, plays[i], controller_play, i, 0);
+    }
+    gdx_share_self(methods, "update", controller_method);
+    gdx_identify(methods, CONTROLLER_PACKAGE "AnimationController");
+  }
   for (int i = 0; i < u_count(times); i++) {
-    gdx_number_field(self, state, times[i], 0, zxv_number(0));
+    zxv_set(self, zxv_string(times[i]), gdx_field_number(zxv_number(0), 0));
   }
   u_set(self, "__free", zxv_array());
-  const char *plays[] = {"setAnimation", "animate", "queue", "action"};
-  for (int i = 0; i < u_count(plays); i++) {
-    u_set(self, plays[i], u_bind(controller_play, self, i, 0));
-  }
-  u_set(self, "update", zxv_bind(controller_method, self));
-  return gdx_identify(self, CONTROLLER_PACKAGE "AnimationController");
+
+  return self;
 }
 #endif

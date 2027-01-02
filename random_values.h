@@ -23,7 +23,7 @@ static zx_value gdx_random_direction(zx_value binding, zx_value args) {
     return self;
   }
   /* Vector4 uses two independent Marsaglia polar pairs before normalizing. */
-  const char *fields[] = {"x", "y", "z", "w"};
+  static const char *const fields[] = {"x", "y", "z", "w"};
   for (int i = 0; i < 4; i += 2) {
     float a, b, s;
     do {

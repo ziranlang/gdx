@@ -356,20 +356,24 @@ static zx_value area_initialize(zx_value unused, zx_value args) {
 }
 
 static void area_init(zx_value self) {
-  hook_share(self, area_hooks);
-  const char *numbers[] = {"_line", "_firstLine", "_linesShowing", "_prefRows",
-                           "_moveOffset"};
+  static const char *const numbers[] = {"_line", "_firstLine", "_linesShowing",
+                                        "_prefRows", "_moveOffset"};
   for (int i = 0; i < u_count(numbers); i++) {
     u_number(self, numbers[i], 0);
   }
   u_set(self, "_lines", zxv_array());
   u_set(self, "_lastText", zxv_null());
-  const char *names[] = {"getCursorLine",   "getFirstLineShowing", "getLines",
-                         "getLinesShowing", "newLineAtEnd",        "getCursorX",
-                         "getCursorY",      "moveCursorLine",      "setPrefRows",
-                         "setSelection"};
-  for (int i = 0; i <= AREA_SELECT; i++) {
-    u_set(self, names[i], u_bind(area_method, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "area_init", 0, &methods)) {
+    static const char *const names[] = {
+        "getCursorLine", "getFirstLineShowing", "getLines",   "getLinesShowing",
+        "newLineAtEnd",  "getCursorX",          "getCursorY", "moveCursorLine",
+        "setPrefRows",   "setSelection"};
+    for (int i = 0; i <= AREA_SELECT; i++) {
+      gdx_share(methods, names[i], area_method, i, 0);
+    }
+    hook_share(methods, area_hooks);
   }
 }
 #endif

@@ -14,9 +14,7 @@ static zx_value stream_zeros(int count) {
               zxv_null());
   }
   zx_value bytes = zxv_array();
-  for (int i = 0; i < count; i++) {
-    u_push(bytes, zxv_number(0));
-  }
+  gdx_extend(bytes, count, zxv_number(0));
   return bytes;
 }
 
@@ -35,9 +33,7 @@ static void buffer_put(zx_value self, zx_value args) {
   int used = u_num(self, "count"), size = zxv_length(data), need = used + count - size;
   if (need > 0) {
     need = need > size ? need : size;
-    while (need--) {
-      u_push(data, zxv_number(0));
-    }
+    gdx_extend(data, zxv_length(data) + need, zxv_number(0));
   }
   for (int i = 0; i < count; i++) {
     double value = one ? zxv_as_number(first) : u_at_number(first, offset + i);
@@ -87,14 +83,21 @@ static zx_value buffer_new(zx_value context, zx_value args) {
               zxv_null());
   }
   zx_value self = zxv_record("buf", stream_zeros(size), "count", zxv_number(0));
-  const char *names[] = {"write", "toByteArray", "getBuffer",
-                         "size",  "reset",       "toString"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(buffer_call, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"write", "toByteArray", "getBuffer",
+                                        "size",  "reset",       "toString"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], buffer_call, i, 0);
+    }
+    gdx_share(methods, "flush", buffer_call, -1, 0);
+    gdx_share(methods, "close", buffer_call, -1, 0);
+    gdx_identify(methods, STREAM_NAME ".OptimizedByteArrayOutputStream");
   }
-  u_set(self, "flush", u_bind(buffer_call, self, -1, 0));
-  u_set(self, "close", u_bind(buffer_call, self, -1, 0));
-  return gdx_identify(self, STREAM_NAME ".OptimizedByteArrayOutputStream");
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 enum { STREAM_COPY, STREAM_BYTES, STREAM_STRING, STREAM_CLOSE };
@@ -167,8 +170,8 @@ static zx_value stream_call(zx_value op, zx_value args) {
   if (kind == STREAM_BYTES) {
     return zxv_method0(held, "toByteArray");
   }
-  const char *names[] = {"UTF-8",  "ISO-8859-1", "US-ASCII",
-                         "UTF-16", "UTF-16BE",   "UTF-16LE"};
+  static const char *const names[] = {"UTF-8",  "ISO-8859-1", "US-ASCII",
+                                      "UTF-16", "UTF-16BE",   "UTF-16LE"};
   return zxv_method1(held, "toString", zxv_string(names[charset]));
 }
 
@@ -179,8 +182,8 @@ static zx_value stream_new(zx_value context, zx_value args) {
 static zx_value stream_class(void) {
   zx_value type = gdx_register(zxv_bind(stream_new, zxv_null()), STREAM_NAME,
                                GDX_DEFAULT_CTOR, NULL);
-  const char *names[] = {"copyStream", "copyStreamToByteArray", "copyStreamToString",
-                         "closeQuietly"};
+  static const char *const names[] = {"copyStream", "copyStreamToByteArray",
+                                      "copyStreamToString", "closeQuietly"};
   for (int i = 0; i < u_count(names); i++) {
     u_set(type, names[i], zxv_bind(stream_call, zxv_number(i)));
   }
@@ -370,15 +373,20 @@ static const char *little_names[] = {
 
 static zx_value little_new(zx_value context, zx_value args) {
   zx_value self = zxv_record("in", u_at(args, 0), "__held", zxv_null());
-  for (int i = 0; i < u_count(little_names); i++) {
-    u_set(self, little_names[i], u_bind(little_call, self, i, 0));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    for (int i = 0; i < u_count(little_names); i++) {
+      gdx_share(methods, little_names[i], little_call, i, 0);
+    }
+    static const char *const passed[] = {"read", "skip",  "available", "markSupported",
+                                         "mark", "reset", "close"};
+    for (int i = 0; i < u_count(passed); i++) {
+      gdx_share_with(methods, passed[i], little_pass, zxv_list(zxv_string(passed[i])));
+    }
+    gdx_identify(methods, LITTLE_NAME);
   }
-  const char *passed[] = {"read", "skip",  "available", "markSupported",
-                          "mark", "reset", "close"};
-  for (int i = 0; i < u_count(passed); i++) {
-    u_set(self, passed[i],
-          zxv_bind(little_pass, zxv_list(self, zxv_string(passed[i]))));
-  }
-  return gdx_identify(self, LITTLE_NAME);
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 #endif

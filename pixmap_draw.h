@@ -22,7 +22,7 @@ typedef struct {
 } Raster;
 
 static int pixels_size(int format) {
-  const int sizes[] = {4, 1, 2, 3, 4, 2, 2};
+  static const int sizes[] = {4, 1, 2, 3, 4, 2, 2};
   return format >= PIXELS_ALPHA && format <= PIXELS_RGBA4444 ? sizes[format] : 4;
 }
 

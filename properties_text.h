@@ -198,9 +198,9 @@ static zx_value properties_two(int value) {
 
 /* java.util.Date.toString(), always in UTC. */
 static zx_value properties_date(void) {
-  const char *days[] = {"Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"},
-             *months[] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
-                          "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+  static const char *const days[] = {"Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"},
+                           *const months[] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                                              "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
   double now = floor(
       zxv_as_number(zxv_method0(zxv_import("./math.c", "TimeUtils"), "millis")) / 1000);
   int day = (int)floor(now / 86400), second = (int)(now - day * 86400.0);

@@ -256,24 +256,30 @@ static zx_value emitter_method(zx_value binding, zx_value args) {
 }
 
 static void emitter_make(zx_value self, int kind, zx_value args) {
-  zx_value held = zxv_object();
-  gdx_number_field(self, held, "minParticleCount", 1, zxv_number(0));
-  gdx_number_field(self, held, "maxParticleCount", 1, zxv_number(4));
-  gdx_number_field(self, held, "percent", 0, zxv_number(0));
-  const char *names[] = {"getMinParticleCount", "getMaxParticleCount",
-                         "setMinParticleCount", "setMaxParticleCount",
-                         "setParticleCount",    "isComplete"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(emitter_method, self, i, 0));
+  zx_value methods;
+  if (gdx_class(self, "emitter", 0, &methods)) {
+    static const char *const names[] = {"getMinParticleCount", "getMaxParticleCount",
+                                        "setMinParticleCount", "setMaxParticleCount",
+                                        "setParticleCount",    "isComplete"};
+    gdx_share_number(methods, "minParticleCount", 1);
+    gdx_share_number(methods, "maxParticleCount", 1);
+    gdx_share_number(methods, "percent", 0);
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], emitter_method, i, 0);
+    }
   }
+  zxv_set(self, zxv_string("minParticleCount"), gdx_field_number(zxv_number(0), 1));
+  zxv_set(self, zxv_string("maxParticleCount"), gdx_field_number(zxv_number(4), 1));
+  zxv_set(self, zxv_string("percent"), gdx_field_number(zxv_number(0), 0));
+
   if (kind == K_REGULAR) {
     zx_value state = zxv_object();
     for (int i = 0; i < u_count(emitter_state); i++) {
       u_number(state, emitter_state[i], 0);
     }
     u_set(self, "__state", state);
-    const char *getters[] = {"getDelay", "getDuration", "getLifeOffset", "getLife",
-                             "getEmission"};
+    static const char *const getters[] = {"getDelay", "getDuration", "getLifeOffset",
+                                          "getLife", "getEmission"};
     for (int i = 0; i < u_count(emitter_values); i++) {
       zx_value value = pc_value(i < 2 ? "RangedNumericValue" : "ScaledNumericValue");
       if (i == 1 || i > 2) {
@@ -285,8 +291,9 @@ static void emitter_make(zx_value self, int kind, zx_value args) {
     u_set(self, "__continuous", zxv_boolean(1));
     u_set(self, "__mode",
           u_get(zxv_import("./contracts.c", "EmissionMode"), "Enabled"));
-    const char *more[] = {"isContinuous", "setContinuous", "getEmissionMode",
-                          "setEmissionMode", "getPercentComplete"};
+    static const char *const more[] = {"isContinuous", "setContinuous",
+                                       "getEmissionMode", "setEmissionMode",
+                                       "getPercentComplete"};
     for (int i = 0; i < u_count(more); i++) {
       u_set(self, more[i], u_bind(emitter_method, self, EM_CONTINUOUS + i, 0));
     }

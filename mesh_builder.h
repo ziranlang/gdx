@@ -10,7 +10,7 @@ static void builder_error(const char *name, const char *message) {
 
 static zx_value builder_layout(zx_value context, zx_value args) {
   int mask = gdx_i32(u_at_number(args, 0));
-  const int factories[] = {0, 4, 3, 2, 1};
+  static const int factories[] = {0, 4, 3, 2, 1};
   zx_value attributes = zxv_array();
   for (int i = 0; i < 5; i++) {
     if (mask & (1 << i)) {
@@ -54,12 +54,11 @@ static void builder_begin(zx_value self, zx_value args) {
   int stride = (int)u_num(layout, "vertexSize") / 4;
   u_number(self, "stride", stride);
   zx_value scratch = zxv_array();
-  for (int i = 0; i < stride; i++) {
-    u_push(scratch, zxv_number(0));
-  }
+  gdx_extend(scratch, stride, zxv_number(0));
   u_set(self, "scratch", scratch);
-  const int usages[] = {1, 8, 2, 4, 16, 128, 256};
-  const char *keys[] = {"pos", "nor", "col", "packed", "uv", "tangent", "binormal"};
+  static const int usages[] = {1, 8, 2, 4, 16, 128, 256};
+  static const char *const keys[] = {"pos", "nor",     "col",     "packed",
+                                     "uv",  "tangent", "binormal"};
   for (int i = 0; i < u_count(usages); i++) {
     zx_value a = zxv_method1(layout, "findByUsage", zxv_number(usages[i]));
     if (i == 0 && u_is_null(a)) {
@@ -226,7 +225,7 @@ static void builder_settings(zx_value self, int op, zx_value args) {
   } else if (op == 1) {
     zx_value range = zxv_null();
     if (!u_is_null(first)) {
-      const char *methods[] = {"getU", "getV", "getU2", "getV2"};
+      static const char *const methods[] = {"getU", "getV", "getU2", "getV2"};
       float uv[4];
       int changed = 0;
       for (int i = 0; i < 4; i++) {
@@ -262,17 +261,20 @@ static void builder_settings(zx_value self, int op, zx_value args) {
 }
 
 static zx_value builder_point(zx_value values, int start, int length) {
-  zx_value point = model_vec3();
-  zxv_method3(point, "set", u_at(values, start),
-              length > 1 ? u_at(values, start + 1) : zxv_number(0),
-              length > 2 ? u_at(values, start + 2) : zxv_number(0));
-  return point;
+  return zxv_call3(zxv_import("./vector3.c", "Vector3"), u_at(values, start),
+                   length > 1 ? u_at(values, start + 1) : zxv_number(0),
+                   length > 2 ? u_at(values, start + 2) : zxv_number(0));
 }
 
 static void builder_vector(zx_value dest, int offset, int size, zx_value vector) {
-  const char *fields[] = {"x", "y", "z"};
-  for (int i = 0; i < size && i < 3; i++) {
-    zxv_set(dest, zxv_number(offset + i), u_get(vector, fields[i]));
+  if (size > 0) {
+    zxv_set(dest, zxv_number(offset), u_get(vector, "x"));
+  }
+  if (size > 1) {
+    zxv_set(dest, zxv_number(offset + 1), u_get(vector, "y"));
+  }
+  if (size > 2) {
+    zxv_set(dest, zxv_number(offset + 2), u_get(vector, "z"));
   }
 }
 
@@ -282,26 +284,24 @@ static int builder_append(zx_value self, zx_value source, int offset) {
   if (stride <= 0 || offset < 0 || offset > zxv_length(source) - stride) {
     builder_error("ArrayIndexOutOfBoundsException", "Invalid vertex range");
   }
-  zx_value data = u_get(self, "vertices"),
-           items = zxv_method1(data, "ensureCapacity", zxv_number(stride));
+  zx_value data = u_get(self, "vertices"), items = u_get(data, "items");
   int base = u_num(data, "size"), index = u_num(self, "last") + 1;
+  if (base + stride > zxv_length(items)) {
+    items = zxv_method1(data, "ensureCapacity", zxv_number(stride));
+  }
   for (int i = 0; i < stride; i++) {
-    zxv_set(items, zxv_number(base + i),
-            zxv_number((float)u_at_number(source, offset + i)));
+    zx_value value = u_at(source, offset + i);
+    float number = zxv_value_type(value) == ZXV_NUMBER ? zxv_as_number(value)
+                                                       : u_value_number(value);
+    zxv_set(items, zxv_number(base + i), zxv_number(number));
   }
   u_number(data, "size", base + stride);
   u_number(self, "last", index);
-  zx_value point = builder_point(items, base + pos, size);
   if (zxv_truth(u_get(self, "enabled"))) {
+    zx_value point = builder_point(items, base + pos, size);
     zxv_method1(point, "mul", u_get(self, "positionMatrix"));
     builder_vector(items, base + pos, size, point);
-    if (size < 3) {
-      u_number(point, "z", 0);
-      if (size < 2) {
-        u_number(point, "y", 0);
-      }
-    }
-    const char *keys[] = {"nor", "tangent", "binormal"};
+    static const char *const keys[] = {"nor", "tangent", "binormal"};
     for (int i = 0; i < 3; i++) {
       int at = u_num(self, keys[i]);
       if (at < 0) {
@@ -313,11 +313,13 @@ static int builder_append(zx_value self, zx_value source, int offset) {
       builder_vector(items, base + at, 3, normal);
     }
   }
-  zxv_method1(u_get(self, "bounds"), "ext", point);
+  zxv_method3(u_get(self, "bounds"), "ext", u_at(items, base + pos),
+              size > 1 ? u_at(items, base + pos + 1) : zxv_number(0),
+              size > 2 ? u_at(items, base + pos + 2) : zxv_number(0));
   zx_value tint = u_get(self, "tint"), range = u_get(self, "uvRange");
   int col = u_num(self, "col"), packed = u_num(self, "packed"), uv = u_num(self, "uv");
   if (!u_is_null(tint) && col >= 0) {
-    const char *fields[] = {"r", "g", "b", "a"};
+    static const char *const fields[] = {"r", "g", "b", "a"};
     for (int i = 0; i < (u_num(self, "colSize") > 3 ? 4 : 3); i++) {
       int at = base + col + i;
       zxv_set(
@@ -369,9 +371,11 @@ static int builder_vertex(zx_value self, zx_value pos, zx_value nor, zx_value co
       color = u_get(zxv_import("./color.c", "Color"), "WHITE");
     }
     if (col >= 0) {
-      const char *names[] = {"r", "g", "b", "a"};
-      for (int i = 0; i < (u_num(self, "colSize") > 3 ? 4 : 3); i++) {
-        zxv_set(v, zxv_number(col + i), u_get(color, names[i]));
+      zxv_set(v, zxv_number(col), u_get(color, "r"));
+      zxv_set(v, zxv_number(col + 1), u_get(color, "g"));
+      zxv_set(v, zxv_number(col + 2), u_get(color, "b"));
+      if (u_num(self, "colSize") > 3) {
+        zxv_set(v, zxv_number(col + 3), u_get(color, "a"));
       }
     } else {
       zxv_set(v, zxv_number(packed), zxv_method0(color, "toFloatBits"));
@@ -415,7 +419,15 @@ static zx_value builder_vertices(zx_value self, zx_value args) {
 }
 
 static void builder_index(zx_value self, int value) {
-  zxv_method1(u_get(self, "indices"), "add", zxv_number((int16_t)value));
+  zx_value data = u_get(self, "indices"), items = u_get(data, "items"),
+           number = zxv_number((int16_t)value);
+  double size = zxv_as_number(u_get(data, "size"));
+  if (size < zxv_length(items)) {
+    zxv_set(items, zxv_number(size), number);
+    u_number(data, "size", size + 1);
+  } else {
+    zxv_method1(data, "add", number);
+  }
 }
 
 /* Whole-array appends preserve unused vertices. Ranged appends compact the
@@ -522,7 +534,7 @@ static void builder_primitive(zx_value self, zx_value args, int corners) {
       builder_index(self, ids[(i + 1) % corners]);
     }
   } else if (primitive == 4 && corners == 4) {
-    const int order[] = {0, 1, 2, 2, 3, 0};
+    static const int order[] = {0, 1, 2, 2, 3, 0};
     for (int i = 0; i < 6; i++) {
       builder_index(self, ids[order[i]]);
     }
@@ -613,52 +625,58 @@ static zx_value builder_new(zx_value context, zx_value args) {
   u_set(self, "bounds", zxv_call0(zxv_import("./vector3.c", "BoundingBox")));
   builder_clear(self);
   builder_defaults(self);
-  const char *methods[] = {"begin",
-                           "clear",
-                           "part",
-                           "getAttributes",
-                           "getMeshPart",
-                           "getPrimitiveType",
-                           "getFloatsPerVertex",
-                           "getNumVertices",
-                           "getNumIndices",
-                           "lastIndex",
-                           "getVertices",
-                           "getIndices",
-                           "getVertexTransform",
-                           "isVertexTransformationEnabled",
-                           "vertex",
-                           "index",
-                           "addMesh",
-                           "line",
-                           "triangle",
-                           "rect",
-                           "setColor",
-                           "setUVRange",
-                           "setVertexTransform",
-                           "setVertexTransformationEnabled",
-                           "ensureVertices",
-                           "ensureIndices",
-                           "ensureCapacity",
-                           "ensureTriangleIndices",
-                           "ensureRectangleIndices",
-                           "ensureTriangles",
-                           "ensureRectangles"};
-  for (int i = 0; i < u_count(methods); i++) {
-    u_set(self, methods[i], u_bind(builder_method, self, i, 0));
+
+  zx_value shared;
+  if (gdx_class(self, "builder", 0, &shared)) {
+    static const char *const methods[] = {"begin",
+                                          "clear",
+                                          "part",
+                                          "getAttributes",
+                                          "getMeshPart",
+                                          "getPrimitiveType",
+                                          "getFloatsPerVertex",
+                                          "getNumVertices",
+                                          "getNumIndices",
+                                          "lastIndex",
+                                          "getVertices",
+                                          "getIndices",
+                                          "getVertexTransform",
+                                          "isVertexTransformationEnabled",
+                                          "vertex",
+                                          "index",
+                                          "addMesh",
+                                          "line",
+                                          "triangle",
+                                          "rect",
+                                          "setColor",
+                                          "setUVRange",
+                                          "setVertexTransform",
+                                          "setVertexTransformationEnabled",
+                                          "ensureVertices",
+                                          "ensureIndices",
+                                          "ensureCapacity",
+                                          "ensureTriangleIndices",
+                                          "ensureRectangleIndices",
+                                          "ensureTriangles",
+                                          "ensureRectangles"};
+    for (int i = 0; i < u_count(methods); i++) {
+      gdx_share(shared, methods[i], builder_method, i, 0);
+    }
+    gdx_share_self(shared, "end", builder_end);
+    gdx_share(shared, "patch", shape_build, SHAPE_PATCH, 0);
+    gdx_share(shared, "box", shape_build, SHAPE_BOX, 0);
+    gdx_share(shared, "sphere", shape_build, SHAPE_SPHERE, 0);
+    gdx_share(shared, "circle", shape_build, SHAPE_ELLIPSE, 0);
+    gdx_share(shared, "ellipse", shape_build, SHAPE_ELLIPSE, 0);
+    gdx_share(shared, "cylinder", shape_build, SHAPE_CYLINDER, 0);
+    gdx_share(shared, "cone", shape_build, SHAPE_CONE, 0);
+    gdx_share(shared, "arrow", shape_build, SHAPE_ARROW, 0);
+    gdx_share(shared, "capsule", shape_build, SHAPE_CAPSULE, 0);
+    gdx_identify(shared, BUILDER_PACKAGE "MeshPartBuilder");
+    gdx_identify(shared, BUILDER_PACKAGE "MeshBuilder");
   }
-  u_set(self, "end", zxv_bind(builder_end, self));
-  u_set(self, "patch", u_bind(shape_build, self, SHAPE_PATCH, 0));
-  u_set(self, "box", u_bind(shape_build, self, SHAPE_BOX, 0));
-  u_set(self, "sphere", u_bind(shape_build, self, SHAPE_SPHERE, 0));
-  u_set(self, "circle", u_bind(shape_build, self, SHAPE_ELLIPSE, 0));
-  u_set(self, "ellipse", u_bind(shape_build, self, SHAPE_ELLIPSE, 0));
-  u_set(self, "cylinder", u_bind(shape_build, self, SHAPE_CYLINDER, 0));
-  u_set(self, "cone", u_bind(shape_build, self, SHAPE_CONE, 0));
-  u_set(self, "arrow", u_bind(shape_build, self, SHAPE_ARROW, 0));
-  u_set(self, "capsule", u_bind(shape_build, self, SHAPE_CAPSULE, 0));
-  gdx_identify(self, BUILDER_PACKAGE "MeshPartBuilder");
-  return gdx_identify(self, BUILDER_PACKAGE "MeshBuilder");
+
+  return self;
 }
 
 static zx_value builder_class(zx_value mesh) {

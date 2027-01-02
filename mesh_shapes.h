@@ -9,15 +9,43 @@ static zx_value shape_send(zx_value target, const char *method, zx_value args) {
 }
 
 static zx_value shape_xyz(float x, float y, float z) {
-  return zxv_method3(model_vec3(), "set", zxv_number(x), zxv_number(y), zxv_number(z));
+  return zxv_call3(zxv_import("./vector3.c", "Vector3"), zxv_number(x), zxv_number(y),
+                   zxv_number(z));
+}
+
+/* The corners of the faces, which the shapes use again like those of libGDX. */
+enum { SHAPE_VERTEX = 4, SHAPE_FIRST, SHAPE_LAST, SHAPE_INFOS };
+
+static zx_value shape_corner(int index) {
+  static zx_value infos[SHAPE_INFOS];
+  if (zxv_value_type(infos[index]) != ZXV_OBJECT) {
+    infos[index] = vertex_info_new(zxv_null(), zxv_array());
+  }
+  u_set(infos[index], "hasColor", zxv_boolean(0));
+  return infos[index];
+}
+
+static void shape_copy(zx_value to, zx_value from) {
+  u_set(to, "x", u_get(from, "x"));
+  u_set(to, "y", u_get(from, "y"));
+  u_set(to, "z", u_get(from, "z"));
+}
+
+static zx_value shape_set(zx_value info, zx_value point, zx_value normal, float u,
+                          float v) {
+  zx_value on = zxv_boolean(1), uv = u_get(info, "uv");
+  u_set(info, "hasPosition", on);
+  u_set(info, "hasNormal", on);
+  u_set(info, "hasUV", on);
+  shape_copy(u_get(info, "position"), point);
+  shape_copy(u_get(info, "normal"), normal);
+  u_number(uv, "x", u);
+  u_number(uv, "y", v);
+  return info;
 }
 
 static zx_value shape_info(zx_value point, zx_value normal, float u, float v) {
-  zx_value info = vertex_info_new(zxv_null(), zxv_array());
-  zxv_method1(info, "setPos", point);
-  zxv_method1(info, "setNor", normal);
-  zxv_method2(info, "setUV", zxv_number(u), zxv_number(v));
-  return info;
+  return shape_set(shape_corner(SHAPE_VERTEX), point, normal, u, v);
 }
 
 static void shape_quad(zx_value target, int a, int b, int c, int d) {
@@ -46,13 +74,13 @@ static void shape_patch(zx_value target, zx_value args) {
   for (int i = 0; i < 4; i++) {
     zx_value point = count == 17 ? builder_point(args, 3 * i, 3) : u_at(args, i);
     corners[i] =
-        count == 6 ? point : shape_info(point, normal, i == 1 || i == 2, i < 2);
+        count == 6 ? point
+                   : shape_set(shape_corner(i), point, normal, i == 1 || i == 2, i < 2);
   }
   zxv_method1(target, "ensureVertices", zxv_number(gdx_i32((1.0 + nu) * (1.0 + nv))));
   zxv_method1(target, "ensureRectangleIndices", zxv_number(gdx_i32((double)nu * nv)));
-  zx_value a = vertex_info_new(zxv_null(), zxv_array()),
-           b = vertex_info_new(zxv_null(), zxv_array()),
-           v = vertex_info_new(zxv_null(), zxv_array());
+  zx_value a = shape_corner(SHAPE_FIRST), b = shape_corner(SHAPE_LAST),
+           v = shape_corner(SHAPE_VERTEX);
   for (int x = 0; x <= nu; x++) {
     shape_lerp(a, corners[0], corners[1], (float)x / nu);
     shape_lerp(b, corners[3], corners[2], (float)x / nu);
@@ -68,7 +96,7 @@ static void shape_patch(zx_value target, zx_value args) {
 
 static void shape_box_indexed(zx_value target, zx_value points[], int info) {
   zxv_method1(target, "ensureVertices", zxv_number(8));
-  const int order[] = {0, 2, 3, 1, 4, 6, 7, 5};
+  static const int order[] = {0, 2, 3, 1, 4, 6, 7, 5};
   zx_value ids[8];
   for (int i = 0; i < 8; i++) {
     int at = order[i];
@@ -83,8 +111,8 @@ static void shape_box_indexed(zx_value target, zx_value points[], int info) {
   int faces = primitive == 0 || primitive == 1 ? 2 : 6;
   shape_send(target, primitive == 1 ? "ensureIndices" : "ensureRectangleIndices",
              zxv_list(zxv_number(primitive == 1 ? 24 : faces)));
-  const int quads[] = {0, 2, 3, 1, 6, 4, 5, 7, 0, 1, 5, 4,
-                       6, 7, 3, 2, 6, 2, 0, 4, 3, 7, 5, 1};
+  static const int quads[] = {0, 2, 3, 1, 6, 4, 5, 7, 0, 1, 5, 4,
+                              6, 7, 3, 2, 6, 2, 0, 4, 3, 7, 5, 1};
   for (int i = 0; i < faces; i++) {
     zx_value args = zxv_array();
     for (int j = 0; j < 4; j++) {
@@ -103,9 +131,9 @@ static void shape_box(zx_value target, zx_value args) {
   int count = zxv_length(args);
   zx_value first = u_at(args, 0), points[8];
   if (count == 1 && u_is_function(u_get(first, "getCorner000"))) {
-    const char *get[] = {"getCorner000", "getCorner010", "getCorner100",
-                         "getCorner110", "getCorner001", "getCorner011",
-                         "getCorner101", "getCorner111"};
+    static const char *const get[] = {"getCorner000", "getCorner010", "getCorner100",
+                                      "getCorner110", "getCorner001", "getCorner011",
+                                      "getCorner101", "getCorner111"};
     zx_value corners = zxv_array();
     for (int i = 0; i < 8; i++) {
       u_push(corners, shape_send(first, get[i], zxv_list(model_vec3())));
@@ -142,9 +170,9 @@ static void shape_box(zx_value target, zx_value args) {
   }
   zxv_method1(target, "ensureVertices", zxv_number(24));
   zxv_method1(target, "ensureRectangleIndices", zxv_number(6));
-  const int faces[] = {0, 1, 3, 2, 5, 4, 6, 7, 4, 0, 2, 6,
-                       1, 5, 7, 3, 4, 5, 1, 0, 2, 3, 7, 6};
-  const int across[] = {4, 1, 2};
+  static const int faces[] = {0, 1, 3, 2, 5, 4, 6, 7, 4, 0, 2, 6,
+                              1, 5, 7, 3, 4, 5, 1, 0, 2, 3, 7, 6};
+  static const int across[] = {4, 1, 2};
   for (int axis = 0; axis < 3; axis++) {
     int bit = across[axis];
     zx_value norm = shape_lerp(model_vec3(), points[0], points[7 - bit], 0.5f);

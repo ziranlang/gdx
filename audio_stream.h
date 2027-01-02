@@ -186,10 +186,6 @@ static zx_value device_op(zx_value binding, zx_value args) {
 }
 
 static zx_value device_new(zx_value unused, zx_value args) {
-  static const char *const names[] = {"writeSamples", "writeShortSamples",
-                                      "isMono",       "getLatency",
-                                      "setVolume",    "pause",
-                                      "resume",       "dispose"};
   if (host_type("WebGL")) {
     audio_error("GdxRuntimeException",
                 zxv_string("AudioDevice not supported by GWT backend"), zxv_null());
@@ -198,10 +194,20 @@ static zx_value device_new(zx_value unused, zx_value args) {
       zxv_record("_rate", u_at(args, 0), "_mono", u_at(args, 1), "_volume",
                  zxv_number(1), "_paused", zxv_boolean(0), "_parts", zxv_array(),
                  "_written", zxv_number(0), "_freed", zxv_number(0));
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(device_op, self, i, 0));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"writeSamples", "writeShortSamples",
+                                        "isMono",       "getLatency",
+                                        "setVolume",    "pause",
+                                        "resume",       "dispose"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], device_op, i, 0);
+    }
+    gdx_identify(methods, "com.badlogic.gdx.audio.AudioDevice");
   }
-  return gdx_identify(self, "com.badlogic.gdx.audio.AudioDevice");
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 /* ---- from the microphone ---- */
@@ -290,9 +296,15 @@ static zx_value record_new(zx_value unused, zx_value args) {
                 zxv_string("AudioRecorder not supported by GWT backend"), zxv_null());
   }
   zx_value self = zxv_record("_rate", u_at(args, 0), "_mono", u_at(args, 1));
-  u_set(self, "read", zxv_bind(record_read, self));
-  u_set(self, "dispose", zxv_bind(record_dispose, self));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_self(methods, "read", record_read);
+    gdx_share_self(methods, "dispose", record_dispose);
+    gdx_identify(methods, "com.badlogic.gdx.audio.AudioRecorder");
+  }
+  zxv_set_prototype(self, methods);
+
   record_start(self);
-  return gdx_identify(self, "com.badlogic.gdx.audio.AudioRecorder");
+  return self;
 }
 #endif

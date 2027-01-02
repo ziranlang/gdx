@@ -50,9 +50,7 @@ static zx_value buffer_make(zx_value binding, zx_value args) {
   }
   if (op == HEAP_ALLOCATE) {
     items = zxv_array();
-    for (int i = 0; i < u_int(args, 0); i++) {
-      u_push(items, zxv_number(0));
-    }
+    gdx_extend(items, u_int(args, 0), zxv_number(0));
     return heap_buffer(items, kind);
   }
   int text = zxv_is_string(items), length = zxv_length(items);
@@ -95,8 +93,9 @@ static void buffer_extend(zx_value buffer, int bytes) {
 
 static int buffer_item(zx_value source, int fallback) {
   zx_value type = u_get(u_get(source, "constructor"), "name");
-  const char *names[] = {"Int8Array",     "Uint16Array",  "Int16Array",  "Int32Array",
-                         "BigInt64Array", "Float32Array", "Float64Array"};
+  static const char *const names[] = {"Int8Array",   "Uint16Array",   "Int16Array",
+                                      "Int32Array",  "BigInt64Array", "Float32Array",
+                                      "Float64Array"};
   for (int i = 0; i < u_count(names); i++) {
     if (u_is(type, names[i])) {
       return i;
@@ -275,15 +274,15 @@ static zx_value buffer_unsafe(zx_value binding, zx_value args) {
 
 static zx_value buffer_utils(zx_value state) {
   zx_value type = zxv_object();
-  const char *creators[] = {"newByteBuffer",  "newCharBuffer", "newShortBuffer",
-                            "newIntBuffer",   "newLongBuffer", "newFloatBuffer",
-                            "newDoubleBuffer"};
+  static const char *const creators[] = {
+      "newByteBuffer", "newCharBuffer",  "newShortBuffer", "newIntBuffer",
+      "newLongBuffer", "newFloatBuffer", "newDoubleBuffer"};
   for (int i = 0; i < NIO_KINDS; i++) {
     u_set(type, creators[i], u_bind(buffer_create, state, i, 0));
   }
-  const char *unsafe[] = {"newUnsafeByteBuffer",    "disposeUnsafeByteBuffer",
-                          "isUnsafeByteBuffer",     "getAllocatedBytesUnsafe",
-                          "getUnsafeBufferAddress", "clear"};
+  static const char *const unsafe[] = {
+      "newUnsafeByteBuffer",     "disposeUnsafeByteBuffer", "isUnsafeByteBuffer",
+      "getAllocatedBytesUnsafe", "getUnsafeBufferAddress",  "clear"};
   for (int i = 0; i < u_count(unsafe); i++) {
     u_set(type, unsafe[i], u_bind(buffer_unsafe, state, i, 0));
   }

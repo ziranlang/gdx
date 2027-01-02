@@ -88,7 +88,7 @@ static zx_value clip_new(zx_value file, int music) {
     audio_error("IllegalArgumentException", zxv_string("file cannot be null."),
                 zxv_null());
   }
-  const char *given[] = {"__ziranAudioSound", "__ziranResource"};
+  static const char *const given[] = {"__ziranAudioSound", "__ziranResource"};
   for (int i = 0; i < 2; i++) {
     if (!u_is_undefined(u_get(file, given[i]))) {
       u_set(clip, "_sound", u_get(file, given[i]));

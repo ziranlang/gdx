@@ -50,13 +50,19 @@ static zx_value sorted_cursor_method(zx_value binding, zx_value args) {
 }
 
 static zx_value sorted_cursor_new(zx_value context, zx_value args) {
-  static const char *names[] = {"hasNext", "next", "remove", "reset"};
   zx_value self = zxv_record("__list", u_at(args, 0));
-  for (int i = 0; i <= SORTED_RESET; ++i) {
-    u_set(self, names[i], u_bind(sorted_cursor_method, self, i, 0));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *names[] = {"hasNext", "next", "remove", "reset"};
+    for (int i = 0; i <= SORTED_RESET; ++i) {
+      gdx_share(methods, names[i], sorted_cursor_method, i, 0);
+    }
+    gdx_identify(methods, GDX_UTIL "SortedIntList.Iterator");
   }
+  zxv_set_prototype(self, methods);
+
   zxv_method0(self, "reset");
-  return gdx_identify(self, GDX_UTIL "SortedIntList.Iterator");
+  return self;
 }
 
 static zx_value sorted_cursor(zx_value list) {
@@ -137,12 +143,19 @@ static zx_value sorted_list_method(zx_value binding, zx_value args) {
 static zx_value sorted_list_new(zx_value binding, zx_value args) {
   zx_value self =
       zxv_record("__first", zxv_null(), "__pool", zxv_array(), "__size", zxv_number(0));
-  const char *names[] = {"size",  "isEmpty", "notEmpty", "iterator",
-                         "clear", "get",     "insert"};
-  for (int i = 0; i <= SORTED_INSERT; ++i) {
-    u_set(self, names[i], u_bind(sorted_list_method, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"size",  "isEmpty", "notEmpty", "iterator",
+                                        "clear", "get",     "insert"};
+    for (int i = 0; i <= SORTED_INSERT; ++i) {
+      gdx_share(methods, names[i], sorted_list_method, i, 0);
+    }
+    gdx_identify(methods, GDX_UTIL "SortedIntList");
   }
-  return gdx_identify(self, GDX_UTIL "SortedIntList");
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 static zx_value sorted_list_type(void) {

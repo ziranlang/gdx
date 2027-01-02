@@ -97,10 +97,16 @@ static zx_value exception_new(zx_value context, zx_value args) {
   zx_value self = zxv_record("name", zxv_string(name), "message",
                              u_is_undefined(message) ? zxv_null() : message, "cause",
                              u_is_undefined(cause) ? zxv_null() : cause);
-  const char *names[] = {"getMessage", "getCause", "toString", "causedBy", "addTrace"};
-  for (int i = 0; i < (kind == EXCEPTION_SERIALIZATION ? 5 : 3); i++) {
-    u_set(self, names[i], u_bind(exception_call, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "exception", kind, &methods)) {
+    static const char *const names[] = {"getMessage", "getCause", "toString",
+                                        "causedBy", "addTrace"};
+    for (int i = 0; i < (kind == EXCEPTION_SERIALIZATION ? 5 : 3); i++) {
+      gdx_share(methods, names[i], exception_call, i, 0);
+    }
   }
+
   return gdx_identify(self, full);
 }
 

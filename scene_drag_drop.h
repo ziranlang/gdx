@@ -6,7 +6,12 @@ static zx_value drop_part_new(zx_value target, zx_value args) {
   zx_value self = zxv_object(), actor = scene_actor_ref(u_at(args, 0));
   node_required(actor, "actor cannot be null.");
   u_set(self, "_actor", actor);
-  scene_read(self, "_actor", "getActor");
+  zx_value methods;
+  if (gdx_class(self, "drop_part", 0, &methods)) {
+    scene_share_read(methods, "_actor", "getActor");
+    gdx_identify(methods, DROP_NAME ".Target");
+  }
+
   zx_value noop = zxv_bind(input_default, zxv_number(INPUT_UP));
   if (!zxv_truth(target)) {
     u_set(self, "drag", noop);
@@ -18,7 +23,7 @@ static zx_value drop_part_new(zx_value target, zx_value args) {
     node_required(zxv_null(), "The stage root cannot be a drag and drop target.");
   }
   u_set(self, "reset", noop);
-  return gdx_identify(self, DROP_NAME ".Target");
+  return self;
 }
 
 static zx_value drop_local(zx_value target, float x, float y) {
@@ -239,7 +244,7 @@ static zx_value drop_method(zx_value binding, zx_value args) {
   if (op == DD_ADD_SOURCE) {
     zx_value listener =
         listener_new(zxv_list(zxv_null(), zxv_number(INPUT_DRAG)), zxv_array());
-    const char *names[] = {"dragStart", "drag", "dragStop"};
+    static const char *const names[] = {"dragStart", "drag", "dragStop"};
     for (int i = 0; i <= DROP_STOP; i++) {
       u_set(listener, names[i],
             zxv_bind(drop_event, zxv_list(self, first, zxv_number(i), listener)));
@@ -288,14 +293,14 @@ static zx_value drop_method(zx_value binding, zx_value args) {
 
 static zx_value drop_new(zx_value unused, zx_value args) {
   zx_value self = zxv_object();
-  const char *numbers[] = {"_tapSquare", "_button",  "_actorX",
-                           "_actorY",    "_offsetX", "_offsetY",
-                           "_dragTime",  "_pointer", "_validTime"};
-  const float starts[] = {8, 0, 0, 0, 0, 0, 250, -1, 0};
+  static const char *const numbers[] = {"_tapSquare", "_button",  "_actorX",
+                                        "_actorY",    "_offsetX", "_offsetY",
+                                        "_dragTime",  "_pointer", "_validTime"};
+  static const float starts[] = {8, 0, 0, 0, 0, 0, 250, -1, 0};
   for (int i = 0; i < u_count(numbers); i++) {
     u_number(self, numbers[i], starts[i]);
   }
-  const char *empty[] = {"_source", "_payload", "_target", "_dragActor"};
+  static const char *const empty[] = {"_source", "_payload", "_target", "_dragActor"};
   for (int i = 0; i < u_count(empty); i++) {
     u_set(self, empty[i], zxv_null());
   }
@@ -305,34 +310,40 @@ static zx_value drop_new(zx_value unused, zx_value args) {
   u_set(self, "_keepWithin", zxv_boolean(1));
   u_set(self, "_targets", zxv_array());
   u_set(self, "_sources", zxv_array());
-  const char *names[] = {"addSource",
-                         "removeSource",
-                         "addTarget",
-                         "removeTarget",
-                         "clear",
-                         "cancelTouchFocusExcept",
-                         "setDragActorPosition",
-                         "setTouchOffset",
-                         "isDragging",
-                         "isDragValid"};
-  for (int i = 0; i <= DD_VALID; i++) {
-    u_set(self, names[i], u_bind(drop_method, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"addSource",
+                                        "removeSource",
+                                        "addTarget",
+                                        "removeTarget",
+                                        "clear",
+                                        "cancelTouchFocusExcept",
+                                        "setDragActorPosition",
+                                        "setTouchOffset",
+                                        "isDragging",
+                                        "isDragValid"};
+    for (int i = 0; i <= DD_VALID; i++) {
+      gdx_share(methods, names[i], drop_method, i, 0);
+    }
+    static const char *const fields[] = {"_tapSquare", "_button", "_dragTime",
+                                         "_cancelFocus", "_keepWithin"};
+    static const int kinds[] = {0, 1, 1, 4, 4};
+    static const char *const setters[] = {"setTapSquareSize", "setButton",
+                                          "setDragTime", "setCancelTouchFocus",
+                                          "setKeepWithinStage"};
+    for (int i = 0; i < u_count(fields); i++) {
+      scene_share_set(methods, fields[i], setters[i], kinds[i]);
+    }
+    scene_share_read(methods, "_dragTime", "getDragTime");
+    scene_share_read(methods, "_dragActor", "getDragActor");
+    scene_share_read(methods, "_payload", "getDragPayload");
+    scene_share_read(methods, "_source", "getDragSource");
+    gdx_identify(methods, DROP_NAME);
   }
-  const char *fields[] = {"_tapSquare", "_button", "_dragTime", "_cancelFocus",
-                          "_keepWithin"};
-  const char *setters[] = {"setTapSquareSize", "setButton", "setDragTime",
-                           "setCancelTouchFocus", "setKeepWithinStage"};
-  const int kinds[] = {0, 1, 1, 4, 4};
-  for (int i = 0; i < u_count(fields); i++) {
-    u_set(self, setters[i],
-          zxv_bind(scene_set,
-                   zxv_list(self, zxv_string(fields[i]), zxv_number(kinds[i]))));
-  }
-  scene_read(self, "_dragTime", "getDragTime");
-  scene_read(self, "_dragActor", "getDragActor");
-  scene_read(self, "_payload", "getDragPayload");
-  scene_read(self, "_source", "getDragSource");
-  return gdx_identify(self, DROP_NAME);
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 enum { EDGE_STEP, EDGE_DRAG, EDGE_STOP, EDGE_SETUP, EDGE_PADDING };
@@ -409,20 +420,26 @@ static zx_value drag_scroll_new(zx_value unused, zx_value args) {
   u_set(self, "_down", down);
   u_set(up, "run", u_bind(edge_scroll, self, EDGE_STEP, 0));
   u_set(down, "run", u_bind(edge_scroll, self, EDGE_STEP, 1));
-  const char *numbers[] = {"_slow",  "_fast",   "_tick",     "_ramp",
-                           "_start", "_padTop", "_padBottom"};
-  const float starts[] = {15, 75, 0.05f, 1750, 0, 0, 0};
+  static const char *const numbers[] = {"_slow",  "_fast",   "_tick",     "_ramp",
+                                        "_start", "_padTop", "_padBottom"};
+  static const float starts[] = {15, 75, 0.05f, 1750, 0, 0, 0};
   for (int i = 0; i < u_count(numbers); i++) {
     u_number(self, numbers[i], starts[i]);
   }
-  const char *names[] = {"drag", "dragStop", "setup", "setPadding"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(edge_scroll, self, EDGE_DRAG + i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "drag_scroll", 0, &methods)) {
+    static const char *const names[] = {"drag", "dragStop", "setup", "setPadding"};
+    static const char *const tests[] = {"isAbove", "isBelow", "scroll"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], edge_scroll, EDGE_DRAG + i, 0);
+    }
+    for (int i = 0; i <= EDGE_SCROLL; i++) {
+      gdx_share(methods, tests[i], edge_test, i, 0);
+    }
+    gdx_identify(methods, SCENE_BASE "utils.DragScrollListener");
   }
-  const char *tests[] = {"isAbove", "isBelow", "scroll"};
-  for (int i = 0; i <= EDGE_SCROLL; i++) {
-    u_set(self, tests[i], u_bind(edge_test, self, i, 0));
-  }
-  return gdx_identify(self, SCENE_BASE "utils.DragScrollListener");
+
+  return self;
 }
 #endif

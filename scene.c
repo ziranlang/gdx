@@ -47,6 +47,23 @@ static void scene_property(zx_value self, const char *key, const char *getter,
         zxv_bind(scene_set, zxv_list(self, zxv_string(key), zxv_number(kind))));
 }
 
+/* The same for all objects of a class. */
+static void scene_share_read(zx_value methods, const char *key, const char *getter) {
+  gdx_share_with(methods, getter, scene_get, zxv_list(zxv_string(key)));
+}
+
+static void scene_share_set(zx_value methods, const char *key, const char *setter,
+                            int kind) {
+  gdx_share_with(methods, setter, scene_set,
+                 zxv_list(zxv_string(key), zxv_number(kind)));
+}
+
+static void scene_share_property(zx_value methods, const char *key, const char *getter,
+                                 const char *setter, int kind) {
+  scene_share_read(methods, key, getter);
+  scene_share_set(methods, key, setter, kind);
+}
+
 #define SCENE_BASE "com.badlogic.gdx.scenes.scene2d."
 #include "scene_event.h"
 #include "scene_dispatch.h"
@@ -1494,9 +1511,9 @@ static void zx_module_init(void) {
              gdx_register(zxv_bind(native_keyboard_new, zxv_null()), NATIVE_KEYBOARD,
                           GDX_STATIC | GDX_MEMBER | GDX_DEFAULT_CTOR, 0));
   u_number(field, "undoMax", 10);
-  const char *keys[] = {"BACKSPACE",       "TAB",    "NEWLINE",
-                        "CARRIAGE_RETURN", "DELETE", "BULLET"};
-  const int codes[] = {8, 9, 10, 13, 127, 0x2022};
+  static const char *const keys[] = {"BACKSPACE",       "TAB",    "NEWLINE",
+                                     "CARRIAGE_RETURN", "DELETE", "BULLET"};
+  static const int codes[] = {8, 9, 10, 13, 127, 0x2022};
   for (int i = 0; i < u_count(codes); i++) {
     u_number(field, keys[i], codes[i]);
   }

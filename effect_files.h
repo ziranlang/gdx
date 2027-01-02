@@ -19,11 +19,16 @@ static zx_value lines_method(zx_value binding, zx_value args) {
 
 static zx_value effect_reader(zx_value file) {
   zx_value reader = text_reader(file);
-  const char *names[] = {"readLine", "mark", "reset"};
+
   u_number(reader, "marked", 0);
-  for (int i = 0; i < 3; i++) {
-    u_set(reader, names[i], u_bind(lines_method, reader, i, 0));
+  zx_value methods;
+  if (gdx_class(reader, "effect_reader", 0, &methods)) {
+    static const char *const names[] = {"readLine", "mark", "reset"};
+    for (int i = 0; i < 3; i++) {
+      gdx_share(methods, names[i], lines_method, i, 0);
+    }
   }
+
   return reader;
 }
 

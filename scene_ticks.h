@@ -60,15 +60,12 @@ static zx_value scene_tick(zx_value binding, zx_value args) {
   return zxv_undefined();
 }
 
-static void scene_ticks_init(zx_value self) {
-  u_set(
-      self, "actions",
-      zxv_call2(zxv_import("./collections.c", "Array"), zxv_boolean(1), zxv_number(4)));
-  scene_read(self, "actions", "getActions");
-  const char *methods[] = {"addAction", "removeAction", "hasActions", "clearActions",
-                           "act"};
+static void scene_ticks_share(zx_value shared) {
+  static const char *const methods[] = {"addAction", "removeAction", "hasActions",
+                                        "clearActions", "act"};
   for (int i = 0; i < 5; i++) {
-    u_set(self, methods[i], u_bind(scene_tick, self, i, 0));
+    gdx_share(shared, methods[i], scene_tick, i, 0);
   }
+  scene_share_read(shared, "actions", "getActions");
 }
 #endif

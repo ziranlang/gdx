@@ -214,11 +214,17 @@ static zx_value coder_type(void) {
         coder_map(zxv_null(), zxv_list(zxv_number('+'), zxv_number('/'))));
   u_set(self, "urlsafeMap",
         coder_map(zxv_null(), zxv_list(zxv_number('-'), zxv_number('_'))));
-  const char *ops[] = {"encode",      "decode",       "encodeLines",
-                       "decodeLines", "encodeString", "decodeString"};
-  for (int i = 0; i < u_count(ops); i++) {
-    u_set(self, ops[i], u_bind(coder_convert, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const ops[] = {"encode",      "decode",       "encodeLines",
+                                      "decodeLines", "encodeString", "decodeString"};
+    for (int i = 0; i < u_count(ops); i++) {
+      gdx_share(methods, ops[i], coder_convert, i, 0);
+    }
   }
+  zxv_set_prototype(self, methods);
+
   return self;
 }
 #endif

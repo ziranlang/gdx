@@ -92,7 +92,7 @@ static MapDraw map_draw(zx_value self, int kind, zx_value layer) {
   d.view = map_area(u_get(self, "viewBounds"));
   zx_value tint = zxv_method0(layer, "getCombinedTintColor");
   float base[4] = {1, 1, 1, 1}, own[4];
-  const char *parts[] = {"r", "g", "b", "a"};
+  static const char *const parts[] = {"r", "g", "b", "a"};
   zx_value color = cached ? tint : zxv_method0(d.target, "getColor");
   for (int i = 0; i < 4; i++) {
     own[i] = u_num(tint, parts[i]);
@@ -124,7 +124,7 @@ static MapDraw map_draw(zx_value self, int kind, zx_value layer) {
 /* Corners go from the lower left one, clockwise. */
 static void map_quad(const MapDraw *d, zx_value texture, const float *box, float *u,
                      float *v) {
-  const int right[] = {0, 0, 1, 1}, up[] = {0, 1, 1, 0};
+  static const int right[] = {0, 0, 1, 1}, up[] = {0, 1, 1, 0};
   for (int i = 0; i < 4; i++) {
     zxv_set(d->vertices, zxv_number(i * 5), zxv_number(box[right[i] ? 2 : 0]));
     zxv_set(d->vertices, zxv_number(i * 5 + 1), zxv_number(box[up[i] ? 3 : 1]));

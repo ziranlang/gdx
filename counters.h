@@ -42,9 +42,7 @@ static zx_value window_method(zx_value binding, zx_value args) {
   case WINDOW_READY:
     return zxv_boolean(count >= size);
   case WINDOW_CLEAR:
-    for (int i = 0; i < size; i++) {
-      zxv_set(samples, zxv_number(i), zxv_number(0));
-    }
+    zxv_method3(samples, "fill", zxv_number(0), zxv_number(0), zxv_number(size));
     u_number(state, "count", 0);
     u_number(state, "next", 0);
     u_set(state, "dirty", zxv_boolean(1));
@@ -106,16 +104,14 @@ static zx_value window_new(zx_value context, zx_value args) {
     zxv_throw(zxv_record("name", zxv_string("NegativeArraySizeException")));
   }
   zx_value samples = zxv_array();
-  for (int i = 0; i < size; i++) {
-    u_push(samples, zxv_number(0));
-  }
+  gdx_extend(samples, size, zxv_number(0));
   zx_value state = zxv_record("samples", samples, "count", zxv_number(0), "next",
                               zxv_number(0), "dirty", zxv_boolean(1));
   zx_value window = zxv_object();
-  const char *names[] = {"hasEnoughData",     "clear",         "addValue",
-                         "getMean",           "getOldest",     "getLatest",
-                         "standardDeviation", "getLowest",     "getHighest",
-                         "getValueCount",     "getWindowSize", "getWindowValues"};
+  static const char *const names[] = {
+      "hasEnoughData", "clear",         "addValue",          "getMean",
+      "getOldest",     "getLatest",     "standardDeviation", "getLowest",
+      "getHighest",    "getValueCount", "getWindowSize",     "getWindowValues"};
   for (int i = 0; i <= WINDOW_VALUES; i++) {
     u_set(window, names[i], u_bind(window_method, state, i, 0));
   }
@@ -184,14 +180,25 @@ static zx_value counter_string(zx_value self, zx_value args) {
 }
 
 static zx_value counter_new(zx_value context, zx_value args) {
-  zx_value counter = zxv_object(), storage = zxv_object();
-  u_set(counter, "toString", zxv_bind(counter_string, counter));
+  zx_value counter = zxv_object();
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_self(methods, "toString", counter_string);
+    for (int i = 0; i < u_count(counter_fields); i++) {
+      gdx_share_number(methods, counter_fields[i], i == 0);
+    }
+    gdx_share_self(methods, "put", counter_put);
+    gdx_share_self(methods, "reset", counter_reset);
+    gdx_identify(methods, "com.badlogic.gdx.math.FloatCounter");
+  }
+  zxv_set_prototype(counter, methods);
+
   for (int i = 0; i < u_count(counter_fields); i++) {
-    gdx_number_field(counter, storage, counter_fields[i], i == 0, zxv_number(0));
+    zxv_set(counter, zxv_string(counter_fields[i]),
+            gdx_field_number(zxv_number(0), i == 0));
   }
   u_set(counter, "mean", u_int(args, 0) > 1 ? window_new(context, args) : zxv_null());
-  u_set(counter, "put", zxv_bind(counter_put, counter));
-  u_set(counter, "reset", zxv_bind(counter_reset, counter));
+
   counter_reset(counter, args);
-  return gdx_identify(counter, "com.badlogic.gdx.math.FloatCounter");
+  return counter;
 }

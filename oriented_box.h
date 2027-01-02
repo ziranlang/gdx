@@ -157,26 +157,33 @@ static zx_value oriented_new(zx_value context, zx_value args) {
   if (zxv_length(args) > 1) {
     zxv_method1(transform, "set", u_at(args, 1));
   }
-  u_set(self, "[[java:com.badlogic.gdx.math.collision.OrientedBoundingBox]]",
-        zxv_boolean(1));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"getVertices", "getBounds",    "getTransform",
+                                        "setBounds",   "setTransform", "set",
+                                        "mul",         "contains",     "intersects"};
+    static const char *const corners[] = {
+        "getCorner000", "getCorner001", "getCorner010", "getCorner011",
+        "getCorner100", "getCorner101", "getCorner110", "getCorner111"};
+    u_set(methods, "[[java:com.badlogic.gdx.math.collision.OrientedBoundingBox]]",
+          zxv_boolean(1));
+    for (int i = 0; i < OB_CORNER; ++i) {
+      gdx_share(methods, names[i], oriented_method, i, 0);
+    }
+    for (int i = 0; i < 8; ++i) {
+      gdx_share(methods, corners[i], oriented_method, OB_CORNER, i);
+    }
+    gdx_identify(methods, "com.badlogic.gdx.math.collision.OrientedBoundingBox");
+  }
+  zxv_set_prototype(self, methods);
+
   u_set(self, "__bounds", bounds);
   u_set(self, "transform", transform);
   u_set(self, "__inverse", zxv_call0(matrix));
   u_set(self, "__axes", box_vectors(3));
   u_set(self, "__vertices", box_vectors(8));
-  const char *names[] = {"getVertices", "getBounds",    "getTransform",
-                         "setBounds",   "setTransform", "set",
-                         "mul",         "contains",     "intersects"};
-  const char *corners[] = {"getCorner000", "getCorner001", "getCorner010",
-                           "getCorner011", "getCorner100", "getCorner101",
-                           "getCorner110", "getCorner111"};
-  for (int i = 0; i < OB_CORNER; ++i) {
-    u_set(self, names[i], u_bind(oriented_method, self, i, 0));
-  }
-  for (int i = 0; i < 8; ++i) {
-    u_set(self, corners[i], u_bind(oriented_method, self, OB_CORNER, i));
-  }
+
   oriented_update(self, bounds, 1);
-  return gdx_identify(self, "com.badlogic.gdx.math.collision.OrientedBoundingBox");
+  return self;
 }
 #endif

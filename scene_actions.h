@@ -39,7 +39,7 @@ enum {
 #define SCENE_ACTIONS SCENE_BASE "actions."
 
 static const char *action_class(int kind) {
-  const char *names[] = {
+  static const char *const names[] = {
       SCENE_ACTIONS "FloatAction",          SCENE_ACTIONS "IntAction",
       SCENE_ACTIONS "MoveToAction",         SCENE_ACTIONS "SizeToAction",
       SCENE_ACTIONS "ScaleToAction",        SCENE_ACTIONS "RotateToAction",
@@ -177,7 +177,7 @@ static void action_move(zx_value self, int kind, float percent) {
     if (percent == 1) {
       zxv_method1(color, "set", end);
     } else {
-      const char *keys[] = {"r", "g", "b", "a"};
+      static const char *const keys[] = {"r", "g", "b", "a"};
       zx_value channels = zxv_array();
       for (int i = 0; i < 4; i++) {
         u_push(channels, zxv_number(scene_mix(u_num(from, keys[i]), u_num(end, keys[i]),
@@ -370,69 +370,139 @@ static zx_value action_layout_target(zx_value self, zx_value args) {
   return zxv_undefined();
 }
 
-static zx_value scene_action_new(zx_value binding, zx_value args) {
-  int kind = u_int(binding, 1), n = zxv_length(args);
-  zx_value self =
-      zxv_record("actor", zxv_null(), "target", zxv_null(), "kind", zxv_number(kind));
-  gdx_identify(self, GDX_POOLABLE);
-  gdx_identify(self, SCENE_BASE "Action");
-  if (kind < ACT_VISIBLE || kind == ACT_DELAY || kind == ACT_REPEAT) {
-    gdx_implement(self, SCENE_ACTIONS "FinishableAction");
+/* The properties that only one kind of action has. */
+static const struct {
+  int kind;
+  const char *key, *getter, *setter;
+  int type;
+} action_properties[] = {
+    {ACT_RUN, "runnable", "getRunnable", "setRunnable", 5},
+    {ACT_ADD_LISTENER, "capture", "getCapture", "setCapture", 4},
+    {ACT_ADD_LISTENER, "listener", "getListener", "setListener", 5},
+    {ACT_REMOVE_LISTENER, "capture", "getCapture", "setCapture", 4},
+    {ACT_REMOVE_LISTENER, "listener", "getListener", "setListener", 5},
+    {ACT_LAYOUT, "layoutEnabled", "isEnabled", "setLayoutEnabled", 4},
+    {ACT_VISIBLE, "visible", "isVisible", "setVisible", 4},
+    {ACT_TOUCH, "touchable", "getTouchable", "setTouchable", 5},
+    {ACT_FLOAT, "start", "getStart", "setStart", ACT_FLOAT},
+    {ACT_FLOAT, "goal", "getEnd", "setEnd", ACT_FLOAT},
+    {ACT_FLOAT, "value", "getValue", "setValue", ACT_FLOAT},
+    {ACT_INT, "start", "getStart", "setStart", ACT_INT},
+    {ACT_INT, "goal", "getEnd", "setEnd", ACT_INT},
+    {ACT_INT, "value", "getValue", "setValue", ACT_INT},
+    {ACT_ROTATE, "shortest", "isUseShortestDirection", "setUseShortestDirection", 4},
+    {ACT_ROTATE, "goal", "getRotation", "setRotation", 0},
+    {ACT_ROTATE_BY, "x", "getAmount", "setAmount", 0},
+    {ACT_COLOR, "color", "getColor", "setColor", 5},
+    {ACT_ALPHA, "color", "getColor", "setColor", 5},
+    {ACT_ALPHA, "goal", "getAlpha", "setAlpha", 0},
+    {ACT_MOVE, "alignment", "getAlignment", "setAlignment", 1},
+};
+
+/* The two numbers that an action moves, sizes or scales by, or goes to. */
+static void action_share_pair(zx_value methods, int kind) {
+  static const char *const x[] = {"getX", "setX", "getY", "setY", "setScale"};
+  static const char *const size[] = {"getWidth", "setWidth", "getHeight", "setHeight",
+                                     "setSize"};
+  static const char *const wide[] = {"getAmountWidth", "setAmountWidth",
+                                     "getAmountHeight", "setAmountHeight", "setAmount"};
+  static const char *const by[] = {"getAmountX", "setAmountX", "getAmountY",
+                                   "setAmountY", "setAmount"};
+  const char *const *names = kind == ACT_SIZE      ? size
+                             : kind == ACT_SIZE_BY ? wide
+                             : kind >= ACT_MOVE_BY ? by
+                                                   : x;
+  scene_share_property(methods, "x", names[0], names[1], 0);
+  scene_share_property(methods, "y", names[2], names[3], 0);
+  gdx_share(methods, kind == ACT_MOVE ? "setPosition" : names[4], action_method,
+            ACTION_PAIR, 0);
+}
+
+static void action_share(zx_value methods, int kind) {
+  static const char *const ops[] = {"setActor", "restart", "reset", "finish",
+                                    "toString"};
+  int timed = kind < ACT_VISIBLE;
+  gdx_identify(methods, GDX_POOLABLE);
+  gdx_identify(methods, SCENE_BASE "Action");
+  if (timed || kind == ACT_DELAY || kind == ACT_REPEAT) {
+    gdx_implement(methods, SCENE_ACTIONS "FinishableAction");
   }
-  if (kind < ACT_VISIBLE) {
-    gdx_identify(self, SCENE_ACTIONS "TemporalAction");
+  if (timed) {
+    gdx_identify(methods, SCENE_ACTIONS "TemporalAction");
   }
-  gdx_identify(self, action_parent(kind));
-  gdx_identify(self, action_class(kind));
-  u_set(self, "__sceneAction", zxv_bind(scene_identity, self));
-  scene_property(self, "pool", "getPool", "setPool", 5);
-  scene_read(self, "actor", "getActor");
-  scene_property(self, "target", "getTarget", "setTarget", 7);
-  u_set(self, "act", zxv_bind(action_tick, self));
-  const char *ops[] = {"setActor", "restart", "reset", "finish", "toString"};
-  for (int i = 0; i < 5; i++) {
-    if (i != ACTION_FINISH || kind < ACT_VISIBLE || kind == ACT_DELAY) {
-      u_set(self, ops[i], u_bind(action_method, self, i, 0));
+  gdx_identify(methods, action_parent(kind));
+  gdx_identify(methods, action_class(kind));
+  gdx_share_self(methods, "__sceneAction", scene_identity);
+  gdx_share_self(methods, "act", action_tick);
+  for (int i = 0; i < u_count(ops); i++) {
+    if (i != ACTION_FINISH || timed || kind == ACT_DELAY) {
+      gdx_share(methods, ops[i], action_method, i, 0);
     }
   }
-  zxv_method0(self, "reset");
-  if (kind == ACT_RUN) {
-    scene_property(self, "runnable", "getRunnable", "setRunnable", 5);
-    u_set(self, "run", zxv_bind(action_run, self));
-    return self;
+  scene_share_property(methods, "pool", "getPool", "setPool", 5);
+  scene_share_read(methods, "actor", "getActor");
+  scene_share_property(methods, "target", "getTarget", "setTarget", 7);
+  if (timed) {
+    hook_share(methods, kind < ACT_MOVE_BY ? timed_hooks : shifted_hooks);
+    scene_share_property(methods, "time", "getTime", "setTime", 0);
+    scene_share_property(methods, "duration", "getDuration", "setDuration", 0);
+    scene_share_property(methods, "reverse", "isReverse", "setReverse", 4);
+    scene_share_property(methods, "interpolation", "getInterpolation",
+                         "setInterpolation", 5);
+    scene_share_read(methods, "complete", "isComplete");
   }
+  for (int i = 0; i < u_count(action_properties); i++) {
+    if (action_properties[i].kind == kind) {
+      scene_share_property(methods, action_properties[i].key,
+                           action_properties[i].getter, action_properties[i].setter,
+                           action_properties[i].type);
+    }
+  }
+  if (kind == ACT_RUN) {
+    gdx_share_self(methods, "run", action_run);
+  } else if (kind == ACT_LAYOUT) {
+    gdx_share_self(methods, "setTarget", action_layout_target);
+  } else if (kind == ACT_COLOR) {
+    scene_share_read(methods, "endColor", "getEndColor");
+    gdx_share(methods, "setEndColor", action_method, ACTION_COLOR, 0);
+  } else if (timed && kind != ACT_FLOAT && kind != ACT_INT && kind != ACT_ROTATE &&
+             kind != ACT_ROTATE_BY && kind != ACT_ALPHA) {
+    action_share_pair(methods, kind);
+  }
+  if (kind == ACT_MOVE) {
+    scene_share_read(methods, "startX", "getStartX");
+    scene_share_read(methods, "startY", "getStartY");
+    gdx_share(methods, "setStartPosition", action_method, ACTION_START, 0);
+  }
+}
+
+static zx_value scene_action_new(zx_value binding, zx_value args) {
+  int kind = u_int(binding, 1), n = zxv_length(args);
+  zx_value none = zxv_null(), no = zxv_boolean(0),
+           self = zxv_record("actor", none, "target", none, "kind", zxv_number(kind));
+  zx_value methods;
+  if (gdx_class(self, "scene_action", kind, &methods)) {
+    action_share(methods, kind);
+  }
+
+  zxv_method0(self, "reset");
   if (kind == ACT_COUNTDOWN) {
     countdown_init(self, args);
-    return self;
-  }
-  if (kind >= ACT_PARALLEL) {
+  } else if (kind >= ACT_PARALLEL) {
     composition_init(self, kind, args);
-    return self;
-  }
-  if (kind == ACT_ADD_LISTENER || kind == ACT_REMOVE_LISTENER) {
-    u_set(self, "capture", zxv_boolean(0));
-    scene_property(self, "capture", "getCapture", "setCapture", 4);
-    scene_property(self, "listener", "getListener", "setListener", 5);
+  } else if (kind == ACT_ADD_LISTENER || kind == ACT_REMOVE_LISTENER) {
+    u_set(self, "capture", no);
   } else if (kind == ACT_LAYOUT) {
-    u_set(self, "layoutEnabled", zxv_boolean(0));
-    scene_property(self, "layoutEnabled", "isEnabled", "setLayoutEnabled", 4);
-    u_set(self, "setTarget", zxv_bind(action_layout_target, self));
+    u_set(self, "layoutEnabled", no);
   } else if (kind == ACT_VISIBLE) {
-    u_set(self, "visible", zxv_boolean(0));
-    scene_property(self, "visible", "isVisible", "setVisible", 4);
+    u_set(self, "visible", no);
   } else if (kind == ACT_TOUCH) {
-    u_set(self, "touchable", zxv_null());
-    scene_property(self, "touchable", "getTouchable", "setTouchable", 5);
+    u_set(self, "touchable", none);
   }
   if (kind >= ACT_VISIBLE) {
     return self;
   }
-  hook_share(self, kind < ACT_MOVE_BY ? timed_hooks : shifted_hooks);
-  scene_property(self, "time", "getTime", "setTime", 0);
-  scene_property(self, "duration", "getDuration", "setDuration", 0);
-  scene_property(self, "reverse", "isReverse", "setReverse", 4);
-  scene_property(self, "interpolation", "getInterpolation", "setInterpolation", 5);
-  scene_read(self, "complete", "isComplete");
+
   u_number(self, "duration", n >= 3 ? (float)u_at_number(args, 2) : 0);
   if (n == 4) {
     u_set(self, "interpolation", u_at(args, 3));
@@ -445,57 +515,13 @@ static zx_value scene_action_new(zx_value binding, zx_value args) {
     u_number(self, "value", 0);
     u_set(self, "start", n ? gdx_field_number(u_at(args, 0), kind) : zxv_number(0));
     u_set(self, "goal", n ? gdx_field_number(u_at(args, 1), kind) : zxv_number(1));
-    scene_property(self, "start", "getStart", "setStart", kind);
-    scene_property(self, "goal", "getEnd", "setEnd", kind);
-    scene_property(self, "value", "getValue", "setValue", kind);
   } else if (kind == ACT_ROTATE) {
     u_set(self, "shortest", zxv_boolean(zxv_truth(u_at(args, 0))));
-    scene_property(self, "shortest", "isUseShortestDirection",
-                   "setUseShortestDirection", 4);
-    scene_property(self, "goal", "getRotation", "setRotation", 0);
-  } else if (kind == ACT_ROTATE_BY) {
-    scene_property(self, "x", "getAmount", "setAmount", 0);
-  } else if (kind == ACT_COLOR || kind == ACT_ALPHA) {
-    scene_property(self, "color", "getColor", "setColor", 5);
-    if (kind == ACT_ALPHA) {
-      scene_property(self, "goal", "getAlpha", "setAlpha", 0);
-    } else {
-      u_set(self, "endColor", zxv_call0(zxv_import("./color.c", "Color")));
-      scene_read(self, "endColor", "getEndColor");
-      u_set(self, "setEndColor", u_bind(action_method, self, ACTION_COLOR, 0));
-    }
-  } else {
-    if (kind == ACT_MOVE) {
-      u_number(self, "startX", 0);
-      u_number(self, "startY", 0);
-      scene_read(self, "startX", "getStartX");
-      scene_read(self, "startY", "getStartY");
-      scene_property(self, "alignment", "getAlignment", "setAlignment", 1);
-      u_set(self, "setStartPosition", u_bind(action_method, self, ACTION_START, 0));
-    }
-    if (kind == ACT_SIZE) {
-      scene_property(self, "x", "getWidth", "setWidth", 0);
-      scene_property(self, "y", "getHeight", "setHeight", 0);
-    } else if (kind == ACT_SIZE_BY) {
-      scene_property(self, "x", "getAmountWidth", "setAmountWidth", 0);
-      scene_property(self, "y", "getAmountHeight", "setAmountHeight", 0);
-    } else if (kind >= ACT_MOVE_BY) {
-      scene_property(self, "x", "getAmountX", "setAmountX", 0);
-      scene_property(self, "y", "getAmountY", "setAmountY", 0);
-    } else {
-      scene_property(self, "x", "getX", "setX", 0);
-      scene_property(self, "y", "getY", "setY", 0);
-    }
-    zx_value pair = u_bind(action_method, self, ACTION_PAIR, 0);
-    if (kind >= ACT_MOVE_BY) {
-      u_set(self, "setAmount", pair);
-    } else if (kind == ACT_MOVE) {
-      u_set(self, "setPosition", pair);
-    } else if (kind == ACT_SIZE) {
-      u_set(self, "setSize", pair);
-    } else {
-      u_set(self, "setScale", pair);
-    }
+  } else if (kind == ACT_COLOR) {
+    u_set(self, "endColor", zxv_call0(zxv_import("./color.c", "Color")));
+  } else if (kind == ACT_MOVE) {
+    u_number(self, "startX", 0);
+    u_number(self, "startY", 0);
   }
   return self;
 }

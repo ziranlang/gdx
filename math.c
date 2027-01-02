@@ -607,24 +607,24 @@ static void zx_module_init(void) {
       "export declare const BounceOut: { new (bounces: number): Interpolation; new "
       "(widths: number[], heights: number[]): Interpolation; };\n");
   zx_value value = zxv_object();
-  const char *names[] = {"sin",           "cos",
-                         "sinDeg",        "cosDeg",
-                         "tan",           "tanDeg",
-                         "atanUnchecked", "atanUncheckedDeg",
-                         "atan",          "atanDeg",
-                         "atan2",         "atan2Deg",
-                         "atan2Deg360",   "asin",
-                         "acos",          "asinDeg",
-                         "acosDeg",       "nextPowerOfTwo",
-                         "isPowerOfTwo",  "clamp",
-                         "lerp",          "norm",
-                         "map",           "lerpAngle",
-                         "lerpAngleDeg",  "floor",
-                         "floorPositive", "ceil",
-                         "ceilPositive",  "round",
-                         "roundPositive", "isZero",
-                         "isEqual",       "log",
-                         "log2"};
+  static const char *const names[] = {"sin",           "cos",
+                                      "sinDeg",        "cosDeg",
+                                      "tan",           "tanDeg",
+                                      "atanUnchecked", "atanUncheckedDeg",
+                                      "atan",          "atanDeg",
+                                      "atan2",         "atan2Deg",
+                                      "atan2Deg360",   "asin",
+                                      "acos",          "asinDeg",
+                                      "acosDeg",       "nextPowerOfTwo",
+                                      "isPowerOfTwo",  "clamp",
+                                      "lerp",          "norm",
+                                      "map",           "lerpAngle",
+                                      "lerpAngleDeg",  "floor",
+                                      "floorPositive", "ceil",
+                                      "ceilPositive",  "round",
+                                      "roundPositive", "isZero",
+                                      "isEqual",       "log",
+                                      "log2"};
   for (int i = 0; i <= M_LOG2; i++) {
     u_set(value, names[i], zxv_bind(math_method, zxv_number(i)));
   }

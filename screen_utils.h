@@ -10,7 +10,7 @@ static zx_value screen_clear(zx_value unused, zx_value args) {
   zx_value gl = u_get(services, "gl");
   int object = u_is_object(color), flags = object ? 1 : 4, mask = 0x4000;
   zx_value part[4];
-  const char *names[] = {"r", "g", "b", "a"};
+  static const char *const names[] = {"r", "g", "b", "a"};
   for (int i = 0; i < 4; i++) {
     part[i] = object ? u_get(color, names[i]) : zxv_number((float)u_at_number(args, i));
   }

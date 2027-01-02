@@ -145,14 +145,15 @@ static zx_value scene_factories(void) {
   u_set(factories, "ACTION_POOLS", pools);
   u_set(factories, "action", zxv_bind(action_pooled, pools));
   u_set(factories, "registerAction", zxv_bind(action_register, pools));
-  const char *names[] = {"Float",          "Int",       "MoveTo",      "SizeTo",
-                         "ScaleTo",        "RotateTo",  "Alpha",       "Color",
-                         "MoveBy",         "SizeBy",    "ScaleBy",     "RotateBy",
-                         "Visible",        "Touchable", "RemoveActor", "AddListener",
-                         "RemoveListener", "Layout",    "Runnable",    "Parallel",
-                         "Sequence",       "Add",       "Remove",      "Delay",
-                         "TimeScale",      "After",     "Repeat"};
-  const char *methods[] = {
+  static const char *const names[] = {
+      "Float",          "Int",       "MoveTo",      "SizeTo",
+      "ScaleTo",        "RotateTo",  "Alpha",       "Color",
+      "MoveBy",         "SizeBy",    "ScaleBy",     "RotateBy",
+      "Visible",        "Touchable", "RemoveActor", "AddListener",
+      "RemoveListener", "Layout",    "Runnable",    "Parallel",
+      "Sequence",       "Add",       "Remove",      "Delay",
+      "TimeScale",      "After",     "Repeat"};
+  static const char *const methods[] = {
       "moveTo",       "sizeTo",    "scaleTo",     "rotateTo",    "alpha",
       "color",        "moveBy",    "sizeBy",      "scaleBy",     "rotateBy",
       "visible",      "touchable", "removeActor", "addListener", "removeListener",

@@ -175,7 +175,7 @@ static zx_value scene_clip(zx_value binding, zx_value args) {
     return zxv_undefined();
   }
   int own = !zxv_length(args);
-  const char *keys[] = {"x", "y", "_width", "_height"};
+  static const char *const keys[] = {"x", "y", "_width", "_height"};
   float edge[4];
   for (int i = 0; i < 4; i++) {
     edge[i] = own ? u_num(self, keys[i]) : u_at_number(args, i);

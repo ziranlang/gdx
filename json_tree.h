@@ -108,11 +108,18 @@ static zx_value json_iterator(zx_value self) {
   zx_value iter = zxv_object();
   u_set(iter, "entry", u_is_null(self) ? zxv_null() : u_get(self, "child"));
   u_set(iter, "current", zxv_null());
-  const char *methods[] = {"hasNext", "next", "remove", "iterator"};
-  for (int i = 0; i < u_count(methods); i++) {
-    u_set(iter, methods[i], u_bind(json_iterator_method, iter, i, 0));
+
+  static zx_value shared;
+  if (gdx_new_methods(&shared)) {
+    static const char *const methods[] = {"hasNext", "next", "remove", "iterator"};
+    for (int i = 0; i < u_count(methods); i++) {
+      gdx_share(shared, methods[i], json_iterator_method, i, 0);
+    }
+    gdx_identify(shared, JSON_ITERATOR_NAME);
   }
-  return gdx_identify(iter, JSON_ITERATOR_NAME);
+  zxv_set_prototype(iter, shared);
+
+  return iter;
 }
 
 static zx_value json_iterator_new(zx_value context, zx_value args) {
@@ -365,8 +372,8 @@ static zx_value json_of_double(zx_value binding, zx_value args) {
 
 static zx_value json_new(zx_value binding, zx_value args) {
   zx_value self = zxv_object(), first = u_at(args, 0);
-  const char *links[] = {"name", "child", "parent",     "last",
-                         "next", "prev",  "stringValue"};
+  static const char *const links[] = {"name", "child", "parent",     "last",
+                                      "next", "prev",  "stringValue"};
   for (int i = 0; i < u_count(links); i++) {
     u_set(self, links[i], zxv_null());
   }
@@ -381,35 +388,43 @@ static zx_value json_new(zx_value binding, zx_value args) {
       json_link(self, json_new(binding, zxv_list(child)), 0);
     }
   }
-  u_set(self, "setDouble", zxv_bind(json_set_double, self));
-  u_set(self, "prettyPrint", zxv_bind(json_pretty, self));
-  u_set(self, "toString", zxv_bind(json_description, self));
-  const char *edit[] = {
-      "get",          "getIgnoreCase", "require",  "has",     "getChild",
-      "hasChild",     "iterator",      "remove",   "replace", "setChild",
-      "addChild",     "addChildFirst", "setName",  "setNext", "setPrev",
-      "set",          "setNull",       "type",     "setType", "nameEquals",
-      "equalsString", "isEmpty",       "notEmpty", "trace",   "toJson"};
-  for (int i = 0; i < u_count(edit); i++) {
-    u_set(self, edit[i], u_bind(json_edit, self, i, 0));
+  zx_value methods;
+  if (gdx_class(self, "json", 0, &methods)) {
+    static const char *const arrays[] = {
+        "asStringArray",  "asFloatArray", "asDoubleArray", "asLongArray", "asIntArray",
+        "asBooleanArray", "asByteArray",  "asShortArray",  "asCharArray"};
+    static const char *const as[] = {"asString", "asFloat", "asDouble",
+                                     "asLong",   "asInt",   "asBoolean",
+                                     "asByte",   "asShort", "asChar"};
+    static const char *const edit[] = {
+        "get",          "getIgnoreCase", "require",  "has",     "getChild",
+        "hasChild",     "iterator",      "remove",   "replace", "setChild",
+        "addChild",     "addChildFirst", "setName",  "setNext", "setPrev",
+        "set",          "setNull",       "type",     "setType", "nameEquals",
+        "equalsString", "isEmpty",       "notEmpty", "trace",   "toJson"};
+    static const char *const get[] = {"getString", "getFloat", "getDouble",
+                                      "getLong",   "getInt",   "getBoolean",
+                                      "getByte",   "getShort", "getChar"};
+    static const char *const tests[] = {"isObject", "isArray",  "isString",
+                                        "isDouble", "isLong",   "isBoolean",
+                                        "isNull",   "isNumber", "isValue"};
+    gdx_share_self(methods, "setDouble", json_set_double);
+    gdx_share_self(methods, "prettyPrint", json_pretty);
+    gdx_share_self(methods, "toString", json_description);
+    for (int i = 0; i < u_count(edit); i++) {
+      gdx_share(methods, edit[i], json_edit, i, 0);
+    }
+    for (int i = 0; i < u_count(tests); i++) {
+      gdx_share(methods, tests[i], json_test, i, 0);
+    }
+    for (int i = 0; i < u_count(as); i++) {
+      gdx_share(methods, as[i], json_read, 0, i);
+      gdx_share(methods, arrays[i], json_read, 1, i);
+      gdx_share(methods, get[i], json_read, 2, i);
+    }
+    gdx_identify(methods, JSON_VALUE_NAME);
   }
-  const char *tests[] = {"isObject",  "isArray", "isString", "isDouble", "isLong",
-                         "isBoolean", "isNull",  "isNumber", "isValue"};
-  for (int i = 0; i < u_count(tests); i++) {
-    u_set(self, tests[i], u_bind(json_test, self, i, 0));
-  }
-  const char *as[] = {"asString",  "asFloat", "asDouble", "asLong", "asInt",
-                      "asBoolean", "asByte",  "asShort",  "asChar"};
-  const char *arrays[] = {"asStringArray", "asFloatArray", "asDoubleArray",
-                          "asLongArray",   "asIntArray",   "asBooleanArray",
-                          "asByteArray",   "asShortArray", "asCharArray"};
-  const char *get[] = {"getString",  "getFloat", "getDouble", "getLong", "getInt",
-                       "getBoolean", "getByte",  "getShort",  "getChar"};
-  for (int i = 0; i < u_count(as); i++) {
-    u_set(self, as[i], u_bind(json_read, self, 0, i));
-    u_set(self, arrays[i], u_bind(json_read, self, 1, i));
-    u_set(self, get[i], u_bind(json_read, self, 2, i));
-  }
-  return gdx_identify(self, JSON_VALUE_NAME);
+
+  return self;
 }
 #endif

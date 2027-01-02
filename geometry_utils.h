@@ -136,15 +136,15 @@ static zx_value geometry_util(zx_value context, zx_value args) {
 }
 
 static zx_value geometry_utilities(void) {
-  const char *names[] = {"polygonArea",          "polygonCentroid",
-                         "isClockwise",          "isCCW",
-                         "ensureClockwise",      "ensureCCW",
-                         "reverseVertices",      "toBarycoord",
-                         "fromBarycoord",        "barycoordInsideTriangle",
-                         "lowestPositiveRoot",   "colinear",
-                         "triangleArea",         "triangleCircumcenter",
-                         "triangleCircumradius", "triangleQuality",
-                         "triangleCentroid",     "quadrilateralCentroid"};
+  static const char *const names[] = {"polygonArea",          "polygonCentroid",
+                                      "isClockwise",          "isCCW",
+                                      "ensureClockwise",      "ensureCCW",
+                                      "reverseVertices",      "toBarycoord",
+                                      "fromBarycoord",        "barycoordInsideTriangle",
+                                      "lowestPositiveRoot",   "colinear",
+                                      "triangleArea",         "triangleCircumcenter",
+                                      "triangleCircumradius", "triangleQuality",
+                                      "triangleCentroid",     "quadrilateralCentroid"};
   zx_value methods = zxv_object();
   for (int i = 0; i <= GU_QUAD; i++) {
     u_set(methods, names[i], zxv_bind(geometry_util, zxv_number(i)));

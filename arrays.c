@@ -9,7 +9,7 @@
 enum { A_INT, A_FLOAT, A_BYTE, A_SHORT, A_BOOL, A_CHAR, A_LONG };
 
 static const char *array_type_name(int kind) {
-  const char *names[] = {
+  static const char *const names[] = {
       "com.badlogic.gdx.utils.IntArray",     "com.badlogic.gdx.utils.FloatArray",
       "com.badlogic.gdx.utils.ByteArray",    "com.badlogic.gdx.utils.ShortArray",
       "com.badlogic.gdx.utils.BooleanArray", "com.badlogic.gdx.utils.CharArray",
@@ -80,6 +80,9 @@ static zx_value array_number(int kind, double value) {
     return zxv_number((float)value);
   }
   double modulus = kind == A_BYTE ? 256 : kind == A_SHORT ? 65536 : 4294967296.0;
+  if (value >= -modulus / 2 && value < modulus / 2) {
+    return zxv_number((int)value);
+  }
   value = fmod(trunc(value), modulus);
   if (value < 0) {
     value += modulus;
@@ -102,9 +105,7 @@ static zx_value array_resize(zx_value self, int capacity) {
   }
   zx_value out = zxv_method2(items, "slice", zxv_number(0),
                              zxv_number(size < capacity ? size : capacity));
-  while (zxv_length(out) < capacity) {
-    zxv_method1(out, "push", array_number(kind, 0));
-  }
+  gdx_extend(out, capacity, array_number(kind, 0));
   u_set(self, "items", out);
   return out;
 }
@@ -524,14 +525,6 @@ static zx_value primitive_method(zx_value binding, zx_value args) {
 }
 
 static zx_value new_primitive_array(zx_value context, zx_value args) {
-  const char *names[] = {
-      "add",         "get",         "set",          "incr",       "mul",
-      "insert",      "swap",        "contains",     "indexOf",    "lastIndexOf",
-      "removeValue", "removeIndex", "pop",          "peek",       "first",
-      "notEmpty",    "isEmpty",     "clear",        "shrink",     "ensureCapacity",
-      "setSize",     "reverse",     "truncate",     "toArray",    "addAll",
-      "removeRange", "insertRange", "replaceFirst", "replaceAll", "removeAll",
-      "sort",        "equals",      "hashCode"};
   int kind = zxv_as_number(context), capacity = 16, size = 0, ordered = 1;
   zx_value first = u_at(args, 0), source = zxv_undefined();
   if (kind == A_CHAR && array_arg_count(args) == 1 && u_is_null(first)) {
@@ -580,10 +573,71 @@ static zx_value new_primitive_array(zx_value context, zx_value args) {
   }
   static int next_hash = 0;
   zx_value self = zxv_object();
-  gdx_array_random_bind(self, array_number(kind, 0));
-  if (kind != A_CHAR) {
-    u_set(self, "toString", u_bind(gdx_array_string, self, kind == A_FLOAT, 0));
+  zx_value shared;
+  if (gdx_class(self, "new_primitive_array", kind, &shared)) {
+    gdx_array_random_share(shared, array_number(kind, 0));
+    static const char *const names[] = {
+        "add",         "get",         "set",          "incr",       "mul",
+        "insert",      "swap",        "contains",     "indexOf",    "lastIndexOf",
+        "removeValue", "removeIndex", "pop",          "peek",       "first",
+        "notEmpty",    "isEmpty",     "clear",        "shrink",     "ensureCapacity",
+        "setSize",     "reverse",     "truncate",     "toArray",    "addAll",
+        "removeRange", "insertRange", "replaceFirst", "replaceAll", "removeAll",
+        "sort",        "equals",      "hashCode"};
+    for (int i = 0; i <= A_HASH; i++) {
+      if (kind == A_BOOL &&
+          (i == A_INCR || i == A_MUL || i == A_SORT || i == A_CONTAINS ||
+           i == A_INDEX || i == A_LAST_INDEX || i == A_REMOVE_VALUE)) {
+        continue;
+      }
+      if (kind == A_CHAR &&
+          (i == A_EQUAL || i == A_CONTAINS || i == A_INDEX || i == A_LAST_INDEX)) {
+        continue;
+      }
+      gdx_share(shared, names[i], primitive_method, i, kind);
+    }
+    if (kind != A_CHAR) {
+      gdx_share(shared, "toString", gdx_array_string, kind == A_FLOAT, 0);
+    }
+    if (kind == A_CHAR) {
+      static const char *const methods[] = {"length",
+                                            "capacity",
+                                            "charAt",
+                                            "toString",
+                                            "substring",
+                                            "subSequence",
+                                            "toStringAndClear",
+                                            "toCharArray",
+                                            "startsWith",
+                                            "endsWith",
+                                            "contains",
+                                            "indexOf",
+                                            "lastIndexOf",
+                                            "setCharAt",
+                                            "setLength",
+                                            "trim",
+                                            "trimToSize",
+                                            "delete",
+                                            "deleteCharAt",
+                                            "equals",
+                                            "equalsString",
+                                            "getChars",
+                                            "append",
+                                            "leftString",
+                                            "rightString",
+                                            "midString",
+                                            "indexOfIgnoreCase",
+                                            "containsIgnoreCase",
+                                            "equalsIgnoreCase",
+                                            "appendAll",
+                                            "appendWithSeparators"};
+      for (int i = 0; i < u_count(methods); i++) {
+        gdx_share(shared, methods[i], char_text_method, i, 0);
+      }
+    }
+    gdx_identify(shared, array_type_name(kind));
   }
+
   u_number(self, "__gdxArrayKind", kind);
   u_number(self, "__gdxHash", ++next_hash);
   u_set(self, "items", zxv_array());
@@ -594,59 +648,13 @@ static zx_value new_primitive_array(zx_value context, zx_value args) {
     zxv_set(items, zxv_number(i), array_item(kind, source, i));
   }
   u_number(self, "size", size);
-  for (int i = 0; i <= A_HASH; i++) {
-    if (kind == A_BOOL &&
-        (i == A_INCR || i == A_MUL || i == A_SORT || i == A_CONTAINS || i == A_INDEX ||
-         i == A_LAST_INDEX || i == A_REMOVE_VALUE)) {
-      continue;
-    }
-    if (kind == A_CHAR &&
-        (i == A_EQUAL || i == A_CONTAINS || i == A_INDEX || i == A_LAST_INDEX)) {
-      continue;
-    }
-    u_set(self, names[i], u_bind(primitive_method, self, i, kind));
-  }
   if (kind == A_CHAR) {
-    const char *methods[] = {"length",
-                             "capacity",
-                             "charAt",
-                             "toString",
-                             "substring",
-                             "subSequence",
-                             "toStringAndClear",
-                             "toCharArray",
-                             "startsWith",
-                             "endsWith",
-                             "contains",
-                             "indexOf",
-                             "lastIndexOf",
-                             "setCharAt",
-                             "setLength",
-                             "trim",
-                             "trimToSize",
-                             "delete",
-                             "deleteCharAt",
-                             "equals",
-                             "equalsString",
-                             "getChars",
-                             "append",
-                             "leftString",
-                             "rightString",
-                             "midString",
-                             "indexOfIgnoreCase",
-                             "containsIgnoreCase",
-                             "equalsIgnoreCase",
-                             "appendAll",
-                             "appendWithSeparators"};
     char_extra_bind(self);
     char_bind_numbers(self);
     char_bind_transfer(self);
     char_bind_edits(self);
-    for (int i = 0; i < u_count(methods); i++) {
-      u_set(self, methods[i], u_bind(char_text_method, self, i, 0));
-    }
   }
-  return gdx_identify(self, array_type_name(kind));
+  return self;
 }
 
 static zx_value array_with(zx_value context, zx_value args) {

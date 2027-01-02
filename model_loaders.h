@@ -140,8 +140,6 @@ static const char *model_loader_names[] = {MODEL_LOADER, JSON_MODEL_LOADER,
                                            OBJ_MODEL_LOADER};
 
 static zx_value model_loader_build(zx_value context, zx_value args) {
-  static const char *methods[] = {"loadModelData", "loadModel", "getDependencies",
-                                  "loadAsync",     "loadSync",  "parseModel"};
   int kind = u_int(context, 0);
   zx_value resolver = u_at(args, kind == MODEL_JSON), self;
   self = loader_build(zxv_number(LOAD_ASYNC),
@@ -155,13 +153,20 @@ static zx_value model_loader_build(zx_value context, zx_value args) {
   if (kind == MODEL_OBJ) {
     obj_clear(self);
   }
-  for (int i = 0; i < u_count(methods); i++) {
-    if (i != MODEL_PARSE || kind == MODEL_JSON) {
-      u_set(self, methods[i], u_bind(model_loader_call, self, i, kind));
+  zx_value shared;
+  if (gdx_class(self, "model_loader_build", kind, &shared)) {
+    static const char *methods[] = {"loadModelData", "loadModel", "getDependencies",
+                                    "loadAsync",     "loadSync",  "parseModel"};
+    for (int i = 0; i < u_count(methods); i++) {
+      if (i != MODEL_PARSE || kind == MODEL_JSON) {
+        gdx_share(shared, methods[i], model_loader_call, i, kind);
+      }
     }
+    gdx_implement(shared, MODEL_LOADER);
+    gdx_identify(shared, model_loader_names[kind]);
   }
-  gdx_implement(self, MODEL_LOADER);
-  return gdx_identify(self, model_loader_names[kind]);
+
+  return self;
 }
 
 static zx_value model_loader_class(int kind) {
@@ -171,7 +176,7 @@ static zx_value model_loader_class(int kind) {
     u_number(type, "VERSION_HI", 0);
     u_number(type, "VERSION_LO", 1);
   } else if (kind == MODEL_OBJ) {
-    gdx_number_field(type, fields, "logWarning", 4, zxv_boolean(0));
+    gdx_number_accessor(type, fields, "logWarning", 4, zxv_boolean(0));
   }
   return gdx_register(type, model_loader_names[kind],
                       kind == MODEL_OBJ ? GDX_DEFAULT_CTOR : 0,

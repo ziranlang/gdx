@@ -277,21 +277,21 @@ static zx_value member_wrap(zx_value owner, zx_value row, zx_value from) {
   int field = u_is(u_at(row, 0), "F"), ctor = u_is(u_at(row, 0), "C");
   zx_value self = zxv_record("row", row, "owner", owner, "accessible", zxv_boolean(0),
                              "from", from);
-  const char *names[] = {"getName",
-                         "getDeclaringClass",
-                         "isAccessible",
-                         "setAccessible",
-                         "getDeclaredAnnotations",
-                         "getDeclaredAnnotation",
-                         "isAnnotationPresent",
-                         "isDefaultAccess",
-                         "isPublic",
-                         "isPrivate",
-                         "isProtected",
-                         "isStatic",
-                         "isFinal",
-                         "isSynthetic"};
-  const int masks[] = {1, 2, 4, 8, 16, 4096};
+  static const char *const names[] = {"getName",
+                                      "getDeclaringClass",
+                                      "isAccessible",
+                                      "setAccessible",
+                                      "getDeclaredAnnotations",
+                                      "getDeclaredAnnotation",
+                                      "isAnnotationPresent",
+                                      "isDefaultAccess",
+                                      "isPublic",
+                                      "isPrivate",
+                                      "isProtected",
+                                      "isStatic",
+                                      "isFinal",
+                                      "isSynthetic"};
+  static const int masks[] = {1, 2, 4, 8, 16, 4096};
   for (int i = 0; i < u_count(names); i++) {
     if (!ctor || (i >= RM_CLASS && i <= RM_SET_ACCESS)) {
       u_set(self, names[i],
@@ -304,13 +304,19 @@ static zx_value member_wrap(zx_value owner, zx_value row, zx_value from) {
     u_set(self, field ? "isTransient" : "isVarArgs",
           u_bind(member_call, self, RM_STATIC, 128));
   }
+  zx_value methods;
+  if (gdx_class(self, "member_wrap", field, &methods)) {
+    if (field) {
+      gdx_share(methods, "getElementType", member_call, RM_ELEMENT, 0);
+      gdx_share(methods, "isVolatile", member_call, RM_STATIC, 64);
+      gdx_share(methods, "get", member_call, RM_GET, 0);
+      gdx_share(methods, "set", member_call, RM_SET, 0);
+    } else {
+      gdx_share(methods, "getParameterTypes", member_call, RM_PARAMS, 0);
+    }
+  }
   if (field) {
-    u_set(self, "getElementType", u_bind(member_call, self, RM_ELEMENT, 0));
-    u_set(self, "isVolatile", u_bind(member_call, self, RM_STATIC, 64));
-    u_set(self, "get", u_bind(member_call, self, RM_GET, 0));
-    u_set(self, "set", u_bind(member_call, self, RM_SET, 0));
   } else {
-    u_set(self, "getParameterTypes", u_bind(member_call, self, RM_PARAMS, 0));
     if (ctor) {
       u_set(self, "newInstance", u_bind(member_call, self, RM_NEW, 0));
     } else {
@@ -519,14 +525,14 @@ static zx_value reflect_members(zx_value binding, zx_value args) {
 }
 
 static void bind_members(zx_value api) {
-  const char *names[] = {"getInterfaces",          "getAnnotations",
-                         "getDeclaredAnnotations", "getAnnotation",
-                         "getDeclaredAnnotation",  "isAnnotationPresent",
-                         "getConstructors",        "getFields",
-                         "getDeclaredFields",      "getField",
-                         "getDeclaredField",       "getMethods",
-                         "getDeclaredMethods",     "getMethod",
-                         "getDeclaredMethod"};
+  static const char *const names[] = {"getInterfaces",          "getAnnotations",
+                                      "getDeclaredAnnotations", "getAnnotation",
+                                      "getDeclaredAnnotation",  "isAnnotationPresent",
+                                      "getConstructors",        "getFields",
+                                      "getDeclaredFields",      "getField",
+                                      "getDeclaredField",       "getMethods",
+                                      "getDeclaredMethods",     "getMethod",
+                                      "getDeclaredMethod"};
   for (int i = 0; i < u_count(names); i++) {
     u_set(api, names[i], zxv_bind(reflect_members, zxv_number(i)));
   }

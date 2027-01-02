@@ -34,10 +34,16 @@ static zx_value fps_log(zx_value self, zx_value args) {
 
 static zx_value fps_new(zx_value context, zx_value args) {
   zx_value self = zxv_object();
-  u_set(self, "setBound", zxv_bind(fps_bound, self));
-  u_set(self, "log", zxv_bind(fps_log, self));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_self(methods, "setBound", fps_bound);
+    gdx_share_self(methods, "log", fps_log);
+    gdx_identify(methods, FPS_LOGGER);
+  }
+  zxv_set_prototype(self, methods);
+
   fps_bound(self, gdx_count(args) ? args : zxv_list(zxv_number(2147483647)));
-  return gdx_identify(self, FPS_LOGGER);
+  return self;
 }
 
 enum { THREAD_RUN, THREAD_PAUSE, THREAD_RESUME, THREAD_PAUSED, THREAD_STOP };
@@ -100,14 +106,21 @@ static zx_value thread_start(zx_value self, zx_value args) {
 }
 
 static zx_value thread_new(zx_value context, zx_value args) {
-  const char *names[] = {"run", "onPause", "onResume", "isPaused", "stopThread"};
   zx_value self = zxv_record("_work", u_at(args, 0), "_paused", zxv_boolean(0), "_exit",
                              zxv_boolean(0));
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(thread_call, self, i, 0));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"run", "onPause", "onResume", "isPaused",
+                                        "stopThread"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], thread_call, i, 0);
+    }
+    gdx_share_self(methods, "start", thread_start);
+    gdx_identify(methods, PAUSEABLE);
   }
-  u_set(self, "start", zxv_bind(thread_start, self));
-  return gdx_identify(self, PAUSEABLE);
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 /* The modules hold their own code, so there is nothing to load. */

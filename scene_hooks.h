@@ -38,26 +38,27 @@ enum {
   HOOK_CHILDREN
 };
 
-/* The actor of a shared method. A call through super gives the methods of the base
- * class, which know the actor too. */
 static zx_value hook_self(zx_value args) {
-  return u_get(u_at(args, 0), "_self");
+  return u_at(args, 0);
 }
 
-static void hook_share(zx_value self, zx_value list) {
-  u_set(self, "_self", self);
+static void hook_share(zx_value methods, zx_value list) {
   for (int i = 0; i < zxv_length(list); i += 2) {
-    zxv_set(self, u_at(list, i), u_at(list, i + 1));
+    zxv_set(methods, u_at(list, i), u_at(list, i + 1));
   }
+}
+
+static zx_value hook_method(zx_value self, zx_value list, int index) {
+  return zxv_property_get(self, u_at(list, 2 * index), zxv_undefined());
 }
 
 /* Whether the actor has another method than the one of LIST. */
 static int hook_replaced(zx_value self, zx_value list, int index) {
-  return !zxv_equal(zxv_get(self, u_at(list, 2 * index)), u_at(list, 2 * index + 1));
+  return !zxv_equal(hook_method(self, list, index), u_at(list, 2 * index + 1));
 }
 
 static zx_value hook_call(zx_value self, zx_value list, int index, zx_value args) {
-  return zxv_call_receiver(zxv_get(self, u_at(list, 2 * index)), self, args);
+  return zxv_call_receiver(hook_method(self, list, index), self, args);
 }
 
 /* Tells the actor about a change. Most actors do nothing then. */

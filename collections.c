@@ -20,10 +20,10 @@ enum {
 #define GDX_UTIL "com.badlogic.gdx.utils."
 
 static const char *map_type_name(int kind) {
-  const char *names[] = {GDX_UTIL "ObjectMap",      GDX_UTIL "ObjectIntMap",
-                         GDX_UTIL "ObjectFloatMap", GDX_UTIL "ObjectLongMap",
-                         GDX_UTIL "IntMap",         GDX_UTIL "IntIntMap",
-                         GDX_UTIL "IntFloatMap",    GDX_UTIL "LongMap"};
+  static const char *const names[] = {
+      GDX_UTIL "ObjectMap",     GDX_UTIL "ObjectIntMap", GDX_UTIL "ObjectFloatMap",
+      GDX_UTIL "ObjectLongMap", GDX_UTIL "IntMap",       GDX_UTIL "IntIntMap",
+      GDX_UTIL "IntFloatMap",   GDX_UTIL "LongMap"};
   return names[kind];
 }
 
@@ -498,14 +498,14 @@ static zx_value collection_cursor(zx_value self, int mode, zx_value iterator) {
       u_set(entry, "toString", u_bind(map_entry_text, entry, kind, 0));
       u_set(iterator, "__entry", cursor_identify(entry, map_type_name(kind), ".Entry"));
     }
-    const char *methods[] = {"next",   "hasNext", "iterator",
-                             "remove", "reset",   "toArray"};
+    static const char *const methods[] = {"next",   "hasNext", "iterator",
+                                          "remove", "reset",   "toArray"};
     for (int i = 0; i < 6; i++) {
       u_set(iterator, methods[i], u_bind(map_iterator_method, iterator, i, 0));
     }
     zx_value set = u_get(self, "__gdxSetKind");
     if (u_is_undefined(set)) {
-      const char *views[] = {".Entries", ".Keys", ".Values"};
+      static const char *const views[] = {".Entries", ".Keys", ".Values"};
       cursor_identify(iterator, map_type_name(u_num(self, "__gdxMapKind")),
                       views[mode]);
     } else {
@@ -560,36 +560,40 @@ static zx_value new_map_value(int kind, zx_value source, int capacity, float loa
   u_number(self, "size", 0);
   u_number(self, "__load", load);
   table_begin(self, table_size(capacity, load));
-  const char *names[] = {"put",         "putMissing",     "get",      "getAndIncrement",
-                         "remove",      "isEmpty",        "notEmpty", "clear",
-                         "containsKey", "containsValue",  "findKey",  "putAll",
-                         "equals",      "equalsIdentity", "hashCode", "entries",
-                         "keys",        "values",         "iterator"};
-  for (int i = 0; i < 19; i++) {
-    if (i == M_INCREMENT &&
-        (kind == M_OBJECT || kind == M_INT_OBJECT || kind == M_LONG_OBJECT)) {
-      continue;
+  zx_value methods;
+  if (gdx_class(self, "new_map", kind, &methods)) {
+    static const char *const names[] = {
+        "put",     "putMissing", "get",    "getAndIncrement", "remove",
+        "isEmpty", "notEmpty",   "clear",  "containsKey",     "containsValue",
+        "findKey", "putAll",     "equals", "equalsIdentity",  "hashCode",
+        "entries", "keys",       "values", "iterator"};
+    for (int i = 0; i < 19; i++) {
+      if (i == M_INCREMENT &&
+          (kind == M_OBJECT || kind == M_INT_OBJECT || kind == M_LONG_OBJECT)) {
+        continue;
+      }
+      if (i == M_IDENTICAL && kind != M_OBJECT && kind != M_INT_OBJECT &&
+          kind != M_LONG_OBJECT) {
+        continue;
+      }
+      gdx_share(methods, names[i], map_method, i, 0);
     }
-    if (i == M_IDENTICAL && kind != M_OBJECT && kind != M_INT_OBJECT &&
-        kind != M_LONG_OBJECT) {
-      continue;
-    }
-    u_set(self, names[i], u_bind(map_method, self, i, 0));
+    gdx_share_self(methods, "toString", map_text);
+    capacity_share(methods);
+    gdx_identify(methods, map_type_name(kind));
   }
-  u_set(self, "toString", zxv_bind(map_text, self));
+
   if (u_is_object(source)) {
     table_copy(self, source);
   }
-  return gdx_identify(self, map_type_name(kind));
+  return self;
 }
 
 static zx_value map_constructor(zx_value binding, zx_value args) {
   float load = table_load(args);
   zx_value source = u_at(args, 0);
   int capacity = zxv_is_number(source) ? u_int(args, 0) : 51;
-  zx_value self = new_map_value(zxv_as_number(binding), source, capacity, load);
-  capacity_bind(self);
-  return self;
+  return new_map_value(zxv_as_number(binding), source, capacity, load);
 }
 
 static zx_value identity_map_new(zx_value binding, zx_value args) {
@@ -608,7 +612,11 @@ static zx_value identity_map_new(zx_value binding, zx_value args) {
 
 static zx_value map_entry(int kind) {
   zx_value entry = zxv_object();
-  u_set(entry, "toString", u_bind(map_entry_text, entry, kind, 0));
+  zx_value methods;
+  if (gdx_class(entry, "map_entry", kind, &methods)) {
+    gdx_share(methods, "toString", map_entry_text, kind, 0);
+  }
+
   return entry;
 }
 
@@ -631,7 +639,7 @@ static zx_value map_view_new(zx_value binding, zx_value args) {
 }
 
 static zx_value map_class(int kind) {
-  const char *views[] = {"Entries", "Keys", "Values", "Entry"};
+  static const char *const views[] = {"Entries", "Keys", "Values", "Entry"};
   static const char *names[] = {MAP_VIEWS("ObjectMap"),      MAP_VIEWS("ObjectIntMap"),
                                 MAP_VIEWS("ObjectFloatMap"), MAP_VIEWS("ObjectLongMap"),
                                 MAP_VIEWS("IntMap"),         MAP_VIEWS("IntIntMap"),

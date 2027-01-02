@@ -169,7 +169,8 @@ static void ci_key(zx_value self, int key, int down) {
       u_number(self, "button", -1);
     }
   }
-  const char *keys[] = {"forwardKey", "backwardKey", "rotateRightKey", "rotateLeftKey"};
+  static const char *const keys[] = {"forwardKey", "backwardKey", "rotateRightKey",
+                                     "rotateLeftKey"};
   for (int i = 0; i < 4; i++) {
     if (key == (int)u_num(self, keys[i])) {
       u_set(self, ci_pressed[i], zxv_boolean(down));
@@ -236,32 +237,49 @@ static zx_value ci_gesture(zx_value binding, zx_value args) {
                     zxv_list(zxv_number(amount / (width > height ? height : width))));
 }
 
-static void ctl_fields(zx_value self, zx_value state, const char *const *names,
-                       const double *values, int count, int kind) {
+static void ctl_fields(zx_value self, const char *const *names, const double *values,
+                       int count, int kind) {
   for (int i = 0; i < count; i++) {
-    gdx_number_field(self, state, names[i], kind, zxv_number(values[i]));
+    gdx_number_field(self, names[i], kind, zxv_number(values[i]));
   }
 }
 
 static zx_value camera_input_new(zx_value unused, zx_value args) {
   zx_value held = zxv_call0(zxv_import("./game.c", "GestureAdapter")),
-           state = zxv_object(), camera = u_at(args, 0);
-  u_set(held, "touchDown", u_bind(ci_gesture, held, 0, 0));
-  u_set(held, "zoom", u_bind(ci_gesture, held, 1, 0));
+           camera = u_at(args, 0);
+  zx_value methods;
+  if (gdx_class(held, "camera_input", 0, &methods)) {
+    gdx_share(methods, "touchDown", ci_gesture, 0, 0);
+    gdx_share(methods, "zoom", ci_gesture, 1, 0);
+  }
+
   u_number(held, "previousZoom", 0);
   zx_value self = zxv_call1(zxv_import("./game.c", "GestureDetector"), held);
   u_set(held, "controller", self);
-  const char *whole[] = {"rotateButton",   "translateButton", "forwardButton",
-                         "activateKey",    "forwardKey",      "backwardKey",
-                         "rotateRightKey", "rotateLeftKey"};
-  const double codes[] = {0, 1, 2, 0, 51, 47, 29, 32};
-  ctl_fields(self, state, whole, codes, u_count(whole), 1);
-  const char *parts[] = {"rotateAngle", "translateUnits", "scrollFactor",
-                         "pinchZoomFactor"};
-  const double sizes[] = {360, 10, -0.1f, 10};
-  ctl_fields(self, state, parts, sizes, u_count(parts), 0);
-  const char *on[] = {"alwaysScroll", "autoUpdate", "translateTarget", "forwardTarget"};
-  const char *off[] = {"scrollTarget", "activatePressed", "controlsInverted"};
+  zx_value shared;
+  if (gdx_class(self, "camera_controller", 0, &shared)) {
+    static const char *const names[] = {
+        "update",   "touchDown", "touchUp",  "touchDragged",
+        "scrolled", "keyDown",   "keyUp",    "setInvertedControls",
+        "process",  "zoom",      "pinchZoom"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share_over(shared, names[i], ci_method, i);
+    }
+    gdx_identify(shared, CONTROLLER_PACKAGE "CameraInputController");
+  }
+  static const char *const whole[] = {
+      "rotateButton", "translateButton", "forwardButton",  "activateKey",
+      "forwardKey",   "backwardKey",     "rotateRightKey", "rotateLeftKey"};
+  static const double codes[] = {0, 1, 2, 0, 51, 47, 29, 32};
+  ctl_fields(self, whole, codes, u_count(whole), 1);
+  static const char *const parts[] = {"rotateAngle", "translateUnits", "scrollFactor",
+                                      "pinchZoomFactor"};
+  static const double sizes[] = {360, 10, -0.1f, 10};
+  ctl_fields(self, parts, sizes, u_count(parts), 0);
+  static const char *const on[] = {"alwaysScroll", "autoUpdate", "translateTarget",
+                                   "forwardTarget"};
+  static const char *const off[] = {"scrollTarget", "activatePressed",
+                                    "controlsInverted"};
   for (int i = 0; i < u_count(on); i++) {
     u_set(self, on[i], zxv_boolean(1));
     u_set(self, ci_pressed[i], zxv_boolean(0));
@@ -273,21 +291,14 @@ static zx_value camera_input_new(zx_value unused, zx_value args) {
   u_set(self, "camera", u_is_undefined(camera) ? zxv_null() : camera);
   u_number(self, "button", -1);
   u_number(self, "__touched", 0);
-  const char *names[] = {"update",   "touchDown", "touchUp",  "touchDragged",
-                         "scrolled", "keyDown",   "keyUp",    "setInvertedControls",
-                         "process",  "zoom",      "pinchZoom"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i],
-          zxv_bind(ci_method, zxv_list(self, zxv_number(i), u_get(self, names[i]))));
-  }
-  return gdx_identify(self, CONTROLLER_PACKAGE "CameraInputController");
+  return self;
 }
 
 enum { FP_KEY_DOWN, FP_KEY_UP, FP_VELOCITY, FP_DEGREES, FP_DRAG, FP_UPDATE };
 
 static void fp_update(zx_value self, float delta) {
-  const char *keys[] = {"forwardKey",     "backwardKey", "strafeLeftKey",
-                        "strafeRightKey", "upKey",       "downKey"};
+  static const char *const keys[] = {"forwardKey",     "backwardKey", "strafeLeftKey",
+                                     "strafeRightKey", "upKey",       "downKey"};
   zx_value camera = u_get(self, "camera");
   float speed = u_num(self, "velocity");
   for (int i = 0; i < u_count(keys); i++) {
@@ -343,21 +354,28 @@ static zx_value fp_method(zx_value binding, zx_value args) {
 
 static zx_value first_person_new(zx_value unused, zx_value args) {
   zx_value self = zxv_call0(zxv_import("./records.c", "InputAdapter")),
-           state = zxv_object(), camera = u_at(args, 0);
-  const char *whole[] = {"strafeLeftKey", "strafeRightKey", "forwardKey",
-                         "backwardKey",   "upKey",          "downKey"};
-  const double codes[] = {29, 32, 51, 47, 45, 33};
-  ctl_fields(self, state, whole, codes, u_count(whole), 1);
+           camera = u_at(args, 0);
+  zx_value methods;
+  if (gdx_class(self, "first_person", 0, &methods)) {
+    static const char *const names[] = {"keyDown",      "keyUp",
+                                        "setVelocity",  "setDegreesPerPixel",
+                                        "touchDragged", "update"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], fp_method, i, 0);
+    }
+    gdx_identify(methods, CONTROLLER_PACKAGE "FirstPersonCameraController");
+  }
+
+  static const char *const whole[] = {"strafeLeftKey", "strafeRightKey", "forwardKey",
+                                      "backwardKey",   "upKey",          "downKey"};
+  static const double codes[] = {29, 32, 51, 47, 45, 33};
+  ctl_fields(self, whole, codes, u_count(whole), 1);
   u_set(self, "autoUpdate", zxv_boolean(1));
   u_set(self, "camera", u_is_undefined(camera) ? zxv_null() : camera);
   u_set(self, "keys", zxv_call0(zxv_import("./collections.c", "IntIntMap")));
   u_number(self, "velocity", 5);
   u_number(self, "degreesPerPixel", 0.5);
-  const char *names[] = {"keyDown",      "keyUp", "setVelocity", "setDegreesPerPixel",
-                         "touchDragged", "update"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(fp_method, self, i, 0));
-  }
-  return gdx_identify(self, CONTROLLER_PACKAGE "FirstPersonCameraController");
+
+  return self;
 }
 #endif

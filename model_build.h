@@ -181,7 +181,7 @@ static zx_value model_named(zx_value list, zx_value id) {
 
 static zx_value model_convert_node(zx_value self, zx_value source, zx_value bones) {
   zx_value node = model_node_new(zxv_null(), zxv_array());
-  const char *places[] = {"translation", "rotation", "scale"};
+  static const char *const places[] = {"translation", "rotation", "scale"};
   u_set(node, "id", u_get(source, "id"));
   for (int i = 0; i < u_count(places); i++) {
     if (!u_is_null(u_get(source, places[i]))) {
@@ -283,7 +283,7 @@ static void model_build(zx_value self, zx_value data, zx_value provider) {
   if (u_is_null(data)) {
     record_null();
   }
-  const char *lists[] = {"meshes", "materials", "nodes", "animations"};
+  static const char *const lists[] = {"meshes", "materials", "nodes", "animations"};
   zx_value bones = zxv_array();
   for (int kind = 0; kind < u_count(lists); kind++) {
     zx_value list = u_get(data, lists[kind]);

@@ -189,7 +189,8 @@ static zx_value camera_new(zx_value context, zx_value args) {
       zxv_record("position", v3_new_value(zx_vec3(0, 0, 0)), "direction",
                  v3_new_value(zx_vec3(0, 0, -1)), "up", v3_new_value(zx_vec3(0, 1, 0)),
                  "frustum", frustum_new(zxv_null(), zxv_array()));
-  const char *mats[] = {"projection", "view", "combined", "invProjectionView"};
+  static const char *const mats[] = {"projection", "view", "combined",
+                                     "invProjectionView"};
   for (int i = 0; i < u_count(mats); i++) {
     u_set(self, mats[i], zxv_call0(matrix));
   }
@@ -202,23 +203,31 @@ static zx_value camera_new(zx_value context, zx_value args) {
   } else {
     u_number(self, "fieldOfView", n ? (float)u_at_number(args, 0) : 67);
   }
-  const char *methods[] = {"update",       "lookAt",     "normalizeUp", "rotate",
-                           "rotateAround", "transform",  "translate",   "project",
-                           "unproject",    "getPickRay", "setToOrtho"};
-  for (int i = 0; i < u_count(methods) - !ortho; i++) {
-    u_set(self, methods[i], u_bind(camera_method, self, i, ortho));
+
+  zx_value shared;
+  if (gdx_class(self, "camera", ortho, &shared)) {
+    static const char *const methods[] = {"update",     "lookAt",       "normalizeUp",
+                                          "rotate",     "rotateAround", "transform",
+                                          "translate",  "project",      "unproject",
+                                          "getPickRay", "setToOrtho"};
+    for (int i = 0; i < u_count(methods) - !ortho; i++) {
+      gdx_share(shared, methods[i], camera_method, i, ortho);
+    }
+    gdx_implement(shared, "com.badlogic.gdx.graphics.Camera");
+    gdx_identify(shared, ortho ? "com.badlogic.gdx.graphics.OrthographicCamera"
+                               : "com.badlogic.gdx.graphics.PerspectiveCamera");
   }
+
   if (n) {
     camera_update(self, ortho, 1);
   }
-  gdx_implement(self, "com.badlogic.gdx.graphics.Camera");
+
   if (u_is_null(context)) {
     /* A camera of the app: assign update(). */
     u_set(self, "fieldOfView", zxv_undefined());
     u_set(self, "update", zxv_undefined());
     return gdx_identify(self, "com.badlogic.gdx.graphics.Camera");
   }
-  return gdx_identify(self, ortho ? "com.badlogic.gdx.graphics.OrthographicCamera"
-                                  : "com.badlogic.gdx.graphics.PerspectiveCamera");
+  return self;
 }
 #endif

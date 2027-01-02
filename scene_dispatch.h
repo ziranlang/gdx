@@ -123,17 +123,17 @@ static zx_value scene_dispatch(zx_value binding, zx_value args) {
   return zxv_boolean(capture || !exists);
 }
 
-static void scene_dispatch_init(zx_value self) {
-  const char *names[] = {
+static void scene_dispatch_share(zx_value methods) {
+  static const char *const names[] = {
       "addListener", "removeListener", "getListeners", "clearListeners",
       "clear",       "notify",         "fire"};
-  const char *capture[] = {"addCaptureListener", "removeCaptureListener",
-                           "getCaptureListeners"};
+  static const char *const capture[] = {"addCaptureListener", "removeCaptureListener",
+                                        "getCaptureListeners"};
   for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(scene_dispatch, self, i, 0));
+    gdx_share(methods, names[i], scene_dispatch, i, 0);
   }
   for (int i = 0; i < u_count(capture); i++) {
-    u_set(self, capture[i], u_bind(scene_dispatch, self, i, 1));
+    gdx_share(methods, capture[i], scene_dispatch, i, 1);
   }
 }
 #endif

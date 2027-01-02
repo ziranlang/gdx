@@ -152,8 +152,8 @@ static zx_value nio_text(zx_value self) {
   for (int i = 0; i < u_count(parts); i++) {
     text = zxv_concat(text, zxv_string(parts[i]));
   }
-  const char *labels[] = {"[pos=", " lim=", " cap="};
-  const char *fields[] = {"_position", "_limit", "_capacity"};
+  static const char *const labels[] = {"[pos=", " lim=", " cap="};
+  static const char *const fields[] = {"_position", "_limit", "_capacity"};
   for (int i = 0; i < 3; i++) {
     text = zxv_concat(
         text, zxv_concat(zxv_string(labels[i]), zxv_to_string(u_get(self, fields[i]))));
@@ -366,36 +366,46 @@ static zx_value nio_new(zx_value storage, int kind, int base, int capacity,
   u_number(self, "_position", 0);
   u_number(self, "_limit", capacity);
   u_number(self, "_mark", -1);
-  const char *names[] = {"capacity",  "position",     "limit",       "mark",
-                         "reset",     "clear",        "flip",        "rewind",
-                         "remaining", "hasRemaining", "isDirect",    "isReadOnly",
-                         "hasArray",  "duplicate",    "slice",       "compact",
-                         "order",     "get",          "put",         "equals",
-                         "toString",  "array",        "arrayOffset", "asReadOnlyBuffer",
-                         "compareTo", "hashCode",     "length",      "charAt"};
+
   kind &= NIO_HEAP - 1;
-  for (int i = 0; i < u_count(names) - (kind == NIO_CHAR ? 0 : 2); i++) {
-    u_set(self, names[i], u_bind(nio_method, self, i, 0));
-  }
-  if (kind == NIO_BYTE) {
-    const char *views[] = {"",
-                           "asCharBuffer",
-                           "asShortBuffer",
-                           "asIntBuffer",
-                           "asLongBuffer",
-                           "asFloatBuffer",
-                           "asDoubleBuffer"};
-    const char *reads[] = {"",        "getChar",  "getShort", "getInt",
-                           "getLong", "getFloat", "getDouble"};
-    const char *writes[] = {"",        "putChar",  "putShort", "putInt",
-                            "putLong", "putFloat", "putDouble"};
-    for (int i = NIO_CHAR; i < NIO_KINDS; i++) {
-      u_set(self, views[i], u_bind(nio_method, self, NIO_AS, i));
-      u_set(self, reads[i], u_bind(nio_method, self, NIO_GET_AS, i));
-      u_set(self, writes[i], u_bind(nio_method, self, NIO_PUT_AS, i));
+  zx_value methods;
+  if (gdx_class(self, "nio", kind, &methods)) {
+    static const char *const names[] = {
+        "capacity",  "position",     "limit",       "mark",
+        "reset",     "clear",        "flip",        "rewind",
+        "remaining", "hasRemaining", "isDirect",    "isReadOnly",
+        "hasArray",  "duplicate",    "slice",       "compact",
+        "order",     "get",          "put",         "equals",
+        "toString",  "array",        "arrayOffset", "asReadOnlyBuffer",
+        "compareTo", "hashCode",     "length",      "charAt"};
+    for (int i = 0; i < u_count(names) - (kind == NIO_CHAR ? 0 : 2); i++) {
+      gdx_share(methods, names[i], nio_method, i, 0);
     }
+    gdx_implement(methods, "java.nio.Buffer");
+    if (kind == NIO_BYTE) {
+      static const char *const views[] = {"",
+                                          "asCharBuffer",
+                                          "asShortBuffer",
+                                          "asIntBuffer",
+                                          "asLongBuffer",
+                                          "asFloatBuffer",
+                                          "asDoubleBuffer"};
+      static const char *const reads[] = {"",        "getChar",  "getShort", "getInt",
+                                          "getLong", "getFloat", "getDouble"};
+      static const char *const writes[] = {"",        "putChar",  "putShort", "putInt",
+                                           "putLong", "putFloat", "putDouble"};
+      for (int i = NIO_CHAR; i < NIO_KINDS; i++) {
+        gdx_share(methods, views[i], nio_method, NIO_AS, i);
+        gdx_share(methods, reads[i], nio_method, NIO_GET_AS, i);
+        gdx_share(methods, writes[i], nio_method, NIO_PUT_AS, i);
+      }
+    }
+    gdx_identify(methods, nio_classes[kind]);
   }
-  gdx_implement(self, "java.nio.Buffer");
-  return gdx_identify(self, nio_classes[kind]);
+
+  if (kind == NIO_BYTE) {
+  }
+
+  return self;
 }
 #endif

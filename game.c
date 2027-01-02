@@ -195,10 +195,17 @@ static zx_value application(zx_value unused, zx_value args) {
   }
   u_set(state, "active", zxv_boolean(1));
   zx_value host = zxv_record("listener", listener);
-  const char *names[] = {"frame", "pointer", "pause", "resume", "dispose", "key"};
-  for (int i = 0; i <= KEY; i++) {
-    u_set(host, names[i], u_bind(host_event, host, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"frame",  "pointer", "pause",
+                                        "resume", "dispose", "key"};
+    for (int i = 0; i <= KEY; i++) {
+      gdx_share(methods, names[i], host_event, i, 0);
+    }
   }
+  zxv_set_prototype(host, methods);
+
   zx_value app = app_new(host, u_at(args, 1));
   u_set(host, "app", app);
   u_set(services, "app", app);
@@ -266,12 +273,18 @@ static zx_value screen_event(zx_value binding, zx_value args) {
 static zx_value game_new(zx_value context, zx_value args) {
   zx_value game = zxv_record("screen", zxv_null());
   u_set(game, "getScreen", getter(game, "screen"));
-  const char *names[] = {"setScreen", "render",  "resize", "pause",
-                         "resume",    "dispose", "create"};
-  for (int i = 0; i <= CREATE; i++) {
-    u_set(game, names[i], u_bind(screen_event, game, i, 0));
+
+  zx_value methods;
+  if (gdx_class(game, "game", 0, &methods)) {
+    static const char *const names[] = {"setScreen", "render",  "resize", "pause",
+                                        "resume",    "dispose", "create"};
+    for (int i = 0; i <= CREATE; i++) {
+      gdx_share(methods, names[i], screen_event, i, 0);
+    }
+    gdx_identify(methods, GAME_NAME);
   }
-  return gdx_identify(game, GAME_NAME);
+
+  return game;
 }
 
 #include "game_scissors.h"
@@ -290,7 +303,11 @@ static zx_value texture_new(zx_value resource, double width, double height) {
                                 "height", zxv_number(height));
   u_set(texture, "getWidth", getter(texture, "width"));
   u_set(texture, "getHeight", getter(texture, "height"));
-  u_set(texture, "dispose", zxv_bind(texture_dispose, texture));
+  zx_value methods;
+  if (gdx_class(texture, "texture", 0, &methods)) {
+    gdx_share_self(methods, "dispose", texture_dispose);
+  }
+
   return texture;
 }
 
@@ -417,10 +434,17 @@ static zx_value batch_event(zx_value binding, zx_value args) {
 static zx_value batch_new(zx_value view) {
   zx_value self =
       zxv_record("viewport", view, "drawing", zxv_boolean(0), "frame", zxv_array());
-  const char *names[] = {"begin", "draw", "flush", "end", "dispose", "view"};
-  for (int i = 0; i <= VIEW; i++) {
-    u_set(self, names[i], u_bind(batch_event, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"begin", "draw",    "flush",
+                                        "end",   "dispose", "view"};
+    for (int i = 0; i <= VIEW; i++) {
+      gdx_share(methods, names[i], batch_event, i, 0);
+    }
   }
+  zxv_set_prototype(self, methods);
+
   u_set(self, "isDrawing", getter(self, "drawing"));
   return self;
 }
@@ -658,7 +682,8 @@ static void zx_module_init(void) {
   u_set(services, "input", input);
   u_set(services, "app", zxv_null());
   u_set(services, "gl", zxv_null());
-  const char *available[] = {"isGL30Available", "isGL31Available", "isGL32Available"};
+  static const char *const available[] = {"isGL30Available", "isGL31Available",
+                                          "isGL32Available"};
   for (int i = 0; i < 4; i++) {
     u_set(services, gl_slots[i], zxv_null());
     u_set(graphics, gl_slots[i], zxv_null());
@@ -752,9 +777,9 @@ static void zx_module_init(void) {
   zxv_export("GLOnlyTextureData", gdx_register(zxv_bind(only_texture_data, zxv_null()),
                                                ONLY_DATA_NAME, 0, TEXTURE_DATA_NAME));
   zxv_export("GLTexture", gdx_register(gl_texture, GL_TEXTURE_NAME, 0, NULL));
-  const char *managed[] = {"clearAllTextures", "invalidateAllTextures",
-                           "setAssetManager", "getManagedStatus",
-                           "getNumManagedTextures"};
+  static const char *const managed[] = {"clearAllTextures", "invalidateAllTextures",
+                                        "setAssetManager", "getManagedStatus",
+                                        "getNumManagedTextures"};
   zx_value texture =
       texture_class(texture_construct, 3553, "Managed textures/app: { ", managed);
   zxv_export("Texture", gdx_register(texture, TEXTURE_NAME, 0, GL_TEXTURE_NAME));

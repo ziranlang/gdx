@@ -16,9 +16,7 @@ static zx_value object_array_reserve(zx_value self, int needed) {
     capacity = needed;
   }
   zx_value result = zxv_method0(items, "slice");
-  while (zxv_length(result) < capacity) {
-    u_push(result, zxv_null());
-  }
+  gdx_extend(result, capacity, zxv_null());
   u_set(self, "items", result);
   return result;
 }
@@ -132,9 +130,7 @@ static zx_value object_array_method(zx_value binding, zx_value args) {
       if (capacity < size + count) {
         capacity = size + count;
       }
-      while (zxv_length(resized) < capacity) {
-        u_push(resized, zxv_null());
-      }
+      gdx_extend(resized, capacity, zxv_null());
       items = resized;
       u_set(self, "items", items);
     } else {
@@ -220,15 +216,11 @@ static zx_value object_array_method(zx_value binding, zx_value args) {
     if (op == O_SET_SIZE && next > zxv_length(items)) {
       zx_value resized = zxv_method0(items, "slice");
       int capacity = next < 8 ? 8 : next;
-      while (zxv_length(resized) < capacity) {
-        u_push(resized, zxv_null());
-      }
+      gdx_extend(resized, capacity, zxv_null());
       items = resized;
       u_set(self, "items", items);
     }
-    for (int i = next; i < size; i++) {
-      zxv_set(items, zxv_number(i), zxv_null());
-    }
+    zxv_method3(items, "fill", zxv_null(), zxv_number(next), zxv_number(size));
     u_number(self, "size", next);
     return op == O_SET_SIZE ? items : zxv_undefined();
   }
@@ -299,9 +291,7 @@ static zx_value object_array_method(zx_value binding, zx_value args) {
                    : (size - count > end + 1 ? size - count : end + 1);
     zxv_method3(items, "copyWithin", zxv_number(index), zxv_number(from),
                 zxv_number(size));
-    for (int i = size - count; i < size; i++) {
-      zxv_set(items, zxv_number(i), zxv_null());
-    }
+    zxv_method3(items, "fill", zxv_null(), zxv_number(size - count), zxv_number(size));
     u_number(self, "size", size - count);
     return zxv_undefined();
   }
@@ -369,8 +359,8 @@ static zx_value object_array_method(zx_value binding, zx_value args) {
 
 static zx_value object_array_new(zx_value args) {
   static unsigned identity = 0;
-  zx_value self = zxv_object(), first = u_at(args, 0), items = zxv_array(),
-           source = zxv_undefined(), type = array_type(first) ? first : u_at(args, 2);
+  zx_value first = u_at(args, 0), items = zxv_array(), source = zxv_undefined(),
+           type = array_type(first) ? first : u_at(args, 2);
   int capacity = 16, size = 0, ordered = 1;
   if (array_type(type)) {
     /* new Array(type) or new Array(ordered, capacity, type) */
@@ -397,9 +387,7 @@ static zx_value object_array_new(zx_value args) {
     }
     source =
         zxv_method2(input, "slice", zxv_number(start), zxv_number(start + capacity));
-    while (zxv_length(source) < capacity) {
-      u_push(source, zxv_null());
-    }
+    gdx_extend(source, capacity, zxv_null());
   } else if (!u_is_undefined(u_at(args, 1))) {
     ordered = zxv_truth(first);
     capacity = u_at_number(args, 1);
@@ -409,34 +397,40 @@ static zx_value object_array_new(zx_value args) {
   if (capacity < 0) {
     gdx_raise("NegativeArraySizeException", "#", capacity, 0, 0);
   }
-  for (int i = 0; i < capacity; i++) {
-    u_push(items, i < size ? u_at(source, i) : zxv_null());
+  if (size > 0) {
+    items = zxv_method2(source, "slice", zxv_number(0), zxv_number(size));
   }
-  u_set(self, "items", items);
-  u_number(self, "size", size);
-  u_set(self, "ordered", zxv_boolean(ordered));
-  gdx_array_random_bind(self, zxv_null());
-  u_set(self, "select", zxv_bind(array_select, self));
-  u_set(self, "toString", u_bind(gdx_array_string, self, 0, 0));
-  u_set(self, "iterator", zxv_bind(indexed_acquire, self));
-  u_set(self, "__gdxObjectArray", zxv_boolean(1));
-  u_number(self, "__gdxIdentityHash", ++identity);
-  const char *names[] = {"add",         "addAll",         "get",
-                         "set",         "insert",         "swap",
-                         "contains",    "indexOf",        "lastIndexOf",
-                         "removeValue", "removeIndex",    "removeRange",
-                         "pop",         "peek",           "first",
-                         "isEmpty",     "notEmpty",       "clear",
-                         "shrink",      "ensureCapacity", "setSize",
-                         "reverse",     "truncate",       "toArray",
-                         "removeAll",   "equals",         "equalsIdentity",
-                         "hashCode",    "sort",           "containsAll",
-                         "containsAny", "insertRange",    "replaceFirst",
-                         "replaceAll",  "selectRanked",   "selectRankedIndex"};
-  for (int i = 0; i <= O_RANKED_INDEX; i++) {
-    u_set(self, names[i], u_bind(object_array_method, self, i, 0));
+  gdx_extend(items, capacity, zxv_null());
+  zx_value self =
+      zxv_record("items", items, "size", zxv_number(size), "ordered",
+                 zxv_boolean(ordered), "__gdxIdentityHash", zxv_number(++identity));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {
+        "add",         "addAll",         "get",
+        "set",         "insert",         "swap",
+        "contains",    "indexOf",        "lastIndexOf",
+        "removeValue", "removeIndex",    "removeRange",
+        "pop",         "peek",           "first",
+        "isEmpty",     "notEmpty",       "clear",
+        "shrink",      "ensureCapacity", "setSize",
+        "reverse",     "truncate",       "toArray",
+        "removeAll",   "equals",         "equalsIdentity",
+        "hashCode",    "sort",           "containsAll",
+        "containsAny", "insertRange",    "replaceFirst",
+        "replaceAll",  "selectRanked",   "selectRankedIndex"};
+    gdx_array_random_share(methods, zxv_null());
+    gdx_share_self(methods, "select", array_select);
+    gdx_share(methods, "toString", gdx_array_string, 0, 0);
+    gdx_share_self(methods, "iterator", indexed_acquire);
+    u_set(methods, "__gdxObjectArray", zxv_boolean(1));
+    for (int i = 0; i <= O_RANKED_INDEX; i++) {
+      gdx_share(methods, names[i], object_array_method, i, 0);
+    }
+    gdx_identify(methods, GDX_UTIL "Array");
   }
-  return gdx_identify(self, GDX_UTIL "Array");
+  zxv_set_prototype(self, methods);
+  return self;
 }
 
 static zx_value object_array_constructor(zx_value binding, zx_value args) {

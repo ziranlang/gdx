@@ -215,9 +215,14 @@ static zx_value tide_new(zx_value context, zx_value args) {
                             map_resolver_given(u_at(args, 0)));
   u_set(self, "_root", zxv_null());
   u_set(self, "_reader", zxv_call0(zxv_import("./records.c", "XmlReader")));
-  u_set(self, "getDependencies", u_bind(tide_call, self, 0, 0));
-  u_set(self, "load", u_bind(tide_call, self, 1, 0));
-  return gdx_identify(self, TIDE);
+  zx_value methods;
+  if (gdx_class(self, "tide", 0, &methods)) {
+    gdx_share(methods, "getDependencies", tide_call, 0, 0);
+    gdx_share(methods, "load", tide_call, 1, 0);
+    gdx_identify(methods, TIDE);
+  }
+
+  return self;
 }
 
 static zx_value tide_parameters(zx_value context, zx_value args) {

@@ -31,8 +31,8 @@ static zx_value pixmap_buffer_from(const uint8_t *data, size_t size) {
 }
 
 static const char *raw_format_name(int format) {
-  const char *names[] = {"unknown",  "alpha",  "luminance alpha", "rgb888",
-                         "rgba8888", "rgb565", "rgba4444"};
+  static const char *const names[] = {"unknown",  "alpha",  "luminance alpha", "rgb888",
+                                      "rgba8888", "rgb565", "rgba4444"};
   return names[format >= PIXELS_ALPHA && format <= PIXELS_RGBA4444 ? format : 0];
 }
 
@@ -229,18 +229,26 @@ static zx_value raw_make(zx_value buffer, int width, int height, int format) {
                              zxv_number(height), "_format", zxv_number(format));
   u_number(self, "_blend", 1);
   u_number(self, "_scale", 1);
-  const char *names[] = {"dispose",      "clear",      "setPixel",
-                         "getPixel",     "drawLine",   "drawRect",
-                         "drawCircle",   "fillRect",   "fillCircle",
-                         "fillTriangle", "drawPixmap", "setBlend",
-                         "setScale",     "getPixels",  "getHeight",
-                         "getWidth",     "getFormat",  "getGLInternalFormat",
-                         "getGLFormat",  "getGLType",  "getFormatString"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(raw_call, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {
+        "dispose",      "clear",      "setPixel",
+        "getPixel",     "drawLine",   "drawRect",
+        "drawCircle",   "fillRect",   "fillCircle",
+        "fillTriangle", "drawPixmap", "setBlend",
+        "setScale",     "getPixels",  "getHeight",
+        "getWidth",     "getFormat",  "getGLInternalFormat",
+        "getGLFormat",  "getGLType",  "getFormatString"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], raw_call, i, 0);
+    }
+    gdx_implement(methods, "com.badlogic.gdx.utils.Disposable");
+    gdx_identify(methods, RAW_PIXMAP_NAME);
   }
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
-  return gdx_identify(self, RAW_PIXMAP_NAME);
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 /* The pixels are zero, where the original leaves what the memory held. */
@@ -301,9 +309,7 @@ static zx_value raw_from_bytes(zx_value bytes, int offset, int size, int wanted)
 
 static zx_value raw_from_stream(zx_value input, int wanted) {
   zx_value chunk = zxv_array(), bytes = zxv_array();
-  for (int i = 0; i < 1024; i++) {
-    u_push(chunk, zxv_number(0));
-  }
+  gdx_extend(chunk, 1024, zxv_number(0));
   for (;;) {
     int count = zxv_as_number(gdx_invoke(input, "read", zxv_list(chunk)));
     if (count == -1) {
@@ -505,27 +511,36 @@ static zx_value pixmap_wrap(zx_value raw) {
       zxv_record("_raw", raw, "_color", zxv_number(0), "_disposed", zxv_boolean(0));
   u_set(self, "_blending", pixmap_enum("Blending", "SourceOver"));
   u_set(self, "_filter", pixmap_enum("Filter", "BiLinear"));
-  const char *names[] = {"setBlending", "setFilter", "setColor",  "fill",
-                         "drawPixmap",  "drawPixel", "dispose",   "isDisposed",
-                         "getPixels",   "setPixels", "getFormat", "getBlending",
-                         "getFilter"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(pixmap_call, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {
+        "setBlending", "setFilter",   "setColor",   "fill",      "drawPixmap",
+        "drawPixel",   "dispose",     "isDisposed", "getPixels", "setPixels",
+        "getFormat",   "getBlending", "getFilter"};
+    static const char *const shapes[] = {"drawLine",   "drawRectangle",
+                                         "drawCircle", "fillRectangle",
+                                         "fillCircle", "fillTriangle"};
+    static const int counts[] = {4, 4, 3, 4, 3, 6};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], pixmap_call, i, 0);
+    }
+    for (int i = 0; i < u_count(shapes); i++) {
+      gdx_share(methods, shapes[i], pixmap_shape, RAW_LINE + i, counts[i]);
+    }
+    gdx_implement(methods, "com.badlogic.gdx.utils.Disposable");
+    gdx_identify(methods, PIXMAP_NAME);
   }
-  const char *shapes[] = {"drawLine",      "drawRectangle", "drawCircle",
-                          "fillRectangle", "fillCircle",    "fillTriangle"};
-  const int counts[] = {4, 4, 3, 4, 3, 6};
-  for (int i = 0; i < u_count(shapes); i++) {
-    u_set(self, shapes[i], u_bind(pixmap_shape, self, RAW_LINE + i, counts[i]));
-  }
-  const char *shared[] = {
+  zxv_set_prototype(self, methods);
+
+  static const char *const shared[] = {
       "getPixel", "getWidth", "getHeight", "getGLFormat", "getGLInternalFormat",
       "getGLType"};
   for (int i = 0; i < u_count(shared); i++) {
     u_set(self, shared[i], u_get(raw, shared[i]));
   }
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
-  return gdx_identify(self, PIXMAP_NAME);
+
+  return self;
 }
 
 static zx_value pixmap_blank(zx_value width, zx_value height, zx_value format) {
@@ -625,7 +640,7 @@ static zx_value pixmap_download(zx_value context, zx_value args) {
       zxv_call1(zxv_import("./records.c", "HttpRequest"), zxv_string("GET"));
   gdx_invoke(request, "setUrl", zxv_list(u_at(args, 0)));
   zx_value listener = zxv_object();
-  const char *names[] = {"handleHttpResponse", "failed", "cancelled"};
+  static const char *const names[] = {"handleHttpResponse", "failed", "cancelled"};
   for (int i = 0; i < u_count(names); i++) {
     u_set(listener, names[i], u_bind(download_answer, u_at(args, 1), i, 0));
   }

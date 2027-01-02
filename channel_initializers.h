@@ -46,9 +46,9 @@ static zx_value initializer_shared(zx_value type, zx_value args) {
 }
 
 static void channel_initializers(zx_value channels) {
-  const char *names[] = {"TextureRegionInitializer", "ColorInitializer",
-                         "ScaleInitializer", "Rotation2dInitializer",
-                         "Rotation3dInitializer"};
+  static const char *const names[] = {"TextureRegionInitializer", "ColorInitializer",
+                                      "ScaleInitializer", "Rotation2dInitializer",
+                                      "Rotation3dInitializer"};
   for (int i = 0; i < u_count(names); i++) {
     zx_value type =
         gdx_register(zxv_bind(initializer_new, zxv_number(i)), initializer_names[i],

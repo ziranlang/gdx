@@ -17,9 +17,7 @@ static void snapshot_detach(zx_value self) {
     }
   } else {
     copy = zxv_method2(items, "slice", zxv_number(0), zxv_number(size));
-    while (zxv_length(copy) < zxv_length(items)) {
-      u_push(copy, zxv_null());
-    }
+    gdx_extend(copy, zxv_length(items), zxv_null());
   }
   u_set(self, "items", copy);
 }
@@ -36,9 +34,7 @@ static zx_value snapshot_end(zx_value self, zx_value args) {
   u_number(self, "__depth", depth > 0 ? depth - 1 : 0);
   zx_value old = u_get(self, "__snapshot");
   if (depth == 1 && zxv_is_array(old) && !zxv_equal(old, u_get(self, "items"))) {
-    for (int i = 0; i < zxv_length(old); i++) {
-      zxv_set(old, zxv_number(i), zxv_null());
-    }
+    zxv_method1(old, "fill", zxv_null());
     u_set(self, "__recycled", old);
   }
   u_set(self, "__snapshot", zxv_null());
@@ -151,46 +147,55 @@ static zx_value iteration_mutate(zx_value binding, zx_value args) {
     }
     gdx_raise("IllegalStateException", "Invalid between begin/end.", 0, 0, 0);
   }
-  return zxv_call(u_at(binding, 2), args);
+  return zxv_call_receiver(u_at(binding, 2), self, args);
 }
 
-static void iteration_guard(zx_value self, const char *name, int op) {
-  zx_value binding = zxv_list(self, zxv_number(op), u_get(self, name));
-  u_set(self, name, zxv_bind(iteration_mutate, binding));
-}
-
-static zx_value iteration_array_new(zx_value delayed, zx_value args) {
-  zx_value self = object_array_new(args);
+static zx_value iteration_array_new(zx_value context, zx_value args) {
+  int delayed = zxv_truth(context);
+  zx_value self = object_array_new(args), methods;
   u_number(self, "__depth", 0);
-  if (zxv_truth(delayed)) {
+  if (delayed) {
     u_set(self, "__pending", zxv_array());
     u_number(self, "__clear", 0);
-    u_set(self, "begin", zxv_bind(delayed_begin, self));
-    u_set(self, "end", zxv_bind(delayed_end, self));
-  } else {
-    u_set(self, "begin", zxv_bind(snapshot_begin, self));
-    u_set(self, "end", zxv_bind(snapshot_end, self));
+  }
+  if (!gdx_class(self, "iteration", delayed, &methods)) {
+    return self;
   }
 
-  iteration_guard(self, "set", O_SET);
-  iteration_guard(self, "insert", O_INSERT);
-  iteration_guard(self, "insertRange", O_INSERT_RANGE);
-  iteration_guard(self, "swap", O_SWAP);
-  iteration_guard(self, "replaceFirst", O_REPLACE_FIRST);
-  iteration_guard(self, "replaceAll", O_REPLACE_ALL);
-  iteration_guard(self, "removeValue", O_REMOVE_VALUE);
-  iteration_guard(self, "removeIndex", O_REMOVE_INDEX);
-  iteration_guard(self, "removeRange", O_REMOVE_RANGE);
-  iteration_guard(self, "removeAll", O_REMOVE_ALL);
-  iteration_guard(self, "pop", O_POP);
-  iteration_guard(self, "clear", O_CLEAR);
-  iteration_guard(self, "sort", O_SORT);
-  iteration_guard(self, "reverse", O_REVERSE);
-  iteration_guard(self, "shuffle", -1);
-  iteration_guard(self, "truncate", O_TRUNCATE);
-  iteration_guard(self, "setSize", O_SET_SIZE);
-  return gdx_identify(self, zxv_truth(delayed) ? GDX_UTIL "DelayedRemovalArray"
-                                               : GDX_UTIL "SnapshotArray");
+  const struct {
+    const char *name;
+    int op;
+  } guards[] = {{"set", O_SET},
+                {"insert", O_INSERT},
+                {"insertRange", O_INSERT_RANGE},
+                {"swap", O_SWAP},
+                {"replaceFirst", O_REPLACE_FIRST},
+                {"replaceAll", O_REPLACE_ALL},
+                {"removeValue", O_REMOVE_VALUE},
+                {"removeIndex", O_REMOVE_INDEX},
+                {"removeRange", O_REMOVE_RANGE},
+                {"removeAll", O_REMOVE_ALL},
+                {"pop", O_POP},
+                {"clear", O_CLEAR},
+                {"sort", O_SORT},
+                {"reverse", O_REVERSE},
+                {"shuffle", -1},
+                {"truncate", O_TRUNCATE},
+                {"setSize", O_SET_SIZE}};
+
+  for (int i = 0; i < u_count(guards); i++) {
+    gdx_share_over(methods, guards[i].name, iteration_mutate, guards[i].op);
+  }
+  if (delayed) {
+    gdx_share_self(methods, "begin", delayed_begin);
+    gdx_share_self(methods, "end", delayed_end);
+    gdx_identify(methods, GDX_UTIL "DelayedRemovalArray");
+  } else {
+    gdx_share_self(methods, "begin", snapshot_begin);
+    gdx_share_self(methods, "end", snapshot_end);
+    gdx_identify(methods, GDX_UTIL "SnapshotArray");
+  }
+  return self;
 }
 
 static zx_value iteration_array_with(zx_value delayed, zx_value args) {

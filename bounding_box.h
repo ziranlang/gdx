@@ -3,12 +3,15 @@
 
 /* libGDX keeps these derived values until update(), even if a client writes
  * through the public min and max vectors. */
-static void bounds_update(zx_value box) {
-  ZxMathVec3 lo = v3_coords(u_get(box, "min")), hi = v3_coords(u_get(box, "max"));
+static void bounds_size(zx_value box, ZxMathVec3 lo, ZxMathVec3 hi) {
   ZxMathVec3 sum = zx_vec3_add(lo, hi);
   v3_store(u_get(box, "__center"),
            zx_vec3_scale(zx_vec3((float)sum.x, (float)sum.y, (float)sum.z), 0.5));
   v3_store(u_get(box, "__dimensions"), zx_vec3_sub(hi, lo));
+}
+
+static void bounds_update(zx_value box) {
+  bounds_size(box, v3_coords(u_get(box, "min")), v3_coords(u_get(box, "max")));
 }
 
 static int bounds_valid(zx_value box) {
@@ -26,7 +29,7 @@ static void bounds_clear(zx_value box, int infinite) {
 
 static void bounds_set(zx_value box, zx_value a, zx_value b) {
   zx_value lo = u_get(box, "min"), hi = u_get(box, "max");
-  const char *axes[] = {"x", "y", "z"};
+  static const char *const axes[] = {"x", "y", "z"};
   /* Read the upper bound after setting min, since either input may be min. */
   for (int i = 0; i < 3; ++i) {
     const char *k = axes[i];
@@ -39,18 +42,27 @@ static void bounds_set(zx_value box, zx_value a, zx_value b) {
   bounds_update(box);
 }
 
+static float bounds_low(float low, float first) {
+  return low > first ? first : low;
+}
+
+static float bounds_high(float high, float last) {
+  return high > last ? high : last;
+}
+
+/* The same as setting the corners with set(), which reads min after it has set it. */
 static void bounds_extend(zx_value box, ZxMathVec3 a, ZxMathVec3 b) {
-  zx_value lo = u_get(box, "min"), hi = u_get(box, "max");
-  const char *axes[] = {"x", "y", "z"};
-  float first[] = {(float)a.x, (float)a.y, (float)a.z};
-  float last[] = {(float)b.x, (float)b.y, (float)b.z};
-  for (int i = 0; i < 3; ++i) {
-    const char *k = axes[i];
-    float x = u_num(lo, k), y = u_num(hi, k);
-    u_number(lo, k, x > first[i] ? first[i] : x);
-    u_number(hi, k, y > last[i] ? y : last[i]);
-  }
-  bounds_set(box, lo, hi);
+  zx_value min = u_get(box, "min"), max = u_get(box, "max");
+  ZxMathVec3 lo = v3_coords(min), hi = v3_coords(max);
+  hi = zx_vec3(bounds_high(hi.x, b.x), bounds_high(hi.y, b.y), bounds_high(hi.z, b.z));
+  lo = zx_vec3(bounds_low(lo.x, a.x), bounds_low(lo.y, a.y), bounds_low(lo.z, a.z));
+  lo = zx_vec3(lo.x < hi.x ? lo.x : hi.x, lo.y < hi.y ? lo.y : hi.y,
+               lo.z < hi.z ? lo.z : hi.z);
+  hi = zx_vec3(lo.x > hi.x ? lo.x : hi.x, lo.y > hi.y ? lo.y : hi.y,
+               lo.z > hi.z ? lo.z : hi.z);
+  v3_store(min, lo);
+  v3_store(max, hi);
+  bounds_size(box, lo, hi);
 }
 
 static void bounds_transform(zx_value box, zx_value source, zx_value matrix,
@@ -174,7 +186,7 @@ static zx_value bounds_method(zx_value binding, zx_value args) {
     if (!bounds_valid(box)) {
       return zxv_boolean(0);
     }
-    const char *axes[] = {"x", "y", "z"};
+    static const char *const axes[] = {"x", "y", "z"};
     for (int i = 0; i < 3; ++i) {
       const char *k = axes[i];
       float delta =
@@ -195,11 +207,11 @@ static zx_value bounds_read(zx_value binding, zx_value args) {
   zx_value box = u_at(binding, 0), out = u_at(args, 0);
   int group = u_int(binding, 1), index = u_int(binding, 2);
   if (group == 0) {
-    const char *axes[] = {"x", "y", "z"};
+    static const char *const axes[] = {"x", "y", "z"};
     return u_get(u_get(box, index < 3 ? "__center" : "__dimensions"), axes[index % 3]);
   }
   if (group == 1) {
-    const char *fields[] = {"min", "max", "__center", "__dimensions"};
+    static const char *const fields[] = {"min", "max", "__center", "__dimensions"};
     return v3_store(out, v3_coords(u_get(box, fields[index])));
   }
   ZxMathVec3 lo = v3_coords(u_get(box, "min")), hi = v3_coords(u_get(box, "max"));
@@ -209,37 +221,47 @@ static zx_value bounds_read(zx_value binding, zx_value args) {
 
 static zx_value bounds_new(zx_value context, zx_value args) {
   zx_value box = zxv_object();
-  u_set(box, "[[java:com.badlogic.gdx.math.collision.BoundingBox]]", zxv_boolean(1));
+  static zx_value shared;
+  if (gdx_new_methods(&shared)) {
+    static const char *const methods[] = {"set",    "ext",     "inf",      "clr",
+                                          "update", "isValid", "contains", "intersects",
+                                          "mul",    "toString"};
+    static const char *const scalars[] = {"getCenterX", "getCenterY", "getCenterZ",
+                                          "getWidth",   "getHeight",  "getDepth"};
+    static const char *const vectors[] = {"getMin", "getMax", "getCenter",
+                                          "getDimensions"};
+    static const char *const corners[] = {
+        "getCorner000", "getCorner001", "getCorner010", "getCorner011",
+        "getCorner100", "getCorner101", "getCorner110", "getCorner111"};
+    u_set(shared, "[[java:com.badlogic.gdx.math.collision.BoundingBox]]",
+          zxv_boolean(1));
+    for (int i = 0; i <= BB_TEXT; ++i) {
+      gdx_share(shared, methods[i], bounds_method, i, 0);
+    }
+    for (int i = 0; i < 6; ++i) {
+      gdx_share(shared, scalars[i], bounds_read, 0, i);
+    }
+    for (int i = 0; i < 4; ++i) {
+      gdx_share(shared, vectors[i], bounds_read, 1, i);
+    }
+    for (int i = 0; i < 8; ++i) {
+      gdx_share(shared, corners[i], bounds_read, 2, i);
+    }
+    gdx_identify(shared, "com.badlogic.gdx.math.collision.BoundingBox");
+  }
+  zxv_set_prototype(box, shared);
+
   u_set(box, "min", v3_new_value(zx_vec3(0, 0, 0)));
   u_set(box, "max", v3_new_value(zx_vec3(0, 0, 0)));
   u_set(box, "__center", zxv_object());
   u_set(box, "__dimensions", zxv_object());
-  const char *methods[] = {"set",     "ext",      "inf",        "clr", "update",
-                           "isValid", "contains", "intersects", "mul", "toString"};
-  const char *scalars[] = {"getCenterX", "getCenterY", "getCenterZ",
-                           "getWidth",   "getHeight",  "getDepth"};
-  const char *vectors[] = {"getMin", "getMax", "getCenter", "getDimensions"};
-  const char *corners[] = {"getCorner000", "getCorner001", "getCorner010",
-                           "getCorner011", "getCorner100", "getCorner101",
-                           "getCorner110", "getCorner111"};
-  for (int i = 0; i <= BB_TEXT; ++i) {
-    u_set(box, methods[i], u_bind(bounds_method, box, i, 0));
-  }
-  for (int i = 0; i < 6; ++i) {
-    u_set(box, scalars[i], u_bind(bounds_read, box, 0, i));
-  }
-  for (int i = 0; i < 4; ++i) {
-    u_set(box, vectors[i], u_bind(bounds_read, box, 1, i));
-  }
-  for (int i = 0; i < 8; ++i) {
-    u_set(box, corners[i], u_bind(bounds_read, box, 2, i));
-  }
+
   if (zxv_length(args)) {
     gdx_invoke(box, "set", args);
   } else {
     bounds_clear(box, 0);
   }
-  return gdx_identify(box, "com.badlogic.gdx.math.collision.BoundingBox");
+  return box;
 }
 
 #endif

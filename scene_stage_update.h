@@ -91,8 +91,8 @@ static zx_value stage_act(zx_value stage, zx_value args) {
 static zx_value stage_debug_mode(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0), value = u_at(args, 0);
   int op = u_int(binding, 1), enabled = zxv_truth(value);
-  const char *keys[] = {"debugAll", "debugMouse", "debugParent", "debugTable",
-                        "debugInvisible"};
+  static const char *const keys[] = {"debugAll", "debugMouse", "debugParent",
+                                     "debugTable", "debugInvisible"};
   if (op == 4) {
     /* libGDX stores this setting but no drawing code reads it. */
     u_set(self, keys[op], zxv_boolean(enabled));
@@ -126,28 +126,35 @@ static zx_value stage_scissors(zx_value stage, zx_value args) {
 static void stage_update_init(zx_value stage) {
   u_set(stage, "over", zxv_null());
   u_set(stage, "pointers", zxv_array());
-  u_set(stage, "act", zxv_bind(stage_act, stage));
-  u_set(stage, "draw", zxv_bind(stage_draw, stage));
-  u_set(stage, "calculateScissors", zxv_bind(stage_scissors, stage));
-  u_set(stage, "dispose", zxv_bind(stage_dispose, stage));
-  u_set(stage, "setDebugInvisible", u_bind(stage_debug_mode, stage, 4, 0));
+  zx_value methods;
+  if (gdx_class(stage, "stage_update_init", 0, &methods)) {
+    static const char *const modes[] = {"setDebugAll", "setDebugUnderMouse",
+                                        "setDebugParentUnderMouse",
+                                        "setDebugTableUnderMouse"};
+    gdx_share_self(methods, "act", stage_act);
+    gdx_share_self(methods, "draw", stage_draw);
+    gdx_share_self(methods, "calculateScissors", stage_scissors);
+    gdx_share_self(methods, "dispose", stage_dispose);
+    gdx_share(methods, "setDebugInvisible", stage_debug_mode, 4, 0);
+    for (int i = 0; i < 4; i++) {
+      gdx_share(methods, modes[i], stage_debug_mode, i, 0);
+    }
+    scene_share_property(methods, "renderActions", "getActionsRequestRendering",
+                         "setActionsRequestRendering", 4);
+    scene_share_read(methods, "debugColor", "getDebugColor");
+    scene_share_read(methods, "debugAll", "isDebugAll");
+  }
+
   u_set(stage, "renderActions", zxv_boolean(1));
-  scene_property(stage, "renderActions", "getActionsRequestRendering",
-                 "setActionsRequestRendering", 4);
+
   u_set(stage, "debugColor",
         zxv_call(
             zxv_import("./color.c", "Color"),
             zxv_list(zxv_number(0), zxv_number(1), zxv_number(0), zxv_number(0.85f))));
-  scene_read(stage, "debugColor", "getDebugColor");
+
   u_set(stage, "debugAll", zxv_boolean(0));
   u_set(stage, "debugMouse", zxv_boolean(0));
   u_set(stage, "debugParent", zxv_boolean(0));
   u_set(stage, "debugTable", u_get(zxv_import("./contracts.c", "Debug"), "none"));
-  scene_read(stage, "debugAll", "isDebugAll");
-  const char *modes[] = {"setDebugAll", "setDebugUnderMouse",
-                         "setDebugParentUnderMouse", "setDebugTableUnderMouse"};
-  for (int i = 0; i < 4; i++) {
-    u_set(stage, modes[i], u_bind(stage_debug_mode, stage, i, 0));
-  }
 }
 #endif

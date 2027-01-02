@@ -54,7 +54,8 @@ static zx_value properties_new(zx_value binding, zx_value args) {
   u_set(self, "containsKey", u_get(map, "containsKey"));
   u_set(self, "getKeys", u_get(map, "keys"));
   u_set(self, "getValues", u_get(map, "values"));
-  const char *methods[] = {"get", "put", "putAll", "remove", "equals", "toString"};
+  static const char *const methods[] = {"get",    "put",    "putAll",
+                                        "remove", "equals", "toString"};
   for (int i = 0; i < 6; i++) {
     u_set(self, methods[i], u_bind(property_method, map, i, 0));
   }
@@ -64,7 +65,7 @@ static zx_value properties_new(zx_value binding, zx_value args) {
 static zx_value map_object_method(zx_value binding, zx_value args) {
   zx_value self = u_at(binding, 0);
   int op = u_int(binding, 1);
-  const char *fields[] = {"name", "color", "opacity", "visible"};
+  static const char *const fields[] = {"name", "color", "opacity", "visible"};
   if (!u_int(binding, 2)) {
     return u_get(self, fields[op]);
   }
@@ -109,11 +110,17 @@ static zx_value map_object_new(zx_value binding, zx_value args) {
   u_number(self, "opacity", 1);
   u_set(self, "getProperties",
         zxv_bind(contract_constant, properties_new(binding, args)));
-  const char *methods[] = {"getName",    "setName",    "getColor",  "setColor",
-                           "getOpacity", "setOpacity", "isVisible", "setVisible"};
-  for (int i = 0; i < 8; i++) {
-    u_set(self, methods[i], u_bind(map_object_method, self, i / 2, i % 2));
+
+  zx_value shared;
+  if (gdx_class(self, "map_object", 0, &shared)) {
+    static const char *const methods[] = {"getName",   "setName",    "getColor",
+                                          "setColor",  "getOpacity", "setOpacity",
+                                          "isVisible", "setVisible"};
+    for (int i = 0; i < 8; i++) {
+      gdx_share(shared, methods[i], map_object_method, i / 2, i % 2);
+    }
   }
+
   return self;
 }
 

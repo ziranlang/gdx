@@ -8,11 +8,11 @@
 static zx_value field_digit(zx_value self, zx_value args) {
   zx_value v = u_at(args, 1);
   int code = zxv_value_type(v) == ZXV_STRING ? zxv_char_code(v, 0) : u_int(args, 1);
-  const int zeroes[] = {0x30,   0x660,  0x6f0,  0x7c0,  0x966,  0x9e6,  0xa66,  0xae6,
-                        0xb66,  0xbe6,  0xc66,  0xce6,  0xd66,  0xde6,  0xe50,  0xed0,
-                        0xf20,  0x1040, 0x1090, 0x17e0, 0x1810, 0x1946, 0x19d0, 0x1a80,
-                        0x1a90, 0x1b50, 0x1bb0, 0x1c40, 0x1c50, 0xa620, 0xa8d0, 0xa900,
-                        0xa9d0, 0xa9f0, 0xaa50, 0xabf0, 0xff10};
+  static const int zeroes[] = {
+      0x30,   0x660,  0x6f0,  0x7c0,  0x966,  0x9e6,  0xa66,  0xae6,  0xb66,  0xbe6,
+      0xc66,  0xce6,  0xd66,  0xde6,  0xe50,  0xed0,  0xf20,  0x1040, 0x1090, 0x17e0,
+      0x1810, 0x1946, 0x19d0, 0x1a80, 0x1a90, 0x1b50, 0x1bb0, 0x1c40, 0x1c50, 0xa620,
+      0xa8d0, 0xa900, 0xa9d0, 0xa9f0, 0xaa50, 0xabf0, 0xff10};
   for (int i = 0; i < u_count(zeroes); i++) {
     if (code >= zeroes[i] && code < zeroes[i] + 10) {
       return zxv_boolean(1);
@@ -344,9 +344,9 @@ static int field_word_code(int c) {
                    zxv_method0(text, "toUpperCase"))) {
       return 1;
     }
-    const int plain[] = {0x5d0,  0x5ea,  0x620,  0x64a,  0x904,  0x939,
-                         0xe01,  0xe30,  0x3041, 0x3096, 0x30a1, 0x30fa,
-                         0x3400, 0x4dbf, 0x4e00, 0x9fff, 0xac00, 0xd7a3};
+    static const int plain[] = {0x5d0,  0x5ea,  0x620,  0x64a,  0x904,  0x939,
+                                0xe01,  0xe30,  0x3041, 0x3096, 0x30a1, 0x30fa,
+                                0x3400, 0x4dbf, 0x4e00, 0x9fff, 0xac00, 0xd7a3};
     for (int i = 0; i < u_count(plain); i += 2) {
       if (c >= plain[i] && c <= plain[i + 1]) {
         return 1;
@@ -527,7 +527,8 @@ static zx_value field_height(zx_value self, zx_value args) {
                                       : fmaxf(h + select_height(back),
                                               label_edge(back, "getMinHeight")));
   }
-  const char *fields[] = {"background", "focusedBackground", "disabledBackground"};
+  static const char *const fields[] = {"background", "focusedBackground",
+                                       "disabledBackground"};
   for (int i = 0; i < 3; i++) {
     zx_value bg = u_get(style, fields[i]);
     pad = fmaxf(pad, select_height(bg));
@@ -581,22 +582,23 @@ static zx_value field_new(zx_value binding, zx_value args) {
   zx_value self = widget_new(zxv_list(u_at(binding, 0), zxv_number(0)), zxv_array()),
            ctor = u_at(binding, 2);
   int area = u_int(binding, 3);
-  hook_share(self, field_hooks);
+
   u_set(self, "_area", zxv_boolean(area));
   u_set(self, "_given", args);
   u_set(self, "_class", ctor);
   u_set(self, "_click", u_at(binding, 1));
-  const char *nothing[] = {"text",       "displayText", "_style",   "_message",
-                           "_clipboard", "_filter",     "_complete"};
+  static const char *const nothing[] = {"text",     "displayText", "_style",
+                                        "_message", "_clipboard",  "_filter",
+                                        "_complete"};
   for (int i = 0; i < u_count(nothing); i++) {
     u_set(self, nothing[i], zxv_null());
   }
-  const char *off[] = {"hasSelection", "writeEnters", "_disabled",
-                       "_password",    "_notify",     "_plainInput"};
+  static const char *const off[] = {"hasSelection", "writeEnters", "_disabled",
+                                    "_password",    "_notify",     "_plainInput"};
   for (int i = 0; i < u_count(off); i++) {
     u_set(self, off[i], zxv_boolean(0));
   }
-  const char *zeros[] = {
+  static const char *const zeros[] = {
       "cursor",     "selectionStart",   "fontOffset",       "textHeight",
       "textOffset", "visibleTextStart", "visibleTextEnd",   "_undo",
       "_maxLength", "_renderOffset",    "_selectionOffset", "_selectionWidth"};
@@ -617,56 +619,65 @@ static zx_value field_new(zx_value binding, zx_value args) {
   u_set(self, "_traverse", zxv_boolean(1));
   u_set(self, "_onlyFont", zxv_boolean(1));
   u_number(self, "_alignment", 8);
-  scene_read(self, "_prefWidth", "getPrefWidth");
-  scene_read(self, "_style", "getStyle");
-  scene_read(self, "text", "getText");
-  scene_read(self, "cursor", "getCursorPosition");
-  scene_read(self, "selectionStart", "getSelectionStart");
-  scene_read(self, "_password", "isPasswordMode");
-  scene_property(self, "_keyboard", "getOnscreenKeyboard", "setOnscreenKeyboard", 5);
-  scene_property(self, "_filter", "getTextFieldFilter", "setTextFieldFilter", 5);
-  scene_property(self, "_message", "getMessageText", "setMessageText", 5);
-  scene_property(self, "_notify", "getProgrammaticChangeEvents",
-                 "setProgrammaticChangeEvents", 4);
-  scene_property(self, "_traverse", "getFocusTraversal", "setFocusTraversal", 4);
-  scene_property(self, "_disabled", "isDisabled", "setDisabled", 4);
-  scene_property(self, "_maxLength", "getMaxLength", "setMaxLength", 1);
-  scene_property(self, "_alignment", "getAlignment", "setAlignment", 1);
-  const char *setters[] = {"setOnlyFontChars", "setPreventAutoCorrection",
-                           "setClipboard", "setKeyboardType", "setAutocompleteOptions"};
-  const char *targets[] = {"_onlyFont", "_plainInput", "_clipboard", "_keyboardType",
-                           "_complete"};
-  for (int i = 0; i < u_count(setters); i++) {
-    u_set(self, setters[i],
-          zxv_bind(scene_set,
-                   zxv_list(self, zxv_string(targets[i]), zxv_number(i < 2 ? 4 : 5))));
+
+  zx_value shared;
+  if (gdx_class(self, "field", area, &shared)) {
+    static const char *const methods[] = {"getSelection", "setSelection", "selectAll",
+                                          "setCursorPosition", "clearSelection"};
+    gdx_share(shared, "setPasswordMode", field_mask, 0, 0);
+    gdx_share(shared, "setPasswordCharacter", field_mask, 1, 0);
+    gdx_share_self(shared, "getPrefHeight", field_height);
+    gdx_share_self(shared, "setStyle", field_style);
+    gdx_share_self(shared, "setText", field_text);
+    gdx_share_self(shared, "appendText", field_append);
+    gdx_share(shared, "undo", field_history, 0, 0);
+    gdx_share(shared, "redo", field_history, 1, 0);
+    gdx_share_self(shared, "copy", field_copy);
+    gdx_share_self(shared, "cut", field_cut_call);
+    for (int i = 0; i < u_count(methods); i++) {
+      gdx_share(shared, methods[i], field_selection, i, 0);
+    }
+    gdx_implement(shared, SCENE_BASE "ui.Styleable");
+    gdx_implement(shared, SCENE_BASE "utils.Disableable");
+    gdx_identify(shared, SCENE_BASE "ui.TextField");
+    if (area) {
+      gdx_identify(shared, SCENE_BASE "ui.TextArea");
+    }
+    static const char *const setters[] = {"setOnlyFontChars",
+                                          "setPreventAutoCorrection", "setClipboard",
+                                          "setKeyboardType", "setAutocompleteOptions"};
+    static const char *const targets[] = {"_onlyFont", "_plainInput", "_clipboard",
+                                          "_keyboardType", "_complete"};
+    hook_share(shared, field_hooks);
+    scene_share_read(shared, "_prefWidth", "getPrefWidth");
+    scene_share_read(shared, "_style", "getStyle");
+    scene_share_read(shared, "text", "getText");
+    scene_share_read(shared, "cursor", "getCursorPosition");
+    scene_share_read(shared, "selectionStart", "getSelectionStart");
+    scene_share_read(shared, "_password", "isPasswordMode");
+    scene_share_property(shared, "_keyboard", "getOnscreenKeyboard",
+                         "setOnscreenKeyboard", 5);
+    scene_share_property(shared, "_filter", "getTextFieldFilter", "setTextFieldFilter",
+                         5);
+    scene_share_property(shared, "_message", "getMessageText", "setMessageText", 5);
+    scene_share_property(shared, "_notify", "getProgrammaticChangeEvents",
+                         "setProgrammaticChangeEvents", 4);
+    scene_share_property(shared, "_traverse", "getFocusTraversal", "setFocusTraversal",
+                         4);
+    scene_share_property(shared, "_disabled", "isDisabled", "setDisabled", 4);
+    scene_share_property(shared, "_maxLength", "getMaxLength", "setMaxLength", 1);
+    scene_share_property(shared, "_alignment", "getAlignment", "setAlignment", 1);
+    for (int i = 0; i < u_count(setters); i++) {
+      scene_share_set(shared, targets[i], setters[i], i < 2 ? 4 : 5);
+    }
   }
-  u_set(self, "setPasswordMode", u_bind(field_mask, self, 0, 0));
-  u_set(self, "setPasswordCharacter", u_bind(field_mask, self, 1, 0));
-  u_set(self, "getPrefHeight", zxv_bind(field_height, self));
-  u_set(self, "setStyle", zxv_bind(field_style, self));
-  u_set(self, "setText", zxv_bind(field_text, self));
-  u_set(self, "appendText", zxv_bind(field_append, self));
-  u_set(self, "undo", u_bind(field_history, self, 0, 0));
-  u_set(self, "redo", u_bind(field_history, self, 1, 0));
-  u_set(self, "copy", zxv_bind(field_copy, self));
-  u_set(self, "cut", zxv_bind(field_cut_call, self));
-  const char *methods[] = {"getSelection", "setSelection", "selectAll",
-                           "setCursorPosition", "clearSelection"};
-  for (int i = 0; i < u_count(methods); i++) {
-    u_set(self, methods[i], u_bind(field_selection, self, i, 0));
-  }
+
   field_render_init(self);
   field_input_init(self);
   if (area) {
     area_init(self);
   }
-  gdx_implement(self, SCENE_BASE "ui.Styleable");
-  gdx_implement(self, SCENE_BASE "utils.Disableable");
-  gdx_identify(self, SCENE_BASE "ui.TextField");
-  if (area) {
-    gdx_identify(self, SCENE_BASE "ui.TextArea");
-  }
+
   scene_start(self, zxv_bind(field_begin, self));
   return self;
 }

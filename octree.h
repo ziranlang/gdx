@@ -210,12 +210,19 @@ static zx_value octree_new(zx_value context, zx_value args) {
   zx_value self = zxv_record("__root", octree_node(lo, hi, u_int(args, 2)), "__limit",
                              zxv_number(u_int(args, 3)), "__collider", u_at(args, 4),
                              "__call", u_get(u_at(args, 4), "intersects"));
-  const char *names[] = {"add",   "remove",  "update",       "getAll",
-                         "query", "rayCast", "getNodesBoxes"};
-  for (int i = 0; i <= OT_BOXES; i++) {
-    u_set(self, names[i], u_bind(octree_method, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"add",   "remove",  "update",       "getAll",
+                                        "query", "rayCast", "getNodesBoxes"};
+    for (int i = 0; i <= OT_BOXES; i++) {
+      gdx_share(methods, names[i], octree_method, i, 0);
+    }
+    gdx_identify(methods, OCTREE_NAME);
   }
-  return gdx_identify(self, OCTREE_NAME);
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 static zx_value octree_hit(zx_value context, zx_value args) {

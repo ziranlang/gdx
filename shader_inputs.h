@@ -25,9 +25,15 @@ static zx_value shader_uniform(zx_value alias, zx_value m, zx_value e,
                                zx_value overall) {
   zx_value self = zxv_record("alias", alias, "materialMask", m, "environmentMask", e);
   u_set(self, "overallMask", overall);
-  u_set(self, "validate", zxv_bind(uniform_validate, self));
-  gdx_identify(self, GDX_SHADERS "BaseShader.Validator");
-  return gdx_identify(self, GDX_SHADERS "BaseShader.Uniform");
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_self(methods, "validate", uniform_validate);
+    gdx_identify(methods, GDX_SHADERS "BaseShader.Validator");
+    gdx_identify(methods, GDX_SHADERS "BaseShader.Uniform");
+  }
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 
 static zx_value uniform_new(zx_value context, zx_value args) {

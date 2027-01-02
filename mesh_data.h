@@ -679,8 +679,9 @@ static zx_value mesh_data_new(zx_value groups, zx_value args) {
   zx_value fixed = u_at(args, typed ? 1 : 0), ordered = fixed;
   if (typed) {
     at = 2;
-    const char *names[] = {"VertexArray", "VertexBufferObject",
-                           "VertexBufferObjectSubData", "VertexBufferObjectWithVAO"};
+    static const char *const names[] = {"VertexArray", "VertexBufferObject",
+                                        "VertexBufferObjectSubData",
+                                        "VertexBufferObjectWithVAO"};
     for (int i = 0; i < DATA_KINDS; i++) {
       if (zxv_equal(kind, u_get(modes, names[i]))) {
         form = i;
@@ -704,12 +705,19 @@ static zx_value mesh_data_new(zx_value groups, zx_value args) {
   u_set(self, "_vertices",
         vertex_data_new(form, 0, fixed, u_at(args, at), data_layout(args, at + 2)));
   u_set(self, "_indices", index_data_new(order, ordered, u_at(args, at + 1)));
-  for (int i = 0; i < u_count(mesh_names); i++) {
-    u_set(self, mesh_names[i], u_bind(mesh_data_method, self, i, 0));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    for (int i = 0; i < u_count(mesh_names); i++) {
+      gdx_share(methods, mesh_names[i], mesh_data_method, i, 0);
+    }
+    gdx_implement(methods, "com.badlogic.gdx.utils.Disposable");
+    gdx_identify(methods, GDX_MESH_NAME);
   }
+  zxv_set_prototype(self, methods);
+
   u_push(mesh_data_group(groups, data_service("app"), 1), self);
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
-  return gdx_identify(self, GDX_MESH_NAME);
+
+  return self;
 }
 
 static zx_value mesh_data_class(void) {

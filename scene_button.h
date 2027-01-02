@@ -79,7 +79,7 @@ static zx_value button_dimension(zx_value binding, zx_value args) {
   int vertical = u_int(binding, 1);
   float result =
       u_value_number(table_dimension(zxv_list(self, zxv_number(2 + vertical)), args));
-  const char *states[] = {"up", "down", "checked"};
+  static const char *const states[] = {"up", "down", "checked"};
   for (int i = 0; i < 3; i++) {
     zx_value d = u_get(style, states[i]);
     if (!u_is_null(d)) {
@@ -121,6 +121,29 @@ static zx_value button_begin(zx_value self, zx_value args) {
 
 static zx_value button_new(zx_value binding, zx_value args) {
   zx_value self = zxv_call0(u_at(binding, 0)), click = zxv_call0(u_at(binding, 1));
+  zx_value methods;
+  if (gdx_class(self, "button", 0, &methods)) {
+    static const char *const sizes[] = {"getPrefWidth", "getPrefHeight", "getMinWidth",
+                                        "getMinHeight"};
+    gdx_share(methods, "setChecked", button_check, 0, 0);
+    gdx_share(methods, "toggle", button_check, 1, 0);
+    gdx_share_self(methods, "setStyle", button_style);
+    gdx_share_self(methods, "draw", button_draw);
+    for (int i = 0; i < 4; i++) {
+      gdx_share(methods, sizes[i], button_dimension, i % 2, 0);
+    }
+    gdx_implement(methods, SCENE_BASE "ui.Styleable");
+    gdx_implement(methods, SCENE_BASE "utils.Disableable");
+    scene_share_read(methods, "_click", "getClickListener");
+    scene_share_read(methods, "_buttonGroup", "getButtonGroup");
+    scene_share_read(methods, "_style", "getStyle");
+    scene_share_read(methods, "_checked", "isChecked");
+    scene_share_property(methods, "_disabled", "isDisabled", "setDisabled", 4);
+    scene_share_property(methods, "_events", "getProgrammaticChangeEvents",
+                         "setProgrammaticChangeEvents", 4);
+    hook_share(methods, button_hooks);
+    gdx_identify(methods, SCENE_BASE "ui.Button");
+  }
   u_set(self, "touchable", u_get(self, "enabled"));
   u_set(self, "_checked", zxv_boolean(0));
   u_set(self, "_disabled", zxv_boolean(0));
@@ -128,33 +151,17 @@ static zx_value button_new(zx_value binding, zx_value args) {
   u_set(self, "_style", zxv_null());
   u_set(self, "_buttonGroup", zxv_null());
   u_set(self, "_click", click);
-  scene_read(self, "_click", "getClickListener");
-  scene_read(self, "_buttonGroup", "getButtonGroup");
-  scene_read(self, "_style", "getStyle");
-  scene_read(self, "_checked", "isChecked");
-  scene_property(self, "_disabled", "isDisabled", "setDisabled", 4);
-  scene_property(self, "_events", "getProgrammaticChangeEvents",
-                 "setProgrammaticChangeEvents", 4);
-  u_set(self, "setChecked", u_bind(button_check, self, 0, 0));
-  u_set(self, "toggle", u_bind(button_check, self, 1, 0));
+
   u_set(click, "clicked", u_bind(button_check, self, 2, 0));
   u_set(self, "isPressed", u_get(click, "isVisualPressed"));
   u_set(self, "isOver", u_get(click, "isOver"));
   zxv_method1(self, "addListener", click);
-  hook_share(self, button_hooks);
-  u_set(self, "setStyle", zxv_bind(button_style, self));
-  u_set(self, "draw", zxv_bind(button_draw, self));
-  const char *sizes[] = {"getPrefWidth", "getPrefHeight", "getMinWidth",
-                         "getMinHeight"};
-  for (int i = 0; i < 4; i++) {
-    u_set(self, sizes[i], u_bind(button_dimension, self, i % 2, 0));
-  }
+
   if (zxv_length(args)) {
     u_set(self, "_given", args);
     scene_start(self, zxv_bind(button_begin, self));
   }
-  gdx_implement(self, SCENE_BASE "ui.Styleable");
-  gdx_implement(self, SCENE_BASE "utils.Disableable");
-  return gdx_identify(self, SCENE_BASE "ui.Button");
+
+  return self;
 }
 #endif

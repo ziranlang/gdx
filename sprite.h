@@ -206,7 +206,7 @@ static zx_value sprite_uv(zx_value binding, zx_value args) {
   int op = u_int(binding, 1);
   if (op < 4) {
     region_method(zxv_list(self, zxv_number(op), zxv_number(1)), args);
-    const int starts[] = {3, 9, 13, 19};
+    static const int starts[] = {3, 9, 13, 19};
     int j = starts[op];
     sprite_put(v, j, u_at_number(args, 0));
     sprite_put(v, (j + 5) % 20, u_at_number(args, 0));
@@ -262,8 +262,8 @@ static zx_value sprite_query(zx_value binding, zx_value args) {
   for (int i = 0; i < 20; i++) {
     zxv_set(v, zxv_number(i), u_at(original, i));
   }
-  const char *region[] = {"texture",      "u",     "v", "u2", "v2", "regionWidth",
-                          "regionHeight", "_dirty"};
+  static const char *const region[] = {
+      "texture", "u", "v", "u2", "v2", "regionWidth", "regionHeight", "_dirty"};
   for (int i = 0; i < u_count(region); i++) {
     u_set(self, region[i], u_get(source, region[i]));
   }
@@ -296,9 +296,7 @@ static zx_value sprite_draw(zx_value self, zx_value args) {
 
 static zx_value sprite_new(zx_value binding, zx_value args) {
   zx_value self = region_new(binding, zxv_array()), v = zxv_array();
-  for (int i = 0; i < 20; i++) {
-    u_push(v, zxv_number(0));
-  }
+  gdx_extend(v, 20, zxv_number(0));
   u_set(self, "_vertices", v);
   u_set(self, "_bounds", zxv_null());
   u_set(self, "_dirty", zxv_boolean(1));
@@ -307,43 +305,50 @@ static zx_value sprite_new(zx_value binding, zx_value args) {
   }
   zx_value white = zxv_list(zxv_number(1), zxv_number(1), zxv_number(1), zxv_number(1));
   u_set(self, "_color", zxv_call(zxv_import("./color.c", "Color"), white));
-  const char *getters[] = {"getX",
-                           "getY",
-                           "getWidth",
-                           "getHeight",
-                           "getOriginX",
-                           "getOriginY",
-                           "getRotation",
-                           "getScaleX",
-                           "getScaleY",
-                           "getColor",
-                           "getPackedColor",
-                           "getVertices",
-                           "getBoundingRectangle",
-                           "set"};
-  for (int i = 0; i < u_count(getters); i++) {
-    u_set(self, getters[i], u_bind(sprite_query, self, i, 0));
+
+  zx_value methods;
+  if (gdx_class(self, "sprite", 0, &methods)) {
+    static const char *const getters[] = {"getX",
+                                          "getY",
+                                          "getWidth",
+                                          "getHeight",
+                                          "getOriginX",
+                                          "getOriginY",
+                                          "getRotation",
+                                          "getScaleX",
+                                          "getScaleY",
+                                          "getColor",
+                                          "getPackedColor",
+                                          "getVertices",
+                                          "getBoundingRectangle",
+                                          "set"};
+    static const char *const edits[] = {"setBounds",   "setSize",
+                                        "setPosition", "setOriginBasedPosition",
+                                        "setCenter",   "setCenterX",
+                                        "setCenterY",  "setX",
+                                        "setY",        "translate",
+                                        "translateX",  "translateY",
+                                        "setOrigin",   "setOriginCenter",
+                                        "setRotation", "rotate",
+                                        "setScale",    "scale"};
+    static const char *const uv[] = {"setU", "setV",    "setU2",   "setV2",
+                                     "flip", "setFlip", "rotate90"};
+    for (int i = 0; i < u_count(getters); i++) {
+      gdx_share(methods, getters[i], sprite_query, i, 0);
+    }
+    for (int i = 0; i < u_count(edits); i++) {
+      gdx_share(methods, edits[i], sprite_edit, i, 0);
+    }
+    for (int i = 0; i < u_count(uv); i++) {
+      gdx_share(methods, uv[i], sprite_uv, i, 0);
+    }
+    gdx_share(methods, "setColor", sprite_tint, 0, 0);
+    gdx_share_self(methods, "draw", sprite_draw);
+    gdx_share(methods, "setAlpha", sprite_tint, 1, 0);
+    gdx_share(methods, "setPackedColor", sprite_tint, 2, 0);
+    gdx_identify(methods, SPRITE_CLASS);
   }
-  const char *edits[] = {"setBounds",   "setSize",
-                         "setPosition", "setOriginBasedPosition",
-                         "setCenter",   "setCenterX",
-                         "setCenterY",  "setX",
-                         "setY",        "translate",
-                         "translateX",  "translateY",
-                         "setOrigin",   "setOriginCenter",
-                         "setRotation", "rotate",
-                         "setScale",    "scale"};
-  for (int i = 0; i < u_count(edits); i++) {
-    u_set(self, edits[i], u_bind(sprite_edit, self, i, 0));
-  }
-  const char *uv[] = {"setU", "setV", "setU2", "setV2", "flip", "setFlip", "rotate90"};
-  for (int i = 0; i < u_count(uv); i++) {
-    u_set(self, uv[i], u_bind(sprite_uv, self, i, 0));
-  }
-  u_set(self, "setColor", u_bind(sprite_tint, self, 0, 0));
-  u_set(self, "draw", zxv_bind(sprite_draw, self));
-  u_set(self, "setAlpha", u_bind(sprite_tint, self, 1, 0));
-  u_set(self, "setPackedColor", u_bind(sprite_tint, self, 2, 0));
+
   gdx_invoke(self, "setColor", white);
   zx_value source = u_at(args, 0);
   if (!u_is_undefined(source)) {
@@ -357,6 +362,6 @@ static zx_value sprite_new(zx_value binding, zx_value args) {
       zxv_method0(self, "setOriginCenter");
     }
   }
-  return gdx_identify(self, SPRITE_CLASS);
+  return self;
 }
 #endif

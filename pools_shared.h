@@ -157,7 +157,7 @@ static zx_value pools_class(void) {
   zx_value self = zxv_record("__pools", zxv_new_map(zxv_array()),
                              "WARN_ON_REFLECTION_POOL_CREATION", zxv_boolean(1),
                              "THROW_ON_REFLECTION_POOL_CREATION", zxv_boolean(0));
-  const char *names[] = {"get", "set", "obtain", "free", "freeAll"};
+  static const char *const names[] = {"get", "set", "obtain", "free", "freeAll"};
   for (int i = 0; i <= POOLS_FREE_ALL; i++) {
     u_set(self, names[i], u_bind(pools_call, self, i, 0));
   }

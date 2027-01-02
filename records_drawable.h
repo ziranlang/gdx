@@ -20,14 +20,16 @@ static void drawable_assign(zx_value self, int kind, zx_value value) {
     }
     return;
   }
-  const char *width[] = {"getTotalWidth", "getWidth", "getRegionWidth"};
-  const char *height[] = {"getTotalHeight", "getHeight", "getRegionHeight"};
+  static const char *const width[] = {"getTotalWidth", "getWidth", "getRegionWidth"};
+  static const char *const height[] = {"getTotalHeight", "getHeight",
+                                       "getRegionHeight"};
   u_set(self, "minWidth",
         zxv_call_receiver(u_get(value, width[kind]), value, zxv_array()));
   u_set(self, "minHeight",
         zxv_call_receiver(u_get(value, height[kind]), value, zxv_array()));
   if (kind == DRAW_PATCH) {
-    const char *pad[] = {"getPadLeft", "getPadRight", "getPadTop", "getPadBottom"};
+    static const char *const pad[] = {"getPadLeft", "getPadRight", "getPadTop",
+                                      "getPadBottom"};
     for (int i = 0; i < 4; i++) {
       u_set(self, drawable_fields[i],
             zxv_call_receiver(u_get(value, pad[i]), value, zxv_array()));
@@ -102,8 +104,8 @@ static zx_value drawable_dispatch(zx_value binding, zx_value args) {
 
 static zx_value drawable_wrap(zx_value context, zx_value args) {
   int kind = zxv_as_number(context);
-  const char *getters[] = {"getPatch", "getSprite", "getRegion"};
-  const char *setters[] = {"setPatch", "setSprite", "setRegion"};
+  static const char *const getters[] = {"getPatch", "getSprite", "getRegion"};
+
   zx_value first = u_at(args, 0);
   int copy = !u_is_null(first) && !u_is_undefined(first) &&
              u_is_function(u_get(first, getters[kind])) &&
@@ -111,10 +113,17 @@ static zx_value drawable_wrap(zx_value context, zx_value args) {
   zx_value self = drawable_constructor(zxv_undefined(), copy ? args : zxv_array());
   u_set(self, "_source", zxv_null());
   u_set(self, "_transformDrawable", zxv_boolean(1));
-  u_set(self, getters[kind], u_bind(drawable_dispatch, self, kind, 0));
-  u_set(self, setters[kind], u_bind(drawable_dispatch, self, kind, 1));
-  u_set(self, "tint", u_bind(drawable_dispatch, self, kind, 2));
-  u_set(self, "draw", u_bind(drawable_dispatch, self, kind, 3));
+  zx_value methods;
+  if (gdx_class(self, "drawable_wrap", kind, &methods)) {
+    static const char *const setters[] = {"setPatch", "setSprite", "setRegion"};
+    gdx_share(methods, getters[kind], drawable_dispatch, kind, 0);
+    gdx_share(methods, setters[kind], drawable_dispatch, kind, 1);
+    gdx_share(methods, "tint", drawable_dispatch, kind, 2);
+    gdx_share(methods, "draw", drawable_dispatch, kind, 3);
+    gdx_identify(methods, DRAWABLE_PACKAGE "TransformDrawable");
+    gdx_identify(methods, drawable_classes[kind]);
+  }
+
   if (copy && kind == DRAW_PATCH) {
     u_set(self, "_source", u_get(first, "_source"));
   } else if (!u_is_undefined(first)) {
@@ -125,8 +134,8 @@ static zx_value drawable_wrap(zx_value context, zx_value args) {
     }
     drawable_assign(self, kind, value);
   }
-  gdx_identify(self, DRAWABLE_PACKAGE "TransformDrawable");
-  return gdx_identify(self, drawable_classes[kind]);
+
+  return self;
 }
 
 static zx_value drawable_class(int kind) {

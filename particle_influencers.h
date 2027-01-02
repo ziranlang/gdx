@@ -154,17 +154,26 @@ static zx_value aspect_update(zx_value self, zx_value args) {
 }
 
 static zx_value aspect_new(zx_value unused, zx_value args) {
-  zx_value self = zxv_object(), held = zxv_object();
+  zx_value self = zxv_object();
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    for (int i = 0; i < u_count(aspect_fields); i++) {
+      gdx_share_number(methods, aspect_fields[i], 0);
+    }
+    gdx_share_self(methods, "set", aspect_set);
+    gdx_share_self(methods, "updateUV", aspect_update);
+    gdx_identify(methods, INFLUENCERS "RegionInfluencer.AspectTextureRegion");
+  }
+  zxv_set_prototype(self, methods);
   for (int i = 0; i < u_count(aspect_fields); i++) {
-    gdx_number_field(self, held, aspect_fields[i], 0, zxv_number(0));
+    zxv_set(self, zxv_string(aspect_fields[i]), gdx_field_number(zxv_number(0), 0));
   }
   u_set(self, "imageName", zxv_null());
-  u_set(self, "set", zxv_bind(aspect_set, self));
-  u_set(self, "updateUV", zxv_bind(aspect_update, self));
+
   if (gdx_count(args)) {
     aspect_set(self, args);
   }
-  return gdx_identify(self, INFLUENCERS "RegionInfluencer.AspectTextureRegion");
+  return self;
 }
 
 static void region_put(zx_value self, int particle, zx_value region) {
@@ -231,9 +240,13 @@ static void region_make(zx_value self, zx_value args) {
                                zxv_number(zxv_is_number(first) ? u_int(args, 0) : 1));
   u_set(self, "atlasName", zxv_null());
   u_set(self, "regions", regions);
-  u_set(self, "add", zxv_bind(region_add, self));
-  u_set(self, "clear", zxv_bind(region_clear, self));
-  u_set(self, "setAtlasName", zxv_bind(region_name, self));
+  zx_value methods;
+  if (gdx_class(self, "region", 0, &methods)) {
+    gdx_share_self(methods, "add", region_add);
+    gdx_share_self(methods, "clear", region_clear);
+    gdx_share_self(methods, "setAtlasName", region_name);
+  }
+
   if (!gdx_count(args)) {
     zx_value whole = aspect_new(zxv_null(), zxv_array());
     u_number(whole, "u2", 1);

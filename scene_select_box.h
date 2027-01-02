@@ -414,15 +414,21 @@ static zx_value select_pane_new(zx_value binding, zx_value args) {
   u_set(pane, "_list", zxv_null());
   u_set(pane, "_clickType", u_at(binding, 1));
   u_number(pane, "_maxRows", 0);
-  scene_read(pane, "_box", "getSelectBox");
-  scene_read(pane, "_list", "getList");
-  hook_share(pane, select_pane_hooks);
-  u_set(pane, "act", zxv_bind(select_act, pane));
-  u_set(pane, "draw", zxv_bind(select_pane_draw, pane));
-  u_set(pane, "show", zxv_bind(select_show, pane));
-  u_set(pane, "hide", zxv_bind(select_hide, pane));
+
+  zx_value methods;
+  if (gdx_class(pane, "select_pane", 0, &methods)) {
+    gdx_share_self(methods, "act", select_act);
+    gdx_share_self(methods, "draw", select_pane_draw);
+    gdx_share_self(methods, "show", select_show);
+    gdx_share_self(methods, "hide", select_hide);
+    scene_share_read(methods, "_box", "getSelectBox");
+    scene_share_read(methods, "_list", "getList");
+    hook_share(methods, select_pane_hooks);
+    gdx_identify(methods, SELECT_PANE);
+  }
+
   scene_start(pane, zxv_bind(select_pane_begin, pane));
-  return gdx_identify(pane, SELECT_PANE);
+  return pane;
 }
 
 static zx_value select_config(zx_value binding, zx_value args) {
@@ -486,50 +492,57 @@ static zx_value select_box_new(zx_value binding, zx_value args) {
   u_number(self, "_alignment", 8);
   u_set(self, "_disabled", zxv_boolean(0));
   u_set(self, "_selectedWidth", zxv_boolean(0));
-  scene_property(self, "_selectedWidth", "getSelectedPrefWidth", "setSelectedPrefWidth",
-                 4);
-  scene_read(self, "_disabled", "isDisabled");
-  scene_read(self, "_items", "getItems");
-  scene_read(self, "_selection", "getSelection");
-  scene_read(self, "_style", "getStyle");
-  scene_read(self, "_pane", "getScrollPane");
-  scene_read(self, "_click", "getClickListener");
-  u_set(self, "getList", zxv_bind(select_list, self));
-  u_set(self, "setAlignment",
-        zxv_bind(scene_set, zxv_list(self, zxv_string("_alignment"), zxv_number(1))));
-  u_set(self, "getSelected", u_bind(list_select, self, LIST_SELECTED, 0));
-  u_set(self, "getSelectedIndex", u_bind(list_select, self, LIST_INDEX, 0));
-  u_set(self, "setSelected", u_bind(select_set, self, 0, 0));
-  u_set(self, "setSelectedIndex", u_bind(select_set, self, 1, 0));
-  u_set(self, "setItems", u_bind(list_items, self, 0, 1));
-  u_set(self, "clearItems", u_bind(list_items, self, 1, 1));
-  u_set(self, "layout", zxv_bind(select_layout, self));
-  u_set(self, "getPrefWidth", u_bind(list_pref, self, 0, 0));
-  u_set(self, "getPrefHeight", u_bind(list_pref, self, 1, 0));
-  u_set(self, "getMaxSelectedPrefWidth", zxv_bind(select_max, self));
-  u_set(self, "setStyle", zxv_bind(select_style, self));
-  u_set(self, "draw", zxv_bind(select_draw, self));
-  u_set(self, "_actorString", u_get(self, "toString"));
-  u_set(self, "toString", zxv_bind(list_caption, self));
+
+  zx_value shared;
+  if (gdx_class(self, "select_box", 0, &shared)) {
+    static const char *const methods[] = {"setDisabled", "setScrollingDisabled",
+                                          "setMaxListCount", "getMaxListCount"};
+    gdx_share_self(shared, "getList", select_list);
+    gdx_share(shared, "getSelected", list_select, LIST_SELECTED, 0);
+    gdx_share(shared, "getSelectedIndex", list_select, LIST_INDEX, 0);
+    gdx_share(shared, "setSelected", select_set, 0, 0);
+    gdx_share(shared, "setSelectedIndex", select_set, 1, 0);
+    gdx_share(shared, "setItems", list_items, 0, 1);
+    gdx_share(shared, "clearItems", list_items, 1, 1);
+    gdx_share_self(shared, "layout", select_layout);
+    gdx_share(shared, "getPrefWidth", list_pref, 0, 0);
+    gdx_share(shared, "getPrefHeight", list_pref, 1, 0);
+    gdx_share_self(shared, "getMaxSelectedPrefWidth", select_max);
+    gdx_share_self(shared, "setStyle", select_style);
+    gdx_share_self(shared, "draw", select_draw);
+    gdx_share_again(shared, "_actorString", "toString");
+    gdx_share_self(shared, "toString", list_caption);
+    gdx_share_self(shared, "isOver", select_over);
+    gdx_share_self(shared, "showScrollPane", select_popup);
+    gdx_share_again(shared, "showList", "showScrollPane");
+    gdx_share_self(shared, "hideScrollPane", select_close);
+    gdx_share_again(shared, "hideList", "hideScrollPane");
+    for (int i = 0; i < u_count(methods); i++) {
+      gdx_share(shared, methods[i], select_config, i, 0);
+    }
+    gdx_implement(shared, SCENE_BASE "ui.Styleable");
+    gdx_implement(shared, SCENE_BASE "utils.Disableable");
+    scene_share_property(shared, "_selectedWidth", "getSelectedPrefWidth",
+                         "setSelectedPrefWidth", 4);
+    scene_share_read(shared, "_disabled", "isDisabled");
+    scene_share_read(shared, "_items", "getItems");
+    scene_share_read(shared, "_selection", "getSelection");
+    scene_share_read(shared, "_style", "getStyle");
+    scene_share_read(shared, "_pane", "getScrollPane");
+    scene_share_read(shared, "_click", "getClickListener");
+    scene_share_set(shared, "_alignment", "setAlignment", 1);
+    hook_share(shared, select_hooks);
+    gdx_identify(shared, SCENE_BASE "ui.SelectBox");
+  }
+
   u_set(self, "_clickType", u_at(binding, 1));
   u_set(self, "_actionsFactory", u_at(binding, 2));
   u_set(self, "_click", zxv_null());
   u_set(selection, "fireChangeEvent", zxv_bind(select_change, self));
-  u_set(self, "isOver", zxv_bind(select_over, self));
-  u_set(self, "showScrollPane", zxv_bind(select_popup, self));
-  u_set(self, "showList", u_get(self, "showScrollPane"));
-  u_set(self, "hideScrollPane", zxv_bind(select_close, self));
-  u_set(self, "hideList", u_get(self, "hideScrollPane"));
-  hook_share(self, select_hooks);
+
   u_set(self, "_given", args);
-  const char *methods[] = {"setDisabled", "setScrollingDisabled", "setMaxListCount",
-                           "getMaxListCount"};
-  for (int i = 0; i < u_count(methods); i++) {
-    u_set(self, methods[i], u_bind(select_config, self, i, 0));
-  }
-  gdx_implement(self, SCENE_BASE "ui.Styleable");
-  gdx_implement(self, SCENE_BASE "utils.Disableable");
+
   scene_start(self, zxv_bind(select_begin, self));
-  return gdx_identify(self, SCENE_BASE "ui.SelectBox");
+  return self;
 }
 #endif

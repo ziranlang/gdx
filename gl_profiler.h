@@ -92,14 +92,20 @@ static zx_value gl_profiler_new(zx_value logging, zx_value args) {
       gl_profile_new(zxv_number(selected ? 29 + selected : 20), zxv_list(self, driver));
   u_set(self, "interceptor", interceptor);
   u_set(self, "defaultListener", logging);
-  const char *methods[] = {"enable", "disable", "isEnabled", "setListener",
-                           "getListener"};
-  for (int i = 0; i < u_count(methods); i++) {
-    u_set(self, methods[i], u_bind(gl_profiler_action, self, i, 0));
+
+  zx_value shared;
+  if (gdx_class(self, "gl_profiler", 0, &shared)) {
+    static const char *const methods[] = {"enable", "disable", "isEnabled",
+                                          "setListener", "getListener"};
+    for (int i = 0; i < u_count(methods); i++) {
+      gdx_share(shared, methods[i], gl_profiler_action, i, 0);
+    }
+    gdx_identify(shared, "com.badlogic.gdx.graphics.profiling.GLProfiler");
   }
+
   for (int i = 0; i < u_count(gl_getters); i++) {
     u_set(self, gl_getters[i], u_get(interceptor, gl_getters[i]));
   }
-  return gdx_identify(self, "com.badlogic.gdx.graphics.profiling.GLProfiler");
+  return self;
 }
 #endif

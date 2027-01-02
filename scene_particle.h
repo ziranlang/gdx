@@ -94,12 +94,16 @@ static zx_value particle_actor_new(zx_value binding, zx_value args) {
   u_set(self, "_removes", zxv_boolean(0));
   u_set(self, "running", zxv_boolean(0));
   u_number(self, "lastDelta", 0);
-  u_set(self, "_act", u_get(self, "act"));
-  for (int i = 0; i < u_count(particle_actor_methods); i++) {
-    u_set(self, particle_actor_methods[i], u_bind(particle_actor_method, self, i, 0));
+  zx_value methods;
+  if (gdx_class(self, "particle_actor", 0, &methods)) {
+    gdx_share_again(methods, "_act", "act");
+    for (int i = 0; i < u_count(particle_actor_methods); i++) {
+      gdx_share(methods, particle_actor_methods[i], particle_actor_method, i, 0);
+    }
+    gdx_implement(methods, "com.badlogic.gdx.utils.Disposable");
+    hook_share(methods, particle_hooks);
+    gdx_identify(methods, SCENE_BASE "ui.ParticleEffectActor");
   }
-  hook_share(self, particle_hooks);
-  gdx_implement(self, "com.badlogic.gdx.utils.Disposable");
-  return gdx_identify(self, SCENE_BASE "ui.ParticleEffectActor");
+  return self;
 }
 #endif

@@ -105,30 +105,35 @@ static zx_value widget_method(zx_value binding, zx_value args) {
 
 static zx_value widget_new(zx_value binding, zx_value args) {
   zx_value self = scene_actor_new(binding, args);
-  gdx_implement(self, SCENE_BASE "utils.Layout");
-  if (u_int(binding, 1)) {
-    gdx_identify(self, SCENE_BASE "ui.WidgetGroup");
-  } else {
-    gdx_identify(self, SCENE_BASE "ui.Widget");
-    u_set(self, "draw", zxv_bind(widget_draw, self));
+  zx_value methods;
+  if (gdx_class(self, "widget", u_int(binding, 1), &methods)) {
+    static const char *const names[] = {
+        "getMinWidth", "getMinHeight",        "getPrefWidth", "setLayoutEnabled",
+        "invalidate",  "invalidateHierarchy", "pack",         "setFillParent",
+        "layout"};
+    gdx_implement(methods, SCENE_BASE "utils.Layout");
+    if (u_int(binding, 1)) {
+      gdx_identify(methods, SCENE_BASE "ui.WidgetGroup");
+    } else {
+      gdx_identify(methods, SCENE_BASE "ui.Widget");
+      gdx_share_self(methods, "draw", widget_draw);
+    }
+    gdx_share_self(methods, "validate", widget_validate);
+    for (int i = 0; i <= WIDGET_LAYOUT; i++) {
+      gdx_share(methods, names[i], widget_method, i, 0);
+    }
+    /* A widget asks for no size, and has no greatest size. */
+    gdx_share(methods, "getPrefHeight", widget_method, WIDGET_ZERO, 0);
+    gdx_share(methods, "getMaxWidth", widget_method, WIDGET_ZERO, 0);
+    gdx_share(methods, "getMaxHeight", widget_method, WIDGET_ZERO, 0);
+    hook_share(methods, u_int(binding, 1) ? widget_group_hooks : widget_hooks);
+    scene_share_read(methods, "dirtyLayout", "needsLayout");
   }
+
   u_set(self, "layoutEnabled", zxv_boolean(1));
   u_set(self, "fillParent", zxv_boolean(0));
   u_set(self, "dirtyLayout", zxv_boolean(1));
-  scene_read(self, "dirtyLayout", "needsLayout");
-  u_set(self, "validate", zxv_bind(widget_validate, self));
-  const char *names[] = {
-      "getMinWidth", "getMinHeight",        "getPrefWidth", "setLayoutEnabled",
-      "invalidate",  "invalidateHierarchy", "pack",         "setFillParent",
-      "layout"};
-  for (int i = 0; i <= WIDGET_LAYOUT; i++) {
-    u_set(self, names[i], u_bind(widget_method, self, i, 0));
-  }
-  zx_value zero = u_get(self, "getPrefWidth");
-  u_set(self, "getPrefHeight", zero);
-  u_set(self, "getMaxWidth", zero);
-  u_set(self, "getMaxHeight", zero);
-  hook_share(self, u_int(binding, 1) ? widget_group_hooks : widget_hooks);
+
   if (u_int(binding, 1)) {
     zx_value actors = zxv_is_array(u_at(args, 0)) ? u_at(args, 0) : args;
     for (int i = 0; i < zxv_length(actors); i++) {

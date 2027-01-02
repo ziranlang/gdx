@@ -37,9 +37,9 @@ static void face_vectors(zx_value face, int index) {
 /* The GL values follow the declaration order of each libGDX 1.14.2 enum. */
 static zx_value graphics_enum(int kind, zx_value names) {
   zx_value type = contract_enum(names), values = u_get(type, "__values");
-  const int filters[] = {9728, 9729, 9987, 9984, 9985, 9986, 9987};
-  const int wraps[] = {33648, 33071, 10497};
-  const int primitives[] = {0, 1, 4};
+  static const int filters[] = {9728, 9729, 9987, 9984, 9985, 9986, 9987};
+  static const int wraps[] = {33648, 33071, 10497};
+  static const int primitives[] = {0, 1, 4};
   for (int i = 0; i < zxv_length(values); ++i) {
     zx_value value = u_at(values, i);
     if (kind == GDX_IMAGE) {
@@ -600,7 +600,7 @@ static zx_value version_method(zx_value binding, zx_value args) {
 static zx_value align_method(zx_value binding, zx_value args) {
   int op = (int)zxv_as_number(binding), align = gdx_i32(u_at_number(args, 0));
   if (op < 4) {
-    const int mask[] = {8, 16, 2, 4};
+    static const int mask[] = {8, 16, 2, 4};
     return zxv_boolean((align & mask[op]) != 0);
   }
   if (op == 4) {
@@ -695,16 +695,19 @@ static zx_value particle_channels_new(zx_value global, zx_value args) {
 }
 
 static zx_value particle_descriptor(zx_value id, int count) {
-  zx_value descriptor = zxv_object(), storage = zxv_object();
-  gdx_number_field(descriptor, storage, "id", 1, id);
-  gdx_number_field(descriptor, storage, "count", 1, zxv_number(count));
+  zx_value descriptor = zxv_object(), methods;
+  if (gdx_class(descriptor, "channel_descriptor", 0, &methods)) {
+    gdx_identify(
+        methods,
+        "com.badlogic.gdx.graphics.g3d.particles.ParallelArray.ChannelDescriptor");
+  }
+  gdx_number_field(descriptor, "id", 1, id);
+  gdx_number_field(descriptor, "count", 1, zxv_number(count));
   /* Channels 8 and 9 hold model instances and particle controllers. */
   int object = zxv_as_number(id) == 8 || zxv_as_number(id) == 9;
   u_set(descriptor, "type", object ? zxv_null() : zxv_string("float"));
   u_set(descriptor, "arraySupplier", zxv_null());
-  return gdx_identify(
-      descriptor,
-      "com.badlogic.gdx.graphics.g3d.particles.ParallelArray.ChannelDescriptor");
+  return descriptor;
 }
 
 #include "channel_initializers.h"
@@ -714,20 +717,20 @@ static zx_value constants_ParticleChannels(void) {
   zx_value result = zxv_bind(particle_channels_new, global);
   u_set(result, "newGlobalId", zxv_bind(particle_next_id, global));
   /* Static initialization order determines the shared channel IDs. */
-  const char *names[] = {"Life",
-                         "Position",
-                         "PreviousPosition",
-                         "Color",
-                         "TextureRegion",
-                         "Rotation2D",
-                         "Rotation3D",
-                         "Scale",
-                         "ModelInstance",
-                         "ParticleController",
-                         "Acceleration",
-                         "AngularVelocity2D",
-                         "AngularVelocity3D"};
-  const int widths[] = {3, 3, 3, 4, 6, 2, 4, 1, 1, 1, 3, 1, 3};
+  static const char *const names[] = {"Life",
+                                      "Position",
+                                      "PreviousPosition",
+                                      "Color",
+                                      "TextureRegion",
+                                      "Rotation2D",
+                                      "Rotation3D",
+                                      "Scale",
+                                      "ModelInstance",
+                                      "ParticleController",
+                                      "Acceleration",
+                                      "AngularVelocity2D",
+                                      "AngularVelocity3D"};
+  static const int widths[] = {3, 3, 3, 4, 6, 2, 4, 1, 1, 1, 3, 1, 3};
   for (int i = 0; i < sizeof(widths) / sizeof(widths[0]); ++i) {
     u_set(result, names[i],
           particle_descriptor(particle_next_id(global, zxv_null()), widths[i]));
@@ -1096,9 +1099,9 @@ static zx_value lzma_base_new(zx_value context, zx_value args) {
 static zx_value constants_Base(void) {
   zx_value result = gdx_register(zxv_bind(lzma_base_new, zxv_null()), LZMA_BASE_NAME,
                                  GDX_DEFAULT_CTOR, NULL);
-  const char *methods[] = {"StateUpdateChar",  "StateUpdateMatch",
-                           "StateUpdateRep",   "StateUpdateShortRep",
-                           "StateIsCharState", "GetLenToPosState"};
+  static const char *const methods[] = {"StateUpdateChar",  "StateUpdateMatch",
+                                        "StateUpdateRep",   "StateUpdateShortRep",
+                                        "StateIsCharState", "GetLenToPosState"};
   u_set(result, "StateInit", zxv_bind(contract_constant, zxv_number(0)));
   for (int i = 0; i <= LZMA_LENGTH; i++) {
     u_set(result, methods[i], zxv_bind(lzma_state, zxv_number(i)));

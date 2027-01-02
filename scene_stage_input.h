@@ -206,15 +206,18 @@ static void stage_input_init(zx_value stage, zx_value types) {
   u_set(stage, "focuses",
         zxv_call2(zxv_import("./collections.c", "SnapshotArray"), zxv_boolean(1),
                   zxv_number(4)));
-  for (int i = 0; i <= INPUT_KEY_TYPED; i++) {
-    if (i != INPUT_ENTER && i != INPUT_EXIT) {
-      u_set(stage, input_methods[i], u_bind(stage_input, stage, i, 0));
+  zx_value methods;
+  if (gdx_class(stage, "stage_input_init", 0, &methods)) {
+    for (int i = 0; i <= INPUT_KEY_TYPED; i++) {
+      if (i != INPUT_ENTER && i != INPUT_EXIT) {
+        gdx_share(methods, input_methods[i], stage_input, i, 0);
+      }
     }
+    gdx_share(methods, "addTouchFocus", stage_touch_edit, 0, 0);
+    gdx_share(methods, "removeTouchFocus", stage_touch_edit, 1, 0);
+    gdx_share(methods, "cancelTouchFocus", stage_cancel, 0, 0);
+    gdx_share(methods, "cancelTouchFocusExcept", stage_cancel, 1, 0);
+    gdx_share(methods, "touchCancelled", stage_cancel, 2, 0);
   }
-  u_set(stage, "addTouchFocus", u_bind(stage_touch_edit, stage, 0, 0));
-  u_set(stage, "removeTouchFocus", u_bind(stage_touch_edit, stage, 1, 0));
-  u_set(stage, "cancelTouchFocus", u_bind(stage_cancel, stage, 0, 0));
-  u_set(stage, "cancelTouchFocusExcept", u_bind(stage_cancel, stage, 1, 0));
-  u_set(stage, "touchCancelled", u_bind(stage_cancel, stage, 2, 0));
 }
 #endif

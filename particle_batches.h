@@ -83,9 +83,7 @@ static zx_value batch_layout(int kind, int gpu) {
 
 static zx_value batch_numbers(int count) {
   zx_value out = zxv_array();
-  for (int i = 0; i < count; i++) {
-    u_push(out, zxv_number(0));
-  }
+  gdx_extend(out, count, zxv_number(0));
   return out;
 }
 

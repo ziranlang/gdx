@@ -179,7 +179,31 @@ static zx_value container_child(zx_value binding, zx_value args) {
 static zx_value container_new(zx_value state, zx_value args) {
   zx_value modes = u_at(state, 0), values = u_at(state, 1);
   zx_value self = widget_new(zxv_list(modes, zxv_number(1)), zxv_array());
-  gdx_identify(self, SCENE_BASE "ui.Container");
+  zx_value methods;
+  if (gdx_class(self, "container", 0, &methods)) {
+    gdx_identify(methods, SCENE_BASE "ui.Container");
+    gdx_share_self(methods, "layout", container_layout);
+    gdx_share_self(methods, "draw", table_draw);
+    gdx_share(methods, "setClip", container_clip, 0, 0);
+    gdx_share(methods, "clip", container_clip, 1, 0);
+    gdx_share(methods, "setBackground", container_background, 0, 0);
+    gdx_share(methods, "background", container_background, 1, 0);
+    gdx_share_self(methods, "setCullingArea", container_culling);
+    gdx_share(methods, "setActor", container_child, -1, 0);
+    gdx_share(methods, "removeActor", container_child, SG_REMOVE, 0);
+    gdx_share(methods, "removeActorAt", container_child, SG_REMOVE_AT, 0);
+    gdx_share(methods, "addActor", container_child, SG_ADD, 0);
+    gdx_share_again(methods, "addActorAt", "addActor");
+    gdx_share_again(methods, "addActorBefore", "addActor");
+    gdx_share_again(methods, "addActorAfter", "addActor");
+    layout_methods(methods, 1);
+    hook_share(methods, table_hooks);
+    scene_share_set(methods, "_round", "setRound", 4);
+    scene_share_read(methods, "_clip", "getClip");
+    scene_share_read(methods, "_background", "getBackground");
+    scene_share_read(methods, "actor", "getActor");
+  }
+
   u_set(self, "actor", zxv_null());
   u_set(self, "_background", zxv_null());
   u_set(self, "_clip", zxv_boolean(0));
@@ -193,33 +217,10 @@ static zx_value container_new(zx_value state, zx_value args) {
   zx_value constraints =
       zxv_list(u_get(values, "minWidth"), u_get(values, "minHeight"),
                u_get(values, "prefWidth"), u_get(values, "prefHeight"));
-  for (int i = 4; i < 14; i++) {
-    u_push(constraints, u_get(values, "zero"));
-  }
+  gdx_extend(constraints, zxv_length(constraints) + 10, u_get(values, "zero"));
   u_set(self, "constraints", constraints);
-  layout_methods(self, 1);
-  u_set(self, "layout", zxv_bind(container_layout, self));
-  hook_share(self, table_hooks);
-  u_set(self, "draw", zxv_bind(table_draw, self));
-  u_set(self, "setRound",
-        zxv_bind(scene_set, zxv_list(self, zxv_string("_round"), zxv_number(4))));
-  u_set(self, "setClip", u_bind(container_clip, self, 0, 0));
-  u_set(self, "clip", u_bind(container_clip, self, 1, 0));
-  scene_read(self, "_clip", "getClip");
-  u_set(self, "setBackground", u_bind(container_background, self, 0, 0));
-  u_set(self, "background", u_bind(container_background, self, 1, 0));
-  scene_read(self, "_background", "getBackground");
   u_set(self, "actorCulling", zxv_null());
-  u_set(self, "setCullingArea", zxv_bind(container_culling, self));
-  scene_read(self, "actor", "getActor");
-  u_set(self, "setActor", u_bind(container_child, self, -1, 0));
-  zx_value reject = u_bind(container_child, self, SG_ADD, 0);
-  u_set(self, "addActor", reject);
-  u_set(self, "addActorAt", reject);
-  u_set(self, "addActorBefore", reject);
-  u_set(self, "addActorAfter", reject);
-  u_set(self, "removeActor", u_bind(container_child, self, SG_REMOVE, 0));
-  u_set(self, "removeActorAt", u_bind(container_child, self, SG_REMOVE_AT, 0));
+
   if (zxv_length(args)) {
     zxv_method1(self, "setActor", u_at(args, 0));
   }

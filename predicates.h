@@ -80,12 +80,19 @@ static zx_value predicate_method(zx_value binding, zx_value args) {
 
 static zx_value predicate_iterator_new(zx_value binding, zx_value args) {
   zx_value self = zxv_object();
-  const char *names[] = {"hasNext", "next", "remove", "set"};
-  for (int i = 0; i <= PRED_SET; i++) {
-    u_set(self, names[i], u_bind(predicate_method, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"hasNext", "next", "remove", "set"};
+    for (int i = 0; i <= PRED_SET; i++) {
+      gdx_share(methods, names[i], predicate_method, i, 0);
+    }
+    gdx_identify(methods, PREDICATE_ITERATOR);
   }
+  zxv_set_prototype(self, methods);
+
   predicate_reset(self, u_at(args, 0), u_at(args, 1));
-  return gdx_identify(self, PREDICATE_ITERATOR);
+  return self;
 }
 
 static zx_value predicate_iterable_set(zx_value self, zx_value args) {
@@ -112,10 +119,16 @@ static zx_value predicate_iterate(zx_value self, zx_value args) {
 static zx_value predicate_iterable_new(zx_value binding, zx_value args) {
   zx_value self = zxv_object();
   u_set(self, "cachedIterator", zxv_null());
-  u_set(self, "set", zxv_bind(predicate_iterable_set, self));
-  u_set(self, "iterator", zxv_bind(predicate_iterate, self));
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share_self(methods, "set", predicate_iterable_set);
+    gdx_share_self(methods, "iterator", predicate_iterate);
+    gdx_identify(methods, PREDICATE_ITERABLE);
+  }
+  zxv_set_prototype(self, methods);
+
   predicate_iterable_set(self, args);
-  return gdx_identify(self, PREDICATE_ITERABLE);
+  return self;
 }
 
 /* Array.select() keeps one view per array, like its iterators. */
@@ -160,8 +173,14 @@ static zx_value atomic_queue_call(zx_value binding, zx_value args) {
 static zx_value atomic_queue_new(zx_value binding, zx_value args) {
   zx_value self = zxv_record("__items", array_nulls(u_int(args, 0)), "__read",
                              zxv_number(0), "__write", zxv_number(0));
-  u_set(self, "put", u_bind(atomic_queue_call, self, 0, 0));
-  u_set(self, "poll", u_bind(atomic_queue_call, self, 1, 0));
-  return gdx_identify(self, GDX_UTIL "AtomicQueue");
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    gdx_share(methods, "put", atomic_queue_call, 0, 0);
+    gdx_share(methods, "poll", atomic_queue_call, 1, 0);
+    gdx_identify(methods, GDX_UTIL "AtomicQueue");
+  }
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 #endif

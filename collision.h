@@ -27,6 +27,7 @@ static zx_value collision_compare(zx_value binding, zx_value args) {
     return zxv_boolean(1);
   }
   if (!u_is_object(other) || u_num(other, "__gdxCollision") != kind ||
+      !gdx_same_class(self, other) ||
       !zxv_truth(zxv_method1(u_get(self, first), "equals", u_get(other, first)))) {
     return zxv_boolean(0);
   }
@@ -109,40 +110,52 @@ static zx_value collision_new(zx_value context, zx_value args) {
   int kind = u_value_number(context);
   zx_value self = zxv_object();
   u_number(self, "__gdxCollision", kind);
-  u_set(self, "equals", u_bind(collision_compare, self, 0, kind));
-  u_set(self, "hashCode", u_bind(collision_compare, self, 1, kind));
+  zx_value methods;
+  if (gdx_class(self, "collision", kind, &methods)) {
+    gdx_share(methods, "equals", collision_compare, 0, kind);
+    gdx_share(methods, "hashCode", collision_compare, 1, kind);
+    static const char *const classes[] = {"com.badlogic.gdx.math.collision.Sphere",
+                                          "com.badlogic.gdx.math.collision.Segment",
+                                          "com.badlogic.gdx.math.collision.Ray"};
+    if (kind == GDX_SPHERE) {
+      u_set(methods, "[[java:com.badlogic.gdx.math.collision.Sphere]]", zxv_boolean(1));
+      gdx_share(methods, "overlaps", collision_measure, SPHERE_OVERLAPS, 0);
+      gdx_share(methods, "volume", collision_measure, SPHERE_VOLUME, 0);
+      gdx_share(methods, "surfaceArea", collision_measure, SPHERE_SURFACE, 0);
+    } else if (kind == GDX_SEGMENT) {
+      u_set(methods, "[[java:com.badlogic.gdx.math.collision.Segment]]",
+            zxv_boolean(1));
+      gdx_share(methods, "len", collision_measure, SEGMENT_LEN, 0);
+      gdx_share(methods, "len2", collision_measure, SEGMENT_LEN2, 0);
+    } else {
+      u_set(methods, "[[java:com.badlogic.gdx.math.collision.Ray]]", zxv_boolean(1));
+      gdx_share(methods, "set", ray_method, RAY_SET, 0);
+      gdx_share(methods, "cpy", ray_method, RAY_COPY, 0);
+      gdx_share(methods, "toString", ray_method, RAY_TEXT, 0);
+      gdx_share(methods, "mul", ray_method, RAY_MUL, 0);
+      gdx_share(methods, "getEndPoint", ray_method, RAY_END, 0);
+    }
+    gdx_identify(methods, classes[kind - GDX_SPHERE]);
+  }
+
   if (kind == GDX_SPHERE) {
-    u_set(self, "[[java:com.badlogic.gdx.math.collision.Sphere]]", zxv_boolean(1));
     u_set(self, "center", v3_new_value(v3_coords(u_at(args, 0))));
-    gdx_number_field(self, zxv_object(), "radius", 0, u_at(args, 1));
-    u_set(self, "overlaps", u_bind(collision_measure, self, SPHERE_OVERLAPS, 0));
-    u_set(self, "volume", u_bind(collision_measure, self, SPHERE_VOLUME, 0));
-    u_set(self, "surfaceArea", u_bind(collision_measure, self, SPHERE_SURFACE, 0));
+    gdx_number_field(self, "radius", 0, u_at(args, 1));
   } else if (kind == GDX_SEGMENT) {
-    u_set(self, "[[java:com.badlogic.gdx.math.collision.Segment]]", zxv_boolean(1));
     zx_value a = v3_new_value(zx_vec3(0, 0, 0)), b = v3_new_value(zx_vec3(0, 0, 0));
     collision_pair(a, b, args);
     u_set(self, "a", a);
     u_set(self, "b", b);
-    u_set(self, "len", u_bind(collision_measure, self, SEGMENT_LEN, 0));
-    u_set(self, "len2", u_bind(collision_measure, self, SEGMENT_LEN2, 0));
   } else {
-    u_set(self, "[[java:com.badlogic.gdx.math.collision.Ray]]", zxv_boolean(1));
     u_set(self, "origin", v3_new_value(zx_vec3(0, 0, 0)));
     u_set(self, "direction", v3_new_value(zx_vec3(0, 0, 0)));
-    u_set(self, "set", u_bind(ray_method, self, RAY_SET, 0));
-    u_set(self, "cpy", u_bind(ray_method, self, RAY_COPY, 0));
-    u_set(self, "toString", u_bind(ray_method, self, RAY_TEXT, 0));
-    u_set(self, "mul", u_bind(ray_method, self, RAY_MUL, 0));
-    u_set(self, "getEndPoint", u_bind(ray_method, self, RAY_END, 0));
+
     if (zxv_length(args)) {
       gdx_invoke(self, "set", args);
     }
   }
-  const char *classes[] = {"com.badlogic.gdx.math.collision.Sphere",
-                           "com.badlogic.gdx.math.collision.Segment",
-                           "com.badlogic.gdx.math.collision.Ray"};
-  return gdx_identify(self, classes[kind - GDX_SPHERE]);
+
+  return self;
 }
 
 #endif

@@ -60,7 +60,7 @@ static zx_value layout_cursor(zx_value self) {
   }
   if (u_is_undefined(cursor)) {
     cursor = zxv_record("items", u_get(self, "_layout"));
-    const char *names[] = {"hasNext", "next", "remove"};
+    static const char *const names[] = {"hasNext", "next", "remove"};
     for (int i = 0; i < u_count(names); i++) {
       u_set(cursor, names[i], u_bind(layout_cursor_method, cursor, i, 0));
     }
@@ -75,7 +75,7 @@ static zx_value layout_cursor(zx_value self) {
 
 static zx_value layout_text(zx_value items) {
   zx_value parts = zxv_list(zxv_string("["));
-  const char *names[] = {"alias", "usage", "numComponents", "offset"};
+  static const char *const names[] = {"alias", "usage", "numComponents", "offset"};
   for (int i = 0; i < zxv_length(items); i++) {
     for (int j = 0; j < u_count(names); j++) {
       u_push(parts, zxv_string(j ? ", " : "("));
@@ -115,7 +115,8 @@ static zx_value layout_compare(zx_value self, zx_value other, int order) {
   if (a != b) {
     return zxv_number(a < b ? -1 : 1);
   }
-  const char *keys[] = {"usage", "unit", "numComponents", "normalized", "type"};
+  static const char *const keys[] = {"usage", "unit", "numComponents", "normalized",
+                                     "type"};
   for (int i = n - 1; i >= 0; i--) {
     for (int j = 0; j < u_count(keys); j++) {
       zx_value x = u_get(u_at(left, i), keys[j]), y = u_get(u_at(right, i), keys[j]);
@@ -213,16 +214,23 @@ static zx_value vertex_layout_new(zx_value binding, zx_value args) {
   }
   u_number(self, "vertexSize", size);
   u_number(self, "_usageMask", mask);
-  const char *names[] = {"size",           "get",
-                         "findByUsage",    "getOffset",
-                         "getMask",        "getMaskWithSizePacked",
-                         "getBoneWeights", "getTextureCoordinates",
-                         "hashCode",       "toString",
-                         "equals",         "compareTo",
-                         "iterator"};
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(layout_method, self, i, 0));
+
+  static zx_value methods;
+  if (gdx_new_methods(&methods)) {
+    static const char *const names[] = {"size",           "get",
+                                        "findByUsage",    "getOffset",
+                                        "getMask",        "getMaskWithSizePacked",
+                                        "getBoneWeights", "getTextureCoordinates",
+                                        "hashCode",       "toString",
+                                        "equals",         "compareTo",
+                                        "iterator"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], layout_method, i, 0);
+    }
+    gdx_identify(methods, "com.badlogic.gdx.graphics.VertexAttributes");
   }
-  return gdx_identify(self, "com.badlogic.gdx.graphics.VertexAttributes");
+  zxv_set_prototype(self, methods);
+
+  return self;
 }
 #endif

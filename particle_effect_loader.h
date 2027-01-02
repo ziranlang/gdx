@@ -106,14 +106,19 @@ static zx_value effect_loader_call(zx_value binding, zx_value args) {
 }
 
 static zx_value effect_loader_new(zx_value context, zx_value args) {
-  static const char *names[] = {"getDependencies", "loadAsync", "loadSync", "save"};
   zx_value self =
       zxv_call1(zxv_import("./assets.c", "AsynchronousAssetLoader"), u_at(args, 0));
   u_set(self, "_items", zxv_array());
-  for (int i = 0; i < u_count(names); i++) {
-    u_set(self, names[i], u_bind(effect_loader_call, self, i, 0));
+  zx_value methods;
+  if (gdx_class(self, "effect_loader", 0, &methods)) {
+    static const char *names[] = {"getDependencies", "loadAsync", "loadSync", "save"};
+    for (int i = 0; i < u_count(names); i++) {
+      gdx_share(methods, names[i], effect_loader_call, i, 0);
+    }
+    gdx_identify(methods, EFFECT_LOADER);
   }
-  return gdx_identify(self, EFFECT_LOADER);
+
+  return self;
 }
 
 static zx_value effect_params_new(zx_value save, zx_value args) {

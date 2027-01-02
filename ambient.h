@@ -77,7 +77,7 @@ static zx_value ambient_method(zx_value binding, zx_value args) {
     return self;
   }
   int components = zxv_is_number(first) ? 3 : 1;
-  const char *keys[] = {"r", "g", "b"};
+  static const char *const keys[] = {"r", "g", "b"};
   float color[3];
   for (int i = 0; i < 3; i++) {
     color[i] = components == 3 ? u_at_number(args, i) : u_num(first, keys[i]);
@@ -117,9 +117,7 @@ static zx_value ambient_method(zx_value binding, zx_value args) {
 static zx_value ambient_new(zx_value binding, zx_value args) {
   int size = zxv_as_number(binding);
   zx_value self = zxv_object(), data = zxv_array();
-  for (int i = 0; i < size; i++) {
-    u_push(data, zxv_number(0));
-  }
+  gdx_extend(data, size, zxv_number(0));
   if (gdx_count(args)) {
     zx_value first = u_at(args, 0);
     light_require(first);
@@ -131,10 +129,16 @@ static zx_value ambient_new(zx_value binding, zx_value args) {
     ambient_copy(data, source);
   }
   u_set(self, "data", data);
-  const char *methods[] = {"set", "add", "clear", "clamp", "getColor", "toString"};
-  for (int i = 0; i < (size == 18 ? 6 : 1); i++) {
-    u_set(self, methods[i], u_bind(ambient_method, self, i, 0));
+
+  zx_value shared;
+  if (gdx_class(self, "ambient", size, &shared)) {
+    static const char *const methods[] = {"set",   "add",      "clear",
+                                          "clamp", "getColor", "toString"};
+    for (int i = 0; i < (size == 18 ? 6 : 1); i++) {
+      gdx_share(shared, methods[i], ambient_method, i, 0);
+    }
   }
+
   return gdx_identify(
       self, zxv_as_number(binding) == 18
                 ? "com.badlogic.gdx.graphics.g3d.environment.AmbientCubemap"

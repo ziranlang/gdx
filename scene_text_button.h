@@ -141,14 +141,19 @@ static zx_value text_button_new(zx_value binding, zx_value args) {
   zx_value self = button_new(binding, zxv_array());
   u_number(self, "_textKind", kind);
   u_set(self, "_label", zxv_null());
-  hook_share(self, text_button_hooks);
-  scene_read(self, "_label", "getLabel");
-  u_set(self, "getLabelCell", zxv_bind(text_button_cell, self));
-  u_set(self, "setLabel", zxv_bind(text_button_label, self));
-  u_set(self, "getText", zxv_bind(text_button_get, self));
-  u_set(self, "setText", zxv_bind(text_button_set, self));
-  u_set(self, "toString", zxv_bind(text_button_string, self));
-  u_set(self, "setStyle", zxv_bind(text_button_style, self));
+
+  zx_value methods;
+  if (gdx_class(self, "text_button", 0, &methods)) {
+    gdx_share_self(methods, "getLabelCell", text_button_cell);
+    gdx_share_self(methods, "setLabel", text_button_label);
+    gdx_share_self(methods, "getText", text_button_get);
+    gdx_share_self(methods, "setText", text_button_set);
+    gdx_share_self(methods, "toString", text_button_string);
+    gdx_share_self(methods, "setStyle", text_button_style);
+    hook_share(methods, text_button_hooks);
+    scene_share_read(methods, "_label", "getLabel");
+  }
+
   if (kind != TEXT_ONLY) {
     hook_share(self, image_button_hooks);
     scene_read(self, "_image", "getImage");

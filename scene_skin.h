@@ -242,10 +242,12 @@ static zx_value skin_method(zx_value binding, zx_value args) {
   } else if (op == SK_SET_SCALE) {
     u_set(self, "factor", a);
   } else if (op == SK_SCALE) {
-    const char *getters[] = {"getLeftWidth", "getRightWidth", "getBottomHeight",
-                             "getTopHeight", "getMinWidth",   "getMinHeight"};
-    const char *setters[] = {"setLeftWidth", "setRightWidth", "setBottomHeight",
-                             "setTopHeight", "setMinWidth",   "setMinHeight"};
+    static const char *const getters[] = {"getLeftWidth",    "getRightWidth",
+                                          "getBottomHeight", "getTopHeight",
+                                          "getMinWidth",     "getMinHeight"};
+    static const char *const setters[] = {"setLeftWidth",    "setRightWidth",
+                                          "setBottomHeight", "setTopHeight",
+                                          "setMinWidth",     "setMinHeight"};
     for (int i = 0; i < 6; i++) {
       float size = zxv_as_number(gdx_invoke(a, getters[i], zxv_array()));
       gdx_invoke(a, setters[i],
@@ -377,31 +379,38 @@ static zx_value skin_new(zx_value binding, zx_value args) {
   zx_value self =
       zxv_record("groups", zxv_call0(zxv_import("./collections.c", "ObjectMap")),
                  "factor", zxv_number(1));
-  const char *methods[] = {"add",         "remove",
-                           "get",         "optional",
-                           "has",         "getAll",
-                           "find",        "getColor",
-                           "getDrawable", "getFont",
-                           "scale",       "setScale",
-                           "setEnabled",  "setEnabledReflection",
-                           "getAtlas",    "addRegions",
-                           "getRegion",   "getRegions",
-                           "getPatch",    "getSprite",
-                           "newDrawable", "getTiledDrawable"};
-  for (int i = 0; i < u_count(methods); i++) {
-    u_set(self, methods[i], u_bind(skin_method, self, i, 0));
+
+  static zx_value shared;
+  if (gdx_new_methods(&shared)) {
+    static const char *const methods[] = {"add",         "remove",
+                                          "get",         "optional",
+                                          "has",         "getAll",
+                                          "find",        "getColor",
+                                          "getDrawable", "getFont",
+                                          "scale",       "setScale",
+                                          "setEnabled",  "setEnabledReflection",
+                                          "getAtlas",    "addRegions",
+                                          "getRegion",   "getRegions",
+                                          "getPatch",    "getSprite",
+                                          "newDrawable", "getTiledDrawable"};
+    for (int i = 0; i < u_count(methods); i++) {
+      gdx_share(shared, methods[i], skin_method, i, 0);
+    }
+    gdx_share_self(shared, "dispose", skin_dispose);
+    gdx_share_self(shared, "getJsonClassTags", skin_tags);
+    gdx_share_self(shared, "load", skin_file_load);
+    gdx_identify(shared, SKIN_CLASS);
+    hook_share(shared, skin_hooks);
   }
-  u_set(self, "dispose", zxv_bind(skin_dispose, self));
-  u_set(self, "getJsonClassTags", zxv_bind(skin_tags, self));
-  u_set(self, "load", zxv_bind(skin_file_load, self));
+  zxv_set_prototype(self, shared);
+
   zx_value file = u_at(args, 0), atlas = file;
   int stored = u_is_object(file) && u_is_function(u_get(file, "sibling"));
   if (stored) {
     atlas = gdx_count(args) > 1 ? u_at(args, 1) : skin_file_atlas(file);
   }
   u_set(self, "atlas", u_is_undefined(atlas) ? zxv_null() : atlas);
-  gdx_identify(self, SKIN_CLASS);
-  hook_share(self, skin_hooks);
+
   scene_open(self);
   scene_start(self, zxv_bind(skin_start,
                              zxv_list(self, atlas, stored ? file : zxv_undefined())));
